@@ -1,5 +1,6 @@
 import { BUILT_IN_DEFAULTS } from './constants.ts';
 import { resolvePlan } from './resolve-plan.ts';
+import { sandboxFor } from './sandbox-for.ts';
 
 const cli = { briefs: ['/w/a.md'], repo: '/w', overrides: {}, issues: null };
 
@@ -21,14 +22,14 @@ describe('resolvePlan', () => {
     });
   });
 
-  it('runs with no time limit and in Seatbelt unless told otherwise', () => {
+  it("runs with no time limit and in the platform's sandbox unless told otherwise", () => {
     const plan = resolvePlan({
       cli,
       machine: { defaults: {} },
       project: { setup: [], copyToWorktree: [], env: {}, defaults: {} },
     });
 
-    expect(plan).toMatchObject({ budgetMs: null, sandbox: 'seatbelt' });
+    expect(plan).toMatchObject({ budgetMs: null, sandbox: sandboxFor(process.platform) });
   });
 
   it('lets the CLI beat the project, the project beat the machine', () => {
