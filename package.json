@@ -8,7 +8,6 @@
     "start": "tsx src/cli.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "sandcastle": "tsx .sandcastle/main.ts",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "lint": "eslint .",

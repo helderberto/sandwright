@@ -16,7 +16,6 @@ Every tool runs through an npm script, never `npx`, so only the versions pinned 
 | `npm run format:check` | Prettier reports files it would change |
 | `npm run hooks:install` | Installs the git hooks below. Run it once per clone |
 | `npm run release:cut` | Moves `[Unreleased]` in `CHANGELOG.md` to a new version. [CI](./ci.md) runs it, not you |
-| `npm run sandcastle` | Runs the Sandcastle scaffold in `.sandcastle/` |
 
 ## Git hooks
 
