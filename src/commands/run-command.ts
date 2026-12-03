@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
-import { checkCopyPaths, findBriefs, loadConfig, resolvePlan } from '#config';
+import { checkCopyPaths, expandHome, findBriefs, loadConfig, resolvePlan } from '#config';
 import { prepareHost } from '#host-setup';
 import { createExec } from '#issues';
 import { parseRunArgs } from '#plan';
@@ -52,7 +52,10 @@ export const runCommand = async (argv: string[]) => {
   const secrets = agentEnv();
   const runner = createSandcastleRunner(secrets);
   const paths = {
-    skillsDir: config.machine.skillsDir ?? MACHINE_PATHS.defaultSkillsDir,
+    skillsDir: expandHome({
+      path: config.machine.skillsDir ?? MACHINE_PATHS.defaultSkillsDir,
+      home: MACHINE_PATHS.home,
+    }),
     claudeHome: MACHINE_PATHS.claudeHome,
     logsDir: MACHINE_PATHS.logsDir,
   };

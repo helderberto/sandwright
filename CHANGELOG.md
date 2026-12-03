@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - sandwright now needs Node 22.18 or later. Node runs it as TypeScript itself, so it starts without the tsx loader.
 
+### Fixed
+
+- A `skillsDir` starting with `~` in `~/.config/sandwright/config.json` now points at your home folder. Before, runs looked for the skills in a folder literally named `~`.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added

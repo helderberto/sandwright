@@ -1,5 +1,6 @@
 export { BRIEFS_DIR, PROJECT_DIR, PROJECT_FILE } from './constants.ts';
 export { checkCopyPaths } from './check-copy-paths.ts';
+export { expandHome } from './expand-home.ts';
 export { findBriefs } from './find-briefs.ts';
 export { loadConfig } from './load-config.ts';
 export { resolvePlan } from './resolve-plan.ts';
