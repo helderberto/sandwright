@@ -1,4 +1,4 @@
-import { parseDuration } from "#plan";
+import { parseBudget, parseSandbox } from "#plan";
 import type { RunDefaults } from "#shared";
 import { ACCESS_KEY_PATTERN, MACHINE_FILE, PROJECT_FILE, TOKEN_VALUE_PATTERN } from "./constants.js";
 import type { MachineConfig, ProjectConfig } from "./types.js";
@@ -49,7 +49,7 @@ const parseDefaults = ({ file, value }: { file: string; value: unknown }): Parti
     ...(raw.parallel === undefined ? {} : { parallel: parseCount({ file, path: "defaults.parallel", value: raw.parallel }) }),
     ...(raw.budget === undefined
       ? {}
-      : { budgetMs: parseDuration(parseString({ file, path: "defaults.budget", value: raw.budget })) }),
+      : { budgetMs: parseBudget(parseString({ file, path: "defaults.budget", value: raw.budget })) }),
     ...(raw.iterations === undefined
       ? {}
       : { maxIterations: parseCount({ file, path: "defaults.iterations", value: raw.iterations }) }),
@@ -78,12 +78,15 @@ const rejectAccessWidening = (value: unknown) => {
 
 export const parseMachineConfig = (value: unknown): MachineConfig => {
   const raw = asRecord({ file: MACHINE_FILE, path: "", value });
-  rejectUnknownKeys({ file: MACHINE_FILE, raw, allowed: ["skillsDir", "defaults"] });
+  rejectUnknownKeys({ file: MACHINE_FILE, raw, allowed: ["skillsDir", "sandbox", "defaults"] });
   return {
     ...(raw.skillsDir === undefined
       ? {}
       : { skillsDir: parseString({ file: MACHINE_FILE, path: "skillsDir", value: raw.skillsDir }) }),
-    defaults: parseDefaults({ file: MACHINE_FILE, value: raw.defaults }),
+    defaults: {
+      ...parseDefaults({ file: MACHINE_FILE, value: raw.defaults }),
+      ...(raw.sandbox === undefined ? {} : { sandbox: parseSandbox({ label: `${MACHINE_FILE}: sandbox`, value: raw.sandbox }) }),
+    },
   };
 };
 

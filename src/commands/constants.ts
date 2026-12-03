@@ -4,7 +4,7 @@ import { join } from "node:path";
 export const USAGE = `Usage:
   sandwright init                 Create .sandwright/ in the current repo
   sandwright run [brief.md...]    Run briefs (default: .sandwright/briefs/*.md)
-    --repo <path> --parallel <n> --budget <2h|30m|90s> --iterations <n> --model <id>`;
+    --repo <path> --parallel <n> --budget <2h|30m|90s|none> --iterations <n> --model <id> --sandbox <seatbelt|bwrap>`;
 
 export const ENV_KEYS = ["CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "GH_TOKEN"] as const;
 

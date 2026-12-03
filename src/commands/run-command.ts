@@ -48,7 +48,8 @@ export const runCommand = async (argv: string[]) => {
   const jobs = plan.briefs.map((brief) => buildJob({ plan, brief, stamp, paths }));
   const controller = new AbortController();
   process.once("SIGINT", () => controller.abort(new Error("Stopped with Ctrl-C")));
-  const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(plan.budgetMs)]);
+  const signal =
+    plan.budgetMs === null ? controller.signal : AbortSignal.any([controller.signal, AbortSignal.timeout(plan.budgetMs)]);
 
   for (const job of jobs) {
     console.log(`start  ${job.branch}  log: ${job.logPath}`);

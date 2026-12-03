@@ -42,6 +42,18 @@ describe("parseRunArgs", () => {
     expect(() => parseRunArgs({ argv: ["--parallel", "0", "a.md"], cwd: "/w" })).toThrow("--parallel");
   });
 
+  it("reads --budget none as no time limit", () => {
+    expect(parseRunArgs({ argv: ["--budget", "none"], cwd: "/w" }).overrides).toEqual({ budgetMs: null });
+  });
+
+  it("reads the sandbox to use", () => {
+    expect(parseRunArgs({ argv: ["--sandbox", "bwrap"], cwd: "/w" }).overrides).toEqual({ sandbox: "bwrap" });
+  });
+
+  it("rejects a sandbox it does not know, listing the ones it does", () => {
+    expect(() => parseRunArgs({ argv: ["--sandbox", "docker"], cwd: "/w" })).toThrow("--sandbox must be one of seatbelt, bwrap");
+  });
+
   it("rejects an unknown flag", () => {
     expect(() => parseRunArgs({ argv: ["--fast", "a.md"], cwd: "/w" })).toThrow("Unknown flag --fast");
   });

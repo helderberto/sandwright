@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { DURATION_UNITS } from "./constants.js";
-import type { CliArgs } from "#shared";
+import { SANDBOXES, type CliArgs, type SandboxKind } from "#shared";
 
 type FlagInput = { readonly args: CliArgs; readonly value: string; readonly cwd: string };
 
@@ -10,6 +10,17 @@ export const parseDuration = (text: string) => {
     throw new Error(`Invalid duration "${text}": use a number with h, m or s, like 2h`);
   }
   return Number(match[1]) * DURATION_UNITS[match[2] as keyof typeof DURATION_UNITS];
+};
+
+export const parseBudget = (text: string) => (text === "none" ? null : parseDuration(text));
+
+const isSandbox = (value: unknown): value is SandboxKind => SANDBOXES.some((sandbox) => sandbox === value);
+
+export const parseSandbox = ({ label, value }: { label: string; value: unknown }): SandboxKind => {
+  if (!isSandbox(value)) {
+    throw new Error(`${label} must be one of ${SANDBOXES.join(", ")}`);
+  }
+  return value;
 };
 
 const parsePositiveInt = ({ label, value }: { label: string; value: string }) => {
@@ -29,7 +40,9 @@ const FLAGS = {
   "--repo": ({ args, value, cwd }: FlagInput) => ({ ...args, repo: resolve(cwd, value) }),
   "--parallel": ({ args, value }: FlagInput) =>
     withOverride({ args, override: { parallel: parsePositiveInt({ label: "--parallel", value }) } }),
-  "--budget": ({ args, value }: FlagInput) => withOverride({ args, override: { budgetMs: parseDuration(value) } }),
+  "--budget": ({ args, value }: FlagInput) => withOverride({ args, override: { budgetMs: parseBudget(value) } }),
+  "--sandbox": ({ args, value }: FlagInput) =>
+    withOverride({ args, override: { sandbox: parseSandbox({ label: "--sandbox", value }) } }),
   "--iterations": ({ args, value }: FlagInput) =>
     withOverride({ args, override: { maxIterations: parsePositiveInt({ label: "--iterations", value }) } }),
   "--model": ({ args, value }: FlagInput) => withOverride({ args, override: { model: value } }),

@@ -22,5 +22,6 @@ export const buildJob = (input: { plan: RunPlan; brief: string; stamp: string; p
     skillsDir: input.paths.skillsDir,
     claudeHome: input.paths.claudeHome,
     setup: input.plan.setup,
+    sandbox: input.plan.sandbox,
   };
 };

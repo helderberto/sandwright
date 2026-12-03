@@ -1,4 +1,4 @@
-import { toSandcastleOptions } from "./sandcastle-runner.js";
+import { SANDBOX_PROVIDERS, toSandcastleOptions } from "./sandcastle-runner.js";
 
 const job = {
   name: "a",
@@ -11,7 +11,8 @@ const job = {
   skillsDir: "/home/me/workspace/agent-skills",
   claudeHome: "/home/me/.cache/sandwright/claude-home",
   setup: ["npm ci"],
-};
+  sandbox: "seatbelt",
+} as const;
 
 const options = toSandcastleOptions(job);
 
@@ -62,5 +63,9 @@ describe("toSandcastleOptions", () => {
       { hostPath: job.skillsDir, sandboxPath: job.skillsDir, readonly: true },
       { hostPath: job.claudeHome, sandboxPath: job.claudeHome, readonly: true },
     ]);
+  });
+
+  it("has a Sandcastle provider for every sandbox sandwright accepts", () => {
+    expect(Object.keys(SANDBOX_PROVIDERS)).toEqual(["seatbelt", "bwrap"]);
   });
 });

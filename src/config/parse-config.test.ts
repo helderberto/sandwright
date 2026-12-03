@@ -14,6 +14,18 @@ describe("parseMachineConfig", () => {
     expect(parseMachineConfig(undefined)).toEqual({ defaults: {} });
   });
 
+  it("reads the sandbox to use", () => {
+    expect(parseMachineConfig({ sandbox: "bwrap" })).toEqual({ defaults: { sandbox: "bwrap" } });
+  });
+
+  it("rejects a sandbox it does not know", () => {
+    expect(() => parseMachineConfig({ sandbox: "docker" })).toThrow("config.json: sandbox must be one of seatbelt, bwrap");
+  });
+
+  it('reads a budget of "none" as no time limit', () => {
+    expect(parseMachineConfig({ defaults: { budget: "none" } })).toEqual({ defaults: { budgetMs: null } });
+  });
+
   it("rejects unknown keys with the file name", () => {
     expect(() => parseMachineConfig({ paralel: 2 })).toThrow('config.json: unknown key "paralel"');
   });
@@ -40,6 +52,10 @@ describe("parseProjectConfig", () => {
 
   it("refuses a value that looks like a token", () => {
     expect(() => parseProjectConfig({ setup: ["echo sk-ant-abc123"] })).toThrow("looks like a token");
+  });
+
+  it("does not let a project choose the sandbox", () => {
+    expect(() => parseProjectConfig({ sandbox: "bwrap" })).toThrow('.sandwright/config.json: unknown key "sandbox"');
   });
 
   it("does not let a project choose the skills folder", () => {

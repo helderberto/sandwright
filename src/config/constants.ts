@@ -2,9 +2,10 @@ import type { RunDefaults } from "#shared";
 
 export const BUILT_IN_DEFAULTS: RunDefaults = {
   parallel: 2,
-  budgetMs: 60 * 60 * 1000,
+  budgetMs: null,
   maxIterations: 10,
   model: "claude-opus-5-5",
+  sandbox: "seatbelt",
 };
 
 export const MACHINE_FILE = "config.json";

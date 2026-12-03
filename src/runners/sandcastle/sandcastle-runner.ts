@@ -1,6 +1,9 @@
 import { claudeCode, run } from "@ai-hero/sandcastle";
+import { bwrap } from "@ai-hero/sandcastle/sandboxes/bwrap";
 import { seatbelt } from "@ai-hero/sandcastle/sandboxes/seatbelt";
-import type { Job, Runner } from "#shared";
+import type { Job, Runner, SandboxKind } from "#shared";
+
+export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<SandboxKind, unknown>;
 
 const SETUP_TIMEOUT_MS = 10 * 60 * 1000;
 
@@ -42,7 +45,7 @@ export const createSandcastleRunner = (env: Record<string, string>): Runner => a
   const result = await run({
     ...options.run,
     agent: claudeCode(job.model, options.agent),
-    sandbox: seatbelt({ env, mounts: options.mounts }),
+    sandbox: SANDBOX_PROVIDERS[job.sandbox]({ env, mounts: options.mounts }),
     signal,
   });
   return { commits: result.commits.length, completed: result.completionSignal !== undefined };

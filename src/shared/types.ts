@@ -1,6 +1,11 @@
+import type { SANDBOXES } from "./constants.js";
+
+export type SandboxKind = (typeof SANDBOXES)[number];
+
 export interface RunDefaults {
   readonly parallel: number;
-  readonly budgetMs: number;
+  readonly budgetMs: number | null;
+  readonly sandbox: SandboxKind;
   readonly maxIterations: number;
   readonly model: string;
 }
@@ -28,6 +33,7 @@ export interface Job {
   readonly skillsDir: string;
   readonly claudeHome: string;
   readonly setup: readonly string[];
+  readonly sandbox: SandboxKind;
 }
 
 export interface Outcome {

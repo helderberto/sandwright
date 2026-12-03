@@ -10,6 +10,12 @@ describe("resolvePlan", () => {
     expect(plan).toEqual({ briefs: ["/w/a.md"], repo: "/w", setup: [], ...BUILT_IN_DEFAULTS });
   });
 
+  it("runs with no time limit and in Seatbelt unless told otherwise", () => {
+    const plan = resolvePlan({ cli, machine: { defaults: {} }, project: { setup: [], defaults: {} } });
+
+    expect(plan).toMatchObject({ budgetMs: null, sandbox: "seatbelt" });
+  });
+
   it("lets the CLI beat the project, the project beat the machine", () => {
     const plan = resolvePlan({
       cli: { ...cli, overrides: { parallel: 5 } },

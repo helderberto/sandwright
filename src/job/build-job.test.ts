@@ -9,8 +9,8 @@ describe("branchFor", () => {
 });
 
 describe("buildJob", () => {
-  it("describes one brief's run without naming any sandbox", () => {
-    const plan = { repo: "/w/repo", maxIterations: 4, model: "claude-opus-5-5", budgetMs: 1000, parallel: 1, briefs: [], setup: ["npm ci"] };
+  it("describes one brief's run, including which sandbox to use", () => {
+    const plan = { repo: "/w/repo", maxIterations: 4, model: "claude-opus-5-5", budgetMs: 1000, parallel: 1, briefs: [], setup: ["npm ci"], sandbox: "seatbelt" } as const;
     const paths = { skillsDir: "/s", claudeHome: "/h", logsDir: "/logs" };
 
     expect(buildJob({ plan, brief: "/w/briefs/a.md", stamp: "s1", paths })).toEqual({
@@ -24,6 +24,7 @@ describe("buildJob", () => {
       skillsDir: "/s",
       claudeHome: "/h",
       setup: ["npm ci"],
+      sandbox: "seatbelt",
     });
   });
 });
