@@ -1,13 +1,5 @@
-pre-commit:
-  parallel: true
-  jobs:
-    - name: lint-staged
-      run: npm run lint:staged
-
-commit-msg:
-  jobs:
-    - name: commitlint
-      run: npm run lint:commit -- {1}
+extends:
+  - node_modules/@helderberto/lefthook-config/lefthook.yml
 
 pre-push:
   parallel: true
