@@ -1,6 +1,5 @@
 import { basename, extname, join } from "node:path";
-import type { RunPlan } from "#plan";
-import type { Job, SetupPaths } from "./types.js";
+import type { Job, RunPlan, SetupPaths } from "#shared";
 
 const slug = (brief: string) =>
   basename(brief, extname(brief))
@@ -22,5 +21,6 @@ export const buildJob = (input: { plan: RunPlan; brief: string; stamp: string; p
     logPath: join(input.paths.logsDir, `${name}-${input.stamp}.log`),
     skillsDir: input.paths.skillsDir,
     claudeHome: input.paths.claudeHome,
+    setup: input.plan.setup,
   };
 };

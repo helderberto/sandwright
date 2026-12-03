@@ -1,6 +1,15 @@
 import { claudeCode, run } from "@ai-hero/sandcastle";
 import { seatbelt } from "@ai-hero/sandcastle/sandboxes/seatbelt";
-import type { Job, Runner } from "#job";
+import type { Job, Runner } from "#shared";
+
+const SETUP_TIMEOUT_MS = 10 * 60 * 1000;
+
+const setupHook = (setup: readonly string[]) => {
+  if (setup.length === 0) {
+    return [];
+  }
+  return [{ command: setup.join(" && "), timeoutMs: SETUP_TIMEOUT_MS }];
+};
 
 const readonlyMount = (path: string) => ({ hostPath: path, sandboxPath: path, readonly: true });
 
@@ -14,7 +23,10 @@ export const toSandcastleOptions = (job: Job) => ({
     logging: { type: "file" as const, path: job.logPath },
     hooks: {
       sandbox: {
-        onSandboxReady: [{ command: `cp -R '${job.claudeHome}/.' "$HOME/"` }],
+        onSandboxReady: [
+          { command: `cp -R '${job.claudeHome}/.' "$HOME/"` },
+          ...setupHook(job.setup),
+        ],
       },
     },
   },

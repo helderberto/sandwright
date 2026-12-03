@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest";
 import { parseDuration, parseRunArgs } from "./parse-run-args.js";
 
 describe("parseDuration", () => {
@@ -14,38 +13,36 @@ describe("parseDuration", () => {
 });
 
 describe("parseRunArgs", () => {
-  it("applies defaults with briefs resolved against the working directory", () => {
+  it("resolves briefs against the working directory and records no overrides by default", () => {
     expect(parseRunArgs({ argv: ["a.md", "b.md"], cwd: "/work/repo" })).toEqual({
       briefs: ["/work/repo/a.md", "/work/repo/b.md"],
       repo: "/work/repo",
-      parallel: 2,
-      budgetMs: 60 * 60 * 1000,
-      maxIterations: 10,
-      model: "claude-opus-5-5",
+      overrides: {},
     });
   });
 
-  it("reads every flag", () => {
-    const plan = parseRunArgs({
+  it("records only the flags that were given", () => {
+    const args = parseRunArgs({
       argv: ["--repo", "../other", "--parallel", "3", "--budget", "2h", "--iterations", "4", "--model", "claude-sonnet-5-5", "x.md"],
       cwd: "/work/repo",
     });
 
-    expect(plan).toEqual({
+    expect(args).toEqual({
       briefs: ["/work/repo/x.md"],
       repo: "/work/other",
-      parallel: 3,
-      budgetMs: 2 * 60 * 60 * 1000,
-      maxIterations: 4,
-      model: "claude-sonnet-5-5",
+      overrides: { parallel: 3, budgetMs: 2 * 60 * 60 * 1000, maxIterations: 4, model: "claude-sonnet-5-5" },
     });
   });
 
-  it("requires at least one brief", () => {
-    expect(() => parseRunArgs({ argv: [], cwd: "/w" })).toThrow("at least one brief");
+  it("allows no briefs, so the project's briefs folder can be used", () => {
+    expect(parseRunArgs({ argv: [], cwd: "/w" })).toEqual({ briefs: [], repo: "/w", overrides: {} });
   });
 
   it("rejects a non-positive count", () => {
     expect(() => parseRunArgs({ argv: ["--parallel", "0", "a.md"], cwd: "/w" })).toThrow("--parallel");
+  });
+
+  it("rejects an unknown flag", () => {
+    expect(() => parseRunArgs({ argv: ["--fast", "a.md"], cwd: "/w" })).toThrow("Unknown flag --fast");
   });
 });

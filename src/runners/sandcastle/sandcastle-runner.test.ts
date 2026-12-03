@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest";
 import { toSandcastleOptions } from "./sandcastle-runner.js";
 
 const job = {
@@ -11,12 +10,13 @@ const job = {
   logPath: "/logs/a-s1.log",
   skillsDir: "/home/me/workspace/agent-skills",
   claudeHome: "/home/me/.cache/sandwright/claude-home",
+  setup: ["npm ci"],
 };
 
 const options = toSandcastleOptions(job);
 
 describe("toSandcastleOptions", () => {
-  it("runs the brief in the target repo on its own branch", () => {
+  it("runs the brief on its own branch, after the project's setup commands", () => {
     expect(options.run).toEqual({
       cwd: "/w/repo",
       promptFile: "/w/briefs/a.md",
@@ -26,10 +26,28 @@ describe("toSandcastleOptions", () => {
       logging: { type: "file", path: "/logs/a-s1.log" },
       hooks: {
         sandbox: {
-          onSandboxReady: [{ command: `cp -R '${job.claudeHome}/.' "$HOME/"` }],
+          onSandboxReady: [
+            { command: `cp -R '${job.claudeHome}/.' "$HOME/"` },
+            { command: "npm ci", timeoutMs: 10 * 60 * 1000 },
+          ],
         },
       },
     });
+  });
+
+  it("runs several setup commands in order, as one hook, since hooks run in parallel", () => {
+    const hooks = toSandcastleOptions({ ...job, setup: ["npm ci", "npm run build"] }).run.hooks.sandbox.onSandboxReady;
+
+    expect(hooks).toEqual([
+      { command: `cp -R '${job.claudeHome}/.' "$HOME/"` },
+      { command: "npm ci && npm run build", timeoutMs: 10 * 60 * 1000 },
+    ]);
+  });
+
+  it("adds no setup hook when the project has none", () => {
+    const hooks = toSandcastleOptions({ ...job, setup: [] }).run.hooks.sandbox.onSandboxReady;
+
+    expect(hooks).toEqual([{ command: `cp -R '${job.claudeHome}/.' "$HOME/"` }]);
   });
 
   it("loads the skills as a plugin and denies pushing", () => {

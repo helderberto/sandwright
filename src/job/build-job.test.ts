@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest";
 import { branchFor, buildJob } from "./build-job.js";
 
 describe("branchFor", () => {
@@ -11,7 +10,7 @@ describe("branchFor", () => {
 
 describe("buildJob", () => {
   it("describes one brief's run without naming any sandbox", () => {
-    const plan = { repo: "/w/repo", maxIterations: 4, model: "claude-opus-5-5", budgetMs: 1000, parallel: 1, briefs: [] };
+    const plan = { repo: "/w/repo", maxIterations: 4, model: "claude-opus-5-5", budgetMs: 1000, parallel: 1, briefs: [], setup: ["npm ci"] };
     const paths = { skillsDir: "/s", claudeHome: "/h", logsDir: "/logs" };
 
     expect(buildJob({ plan, brief: "/w/briefs/a.md", stamp: "s1", paths })).toEqual({
@@ -24,6 +23,7 @@ describe("buildJob", () => {
       logPath: "/logs/a-s1.log",
       skillsDir: "/s",
       claudeHome: "/h",
+      setup: ["npm ci"],
     });
   });
 });

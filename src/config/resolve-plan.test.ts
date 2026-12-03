@@ -1,0 +1,22 @@
+import { BUILT_IN_DEFAULTS } from "./constants.js";
+import { resolvePlan } from "./resolve-plan.js";
+
+const cli = { briefs: ["/w/a.md"], repo: "/w", overrides: {} };
+
+describe("resolvePlan", () => {
+  it("falls back to the built-in defaults", () => {
+    const plan = resolvePlan({ cli, machine: { defaults: {} }, project: { setup: [], defaults: {} } });
+
+    expect(plan).toEqual({ briefs: ["/w/a.md"], repo: "/w", setup: [], ...BUILT_IN_DEFAULTS });
+  });
+
+  it("lets the CLI beat the project, the project beat the machine", () => {
+    const plan = resolvePlan({
+      cli: { ...cli, overrides: { parallel: 5 } },
+      machine: { defaults: { parallel: 3, model: "machine-model", maxIterations: 7 } },
+      project: { setup: ["npm ci"], defaults: { parallel: 4, model: "project-model" } },
+    });
+
+    expect(plan).toMatchObject({ parallel: 5, model: "project-model", maxIterations: 7, setup: ["npm ci"] });
+  });
+});
