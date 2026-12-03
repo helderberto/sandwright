@@ -29,6 +29,18 @@ A worktree holds only what git tracks, so `.env` is missing. Make one from a com
 
 Never copy your real `.env` in. sandwright refuses an env file in `copyToWorktree`, a folder holding one, and a symlink that leads outside the repo, since the agent could read and send what they hold.
 
+## Node and other tools
+
+The agent uses the tools on your `PATH` when you start sandwright, read-only. Which Node it gets depends on how you installed it:
+
+| Installed with | The sandbox gets |
+|---|---|
+| Homebrew, or a system install | that Node |
+| nvm | the version active in your shell: run `nvm use` in the project first |
+| asdf | the version the project's `.tool-versions` pins, since sandwright passes asdf's installs in |
+
+Check with `node --version` in the project before a run. With nvm, that's the version the agent will use.
+
 ## Services on your machine
 
 Seatbelt shares your network, `localhost` included, so tests reach the databases and mail servers you run. Start them before the batch, for example with `docker compose up -d`.
