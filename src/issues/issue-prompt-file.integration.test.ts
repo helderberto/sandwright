@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { it } from '#test-support';
+import { it } from '#/test-support';
 import { BUILT_IN_ISSUE_PROMPT } from './constants.ts';
 import { issuePromptFile } from './issue-prompt-file.ts';
 

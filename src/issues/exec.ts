@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { basename } from 'node:path';
 import { promisify } from 'node:util';
-import { redact } from '#shared';
+import { redact } from '#/shared';
 import type { Exec } from './types.ts';
 
 const execFileAsync = promisify(execFile);

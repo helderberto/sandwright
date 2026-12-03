@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { it } from '#test-support';
+import { it } from '#/test-support';
 import { repoEnvKeys } from './repo-env-keys.ts';
 
 describe('repoEnvKeys', () => {

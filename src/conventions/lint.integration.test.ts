@@ -12,7 +12,7 @@ const inSource = (code: string) => ruleIds({ code, filePath: 'src/job/example.ts
 describe('lint conventions', () => {
   it('accepts code that follows them', async () => {
     await expect(
-      inSource("import { runPool } from '#pool';\nexport const run = runPool;\n"),
+      inSource("import { runPool } from '#/pool';\nexport const run = runPool;\n"),
     ).resolves.toEqual([]);
   });
 

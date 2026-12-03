@@ -1,4 +1,4 @@
-import { it } from '#test-support';
+import { it } from '#/test-support';
 import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

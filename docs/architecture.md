@@ -30,29 +30,29 @@ sequenceDiagram
 
 ## Modules
 
-Each module exposes one small surface through its `index.ts`, imported as `#<module>`.
+Each module exposes one small surface through its `index.ts`, imported as `#/<module>`.
 
 ```mermaid
 flowchart LR
-    cli[cli.ts] --> commands["#commands<br/>runCommand, initCommand"]
-    commands --> config["#config<br/>loadConfig, resolvePlan, findBriefs"]
-    commands --> init["#init<br/>initProject"]
-    commands --> plan["#plan<br/>parseRunArgs"]
-    commands --> host["#host-setup<br/>prepareHost"]
-    commands --> issues["#issues<br/>fetchIssues, publishRun"]
-    commands --> job["#job<br/>buildJob"]
-    commands --> pool["#pool<br/>runPool"]
-    commands --> runners["#runners<br/>createSandcastleRunner"]
-    commands --> summary["#summary<br/>formatSummary"]
+    cli[cli.ts] --> commands["#/commands<br/>runCommand, initCommand"]
+    commands --> config["#/config<br/>loadConfig, resolvePlan, findBriefs"]
+    commands --> init["#/init<br/>initProject"]
+    commands --> plan["#/plan<br/>parseRunArgs"]
+    commands --> host["#/host-setup<br/>prepareHost"]
+    commands --> issues["#/issues<br/>fetchIssues, publishRun"]
+    commands --> job["#/job<br/>buildJob"]
+    commands --> pool["#/pool<br/>runPool"]
+    commands --> runners["#/runners<br/>createSandcastleRunner"]
+    commands --> summary["#/summary<br/>formatSummary"]
     config --> plan
     init --> config
-    config & job & plan & runners & summary --> shared["#shared<br/>Job, Runner, RunPlan, …"]
+    config & job & plan & runners & summary --> shared["#/shared<br/>Job, Runner, RunPlan, …"]
     runners -.-> sandcastle[("@ai-hero/sandcastle")]
 ```
 
-`#config` reads the machine and project files and merges them with the CLI flags ([ADR 0005](./adr/0005-machine-and-project-config.md)). `#shared` holds the types several modules use, such as the sandbox-neutral `Job` and the `Runner` type. Only `#runners` knows about Sandcastle ([ADR 0001](./adr/0001-sandcastle-seatbelt-behind-runner-adapter.md)).
+`#/config` reads the machine and project files and merges them with the CLI flags ([ADR 0005](./adr/0005-machine-and-project-config.md)). `#/shared` holds the types several modules use, such as the sandbox-neutral `Job` and the `Runner` type. Only `#/runners` knows about Sandcastle ([ADR 0001](./adr/0001-sandcastle-seatbelt-behind-runner-adapter.md)).
 
-`#issues` is the only module that talks to GitHub, and only from the host ([ADR 0006](./adr/0006-github-work-on-the-host.md)).
+`#/issues` is the only module that talks to GitHub, and only from the host ([ADR 0006](./adr/0006-github-work-on-the-host.md)).
 
 ## What reaches the sandbox
 

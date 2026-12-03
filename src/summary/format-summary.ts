@@ -1,5 +1,5 @@
 import { basename } from 'node:path';
-import type { Job, Outcome } from '#shared';
+import type { Job, Outcome } from '#/shared';
 
 export interface RunReport {
   readonly job: Pick<Job, 'brief' | 'branch' | 'issue'>;

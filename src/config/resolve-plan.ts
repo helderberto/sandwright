@@ -1,4 +1,4 @@
-import type { CliArgs, RunPlan } from '#shared';
+import type { CliArgs, RunPlan } from '#/shared';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
 import type { LoadedConfig } from './types.ts';
 

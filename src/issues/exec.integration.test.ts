@@ -1,4 +1,4 @@
-import { it } from '#test-support';
+import { it } from '#/test-support';
 import { createExec } from './exec.ts';
 
 describe('createExec', () => {

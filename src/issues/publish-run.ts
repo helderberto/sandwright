@@ -1,4 +1,4 @@
-import { findSecret, type IssueRef } from '#shared';
+import { findSecret, type IssueRef } from '#/shared';
 import { GUARDED_DIR, READY_LABEL } from './constants.ts';
 import type { Exec } from './types.ts';
 

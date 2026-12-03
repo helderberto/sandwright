@@ -13,7 +13,7 @@ import {
   rejectUnknownKeys,
 } from './parse-config.ts';
 import type { ProjectConfig } from './types.ts';
-import { SECRET_PATTERN } from '#shared';
+import { SECRET_PATTERN } from '#/shared';
 
 const rejectAccessWidening = (value: unknown) => {
   if (typeof value === 'string' && SECRET_PATTERN.test(value)) {

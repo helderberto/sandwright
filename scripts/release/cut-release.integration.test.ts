@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { it } from '#test-support';
+import { it } from '#/test-support';
 import { cutRelease } from './cut-release.ts';
 
 const CHANGELOG =

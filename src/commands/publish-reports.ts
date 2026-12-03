@@ -1,6 +1,6 @@
-import { publishRun, type Exec } from '#issues';
-import type { IssueRef } from '#shared';
-import type { RunReport } from '#summary';
+import { publishRun, type Exec } from '#/issues';
+import type { IssueRef } from '#/shared';
+import type { RunReport } from '#/summary';
 
 const issueToPublish = ({ job, outcome }: RunReport): IssueRef | null => {
   if (job.issue === null || outcome instanceof Error) {

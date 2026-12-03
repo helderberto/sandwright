@@ -1,4 +1,4 @@
-import { initProject } from '#init';
+import { initProject } from '#/init';
 
 export const initCommand = async () => {
   const written = await initProject(process.cwd());

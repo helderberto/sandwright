@@ -19,7 +19,7 @@
     "format:check": "prettier --check ."
   },
   "engines": {
-    "node": ">=22.18"
+    "node": ">=24.14"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
@@ -44,7 +44,7 @@
     "sandwright": "bin/sandwright.js"
   },
   "imports": {
-    "#*": "./src/*/index.ts"
+    "#/*": "./src/*/index.ts"
   },
   "commitlint": {
     "extends": [

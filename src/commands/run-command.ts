@@ -9,13 +9,13 @@ import {
   loadConfig,
   PROJECT_ENV_FILE,
   resolvePlan,
-} from '#config';
-import { prepareHost } from '#host-setup';
-import { createExec } from '#issues';
-import { parseRunArgs } from '#plan';
-import { runPool } from '#pool';
-import { createSandcastleRunner } from '#runners';
-import { formatSummary } from '#summary';
+} from '#/config';
+import { prepareHost } from '#/host-setup';
+import { createExec } from '#/issues';
+import { parseRunArgs } from '#/plan';
+import { runPool } from '#/pool';
+import { createSandcastleRunner } from '#/runners';
+import { formatSummary } from '#/summary';
 import { agentEnv } from './agent-env.ts';
 import { MACHINE_PATHS, SEATBELT_TMPDIR } from './constants.ts';
 import { planJobs } from './plan-jobs.ts';

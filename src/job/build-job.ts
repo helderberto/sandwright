@@ -1,5 +1,5 @@
 import { basename, extname, join } from 'node:path';
-import type { IssueRef, Job, RunPlan, SetupPaths } from '#shared';
+import type { IssueRef, Job, RunPlan, SetupPaths } from '#/shared';
 
 const slug = (text: string) =>
   text

@@ -1,4 +1,4 @@
-import type { RunDefaults } from '#shared';
+import type { RunDefaults } from '#/shared';
 import { sandboxFor } from './sandbox-for.ts';
 
 export const BUILT_IN_DEFAULTS: RunDefaults = {

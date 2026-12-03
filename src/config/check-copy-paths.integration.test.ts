@@ -1,6 +1,6 @@
 import { mkdir, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { it } from '#test-support';
+import { it } from '#/test-support';
 import { checkCopyPaths } from './check-copy-paths.ts';
 
 describe('checkCopyPaths', () => {

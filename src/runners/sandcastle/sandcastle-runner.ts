@@ -1,7 +1,7 @@
 import { claudeCode, run } from '@ai-hero/sandcastle';
 import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
 import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
-import type { Job, Runner, SandboxKind } from '#shared';
+import type { Job, Runner, SandboxKind } from '#/shared';
 import { repoEnvKeys } from './repo-env-keys.ts';
 
 export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<

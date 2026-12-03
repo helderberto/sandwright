@@ -1,4 +1,4 @@
-import { it } from '#test-support';
+import { it } from '#/test-support';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { loadConfig } from './load-config.ts';

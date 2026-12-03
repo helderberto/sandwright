@@ -1,6 +1,6 @@
 import { mkdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { BRIEFS_DIR, PROJECT_DIR, PROJECT_FILE, PROJECT_GITIGNORE } from '#config';
+import { BRIEFS_DIR, PROJECT_DIR, PROJECT_FILE, PROJECT_GITIGNORE } from '#/config';
 import { EXAMPLE_BRIEF, STARTER_CONFIG } from './constants.ts';
 
 const EXAMPLE_BRIEF_FILE = `${BRIEFS_DIR}/example.md`;

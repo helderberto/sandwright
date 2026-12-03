@@ -5,9 +5,9 @@ import {
   issuePromptFile,
   type Exec,
   type Issue,
-} from '#issues';
-import { buildJob } from '#job';
-import type { Job, RunPlan, SetupPaths } from '#shared';
+} from '#/issues';
+import { buildJob } from '#/job';
+import type { Job, RunPlan, SetupPaths } from '#/shared';
 
 const parentsOf = (issues: readonly Issue[]) => [
   ...new Set(issues.flatMap(({ parent }) => (parent === null ? [] : [parent]))),

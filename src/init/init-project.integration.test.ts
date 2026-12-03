@@ -1,4 +1,4 @@
-import { it } from '#test-support';
+import { it } from '#/test-support';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { initProject } from './init-project.ts';
