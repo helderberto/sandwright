@@ -1,4 +1,4 @@
-import { nextRelease } from "./next-release.js";
+import { nextRelease } from "./next-release.ts";
 
 const HEADER = "# Changelog\n\nIntro.\n\n";
 const REPO = "https://github.com/me/tool";

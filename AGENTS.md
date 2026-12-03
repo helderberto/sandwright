@@ -8,7 +8,7 @@
 - `src/shared/`: types used by more than one module, imported from `#shared`. A type only one module needs stays in that module.
 - `src/commands/`: the CLI commands, wiring the modules together. `src/cli.ts` only dispatches.
 - `src/runners/<sandbox>/`: one adapter per sandbox. Only adapters import a sandbox library. Adding a sandbox means a new adapter that returns a `Runner` from `#job`.
-- `scripts/<tool>/`: repo and CI tooling, such as the release. Same conventions as `src/`.
+- `scripts/<tool>/`: repo and CI tooling, such as the release. Same conventions as `src/`. Node runs these files as TypeScript itself, with no tsx, so their imports end in `.ts`.
 
 ## Conventions
 

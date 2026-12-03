@@ -1,7 +1,7 @@
 import { appendFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { cutRelease } from "./index.js";
+import { cutRelease } from "./index.ts";
 
 const release = await cutRelease({ dir: process.cwd(), date: new Date().toISOString().slice(0, 10) });
 const output = process.env.GITHUB_OUTPUT;

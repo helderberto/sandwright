@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { nextRelease } from "./next-release.js";
-import type { Release } from "./types.js";
+import { nextRelease } from "./next-release.ts";
+import type { Release } from "./types.ts";
 
 export async function cutRelease({ dir, date }: { dir: string; date: string }): Promise<Release | null> {
   const changelogPath = join(dir, "CHANGELOG.md");

@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { it } from "#test-support";
-import { cutRelease } from "./cut-release.js";
+import { cutRelease } from "./cut-release.ts";
 
 const CHANGELOG = "# Changelog\n\n## [Unreleased]\n\n### Added\n\n- A run command.\n\n[unreleased]: https://github.com/me/tool/commits/main\n";
 

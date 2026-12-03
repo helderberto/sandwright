@@ -1,6 +1,6 @@
-import { bumpOf, bumpVersion } from "./bump-version.js";
-import { MISSING_UNRELEASED } from "./constants.js";
-import type { Release } from "./types.js";
+import { bumpOf, bumpVersion } from "./bump-version.ts";
+import { MISSING_UNRELEASED } from "./constants.ts";
+import type { Release } from "./types.ts";
 
 const UNRELEASED = /## \[Unreleased\]\n([\s\S]*?)(?=\n## \[|\n\[unreleased\]:)/;
 const UNRELEASED_LINK = /^\[unreleased\]: (\S+?)\/(?:commits|compare)\/\S+$/m;

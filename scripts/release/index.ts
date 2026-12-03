@@ -1,4 +1,4 @@
-export { bumpOf, bumpVersion } from "./bump-version.js";
-export { cutRelease } from "./cut-release.js";
-export { nextRelease } from "./next-release.js";
-export type { Bump, Release } from "./types.js";
+export { bumpOf, bumpVersion } from "./bump-version.ts";
+export { cutRelease } from "./cut-release.ts";
+export { nextRelease } from "./next-release.ts";
+export type { Bump, Release } from "./types.ts";

@@ -1,4 +1,4 @@
-import { bumpOf, bumpVersion } from "./bump-version.js";
+import { bumpOf, bumpVersion } from "./bump-version.ts";
 
 describe("bumpOf", () => {
   it("takes the largest bump among the sections", () => {

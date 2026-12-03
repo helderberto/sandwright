@@ -1,5 +1,5 @@
-import { BUMPS, SECTION_BUMPS } from "./constants.js";
-import type { Bump } from "./types.js";
+import { BUMPS, SECTION_BUMPS } from "./constants.ts";
+import type { Bump } from "./types.ts";
 
 function isSection(name: string): name is keyof typeof SECTION_BUMPS {
   return Object.hasOwn(SECTION_BUMPS, name);

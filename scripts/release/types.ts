@@ -1,4 +1,4 @@
-import type { BUMPS } from "./constants.js";
+import type { BUMPS } from "./constants.ts";
 
 export type Bump = (typeof BUMPS)[number];
 
