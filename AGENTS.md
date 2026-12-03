@@ -14,6 +14,7 @@
 - Files in `kebab-case`. Each source file has its test beside it: `build-job.ts`, `build-job.test.ts`.
 - Tests with Vitest, test-first. `describe`, `it`, `expect`, `vi` and the hooks are globals: don't import them. Mocks, timers, env and global stubs reset after each test (`vitest.config.ts`, `src/test-support/setup.ts`).
 - Unit tests are `*.test.ts`: no filesystem, git or network. Tests that touch those are `*.integration.test.ts`, and take a fresh folder from the `tempDir` fixture: `import { it } from "#test-support"`, then `it("…", async ({ tempDir }) => …)`.
+- Prefer `vi.spyOn` to replace a dependency. Use `vi.mock` only when a spy can't reach it, such as an ES module's own exports. Spies and mocks reset after each test.
 - No mutation: no `let`, no `push`, no reassigned fields. Build new values with spread, `map`, `filter` or recursion. Types are `readonly`, so the compiler catches a slip. Pure functions are easier to unit test.
 - Strongly typed. `as const` objects or string unions, never enums.
 - Named exports and imports only: no `export default`, no `export *`. A barrel names everything it exposes. Config files that a tool reads by default export are the only exception.
