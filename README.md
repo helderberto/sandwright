@@ -1,4 +1,9 @@
-# sandwright
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/banner-dark.png">
+    <img alt="sandwright" src="./docs/assets/banner-light.png">
+  </picture>
+</h1>
 
 **The loop that works through your tasks inside a sandbox, without asking for permission.**
 
