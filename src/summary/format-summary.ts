@@ -1,5 +1,5 @@
 import { basename } from "node:path";
-import type { Job, Outcome } from "#job";
+import type { Job, Outcome } from "#shared";
 
 export interface RunReport {
   job: Pick<Job, "brief" | "branch">;
@@ -13,8 +13,15 @@ const status = (outcome: Outcome | Error) => {
   return outcome.completed ? "done" : "incomplete";
 };
 
-const detail = (outcome: Outcome | Error) =>
-  outcome instanceof Error ? outcome.message : `${outcome.commits} ${outcome.commits === 1 ? "commit" : "commits"}`;
+const detail = (outcome: Outcome | Error) => {
+  if (outcome instanceof Error && outcome.name === "TimeoutError") {
+    return "budget exceeded";
+  }
+  if (outcome instanceof Error) {
+    return outcome.message;
+  }
+  return `${outcome.commits} ${outcome.commits === 1 ? "commit" : "commits"}`;
+};
 
 export const formatSummary = (reports: RunReport[]) =>
   reports.map(({ job, outcome }) =>
