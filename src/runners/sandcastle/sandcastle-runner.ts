@@ -1,0 +1,37 @@
+import { claudeCode, run } from "@ai-hero/sandcastle";
+import { seatbelt } from "@ai-hero/sandcastle/sandboxes/seatbelt";
+import type { Job, Runner } from "#job";
+
+const readonlyMount = (path: string) => ({ hostPath: path, sandboxPath: path, readonly: true });
+
+export const toSandcastleOptions = (job: Job) => ({
+  run: {
+    cwd: job.repo,
+    promptFile: job.brief,
+    maxIterations: job.maxIterations,
+    name: job.name,
+    branchStrategy: { type: "branch" as const, branch: job.branch },
+    logging: { type: "file" as const, path: job.logPath },
+    hooks: {
+      sandbox: {
+        onSandboxReady: [{ command: `cp -R '${job.claudeHome}/.' "$HOME/"` }],
+      },
+    },
+  },
+  agent: {
+    extraArgs: ["--plugin-dir", job.skillsDir],
+    config: { permissions: { deny: ["Bash(git push:*)"] } },
+  },
+  mounts: [readonlyMount(job.skillsDir), readonlyMount(job.claudeHome)],
+});
+
+export const createSandcastleRunner = (env: Record<string, string>): Runner => async (job, signal) => {
+  const options = toSandcastleOptions(job);
+  const result = await run({
+    ...options.run,
+    agent: claudeCode(job.model, options.agent),
+    sandbox: seatbelt({ env, mounts: options.mounts }),
+    signal,
+  });
+  return { commits: result.commits.length, completed: result.completionSignal !== undefined };
+};
