@@ -1,7 +1,7 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/banner-dark.png">
-    <img alt="sandwright" src="./docs/assets/banner-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/banner/banner-dark.png">
+    <img alt="sandwright" src="./docs/assets/banner/banner-light.png">
   </picture>
 </h1>
 

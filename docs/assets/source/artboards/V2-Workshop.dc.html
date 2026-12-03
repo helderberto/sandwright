@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sandwright direction 2, Workshop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A44F2C}a:hover{color:#1E1A17}
+</style>
+</helmet>
+<div style="width: 1280px; height: 900px; box-sizing: border-box; padding: 64px 72px; background: #F4EEE6; color: #1E1A17; font-family: Archivo, system-ui, sans-serif; display: flex; flex-direction: column; gap: 40px">
+  <div style="display: flex; justify-content: space-between; align-items: baseline">
+    <p style="margin: 0; font-size: 14px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: #5E554C">Direction 2 · Workshop</p>
+    <p style="margin: 0; font-size: 15px; color: #5E554C">Mood: crafted, hands-on, a tool you own</p>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 32px">
+    <svg width="160" height="160" viewBox="0 0 100 100" role="img" aria-label="A trowel whose blade carries an engraved branch fork">
+      <rect x="44" y="4" width="12" height="26" rx="6" fill="#1E1A17"></rect>
+      <rect x="45" y="28" width="10" height="9" fill="#C0623B"></rect>
+      <path d="M50 37 L82 55 Q78 83 50 97 Q22 83 18 55 Z" fill="#E3C99A" stroke="#1E1A17" stroke-width="3" stroke-linejoin="round"></path>
+      <path d="M50 88 L50 52 M50 72 L37 58 M50 72 L63 58" stroke="#1E1A17" stroke-width="3.5" stroke-linecap="round" fill="none"></path>
+    </svg>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 92px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; text-transform: uppercase">Sandwright</span>
+      <span style="font-size: 20px; font-weight: 500; color: #5E554C">A maker's tool for agents that build while you're away.</span>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; flex-grow: 1">
+    <div style="display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; gap: 12px">
+        <div style="flex: 1; height: 72px; border-radius: 4px; background: #F4EEE6; border: 2px solid #1E1A17"></div>
+        <div style="flex: 1; height: 72px; border-radius: 4px; background: #E3C99A"></div>
+        <div style="flex: 1; height: 72px; border-radius: 4px; background: #C0623B"></div>
+        <div style="flex: 1; height: 72px; border-radius: 4px; background: #4F6B4A"></div>
+        <div style="flex: 1; height: 72px; border-radius: 4px; background: #1E1A17"></div>
+      </div>
+      <p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #5E554C">#F4EEE6 · #E3C99A · #C0623B · #4F6B4A · #1E1A17</p>
+      <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3B342E">Paper, sand, clay and ink, with square corners like a workbench. Archivo in heavy capitals for the name, IBM Plex Mono for everything a terminal prints.</p>
+      <code style="margin-top: auto; padding: 16px 20px; border-radius: 4px; background: #1E1A17; color: #F4EEE6; font-family: 'IBM Plex Mono', monospace; font-size: 15px; line-height: 1.8; display: flex; flex-direction: column">
+        <span style="color: #C9BBA8">$ sandwright run --parallel 3</span>
+        <span><span style="color: #8FBF85">done</span>        dark-mode.md  3 commits</span>
+        <span><span style="color: #E3C99A">incomplete</span>  search.md     1 commit</span>
+      </code>
+    </div>
+    <div style="width: 560px; height: 280px; border-radius: 4px; overflow: hidden; position: relative; background: #E3C99A; border: 2px solid #1E1A17; box-sizing: border-box">
+      <svg width="556" height="276" viewBox="0 0 556 276" aria-hidden="true" style="position: absolute; inset: 0">
+        <path d="M0 220 L120 180 L240 214 L380 170 L556 210 V276 H0 Z" fill="#D2B07A"></path>
+        <path d="M0 250 L160 222 L300 246 L556 230 V276 H0 Z" fill="#C0623B"></path>
+      </svg>
+      <div style="position: relative; padding: 36px 40px; display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 38px; font-weight: 800; letter-spacing: -0.03em; text-transform: uppercase">Sandwright</span>
+        <span style="font-size: 18px; font-weight: 500; max-width: 400px; line-height: 1.35">Hand Claude Code a stack of briefs at night. Wake up to a branch for each.</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sandwright palette, type and CLI</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A44F2C}a:hover{color:#1E1A17}
+</style>
+</helmet>
+<div style="width: 1440px; height: 780px; box-sizing: border-box; padding: 64px 80px; background: #F4EEE6; color: #1E1A17; font-family: Archivo, system-ui, sans-serif; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px">
+  <div style="display: flex; flex-direction: column; gap: 40px">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; text-transform: uppercase">Palette</h2>
+      <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3B342E">Paper, sand, clay and ink, from a workbench. Clay is the one accent: the ferrule, links, one word. Never body text on paper below 18px.</p>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{ swatches }}" as="s" hint-placeholder-count="8">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="height: 64px; border-radius: 4px; border: 2px solid #1E1A17; background: {{ s.hex }}"></div>
+            <span style="font-size: 14px; font-weight: 500">{{ s.name }}</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #5E554C">{{ s.hex }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; text-transform: uppercase">Type</h2>
+      <span style="font-size: 34px; font-weight: 800; letter-spacing: -0.03em; text-transform: uppercase">Archivo ExtraBold · name</span>
+      <span style="font-size: 19px; font-weight: 500; color: #3B342E">Archivo Medium · headings, docs and the dashboard</span>
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 16px; color: #3B342E">IBM Plex Mono · commands, branches, logs</span>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; text-transform: uppercase">The summary, dark</h2>
+      <div style="background: #1E1A17; color: #F4EEE6; border-radius: 4px; padding: 22px 26px; font-family: 'IBM Plex Mono', monospace; font-size: 15px; line-height: 1.9; display: flex; flex-direction: column">
+        <span style="color: #C9BBA8">$ sandwright run --parallel 3 --budget 2h</span>
+        <span><span style="color: #8FBF85">done      </span>  dark-mode.md  3 commits</span>
+        <span><span style="color: #E3C99A">incomplete</span>  search.md     1 commit</span>
+        <span><span style="color: #E08A66">failed    </span>  fix-login.md  budget exceeded</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; text-transform: uppercase">The summary, light</h2>
+      <div style="background: #FFFFFF; border: 2px solid #1E1A17; border-radius: 4px; padding: 22px 26px; font-family: 'IBM Plex Mono', monospace; font-size: 15px; line-height: 1.9; display: flex; flex-direction: column">
+        <span style="color: #5E554C">$ sandwright run --parallel 3 --budget 2h</span>
+        <span><span style="color: #4F6B4A">done      </span>  dark-mode.md  3 commits</span>
+        <span><span style="color: #8A6420">incomplete</span>  search.md     1 commit</span>
+        <span><span style="color: #A44F2C">failed    </span>  fix-login.md  budget exceeded</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":780}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      swatches: [
+        { name: 'Paper', hex: '#F4EEE6' },
+        { name: 'Sand', hex: '#E3C99A' },
+        { name: 'Dune', hex: '#D2B07A' },
+        { name: 'Clay', hex: '#C0623B' },
+        { name: 'Moss', hex: '#4F6B4A' },
+        { name: 'Stone', hex: '#5E554C' },
+        { name: 'Bark', hex: '#3A302A' },
+        { name: 'Ink', hex: '#1E1A17' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
