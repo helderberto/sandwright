@@ -12,6 +12,8 @@ export const BUILT_IN_DEFAULTS: RunDefaults = {
 export const MACHINE_FILE = 'config.json';
 export const PROJECT_DIR = '.sandwright';
 export const PROJECT_FILE = '.sandwright/config.json';
+export const PROJECT_ENV_FILE = '.sandwright/.env';
+export const PROJECT_GITIGNORE = '.sandwright/.gitignore';
 export const BRIEFS_DIR = '.sandwright/briefs';
 
 export const ACCESS_KEY_PATTERN = /mount|token|secret|password|api[_-]?key|credential/i;

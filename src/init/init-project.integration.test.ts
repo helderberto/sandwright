@@ -4,12 +4,17 @@ import { join } from 'node:path';
 import { initProject } from './init-project.ts';
 
 describe('initProject', () => {
-  it('creates .sandwright with a config and an example brief, and lists what it wrote', async ({
+  it('creates .sandwright with a config, a .gitignore for its .env and an example brief, and lists what it wrote', async ({
     tempDir: repo,
   }) => {
     const written = await initProject(repo);
 
-    expect(written).toEqual(['.sandwright/config.json', '.sandwright/briefs/example.md']);
+    expect(written).toEqual([
+      '.sandwright/config.json',
+      '.sandwright/.gitignore',
+      '.sandwright/briefs/example.md',
+    ]);
+    expect(await readFile(join(repo, '.sandwright', '.gitignore'), 'utf8')).toBe('.env\n');
     expect(JSON.parse(await readFile(join(repo, '.sandwright', 'config.json'), 'utf8'))).toEqual({
       setup: [],
       defaults: {},

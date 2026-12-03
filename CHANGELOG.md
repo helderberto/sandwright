@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A project can keep its own agent tokens in `.sandwright/.env`. They win over `~/.config/sandwright/env`, key by key. `sandwright init` adds a `.sandwright/.gitignore` that keeps the file out of git.
+
 ### Changed
 
 - The sandbox now defaults to your platform: Seatbelt on macOS, Bubblewrap on Linux and WSL2. You no longer set `sandbox` on Linux.

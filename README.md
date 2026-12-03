@@ -33,7 +33,7 @@ echo 'CLAUDE_CODE_OAUTH_TOKEN=<token>' > ~/.config/sandwright/env
 chmod 600 ~/.config/sandwright/env
 ```
 
-That's the only token the agent needs. `--issues` pushes and opens pull requests with your own `gh` login, on your machine.
+That's the only token the agent needs. A project can use its own in `.sandwright/.env` instead, which `sandwright init` keeps out of git. `--issues` pushes and opens pull requests with your own `gh` login, on your machine.
 
 **3. Set up a project**
 
@@ -156,9 +156,10 @@ Each setting lives in one place, chosen by whose it is:
 |---|---|---|
 | `.sandwright/config.json` | yes | this repo's `setup` commands, `copyToWorktree`, `env` and run `defaults` |
 | `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir` and your run `defaults` |
+| `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's tokens: `CLAUDE_CODE_OAUTH_TOKEN`, and `GH_TOKEN` only for briefs that call `gh` themselves |
 
-A CLI flag beats the project file, which beats the machine file, which beats the built-in default.
+A CLI flag beats the project file, which beats the machine file, which beats the built-in default. Tokens work the same way, key by key: `.sandwright/.env`, then `~/.config/sandwright/env`, then your shell's environment.
 
 `defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations` and `model`. `skillsDir` defaults to `~/workspace/agent-skills`.
 
@@ -201,7 +202,7 @@ Sandcastle already supports E2B, Daytona, Modal and Vercel, so those are the eas
 The walls are real, but they aren't complete:
 
 - **The network is open.** An agent could send code out. Only run briefs or issues on repos where that risk is acceptable.
-- **The agent sees its tokens.** What's in `~/.config/sandwright/env` reaches every run, so keep each token narrow. No other secret does: sandwright blanks whatever Sandcastle would load from a repo's `.sandcastle/.env`.
+- **The agent sees its tokens.** What's in `.sandwright/.env` or `~/.config/sandwright/env` reaches every run, so keep each token narrow. No other secret does: sandwright blanks whatever Sandcastle would load from a repo's `.sandcastle/.env`.
 - **Issue text is input you didn't write.** On a public repo anyone can open an issue, and its text could steer the agent. Label `agent-ready` only issues you've read. `--issues <n>` runs any issue you name.
 - **CI runs the agent's code.** A pushed branch runs your workflows. sandwright won't push a branch that changes `.github/`, but changed tests and scripts still run in CI. Keep deploy secrets in environments that need approval.
 - **The secret check is a net, not a wall.** Before pushing, sandwright looks for the agent's own tokens and token-shaped strings in the lines it added. A secret in another shape gets through, so review a draft pull request before you mark it ready.
