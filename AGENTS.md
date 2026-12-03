@@ -16,7 +16,8 @@
 - Files in `kebab-case`. Each source file has its test beside it: `build-job.ts`, `build-job.test.ts`.
 - Node runs `src/`, `bin/` and `scripts/` as TypeScript itself, with no loader: relative imports end in `.ts`, and `erasableSyntaxOnly` refuses syntax Node can't strip.
 - Tests with Vitest, test-first. `describe`, `it`, `expect`, `vi` and the hooks are globals: don't import them. Mocks, timers, env and global stubs reset after each test (`vitest.config.ts`, `src/test-support/setup.ts`).
-- Unit tests are `*.test.ts`: no filesystem, git or network. Tests that touch those are `*.integration.test.ts`, and take a fresh folder from the `tempDir` fixture: `import { it } from '#/test-support'`, then `it('…', async ({ tempDir }) => …)`.
+- Unit tests are `*.test.ts`: no filesystem, git or network.
+- Tests that touch those are `*.integration.test.ts`. Each takes a fresh folder from the `tempDir` fixture: `import { it } from '#/test-support'`, then `it('…', async ({ tempDir }) => …)`.
 - Prefer `vi.spyOn` to replace a dependency. Use `vi.mock` only when a spy can't reach it, such as an ES module's own exports. Spies and mocks reset after each test.
 - No mutation: no `let`, no `push`, no reassigned fields. Build new values with spread, `map`, `filter` or recursion. Types are `readonly`, so the compiler catches a slip. Pure functions are easier to unit test.
 - Strongly typed. `as const` objects or string unions, never enums.
@@ -29,7 +30,8 @@
 
 - Conventional commits. The `commit-msg` hook checks them with commitlint.
 - A change people notice gets an entry under `## [Unreleased]` in `CHANGELOG.md`, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) sections, written for its user.
-- Each push to main releases what `[Unreleased]` lists. The sections pick the [SemVer](https://semver.org/spec/v2.0.0.html) bump: `Removed` is major, `Added`, `Changed` and `Deprecated` are minor, `Fixed` and `Security` are patch. Before 1.0.0, major counts as minor. An empty `[Unreleased]` releases nothing.
+- Each push to main releases what `[Unreleased]` lists. An empty `[Unreleased]` releases nothing.
+- Its sections pick the [SemVer](https://semver.org/spec/v2.0.0.html) bump: `Removed` is major, `Added`, `Changed` and `Deprecated` are minor, `Fixed` and `Security` are patch. Before 1.0.0, major counts as minor.
 
 ## Docs
 

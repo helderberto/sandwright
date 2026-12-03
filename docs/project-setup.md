@@ -2,7 +2,7 @@
 
 A run starts from a fresh git worktree, in a sandbox that can't see your home folder. Whatever the project needs to install, build and test must reach it through `.sandwright/config.json`.
 
-These recipes come from running sandwright on a pnpm monorepo.
+These recipes come from running Sandcastle on a pnpm monorepo.
 
 Start with `sandwright init`, which creates the file and an example brief.
 

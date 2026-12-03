@@ -11,7 +11,7 @@ sequenceDiagram
     participant Host as host-setup
     participant Pool as pool
     participant Runner as runners/sandcastle
-    participant Agent as Claude Code in Seatbelt
+    participant Agent as Claude Code in the sandbox
 
     You->>CLI: briefs or --issues, repo, --parallel, --budget
     CLI->>CLI: load machine and project config, resolve the plan
@@ -50,7 +50,9 @@ flowchart LR
     runners -.-> sandcastle[("@ai-hero/sandcastle")]
 ```
 
-`#/config` reads the machine and project files and merges them with the CLI flags ([ADR 0005](./adr/0005-machine-and-project-config.md)). `#/shared` holds the types several modules use, such as the sandbox-neutral `Job` and the `Runner` type. Only `#/runners` knows about Sandcastle ([ADR 0001](./adr/0001-sandcastle-seatbelt-behind-runner-adapter.md)).
+`#/config` reads the machine and project files and merges them with the CLI flags ([ADR 0005](./adr/0005-machine-and-project-config.md)).
+
+The modules share types through `#/shared`, such as the sandbox-neutral `Job` and the `Runner` type. Only `#/runners` knows about Sandcastle ([ADR 0001](./adr/0001-sandcastle-seatbelt-behind-runner-adapter.md)).
 
 `#/issues` is the only module that talks to GitHub, and only from the host ([ADR 0006](./adr/0006-github-work-on-the-host.md)).
 
@@ -62,11 +64,11 @@ flowchart LR
         agents["~/AGENTS.md"]
         rules["~/.claude/rules"]
         skills["~/workspace/agent-skills"]
-        env["~/.config/sandwright/env"]
+        env[".sandwright/.env<br/>or ~/.config/sandwright/env"]
         project[".sandwright/config.json"]
         stage["~/.cache/sandwright/claude-home"]
     end
-    subgraph sandbox[Seatbelt sandbox]
+    subgraph sandbox["Sandbox: Seatbelt or Bubblewrap"]
         home["private $HOME"]
         claude[Claude Code]
         wt[worktree]
@@ -75,7 +77,7 @@ flowchart LR
     rules --> stage
     stage -- "read-only mount, copied by hook" --> home
     skills -- "read-only mount, --plugin-dir" --> claude
-    env -- "seatbelt env" --> claude
+    env -- "sandbox env" --> claude
     project -- "env, copyToWorktree" --> wt
     claude --> wt
 ```
@@ -84,12 +86,14 @@ Why a staged copy and not `~` itself: [ADR 0003](./adr/0003-stage-claude-home-in
 
 Nothing else gets in:
 
-- The env file's tokens reach only the sandbox. sandwright parses the file without loading it into its own process, so `gh` and `git` on the host keep your login.
+- The env files' tokens reach only the sandbox. sandwright parses the files without loading them into its own process, so `gh` and `git` on the host keep your login.
 - Sandcastle loads a repo's `.sandcastle/.env` and fills its empty keys from the host's environment. sandwright blanks every one of those keys in the sandbox.
 - Issue text goes in as prompt values, which Sandcastle never runs as shell.
 - `copyToWorktree` is checked on disk before a run: no env file inside a copied folder, and no symlink out of the repo.
 
-What comes out is checked too. Before pushing an issue's branch, sandwright refuses one that changes `.github/` or adds a token-shaped string or one of the agent's own tokens.
+What comes out is checked too. Inside the run, git's own config blocks every `git push` ([ADR 0007](./adr/0007-vendor-neutral-agents.md)), so the work leaves only through sandwright.
+
+Before pushing an issue's branch, sandwright refuses one that changes `.github/` or adds a token-shaped string or one of the agent's own tokens.
 
 Errors from `gh` and `git` are masked before they reach the terminal.
 

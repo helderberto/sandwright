@@ -33,7 +33,11 @@ echo 'CLAUDE_CODE_OAUTH_TOKEN=<token>' > ~/.config/sandwright/env
 chmod 600 ~/.config/sandwright/env
 ```
 
-That's the only token the agent needs. A project can use its own in `.sandwright/.env` instead, which `sandwright init` keeps out of git. `--issues` pushes and opens pull requests with your own `gh` login, on your machine.
+That's the only token the agent needs.
+
+A project can keep its own token in `.sandwright/.env` instead, and `sandwright init` keeps that file out of git.
+
+GitHub work stays with you: `--issues` pushes and opens pull requests with your own `gh` login, on your machine.
 
 **3. Set up a project**
 
@@ -123,7 +127,7 @@ The agent sees only what sandwright hands it:
 |---|---|---|
 | your rules | `~/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.claude/rules` | copied into the sandbox's private home |
 | your skills | [agent-skills](https://github.com/helderberto/agent-skills) | mounted read-only, loaded as a plugin |
-| its login | `~/.config/sandwright/env` | env variables |
+| its login | `.sandwright/.env` or `~/.config/sandwright/env` | env variables |
 | the project | its git-tracked files, plus `copyToWorktree` and `env` from `.sandwright/config.json` | its own worktree |
 | the task | a brief, or an issue with its spec | the prompt |
 
@@ -170,7 +174,9 @@ A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push
 ## Choose a sandbox
 
 > [!WARNING]
-> sandwright only runs agents inside a sandbox, and has no way to turn it off. The agents skip permission prompts because the sandbox is the safety boundary. Without one, an agent with no prompts could read your keys, push your code, or touch any repo on your machine.
+> sandwright only runs agents inside a sandbox, and has no way to turn it off.
+>
+> The agents skip permission prompts because the sandbox is the safety boundary. Without one, an agent with no prompts could read your keys, push your code, or touch any repo on your machine.
 
 sandwright runs agents through [Sandcastle](https://github.com/mattpocock/sandcastle), which is what I use. It doesn't replace Sandcastle or the sandbox: they isolate the agent, and sandwright decides what runs.
 
@@ -204,12 +210,12 @@ Sandcastle already supports E2B, Daytona, Modal and Vercel, so those are the eas
 The walls are real, but they aren't complete:
 
 - **The network is open.** An agent could send code out. Only run briefs or issues on repos where that risk is acceptable.
-- **The agent sees its tokens.** What's in `.sandwright/.env` or `~/.config/sandwright/env` reaches every run, so keep each token narrow. No other secret does: sandwright blanks whatever Sandcastle would load from a repo's `.sandcastle/.env`.
+- **The agent sees its tokens.** Each token in `.sandwright/.env` or `~/.config/sandwright/env` reaches every run, so keep them narrow. No other secret does: sandwright blanks a repo's `.sandcastle/.env`.
 - **Issue text is input you didn't write.** On a public repo anyone can open an issue, and its text could steer the agent. Label `agent-ready` only issues you've read. `--issues <n>` runs any issue you name.
 - **CI runs the agent's code.** A pushed branch runs your workflows. sandwright won't push a branch that changes `.github/`, but changed tests and scripts still run in CI. Keep deploy secrets in environments that need approval.
-- **The secret check is a net, not a wall.** Before pushing, sandwright looks for the agent's own tokens and token-shaped strings in the lines it added. A secret in another shape gets through, so review a draft pull request before you mark it ready.
+- **The secret check is a net, not a wall.** Before pushing, sandwright scans the added lines for the agent's tokens and token-shaped strings. A secret in another shape gets through, so review each draft pull request.
 - **A cloned repo can't widen access.** sandwright refuses a project file that holds a token, a secret-named env variable, a mount, a path outside the repo, a folder holding an env file, or a sandbox choice.
-- **The agent's pushes are blocked by token, not by rule.** sandwright blocks `git push` in the sandbox twice: in git's config, for any agent, and in Claude Code's settings. An agent can get around both. A token without push rights is the real block. `--issues` pushes from your machine instead, after the run.
+- **A token without push rights is the real block.** Inside the sandbox, git's config and Claude Code's settings both block `git push`, but an agent can get around them. `--issues` pushes from your machine instead, after the run.
 
 ## Why I built it
 
@@ -229,7 +235,9 @@ So I flipped it around. Instead of trusting the agent, trust the walls around it
 | How many at once | one, while I watch | as many as I allow |
 | When I review | all day, in pieces | once, when it's done |
 
-The walls come from [Sandcastle](https://github.com/mattpocock/sandcastle), which runs each agent in macOS's Seatbelt sandbox. sandwright adds the parts I need every day: my skills and rules inside the sandbox, tasks in parallel, a budget, and a summary when it's over.
+The walls come from [Sandcastle](https://github.com/mattpocock/sandcastle), which runs each agent in Seatbelt on macOS or Bubblewrap on Linux.
+
+On top of those walls, sandwright adds the parts I need every day: my skills and rules inside the sandbox, tasks in parallel, a budget, and a summary when it's over.
 
 A night with it looks like this:
 

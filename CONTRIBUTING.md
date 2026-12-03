@@ -29,7 +29,9 @@ npm test
 
 sandwright's safety comes from what the agent can't reach.
 
-A change that lets something new into the sandbox, such as a file, a token or a mount, needs to say what and why in the pull request, and usually an ADR. [What reaches the sandbox](./docs/architecture.md#what-reaches-the-sandbox) shows what gets in today.
+So a change that lets something new into the sandbox, such as a file, a token or a mount, says what and why in its pull request. It usually needs an ADR too.
+
+[What reaches the sandbox](./docs/architecture.md#what-reaches-the-sandbox) shows what gets in today.
 
 ## Releases
 
