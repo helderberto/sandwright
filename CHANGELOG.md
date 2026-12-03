@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-03
+
 ### Added
 
 - `sandwright --help`, `-h` or `help` prints every command and option with its default, plus examples, the config and token files, and where logs go. It works after any command too, as in `sandwright run --help`.
@@ -73,7 +75,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.3.2...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/helderberto/sandwright/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/helderberto/sandwright/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/helderberto/sandwright/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/helderberto/sandwright/compare/v0.2.0...v0.3.0
