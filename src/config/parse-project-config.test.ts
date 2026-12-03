@@ -1,4 +1,4 @@
-import { parseProjectConfig } from './parse-project-config.js';
+import { parseProjectConfig } from './parse-project-config.ts';
 
 describe('parseProjectConfig', () => {
   const EMPTY = { setup: [], copyToWorktree: [], env: {}, defaults: {} };

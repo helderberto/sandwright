@@ -4,15 +4,15 @@ import {
   ENV_FILE_PATTERN,
   ENV_TEMPLATE_PATTERN,
   PROJECT_FILE,
-} from './constants.js';
+} from './constants.ts';
 import {
   asRecord,
   isRecord,
   parseDefaults,
   parseString,
   rejectUnknownKeys,
-} from './parse-config.js';
-import type { ProjectConfig } from './types.js';
+} from './parse-config.ts';
+import type { ProjectConfig } from './types.ts';
 import { SECRET_PATTERN } from '#shared';
 
 const rejectAccessWidening = (value: unknown) => {

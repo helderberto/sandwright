@@ -1,7 +1,7 @@
 import { it } from '#test-support';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { initProject } from './init-project.js';
+import { initProject } from './init-project.ts';
 
 describe('initProject', () => {
   it('creates .sandwright with a config and an example brief, and lists what it wrote', async ({

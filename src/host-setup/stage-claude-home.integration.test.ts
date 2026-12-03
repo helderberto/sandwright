@@ -1,7 +1,7 @@
 import { it } from '#test-support';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { stageClaudeHome } from './stage-claude-home.js';
+import { stageClaudeHome } from './stage-claude-home.ts';
 
 describe('stageClaudeHome', () => {
   it('copies AGENTS.md, CLAUDE.md and rules into the target', async ({ tempDir: dir }) => {

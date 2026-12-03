@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { DURATION_UNITS } from './constants.js';
+import { DURATION_UNITS } from './constants.ts';
 import { SANDBOXES, type CliArgs, type SandboxKind } from '#shared';
 
 type FlagInput = { readonly args: CliArgs; readonly value: string; readonly cwd: string };

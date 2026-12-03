@@ -1,4 +1,4 @@
-import { parseMachineConfig } from './parse-config.js';
+import { parseMachineConfig } from './parse-config.ts';
 
 describe('parseMachineConfig', () => {
   it('reads the skills folder and run defaults', () => {

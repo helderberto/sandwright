@@ -2,7 +2,7 @@ import { it } from '#test-support';
 import { execFileSync } from 'node:child_process';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { excludeSandcastleDir } from './exclude-sandcastle-dir.js';
+import { excludeSandcastleDir } from './exclude-sandcastle-dir.ts';
 
 describe('excludeSandcastleDir', () => {
   const initRepo = async (dir: string) => {

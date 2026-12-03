@@ -1,4 +1,4 @@
-import { findSecret } from './find-secret.js';
+import { findSecret } from './find-secret.ts';
 
 describe('findSecret', () => {
   it.each([

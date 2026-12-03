@@ -1,7 +1,7 @@
 import { mkdir, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { it } from '#test-support';
-import { checkCopyPaths } from './check-copy-paths.js';
+import { checkCopyPaths } from './check-copy-paths.ts';
 
 describe('checkCopyPaths', () => {
   it('accepts folders without env files, and skips what node_modules holds', async ({

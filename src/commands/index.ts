@@ -1,3 +1,3 @@
-export { USAGE } from './constants.js';
-export { initCommand } from './init-command.js';
-export { runCommand } from './run-command.js';
+export { USAGE } from './constants.ts';
+export { initCommand } from './init-command.ts';
+export { runCommand } from './run-command.ts';

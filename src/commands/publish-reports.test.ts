@@ -1,4 +1,4 @@
-import { publishReports } from './publish-reports.js';
+import { publishReports } from './publish-reports.ts';
 
 const job = (issue: { number: number; title: string } | null) => ({
   brief: '/p.md',

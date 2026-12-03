@@ -1,2 +1,2 @@
-export { formatSummary } from './format-summary.js';
-export type { RunReport } from './format-summary.js';
+export { formatSummary } from './format-summary.ts';
+export type { RunReport } from './format-summary.ts';

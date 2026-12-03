@@ -1,4 +1,4 @@
-import { fetchIssues, fetchSpec } from './github-issues.js';
+import { fetchIssues, fetchSpec } from './github-issues.ts';
 
 const raw = (overrides: Record<string, unknown>) => ({
   number: 1,

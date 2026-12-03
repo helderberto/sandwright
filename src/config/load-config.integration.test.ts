@@ -1,7 +1,7 @@
 import { it } from '#test-support';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { loadConfig } from './load-config.js';
+import { loadConfig } from './load-config.ts';
 
 describe('loadConfig', () => {
   it("reads the machine file and the repo's .sandwright/config.json", async ({ tempDir: dir }) => {

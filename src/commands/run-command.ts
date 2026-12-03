@@ -8,9 +8,9 @@ import { parseRunArgs } from '#plan';
 import { runPool } from '#pool';
 import { createSandcastleRunner } from '#runners';
 import { formatSummary } from '#summary';
-import { ENV_KEYS, MACHINE_PATHS, SEATBELT_TMPDIR } from './constants.js';
-import { planJobs } from './plan-jobs.js';
-import { publishReports } from './publish-reports.js';
+import { ENV_KEYS, MACHINE_PATHS, SEATBELT_TMPDIR } from './constants.ts';
+import { planJobs } from './plan-jobs.ts';
+import { publishReports } from './publish-reports.ts';
 
 const stampNow = () => new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
 

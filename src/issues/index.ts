@@ -1,7 +1,7 @@
-export { READY_LABEL } from './constants.js';
-export { createExec } from './exec.js';
-export { fetchIssues, fetchSpec } from './github-issues.js';
-export { issuePromptArgs } from './prompt-args.js';
-export { issuePromptFile } from './issue-prompt-file.js';
-export { publishRun } from './publish-run.js';
-export type { Exec, Issue, Spec } from './types.js';
+export { READY_LABEL } from './constants.ts';
+export { createExec } from './exec.ts';
+export { fetchIssues, fetchSpec } from './github-issues.ts';
+export { issuePromptArgs } from './prompt-args.ts';
+export { issuePromptFile } from './issue-prompt-file.ts';
+export { publishRun } from './publish-run.ts';
+export type { Exec, Issue, Spec } from './types.ts';

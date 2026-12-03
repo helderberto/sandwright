@@ -1,4 +1,4 @@
-import { parseDuration, parseRunArgs } from './parse-run-args.js';
+import { parseDuration, parseRunArgs } from './parse-run-args.ts';
 
 describe('parseDuration', () => {
   it('reads hours, minutes and seconds', () => {

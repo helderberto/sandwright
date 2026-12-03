@@ -1,1 +1,1 @@
-export { runPool } from './run-pool.js';
+export { runPool } from './run-pool.ts';

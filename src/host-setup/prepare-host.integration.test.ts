@@ -2,7 +2,7 @@ import { it } from '#test-support';
 import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { prepareHost } from './prepare-host.js';
+import { prepareHost } from './prepare-host.ts';
 
 describe('prepareHost', () => {
   it('excludes .sandcastle/ in the repo, stages the Claude home and creates the logs dir', async ({

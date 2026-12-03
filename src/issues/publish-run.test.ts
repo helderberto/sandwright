@@ -1,4 +1,4 @@
-import { publishRun } from './publish-run.js';
+import { publishRun } from './publish-run.ts';
 
 describe('publishRun', () => {
   it('pushes the branch, opens a draft PR that closes the issue, and takes the issue off the ready list', async () => {

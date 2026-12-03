@@ -1,5 +1,5 @@
 import { it } from '#test-support';
-import { createExec } from './exec.js';
+import { createExec } from './exec.ts';
 
 describe('createExec', () => {
   it('runs a command in a folder and returns its output', async ({ tempDir }) => {

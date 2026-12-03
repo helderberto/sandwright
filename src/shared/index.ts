@@ -1,6 +1,6 @@
-export { SANDBOXES, SECRET_PATTERN } from './constants.js';
-export { findSecret } from './find-secret.js';
-export { redact } from './redact.js';
+export { SANDBOXES, SECRET_PATTERN } from './constants.ts';
+export { findSecret } from './find-secret.ts';
+export { redact } from './redact.ts';
 export type {
   CliArgs,
   IssueRef,
@@ -11,4 +11,4 @@ export type {
   RunPlan,
   SandboxKind,
   SetupPaths,
-} from './types.js';
+} from './types.ts';

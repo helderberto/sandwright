@@ -1,7 +1,7 @@
 import { it } from '#test-support';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { findBriefs } from './find-briefs.js';
+import { findBriefs } from './find-briefs.ts';
 
 describe('findBriefs', () => {
   it('lists the Markdown briefs in .sandwright/briefs, sorted', async ({ tempDir: repo }) => {

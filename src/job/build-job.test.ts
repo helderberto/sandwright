@@ -1,4 +1,4 @@
-import { branchFor, buildJob } from './build-job.js';
+import { branchFor, buildJob } from './build-job.ts';
 
 describe('branchFor', () => {
   it('names the branch after a name and a stamp', () => {

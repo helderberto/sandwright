@@ -1,7 +1,7 @@
 import { readdir, realpath, stat } from 'node:fs/promises';
 import { basename, join, relative, sep } from 'node:path';
-import { PROJECT_FILE } from './constants.js';
-import { isEnvFile } from './parse-project-config.js';
+import { PROJECT_FILE } from './constants.ts';
+import { isEnvFile } from './parse-project-config.ts';
 
 // A package's own files aren't the project's secrets, and node_modules is too big to walk.
 const SKIPPED = new Set(['node_modules', '.git']);

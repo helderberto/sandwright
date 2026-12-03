@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { PROJECT_FILE } from './constants.js';
-import { parseMachineConfig } from './parse-config.js';
-import { parseProjectConfig } from './parse-project-config.js';
-import type { LoadedConfig } from './types.js';
+import { PROJECT_FILE } from './constants.ts';
+import { parseMachineConfig } from './parse-config.ts';
+import { parseProjectConfig } from './parse-project-config.ts';
+import type { LoadedConfig } from './types.ts';
 
 const readJson = async ({ path, label }: { path: string; label: string }): Promise<unknown> => {
   const text = await readFile(path, 'utf8').catch((error: NodeJS.ErrnoException) => {

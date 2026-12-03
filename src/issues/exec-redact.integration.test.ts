@@ -1,5 +1,5 @@
 import { it } from '#test-support';
-import { createExec } from './exec.js';
+import { createExec } from './exec.ts';
 
 describe('createExec errors', () => {
   it('never prints a token from the command output', async ({ tempDir }) => {

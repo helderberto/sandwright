@@ -1,6 +1,6 @@
 import type { CliArgs, RunPlan } from '#shared';
-import { BUILT_IN_DEFAULTS } from './constants.js';
-import type { LoadedConfig } from './types.js';
+import { BUILT_IN_DEFAULTS } from './constants.ts';
+import type { LoadedConfig } from './types.ts';
 
 export const resolvePlan = ({
   cli,

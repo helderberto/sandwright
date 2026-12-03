@@ -1,5 +1,5 @@
-import { BUILT_IN_DEFAULTS } from './constants.js';
-import { resolvePlan } from './resolve-plan.js';
+import { BUILT_IN_DEFAULTS } from './constants.ts';
+import { resolvePlan } from './resolve-plan.ts';
 
 const cli = { briefs: ['/w/a.md'], repo: '/w', overrides: {}, issues: null };
 

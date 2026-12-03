@@ -1,4 +1,4 @@
-import { issuePromptArgs } from './prompt-args.js';
+import { issuePromptArgs } from './prompt-args.ts';
 
 const issue = { number: 670, title: 'Businesses sort in the API', body: 'Do it', parent: 669 };
 

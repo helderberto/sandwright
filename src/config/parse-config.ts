@@ -1,7 +1,7 @@
 import { parseBudget, parseSandbox } from '#plan';
 import type { RunDefaults } from '#shared';
-import { MACHINE_FILE } from './constants.js';
-import type { MachineConfig } from './types.js';
+import { MACHINE_FILE } from './constants.ts';
+import type { MachineConfig } from './types.ts';
 
 type Raw = Record<string, unknown>;
 

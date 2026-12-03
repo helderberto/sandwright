@@ -1,4 +1,4 @@
-import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-runner.js';
+import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-runner.ts';
 
 const job = {
   name: 'a',

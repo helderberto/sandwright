@@ -1,6 +1,6 @@
 import { findSecret, type IssueRef } from '#shared';
-import { GUARDED_DIR, READY_LABEL } from './constants.js';
-import type { Exec } from './types.js';
+import { GUARDED_DIR, READY_LABEL } from './constants.ts';
+import type { Exec } from './types.ts';
 
 const fileWithSecret = ({ diff, secrets }: { diff: string; secrets: readonly string[] }) =>
   diff.split('\n').reduce<{ file: string; found: string | null }>(

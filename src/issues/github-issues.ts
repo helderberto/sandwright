@@ -1,5 +1,5 @@
-import { ISSUE_FIELDS, LIST_LIMIT, READY_LABEL, SPEC_FIELDS } from './constants.js';
-import type { Exec, Issue, Spec } from './types.js';
+import { ISSUE_FIELDS, LIST_LIMIT, READY_LABEL, SPEC_FIELDS } from './constants.ts';
+import type { Exec, Issue, Spec } from './types.ts';
 
 interface RawIssue {
   readonly number: number;

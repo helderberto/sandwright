@@ -1,4 +1,4 @@
-import { redact } from './redact.js';
+import { redact } from './redact.ts';
 
 describe('redact', () => {
   it('hides credentials in URLs and token-shaped strings', () => {

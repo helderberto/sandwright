@@ -1,4 +1,4 @@
-import { runPool } from './run-pool.js';
+import { runPool } from './run-pool.ts';
 
 describe('runPool', () => {
   it('never runs more than the limit at once and keeps input order', async () => {

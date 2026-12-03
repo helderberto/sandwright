@@ -15,7 +15,7 @@ sandwright run --issues --parallel 3 --budget 2h
 
 ## Quick start
 
-You need Node 22 or later, Claude Code, and a [sandbox](#choose-a-sandbox): macOS 14 or later has one built in.
+You need Node 22.18 or later, Claude Code, and a [sandbox](#choose-a-sandbox): macOS 14 or later has one built in.
 
 **1. Install**
 

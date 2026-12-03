@@ -1,5 +1,5 @@
-import { NO_SPEC } from './constants.js';
-import type { Issue, Spec } from './types.js';
+import { NO_SPEC } from './constants.ts';
+import type { Issue, Spec } from './types.ts';
 
 const specText = (spec: Spec | null) => {
   if (spec === null) {

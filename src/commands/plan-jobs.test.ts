@@ -1,4 +1,4 @@
-import { planJobs } from './plan-jobs.js';
+import { planJobs } from './plan-jobs.ts';
 
 const plan = {
   repo: '/w/repo',

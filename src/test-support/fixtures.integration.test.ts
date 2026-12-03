@@ -1,5 +1,5 @@
 import { readdir, stat } from 'node:fs/promises';
-import { it } from './fixtures.js';
+import { it } from './fixtures.ts';
 
 const seen: string[] = [];
 

@@ -1,4 +1,4 @@
-import { MIN_SECRET_LENGTH, SECRET_PATTERN } from './constants.js';
+import { MIN_SECRET_LENGTH, SECRET_PATTERN } from './constants.ts';
 
 export const findSecret = ({ text, secrets }: { text: string; secrets: readonly string[] }) =>
   SECRET_PATTERN.test(text) ||

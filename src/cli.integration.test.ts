@@ -1,0 +1,15 @@
+import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+
+const cli = fileURLToPath(new URL('./cli.ts', import.meta.url));
+
+describe('cli', () => {
+  it('runs on Node alone, with no TypeScript loader', async () => {
+    const result = await promisify(execFile)(process.execPath, [cli], {
+      env: { PATH: process.env.PATH, NODE_OPTIONS: '' },
+    }).catch((error: { code: number; stderr: string }) => error);
+
+    expect(result).toMatchObject({ code: 1, stderr: expect.stringContaining('Usage:') });
+  });
+});

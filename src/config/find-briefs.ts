@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { BRIEFS_DIR } from './constants.js';
+import { BRIEFS_DIR } from './constants.ts';
 
 export const findBriefs = async (repo: string) => {
   const dir = join(repo, BRIEFS_DIR);

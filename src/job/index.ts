@@ -1,1 +1,1 @@
-export { buildJob } from './build-job.js';
+export { buildJob } from './build-job.ts';

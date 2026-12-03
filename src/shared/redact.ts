@@ -1,4 +1,4 @@
-import { SECRET_PATTERN } from './constants.js';
+import { SECRET_PATTERN } from './constants.ts';
 
 const URL_CREDENTIALS = /\/\/[^/\s@]+@/g;
 const SECRETS = new RegExp(SECRET_PATTERN.source, 'g');

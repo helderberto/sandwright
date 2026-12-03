@@ -1,4 +1,4 @@
-import { formatSummary } from './format-summary.js';
+import { formatSummary } from './format-summary.ts';
 
 describe('formatSummary', () => {
   it('prints one line per run with branch and commit count, or the error', () => {
