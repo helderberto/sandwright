@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest";
 import { runPool } from "./run-pool.js";
 
 describe("runPool", () => {
@@ -31,5 +30,23 @@ describe("runPool", () => {
       expect.objectContaining({ message: "boom" }),
       2,
     ]);
+  });
+});
+
+describe("runPool scheduling", () => {
+  it("starts the next item as soon as any lane frees up", async () => {
+    const started: string[] = [];
+    const delays = { slow: 40, fast: 5, queued: 5 } as const;
+    const worker = async (name: keyof typeof delays) => {
+      started.push(name);
+      await new Promise((resolve) => setTimeout(resolve, delays[name]));
+      return name;
+    };
+
+    const pending = runPool({ items: ["slow", "fast", "queued"] as const, limit: 2 }, worker);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(started).toEqual(["slow", "fast", "queued"]);
+    await expect(pending).resolves.toEqual(["slow", "fast", "queued"]);
   });
 });
