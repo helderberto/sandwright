@@ -3,3 +3,4 @@ package-lock.json
 docs/assets/
 # Docs are edited by hand and revised with /hb:revise; Prettier would pad every table.
 *.md
+eslint-suppressions.json

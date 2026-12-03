@@ -1,4 +1,5 @@
 import { ESLint } from 'eslint';
+import { check, resolveConfig } from 'prettier';
 
 const eslint = new ESLint({ cwd: process.cwd() });
 
@@ -9,6 +10,11 @@ const ruleIds = async ({ code, filePath }: { code: string; filePath: string }) =
 
 const inSource = (code: string) => ruleIds({ code, filePath: 'src/job/example.ts' });
 
+const isFormatted = async (code: string) => {
+  const filepath = 'src/job/example.ts';
+  return check(code, { ...(await resolveConfig(filepath)), filepath });
+};
+
 describe('lint conventions', () => {
   it('accepts code that follows them', async () => {
     await expect(
@@ -17,17 +23,17 @@ describe('lint conventions', () => {
   });
 
   it('formats with Prettier: single quotes', async () => {
-    await expect(inSource('export const a = "x";\n')).resolves.toContain('prettier/prettier');
+    await expect(isFormatted('export const a = "x";\n')).resolves.toBe(false);
   });
 
   it('formats with Prettier: semicolons at the end', async () => {
-    await expect(inSource("export const a = 'x'\n")).resolves.toContain('prettier/prettier');
+    await expect(isFormatted("export const a = 'x'\n")).resolves.toBe(false);
   });
 
   it('forbids reaching into another module past its barrel', async () => {
     await expect(
       inSource('import { runPool } from "../pool/run-pool.js";\nexport const run = runPool;\n'),
-    ).resolves.toContain('no-restricted-imports');
+    ).resolves.toContain('no-restricted-syntax');
   });
 
   it('forbids an if without braces', async () => {
@@ -39,7 +45,7 @@ describe('lint conventions', () => {
   it('forbids more than two parameters', async () => {
     await expect(
       inSource('export const f = (a: number, b: number, c: number) => a + b + c;\n'),
-    ).resolves.toContain('@typescript-eslint/max-params');
+    ).resolves.toContain('helderberto/max-params');
   });
 
   it('forbids let and push in source files', async () => {
@@ -70,7 +76,7 @@ describe('lint conventions', () => {
 
   it('forbids export default, so imports keep the exported name', async () => {
     await expect(inSource('const f = () => 1;\nexport default f;\n')).resolves.toContain(
-      'no-restricted-syntax',
+      'import-x/no-default-export',
     );
   });
 

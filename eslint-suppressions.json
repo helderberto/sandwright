@@ -1,0 +1,7 @@
+{
+  "bin/sandwright.js": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  }
+}
