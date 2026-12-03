@@ -232,7 +232,7 @@ For people and coding agents alike. Start with [AGENTS.md](./AGENTS.md): every c
 
 ```bash
 npm install
-npx lefthook install      # git hooks: lint, commit messages, tests before push
+npm run hooks:install     # git hooks: lint, commit messages, tests before push
 npm test                  # all tests
 npm run test:unit         # fast, no filesystem or git
 npm run test:integration  # real files and git, in temp folders

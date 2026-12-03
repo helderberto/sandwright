@@ -3,12 +3,12 @@ pre-commit:
   jobs:
     - name: lint
       glob: "*.{ts,js}"
-      run: npx --no -- eslint {staged_files}
+      run: npm run lint:staged -- {staged_files}
 
 commit-msg:
   jobs:
     - name: commitlint
-      run: npx --no -- commitlint --edit {1}
+      run: npm run lint:commit -- {1}
 
 pre-push:
   parallel: true

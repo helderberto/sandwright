@@ -12,7 +12,10 @@
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "lint": "eslint .",
-    "release:cut": "tsx scripts/release/main.ts"
+    "release:cut": "tsx scripts/release/main.ts",
+    "lint:staged": "eslint",
+    "lint:commit": "commitlint --edit",
+    "hooks:install": "lefthook install"
   },
   "engines": {
     "node": ">=22"

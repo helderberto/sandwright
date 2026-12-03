@@ -8,7 +8,7 @@
 - `src/shared/`: types used by more than one module, imported from `#shared`. A type only one module needs stays in that module.
 - `src/commands/`: the CLI commands, wiring the modules together. `src/cli.ts` only dispatches.
 - `src/runners/<sandbox>/`: one adapter per sandbox. Only adapters import a sandbox library. Adding a sandbox means a new adapter that returns a `Runner` from `#job`.
-- `scripts/<tool>/`: repo tooling, such as the release. Same conventions as `src/`.
+- `scripts/<tool>/`: repo and CI tooling, such as the release. Same conventions as `src/`.
 
 ## Conventions
 
@@ -36,7 +36,8 @@
 
 ## Commands
 
+- Node is pinned in `.tool-versions`, for asdf and CI. Run tools through npm scripts, never `npx`, so only the pinned packages in the lockfile run.
 - `npm test`, or `npm run test:unit` and `npm run test:integration`
 - `npm run lint`: ESLint enforces these conventions, see `eslint.config.js`
 - `npm run typecheck`
-- `npx lefthook install`, once per clone: `.npmrc` skips install scripts, so hooks don't install themselves. Pre-commit lints staged files, pre-push runs typecheck and tests.
+- `npm run hooks:install`, once per clone: `.npmrc` skips install scripts, so hooks don't install themselves. Pre-commit lints staged files, pre-push runs typecheck and tests.
