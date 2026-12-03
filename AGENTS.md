@@ -17,7 +17,7 @@
 
 ## Docs
 
-- Documents live in `docs/`. Decisions live in `docs/adr/` as `NNNN-<slug>.md`: write one with `/hb:to-adr`.
+- Documents live in `docs/`, linked from `docs/index.md`. Decisions live in `docs/adr/` as `NNNN-<slug>.md`: write one with `/hb:to-adr`, then add it to the index.
 - Explain flows and structure with Mermaid diagrams.
 - After writing or changing docs, README included, run `/hb:revise` on them.
 

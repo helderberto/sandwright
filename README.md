@@ -112,4 +112,4 @@ npm test          # vitest
 npm run typecheck
 ```
 
-How it fits together: [docs/architecture.md](./docs/architecture.md). Decisions: [docs/adr/](./docs/adr/). Conventions: [AGENTS.md](./AGENTS.md).
+How it works and why: [docs](./docs/index.md).
