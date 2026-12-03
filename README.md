@@ -272,4 +272,4 @@ Fixes and ideas are welcome: [CONTRIBUTING.md](./CONTRIBUTING.md) gets you from 
 
 ## License
 
-[MIT](./LICENSE)
+[MIT License](./LICENSE) © [Helder Berto](https://github.com/helderberto)
