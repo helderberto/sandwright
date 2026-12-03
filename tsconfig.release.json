@@ -1,0 +1,7 @@
+{
+  // scripts/release predates noUncheckedIndexedAccess and moves to @helderberto/release next.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noUncheckedIndexedAccess": false },
+  "include": ["scripts/release"],
+  "exclude": []
+}
