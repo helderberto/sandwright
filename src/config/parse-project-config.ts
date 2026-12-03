@@ -1,0 +1,95 @@
+import { isAbsolute } from 'node:path';
+import {
+  ACCESS_KEY_PATTERN,
+  ENV_FILE_PATTERN,
+  ENV_TEMPLATE_PATTERN,
+  PROJECT_FILE,
+} from './constants.js';
+import {
+  asRecord,
+  isRecord,
+  parseDefaults,
+  parseString,
+  rejectUnknownKeys,
+} from './parse-config.js';
+import type { ProjectConfig } from './types.js';
+import { SECRET_PATTERN } from '#shared';
+
+const rejectAccessWidening = (value: unknown) => {
+  if (typeof value === 'string' && SECRET_PATTERN.test(value)) {
+    throw new Error(
+      `${PROJECT_FILE}: a value looks like a token. Keep secrets in ~/.config/sandwright/env`,
+    );
+  }
+  if (Array.isArray(value)) {
+    value.forEach(rejectAccessWidening);
+    return;
+  }
+  if (!isRecord(value)) {
+    return;
+  }
+  for (const [key, inner] of Object.entries(value)) {
+    if (ACCESS_KEY_PATTERN.test(key)) {
+      throw new Error(`${PROJECT_FILE} must not hold secrets or mounts: "${key}"`);
+    }
+    rejectAccessWidening(inner);
+  }
+};
+
+const parseList = ({ path, value }: { path: string; value: unknown }) => {
+  const list = value ?? [];
+  if (!Array.isArray(list)) {
+    throw new Error(`${PROJECT_FILE}: ${path} must be a list`);
+  }
+  return list.map((item, i) =>
+    parseString({ file: PROJECT_FILE, path: `${path}[${i}]`, value: item }),
+  );
+};
+
+const isInsideRepo = (path: string) =>
+  !isAbsolute(path) && !path.startsWith('~') && !path.split(/[\\/]/).includes('..');
+
+export const isEnvFile = (path: string) => {
+  const name = path.split(/[\\/]/).at(-1) ?? '';
+  return ENV_FILE_PATTERN.test(name) && !ENV_TEMPLATE_PATTERN.test(name);
+};
+
+const parseRepoPaths = (value: unknown) =>
+  parseList({ path: 'copyToWorktree', value }).map((path, i) => {
+    const at = `${PROJECT_FILE}: copyToWorktree[${i}]`;
+    if (!isInsideRepo(path)) {
+      throw new Error(`${at} must be a path inside the repo, got "${path}"`);
+    }
+    if (isEnvFile(path)) {
+      throw new Error(
+        `${at} must not be an env file, got "${path}". Make one from a template in setup`,
+      );
+    }
+    return path;
+  });
+
+const parseEnv = (value: unknown): Readonly<Record<string, string>> =>
+  Object.fromEntries(
+    Object.entries(asRecord({ file: PROJECT_FILE, path: 'env', value })).map(([key, inner]) => {
+      if (typeof inner !== 'string') {
+        throw new Error(`${PROJECT_FILE}: env.${key} must be a string`);
+      }
+      return [key, inner];
+    }),
+  );
+
+export const parseProjectConfig = (value: unknown): ProjectConfig => {
+  rejectAccessWidening(value);
+  const raw = asRecord({ file: PROJECT_FILE, path: '', value });
+  rejectUnknownKeys({
+    file: PROJECT_FILE,
+    raw,
+    allowed: ['setup', 'copyToWorktree', 'env', 'defaults'],
+  });
+  return {
+    setup: parseList({ path: 'setup', value: raw.setup }),
+    copyToWorktree: parseRepoPaths(raw.copyToWorktree),
+    env: parseEnv(raw.env),
+    defaults: parseDefaults({ file: PROJECT_FILE, value: raw.defaults }),
+  };
+};

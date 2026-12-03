@@ -18,6 +18,7 @@ describe('parseRunArgs', () => {
       briefs: ['/work/repo/a.md', '/work/repo/b.md'],
       repo: '/work/repo',
       overrides: {},
+      issues: null,
     });
   });
 
@@ -48,6 +49,7 @@ describe('parseRunArgs', () => {
         maxIterations: 4,
         model: 'claude-sonnet-5-5',
       },
+      issues: null,
     });
   });
 
@@ -56,6 +58,7 @@ describe('parseRunArgs', () => {
       briefs: [],
       repo: '/w',
       overrides: {},
+      issues: null,
     });
   });
 
@@ -86,6 +89,22 @@ describe('parseRunArgs', () => {
   it('rejects an unknown flag', () => {
     expect(() => parseRunArgs({ argv: ['--fast', 'a.md'], cwd: '/w' })).toThrow(
       'Unknown flag --fast',
+    );
+  });
+
+  it('reads --issues alone as every ready issue', () => {
+    expect(parseRunArgs({ argv: ['--issues'], cwd: '/w' }).issues).toEqual([]);
+  });
+
+  it('reads the issue numbers after --issues, then the other flags', () => {
+    const args = parseRunArgs({ argv: ['--issues', '670', '671', '--parallel', '2'], cwd: '/w' });
+
+    expect(args).toMatchObject({ issues: [670, 671], overrides: { parallel: 2 } });
+  });
+
+  it('refuses briefs and issues together', () => {
+    expect(() => parseRunArgs({ argv: ['a.md', '--issues', '670'], cwd: '/w' })).toThrow(
+      'Pass brief files or --issues, not both',
     );
   });
 });

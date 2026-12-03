@@ -1,19 +1,22 @@
 import { parseBudget, parseSandbox } from '#plan';
 import type { RunDefaults } from '#shared';
-import {
-  ACCESS_KEY_PATTERN,
-  MACHINE_FILE,
-  PROJECT_FILE,
-  TOKEN_VALUE_PATTERN,
-} from './constants.js';
-import type { MachineConfig, ProjectConfig } from './types.js';
+import { MACHINE_FILE } from './constants.js';
+import type { MachineConfig } from './types.js';
 
 type Raw = Record<string, unknown>;
 
-const isRecord = (value: unknown): value is Raw =>
+export const isRecord = (value: unknown): value is Raw =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const asRecord = ({ file, path, value }: { file: string; path: string; value: unknown }): Raw => {
+export const asRecord = ({
+  file,
+  path,
+  value,
+}: {
+  file: string;
+  path: string;
+  value: unknown;
+}): Raw => {
   if (value === undefined) {
     return {};
   }
@@ -23,7 +26,7 @@ const asRecord = ({ file, path, value }: { file: string; path: string; value: un
   return value;
 };
 
-const rejectUnknownKeys = ({
+export const rejectUnknownKeys = ({
   file,
   raw,
   allowed,
@@ -39,7 +42,15 @@ const rejectUnknownKeys = ({
   }
 };
 
-const parseString = ({ file, path, value }: { file: string; path: string; value: unknown }) => {
+export const parseString = ({
+  file,
+  path,
+  value,
+}: {
+  file: string;
+  path: string;
+  value: unknown;
+}) => {
   if (typeof value !== 'string' || value.trim() === '') {
     throw new Error(`${file}: ${path} must be a non-empty string`);
   }
@@ -55,7 +66,13 @@ const parseCount = ({ file, path, value }: { file: string; path: string; value: 
 
 const DEFAULT_KEYS = ['parallel', 'budget', 'iterations', 'model'] as const;
 
-const parseDefaults = ({ file, value }: { file: string; value: unknown }): Partial<RunDefaults> => {
+export const parseDefaults = ({
+  file,
+  value,
+}: {
+  file: string;
+  value: unknown;
+}): Partial<RunDefaults> => {
   const raw = asRecord({ file, path: 'defaults', value });
   rejectUnknownKeys({ file, raw, allowed: DEFAULT_KEYS });
   return {
@@ -78,27 +95,6 @@ const parseDefaults = ({ file, value }: { file: string; value: unknown }): Parti
   };
 };
 
-const rejectAccessWidening = (value: unknown) => {
-  if (typeof value === 'string' && TOKEN_VALUE_PATTERN.test(value)) {
-    throw new Error(
-      `${PROJECT_FILE}: a value looks like a token. Keep secrets in ~/.config/sandwright/env`,
-    );
-  }
-  if (Array.isArray(value)) {
-    value.forEach(rejectAccessWidening);
-    return;
-  }
-  if (!isRecord(value)) {
-    return;
-  }
-  for (const [key, inner] of Object.entries(value)) {
-    if (ACCESS_KEY_PATTERN.test(key)) {
-      throw new Error(`${PROJECT_FILE} must not hold secrets, env or mounts: "${key}"`);
-    }
-    rejectAccessWidening(inner);
-  }
-};
-
 export const parseMachineConfig = (value: unknown): MachineConfig => {
   const raw = asRecord({ file: MACHINE_FILE, path: '', value });
   rejectUnknownKeys({ file: MACHINE_FILE, raw, allowed: ['skillsDir', 'sandbox', 'defaults'] });
@@ -114,21 +110,5 @@ export const parseMachineConfig = (value: unknown): MachineConfig => {
         ? {}
         : { sandbox: parseSandbox({ label: `${MACHINE_FILE}: sandbox`, value: raw.sandbox }) }),
     },
-  };
-};
-
-export const parseProjectConfig = (value: unknown): ProjectConfig => {
-  rejectAccessWidening(value);
-  const raw = asRecord({ file: PROJECT_FILE, path: '', value });
-  rejectUnknownKeys({ file: PROJECT_FILE, raw, allowed: ['setup', 'defaults'] });
-  const setup = raw.setup ?? [];
-  if (!Array.isArray(setup)) {
-    throw new Error(`${PROJECT_FILE}: setup must be a list of commands`);
-  }
-  return {
-    setup: setup.map((command, i) =>
-      parseString({ file: PROJECT_FILE, path: `setup[${i}]`, value: command }),
-    ),
-    defaults: parseDefaults({ file: PROJECT_FILE, value: raw.defaults }),
   };
 };

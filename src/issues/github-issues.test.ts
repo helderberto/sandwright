@@ -1,0 +1,85 @@
+import { fetchIssues, fetchSpec } from './github-issues.js';
+
+const raw = (overrides: Record<string, unknown>) => ({
+  number: 1,
+  title: 'Title',
+  body: 'Body',
+  labels: [{ name: 'agent-ready' }],
+  blockedBy: { nodes: [] },
+  parent: null,
+  ...overrides,
+});
+
+describe('fetchIssues', () => {
+  it('picks open agent-ready issues whose blockers are all closed, lowest number first', async () => {
+    const gh = vi.fn(async () =>
+      JSON.stringify([
+        raw({ number: 671, parent: { number: 669 } }),
+        raw({ number: 670, blockedBy: { nodes: [{ state: 'CLOSED' }] } }),
+        raw({ number: 668, blockedBy: { nodes: [{ state: 'OPEN' }] } }),
+        raw({ number: 667, labels: [{ name: 'hitl' }] }),
+      ]),
+    );
+
+    const issues = await fetchIssues({ gh, numbers: [] });
+
+    expect(issues).toEqual([
+      { number: 670, title: 'Title', body: 'Body', parent: null },
+      { number: 671, title: 'Title', body: 'Body', parent: 669 },
+    ]);
+    expect(gh).toHaveBeenCalledWith([
+      'issue',
+      'list',
+      '--state',
+      'open',
+      '--limit',
+      '300',
+      '--json',
+      'number,title,body,labels,blockedBy,parent',
+    ]);
+  });
+
+  it('takes the issues named, whatever their label or blockers', async () => {
+    const gh = vi.fn(async (args: readonly string[]) =>
+      JSON.stringify(raw({ number: Number(args[2]), labels: [] })),
+    );
+
+    const issues = await fetchIssues({ gh, numbers: [12, 7] });
+
+    expect(issues.map(({ number }) => number)).toEqual([7, 12]);
+    expect(gh).toHaveBeenCalledWith([
+      'issue',
+      'view',
+      '12',
+      '--json',
+      'number,title,body,labels,blockedBy,parent',
+    ]);
+  });
+});
+
+describe('fetchSpec', () => {
+  it('reads the parent spec with its comments', async () => {
+    const gh = vi.fn(async () =>
+      JSON.stringify({
+        number: 669,
+        title: 'Sortable tables',
+        body: 'Spec body',
+        comments: [{ body: 'Decision: sort on the server' }],
+      }),
+    );
+
+    await expect(fetchSpec({ gh, number: 669 })).resolves.toEqual({
+      number: 669,
+      title: 'Sortable tables',
+      body: 'Spec body',
+      comments: ['Decision: sort on the server'],
+    });
+    expect(gh).toHaveBeenCalledWith([
+      'issue',
+      'view',
+      '669',
+      '--json',
+      'number,title,body,comments',
+    ]);
+  });
+});

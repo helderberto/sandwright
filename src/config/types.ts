@@ -7,6 +7,8 @@ export interface MachineConfig {
 
 export interface ProjectConfig {
   readonly setup: readonly string[];
+  readonly copyToWorktree: readonly string[];
+  readonly env: Readonly<Record<string, string>>;
   readonly defaults: Partial<RunDefaults>;
 }
 

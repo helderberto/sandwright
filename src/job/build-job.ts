@@ -1,33 +1,43 @@
 import { basename, extname, join } from 'node:path';
-import type { Job, RunPlan, SetupPaths } from '#shared';
+import type { IssueRef, Job, RunPlan, SetupPaths } from '#shared';
 
-const slug = (brief: string) =>
-  basename(brief, extname(brief))
+const slug = (text: string) =>
+  text
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-export const branchFor = ({ brief, stamp }: { brief: string; stamp: string }) =>
-  `sandwright/${slug(brief)}-${stamp}`;
+const nameFor = ({ brief, issue }: { brief: string; issue: IssueRef | null }) =>
+  issue === null ? slug(basename(brief, extname(brief))) : slug(`${issue.number} ${issue.title}`);
+
+export const branchFor = ({ name, stamp }: { name: string; stamp: string }) =>
+  `sandwright/${name}-${stamp}`;
 
 export const buildJob = (input: {
   plan: RunPlan;
   brief: string;
   stamp: string;
   paths: SetupPaths;
+  issue?: IssueRef;
+  promptArgs?: Readonly<Record<string, string>>;
 }): Job => {
-  const name = slug(input.brief);
+  const issue = input.issue ?? null;
+  const name = nameFor({ brief: input.brief, issue });
   return {
     name,
     repo: input.plan.repo,
     brief: input.brief,
-    branch: branchFor(input),
+    branch: branchFor({ name, stamp: input.stamp }),
     model: input.plan.model,
     maxIterations: input.plan.maxIterations,
     logPath: join(input.paths.logsDir, `${name}-${input.stamp}.log`),
     skillsDir: input.paths.skillsDir,
     claudeHome: input.paths.claudeHome,
     setup: input.plan.setup,
+    copyToWorktree: input.plan.copyToWorktree,
+    env: input.plan.env,
     sandbox: input.plan.sandbox,
+    promptArgs: input.promptArgs ?? {},
+    issue,
   };
 };

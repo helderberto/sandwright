@@ -1,0 +1,99 @@
+import { publishRun } from './publish-run.js';
+
+describe('publishRun', () => {
+  it('pushes the branch, opens a draft PR that closes the issue, and takes the issue off the ready list', async () => {
+    const calls: string[] = [];
+    const git = vi.fn(async (args: readonly string[]) => {
+      calls.push(`git ${args.join(' ')}`);
+      return '';
+    });
+    const gh = vi.fn(async (args: readonly string[]) => {
+      calls.push(`gh ${args.join(' ')}`);
+      return args[1] === 'create' ? 'https://github.com/me/app/pull/9\n' : '';
+    });
+
+    const url = await publishRun({
+      tools: { gh, git },
+      run: {
+        branch: 'sandwright/670-sort-s1',
+        issue: { number: 670, title: 'Sort' },
+        secrets: ['tok-123456789'],
+      },
+    });
+
+    expect(url).toBe('https://github.com/me/app/pull/9');
+    expect(calls).toEqual([
+      'git diff --name-only HEAD...sandwright/670-sort-s1',
+      'git diff --unified=0 HEAD...sandwright/670-sort-s1',
+      'git push origin sandwright/670-sort-s1',
+      'gh pr create --draft --head sandwright/670-sort-s1 --title Sort (#670) --body Closes #670\n\nBuilt by sandwright.',
+      'gh issue edit 670 --remove-label agent-ready',
+    ]);
+  });
+
+  it.each(['.github/workflows/ci.yml', '.github/actions/setup/action.yml'])(
+    'never pushes a branch that changes %s, which could run with the repo secrets',
+    async (file) => {
+      const git = vi.fn(async (args: readonly string[]) =>
+        args[0] === 'diff' ? `src/a.ts\n${file}\n` : '',
+      );
+      const gh = vi.fn(async () => '');
+
+      await expect(
+        publishRun({
+          tools: { gh, git },
+          run: {
+            branch: 'sandwright/670-sort-s1',
+            issue: { number: 670, title: 'Sort' },
+            secrets: ['tok-123456789'],
+          },
+        }),
+      ).rejects.toThrow(`it changes ${file}: review the branch, then push it yourself`);
+      expect(git).toHaveBeenCalledTimes(1);
+      expect(gh).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ['a token value the sandbox had', '+const key = "tok-123456789";'],
+    ['a token-shaped string', '+GH=ghp_abcdefghijklmnop'],
+  ])('never pushes a branch that adds %s', async (_, added) => {
+    const git = vi.fn(async (args: readonly string[]) => {
+      if (args[1] === '--name-only') {
+        return 'src/config.ts\n';
+      }
+      return `diff --git a/src/config.ts b/src/config.ts\n+++ b/src/config.ts\n@@ -1 +1 @@\n${added}\n`;
+    });
+    const gh = vi.fn(async () => '');
+
+    const publishing = publishRun({
+      tools: { gh, git },
+      run: {
+        branch: 'sandwright/670-sort-s1',
+        issue: { number: 670, title: 'Sort' },
+        secrets: ['tok-123456789'],
+      },
+    });
+
+    await expect(publishing).rejects.toThrow(
+      'it adds what looks like a secret to src/config.ts: review the branch, then push it yourself',
+    );
+    await expect(publishing).rejects.not.toThrow('tok-123456789');
+    expect(git.mock.calls.some(([args]) => args[0] === 'push')).toBe(false);
+    expect(gh).not.toHaveBeenCalled();
+  });
+
+  it('pushes a branch whose removed lines held a secret', async () => {
+    const git = vi.fn(async (args: readonly string[]) =>
+      args[1] === '--unified=0' ? '+++ b/a.ts\n-old ghp_abcdefghijklmnop\n+new\n' : '',
+    );
+    const gh = vi.fn(async () => 'https://github.com/me/app/pull/9');
+
+    await expect(
+      publishRun({
+        tools: { gh, git },
+        run: { branch: 'b', issue: { number: 1, title: 'T' }, secrets: [] },
+      }),
+    ).resolves.toBe('https://github.com/me/app/pull/9');
+  });
+});

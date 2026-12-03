@@ -13,5 +13,6 @@ export const PROJECT_DIR = '.sandwright';
 export const PROJECT_FILE = '.sandwright/config.json';
 export const BRIEFS_DIR = '.sandwright/briefs';
 
-export const ACCESS_KEY_PATTERN = /env|mount|token|secret|password|api[_-]?key|credential/i;
-export const TOKEN_VALUE_PATTERN = /\b(sk-ant-|sk-|ghp_|gho_|github_pat_|xox[bp]-)\w+/;
+export const ACCESS_KEY_PATTERN = /mount|token|secret|password|api[_-]?key|credential/i;
+export const ENV_FILE_PATTERN = /^\.env(\..+)?$/;
+export const ENV_TEMPLATE_PATTERN = /\.(example|sample|template)$/;

@@ -12,7 +12,7 @@ describe('loadConfig', () => {
 
     await expect(loadConfig({ machinePath, repo: dir })).resolves.toEqual({
       machine: { skillsDir: '/s', defaults: {} },
-      project: { setup: ['npm ci'], defaults: {} },
+      project: { setup: ['npm ci'], copyToWorktree: [], env: {}, defaults: {} },
     });
   });
 
@@ -20,7 +20,7 @@ describe('loadConfig', () => {
     await mkdir(join(dir, '.sandwright'));
     await expect(loadConfig({ machinePath: join(dir, 'none.json'), repo: dir })).resolves.toEqual({
       machine: { defaults: {} },
-      project: { setup: [], defaults: {} },
+      project: { setup: [], copyToWorktree: [], env: {}, defaults: {} },
     });
   });
 

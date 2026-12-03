@@ -1,24 +1,31 @@
 import { BUILT_IN_DEFAULTS } from './constants.js';
 import { resolvePlan } from './resolve-plan.js';
 
-const cli = { briefs: ['/w/a.md'], repo: '/w', overrides: {} };
+const cli = { briefs: ['/w/a.md'], repo: '/w', overrides: {}, issues: null };
 
 describe('resolvePlan', () => {
   it('falls back to the built-in defaults', () => {
     const plan = resolvePlan({
       cli,
       machine: { defaults: {} },
-      project: { setup: [], defaults: {} },
+      project: { setup: [], copyToWorktree: [], env: {}, defaults: {} },
     });
 
-    expect(plan).toEqual({ briefs: ['/w/a.md'], repo: '/w', setup: [], ...BUILT_IN_DEFAULTS });
+    expect(plan).toEqual({
+      briefs: ['/w/a.md'],
+      repo: '/w',
+      setup: [],
+      copyToWorktree: [],
+      env: {},
+      ...BUILT_IN_DEFAULTS,
+    });
   });
 
   it('runs with no time limit and in Seatbelt unless told otherwise', () => {
     const plan = resolvePlan({
       cli,
       machine: { defaults: {} },
-      project: { setup: [], defaults: {} },
+      project: { setup: [], copyToWorktree: [], env: {}, defaults: {} },
     });
 
     expect(plan).toMatchObject({ budgetMs: null, sandbox: 'seatbelt' });
@@ -28,7 +35,12 @@ describe('resolvePlan', () => {
     const plan = resolvePlan({
       cli: { ...cli, overrides: { parallel: 5 } },
       machine: { defaults: { parallel: 3, model: 'machine-model', maxIterations: 7 } },
-      project: { setup: ['npm ci'], defaults: { parallel: 4, model: 'project-model' } },
+      project: {
+        setup: ['npm ci'],
+        copyToWorktree: ['node_modules'],
+        env: { CI: '1' },
+        defaults: { parallel: 4, model: 'project-model' },
+      },
     });
 
     expect(plan).toMatchObject({
@@ -36,6 +48,8 @@ describe('resolvePlan', () => {
       model: 'project-model',
       maxIterations: 7,
       setup: ['npm ci'],
+      copyToWorktree: ['node_modules'],
+      env: { CI: '1' },
     });
   });
 });

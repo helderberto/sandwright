@@ -2,8 +2,9 @@ import { basename } from 'node:path';
 import type { Job, Outcome } from '#shared';
 
 export interface RunReport {
-  job: Pick<Job, 'brief' | 'branch'>;
-  outcome: Outcome | Error;
+  readonly job: Pick<Job, 'brief' | 'branch' | 'issue'>;
+  readonly outcome: Outcome | Error;
+  readonly pr?: string | Error;
 }
 
 const status = (outcome: Outcome | Error) => {
@@ -23,7 +24,19 @@ const detail = (outcome: Outcome | Error) => {
   return `${outcome.commits} ${outcome.commits === 1 ? 'commit' : 'commits'}`;
 };
 
-export const formatSummary = (reports: RunReport[]) =>
-  reports.map(({ job, outcome }) =>
-    [status(outcome).padEnd(10), basename(job.brief), job.branch, detail(outcome)].join('  '),
+const label = (job: RunReport['job']) =>
+  job.issue === null ? basename(job.brief) : `#${job.issue.number}`;
+
+const published = (pr: RunReport['pr']) => {
+  if (pr === undefined) {
+    return [];
+  }
+  return [pr instanceof Error ? `not published: ${pr.message}` : pr];
+};
+
+export const formatSummary = (reports: readonly RunReport[]) =>
+  reports.map(({ job, outcome, pr }) =>
+    [status(outcome).padEnd(10), label(job), job.branch, detail(outcome), ...published(pr)].join(
+      '  ',
+    ),
   );

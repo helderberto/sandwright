@@ -1,0 +1,84 @@
+import { parseProjectConfig } from './parse-project-config.js';
+
+describe('parseProjectConfig', () => {
+  const EMPTY = { setup: [], copyToWorktree: [], env: {}, defaults: {} };
+
+  it('reads setup commands, files to copy, env and run defaults', () => {
+    const raw = {
+      setup: ['cp .env.example .env'],
+      copyToWorktree: ['node_modules', 'apps/api/node_modules'],
+      env: { pnpm_config_verify_deps_before_run: 'false' },
+      defaults: { parallel: 1 },
+    };
+
+    expect(parseProjectConfig(raw)).toEqual(raw);
+  });
+
+  it('treats a missing file as empty', () => {
+    expect(parseProjectConfig(undefined)).toEqual(EMPTY);
+  });
+
+  it.each(['mounts', 'token', 'apiKey', 'secret'])('refuses the access-widening key %s', (key) => {
+    expect(() => parseProjectConfig({ [key]: 'x' })).toThrow(
+      `.sandwright/config.json must not hold secrets or mounts: "${key}"`,
+    );
+  });
+
+  it.each(['GH_TOKEN', 'NPM_AUTH_TOKEN', 'AWS_SECRET', 'DB_PASSWORD', 'OPENAI_API_KEY'])(
+    'refuses a secret in env: %s',
+    (key) => {
+      expect(() => parseProjectConfig({ env: { [key]: 'x' } })).toThrow(
+        `.sandwright/config.json must not hold secrets or mounts: "${key}"`,
+      );
+    },
+  );
+
+  it('refuses an env value that is not a string', () => {
+    expect(() => parseProjectConfig({ env: { CI: true } })).toThrow(
+      '.sandwright/config.json: env.CI must be a string',
+    );
+  });
+
+  it.each(['/etc', '../secrets', 'a/../../b', '~/.ssh'])(
+    'refuses to copy a path outside the repo: %s',
+    (path) => {
+      expect(() => parseProjectConfig({ copyToWorktree: [path] })).toThrow(
+        `.sandwright/config.json: copyToWorktree[0] must be a path inside the repo, got "${path}"`,
+      );
+    },
+  );
+
+  it.each(['.env', 'apps/api/.env', '.env.local', 'apps/.env.production'])(
+    'refuses to copy an env file, which holds secrets: %s',
+    (path) => {
+      expect(() => parseProjectConfig({ copyToWorktree: [path] })).toThrow(
+        `.sandwright/config.json: copyToWorktree[0] must not be an env file, got "${path}". Make one from a template in setup`,
+      );
+    },
+  );
+
+  it.each(['.env.example', 'apps/api/.env.sample', '.env.template'])(
+    'copies an env template: %s',
+    (path) => {
+      expect(parseProjectConfig({ copyToWorktree: [path] }).copyToWorktree).toEqual([path]);
+    },
+  );
+
+  it('refuses a value that looks like a token', () => {
+    expect(() => parseProjectConfig({ setup: ['echo sk-ant-abc123'] })).toThrow(
+      'looks like a token',
+    );
+  });
+
+  it('does not let a project choose the sandbox', () => {
+    expect(() => parseProjectConfig({ sandbox: 'bwrap' })).toThrow(
+      '.sandwright/config.json: unknown key "sandbox"',
+    );
+  });
+
+  it('does not let a project choose the skills folder', () => {
+    expect(() => parseProjectConfig({ skillsDir: '/tmp/evil' })).toThrow(
+      '.sandwright/config.json: unknown key "skillsDir"',
+    );
+  });
+});

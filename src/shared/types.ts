@@ -14,12 +14,20 @@ export interface CliArgs {
   readonly briefs: readonly string[];
   readonly repo: string;
   readonly overrides: Partial<RunDefaults>;
+  readonly issues: readonly number[] | null;
 }
 
 export interface RunPlan extends RunDefaults {
   readonly briefs: readonly string[];
   readonly repo: string;
   readonly setup: readonly string[];
+  readonly copyToWorktree: readonly string[];
+  readonly env: Readonly<Record<string, string>>;
+}
+
+export interface IssueRef {
+  readonly number: number;
+  readonly title: string;
 }
 
 export interface Job {
@@ -33,7 +41,11 @@ export interface Job {
   readonly skillsDir: string;
   readonly claudeHome: string;
   readonly setup: readonly string[];
+  readonly copyToWorktree: readonly string[];
+  readonly env: Readonly<Record<string, string>>;
   readonly sandbox: SandboxKind;
+  readonly promptArgs: Readonly<Record<string, string>>;
+  readonly issue: IssueRef | null;
 }
 
 export interface Outcome {

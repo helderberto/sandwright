@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PROJECT_FILE } from './constants.js';
-import { parseMachineConfig, parseProjectConfig } from './parse-config.js';
+import { parseMachineConfig } from './parse-config.js';
+import { parseProjectConfig } from './parse-project-config.js';
 import type { LoadedConfig } from './types.js';
 
 const readJson = async ({ path, label }: { path: string; label: string }): Promise<unknown> => {

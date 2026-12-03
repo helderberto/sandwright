@@ -64,6 +64,12 @@ const FLAGS = {
 
 const isFlag = (arg: string): arg is keyof typeof FLAGS => Object.hasOwn(FLAGS, arg);
 
+const leadingNumbers = (tokens: readonly string[]) => {
+  const end = tokens.findIndex((token) => !/^\d+$/.test(token));
+  const count = end === -1 ? tokens.length : end;
+  return { numbers: tokens.slice(0, count).map(Number), rest: tokens.slice(count) };
+};
+
 const parseTokens = ({
   tokens,
   args,
@@ -84,6 +90,10 @@ const parseTokens = ({
       cwd,
     });
   }
+  if (arg === '--issues') {
+    const { numbers, rest: after } = leadingNumbers(rest);
+    return parseTokens({ tokens: after, args: { ...args, issues: numbers }, cwd });
+  }
   if (!isFlag(arg)) {
     throw new Error(`Unknown flag ${arg}`);
   }
@@ -94,5 +104,14 @@ const parseTokens = ({
   return parseTokens({ tokens: after, args: FLAGS[arg]({ args, value, cwd }), cwd });
 };
 
-export const parseRunArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: string }): CliArgs =>
-  parseTokens({ tokens: argv, args: { briefs: [], repo: cwd, overrides: {} }, cwd });
+export const parseRunArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: string }): CliArgs => {
+  const args = parseTokens({
+    tokens: argv,
+    args: { briefs: [], repo: cwd, overrides: {}, issues: null },
+    cwd,
+  });
+  if (args.briefs.length > 0 && args.issues !== null) {
+    throw new Error('Pass brief files or --issues, not both');
+  }
+  return args;
+};

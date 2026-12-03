@@ -2,6 +2,7 @@ import { claudeCode, run } from '@ai-hero/sandcastle';
 import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
 import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
 import type { Job, Runner, SandboxKind } from '#shared';
+import { repoEnvKeys } from './repo-env-keys.js';
 
 export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<
   SandboxKind,
@@ -23,6 +24,9 @@ export const toSandcastleOptions = (job: Job) => ({
   run: {
     cwd: job.repo,
     promptFile: job.brief,
+    promptArgs: job.promptArgs,
+    // Sandcastle types the list as mutable; a copy keeps the job readonly.
+    copyToWorktree: [...job.copyToWorktree],
     maxIterations: job.maxIterations,
     name: job.name,
     branchStrategy: { type: 'branch' as const, branch: job.branch },
@@ -43,14 +47,27 @@ export const toSandcastleOptions = (job: Job) => ({
   mounts: [readonlyMount(job.skillsDir), readonlyMount(job.claudeHome)],
 });
 
+export const sandboxEnv = ({
+  job,
+  secrets,
+  blanked,
+}: {
+  job: Job;
+  secrets: Readonly<Record<string, string>>;
+  blanked: readonly string[];
+}) => ({ ...Object.fromEntries(blanked.map((key) => [key, ''])), ...job.env, ...secrets });
+
 export const createSandcastleRunner =
-  (env: Record<string, string>): Runner =>
+  (secrets: Readonly<Record<string, string>>): Runner =>
   async (job, signal) => {
     const options = toSandcastleOptions(job);
     const result = await run({
       ...options.run,
       agent: claudeCode(job.model, options.agent),
-      sandbox: SANDBOX_PROVIDERS[job.sandbox]({ env, mounts: options.mounts }),
+      sandbox: SANDBOX_PROVIDERS[job.sandbox]({
+        env: sandboxEnv({ job, secrets, blanked: repoEnvKeys(job.repo) }),
+        mounts: options.mounts,
+      }),
       signal,
     });
     return { commits: result.commits.length, completed: result.completionSignal !== undefined };

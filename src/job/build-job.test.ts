@@ -1,8 +1,8 @@
 import { branchFor, buildJob } from './build-job.js';
 
 describe('branchFor', () => {
-  it('names the branch after the brief file and a stamp', () => {
-    expect(branchFor({ brief: '/w/briefs/Deep Ocean.md', stamp: '20261203-1015' })).toBe(
+  it('names the branch after a name and a stamp', () => {
+    expect(branchFor({ name: 'deep-ocean', stamp: '20261203-1015' })).toBe(
       'sandwright/deep-ocean-20261203-1015',
     );
   });
@@ -18,6 +18,8 @@ describe('buildJob', () => {
       parallel: 1,
       briefs: [],
       setup: ['npm ci'],
+      copyToWorktree: ['node_modules'],
+      env: { CI: '1' },
       sandbox: 'seatbelt',
     } as const;
     const paths = { skillsDir: '/s', claudeHome: '/h', logsDir: '/logs' };
@@ -33,7 +35,46 @@ describe('buildJob', () => {
       skillsDir: '/s',
       claudeHome: '/h',
       setup: ['npm ci'],
+      copyToWorktree: ['node_modules'],
+      env: { CI: '1' },
       sandbox: 'seatbelt',
+      promptArgs: {},
+      issue: null,
+    });
+  });
+
+  it('names an issue run after its number and title, and passes its prompt values', () => {
+    const plan = {
+      repo: '/w/repo',
+      maxIterations: 4,
+      model: 'claude-opus-5-5',
+      budgetMs: null,
+      parallel: 1,
+      briefs: [],
+      setup: [],
+      copyToWorktree: [],
+      env: {},
+      sandbox: 'seatbelt',
+    } as const;
+    const paths = { skillsDir: '/s', claudeHome: '/h', logsDir: '/logs' };
+    const issue = { number: 670, title: 'Businesses sort in the API' };
+
+    expect(
+      buildJob({
+        plan,
+        brief: '/prompts/issue.md',
+        stamp: 's1',
+        paths,
+        issue,
+        promptArgs: { ISSUE_NUMBER: '670' },
+      }),
+    ).toMatchObject({
+      name: '670-businesses-sort-in-the-api',
+      brief: '/prompts/issue.md',
+      branch: 'sandwright/670-businesses-sort-in-the-api-s1',
+      logPath: '/logs/670-businesses-sort-in-the-api-s1.log',
+      promptArgs: { ISSUE_NUMBER: '670' },
+      issue,
     });
   });
 });

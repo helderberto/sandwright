@@ -1,4 +1,4 @@
-import { SANDBOX_PROVIDERS, toSandcastleOptions } from './sandcastle-runner.js';
+import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-runner.js';
 
 const job = {
   name: 'a',
@@ -11,7 +11,11 @@ const job = {
   skillsDir: '/home/me/workspace/agent-skills',
   claudeHome: '/home/me/.cache/sandwright/claude-home',
   setup: ['npm ci'],
+  copyToWorktree: ['node_modules'],
+  env: { pnpm_config_verify_deps_before_run: 'false' },
   sandbox: 'seatbelt',
+  promptArgs: { ISSUE_NUMBER: '670' },
+  issue: { number: 670, title: 'Businesses sort in the API' },
 } as const;
 
 const options = toSandcastleOptions(job);
@@ -21,6 +25,8 @@ describe('toSandcastleOptions', () => {
     expect(options.run).toEqual({
       cwd: '/w/repo',
       promptFile: '/w/briefs/a.md',
+      promptArgs: { ISSUE_NUMBER: '670' },
+      copyToWorktree: ['node_modules'],
       maxIterations: 4,
       name: 'a',
       branchStrategy: { type: 'branch', branch: 'sandwright/a-s1' },
@@ -64,6 +70,30 @@ describe('toSandcastleOptions', () => {
       { hostPath: job.skillsDir, sandboxPath: job.skillsDir, readonly: true },
       { hostPath: job.claudeHome, sandboxPath: job.claudeHome, readonly: true },
     ]);
+  });
+
+  it("gives the sandbox the project's env, with the machine's secrets taking precedence", () => {
+    expect(sandboxEnv({ job, secrets: { CLAUDE_CODE_OAUTH_TOKEN: 't' }, blanked: [] })).toEqual({
+      pnpm_config_verify_deps_before_run: 'false',
+      CLAUDE_CODE_OAUTH_TOKEN: 't',
+    });
+    expect(
+      sandboxEnv({
+        job: { ...job, env: { GH_TOKEN: 'project' } },
+        secrets: { GH_TOKEN: 'machine' },
+        blanked: [],
+      }),
+    ).toEqual({ GH_TOKEN: 'machine' });
+  });
+
+  it("blanks what Sandcastle would load from the repo's .sandcastle/.env or the host", () => {
+    const env = sandboxEnv({
+      job: { ...job, env: {} },
+      secrets: { CLAUDE_CODE_OAUTH_TOKEN: 't' },
+      blanked: ['GH_TOKEN', 'AWS_SECRET_ACCESS_KEY', 'CLAUDE_CODE_OAUTH_TOKEN'],
+    });
+
+    expect(env).toEqual({ GH_TOKEN: '', AWS_SECRET_ACCESS_KEY: '', CLAUDE_CODE_OAUTH_TOKEN: 't' });
   });
 
   it('has a Sandcastle provider for every sandbox sandwright accepts', () => {

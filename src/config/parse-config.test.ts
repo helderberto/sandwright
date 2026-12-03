@@ -1,4 +1,4 @@
-import { parseMachineConfig, parseProjectConfig } from './parse-config.js';
+import { parseMachineConfig } from './parse-config.js';
 
 describe('parseMachineConfig', () => {
   it('reads the skills folder and run defaults', () => {
@@ -40,45 +40,6 @@ describe('parseMachineConfig', () => {
   it('rejects a value of the wrong type', () => {
     expect(() => parseMachineConfig({ defaults: { parallel: '3' } })).toThrow(
       'config.json: defaults.parallel',
-    );
-  });
-});
-
-describe('parseProjectConfig', () => {
-  it('reads setup commands and run defaults', () => {
-    const raw = { setup: ['npm ci'], defaults: { parallel: 1 } };
-
-    expect(parseProjectConfig(raw)).toEqual({ setup: ['npm ci'], defaults: { parallel: 1 } });
-  });
-
-  it('treats a missing file as empty', () => {
-    expect(parseProjectConfig(undefined)).toEqual({ setup: [], defaults: {} });
-  });
-
-  it.each(['env', 'mounts', 'token', 'GH_TOKEN', 'apiKey', 'secret'])(
-    'refuses the access-widening key %s',
-    (key) => {
-      expect(() => parseProjectConfig({ [key]: 'x' })).toThrow(
-        `.sandwright/config.json must not hold secrets, env or mounts: "${key}"`,
-      );
-    },
-  );
-
-  it('refuses a value that looks like a token', () => {
-    expect(() => parseProjectConfig({ setup: ['echo sk-ant-abc123'] })).toThrow(
-      'looks like a token',
-    );
-  });
-
-  it('does not let a project choose the sandbox', () => {
-    expect(() => parseProjectConfig({ sandbox: 'bwrap' })).toThrow(
-      '.sandwright/config.json: unknown key "sandbox"',
-    );
-  });
-
-  it('does not let a project choose the skills folder', () => {
-    expect(() => parseProjectConfig({ skillsDir: '/tmp/evil' })).toThrow(
-      '.sandwright/config.json: unknown key "skillsDir"',
     );
   });
 });

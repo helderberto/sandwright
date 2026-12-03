@@ -1,0 +1,60 @@
+import { planJobs } from './plan-jobs.js';
+
+const plan = {
+  repo: '/w/repo',
+  briefs: ['/w/repo/.sandwright/briefs/a.md'],
+  maxIterations: 4,
+  model: 'claude-opus-5-5',
+  budgetMs: null,
+  parallel: 2,
+  setup: [],
+  copyToWorktree: [],
+  env: {},
+  sandbox: 'seatbelt',
+} as const;
+const paths = { skillsDir: '/s', claudeHome: '/h', logsDir: '/logs' };
+
+const issue = (number: number, parent: number | null) => ({
+  number,
+  title: `Issue ${number}`,
+  body: `Body ${number}`,
+  labels: [{ name: 'agent-ready' }],
+  blockedBy: { nodes: [] },
+  parent: parent === null ? null : { number: parent },
+});
+
+const fakeGh = () =>
+  vi.fn(async (args: readonly string[]) => {
+    if (args[1] === 'list') {
+      return JSON.stringify([issue(671, 669), issue(670, 669)]);
+    }
+    return JSON.stringify({ number: 669, title: 'Spec', body: 'Spec body', comments: [] });
+  });
+
+describe('planJobs', () => {
+  it('builds one job per brief when no issues were asked for', async () => {
+    const gh = fakeGh();
+
+    const jobs = await planJobs({ issues: null, plan, stamp: 's1', paths, gh });
+
+    expect(jobs.map(({ name, issue }) => ({ name, issue }))).toEqual([{ name: 'a', issue: null }]);
+    expect(gh).not.toHaveBeenCalled();
+  });
+
+  it('builds one job per ready issue from the issue prompt, reading each spec once', async () => {
+    const gh = fakeGh();
+
+    const jobs = await planJobs({ issues: [], plan, stamp: 's1', paths, gh });
+
+    expect(jobs.map(({ issue }) => issue)).toEqual([
+      { number: 670, title: 'Issue 670' },
+      { number: 671, title: 'Issue 671' },
+    ]);
+    expect(jobs[0]?.brief).toMatch(/issue-prompt\.md$/);
+    expect(jobs[0]?.promptArgs).toMatchObject({
+      ISSUE_NUMBER: '670',
+      SPEC: '#669 Spec\n\nSpec body',
+    });
+    expect(gh.mock.calls.filter(([args]) => args[2] === '669')).toHaveLength(1);
+  });
+});

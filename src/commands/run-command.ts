@@ -1,23 +1,28 @@
 import { execFile } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { findBriefs, loadConfig, resolvePlan } from '#config';
+import { existsSync, readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
+import { checkCopyPaths, findBriefs, loadConfig, resolvePlan } from '#config';
 import { prepareHost } from '#host-setup';
-import { buildJob } from '#job';
+import { createExec } from '#issues';
 import { parseRunArgs } from '#plan';
 import { runPool } from '#pool';
 import { createSandcastleRunner } from '#runners';
 import { formatSummary } from '#summary';
-import { ENV_KEYS, MACHINE_PATHS } from './constants.js';
+import { ENV_KEYS, MACHINE_PATHS, SEATBELT_TMPDIR } from './constants.js';
+import { planJobs } from './plan-jobs.js';
+import { publishReports } from './publish-reports.js';
 
 const stampNow = () => new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
 
+// Parsed, not loaded: a GH_TOKEN meant for the sandbox must not replace the host's gh login.
+const envFile = () =>
+  existsSync(MACHINE_PATHS.envFile) ? parseEnv(readFileSync(MACHINE_PATHS.envFile, 'utf8')) : {};
+
 const agentEnv = () => {
-  if (existsSync(MACHINE_PATHS.envFile)) {
-    process.loadEnvFile(MACHINE_PATHS.envFile);
-  }
+  const file = envFile();
   const env: Readonly<Record<string, string>> = Object.fromEntries(
     ENV_KEYS.flatMap((key) => {
-      const value = process.env[key];
+      const value = file[key] ?? process.env[key];
       return value ? [[key, value] as const] : [];
     }),
   );
@@ -40,9 +45,12 @@ const notify = (message: string) => {
 export const runCommand = async (argv: string[]) => {
   const cli = parseRunArgs({ argv, cwd: process.cwd() });
   const config = await loadConfig({ machinePath: MACHINE_PATHS.configFile, repo: cli.repo });
-  const briefs = cli.briefs.length > 0 ? cli.briefs : await findBriefs(cli.repo);
+  const briefs =
+    cli.issues !== null || cli.briefs.length > 0 ? cli.briefs : await findBriefs(cli.repo);
   const plan = resolvePlan({ cli: { ...cli, briefs }, ...config });
-  const runner = createSandcastleRunner(agentEnv());
+  await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
+  const secrets = agentEnv();
+  const runner = createSandcastleRunner(secrets);
   const paths = {
     skillsDir: config.machine.skillsDir ?? MACHINE_PATHS.defaultSkillsDir,
     claudeHome: MACHINE_PATHS.claudeHome,
@@ -55,8 +63,18 @@ export const runCommand = async (argv: string[]) => {
     logsDir: paths.logsDir,
   });
 
-  const stamp = stampNow();
-  const jobs = plan.briefs.map((brief) => buildJob({ plan, brief, stamp, paths }));
+  const tools = {
+    gh: createExec({ bin: 'gh', cwd: plan.repo }),
+    git: createExec({ bin: 'git', cwd: plan.repo }),
+  };
+  const jobs = await planJobs({ issues: cli.issues, plan, stamp: stampNow(), paths, gh: tools.gh });
+  if (jobs.length === 0) {
+    console.log('No open agent-ready issues with every blocker closed.');
+    return 0;
+  }
+  if (plan.sandbox === 'seatbelt') {
+    process.env.TMPDIR = SEATBELT_TMPDIR;
+  }
   const controller = new AbortController();
   process.once('SIGINT', () => controller.abort(new Error('Stopped with Ctrl-C')));
   const signal =
@@ -70,10 +88,16 @@ export const runCommand = async (argv: string[]) => {
   const outcomes = await runPool({ items: jobs, limit: plan.parallel }, (job) =>
     runner(job, signal),
   );
-  const reports = jobs.map((job, i) => ({ job, outcome: outcomes[i] ?? new Error('No outcome') }));
+  const reports = await publishReports({
+    reports: jobs.map((job, i) => ({ job, outcome: outcomes[i] ?? new Error('No outcome') })),
+    tools,
+    secrets: Object.values(secrets),
+  });
   console.log(formatSummary(reports).join('\n'));
 
-  const failed = reports.filter(({ outcome }) => outcome instanceof Error).length;
+  const failed = reports.filter(
+    ({ outcome, pr }) => outcome instanceof Error || pr instanceof Error,
+  ).length;
   notify(`${reports.length - failed} of ${reports.length} runs finished`);
   return failed > 0 ? 1 : 0;
 };
