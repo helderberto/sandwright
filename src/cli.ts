@@ -1,6 +1,12 @@
-import { COMMAND, initCommand, runCommand, USAGE } from '#/commands';
+import { COMMAND, HELP_ARGS, initCommand, runCommand, USAGE } from '#/commands';
+
+const isHelp = (arg: string) => HELP_ARGS.some((help) => help === arg);
 
 const main = async ([command, ...rest]: string[]) => {
+  if ([command, ...rest].some((arg) => arg !== undefined && isHelp(arg))) {
+    console.log(USAGE);
+    return 0;
+  }
   if (command === COMMAND.run) {
     return runCommand(rest);
   }

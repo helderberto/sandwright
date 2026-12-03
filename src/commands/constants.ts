@@ -3,11 +3,48 @@ import { join } from 'node:path';
 
 export const COMMAND = { run: 'run', init: 'init' } as const;
 
-export const USAGE = `Usage:
-  sandwright init                 Create .sandwright/ in the current repo
-  sandwright run [brief.md...]    Run briefs (default: .sandwright/briefs/*.md)
-  sandwright run --issues [n...]  Run GitHub issues: every open agent-ready issue whose blockers are closed, or the numbers given
-    --repo <path> --parallel <n> --budget <2h|30m|90s|none> --iterations <n> --model <id> --sandbox <seatbelt|bwrap>`;
+export const HELP_ARGS = ['--help', '-h', 'help'] as const;
+
+export const USAGE = `sandwright: run Claude Code agents in parallel sandboxes, one branch each.
+
+Usage:
+  sandwright init                  Create .sandwright/ (config and briefs folder) in the current repo
+  sandwright run [brief.md...]     Run briefs. With none given, every .sandwright/briefs/*.md
+  sandwright run --issues [n...]   Run GitHub issues: the numbers given (ready or not), or every
+                                   open agent-ready issue whose blockers are closed
+  sandwright help                  Show this help (also --help, -h)
+
+Run options:
+  --repo <path>        Repo to run in (default: current folder)
+  --parallel <n>       Runs at once (default: 2)
+  --iterations <n>     Most agent passes per task (default: 10)
+  --budget <time>      Stop the whole batch after 2h, 30m, 90s, or none (default: none)
+  --model <id>         Claude model (default: claude-opus-5-5)
+  --sandbox <name>     seatbelt or bwrap (default: seatbelt on macOS, bwrap elsewhere)
+
+Examples:
+  sandwright init
+  sandwright run                                Every brief in .sandwright/briefs/
+  sandwright run fix-login.md --parallel 1      One brief, alone
+  sandwright run --issues                       Every ready issue
+  sandwright run --issues 42 43 --budget 1h     Two issues, an hour at most
+  sandwright run --repo ~/code/app --model claude-sonnet-5-5
+
+Files:
+  .sandwright/config.json          Project config: setup, copyToWorktree, env, defaults
+  .sandwright/.env                 Project token (keep it out of git)
+  ~/.config/sandwright/config.json Machine config: skillsDir, defaults
+  ~/.config/sandwright/env         Machine token, if the project has none
+  Token keys: CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY
+  Precedence: flags, then project, then machine, then built-in defaults
+
+After a run:
+  Each run works on its own branch, sandwright/<brief>-<time>.
+  Logs: ~/.local/state/sandwright/logs/ (each run prints its tail -f command)
+  Issue runs with commits are pushed as draft pull requests, and lose the agent-ready label.
+  Ctrl-C stops every run and keeps their branches.
+
+Docs: https://github.com/helderberto/sandwright#readme`;
 
 export const ENV_KEYS = ['CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY', 'GH_TOKEN'] as const;
 

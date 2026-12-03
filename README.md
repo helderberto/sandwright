@@ -153,6 +153,8 @@ sandwright run --issues [n...] [options] # GitHub issues instead of briefs
 
 Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C stops every run and keeps their branches.
 
+`sandwright --help` prints all of this, with examples and the config files.
+
 ## Configuration
 
 Each setting lives in one place, chosen by whose it is:

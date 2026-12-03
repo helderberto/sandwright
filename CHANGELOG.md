@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `sandwright --help`, `-h` or `help` prints every command and option with its default, plus examples, the config and token files, and where logs go. It works after any command too, as in `sandwright run --help`.
+
 ## [0.3.2] - 2026-12-03
 
 ### Fixed
