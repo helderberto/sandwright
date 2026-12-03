@@ -1,8 +1,14 @@
 # sandwright
 
-**Hand Claude Code a stack of briefs at night. Wake up to a branch for each.**
+**The loop that works through your tasks inside a sandbox, without asking for permission.**
 
-sandwright runs several Claude Code agents at once, each sealed in its own sandbox and working on its own branch, with no permission prompts. You write the briefs; the agents do the work while you're away; you review in the morning.
+## The goal
+
+sandwright is a loop that runs inside a sandbox. It works through your tasks with Claude Code, several at a time, and never stops to ask for permission.
+
+It stops when every task is done or the budget you set runs out. Leave the budget off, and it keeps working alone until the last task is finished.
+
+Each task lands on its own branch, ready for you to review.
 
 ```bash
 sandwright run --parallel 3 --budget 2h
@@ -19,6 +25,7 @@ So I flipped it around. Instead of trusting the agent, trust the walls around it
 | | Agent in my terminal | Agent in sandwright |
 |---|---|---|
 | Permission prompts | constant | none |
+| Context window | one long session, filling up | fresh for every brief and every iteration |
 | What it can write | anything I can | only its own worktree |
 | My home folder, SSH keys, logins | visible | hidden |
 | Where its work lands | my working tree | its own branch, never pushed |
@@ -52,7 +59,7 @@ incomplete  search.md     sandwright/search-20261203-2210     1 commit
 failed      fix-login.md  sandwright/fix-login-20261203-2210  budget exceeded
 ```
 
-Nothing is merged for you. Every branch waits for your review.
+Each run starts clean: a new Claude Code process with an empty context window, in its own git worktree, so parallel runs never share memory or files. Nothing is merged for you. Every branch waits for your review.
 
 ## Your setup comes along
 
@@ -72,7 +79,7 @@ agent-skills decides *how* the work is done: spec, tickets, test-first build, re
 
 ## Quick start
 
-You need macOS 14 or later, Node 22 or later, and Claude Code.
+You need Node 22 or later, Claude Code, and a [sandbox](#choose-a-sandbox): macOS 14 or later has one built in.
 
 **1. Install**
 
@@ -140,9 +147,10 @@ sandwright run [brief.md...] [options]   # no files: every brief in .sandwright/
 |---|---|---|
 | `--repo <path>` | current folder | The repo the agents work on |
 | `--parallel <n>` | `2` | How many runs go at once |
-| `--budget <2h\|30m\|90s>` | `1h` | Time limit for the whole batch. Runs still going are stopped, and their branches kept |
+| `--budget <2h\|30m\|90s\|none>` | none | Time limit for the whole batch. Runs still going are stopped, and their branches kept. Without one, it runs until every task is done |
 | `--iterations <n>` | `10` | Most agent passes per brief |
 | `--model <id>` | `claude-opus-5-5` | Claude model |
+| `--sandbox <seatbelt\|bwrap>` | `seatbelt` | Which [sandbox](#choose-a-sandbox) contains the agents |
 
 Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C stops every run and keeps their branches.
 
@@ -153,12 +161,37 @@ Each setting lives in one place, chosen by whose it is:
 | File | Committed | Holds |
 |---|---|---|
 | `.sandwright/config.json` | yes | `setup` commands and run `defaults` for this repo |
-| `~/.config/sandwright/config.json` | no | your `skillsDir` and your run `defaults` |
+| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir` and your run `defaults` |
 | `~/.config/sandwright/env` | no | tokens: `CLAUDE_CODE_OAUTH_TOKEN`, `GH_TOKEN` |
 
-A CLI flag beats the project file, which beats the machine file, which beats the built-in default. `defaults` takes `parallel`, `budget` (like `"2h"`), `iterations` and `model`. `skillsDir` defaults to `~/workspace/agent-skills`.
+A CLI flag beats the project file, which beats the machine file, which beats the built-in default. `defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations` and `model`. `skillsDir` defaults to `~/workspace/agent-skills`.
 
-A project file can never widen access. sandwright refuses to run if it holds tokens, env or mounts, so a repo you cloned can't pass your secrets or files into a run.
+A project file can never widen access. sandwright refuses to run if it holds tokens, env, mounts or a sandbox choice, so a repo you cloned can't pass your secrets or files into a run, or loosen its sandbox.
+
+## Choose a sandbox
+
+> [!WARNING]
+> sandwright only runs agents inside a sandbox, and has no way to turn it off. The agents skip permission prompts because the sandbox is the safety boundary. Without one, an agent with no prompts could read your keys, push your code, or touch any repo on your machine.
+
+sandwright runs agents through [Sandcastle](https://github.com/mattpocock/sandcastle), which is what I use. Pick the sandbox in your machine config, `{ "sandbox": "bwrap" }`, or with `--sandbox`:
+
+| Sandbox | Platform | Setup |
+|---|---|---|
+| `seatbelt` (default) | macOS 14 or later | Built into macOS: nothing to install |
+| `bwrap` | Linux, Windows with WSL2 | Install [Bubblewrap](https://github.com/containers/bubblewrap): `sudo apt install bubblewrap` |
+
+These sandboxes are popular for agent work too. sandwright doesn't support them yet; each one is a new adapter in `src/runners/`:
+
+| Sandbox | Isolation | Good for |
+|---|---|---|
+| Sandcastle's [Docker and Podman providers](https://github.com/mattpocock/sandcastle/blob/main/docs/guide/sandbox-providers.md) | Containers, in a VM on macOS | Toolchains you'd rather not install on your machine |
+| [Docker Sandboxes](https://www.docker.com/products/docker-sandboxes/) | A microVM per agent, with its own kernel | The strongest local isolation |
+| [E2B](https://e2b.dev) | Firecracker microVMs, in the cloud | Short tasks run remotely |
+| [Daytona](https://www.daytona.io) | Containers or VMs, in the cloud | Long-lived agent workspaces |
+| [Modal](https://modal.com) | gVisor, in the cloud | Agents that need GPUs |
+| [Vercel Sandbox](https://vercel.com/docs/vercel-sandbox) | microVMs, in the cloud | Billing for CPU time only, not time spent waiting on the model |
+
+Sandcastle already supports E2B, Daytona, Modal and Vercel, so those are the easiest to add.
 
 ## Know the limits
 
@@ -174,7 +207,9 @@ A *wright* is a maker: a shipwright builds ships, a playwright builds plays. A s
 
 ## Status
 
-sandwright is young and built for my own setup first: Claude Code on macOS, rules in `~/AGENTS.md`, skills from agent-skills. If that's close to yours, it may work for you as is. Next up: running a whole spec's tickets from GitHub, Jira, Linear or local `.specs/`, the way `/hb:build --all` does.
+sandwright is young and built for my own setup first: Claude Code on macOS, rules in `~/AGENTS.md`, skills from agent-skills. If that's close to yours, it may work for you as is.
+
+Today a task is a Markdown brief, and the sandbox is Seatbelt or Bubblewrap. Next up, toward the goal: tasks taken straight from GitHub, Jira, Linear or local `.specs/`, the way `/hb:build --all` does.
 
 ## Working on this repo
 
