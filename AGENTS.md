@@ -8,6 +8,7 @@
 - `src/shared/`: types used by more than one module, imported from `#shared`. A type only one module needs stays in that module.
 - `src/commands/`: the CLI commands, wiring the modules together. `src/cli.ts` only dispatches.
 - `src/runners/<sandbox>/`: one adapter per sandbox. Only adapters import a sandbox library. Adding a sandbox means a new adapter that returns a `Runner` from `#job`.
+- `scripts/<tool>/`: repo tooling, such as the release. Same conventions as `src/`.
 
 ## Conventions
 
@@ -21,6 +22,12 @@
 - No inline ifs: always braces.
 - A file growing long: move its types to `types.ts` and its constants to `constants.ts` in the same module.
 
+## Commits and releases
+
+- Conventional commits. The `commit-msg` hook checks them with commitlint.
+- A change people notice gets an entry under `## [Unreleased]` in `CHANGELOG.md`, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) sections, written for its user.
+- Each push to main releases what `[Unreleased]` lists. The sections pick the [SemVer](https://semver.org/spec/v2.0.0.html) bump: `Removed` is major, `Added`, `Changed` and `Deprecated` are minor, `Fixed` and `Security` are patch. Before 1.0.0, major counts as minor. An empty `[Unreleased]` releases nothing.
+
 ## Docs
 
 - Documents live in `docs/`, linked from `docs/index.md`. Decisions live in `docs/adr/` as `NNNN-<slug>.md`: write one with `/hb:to-adr`, then add it to the index.
@@ -32,3 +39,4 @@
 - `npm test`, or `npm run test:unit` and `npm run test:integration`
 - `npm run lint`: ESLint enforces these conventions, see `eslint.config.js`
 - `npm run typecheck`
+- `npx lefthook install`, once per clone: `.npmrc` skips install scripts, so hooks don't install themselves. Pre-commit lints staged files, pre-push runs typecheck and tests.

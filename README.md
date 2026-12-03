@@ -221,11 +221,13 @@ For people and coding agents alike. Start with [AGENTS.md](./AGENTS.md): every c
 | [docs/index.md](./docs/index.md) | The docs, from one page |
 | [docs/architecture.md](./docs/architecture.md) | How a batch runs and how the modules fit, with diagrams |
 | [docs/adr/](./docs/adr/) | Why things are the way they are. Read before changing a decision |
+| [CHANGELOG.md](./CHANGELOG.md) | What changed in each release. Each push to main releases its `[Unreleased]` entries |
 | `src/<module>/` | One module per folder; its public surface is `index.ts` |
 | `src/runners/<sandbox>/` | The only code that knows a sandbox. A new sandbox goes here |
 
 ```bash
 npm install
+npx lefthook install      # git hooks: lint, commit messages, tests before push
 npm test                  # all tests
 npm run test:unit         # fast, no filesystem or git
 npm run test:integration  # real files and git, in temp folders
