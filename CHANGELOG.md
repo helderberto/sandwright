@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- With asdf, each project gets the Node its `.tool-versions` pins, even when sandwright itself runs on another version. Before, a run used sandwright's Node, so a project pinning Node 24 failed its `engines` check.
+
 ## [0.3.1] - 2026-12-03
 
 ### Fixed

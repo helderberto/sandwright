@@ -1,4 +1,4 @@
-import { versionManagerAccess } from './version-manager.ts';
+import { sandboxPath, versionManagerAccess } from './version-manager.ts';
 
 const home = '/Users/me';
 
@@ -27,5 +27,28 @@ describe('versionManagerAccess', () => {
 
   it('adds nothing without a PATH', () => {
     expect(versionManagerAccess({ env: {}, home })).toEqual({ env: {}, mounts: [] });
+  });
+});
+
+describe('sandboxPath', () => {
+  it('drops asdf install folders so the shims pick the project version', () => {
+    expect(
+      sandboxPath({
+        env: {
+          PATH: '/Users/me/.asdf/installs/nodejs/26.13.1/bin:/Users/me/.asdf/shims:/usr/bin',
+        },
+        home,
+      }),
+    ).toBe('/Users/me/.asdf/shims:/usr/bin');
+  });
+
+  it('keeps install folders without asdf shims on PATH', () => {
+    const path = '/Users/me/.asdf/installs/nodejs/26.13.1/bin:/usr/bin';
+    expect(sandboxPath({ env: { PATH: path }, home })).toBe(path);
+  });
+
+  it('keeps other folders, an nvm Node included', () => {
+    const path = '/Users/me/.nvm/versions/node/v24.22.0/bin:/opt/homebrew/bin';
+    expect(sandboxPath({ env: { PATH: path }, home })).toBe(path);
   });
 });

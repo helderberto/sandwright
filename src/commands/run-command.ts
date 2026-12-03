@@ -10,7 +10,7 @@ import {
   PROJECT_ENV_FILE,
   resolvePlan,
 } from '#/config';
-import { prepareHost, versionManagerAccess } from '#/host-setup';
+import { prepareHost, sandboxPath, versionManagerAccess } from '#/host-setup';
 import { createExec } from '#/issues';
 import { parseRunArgs } from '#/plan';
 import { runPool } from '#/pool';
@@ -77,6 +77,7 @@ export const runCommand = async (argv: string[]) => {
   if (plan.sandbox === SANDBOX.seatbelt) {
     process.env.TMPDIR = SEATBELT_TMPDIR;
   }
+  process.env.PATH = sandboxPath({ env: process.env, home: MACHINE_PATHS.home });
   const controller = new AbortController();
   process.once('SIGINT', () => controller.abort(new Error('Stopped with Ctrl-C')));
   const signal =
