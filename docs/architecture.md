@@ -14,11 +14,12 @@ sequenceDiagram
     participant Agent as Claude Code in Seatbelt
 
     You->>CLI: briefs, repo, --parallel, --budget
+    CLI->>CLI: load machine and project config, resolve the plan
     CLI->>Host: exclude .sandcastle/, stage Claude home, create logs dir
     CLI->>Pool: one job per brief
     loop up to --parallel at once
         Pool->>Runner: job, budget signal
-        Runner->>Agent: worktree on sandwright/<brief>-<time>
+        Runner->>Agent: worktree on sandwright/<brief>-<time>, then setup commands
         Agent-->>Runner: commits, completion signal
     end
     Pool-->>CLI: outcomes
@@ -31,19 +32,22 @@ Each module exposes one small surface through its `index.ts`, imported as `#<mod
 
 ```mermaid
 flowchart LR
-    cli[cli.ts] --> plan["#plan<br/>parseRunArgs"]
-    cli --> host["#host-setup<br/>prepareHost"]
-    cli --> job["#job<br/>buildJob, Runner"]
-    cli --> pool["#pool<br/>runPool"]
-    cli --> runners["#runners<br/>createSandcastleRunner"]
-    cli --> summary["#summary<br/>formatSummary"]
-    job --> plan
-    runners --> job
-    summary --> job
+    cli[cli.ts] --> commands["#commands<br/>runCommand, initCommand"]
+    commands --> config["#config<br/>loadConfig, resolvePlan, findBriefs"]
+    commands --> init["#init<br/>initProject"]
+    commands --> plan["#plan<br/>parseRunArgs"]
+    commands --> host["#host-setup<br/>prepareHost"]
+    commands --> job["#job<br/>buildJob"]
+    commands --> pool["#pool<br/>runPool"]
+    commands --> runners["#runners<br/>createSandcastleRunner"]
+    commands --> summary["#summary<br/>formatSummary"]
+    config --> plan
+    init --> config
+    config & job & plan & runners & summary --> shared["#shared<br/>Job, Runner, RunPlan, …"]
     runners -.-> sandcastle[("@ai-hero/sandcastle")]
 ```
 
-`#job` holds the sandbox-neutral `Job` and the `Runner` type. Only `#runners` knows about Sandcastle ([ADR 0001](./adr/0001-sandcastle-seatbelt-behind-runner-adapter.md)).
+`#config` reads the machine and project files and merges them with the CLI flags ([ADR 0005](./adr/0005-machine-and-project-config.md)). `#shared` holds the types several modules use, such as the sandbox-neutral `Job` and the `Runner` type. Only `#runners` knows about Sandcastle ([ADR 0001](./adr/0001-sandcastle-seatbelt-behind-runner-adapter.md)).
 
 ## What reaches the sandbox
 

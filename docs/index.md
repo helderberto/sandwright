@@ -16,6 +16,7 @@ Each record states one decision and the reason for it.
 | [0002](./adr/0002-skip-permission-prompts-inside-sandbox.md) | Skip permission prompts inside the sandbox |
 | [0003](./adr/0003-stage-claude-home-into-sandbox.md) | Copy a staged Claude home into the sandbox |
 | [0004](./adr/0004-separate-repo-from-agent-skills.md) | Keep sandwright in its own repo, apart from agent-skills |
+| [0005](./adr/0005-machine-and-project-config.md) | Split config between the machine and the project |
 
 ## Conventions
 
