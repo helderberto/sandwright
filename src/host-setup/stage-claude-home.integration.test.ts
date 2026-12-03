@@ -1,21 +1,10 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { it } from "#test-support";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { stageClaudeHome } from "./stage-claude-home.js";
 
-let dir: string;
-
-beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "sandwright-"));
-});
-
-afterEach(async () => {
-  await rm(dir, { recursive: true, force: true });
-});
-
 describe("stageClaudeHome", () => {
-  it("copies AGENTS.md, CLAUDE.md and rules into the target", async () => {
+  it("copies AGENTS.md, CLAUDE.md and rules into the target", async ({ tempDir: dir }) => {
     const home = join(dir, "home");
     await mkdir(join(home, ".claude", "rules"), { recursive: true });
     await writeFile(join(home, "AGENTS.md"), "agents");
@@ -32,14 +21,14 @@ describe("stageClaudeHome", () => {
     await expect(readFile(join(target, ".claude", "secrets.json"))).rejects.toThrow();
   });
 
-  it("skips files the home does not have", async () => {
+  it("skips files the home does not have", async ({ tempDir: dir }) => {
     const home = join(dir, "empty-home");
     await mkdir(home);
 
     await expect(stageClaudeHome({ home, target: join(dir, "stage") })).resolves.toBeUndefined();
   });
 
-  it("replaces a previous stage, so deleted rules disappear", async () => {
+  it("replaces a previous stage, so deleted rules disappear", async ({ tempDir: dir }) => {
     const home = join(dir, "home");
     await mkdir(join(home, ".claude", "rules"), { recursive: true });
     const target = join(dir, "stage");

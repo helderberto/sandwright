@@ -1,30 +1,19 @@
+import { it } from "#test-support";
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { excludeSandcastleDir } from "./exclude-sandcastle-dir.js";
 
-let dir: string;
-
-beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "sandwright-"));
-});
-
-afterEach(async () => {
-  await rm(dir, { recursive: true, force: true });
-});
-
 describe("excludeSandcastleDir", () => {
-  const initRepo = async () => {
+  const initRepo = async (dir: string) => {
     const repo = join(dir, "repo");
     await mkdir(repo);
     execFileSync("git", ["init", "-q", repo]);
     return repo;
   };
 
-  it("adds .sandcastle/ to the repo's local exclude file once", async () => {
-    const repo = await initRepo();
+  it("adds .sandcastle/ to the repo's local exclude file once", async ({ tempDir: dir }) => {
+    const repo = await initRepo(dir);
 
     await excludeSandcastleDir(repo);
     await excludeSandcastleDir(repo);

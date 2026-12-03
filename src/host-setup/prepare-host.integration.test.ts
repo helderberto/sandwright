@@ -1,22 +1,11 @@
+import { it } from "#test-support";
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { prepareHost } from "./prepare-host.js";
 
-let dir: string;
-
-beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "sandwright-"));
-});
-
-afterEach(async () => {
-  await rm(dir, { recursive: true, force: true });
-});
-
 describe("prepareHost", () => {
-  it("excludes .sandcastle/ in the repo, stages the Claude home and creates the logs dir", async () => {
+  it("excludes .sandcastle/ in the repo, stages the Claude home and creates the logs dir", async ({ tempDir: dir }) => {
     const repo = join(dir, "repo");
     const home = join(dir, "home");
     await mkdir(repo);
