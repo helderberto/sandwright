@@ -1,6 +1,6 @@
 {
   "name": "sandwright",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Trigger parallel Claude Code agents in Sandcastle sandboxes, with my skills and rules",
   "type": "module",
