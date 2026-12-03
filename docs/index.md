@@ -9,6 +9,7 @@ Start with the [README](../README.md) to set up sandwright and run your first br
 - [CI and releases](./ci.md): what runs on a pull request, and how a push to main cuts a release.
 - [Brand assets](./assets/README.md): the logo, icons, banners, colors and type.
 - [Set up a project](./project-setup.md): what a repo needs in `.sandwright/config.json` to build and test in the sandbox.
+- [Use sandwright with Sandcastle](./with-sandcastle.md): what each layer does, how a `.sandcastle/main.ts` maps to sandwright, and examples for Seatbelt and Bubblewrap.
 
 ## Decisions
 

@@ -57,7 +57,7 @@ A run's worktree holds only what git tracks: no `node_modules`, no `.env`. Tell 
 { "setup": ["cp .env.example .env"], "copyToWorktree": ["node_modules"] }
 ```
 
-[Set up a project](./docs/project-setup.md) has recipes for pnpm, `.env` files and local services.
+[Set up a project](./docs/project-setup.md) has recipes for pnpm, `.env` files and local services. Already using Sandcastle? [Use sandwright with Sandcastle](./docs/with-sandcastle.md) maps your `.sandcastle/main.ts` to this file.
 
 **4. Run**
 
@@ -172,7 +172,9 @@ A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push
 > [!WARNING]
 > sandwright only runs agents inside a sandbox, and has no way to turn it off. The agents skip permission prompts because the sandbox is the safety boundary. Without one, an agent with no prompts could read your keys, push your code, or touch any repo on your machine.
 
-sandwright runs agents through [Sandcastle](https://github.com/mattpocock/sandcastle), which is what I use. It picks the sandbox for your platform. To choose another, set `{ "sandbox": "bwrap" }` in your machine config, or pass `--sandbox`:
+sandwright runs agents through [Sandcastle](https://github.com/mattpocock/sandcastle), which is what I use. It doesn't replace Sandcastle or the sandbox: they isolate the agent, and sandwright decides what runs.
+
+It picks the sandbox for your platform. To choose another, set `{ "sandbox": "bwrap" }` in your machine config, or pass `--sandbox`:
 
 | Sandbox | Platform | Setup |
 |---|---|---|
