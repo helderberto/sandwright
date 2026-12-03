@@ -1,6 +1,8 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
+export const COMMAND = { run: 'run', init: 'init' } as const;
+
 export const USAGE = `Usage:
   sandwright init                 Create .sandwright/ in the current repo
   sandwright run [brief.md...]    Run briefs (default: .sandwright/briefs/*.md)
