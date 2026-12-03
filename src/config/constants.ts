@@ -1,11 +1,12 @@
 import type { RunDefaults } from '#shared';
+import { sandboxFor } from './sandbox-for.ts';
 
 export const BUILT_IN_DEFAULTS: RunDefaults = {
   parallel: 2,
   budgetMs: null,
   maxIterations: 10,
   model: 'claude-opus-5-5',
-  sandbox: 'seatbelt',
+  sandbox: sandboxFor(process.platform),
 };
 
 export const MACHINE_FILE = 'config.json';

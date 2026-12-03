@@ -144,7 +144,7 @@ sandwright run --issues [n...] [options] # GitHub issues instead of briefs
 | `--budget <2h\|30m\|90s\|none>` | none | Time limit for the whole batch. Runs still going are stopped, and their branches kept. Without one, it runs until every task is done |
 | `--iterations <n>` | `10` | Most agent passes per task |
 | `--model <id>` | `claude-opus-5-5` | Claude model |
-| `--sandbox <seatbelt\|bwrap>` | `seatbelt` | Which [sandbox](#choose-a-sandbox) contains the agents |
+| `--sandbox <seatbelt\|bwrap>` | `seatbelt` on macOS, `bwrap` elsewhere | Which [sandbox](#choose-a-sandbox) contains the agents |
 
 Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C stops every run and keeps their branches.
 
@@ -171,11 +171,11 @@ A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push
 > [!WARNING]
 > sandwright only runs agents inside a sandbox, and has no way to turn it off. The agents skip permission prompts because the sandbox is the safety boundary. Without one, an agent with no prompts could read your keys, push your code, or touch any repo on your machine.
 
-sandwright runs agents through [Sandcastle](https://github.com/mattpocock/sandcastle), which is what I use. Pick the sandbox in your machine config, `{ "sandbox": "bwrap" }`, or with `--sandbox`:
+sandwright runs agents through [Sandcastle](https://github.com/mattpocock/sandcastle), which is what I use. It picks the sandbox for your platform. To choose another, set `{ "sandbox": "bwrap" }` in your machine config, or pass `--sandbox`:
 
 | Sandbox | Platform | Setup |
 |---|---|---|
-| `seatbelt` (default) | macOS 14 or later | Built into macOS: nothing to install |
+| `seatbelt` | macOS 14 or later | Built into macOS: nothing to install |
 | `bwrap` | Linux, Windows with WSL2 | Install [Bubblewrap](https://github.com/containers/bubblewrap): `sudo apt install bubblewrap` |
 
 <details>

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The sandbox now defaults to your platform: Seatbelt on macOS, Bubblewrap on Linux and WSL2. You no longer set `sandbox` on Linux.
 - sandwright now needs Node 22.18 or later. Node runs it as TypeScript itself, so it starts without the tsx loader.
 
 ### Fixed
