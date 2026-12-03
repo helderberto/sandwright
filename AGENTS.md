@@ -23,12 +23,13 @@
 - Strongly typed. `as const` objects or string unions, never enums.
 - Named exports and imports only: no `export default`, no `export *`. A barrel names everything it exposes. Config files that a tool reads by default export are the only exception.
 - No inline ifs: always braces.
-- Prettier formats code through ESLint: single quotes, semicolons, 100 columns. `.editorconfig` sets the rest. Markdown is left as written.
+- Prettier formats code with `@helderberto/prettier-config`: single quotes, semicolons, 100 columns. `.editorconfig` sets the rest. Markdown is left as written.
+- ESLint, TypeScript, Vitest and the git hooks extend the `@helderberto/*` `node-app` presets. Fix what ESLint reports; never disable a rule. Existing violations sit in `eslint-suppressions.json`.
 - A file growing long: move its types to `types.ts` and its constants to `constants.ts` in the same module.
 
 ## Commits and releases
 
-- Conventional commits. The `commit-msg` hook checks them with commitlint.
+- Conventional commits. No hook checks them.
 - A change people notice gets an entry under `## [Unreleased]` in `CHANGELOG.md`, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) sections, written for its user.
 - Each push to main releases what `[Unreleased]` lists. An empty `[Unreleased]` releases nothing.
 - Its sections pick the [SemVer](https://semver.org/spec/v2.0.0.html) bump: `Removed` is major, `Added`, `Changed` and `Deprecated` are minor, `Fixed` and `Security` are patch. Before 1.0.0, major counts as minor.
