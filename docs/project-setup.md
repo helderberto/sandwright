@@ -45,6 +45,8 @@ Check with `node --version` in the project before a run. With nvm, that's the ve
 
 Seatbelt shares your network, `localhost` included, so tests reach the databases and mail servers you run. Start them before the batch, for example with `docker compose up -d`.
 
+Runs share them too, with each other and with your own dev server. A test that binds a fixed port or resets a shared database clashes when two run at once. Run those tests with `--parallel 1` and your dev server stopped, or leave them to CI.
+
 ## Temp folders on macOS
 
 Nothing to set. macOS caps socket paths at 104 characters, and Seatbelt's default temp folder pushes tools like tsx past it, so sandwright puts each sandbox's temp folder under `/private/tmp`.
