@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-03
+
 ### Fixed
 
 - With asdf, each project gets the Node its `.tool-versions` pins, even when sandwright itself runs on another version. Before, a run used sandwright's Node, so a project pinning Node 24 failed its `engines` check.
@@ -67,7 +69,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.3.1...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/helderberto/sandwright/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/helderberto/sandwright/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/helderberto/sandwright/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/helderberto/sandwright/compare/v0.1.0...v0.2.0
