@@ -11,7 +11,8 @@
     "sandcastle": "tsx .sandcastle/main.ts",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "release:cut": "tsx scripts/release/main.ts"
   },
   "engines": {
     "node": ">=22"

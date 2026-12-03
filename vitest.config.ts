@@ -13,15 +13,15 @@ export default defineConfig({
         extends: true,
         test: {
           name: "unit",
-          include: ["src/**/*.test.ts"],
-          exclude: ["src/**/*.integration.test.ts"],
+          include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+          exclude: ["**/*.integration.test.ts"],
         },
       },
       {
         extends: true,
         test: {
           name: "integration",
-          include: ["src/**/*.integration.test.ts"],
+          include: ["src/**/*.integration.test.ts", "scripts/**/*.integration.test.ts"],
         },
       },
     ],

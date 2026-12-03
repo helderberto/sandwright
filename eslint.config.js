@@ -45,8 +45,8 @@ export default defineConfig(
     },
   },
   {
-    files: ["src/**/*.ts"],
-    ignores: ["src/**/*.test.ts"],
+    files: ["src/**/*.ts", "scripts/**/*.ts"],
+    ignores: ["**/*.test.ts"],
     rules: {
       "no-restricted-syntax": ["error", NO_EXPORT_ALL, NO_EXPORT_DEFAULT, NO_LET, NO_PUSH],
     },
