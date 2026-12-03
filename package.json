@@ -1,0 +1,31 @@
+{
+  "name": "sandwright",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Trigger parallel Claude Code agents in Sandcastle sandboxes, with my skills and rules",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "sandcastle": "tsx .sandcastle/main.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@ai-hero/sandcastle": "0.18.0",
+    "tsx": "4.23.15"
+  },
+  "bin": {
+    "sandwright": "bin/sandwright.js"
+  },
+  "imports": {
+    "#*": "./src/*/index.ts"
+  }
+}
