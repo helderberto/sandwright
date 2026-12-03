@@ -236,7 +236,8 @@ npm run hooks:install     # git hooks: lint, commit messages, tests before push
 npm test                  # all tests
 npm run test:unit         # fast, no filesystem or git
 npm run test:integration  # real files and git, in temp folders
-npm run lint              # ESLint, enforcing AGENTS.md
+npm run lint              # ESLint and Prettier, enforcing AGENTS.md
+npm run format            # Prettier fixes formatting
 npm run typecheck
 ```
 

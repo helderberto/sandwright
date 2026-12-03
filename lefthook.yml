@@ -1,9 +1,8 @@
 pre-commit:
   parallel: true
   jobs:
-    - name: lint
-      glob: "*.{ts,js}"
-      run: npm run lint:staged -- {staged_files}
+    - name: lint-staged
+      run: npm run lint:staged
 
 commit-msg:
   jobs:
