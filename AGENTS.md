@@ -7,6 +7,7 @@
 - Other modules import through the alias `#<module>` (`import { buildJob } from '#job'`), never a relative path into another module. Inside a module, use relative imports.
 - `src/shared/`: types used by more than one module, imported from `#shared`. A type only one module needs stays in that module.
 - `src/commands/`: the CLI commands, wiring the modules together. `src/cli.ts` only dispatches.
+- `src/issues/`: GitHub issues, read and published on the host with `gh` and `git`. Nothing in the sandbox talks to GitHub.
 - `src/runners/<sandbox>/`: one adapter per sandbox. Only adapters import a sandbox library. Adding a sandbox means a new adapter that returns a `Runner` from `#job`.
 - `scripts/<tool>/`: repo and CI tooling, such as the release. Same conventions as `src/`. Node runs these files as TypeScript itself, with no tsx, so their imports end in `.ts`.
 
@@ -37,9 +38,7 @@
 
 ## Commands
 
-- Node is pinned in `.tool-versions`, for asdf and CI. Run tools through npm scripts, never `npx`, so only the pinned packages in the lockfile run.
-- `npm test`, or `npm run test:unit` and `npm run test:integration`
-- `npm run lint`: ESLint enforces these conventions and Prettier's formatting, see `eslint.config.js`
-- `npm run format`: Prettier fixes every file it formats
-- `npm run typecheck`
-- `npm run hooks:install`, once per clone: `.npmrc` skips install scripts, so hooks don't install themselves. Pre-commit runs lint-staged, which fixes staged files with ESLint and Prettier. Pre-push runs typecheck and tests.
+Every tool runs through an npm script, never `npx`. [docs/commands.md](./docs/commands.md) lists them all, and [docs/ci.md](./docs/ci.md) covers CI and releases.
+
+- `npm test`, `npm run lint` and `npm run typecheck` before you finish a change
+- `npm run hooks:install`, once per clone

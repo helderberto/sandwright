@@ -7,17 +7,206 @@
 
 **The loop that works through your tasks inside a sandbox, without asking for permission.**
 
-## The goal
-
-sandwright is a loop that runs inside a sandbox. It works through your tasks with Claude Code, several at a time, and never stops to ask for permission.
-
-It stops when every task is done or the budget you set runs out. Leave the budget off, and it keeps working alone until the last task is finished.
-
-Each task lands on its own branch, ready for you to review.
+sandwright runs Claude Code on your tasks, several at a time, each in its own sandbox, worktree and branch. It never stops to ask for permission. It stops when every task is done, or when the budget you set runs out.
 
 ```bash
-sandwright run --parallel 3 --budget 2h
+sandwright run --issues --parallel 3 --budget 2h
 ```
+
+## Quick start
+
+You need Node 22 or later, Claude Code, and a [sandbox](#choose-a-sandbox): macOS 14 or later has one built in.
+
+**1. Install**
+
+```bash
+git clone git@github.com:helderberto/sandwright.git
+cd sandwright && npm ci && npm link
+```
+
+**2. Give the agents a login**
+
+```bash
+mkdir -p ~/.config/sandwright
+claude setup-token   # copy the token it prints
+echo 'CLAUDE_CODE_OAUTH_TOKEN=<token>' > ~/.config/sandwright/env
+chmod 600 ~/.config/sandwright/env
+```
+
+That's the only token the agent needs. `--issues` pushes and opens pull requests with your own `gh` login, on your machine.
+
+**3. Set up a project**
+
+```bash
+cd ~/workspace/my-app
+sandwright init
+```
+
+This creates a `.sandwright/` folder to commit:
+
+```text
+.sandwright/
+├── config.json     # how a run gets the project ready
+└── briefs/
+    └── example.md  # one Markdown brief per task
+```
+
+A run's worktree holds only what git tracks: no `node_modules`, no `.env`. Tell sandwright how to get them in `.sandwright/config.json`:
+
+```json
+{ "setup": ["cp .env.example .env"], "copyToWorktree": ["node_modules"] }
+```
+
+[Set up a project](./docs/project-setup.md) has recipes for pnpm, `.env` files and local services.
+
+**4. Run**
+
+```bash
+sandwright run            # every brief in .sandwright/briefs/
+sandwright run --issues   # every ready GitHub issue
+```
+
+The summary tells you where to look:
+
+```text
+done        dark-mode.md  sandwright/dark-mode-20261203-2210  3 commits
+incomplete  search.md     sandwright/search-20261203-2210     1 commit
+failed      fix-login.md  sandwright/fix-login-20261203-2210  budget exceeded
+```
+
+Each run starts clean: a new Claude Code process with an empty context window, in its own git worktree, so parallel runs never share memory or files. Nothing is merged for you.
+
+## Give it tasks
+
+A task is a Markdown brief you write, or a GitHub issue.
+
+### Briefs
+
+A brief is a prompt the agent reads at the start of every iteration. Your skills come along, so a brief can be one command you already use:
+
+```markdown
+Run /hb:build dark-mode on the next unblocked ticket.
+When the ticket is done, print <promise>COMPLETE</promise>.
+```
+
+- **One task per brief.** Each brief gets its own branch, so small briefs make small reviews.
+- **Say what done means.** Tests pass, a ticket's boxes are ticked, a page renders.
+- **End with the completion signal.** The agent repeats iterations until it prints `<promise>COMPLETE</promise>` or reaches `--iterations`.
+- **Pull in live context.** `` !`git log --oneline -5` `` runs inside the sandbox and puts its output into the brief.
+
+A brief's branch stays on your machine. Review it, then push it yourself.
+
+### GitHub issues
+
+`--issues` works through your GitHub backlog. It needs `gh` signed in on your machine: check with `gh auth status`.
+
+```bash
+sandwright run --issues --parallel 3   # every ready issue
+sandwright run --issues 670 671        # these issues, ready or not
+```
+
+An issue is ready when it's open, labelled `agent-ready`, and every issue blocking it (GitHub's "blocked by" links) is closed. A blocker closes when its pull request merges, so a chain of issues moves one step per merge.
+
+Each issue gets its own run and branch. The agent reads the issue and, for a sub-issue, its parent spec with the spec's comments.
+
+When a run finishes with commits, sandwright pushes the branch from your machine, opens a draft pull request that closes the issue, and removes `agent-ready`.
+
+An unfinished run keeps its branch local, and the issue keeps its label. So does a branch that changes `.github/` or adds what looks like a secret: review it, then push it yourself.
+
+The agent works from a built-in prompt. To write your own, add `.sandwright/issue-prompt.md`, using `{{ISSUE_NUMBER}}`, `{{ISSUE_TITLE}}`, `{{ISSUE_BODY}}` and `{{SPEC}}`.
+
+## What the sandbox gets
+
+The agent sees only what sandwright hands it:
+
+| What | From | How |
+|---|---|---|
+| your rules | `~/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.claude/rules` | copied into the sandbox's private home |
+| your skills | [agent-skills](https://github.com/helderberto/agent-skills) | mounted read-only, loaded as a plugin |
+| its login | `~/.config/sandwright/env` | env variables |
+| the project | its git-tracked files, plus `copyToWorktree` and `env` from `.sandwright/config.json` | its own worktree |
+| the task | a brief, or an issue with its spec | the prompt |
+
+Nothing else gets in: not your home folder, SSH keys, other repos, or the variables in your shell. agent-skills decides *how* the work is done. sandwright decides *where and when*: sandboxed, in parallel, while you're away.
+
+## Usage
+
+```bash
+sandwright init                          # create .sandwright/ in the current repo
+sandwright run [brief.md...] [options]   # no files: every brief in .sandwright/briefs/
+sandwright run --issues [n...] [options] # GitHub issues instead of briefs
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--repo <path>` | current folder | The repo the agents work on |
+| `--parallel <n>` | `2` | How many runs go at once |
+| `--budget <2h\|30m\|90s\|none>` | none | Time limit for the whole batch. Runs still going are stopped, and their branches kept. Without one, it runs until every task is done |
+| `--iterations <n>` | `10` | Most agent passes per task |
+| `--model <id>` | `claude-opus-5-5` | Claude model |
+| `--sandbox <seatbelt\|bwrap>` | `seatbelt` | Which [sandbox](#choose-a-sandbox) contains the agents |
+
+Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C stops every run and keeps their branches.
+
+## Configuration
+
+Each setting lives in one place, chosen by whose it is:
+
+| File | Committed | Holds |
+|---|---|---|
+| `.sandwright/config.json` | yes | this repo's `setup` commands, `copyToWorktree`, `env` and run `defaults` |
+| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir` and your run `defaults` |
+| `~/.config/sandwright/env` | no | the agent's tokens: `CLAUDE_CODE_OAUTH_TOKEN`, and `GH_TOKEN` only for briefs that call `gh` themselves |
+
+A CLI flag beats the project file, which beats the machine file, which beats the built-in default.
+
+`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations` and `model`. `skillsDir` defaults to `~/workspace/agent-skills`.
+
+`copyToWorktree` lists files from your checkout that a run needs but can't make itself, such as `node_modules`. `env` sets plain variables in the sandbox.
+
+A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push rights.
+
+## Choose a sandbox
+
+> [!WARNING]
+> sandwright only runs agents inside a sandbox, and has no way to turn it off. The agents skip permission prompts because the sandbox is the safety boundary. Without one, an agent with no prompts could read your keys, push your code, or touch any repo on your machine.
+
+sandwright runs agents through [Sandcastle](https://github.com/mattpocock/sandcastle), which is what I use. Pick the sandbox in your machine config, `{ "sandbox": "bwrap" }`, or with `--sandbox`:
+
+| Sandbox | Platform | Setup |
+|---|---|---|
+| `seatbelt` (default) | macOS 14 or later | Built into macOS: nothing to install |
+| `bwrap` | Linux, Windows with WSL2 | Install [Bubblewrap](https://github.com/containers/bubblewrap): `sudo apt install bubblewrap` |
+
+<details>
+<summary>Other sandboxes popular for agent work, not supported yet</summary>
+
+Each one would be a new adapter in `src/runners/`.
+
+| Sandbox | Isolation | Good for |
+|---|---|---|
+| Sandcastle's [Docker and Podman providers](https://github.com/mattpocock/sandcastle/blob/main/docs/guide/sandbox-providers.md) | Containers, in a VM on macOS | Toolchains you'd rather not install on your machine |
+| [Docker Sandboxes](https://www.docker.com/products/docker-sandboxes/) | A microVM per agent, with its own kernel | The strongest local isolation |
+| [E2B](https://e2b.dev) | Firecracker microVMs, in the cloud | Short tasks run remotely |
+| [Daytona](https://www.daytona.io) | Containers or VMs, in the cloud | Long-lived agent workspaces |
+| [Modal](https://modal.com) | gVisor, in the cloud | Agents that need GPUs |
+| [Vercel Sandbox](https://vercel.com/docs/vercel-sandbox) | microVMs, in the cloud | Billing for CPU time only, not time spent waiting on the model |
+
+Sandcastle already supports E2B, Daytona, Modal and Vercel, so those are the easiest to add.
+
+</details>
+
+## Know the limits
+
+The walls are real, but they aren't complete:
+
+- **The network is open.** An agent could send code out. Only run briefs or issues on repos where that risk is acceptable.
+- **The agent sees its tokens.** What's in `~/.config/sandwright/env` reaches every run, so keep each token narrow. No other secret does: sandwright blanks whatever Sandcastle would load from a repo's `.sandcastle/.env`.
+- **Issue text is input you didn't write.** On a public repo anyone can open an issue, and its text could steer the agent. Label `agent-ready` only issues you've read. `--issues <n>` runs any issue you name.
+- **CI runs the agent's code.** A pushed branch runs your workflows. sandwright won't push a branch that changes `.github/`, but changed tests and scripts still run in CI. Keep deploy secrets in environments that need approval.
+- **The secret check is a net, not a wall.** Before pushing, sandwright looks for the agent's own tokens and token-shaped strings in the lines it added. A secret in another shape gets through, so review a draft pull request before you mark it ready.
+- **A cloned repo can't widen access.** sandwright refuses a project file that holds a token, a secret-named env variable, a mount, a path outside the repo, a folder holding an env file, or a sandbox choice.
+- **The agent's pushes are blocked by token, not by rule.** sandwright denies `git push` in the sandbox through Claude Code's settings, but a shell can get around that. A token without push rights is the real block. `--issues` pushes from your machine instead, after the run.
 
 ## Why I built it
 
@@ -30,16 +219,16 @@ So I flipped it around. Instead of trusting the agent, trust the walls around it
 | | Agent in my terminal | Agent in sandwright |
 |---|---|---|
 | Permission prompts | constant | none |
-| Context window | one long session, filling up | fresh for every brief and every iteration |
+| Context window | one long session, filling up | fresh for every task and every iteration |
 | What it can write | anything I can | only its own worktree |
 | My home folder, SSH keys, logins | visible | hidden |
-| Where its work lands | my working tree | its own branch, never pushed |
+| Where its work lands | my working tree | its own branch, pushed only as a draft pull request for an issue |
 | How many at once | one, while I watch | as many as I allow |
 | When I review | all day, in pieces | once, when it's done |
 
-The walls come from [Sandcastle](https://github.com/mattpocock/sandcastle), which runs each agent in macOS's Seatbelt sandbox. sandwright adds the parts I need every day: my skills and rules inside the sandbox, briefs in parallel, a budget, and a summary when it's over.
+The walls come from [Sandcastle](https://github.com/mattpocock/sandcastle), which runs each agent in macOS's Seatbelt sandbox. sandwright adds the parts I need every day: my skills and rules inside the sandbox, tasks in parallel, a budget, and a summary when it's over.
 
-## A night with sandwright
+A night with it looks like this:
 
 ```mermaid
 flowchart LR
@@ -56,156 +245,6 @@ flowchart LR
     end
 ```
 
-The summary tells you where to look:
-
-```text
-done        dark-mode.md  sandwright/dark-mode-20261203-2210  3 commits
-incomplete  search.md     sandwright/search-20261203-2210     1 commit
-failed      fix-login.md  sandwright/fix-login-20261203-2210  budget exceeded
-```
-
-Each run starts clean: a new Claude Code process with an empty context window, in its own git worktree, so parallel runs never share memory or files. Nothing is merged for you. Every branch waits for your review.
-
-## Your setup comes along
-
-An agent in a fresh sandbox doesn't know how you work. sandwright copies your way of working in before each run:
-
-- your `~/AGENTS.md` and `~/.claude/rules`
-- your skills from [agent-skills](https://github.com/helderberto/agent-skills), loaded as a plugin
-
-So a brief can be as short as one command you already use:
-
-```markdown
-Run /hb:build dark-mode on the next unblocked ticket.
-When the ticket is done, print <promise>COMPLETE</promise>.
-```
-
-agent-skills decides *how* the work is done: spec, tickets, test-first build, review. sandwright decides *where and when*: sandboxed, in parallel, while you're away.
-
-## Quick start
-
-You need Node 22 or later, Claude Code, and a [sandbox](#choose-a-sandbox): macOS 14 or later has one built in.
-
-**1. Install**
-
-```bash
-git clone git@github.com:helderberto/sandwright.git
-cd sandwright && npm install && npm link
-```
-
-**2. Give the agents a login**
-
-```bash
-mkdir -p ~/.config/sandwright
-claude setup-token   # copy the token it prints
-echo 'CLAUDE_CODE_OAUTH_TOKEN=<token>' > ~/.config/sandwright/env
-```
-
-Add `GH_TOKEN` to the same file if your briefs use `gh`. Use a fine-grained token limited to the repos it needs, without push rights.
-
-**3. Set up a project**
-
-```bash
-cd ~/workspace/my-app
-sandwright init
-```
-
-This creates a `.sandwright/` folder to commit:
-
-```text
-.sandwright/
-├── config.json     # setup commands and run defaults for this repo
-└── briefs/
-    └── example.md  # one Markdown brief per task
-```
-
-A new worktree has no dependencies installed, so tell the agent how to get them:
-
-```json
-{ "setup": ["npm ci"], "defaults": { "parallel": 2 } }
-```
-
-**4. Write briefs and run**
-
-```bash
-sandwright run
-```
-
-## Writing a good brief
-
-A brief is a Markdown prompt the agent reads at the start of every iteration.
-
-- **One task per brief.** Each brief gets its own branch, so small briefs make small reviews.
-- **Say what done means.** Tests pass, a ticket's boxes are ticked, a page renders.
-- **End with the completion signal.** The agent repeats iterations until it prints `<promise>COMPLETE</promise>` or reaches `--iterations`.
-- **Pull in live context.** `` !`git log --oneline -5` `` runs inside the sandbox and puts its output into the brief.
-- **Lean on your skills.** `/hb:build`, `/hb:review` and the rest already encode how you work.
-
-## Usage
-
-```bash
-sandwright init                          # create .sandwright/ in the current repo
-sandwright run [brief.md...] [options]   # no files: every brief in .sandwright/briefs/
-```
-
-| Option | Default | Meaning |
-|---|---|---|
-| `--repo <path>` | current folder | The repo the agents work on |
-| `--parallel <n>` | `2` | How many runs go at once |
-| `--budget <2h\|30m\|90s\|none>` | none | Time limit for the whole batch. Runs still going are stopped, and their branches kept. Without one, it runs until every task is done |
-| `--iterations <n>` | `10` | Most agent passes per brief |
-| `--model <id>` | `claude-opus-5-5` | Claude model |
-| `--sandbox <seatbelt\|bwrap>` | `seatbelt` | Which [sandbox](#choose-a-sandbox) contains the agents |
-
-Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C stops every run and keeps their branches.
-
-## Configuration
-
-Each setting lives in one place, chosen by whose it is:
-
-| File | Committed | Holds |
-|---|---|---|
-| `.sandwright/config.json` | yes | `setup` commands and run `defaults` for this repo |
-| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir` and your run `defaults` |
-| `~/.config/sandwright/env` | no | tokens: `CLAUDE_CODE_OAUTH_TOKEN`, `GH_TOKEN` |
-
-A CLI flag beats the project file, which beats the machine file, which beats the built-in default. `defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations` and `model`. `skillsDir` defaults to `~/workspace/agent-skills`.
-
-A project file can never widen access. sandwright refuses to run if it holds tokens, env, mounts or a sandbox choice, so a repo you cloned can't pass your secrets or files into a run, or loosen its sandbox.
-
-## Choose a sandbox
-
-> [!WARNING]
-> sandwright only runs agents inside a sandbox, and has no way to turn it off. The agents skip permission prompts because the sandbox is the safety boundary. Without one, an agent with no prompts could read your keys, push your code, or touch any repo on your machine.
-
-sandwright runs agents through [Sandcastle](https://github.com/mattpocock/sandcastle), which is what I use. Pick the sandbox in your machine config, `{ "sandbox": "bwrap" }`, or with `--sandbox`:
-
-| Sandbox | Platform | Setup |
-|---|---|---|
-| `seatbelt` (default) | macOS 14 or later | Built into macOS: nothing to install |
-| `bwrap` | Linux, Windows with WSL2 | Install [Bubblewrap](https://github.com/containers/bubblewrap): `sudo apt install bubblewrap` |
-
-These sandboxes are popular for agent work too. sandwright doesn't support them yet; each one is a new adapter in `src/runners/`:
-
-| Sandbox | Isolation | Good for |
-|---|---|---|
-| Sandcastle's [Docker and Podman providers](https://github.com/mattpocock/sandcastle/blob/main/docs/guide/sandbox-providers.md) | Containers, in a VM on macOS | Toolchains you'd rather not install on your machine |
-| [Docker Sandboxes](https://www.docker.com/products/docker-sandboxes/) | A microVM per agent, with its own kernel | The strongest local isolation |
-| [E2B](https://e2b.dev) | Firecracker microVMs, in the cloud | Short tasks run remotely |
-| [Daytona](https://www.daytona.io) | Containers or VMs, in the cloud | Long-lived agent workspaces |
-| [Modal](https://modal.com) | gVisor, in the cloud | Agents that need GPUs |
-| [Vercel Sandbox](https://vercel.com/docs/vercel-sandbox) | microVMs, in the cloud | Billing for CPU time only, not time spent waiting on the model |
-
-Sandcastle already supports E2B, Daytona, Modal and Vercel, so those are the easiest to add.
-
-## Know the limits
-
-The walls are real, but they aren't complete:
-
-- **The network is open.** An agent could send code out. Only run briefs on repos where that risk is acceptable.
-- **The agent sees its tokens.** Whatever is in `~/.config/sandwright/env` reaches every run. Keep each token narrow.
-- **Pushing is blocked by token, not by rule.** sandwright denies `git push` in Claude Code's settings, but a shell can get around that. A token without push rights is the real block.
-
 ## Why "sandwright"?
 
 A *wright* is a maker: a shipwright builds ships, a playwright builds plays. A sandwright builds in sand. The sand is Sandcastle, and the builders are your agents.
@@ -214,34 +253,11 @@ A *wright* is a maker: a shipwright builds ships, a playwright builds plays. A s
 
 sandwright is young and built for my own setup first: Claude Code on macOS, rules in `~/AGENTS.md`, skills from agent-skills. If that's close to yours, it may work for you as is.
 
-Today a task is a Markdown brief, and the sandbox is Seatbelt or Bubblewrap. Next up, toward the goal: tasks taken straight from GitHub, Jira, Linear or local `.specs/`, the way `/hb:build --all` does.
+Today a task is a Markdown brief or a GitHub issue, and the sandbox is Seatbelt or Bubblewrap. Next up, toward the goal: tasks from Jira, Linear or local `.specs/`, and a review pass after each run.
 
-## Working on this repo
+## Contributing
 
-For people and coding agents alike. Start with [AGENTS.md](./AGENTS.md): every change follows it.
-
-| Where | What |
-|---|---|
-| [AGENTS.md](./AGENTS.md) | Conventions: module layout, `#module` imports, tests, docs |
-| [docs/index.md](./docs/index.md) | The docs, from one page |
-| [docs/architecture.md](./docs/architecture.md) | How a batch runs and how the modules fit, with diagrams |
-| [docs/adr/](./docs/adr/) | Why things are the way they are. Read before changing a decision |
-| [CHANGELOG.md](./CHANGELOG.md) | What changed in each release. Each push to main releases its `[Unreleased]` entries |
-| `src/<module>/` | One module per folder; its public surface is `index.ts` |
-| `src/runners/<sandbox>/` | The only code that knows a sandbox. A new sandbox goes here |
-
-```bash
-npm install
-npm run hooks:install     # git hooks: lint, commit messages, tests before push
-npm test                  # all tests
-npm run test:unit         # fast, no filesystem or git
-npm run test:integration  # real files and git, in temp folders
-npm run lint              # ESLint and Prettier, enforcing AGENTS.md
-npm run format            # Prettier fixes formatting
-npm run typecheck
-```
-
-Changes are test-first. A decision that's hard to reverse gets an ADR in `docs/adr/`, listed in the [docs index](./docs/index.md).
+Fixes and ideas are welcome: [CONTRIBUTING.md](./CONTRIBUTING.md) gets you from a clone to a pull request. Coding agents start with [AGENTS.md](./AGENTS.md).
 
 ## License
 

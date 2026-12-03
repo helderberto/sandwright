@@ -1,0 +1,40 @@
+# Contributing
+
+sandwright is built for my own setup first, but fixes and ideas are welcome. This page gets you from a clone to a merged pull request.
+
+## Set up
+
+```bash
+git clone git@github.com:helderberto/sandwright.git
+cd sandwright
+asdf install            # Node, as pinned in .tool-versions
+npm ci
+npm run hooks:install   # lint, commit messages, tests before push
+npm test
+```
+
+[Commands](./docs/commands.md) lists every script and git hook.
+
+## Make a change
+
+1. **Open an issue first** for anything bigger than a small fix, so we agree on the change before you build it.
+2. **Read [AGENTS.md](./AGENTS.md).** It holds the conventions every change follows, and coding agents read it too.
+3. **Write the test first.** Watch it fail, then make it pass.
+4. **Add a changelog entry** under `[Unreleased]` in [CHANGELOG.md](./CHANGELOG.md) for anything a user would notice. Write it for that user, in the section that fits: the section picks the next version.
+5. **Update the docs** the change touches. A decision that's hard to reverse gets an ADR in [docs/adr/](./docs/adr/).
+6. **Commit** in [conventional commits](https://www.conventionalcommits.org). The `commit-msg` hook checks them.
+7. **Open a pull request.** The template has a short checklist, and [CI](./docs/ci.md) runs the same checks as the hooks.
+
+## Changes that touch the sandbox
+
+sandwright's safety comes from what the agent can't reach.
+
+A change that lets something new into the sandbox, such as a file, a token or a mount, needs to say what and why in the pull request, and usually an ADR. [What reaches the sandbox](./docs/architecture.md#what-reaches-the-sandbox) shows what gets in today.
+
+## Releases
+
+You don't cut them. A merge to main releases whatever `[Unreleased]` lists: see [CI and releases](./docs/ci.md).
+
+## Security problems
+
+Don't open a public issue. [Report it privately](https://github.com/helderberto/sandwright/security/advisories/new) instead.

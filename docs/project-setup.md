@@ -1,0 +1,60 @@
+# Set up a project
+
+A run starts from a fresh git worktree, in a sandbox that can't see your home folder. Whatever the project needs to install, build and test must reach it through `.sandwright/config.json`.
+
+These recipes come from running sandwright on a pnpm monorepo.
+
+Start with `sandwright init`, which creates the file and an example brief.
+
+## Dependencies the sandbox can't install
+
+Seatbelt hides your home folder, and with it pnpm's store, so `pnpm install` fails in the sandbox. Copy the installed `node_modules` in instead, one per workspace package:
+
+```json
+{
+  "copyToWorktree": ["node_modules", "apps/api/node_modules", "apps/web/node_modules"],
+  "env": { "pnpm_config_verify_deps_before_run": "false" }
+}
+```
+
+The env variable stops pnpm from running an install before every script, which would fail without the store. Agents can't add dependencies this way: leave tickets that need one to a person.
+
+## Files kept out of git
+
+A worktree holds only what git tracks, so `.env` is missing. Make one from a committed template in `setup`:
+
+```json
+{ "setup": ["cp .env.example .env"] }
+```
+
+Never copy your real `.env` in. sandwright refuses an env file in `copyToWorktree`, a folder holding one, and a symlink that leads outside the repo, since the agent could read and send what they hold.
+
+## Services on your machine
+
+Seatbelt shares your network, `localhost` included, so tests reach the databases and mail servers you run. Start them before the batch, for example with `docker compose up -d`.
+
+## Temp folders on macOS
+
+Nothing to set. macOS caps socket paths at 104 characters, and Seatbelt's default temp folder pushes tools like tsx past it, so sandwright puts each sandbox's temp folder under `/private/tmp`.
+
+## GitHub issues
+
+`sandwright run --issues` reads issues and opens pull requests with your `gh` login, on your machine. Check it with `gh auth status`. The agent needs no GitHub token.
+
+The built-in prompt tells the agent to follow the repo's own `AGENTS.md` or `CLAUDE.md`. To write your own prompt, see [GitHub issues](../README.md#github-issues).
+
+## A pnpm monorepo, in full
+
+```json
+{
+  "setup": ["cp .env.example .env"],
+  "copyToWorktree": [
+    "node_modules",
+    "apps/api/node_modules",
+    "apps/web/node_modules",
+    "packages/contract/node_modules"
+  ],
+  "env": { "pnpm_config_verify_deps_before_run": "false" },
+  "defaults": { "parallel": 3 }
+}
+```

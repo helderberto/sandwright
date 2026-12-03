@@ -5,6 +5,9 @@ Start with the [README](../README.md) to set up sandwright and run your first br
 ## How it works
 
 - [Architecture](./architecture.md): how a batch runs, how the modules fit together, and what reaches the sandbox.
+- [Commands](./commands.md): every npm script and git hook in this repo.
+- [CI and releases](./ci.md): what runs on a pull request, and how a push to main cuts a release.
+- [Set up a project](./project-setup.md): what a repo needs in `.sandwright/config.json` to build and test in the sandbox.
 
 ## Decisions
 
@@ -17,7 +20,8 @@ Each record states one decision and the reason for it.
 | [0003](./adr/0003-stage-claude-home-into-sandbox.md) | Copy a staged Claude home into the sandbox |
 | [0004](./adr/0004-separate-repo-from-agent-skills.md) | Keep sandwright in its own repo, apart from agent-skills |
 | [0005](./adr/0005-machine-and-project-config.md) | Split config between the machine and the project |
+| [0006](./adr/0006-github-work-on-the-host.md) | Read issues and publish runs on the host |
 
 ## Conventions
 
-[AGENTS.md](../AGENTS.md) holds the code and docs conventions.
+[AGENTS.md](../AGENTS.md) holds the code and docs conventions. [CONTRIBUTING.md](../CONTRIBUTING.md) walks through a change, from clone to pull request.

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `sandwright run --issues` builds GitHub issues: every open issue labelled `agent-ready` whose blockers are closed, or the numbers you give. Each gets its own run, with the issue, its parent spec and the spec's comments. A run that finishes with commits is pushed as a draft pull request that closes the issue, and the issue loses `agent-ready`.
+- `.sandwright/issue-prompt.md` replaces the built-in prompt for issue runs, using `{{ISSUE_NUMBER}}`, `{{ISSUE_TITLE}}`, `{{ISSUE_BODY}}` and `{{SPEC}}`.
+- `.sandwright/config.json` takes `copyToWorktree`, for files a run needs but can't make (such as `node_modules`), and `env`, for plain variables in the sandbox. Paths outside the repo, `.env` files and secret-named variables are refused.
+
+### Fixed
+
+- Tools that open a socket, such as tsx, no longer fail in Seatbelt on macOS: sandbox temp folders now sit under `/private/tmp`, keeping socket paths short.
+
+### Security
+
+- A repo's `.sandcastle/.env` no longer reaches the agent. Sandcastle loads that file and fills its empty keys from your environment, so a cloned repo could have pulled any variable from your shell into the sandbox. sandwright now blanks each of those keys.
+- `~/.config/sandwright/env` is no longer loaded into sandwright's own environment, so `gh` and `git` on your machine keep your own login.
+- A branch that changes `.github/` is never pushed for you, since its workflows could run with the repo's secrets.
+- A branch that adds one of the agent's tokens, or a token-shaped string, is never pushed for you.
+- `copyToWorktree` refuses a folder that holds an env file, and a symlink that leads outside the repo.
+- Errors from `gh` and `git` mask tokens and URL credentials before they reach the terminal.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added
