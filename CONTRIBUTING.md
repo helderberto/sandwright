@@ -9,7 +9,7 @@ git clone git@github.com:helderberto/sandwright.git
 cd sandwright
 asdf install            # Node, as pinned in .tool-versions
 npm ci
-npm run hooks:install   # lint, commit messages, tests before push
+npm run hooks:install   # format and lint on commit, tests before push
 npm test
 ```
 
@@ -22,7 +22,7 @@ npm test
 3. **Write the test first.** Watch it fail, then make it pass.
 4. **Add a changelog entry** under `[Unreleased]` in [CHANGELOG.md](./CHANGELOG.md) for anything a user would notice. Write it for that user, in the section that fits: the section picks the next version.
 5. **Update the docs** the change touches. A decision that's hard to reverse gets an ADR in [docs/adr/](./docs/adr/).
-6. **Commit** in [conventional commits](https://www.conventionalcommits.org). The `commit-msg` hook checks them.
+6. **Commit** in [conventional commits](https://www.conventionalcommits.org).
 7. **Open a pull request.** The template has a short checklist, and [CI](./docs/ci.md) runs the same checks as the hooks.
 
 ## Changes that touch the sandbox

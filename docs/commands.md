@@ -10,8 +10,8 @@ Every tool runs through an npm script, never `npx`, so only the versions pinned 
 | `npm test` | Every test, unit and integration |
 | `npm run test:unit` | Unit tests: no filesystem, git or network |
 | `npm run test:integration` | Integration tests: real files and git, in temp folders |
-| `npm run typecheck` | TypeScript, with no output |
-| `npm run lint` | ESLint, which also checks Prettier's formatting and the [conventions](../AGENTS.md) |
+| `npm run typecheck` | TypeScript 7, with no output. `scripts/release` is checked on its own, without `noUncheckedIndexedAccess` |
+| `npm run lint` | ESLint, which checks the [conventions](../AGENTS.md) |
 | `npm run format` | Prettier fixes every file it formats. Markdown is left as written |
 | `npm run format:check` | Prettier reports files it would change |
 | `npm run hooks:install` | Installs the git hooks below. Run it once per clone |
@@ -23,6 +23,5 @@ Every tool runs through an npm script, never `npx`, so only the versions pinned 
 
 | Hook | Runs | So that |
 |---|---|---|
-| `pre-commit` | `lint-staged`: ESLint and Prettier fix the staged files | Each commit is linted and formatted |
-| `commit-msg` | commitlint | Each message is a [conventional commit](https://www.conventionalcommits.org) |
+| `pre-commit` | Prettier formats and ESLint lints the staged files, from `@helderberto/lefthook-config` | Each commit is formatted and linted |
 | `pre-push` | typecheck and every test | main never gets a broken build |
