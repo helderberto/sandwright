@@ -10,7 +10,7 @@ import {
   PROJECT_ENV_FILE,
   resolvePlan,
 } from '#/config';
-import { prepareHost } from '#/host-setup';
+import { prepareHost, versionManagerAccess } from '#/host-setup';
 import { createExec } from '#/issues';
 import { parseRunArgs } from '#/plan';
 import { runPool } from '#/pool';
@@ -56,6 +56,7 @@ export const runCommand = async (argv: string[]) => {
     }),
     claudeHome: MACHINE_PATHS.claudeHome,
     logsDir: MACHINE_PATHS.logsDir,
+    toolchain: versionManagerAccess({ env: process.env, home: MACHINE_PATHS.home }),
   };
   await prepareHost({
     home: MACHINE_PATHS.home,

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `npm`, `node` and other tools installed with asdf now work inside the sandbox. sandwright passes asdf's data folder to the sandbox, read-only, so each project gets the versions its `.tool-versions` pins.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added

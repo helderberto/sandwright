@@ -40,6 +40,7 @@ export interface Job {
   readonly logPath: string;
   readonly skillsDir: string;
   readonly claudeHome: string;
+  readonly toolchainMounts: readonly string[];
   readonly setup: readonly string[];
   readonly copyToWorktree: readonly string[];
   readonly env: Readonly<Record<string, string>>;
@@ -55,8 +56,14 @@ export interface Outcome {
 
 export type Runner = (job: Job, signal: AbortSignal) => Promise<Outcome>;
 
+export interface ToolchainAccess {
+  readonly env: Readonly<Record<string, string>>;
+  readonly mounts: readonly string[];
+}
+
 export interface SetupPaths {
   readonly skillsDir: string;
   readonly claudeHome: string;
   readonly logsDir: string;
+  readonly toolchain: ToolchainAccess;
 }

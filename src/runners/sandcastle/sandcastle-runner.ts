@@ -44,7 +44,7 @@ export const toSandcastleOptions = (job: Job) => ({
     extraArgs: ['--plugin-dir', job.skillsDir],
     config: { permissions: { deny: ['Bash(git push:*)'] } },
   },
-  mounts: [readonlyMount(job.skillsDir), readonlyMount(job.claudeHome)],
+  mounts: [job.skillsDir, job.claudeHome, ...job.toolchainMounts].map(readonlyMount),
 });
 
 export const sandboxEnv = ({

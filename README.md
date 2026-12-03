@@ -128,6 +128,7 @@ The agent sees only what sandwright hands it:
 | your rules | `~/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.claude/rules` | copied into the sandbox's private home |
 | your skills | [agent-skills](https://github.com/helderberto/agent-skills) | mounted read-only, loaded as a plugin |
 | its login | `.sandwright/.env` or `~/.config/sandwright/env` | env variables |
+| your asdf installs, if you use asdf | `~/.asdf`, or `ASDF_DATA_DIR` | mounted read-only |
 | the project | its git-tracked files, plus `copyToWorktree` and `env` from `.sandwright/config.json` | its own worktree |
 | the task | a brief, or an issue with its spec | the prompt |
 

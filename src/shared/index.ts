@@ -11,4 +11,5 @@ export type {
   RunPlan,
   SandboxKind,
   SetupPaths,
+  ToolchainAccess,
 } from './types.ts';

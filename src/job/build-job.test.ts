@@ -23,7 +23,12 @@ describe('buildJob', () => {
       env: { CI: '1' },
       sandbox: 'seatbelt',
     } as const;
-    const paths = { skillsDir: '/s', claudeHome: '/h', logsDir: '/logs' };
+    const paths = {
+      skillsDir: '/s',
+      claudeHome: '/h',
+      logsDir: '/logs',
+      toolchain: { env: {}, mounts: [] },
+    };
 
     expect(buildJob({ plan, brief: '/w/briefs/a.md', stamp: 's1', paths })).toEqual({
       name: 'a',
@@ -38,6 +43,7 @@ describe('buildJob', () => {
       setup: ['npm ci'],
       copyToWorktree: ['node_modules'],
       env: { CI: '1', ...NO_PUSH_GIT_ENV },
+      toolchainMounts: [],
       sandbox: 'seatbelt',
       promptArgs: {},
       issue: null,
@@ -57,7 +63,12 @@ describe('buildJob', () => {
       env: {},
       sandbox: 'seatbelt',
     } as const;
-    const paths = { skillsDir: '/s', claudeHome: '/h', logsDir: '/logs' };
+    const paths = {
+      skillsDir: '/s',
+      claudeHome: '/h',
+      logsDir: '/logs',
+      toolchain: { env: {}, mounts: [] },
+    };
     const issue = { number: 670, title: 'Businesses sort in the API' };
 
     expect(
@@ -92,8 +103,39 @@ describe('buildJob', () => {
       env: { GIT_CONFIG_COUNT: '0' },
       sandbox: 'seatbelt',
     } as const;
-    const paths = { skillsDir: '/s', claudeHome: '/h', logsDir: '/logs' };
+    const paths = {
+      skillsDir: '/s',
+      claudeHome: '/h',
+      logsDir: '/logs',
+      toolchain: { env: {}, mounts: [] },
+    };
 
     expect(buildJob({ plan, brief: '/w/a.md', stamp: 's', paths }).env).toEqual(NO_PUSH_GIT_ENV);
+  });
+
+  it('lets the sandbox reach the version manager that installed the toolchain', () => {
+    const plan = {
+      repo: '/w/repo',
+      maxIterations: 1,
+      model: 'm',
+      budgetMs: null,
+      parallel: 1,
+      briefs: [],
+      setup: [],
+      copyToWorktree: [],
+      env: {},
+      sandbox: 'seatbelt',
+    } as const;
+    const paths = {
+      skillsDir: '/s',
+      claudeHome: '/h',
+      logsDir: '/logs',
+      toolchain: { env: { ASDF_DATA_DIR: '/a' }, mounts: ['/a'] },
+    };
+
+    const job = buildJob({ plan, brief: '/w/a.md', stamp: 's', paths });
+
+    expect(job.env).toEqual({ ASDF_DATA_DIR: '/a', ...NO_PUSH_GIT_ENV });
+    expect(job.toolchainMounts).toEqual(['/a']);
   });
 });

@@ -10,6 +10,7 @@ const job = {
   logPath: '/logs/a-s1.log',
   skillsDir: '/home/me/workspace/agent-skills',
   claudeHome: '/home/me/.cache/sandwright/claude-home',
+  toolchainMounts: ['/home/me/.asdf'],
   setup: ['npm ci'],
   copyToWorktree: ['node_modules'],
   env: { pnpm_config_verify_deps_before_run: 'false' },
@@ -65,10 +66,11 @@ describe('toSandcastleOptions', () => {
     });
   });
 
-  it('mounts the skills and the staged Claude home read-only', () => {
+  it('mounts the skills, the staged Claude home and the toolchain read-only', () => {
     expect(options.mounts).toEqual([
       { hostPath: job.skillsDir, sandboxPath: job.skillsDir, readonly: true },
       { hostPath: job.claudeHome, sandboxPath: job.claudeHome, readonly: true },
+      { hostPath: '/home/me/.asdf', sandboxPath: '/home/me/.asdf', readonly: true },
     ]);
   });
 

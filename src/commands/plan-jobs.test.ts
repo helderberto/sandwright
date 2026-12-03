@@ -12,7 +12,12 @@ const plan = {
   env: {},
   sandbox: 'seatbelt',
 } as const;
-const paths = { skillsDir: '/s', claudeHome: '/h', logsDir: '/logs' };
+const paths = {
+  skillsDir: '/s',
+  claudeHome: '/h',
+  logsDir: '/logs',
+  toolchain: { env: {}, mounts: [] },
+};
 
 const issue = (number: number, parent: number | null) => ({
   number,

@@ -89,6 +89,7 @@ Nothing else gets in:
 - The env files' tokens reach only the sandbox. sandwright parses the files without loading them into its own process, so `gh` and `git` on the host keep your login.
 - Sandcastle loads a repo's `.sandcastle/.env` and fills its empty keys from the host's environment. sandwright blanks every one of those keys in the sandbox.
 - Issue text goes in as prompt values, which Sandcastle never runs as shell.
+- With asdf, its data folder is mounted read-only and named in `ASDF_DATA_DIR`, because its shims look for installs under a `$HOME` the sandbox replaces.
 - `copyToWorktree` is checked on disk before a run: no env file inside a copied folder, and no symlink out of the repo.
 
 What comes out is checked too. Inside the run, git's own config blocks every `git push` ([ADR 0007](./adr/0007-vendor-neutral-agents.md)), so the work leaves only through sandwright.
