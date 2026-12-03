@@ -1,6 +1,6 @@
-import { bumpOf, bumpVersion } from "./bump-version.ts";
-import { MISSING_UNRELEASED } from "./constants.ts";
-import type { Release } from "./types.ts";
+import { bumpOf, bumpVersion } from './bump-version.ts';
+import { MISSING_UNRELEASED } from './constants.ts';
+import type { Release } from './types.ts';
 
 const UNRELEASED = /## \[Unreleased\]\n([\s\S]*?)(?=\n## \[|\n\[unreleased\]:)/;
 const UNRELEASED_LINK = /^\[unreleased\]: (\S+?)\/(?:commits|compare)\/\S+$/m;
@@ -10,15 +10,34 @@ function sectionsWithEntries(body: string): string[] {
     .split(/^### /m)
     .slice(1)
     .filter((section) => /^- /m.test(section))
-    .map((section) => section.split("\n")[0].trim());
+    .map((section) => section.split('\n')[0].trim());
 }
 
-function releaseLinks({ repo, current, next }: { repo: string; current: string; next: string }): string {
-  const link = current === "0.0.0" ? `${repo}/releases/tag/v${next}` : `${repo}/compare/v${current}...v${next}`;
+function releaseLinks({
+  repo,
+  current,
+  next,
+}: {
+  repo: string;
+  current: string;
+  next: string;
+}): string {
+  const link =
+    current === '0.0.0'
+      ? `${repo}/releases/tag/v${next}`
+      : `${repo}/compare/v${current}...v${next}`;
   return `[unreleased]: ${repo}/compare/v${next}...HEAD\n[${next}]: ${link}`;
 }
 
-export function nextRelease({ changelog, current, date }: { changelog: string; current: string; date: string }): Release | null {
+export function nextRelease({
+  changelog,
+  current,
+  date,
+}: {
+  changelog: string;
+  current: string;
+  date: string;
+}): Release | null {
   const unreleased = UNRELEASED.exec(changelog);
   const link = UNRELEASED_LINK.exec(changelog);
   if (!unreleased || !link) {

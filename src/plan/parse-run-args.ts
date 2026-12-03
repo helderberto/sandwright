@@ -1,6 +1,6 @@
-import { resolve } from "node:path";
-import { DURATION_UNITS } from "./constants.js";
-import { SANDBOXES, type CliArgs, type SandboxKind } from "#shared";
+import { resolve } from 'node:path';
+import { DURATION_UNITS } from './constants.js';
+import { SANDBOXES, type CliArgs, type SandboxKind } from '#shared';
 
 type FlagInput = { readonly args: CliArgs; readonly value: string; readonly cwd: string };
 
@@ -12,13 +12,14 @@ export const parseDuration = (text: string) => {
   return Number(match[1]) * DURATION_UNITS[match[2] as keyof typeof DURATION_UNITS];
 };
 
-export const parseBudget = (text: string) => (text === "none" ? null : parseDuration(text));
+export const parseBudget = (text: string) => (text === 'none' ? null : parseDuration(text));
 
-const isSandbox = (value: unknown): value is SandboxKind => SANDBOXES.some((sandbox) => sandbox === value);
+const isSandbox = (value: unknown): value is SandboxKind =>
+  SANDBOXES.some((sandbox) => sandbox === value);
 
 export const parseSandbox = ({ label, value }: { label: string; value: unknown }): SandboxKind => {
   if (!isSandbox(value)) {
-    throw new Error(`${label} must be one of ${SANDBOXES.join(", ")}`);
+    throw new Error(`${label} must be one of ${SANDBOXES.join(', ')}`);
   }
   return value;
 };
@@ -31,32 +32,57 @@ const parsePositiveInt = ({ label, value }: { label: string; value: string }) =>
   return n;
 };
 
-const withOverride = ({ args, override }: { args: CliArgs; override: CliArgs["overrides"] }): CliArgs => ({
+const withOverride = ({
+  args,
+  override,
+}: {
+  args: CliArgs;
+  override: CliArgs['overrides'];
+}): CliArgs => ({
   ...args,
   overrides: { ...args.overrides, ...override },
 });
 
 const FLAGS = {
-  "--repo": ({ args, value, cwd }: FlagInput) => ({ ...args, repo: resolve(cwd, value) }),
-  "--parallel": ({ args, value }: FlagInput) =>
-    withOverride({ args, override: { parallel: parsePositiveInt({ label: "--parallel", value }) } }),
-  "--budget": ({ args, value }: FlagInput) => withOverride({ args, override: { budgetMs: parseBudget(value) } }),
-  "--sandbox": ({ args, value }: FlagInput) =>
-    withOverride({ args, override: { sandbox: parseSandbox({ label: "--sandbox", value }) } }),
-  "--iterations": ({ args, value }: FlagInput) =>
-    withOverride({ args, override: { maxIterations: parsePositiveInt({ label: "--iterations", value }) } }),
-  "--model": ({ args, value }: FlagInput) => withOverride({ args, override: { model: value } }),
+  '--repo': ({ args, value, cwd }: FlagInput) => ({ ...args, repo: resolve(cwd, value) }),
+  '--parallel': ({ args, value }: FlagInput) =>
+    withOverride({
+      args,
+      override: { parallel: parsePositiveInt({ label: '--parallel', value }) },
+    }),
+  '--budget': ({ args, value }: FlagInput) =>
+    withOverride({ args, override: { budgetMs: parseBudget(value) } }),
+  '--sandbox': ({ args, value }: FlagInput) =>
+    withOverride({ args, override: { sandbox: parseSandbox({ label: '--sandbox', value }) } }),
+  '--iterations': ({ args, value }: FlagInput) =>
+    withOverride({
+      args,
+      override: { maxIterations: parsePositiveInt({ label: '--iterations', value }) },
+    }),
+  '--model': ({ args, value }: FlagInput) => withOverride({ args, override: { model: value } }),
 } as const;
 
 const isFlag = (arg: string): arg is keyof typeof FLAGS => Object.hasOwn(FLAGS, arg);
 
-const parseTokens = ({ tokens, args, cwd }: { tokens: readonly string[]; args: CliArgs; cwd: string }): CliArgs => {
+const parseTokens = ({
+  tokens,
+  args,
+  cwd,
+}: {
+  tokens: readonly string[];
+  args: CliArgs;
+  cwd: string;
+}): CliArgs => {
   const [arg, ...rest] = tokens;
   if (arg === undefined) {
     return args;
   }
-  if (!arg.startsWith("--")) {
-    return parseTokens({ tokens: rest, args: { ...args, briefs: [...args.briefs, resolve(cwd, arg)] }, cwd });
+  if (!arg.startsWith('--')) {
+    return parseTokens({
+      tokens: rest,
+      args: { ...args, briefs: [...args.briefs, resolve(cwd, arg)] },
+      cwd,
+    });
   }
   if (!isFlag(arg)) {
     throw new Error(`Unknown flag ${arg}`);

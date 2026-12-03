@@ -1,21 +1,21 @@
-import { homedir } from "node:os";
-import { join } from "node:path";
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 
 export const USAGE = `Usage:
   sandwright init                 Create .sandwright/ in the current repo
   sandwright run [brief.md...]    Run briefs (default: .sandwright/briefs/*.md)
     --repo <path> --parallel <n> --budget <2h|30m|90s|none> --iterations <n> --model <id> --sandbox <seatbelt|bwrap>`;
 
-export const ENV_KEYS = ["CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "GH_TOKEN"] as const;
+export const ENV_KEYS = ['CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY', 'GH_TOKEN'] as const;
 
 const home = homedir();
-const configDir = join(home, ".config", "sandwright");
+const configDir = join(home, '.config', 'sandwright');
 
 export const MACHINE_PATHS = {
   home,
-  configFile: join(configDir, "config.json"),
-  envFile: join(configDir, "env"),
-  defaultSkillsDir: join(home, "workspace", "agent-skills"),
-  claudeHome: join(home, ".cache", "sandwright", "claude-home"),
-  logsDir: join(home, ".local", "state", "sandwright", "logs"),
+  configFile: join(configDir, 'config.json'),
+  envFile: join(configDir, 'env'),
+  defaultSkillsDir: join(home, 'workspace', 'agent-skills'),
+  claudeHome: join(home, '.cache', 'sandwright', 'claude-home'),
+  logsDir: join(home, '.local', 'state', 'sandwright', 'logs'),
 } as const;

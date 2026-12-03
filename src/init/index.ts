@@ -1,1 +1,1 @@
-export { initProject } from "./init-project.js";
+export { initProject } from './init-project.js';

@@ -1,7 +1,7 @@
-import { runPool } from "./run-pool.js";
+import { runPool } from './run-pool.js';
 
-describe("runPool", () => {
-  it("never runs more than the limit at once and keeps input order", async () => {
+describe('runPool', () => {
+  it('never runs more than the limit at once and keeps input order', async () => {
     let active = 0;
     let peak = 0;
     const worker = async (n: number) => {
@@ -18,23 +18,23 @@ describe("runPool", () => {
     expect(results).toEqual([10, 20, 30, 40]);
   });
 
-  it("keeps going when one worker throws", async () => {
+  it('keeps going when one worker throws', async () => {
     const worker = async (n: number) => {
       if (n === 1) {
-        throw new Error("boom");
+        throw new Error('boom');
       }
       return n;
     };
 
     await expect(runPool({ items: [1, 2], limit: 1 }, worker)).resolves.toEqual([
-      expect.objectContaining({ message: "boom" }),
+      expect.objectContaining({ message: 'boom' }),
       2,
     ]);
   });
 });
 
-describe("runPool scheduling", () => {
-  it("starts the next item as soon as any lane frees up", async () => {
+describe('runPool scheduling', () => {
+  it('starts the next item as soon as any lane frees up', async () => {
     const started: string[] = [];
     const delays = { slow: 40, fast: 5, queued: 5 } as const;
     const worker = async (name: keyof typeof delays) => {
@@ -43,10 +43,10 @@ describe("runPool scheduling", () => {
       return name;
     };
 
-    const pending = runPool({ items: ["slow", "fast", "queued"] as const, limit: 2 }, worker);
+    const pending = runPool({ items: ['slow', 'fast', 'queued'] as const, limit: 2 }, worker);
     await new Promise((resolve) => setTimeout(resolve, 20));
 
-    expect(started).toEqual(["slow", "fast", "queued"]);
-    await expect(pending).resolves.toEqual(["slow", "fast", "queued"]);
+    expect(started).toEqual(['slow', 'fast', 'queued']);
+    await expect(pending).resolves.toEqual(['slow', 'fast', 'queued']);
   });
 });

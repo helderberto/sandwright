@@ -1,24 +1,28 @@
-import { it } from "#test-support";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
-import { initProject } from "./init-project.js";
+import { it } from '#test-support';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { initProject } from './init-project.js';
 
-describe("initProject", () => {
-  it("creates .sandwright with a config and an example brief, and lists what it wrote", async ({ tempDir: repo }) => {
+describe('initProject', () => {
+  it('creates .sandwright with a config and an example brief, and lists what it wrote', async ({
+    tempDir: repo,
+  }) => {
     const written = await initProject(repo);
 
-    expect(written).toEqual([".sandwright/config.json", ".sandwright/briefs/example.md"]);
-    expect(JSON.parse(await readFile(join(repo, ".sandwright", "config.json"), "utf8"))).toEqual({
+    expect(written).toEqual(['.sandwright/config.json', '.sandwright/briefs/example.md']);
+    expect(JSON.parse(await readFile(join(repo, '.sandwright', 'config.json'), 'utf8'))).toEqual({
       setup: [],
       defaults: {},
     });
-    expect(await readFile(join(repo, ".sandwright", "briefs", "example.md"), "utf8")).toContain("<promise>COMPLETE</promise>");
+    expect(await readFile(join(repo, '.sandwright', 'briefs', 'example.md'), 'utf8')).toContain(
+      '<promise>COMPLETE</promise>',
+    );
   });
 
-  it("refuses to overwrite an existing .sandwright folder", async ({ tempDir: repo }) => {
-    await mkdir(join(repo, ".sandwright"));
-    await writeFile(join(repo, ".sandwright", "config.json"), "{}");
+  it('refuses to overwrite an existing .sandwright folder', async ({ tempDir: repo }) => {
+    await mkdir(join(repo, '.sandwright'));
+    await writeFile(join(repo, '.sandwright', 'config.json'), '{}');
 
-    await expect(initProject(repo)).rejects.toThrow(".sandwright/ already exists");
+    await expect(initProject(repo)).rejects.toThrow('.sandwright/ already exists');
   });
 });

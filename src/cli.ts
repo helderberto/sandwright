@@ -1,10 +1,10 @@
-import { initCommand, runCommand, USAGE } from "#commands";
+import { initCommand, runCommand, USAGE } from '#commands';
 
 const main = async ([command, ...rest]: string[]) => {
-  if (command === "run") {
+  if (command === 'run') {
     return runCommand(rest);
   }
-  if (command === "init") {
+  if (command === 'init') {
     return initCommand();
   }
   console.error(USAGE);

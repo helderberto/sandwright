@@ -1,9 +1,12 @@
-import { claudeCode, run } from "@ai-hero/sandcastle";
-import { bwrap } from "@ai-hero/sandcastle/sandboxes/bwrap";
-import { seatbelt } from "@ai-hero/sandcastle/sandboxes/seatbelt";
-import type { Job, Runner, SandboxKind } from "#shared";
+import { claudeCode, run } from '@ai-hero/sandcastle';
+import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
+import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
+import type { Job, Runner, SandboxKind } from '#shared';
 
-export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<SandboxKind, unknown>;
+export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<
+  SandboxKind,
+  unknown
+>;
 
 const SETUP_TIMEOUT_MS = 10 * 60 * 1000;
 
@@ -11,7 +14,7 @@ const setupHook = (setup: readonly string[]) => {
   if (setup.length === 0) {
     return [];
   }
-  return [{ command: setup.join(" && "), timeoutMs: SETUP_TIMEOUT_MS }];
+  return [{ command: setup.join(' && '), timeoutMs: SETUP_TIMEOUT_MS }];
 };
 
 const readonlyMount = (path: string) => ({ hostPath: path, sandboxPath: path, readonly: true });
@@ -22,8 +25,8 @@ export const toSandcastleOptions = (job: Job) => ({
     promptFile: job.brief,
     maxIterations: job.maxIterations,
     name: job.name,
-    branchStrategy: { type: "branch" as const, branch: job.branch },
-    logging: { type: "file" as const, path: job.logPath },
+    branchStrategy: { type: 'branch' as const, branch: job.branch },
+    logging: { type: 'file' as const, path: job.logPath },
     hooks: {
       sandbox: {
         onSandboxReady: [
@@ -34,19 +37,21 @@ export const toSandcastleOptions = (job: Job) => ({
     },
   },
   agent: {
-    extraArgs: ["--plugin-dir", job.skillsDir],
-    config: { permissions: { deny: ["Bash(git push:*)"] } },
+    extraArgs: ['--plugin-dir', job.skillsDir],
+    config: { permissions: { deny: ['Bash(git push:*)'] } },
   },
   mounts: [readonlyMount(job.skillsDir), readonlyMount(job.claudeHome)],
 });
 
-export const createSandcastleRunner = (env: Record<string, string>): Runner => async (job, signal) => {
-  const options = toSandcastleOptions(job);
-  const result = await run({
-    ...options.run,
-    agent: claudeCode(job.model, options.agent),
-    sandbox: SANDBOX_PROVIDERS[job.sandbox]({ env, mounts: options.mounts }),
-    signal,
-  });
-  return { commits: result.commits.length, completed: result.completionSignal !== undefined };
-};
+export const createSandcastleRunner =
+  (env: Record<string, string>): Runner =>
+  async (job, signal) => {
+    const options = toSandcastleOptions(job);
+    const result = await run({
+      ...options.run,
+      agent: claudeCode(job.model, options.agent),
+      sandbox: SANDBOX_PROVIDERS[job.sandbox]({ env, mounts: options.mounts }),
+      signal,
+    });
+    return { commits: result.commits.length, completed: result.completionSignal !== undefined };
+  };

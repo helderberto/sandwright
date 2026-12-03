@@ -1,4 +1,4 @@
-import type { RunDefaults } from "#shared";
+import type { RunDefaults } from '#shared';
 
 export interface MachineConfig {
   readonly skillsDir?: string;

@@ -1,9 +1,9 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
     globals: true,
-    setupFiles: ["./src/test-support/setup.ts"],
+    setupFiles: ['./src/test-support/setup.ts'],
     clearMocks: true,
     restoreMocks: true,
     unstubEnvs: true,
@@ -12,16 +12,16 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          name: "unit",
-          include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
-          exclude: ["**/*.integration.test.ts"],
+          name: 'unit',
+          include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
+          exclude: ['**/*.integration.test.ts'],
         },
       },
       {
         extends: true,
         test: {
-          name: "integration",
-          include: ["src/**/*.integration.test.ts", "scripts/**/*.integration.test.ts"],
+          name: 'integration',
+          include: ['src/**/*.integration.test.ts', 'scripts/**/*.integration.test.ts'],
         },
       },
     ],

@@ -1,1 +1,1 @@
-export const SANDBOXES = ["seatbelt", "bwrap"] as const;
+export const SANDBOXES = ['seatbelt', 'bwrap'] as const;

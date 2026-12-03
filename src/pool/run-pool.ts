@@ -28,7 +28,11 @@ export const runPool = async <T, R>(
     ),
   });
 
-  const step = async ({ queue, running, done }: PoolState<T, R>): Promise<readonly Settled<R>[]> => {
+  const step = async ({
+    queue,
+    running,
+    done,
+  }: PoolState<T, R>): Promise<readonly Settled<R>[]> => {
     const [next, ...rest] = queue;
     if (next !== undefined && running.length < limit) {
       return step({ queue: rest, running: [...running, start(next)], done });
@@ -44,6 +48,10 @@ export const runPool = async <T, R>(
     });
   };
 
-  const settled = await step({ queue: items.map((item, index) => [index, item] as const), running: [], done: [] });
+  const settled = await step({
+    queue: items.map((item, index) => [index, item] as const),
+    running: [],
+    done: [],
+  });
   return [...settled].sort((a, b) => a.index - b.index).map(({ result }) => result);
 };

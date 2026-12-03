@@ -1,14 +1,14 @@
-import { it } from "#test-support";
-import { execFileSync } from "node:child_process";
-import { mkdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { excludeSandcastleDir } from "./exclude-sandcastle-dir.js";
+import { it } from '#test-support';
+import { execFileSync } from 'node:child_process';
+import { mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { excludeSandcastleDir } from './exclude-sandcastle-dir.js';
 
-describe("excludeSandcastleDir", () => {
+describe('excludeSandcastleDir', () => {
   const initRepo = async (dir: string) => {
-    const repo = join(dir, "repo");
+    const repo = join(dir, 'repo');
     await mkdir(repo);
-    execFileSync("git", ["init", "-q", repo]);
+    execFileSync('git', ['init', '-q', repo]);
     return repo;
   };
 
@@ -18,7 +18,7 @@ describe("excludeSandcastleDir", () => {
     await excludeSandcastleDir(repo);
     await excludeSandcastleDir(repo);
 
-    const exclude = await readFile(join(repo, ".git", "info", "exclude"), "utf8");
+    const exclude = await readFile(join(repo, '.git', 'info', 'exclude'), 'utf8');
     expect(exclude.match(/^\.sandcastle\/$/gm)).toHaveLength(1);
   });
 });

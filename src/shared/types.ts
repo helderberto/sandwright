@@ -1,4 +1,4 @@
-import type { SANDBOXES } from "./constants.js";
+import type { SANDBOXES } from './constants.js';
 
 export type SandboxKind = (typeof SANDBOXES)[number];
 
