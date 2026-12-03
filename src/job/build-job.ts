@@ -1,5 +1,6 @@
 import { basename, extname, join } from 'node:path';
 import type { IssueRef, Job, RunPlan, SetupPaths } from '#/shared';
+import { NO_PUSH_GIT_ENV } from './constants.ts';
 
 const slug = (text: string) =>
   text
@@ -35,7 +36,7 @@ export const buildJob = (input: {
     claudeHome: input.paths.claudeHome,
     setup: input.plan.setup,
     copyToWorktree: input.plan.copyToWorktree,
-    env: input.plan.env,
+    env: { ...input.plan.env, ...NO_PUSH_GIT_ENV },
     sandbox: input.plan.sandbox,
     promptArgs: input.promptArgs ?? {},
     issue,

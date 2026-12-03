@@ -22,6 +22,7 @@ Each record states one decision and the reason for it.
 | [0004](./adr/0004-separate-repo-from-agent-skills.md) | Keep sandwright in its own repo, apart from agent-skills |
 | [0005](./adr/0005-machine-and-project-config.md) | Split config between the machine and the project |
 | [0006](./adr/0006-github-work-on-the-host.md) | Read issues and publish runs on the host |
+| [0007](./adr/0007-vendor-neutral-agents.md) | Keep agents vendor-neutral, with adapters added on the second agent |
 
 ## Conventions
 

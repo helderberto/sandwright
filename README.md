@@ -207,7 +207,7 @@ The walls are real, but they aren't complete:
 - **CI runs the agent's code.** A pushed branch runs your workflows. sandwright won't push a branch that changes `.github/`, but changed tests and scripts still run in CI. Keep deploy secrets in environments that need approval.
 - **The secret check is a net, not a wall.** Before pushing, sandwright looks for the agent's own tokens and token-shaped strings in the lines it added. A secret in another shape gets through, so review a draft pull request before you mark it ready.
 - **A cloned repo can't widen access.** sandwright refuses a project file that holds a token, a secret-named env variable, a mount, a path outside the repo, a folder holding an env file, or a sandbox choice.
-- **The agent's pushes are blocked by token, not by rule.** sandwright denies `git push` in the sandbox through Claude Code's settings, but a shell can get around that. A token without push rights is the real block. `--issues` pushes from your machine instead, after the run.
+- **The agent's pushes are blocked by token, not by rule.** sandwright blocks `git push` in the sandbox twice: in git's config, for any agent, and in Claude Code's settings. An agent can get around both. A token without push rights is the real block. `--issues` pushes from your machine instead, after the run.
 
 ## Why I built it
 

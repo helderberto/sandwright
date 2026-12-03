@@ -1,4 +1,5 @@
 import { branchFor, buildJob } from './build-job.ts';
+import { NO_PUSH_GIT_ENV } from './constants.ts';
 
 describe('branchFor', () => {
   it('names the branch after a name and a stamp', () => {
@@ -36,7 +37,7 @@ describe('buildJob', () => {
       claudeHome: '/h',
       setup: ['npm ci'],
       copyToWorktree: ['node_modules'],
-      env: { CI: '1' },
+      env: { CI: '1', ...NO_PUSH_GIT_ENV },
       sandbox: 'seatbelt',
       promptArgs: {},
       issue: null,
@@ -76,5 +77,23 @@ describe('buildJob', () => {
       promptArgs: { ISSUE_NUMBER: '670' },
       issue,
     });
+  });
+
+  it("blocks git push, even when the project's env sets git config", () => {
+    const plan = {
+      repo: '/w/repo',
+      maxIterations: 1,
+      model: 'm',
+      budgetMs: null,
+      parallel: 1,
+      briefs: [],
+      setup: [],
+      copyToWorktree: [],
+      env: { GIT_CONFIG_COUNT: '0' },
+      sandbox: 'seatbelt',
+    } as const;
+    const paths = { skillsDir: '/s', claudeHome: '/h', logsDir: '/logs' };
+
+    expect(buildJob({ plan, brief: '/w/a.md', stamp: 's', paths }).env).toEqual(NO_PUSH_GIT_ENV);
   });
 });
