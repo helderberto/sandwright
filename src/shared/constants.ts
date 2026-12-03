@@ -1,4 +1,6 @@
-export const SANDBOXES = ['seatbelt', 'bwrap'] as const;
+export const SANDBOX = { seatbelt: 'seatbelt', bwrap: 'bwrap' } as const;
+
+export const SANDBOXES = Object.values(SANDBOX);
 
 export const SECRET_PATTERN =
   /\b(?:sk-ant-|sk-|ghp_|gho_|ghs_|github_pat_|xox[bp]-)\w+|\bAKIA[0-9A-Z]{16}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----/;

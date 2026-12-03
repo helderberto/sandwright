@@ -1,6 +1,6 @@
-import type { SANDBOXES } from './constants.ts';
+import type { SANDBOX } from './constants.ts';
 
-export type SandboxKind = (typeof SANDBOXES)[number];
+export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
 export interface RunDefaults {
   readonly parallel: number;

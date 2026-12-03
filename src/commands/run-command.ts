@@ -14,6 +14,7 @@ import { prepareHost } from '#/host-setup';
 import { createExec } from '#/issues';
 import { parseRunArgs } from '#/plan';
 import { runPool } from '#/pool';
+import { SANDBOX } from '#/shared';
 import { createSandcastleRunner } from '#/runners';
 import { formatSummary } from '#/summary';
 import { agentEnv } from './agent-env.ts';
@@ -72,7 +73,7 @@ export const runCommand = async (argv: string[]) => {
     console.log('No open agent-ready issues with every blocker closed.');
     return 0;
   }
-  if (plan.sandbox === 'seatbelt') {
+  if (plan.sandbox === SANDBOX.seatbelt) {
     process.env.TMPDIR = SEATBELT_TMPDIR;
   }
   const controller = new AbortController();

@@ -1,8 +1,10 @@
 import { join } from 'node:path';
 
+const HOME = { alone: '~', prefix: '~/' } as const;
+
 export const expandHome = ({ path, home }: { path: string; home: string }) => {
-  if (path === '~') {
+  if (path === HOME.alone) {
     return home;
   }
-  return path.startsWith('~/') ? join(home, path.slice(2)) : path;
+  return path.startsWith(HOME.prefix) ? join(home, path.slice(HOME.prefix.length)) : path;
 };
