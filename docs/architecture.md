@@ -34,7 +34,7 @@ Each module exposes one small surface through its `index.ts`, imported as `#/<mo
 
 ```mermaid
 flowchart LR
-    cli[cli.ts] --> commands["#/commands<br/>runCommand, initCommand, dashboardCommand"]
+    cli[cli.ts] --> commands["#/commands<br/>runCommand, initCommand, dashboardCommand, doctorCommand"]
     commands --> config["#/config<br/>loadConfig, resolvePlan, findBriefs"]
     commands --> init["#/init<br/>initProject"]
     commands --> plan["#/plan<br/>parseRunArgs"]
@@ -46,10 +46,12 @@ flowchart LR
     commands --> summary["#/summary<br/>formatSummary"]
     commands --> runstate["#/run-state<br/>queuedRecord, trackRun, readRunRecords"]
     commands --> dashboard["#/dashboard<br/>startDashboard"]
+    commands --> doctor["#/doctor<br/>runDoctor, formatReport"]
+    doctor --> config
     dashboard --> runstate
     config --> plan
     init --> config
-    config & job & plan & runners & summary & runstate & dashboard --> shared["#/shared<br/>Job, Runner, RunPlan, …"]
+    config & job & plan & runners & summary & runstate & dashboard & doctor --> shared["#/shared<br/>Job, Runner, RunPlan, …"]
     runners -.-> sandcastle[("@ai-hero/sandcastle")]
 ```
 
@@ -58,6 +60,8 @@ flowchart LR
 The modules share types through `#/shared`, such as the sandbox-neutral `Job` and the `Runner` type. Only `#/runners` knows about Sandcastle ([ADR 0001](./adr/0001-sandcastle-seatbelt-behind-runner-adapter.md)).
 
 `#/issues` is the only module that talks to GitHub, and only from the host ([ADR 0006](./adr/0006-github-work-on-the-host.md)).
+
+`#/doctor` backs `sandwright doctor`. Each check is a small function that reaches the machine only through injected dependencies (commands, files, config loaders), so its unit tests run against fakes. The checks run at once, each under a timeout, and reuse `#/config` so they judge the setup the way a run would.
 
 ## The dashboard
 

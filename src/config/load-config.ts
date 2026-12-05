@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { PROJECT_FILE } from './constants.ts';
 import { parseMachineConfig } from './parse-config.ts';
 import { parseProjectConfig } from './parse-project-config.ts';
-import type { LoadedConfig } from './types.ts';
+import type { LoadedConfig, MachineConfig, ProjectConfig } from './types.ts';
 
 const readJson = async ({ path, label }: { path: string; label: string }): Promise<unknown> => {
   const text = await readFile(path, 'utf8').catch((error: NodeJS.ErrnoException) => {
@@ -27,6 +27,12 @@ const readJson = async ({ path, label }: { path: string; label: string }): Promi
   }
 };
 
+export const loadMachineConfig = async (path: string): Promise<MachineConfig> =>
+  parseMachineConfig(await readJson({ path, label: path }));
+
+export const loadProjectConfig = async (repo: string): Promise<ProjectConfig> =>
+  parseProjectConfig(await readJson({ path: join(repo, PROJECT_FILE), label: PROJECT_FILE }));
+
 export const loadConfig = async ({
   machinePath,
   repo,
@@ -34,8 +40,6 @@ export const loadConfig = async ({
   machinePath: string;
   repo: string;
 }): Promise<LoadedConfig> => ({
-  machine: parseMachineConfig(await readJson({ path: machinePath, label: machinePath })),
-  project: parseProjectConfig(
-    await readJson({ path: join(repo, PROJECT_FILE), label: PROJECT_FILE }),
-  ),
+  machine: await loadMachineConfig(machinePath),
+  project: await loadProjectConfig(repo),
 });

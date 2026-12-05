@@ -90,6 +90,24 @@ failed      fix-login.md  sandwright/fix-login-20261203-2210  budget exceeded
 
 Each run starts clean: a new Claude Code process with an empty context window, in its own git worktree, so parallel runs never share memory or files. Nothing is merged for you.
 
+**5. Check your setup**
+
+```bash
+sandwright doctor
+```
+
+It checks Node, the sandbox, Claude Code and its login, your config, and, inside a repo, the project. Each problem comes with a fix:
+
+```text
+✓ Sandbox: bwrap can start a sandbox
+✗ Agent login: no CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY in .sandwright/.env, ~/.config/sandwright/env, your shell environment
+    Fix: run claude setup-token, put CLAUDE_CODE_OAUTH_TOKEN=<token> in ~/.config/sandwright/env, then chmod 600 it
+! gh: not signed in: needed only for --issues
+    Fix: gh auth login
+```
+
+Run it whenever a run fails before it starts. `--repo <path>` checks another repo, and `--json` prints the checks for scripts. It exits with 1 when a check fails; warnings alone don't. It never prints a token, only where it came from.
+
 ## Give it tasks
 
 A task is a Markdown brief you write, or a GitHub issue.
@@ -151,6 +169,7 @@ sandwright init                          # create .sandwright/ in the current re
 sandwright run [brief.md...] [options]   # no files: every brief in .sandwright/briefs/
 sandwright run --issues [n...] [options] # GitHub issues instead of briefs
 sandwright dashboard [--port <n>] [--lan] # watch runs in the browser, or on your phone
+sandwright doctor [--repo <path>] [--json] # check this machine and repo are ready to run
 ```
 
 | Option | Default | Meaning |

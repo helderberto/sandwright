@@ -8,6 +8,8 @@ export {
 export { checkCopyPaths } from './check-copy-paths.ts';
 export { expandHome } from './expand-home.ts';
 export { findBriefs } from './find-briefs.ts';
-export { loadConfig } from './load-config.ts';
+export { loadConfig, loadMachineConfig, loadProjectConfig } from './load-config.ts';
+export { readEnvFile } from './read-env-file.ts';
 export { resolvePlan } from './resolve-plan.ts';
+export { sandboxFor } from './sandbox-for.ts';
 export type { LoadedConfig, MachineConfig, ProjectConfig } from './types.ts';

@@ -1,7 +1,7 @@
 import { it } from '#/test-support';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { loadConfig } from './load-config.ts';
+import { loadConfig, loadMachineConfig, loadProjectConfig } from './load-config.ts';
 
 describe('loadConfig', () => {
   it("reads the machine file and the repo's .sandwright/config.json", async ({ tempDir: dir }) => {
@@ -31,5 +31,23 @@ describe('loadConfig', () => {
     await expect(loadConfig({ machinePath: join(dir, 'none.json'), repo: dir })).rejects.toThrow(
       '.sandwright/config.json',
     );
+  });
+});
+
+describe('loadMachineConfig', () => {
+  it('reads the machine file alone', async ({ tempDir: dir }) => {
+    const path = join(dir, 'config.json');
+    await writeFile(path, JSON.stringify({ sandbox: 'bwrap' }));
+
+    await expect(loadMachineConfig(path)).resolves.toEqual({ defaults: { sandbox: 'bwrap' } });
+  });
+});
+
+describe('loadProjectConfig', () => {
+  it("reads the repo's .sandwright/config.json alone", async ({ tempDir: dir }) => {
+    await mkdir(join(dir, '.sandwright'));
+    await writeFile(join(dir, '.sandwright', 'config.json'), JSON.stringify({ setup: ['npm ci'] }));
+
+    await expect(loadProjectConfig(dir)).resolves.toMatchObject({ setup: ['npm ci'] });
   });
 });

@@ -1,7 +1,12 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-export const COMMAND = { run: 'run', init: 'init', dashboard: 'dashboard' } as const;
+export const COMMAND = {
+  run: 'run',
+  init: 'init',
+  dashboard: 'dashboard',
+  doctor: 'doctor',
+} as const;
 
 export const HELP_ARGS = ['--help', '-h', 'help'] as const;
 
@@ -13,6 +18,7 @@ Usage:
   sandwright run --issues [n...]   Run GitHub issues: the numbers given (ready or not), or every
                                    open agent-ready issue whose blockers are closed
   sandwright dashboard             Watch runs live in the browser (--lan: from your phone too)
+  sandwright doctor                Check this machine, and the current repo, are ready to run
   sandwright help                  Show this help (also --help, -h)
 
 Run options:
@@ -28,6 +34,10 @@ Dashboard options:
   --lan                Also open it to phones on your network, behind a link with a fresh token
                        (default: this machine only, on 127.0.0.1)
 
+Doctor options:
+  --repo <path>        Repo to check (default: the current folder, if it's a git repo)
+  --json               Print the checks as JSON
+
 Examples:
   sandwright init
   sandwright run                                Every brief in .sandwright/briefs/
@@ -37,6 +47,7 @@ Examples:
   sandwright run --repo ~/code/app --model claude-sonnet-5-5
   sandwright dashboard                          Open http://localhost:4477 to watch runs
   sandwright dashboard --lan                    Open the printed link on your phone, same Wi-Fi
+  sandwright doctor                             Check your setup, with a fix for each problem
 
 Files:
   .sandwright/config.json          Project config: setup, copyToWorktree, env, defaults

@@ -1,0 +1,87 @@
+import { PROJECT_ENV_FILE } from '#/config';
+import { LOGIN_KEYS, SHARED_MODE_BITS } from './constants.ts';
+import { displayPath } from './display-path.ts';
+import { fail, ok, warn } from './result.ts';
+import type { CheckResult, DoctorDeps, EnvSource } from './types.ts';
+
+const ID = 'login';
+const LABEL = 'Agent login';
+
+interface Source {
+  readonly name: string;
+  readonly path: string | null;
+  readonly env: EnvSource;
+}
+
+interface LoginInput extends Pick<DoctorDeps, 'readEnvFile' | 'fileMode'> {
+  // The project's .sandwright/.env, or null outside a repo.
+  readonly projectEnvFile: string | null;
+  readonly machineEnvFile: string;
+  readonly hostEnv: EnvSource;
+  readonly home: string;
+}
+
+const sourcesOf = (input: LoginInput): readonly Source[] => [
+  ...(input.projectEnvFile === null
+    ? []
+    : [
+        {
+          name: PROJECT_ENV_FILE,
+          path: input.projectEnvFile,
+          env: input.readEnvFile(input.projectEnvFile),
+        },
+      ]),
+  {
+    name: displayPath({ path: input.machineEnvFile, home: input.home }),
+    path: input.machineEnvFile,
+    env: input.readEnvFile(input.machineEnvFile),
+  },
+  { name: 'your shell environment', path: null, env: input.hostEnv },
+];
+
+const sharedFiles = async ({
+  sources,
+  fileMode,
+}: {
+  sources: readonly Source[];
+  fileMode: LoginInput['fileMode'];
+}) => {
+  const modes = await Promise.all(
+    sources.map(async (source) => ({
+      source,
+      mode: source.path === null ? null : await fileMode(source.path),
+    })),
+  );
+  return modes.filter(({ mode }) => mode !== null && (mode & SHARED_MODE_BITS) !== 0);
+};
+
+const octal = (mode: number | null) => ((mode ?? 0) & 0o777).toString(8);
+
+// Same precedence as a run, key by key: project file, machine file, shell. Never the value.
+export const checkLogin = async (input: LoginInput): Promise<CheckResult> => {
+  const sources = sourcesOf(input);
+  const found = LOGIN_KEYS.flatMap((key) => {
+    const source = sources.find(({ env }) => Boolean(env[key]));
+    return source === undefined ? [] : [`${key} from ${source.name}`];
+  });
+  if (found.length === 0) {
+    return fail({
+      id: ID,
+      label: LABEL,
+      detail: `no ${LOGIN_KEYS.join(' or ')} in ${sources.map(({ name }) => name).join(', ')}`,
+      fix: `run claude setup-token, put CLAUDE_CODE_OAUTH_TOKEN=<token> in ${displayPath({ path: input.machineEnvFile, home: input.home })}, then chmod 600 it`,
+    });
+  }
+  const detail = found.join(', ');
+  const [shared, ...more] = await sharedFiles({ sources, fileMode: input.fileMode });
+  if (shared === undefined) {
+    return ok({ id: ID, label: LABEL, detail });
+  }
+  const files = [shared, ...more];
+  return warn({
+    id: ID,
+    label: LABEL,
+    detail: `${detail}, but ${files.map(({ source, mode }) => `${source.name} (mode ${octal(mode)})`).join(' and ')} can be read by other users`,
+    fix: `chmod 600 ${files.map(({ source }) => displayPath({ path: source.path ?? '', home: input.home })).join(' ')}`,
+  });
+};
