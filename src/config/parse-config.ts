@@ -57,6 +57,13 @@ export const parseString = ({
   return value;
 };
 
+const parseBoolean = ({ file, path, value }: { file: string; path: string; value: unknown }) => {
+  if (typeof value !== 'boolean') {
+    throw new Error(`${file}: ${path} must be true or false`);
+  }
+  return value;
+};
+
 const parseCount = ({ file, path, value }: { file: string; path: string; value: unknown }) => {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
     throw new Error(`${file}: ${path} must be a whole number of 1 or more`);
@@ -95,14 +102,21 @@ export const parseDefaults = ({
   };
 };
 
+const MACHINE_KEYS = ['skillsDir', 'sandbox', 'keepAwake', 'defaults'] as const;
+
 export const parseMachineConfig = (value: unknown): MachineConfig => {
   const raw = asRecord({ file: MACHINE_FILE, path: '', value });
-  rejectUnknownKeys({ file: MACHINE_FILE, raw, allowed: ['skillsDir', 'sandbox', 'defaults'] });
+  rejectUnknownKeys({ file: MACHINE_FILE, raw, allowed: MACHINE_KEYS });
   return {
     ...(raw.skillsDir === undefined
       ? {}
       : {
           skillsDir: parseString({ file: MACHINE_FILE, path: 'skillsDir', value: raw.skillsDir }),
+        }),
+    ...(raw.keepAwake === undefined
+      ? {}
+      : {
+          keepAwake: parseBoolean({ file: MACHINE_FILE, path: 'keepAwake', value: raw.keepAwake }),
         }),
     defaults: {
       ...parseDefaults({ file: MACHINE_FILE, value: raw.defaults }),

@@ -3,6 +3,7 @@ import { PROJECT_ENV_FILE, sandboxFor } from '#/config';
 import { checkClaude } from './check-claude.ts';
 import { checkDashboard } from './check-dashboard.ts';
 import { checkGh } from './check-gh.ts';
+import { checkLeftoverWorktrees } from './check-leftover-worktrees.ts';
 import { checkLogin } from './check-login.ts';
 import { checkMachineConfig, checkSkills, loadMachine } from './check-machine-config.ts';
 import { checkNode } from './check-node.ts';
@@ -81,6 +82,12 @@ const specsFor = async ({
             label: 'Project',
             optional: false,
             run: () => checkProject({ ...deps, repo, home }),
+          },
+          {
+            id: 'leftover-worktrees',
+            label: 'Leftover worktrees',
+            optional: true,
+            run: () => checkLeftoverWorktrees({ ...deps, repo, runsDir: paths.runsDir }),
           },
         ]),
     { id: 'gh', label: 'gh', optional: true, run: () => checkGh(deps) },

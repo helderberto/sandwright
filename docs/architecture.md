@@ -47,11 +47,16 @@ flowchart LR
     commands --> runstate["#/run-state<br/>queuedRecord, trackRun, readRunRecords"]
     commands --> dashboard["#/dashboard<br/>startDashboard"]
     commands --> doctor["#/doctor<br/>runDoctor, formatReport"]
+    commands --> clean["#/clean<br/>cleanRepo, formatClean"]
+    commands --> keepawake["#/keep-awake<br/>keepingAwake"]
     doctor --> config
+    doctor --> clean
+    clean --> runstate
+    clean --> issues
     dashboard --> runstate
     config --> plan
     init --> config
-    config & job & plan & runners & summary & runstate & dashboard & doctor --> shared["#/shared<br/>Job, Runner, RunPlan, …"]
+    config & job & plan & runners & summary & runstate & dashboard & doctor & clean --> shared["#/shared<br/>Job, Runner, RunPlan, …"]
     runners -.-> sandcastle[("@ai-hero/sandcastle")]
 ```
 
@@ -62,6 +67,10 @@ The modules share types through `#/shared`, such as the sandbox-neutral `Job` an
 `#/issues` is the only module that talks to GitHub, and only from the host ([ADR 0006](./adr/0006-github-work-on-the-host.md)).
 
 `#/doctor` backs `sandwright doctor`. Each check is a small function that reaches the machine only through injected dependencies (commands, files, config loaders), so its unit tests run against fakes. The checks run at once, each under a timeout, and reuse `#/config` so they judge the setup the way a run would.
+
+`#/clean` backs `sandwright clean`. It reads the worktrees under `.sandcastle/worktrees/`, the `sandwright/` branches and the live run records, then a pure function plans what to remove: never a live run's worktree or branch, never uncommitted changes without `--force`, never an unmerged branch. Without `--yes` it prints that plan and stops.
+
+`#/keep-awake` holds an inhibitor process while `sandwright run`'s jobs work: `caffeinate -i -w <pid>` on macOS, `systemd-inhibit` around `tail --pid=<pid>` on Linux. Both end with the sandwright process, even after a crash. The run stops the inhibitor when the batch ends, and only warns if it can't start one.
 
 ## The dashboard
 

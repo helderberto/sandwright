@@ -1,0 +1,48 @@
+import type { RunRecord } from '#/shared';
+import { liveBranches } from './live-branches.ts';
+
+const record = (overrides: Partial<RunRecord>): RunRecord => ({
+  id: 'sandwright-a',
+  batchId: '20261205-1010',
+  name: 'a',
+  repo: '/home/me/app',
+  branch: 'sandwright/a',
+  brief: '',
+  model: 'm',
+  sandbox: 'bwrap',
+  maxIterations: 10,
+  issue: null,
+  status: 'running',
+  queuedAt: '2026-12-05T10:10:00.000Z',
+  startedAt: null,
+  finishedAt: null,
+  commits: null,
+  error: null,
+  prUrl: null,
+  logPath: '/home/me/.local/state/sandwright/logs/a.log',
+  pid: 42,
+  ...overrides,
+});
+
+describe('liveBranches', () => {
+  it("lists the branches of this repo's queued and running runs", () => {
+    const records = [
+      record({ branch: 'sandwright/a', status: 'running' }),
+      record({ branch: 'sandwright/b', status: 'queued' }),
+      record({ branch: 'sandwright/c', status: 'done' }),
+      record({ branch: 'sandwright/d', status: 'interrupted' }),
+      record({ branch: 'sandwright/e', repo: '/home/me/api' }),
+    ];
+
+    expect(liveBranches({ records, repo: '/home/me/app' })).toEqual([
+      'sandwright/a',
+      'sandwright/b',
+    ]);
+  });
+
+  it('matches the repo however its path is written', () => {
+    expect(
+      liveBranches({ records: [record({ repo: '/home/me/app/' })], repo: '/home/me/./app' }),
+    ).toEqual(['sandwright/a']);
+  });
+});

@@ -41,6 +41,7 @@ export interface DoctorDeps {
   readonly loadProjectConfig: (repo: string) => Promise<ProjectConfig>;
   readonly checkCopyPaths: (input: { repo: string; paths: readonly string[] }) => Promise<void>;
   readonly findBriefs: (repo: string) => Promise<readonly string[]>;
+  readonly countLeftoverWorktrees: (input: { repo: string; runsDir: string }) => Promise<number>;
 }
 
 export interface DoctorPaths {

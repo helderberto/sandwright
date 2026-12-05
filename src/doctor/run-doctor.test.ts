@@ -15,6 +15,7 @@ const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
   loadProjectConfig: async () => ({ setup: [], copyToWorktree: [], env: {}, defaults: {} }),
   checkCopyPaths: async () => {},
   findBriefs: async () => ['/home/me/app/.sandwright/briefs/a.md'],
+  countLeftoverWorktrees: async () => 0,
   ...overrides,
 });
 
@@ -58,10 +59,25 @@ describe('runDoctor', () => {
     ]);
   });
 
+  it('warns about leftover worktrees after the project checks', async () => {
+    const results = await runDoctor({
+      deps: deps({ countLeftoverWorktrees: async () => 2 }),
+      facts: facts(),
+    });
+
+    expect(results.map(({ id }) => id).slice(8, 12)).toEqual([
+      'project-config',
+      'copy-paths',
+      'briefs',
+      'leftover-worktrees',
+    ]);
+  });
+
   it('skips the project checks outside a repo', async () => {
     const results = await runDoctor({ deps: deps(), facts: facts({ repo: null }) });
 
     expect(results.map(({ id }) => id)).not.toContain('project');
+    expect(results.map(({ id }) => id)).not.toContain('leftover-worktrees');
   });
 
   it("honors the machine config's sandbox choice", async () => {

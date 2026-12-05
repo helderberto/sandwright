@@ -7,6 +7,7 @@ describe('COMMAND', () => {
       init: 'init',
       dashboard: 'dashboard',
       doctor: 'doctor',
+      clean: 'clean',
     });
   });
 });

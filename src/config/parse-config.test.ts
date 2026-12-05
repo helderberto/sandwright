@@ -33,6 +33,16 @@ describe('parseMachineConfig', () => {
     });
   });
 
+  it('reads whether to keep the machine awake', () => {
+    expect(parseMachineConfig({ keepAwake: false })).toEqual({ keepAwake: false, defaults: {} });
+  });
+
+  it('rejects a keepAwake that is not true or false', () => {
+    expect(() => parseMachineConfig({ keepAwake: 'no' })).toThrow(
+      'config.json: keepAwake must be true or false',
+    );
+  });
+
   it('rejects unknown keys with the file name', () => {
     expect(() => parseMachineConfig({ paralel: 2 })).toThrow('config.json: unknown key "paralel"');
   });

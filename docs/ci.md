@@ -4,7 +4,7 @@ Every pull request is checked, and every push to main can cut a release. Both wo
 
 ## Checks on a pull request
 
-`ci.yml` installs with `npm ci`, then runs typecheck, lint, the Prettier check and every test. Node's version comes from `.tool-versions`, the same as on your machine.
+`ci.yml` installs with `npm ci`, then runs typecheck, lint, the Prettier check and every test, then builds the dashboard page, so a broken build fails the pull request instead of the release. Node's version comes from `.tool-versions`, the same as on your machine.
 
 ## Releases on a push to main
 

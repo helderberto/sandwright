@@ -19,6 +19,7 @@ describe('parseRunArgs', () => {
       repo: '/work/repo',
       overrides: {},
       issues: null,
+      keepAwake: null,
     });
   });
 
@@ -50,6 +51,7 @@ describe('parseRunArgs', () => {
         model: 'claude-sonnet-5-5',
       },
       issues: null,
+      keepAwake: null,
     });
   });
 
@@ -59,6 +61,7 @@ describe('parseRunArgs', () => {
       repo: '/w',
       overrides: {},
       issues: null,
+      keepAwake: null,
     });
   });
 
@@ -84,6 +87,13 @@ describe('parseRunArgs', () => {
     expect(() => parseRunArgs({ argv: ['--sandbox', 'docker'], cwd: '/w' })).toThrow(
       '--sandbox must be one of seatbelt, bwrap',
     );
+  });
+
+  it('reads --no-keep-awake, which takes no value', () => {
+    expect(parseRunArgs({ argv: ['--no-keep-awake', 'a.md'], cwd: '/w' })).toMatchObject({
+      keepAwake: false,
+      briefs: ['/w/a.md'],
+    });
   });
 
   it('rejects an unknown flag', () => {

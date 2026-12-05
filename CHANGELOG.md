@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `sandwright clean` removes the worktrees that crashed or interrupted runs leave in `.sandcastle/worktrees/`. It only prints what it would do until you add `--yes`. It never touches a worktree a running batch uses, and keeps one with uncommitted changes, listing how many files changed, unless you add `--force`. `--branches` also deletes local `sandwright/` branches already merged into your default branch, keeping unmerged ones with how many commits they're ahead. `--repo <path>` cleans another repo. `sandwright doctor` now warns when worktrees are left over.
+- `sandwright run` keeps your machine from sleeping when idle until the batch ends, with `caffeinate` on macOS and `systemd-inhibit` on Linux, so a batch you leave running isn't cut short. Closing a laptop's lid can still sleep it on battery: plug in for overnight runs. Turn it off for one run with `--no-keep-awake`, or for good with `"keepAwake": false` in `~/.config/sandwright/config.json`.
+
 ## [0.6.0] - 2026-12-05
 
 ### Added
