@@ -17,6 +17,8 @@ export interface CliArgs {
   readonly issues: readonly number[] | null;
   // False with --no-keep-awake, null when the flag isn't given.
   readonly keepAwake: false | null;
+  // An existing branch to work on instead of a new one, for a single task.
+  readonly branch: string | null;
 }
 
 export interface RunPlan extends RunDefaults {

@@ -9,6 +9,11 @@ describe('COMMAND', () => {
       doctor: 'doctor',
       clean: 'clean',
       mcp: 'mcp',
+      runs: 'runs',
+      stop: 'stop',
+      retry: 'retry',
+      continue: 'continue',
+      discard: 'discard',
     });
   });
 });

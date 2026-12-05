@@ -1,0 +1,51 @@
+import type { Exec } from '#/issues';
+import type { RunRecord } from '#/shared';
+import type { ACTION } from './constants.ts';
+
+export type ActionName = (typeof ACTION)[keyof typeof ACTION];
+
+// Expected refusals come back as values, never as thrown errors.
+export type ActionResult<Extra extends object = Readonly<Record<never, never>>> =
+  | ({ readonly ok: true; readonly message: string } & Readonly<Extra>)
+  | { readonly ok: false; readonly reason: string };
+
+export interface StartedRun {
+  // The new sandwright run process.
+  readonly pid: number;
+  // Where that process writes its own output, before its jobs have logs of their own.
+  readonly logPath: string;
+}
+
+export interface Discarded {
+  // False when only previewed: confirm wasn't given.
+  readonly applied: boolean;
+  // Commits on the branch that the default branch doesn't have, one line each.
+  readonly commits: readonly string[];
+}
+
+export interface SpawnRunInput {
+  readonly repo: string;
+  readonly argv: readonly string[];
+  readonly logPath: string;
+}
+
+// Everything an action touches outside itself, so each can be tested against fakes.
+export interface ActionDeps {
+  readonly logsDir: string;
+  // Fresh from disk, with a run whose process is gone read as interrupted.
+  readonly readRecord: (id: string) => Promise<RunRecord | null>;
+  readonly readRecords: () => Promise<readonly RunRecord[]>;
+  readonly removeRecord: (id: string) => Promise<void>;
+  readonly requestStop: (id: string) => Promise<void>;
+  readonly isSandwrightProcess: (pid: number) => Promise<boolean>;
+  readonly interrupt: (pid: number) => void;
+  readonly git: (repo: string) => Exec;
+  readonly spawnRun: (input: SpawnRunInput) => Promise<number>;
+  readonly fileExists: (path: string) => boolean;
+  readonly now: () => Date;
+}
+
+export interface ControlRequest {
+  readonly action: 'stop';
+  readonly requestedAt: string;
+}

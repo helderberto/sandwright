@@ -1,0 +1,20 @@
+import { withLiveness } from '#/run-state';
+import { RUN_STATUS, type RunRecord } from '#/shared';
+import { ACTION, LIVE_STATUSES } from './constants.ts';
+import type { ActionName } from './types.ts';
+
+const LIVE: readonly ActionName[] = [ACTION.stop, ACTION.stopBatch];
+const DONE: readonly ActionName[] = [ACTION.retry, ACTION.discard];
+const UNFINISHED: readonly ActionName[] = [ACTION.continue, ACTION.retry, ACTION.discard];
+
+// What a record allows right now, for buttons and tools to offer. Each action still checks again.
+export const allowedActions = (
+  record: RunRecord,
+  isAlive: (pid: number) => boolean,
+): readonly ActionName[] => {
+  const { status } = withLiveness({ record, isAlive });
+  if (LIVE_STATUSES.includes(status)) {
+    return LIVE;
+  }
+  return status === RUN_STATUS.done ? DONE : UNFINISHED;
+};

@@ -1,7 +1,12 @@
 export { cleanCommand } from './clean-command.ts';
+export { continueCommand } from './continue-command.ts';
 export { COMMAND, HELP_ARGS, USAGE } from './constants.ts';
 export { dashboardCommand } from './dashboard-command.ts';
+export { discardCommand } from './discard-command.ts';
 export { doctorCommand } from './doctor-command.ts';
 export { initCommand } from './init-command.ts';
 export { mcpCommand } from './mcp-command.ts';
+export { retryCommand } from './retry-command.ts';
 export { runCommand } from './run-command.ts';
+export { runsCommand } from './runs-command.ts';
+export { stopCommand } from './stop-command.ts';

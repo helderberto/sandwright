@@ -11,6 +11,10 @@ const slug = (text: string) =>
 const nameFor = ({ brief, issue }: { brief: string; issue: IssueRef | null }) =>
   issue === null ? slug(basename(brief, extname(brief))) : slug(`${issue.number} ${issue.title}`);
 
+// Names a batch, and with it each of its branches, by the minute it started.
+export const batchStamp = (date: Date) =>
+  date.toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
+
 export const branchFor = ({ name, stamp }: { name: string; stamp: string }) =>
   `sandwright/${name}-${stamp}`;
 

@@ -8,6 +8,11 @@ export const COMMAND = {
   doctor: 'doctor',
   clean: 'clean',
   mcp: 'mcp',
+  runs: 'runs',
+  stop: 'stop',
+  retry: 'retry',
+  continue: 'continue',
+  discard: 'discard',
 } as const;
 
 export const HELP_ARGS = ['--help', '-h', 'help'] as const;
@@ -23,6 +28,11 @@ Usage:
   sandwright doctor                Check this machine, and the current repo, are ready to run
   sandwright clean                 Remove worktrees that stopped runs left behind (a plan, until --yes)
   sandwright mcp                   Let your coding agent read runs, logs and diffs (MCP, read-only)
+  sandwright runs                  List recent runs with their ids, newest first (--json for scripts)
+  sandwright stop <run-id>         Stop one run, keeping its branch (--batch <batch-id>: a whole batch)
+  sandwright retry <run-id>        Run the same task again, on a fresh branch
+  sandwright continue <run-id>     Run the task again on the same branch, where the agent stopped
+  sandwright discard <run-id>      Delete a run's local branch and record (a plan, until --yes)
   sandwright help                  Show this help (also --help, -h)
 
 Run options:
@@ -49,6 +59,10 @@ Clean options:
   --force              Also remove worktrees with uncommitted changes
   --branches           Also delete sandwright/ branches merged into the default branch
 
+Run actions:
+  --iterations <n>     continue: most agent passes for the new run (default: 10)
+  --yes                discard: do it. Without it, discard only prints the commits it would lose
+
 Examples:
   sandwright init
   sandwright run                                Every brief in .sandwright/briefs/
@@ -61,6 +75,12 @@ Examples:
   sandwright doctor                             Check your setup, with a fix for each problem
   sandwright clean                              See what clean would remove, changing nothing
   sandwright clean --branches --yes             Remove leftover worktrees and merged branches
+  sandwright runs                               Find a run's id, like sandwright-fix-login-20261205-0930
+  sandwright stop <run-id>                      Stop that run, keep its branch
+  sandwright stop --batch 20261205-0930         Stop every run of that batch, like Ctrl-C
+  sandwright retry <run-id>                     Try a failed run again from scratch
+  sandwright continue <run-id> --iterations 5   Give an incomplete run five more passes
+  sandwright discard <run-id> --yes             Delete its local branch and record
   claude mcp add sandwright -- sandwright mcp   Let Claude Code ask "what failed overnight, and why?"
 
 Files:
@@ -77,6 +97,8 @@ After a run:
   Run state: ~/.local/state/sandwright/runs/, read by sandwright dashboard
   Issue runs with commits are pushed as draft pull requests, and lose the agent-ready label.
   Ctrl-C stops every run and keeps their branches.
+  A run's id is its branch with - for /. Nothing sandwright stop, retry, continue or discard
+  does touches a remote branch.
 
 Docs: https://github.com/helderberto/sandwright#readme`;
 
@@ -92,6 +114,8 @@ export const MACHINE_PATHS = {
   claudeHome: join(home, '.cache', 'sandwright', 'claude-home'),
   logsDir: join(home, '.local', 'state', 'sandwright', 'logs'),
   runsDir: join(home, '.local', 'state', 'sandwright', 'runs'),
+  // Requests to a running batch, such as stopping one job, one file per run.
+  controlDir: join(home, '.local', 'state', 'sandwright', 'control'),
 } as const;
 
 // Seatbelt puts each sandbox's temp dir under the host's. macOS caps socket paths at 104 characters,

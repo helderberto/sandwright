@@ -1,4 +1,4 @@
-import { branchFor, buildJob } from './build-job.ts';
+import { batchStamp, branchFor, buildJob } from './build-job.ts';
 import { NO_PUSH_GIT_ENV } from './constants.ts';
 
 describe('branchFor', () => {
@@ -6,6 +6,12 @@ describe('branchFor', () => {
     expect(branchFor({ name: 'deep-ocean', stamp: '20261203-1015' })).toBe(
       'sandwright/deep-ocean-20261203-1015',
     );
+  });
+});
+
+describe('batchStamp', () => {
+  it('stamps a batch with its UTC minute', () => {
+    expect(batchStamp(new Date('2026-12-03T10:15:42.123Z'))).toBe('20261203-1015');
   });
 });
 
