@@ -1,10 +1,28 @@
-import { runRecord } from '#/test-support';
+import type { RunRecord } from '#/shared';
+import { fakeExec, runRecord } from '#/test-support';
 import { retryRun } from './retry-run.ts';
 
-const deps = (record = runRecord({ status: 'failed' })) => ({
-  readRecord: vi.fn(async () => record),
+// The branch and id a retry at 11:02 gets.
+const nextBranch = 'sandwright/fix-login-20261205-1102';
+const nextId = 'sandwright-fix-login-20261205-1102';
+const lock = `/home/me/.local/state/sandwright/control/${nextId}.starting`;
+
+const deps = (
+  record = runRecord({ status: 'failed' }),
+  {
+    branches = {},
+    records = [],
+  }: { branches?: Record<string, string>; records?: RunRecord[] } = {},
+) => ({
+  readRecord: vi.fn(
+    async (id: string) =>
+      (id === record.id ? record : records.find((other) => other.id === id)) ?? null,
+  ),
+  git: vi.fn(() => fakeExec(branches)),
   logsDir: '/home/me/.local/state/sandwright/logs',
   spawnRun: vi.fn(async () => 5150),
+  lockStart: vi.fn(async (): Promise<string | null> => lock),
+  unlockStart: vi.fn(async () => {}),
   fileExists: () => true,
   now: () => new Date('2026-12-05T11:02:03.000Z'),
 });
@@ -33,7 +51,9 @@ describe('retryRun', () => {
         '10',
       ],
       logPath,
+      startLock: lock,
     });
+    expect(fakes.lockStart).toHaveBeenCalledWith(nextId);
     expect(result).toEqual({
       ok: true,
       pid: 5150,
@@ -83,6 +103,29 @@ describe('retryRun', () => {
     expect(await retryRun({ runId: runRecord().id }, fakes)).toEqual({
       ok: false,
       reason: `${runRecord().id} started this minute, and a retry now would get its branch name. Try again in a minute.`,
+    });
+  });
+
+  it('refuses when the branch a retry now would get already exists', async () => {
+    const fakes = deps(runRecord({ status: 'failed' }), {
+      branches: { [`rev-parse --verify -q refs/heads/${nextBranch}`]: 'abc123\n' },
+    });
+
+    expect(await retryRun({ runId: runRecord().id }, fakes)).toEqual({
+      ok: false,
+      reason: `A retry now would get branch ${nextBranch}, which already exists. Try again in a minute.`,
+    });
+    expect(fakes.spawnRun).not.toHaveBeenCalled();
+  });
+
+  it('refuses when a run already has the id a retry now would get', async () => {
+    const fakes = deps(runRecord({ status: 'failed' }), {
+      records: [runRecord({ id: nextId, branch: nextBranch, status: 'queued' })],
+    });
+
+    expect(await retryRun({ runId: runRecord().id }, fakes)).toEqual({
+      ok: false,
+      reason: `A retry now would get branch ${nextBranch}, which already exists. Try again in a minute.`,
     });
   });
 

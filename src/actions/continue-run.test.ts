@@ -27,6 +27,8 @@ const deps = ({
     git: vi.fn(() => git),
     logsDir: '/home/me/.local/state/sandwright/logs',
     spawnRun: vi.fn(async () => 5150),
+    lockStart: vi.fn(async (): Promise<string | null> => `/control/${id}.starting`),
+    unlockStart: vi.fn(async () => {}),
     fileExists: () => true,
     now: () => new Date('2026-12-05T11:02:03.000Z'),
   };
@@ -56,6 +58,7 @@ describe('continueRun', () => {
         branch,
       ],
       logPath,
+      startLock: `/control/${id}.starting`,
     });
     expect(result).toEqual({
       ok: true,
@@ -113,6 +116,27 @@ describe('continueRun', () => {
       ok: false,
       reason: `${id} is done: the agent said the task is complete. Its pull request: ${url}`,
     });
+  });
+
+  it("locks the run's own id, which the new run's record takes over", async () => {
+    const fakes = deps();
+
+    await continueRun({ runId: id }, fakes);
+
+    expect(fakes.lockStart).toHaveBeenCalledWith(id);
+    expect(fakes.spawnRun).toHaveBeenCalledWith(
+      expect.objectContaining({ startLock: `/control/${id}.starting` }),
+    );
+  });
+
+  it('refuses a second continue while the first is still starting', async () => {
+    const fakes = { ...deps(), lockStart: vi.fn(async () => null) };
+
+    expect(await continueRun({ runId: id }, fakes)).toEqual({
+      ok: false,
+      reason: `${id} is already starting. Look for it in sandwright runs in a moment.`,
+    });
+    expect(fakes.spawnRun).not.toHaveBeenCalled();
   });
 
   it('refuses when the branch is gone', async () => {

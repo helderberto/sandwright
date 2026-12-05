@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { styleText } from 'node:util';
+import { holdStartLock, startLockFromEnv } from '#/actions';
 import {
   checkCopyPaths,
   expandHome,
@@ -69,7 +70,8 @@ const notify = (message: string) => {
   );
 };
 
-export const runCommand = async (argv: string[]) => {
+// queued: called once this run's records are written, so a retry or continue may start again.
+const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promise<void> }) => {
   const cli = parseRunArgs({ argv, cwd: process.cwd() });
   const config = await loadConfig({ machinePath: MACHINE_PATHS.configFile, repo: cli.repo });
   const briefs =
@@ -134,6 +136,7 @@ export const runCommand = async (argv: string[]) => {
   const run = { batchId: stamp, pid: process.pid, now: new Date().toISOString() };
   const items = jobs.map((job) => ({ job, record: queuedRecord({ job, run }) }));
   await Promise.all(items.map(({ record }) => save(record)));
+  await queued();
 
   for (const { job, record } of items) {
     console.log(`start  ${job.branch}  id: ${record.id}  log: ${job.logPath}`);
@@ -179,3 +182,9 @@ export const runCommand = async (argv: string[]) => {
   notify(`${reports.length - failed} of ${reports.length} runs finished`);
   return failed > 0 ? 1 : 0;
 };
+
+// A run that sandwright retry or continue started holds their start lock until it has queued.
+export const runCommand = (argv: string[]) =>
+  holdStartLock(startLockFromEnv({ env: process.env, dir: MACHINE_PATHS.controlDir }), (queued) =>
+    runBatch({ argv, queued }),
+  );

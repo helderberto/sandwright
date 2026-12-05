@@ -8,7 +8,7 @@ import type { ActionDeps, ActionResult, StartedRun } from './types.ts';
 
 type ContinueDeps = Pick<
   ActionDeps,
-  'readRecord' | 'git' | 'logsDir' | 'spawnRun' | 'fileExists' | 'now'
+  'readRecord' | 'git' | 'logsDir' | 'spawnRun' | 'fileExists' | 'now' | 'lockStart' | 'unlockStart'
 >;
 
 // A new sandwright run on the run's own branch, so the agent builds on the commits it made.

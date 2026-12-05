@@ -4,6 +4,7 @@ import { readRunRecord, readRunRecords, removeRunRecord } from '#/run-state';
 import { writeStopRequest } from './control.ts';
 import { isSandwrightRun } from './is-sandwright-run.ts';
 import { spawnRun } from './spawn-run.ts';
+import { releaseStartLock, startLockPath, takeStartLock } from './start-lock.ts';
 import type { ActionDeps } from './types.ts';
 
 const ps = createExec({ bin: 'ps', cwd: '/' });
@@ -32,6 +33,11 @@ export const createActionDeps = ({
   },
   git: createHostGit,
   spawnRun,
+  lockStart: async (runId) => {
+    const path = startLockPath({ dir: controlDir, runId });
+    return (await takeStartLock({ path, now: new Date() })) ? path : null;
+  },
+  unlockStart: releaseStartLock,
   fileExists: existsSync,
   now: () => new Date(),
 });

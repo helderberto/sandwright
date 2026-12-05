@@ -21,3 +21,12 @@ export const CONTROL_POLL_MS = 1000;
 export const CONTROL_EXTENSION = '.json';
 
 export const STOP_REASON = 'Stopped with sandwright stop';
+
+// A retry or continue holds this lock from before it spawns until the run has queued its record.
+export const START_LOCK_EXTENSION = '.starting';
+
+// A lock this old is from a start that died before its run could queue: it's ignored.
+export const START_LOCK_MAX_AGE_MS = 2 * 60 * 1000;
+
+// How the starting action tells the run it spawns which lock to release.
+export const START_LOCK_ENV = 'SANDWRIGHT_START_LOCK';

@@ -13,6 +13,7 @@ export {
   parseStopArgs,
 } from './parse-action-args.ts';
 export { retryRun } from './retry-run.ts';
+export { holdStartLock, startLockFromEnv } from './start-lock.ts';
 export { stopBatch } from './stop-batch.ts';
 export { stopRun } from './stop-run.ts';
 export type {

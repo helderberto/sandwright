@@ -27,6 +27,8 @@ export interface SpawnRunInput {
   readonly repo: string;
   readonly argv: readonly string[];
   readonly logPath: string;
+  // The start lock the new run releases once it has queued its record.
+  readonly startLock: string;
 }
 
 // Everything an action touches outside itself, so each can be tested against fakes.
@@ -41,6 +43,9 @@ export interface ActionDeps {
   readonly interrupt: (pid: number) => void;
   readonly git: (repo: string) => Exec;
   readonly spawnRun: (input: SpawnRunInput) => Promise<number>;
+  // Takes the start lock for a run id: its path, or null when another start holds it.
+  readonly lockStart: (runId: string) => Promise<string | null>;
+  readonly unlockStart: (path: string) => Promise<void>;
   readonly fileExists: (path: string) => boolean;
   readonly now: () => Date;
 }

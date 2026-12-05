@@ -13,12 +13,18 @@ export const startRun = async ({
   record,
   argv,
   kind,
+  lockId = record.id,
   deps,
 }: {
   record: RunRecord;
   argv: readonly string[];
   kind: 'retry' | 'continue';
-  deps: Pick<ActionDeps, 'logsDir' | 'spawnRun' | 'fileExists' | 'now'>;
+  // The id the new run's record gets: two starts of it at once would race for one branch.
+  lockId?: string;
+  deps: Pick<
+    ActionDeps,
+    'logsDir' | 'spawnRun' | 'fileExists' | 'now' | 'lockStart' | 'unlockStart'
+  >;
 }): Promise<Started | Extract<ActionResult, { ok: false }>> => {
   if (!deps.fileExists(record.repo)) {
     return { ok: false, reason: `The repo ${record.repo} is gone.` };
@@ -29,7 +35,19 @@ export const startRun = async ({
       reason: `The brief ${record.brief} is gone, so its task can't run again.`,
     };
   }
+  const startLock = await deps.lockStart(lockId);
+  if (startLock === null) {
+    return {
+      ok: false,
+      reason: `${lockId} is already starting. Look for it in sandwright runs in a moment.`,
+    };
+  }
   const logPath = join(deps.logsDir, `${kind}-${logStamp(deps.now())}-${record.id}.log`);
-  const pid = await deps.spawnRun({ repo: record.repo, argv, logPath });
-  return { ok: true, pid, logPath };
+  try {
+    const pid = await deps.spawnRun({ repo: record.repo, argv, logPath, startLock });
+    return { ok: true, pid, logPath };
+  } catch (error) {
+    await deps.unlockStart(startLock);
+    throw error;
+  }
 };
