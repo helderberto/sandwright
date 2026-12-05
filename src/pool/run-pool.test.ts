@@ -5,11 +5,13 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 // Jobs the test finishes by hand, so nothing depends on timers or machine speed.
 const manualWorker = <T extends string>(names: readonly T[]) => {
-  const jobs = new Map(names.map((name) => [name, Promise.withResolvers<T>()]));
-  const worker = vi.fn(async (name: T) => jobs.get(name)!.promise);
+  const jobs = Object.fromEntries(
+    names.map((name) => [name, Promise.withResolvers<T>()]),
+  ) as Record<T, PromiseWithResolvers<T>>;
+  const worker = vi.fn(async (name: T) => jobs[name].promise);
   const started = () => worker.mock.calls.map(([name]) => name);
   const finish = async (name: T) => {
-    jobs.get(name)!.resolve(name);
+    jobs[name].resolve(name);
     await settle();
   };
   return { worker, started, finish };
