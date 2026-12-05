@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-05
+
 ### Added
 
 - `sandwright mcp` lets the coding agent you already use, such as Claude Code or Codex, read your runs over MCP, so you can ask it "What failed overnight, and why?" or "Review the diff of the dark-mode run". It lists runs (filtered by status, `needs_attention` or repo), reads a run's record and the tail of its log, shows a run's commits and diff against the default branch, and runs the doctor checks. It only reads, stays on your machine, masks the agent's tokens and common token shapes, and marks agent output as untrusted so your agent treats it as data. Add it to Claude Code with `claude mcp add sandwright -- sandwright mcp`; [docs/mcp.md](./docs/mcp.md) covers Codex and other clients.
@@ -122,7 +124,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.7.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/helderberto/sandwright/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/helderberto/sandwright/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/helderberto/sandwright/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/helderberto/sandwright/compare/v0.4.0...v0.5.0
