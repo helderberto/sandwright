@@ -1,4 +1,4 @@
-import { COMMAND, HELP_ARGS, initCommand, runCommand, USAGE } from '#/commands';
+import { COMMAND, dashboardCommand, HELP_ARGS, initCommand, runCommand, USAGE } from '#/commands';
 
 const isHelp = (arg: string) => HELP_ARGS.some((help) => help === arg);
 
@@ -12,6 +12,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.init) {
     return initCommand();
+  }
+  if (command === COMMAND.dashboard) {
+    return dashboardCommand(rest);
   }
   console.error(USAGE);
   return 1;

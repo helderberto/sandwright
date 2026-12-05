@@ -1,0 +1,73 @@
+import { fileURLToPath } from 'node:url';
+
+export const DEFAULT_PORT = 4477;
+
+// Loopback only: the dashboard shows repo paths, branches and logs, so it never leaves the machine.
+export const BIND_HOST = '127.0.0.1';
+
+export const ALLOWED_HOSTNAMES = ['localhost', '127.0.0.1'] as const;
+
+export const LOG_LINES = { default: 200, max: 2000 } as const;
+
+// Enough for 2000 long lines, without reading a huge log whole.
+export const LOG_TAIL_BYTES = 1024 * 1024;
+
+export const POLL_MS = 1000;
+
+export const PING_MS = 15_000;
+
+export const DIST_DIR = fileURLToPath(new URL('../../web/dist/', import.meta.url));
+
+export const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'none'",
+].join('; ');
+
+export const SECURITY_HEADERS = {
+  'Content-Security-Policy': CONTENT_SECURITY_POLICY,
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+} as const;
+
+export const CONTENT_TYPES: Readonly<Record<string, string>> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.map': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
+};
+
+export const FALLBACK_CONTENT_TYPE = 'application/octet-stream';
+
+export const MISSING_DIST_HTML = `<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><title>sandwright dashboard</title></head>
+  <body>
+    <h1>sandwright dashboard</h1>
+    <p>The dashboard UI isn't built yet. In the sandwright folder, run:</p>
+    <pre>npm run dashboard:build</pre>
+    <p>Then reload this page. The API already answers at <a href="/api/runs">/api/runs</a>.</p>
+  </body>
+</html>
+`;
