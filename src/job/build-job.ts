@@ -1,5 +1,5 @@
 import { basename, extname, join } from 'node:path';
-import type { IssueRef, Job, RunPlan, SetupPaths } from '#/shared';
+import { BRANCH_PREFIX, type IssueRef, type Job, type RunPlan, type SetupPaths } from '#/shared';
 import { NO_PUSH_GIT_ENV } from './constants.ts';
 
 const slug = (text: string) =>
@@ -16,7 +16,7 @@ export const batchStamp = (date: Date) =>
   date.toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
 
 export const branchFor = ({ name, stamp }: { name: string; stamp: string }) =>
-  `sandwright/${name}-${stamp}`;
+  `${BRANCH_PREFIX}${name}-${stamp}`;
 
 export const buildJob = (input: {
   plan: RunPlan;

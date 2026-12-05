@@ -1,5 +1,6 @@
 import { defaultBranch } from '#/clean';
 import type { Exec } from '#/exec';
+import { isSandwrightBranch } from '#/shared';
 import { branchState } from './branch-state.ts';
 import { LIVE_STATUSES } from './constants.ts';
 import { loadRun } from './load-run.ts';
@@ -33,8 +34,11 @@ export const discardRun = async (
       reason: `${runId} is still ${record.status}. Stop it first: sandwright stop ${runId}`,
     };
   }
-  if (record.branch.startsWith('-')) {
-    return { ok: false, reason: `Branch "${record.branch}" isn't a branch sandwright made.` };
+  if (!isSandwrightBranch(record.branch)) {
+    return {
+      ok: false,
+      reason: `Branch "${record.branch}" isn't a branch sandwright made, so it isn't deleted.`,
+    };
   }
   const git = deps.git(record.repo);
   const state = await branchState({ git, branch: record.branch });

@@ -138,12 +138,18 @@ describe('discardRun', () => {
     expect(fakes.removeRecord).toHaveBeenCalledTimes(1);
   });
 
-  it('refuses a branch name git would read as an option', async () => {
-    const fakes = deps({ record: runRecord({ branch: '-D' }) });
+  it.each(['-D', 'main', 'feature/login'])(
+    'refuses the branch %s, which sandwright never made',
+    async (name) => {
+      const fakes = deps({ record: runRecord({ branch: name }) });
 
-    expect(await discardRun({ runId: id, confirm: true }, fakes)).toMatchObject({ ok: false });
-    expect(fakes.git).not.toHaveBeenCalled();
-  });
+      expect(await discardRun({ runId: id, confirm: true }, fakes)).toEqual({
+        ok: false,
+        reason: `Branch "${name}" isn't a branch sandwright made, so it isn't deleted.`,
+      });
+      expect(fakes.git).not.toHaveBeenCalled();
+    },
+  );
 
   it("refuses when it can't count the commits that would be lost", async () => {
     const exec = fakeExec({

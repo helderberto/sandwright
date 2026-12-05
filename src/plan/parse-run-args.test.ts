@@ -144,9 +144,18 @@ describe('parseRunArgs', () => {
     );
   });
 
-  it.each([['-x'], ['a..b'], ['a b'], ['a/'], ['a.lock']])('refuses the branch name %s', (name) => {
-    expect(() => parseRunArgs({ argv: ['a.md', '--branch', name], cwd: '/w' })).toThrow(
-      'Invalid branch name',
+  it.each([['-x'], ['a..b'], ['a b'], ['a/'], ['a.lock'], ['main'], ['sandwright/../main']])(
+    'refuses the branch name %s',
+    (name) => {
+      expect(() => parseRunArgs({ argv: ['a.md', '--branch', name], cwd: '/w' })).toThrow(
+        `Invalid branch "${name}": --branch takes a branch sandwright made, under sandwright/`,
+      );
+    },
+  );
+
+  it('refuses an issue run on the default branch', () => {
+    expect(() => parseRunArgs({ argv: ['--issues', '5', '--branch', 'main'], cwd: '/w' })).toThrow(
+      'Invalid branch "main"',
     );
   });
 });

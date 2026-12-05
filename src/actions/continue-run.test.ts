@@ -160,12 +160,15 @@ describe('continueRun', () => {
     expect(fakes.spawnRun).not.toHaveBeenCalled();
   });
 
-  it('refuses a branch name git would read as an option', async () => {
-    const fakes = deps({ record: runRecord({ branch: '--force' }) });
+  it.each(['--force', 'main'])(
+    'refuses the branch %s, which sandwright never made',
+    async (name) => {
+      const fakes = deps({ record: runRecord({ branch: name }) });
 
-    expect(await continueRun({ runId: id }, fakes)).toMatchObject({ ok: false });
-    expect(fakes.git).not.toHaveBeenCalled();
-  });
+      expect(await continueRun({ runId: id }, fakes)).toMatchObject({ ok: false });
+      expect(fakes.git).not.toHaveBeenCalled();
+    },
+  );
 
   it('refuses a number of iterations below 1', async () => {
     const fakes = deps();

@@ -1,6 +1,12 @@
 import { resolve } from 'node:path';
 import { DURATION_UNITS } from './constants.ts';
-import { SANDBOXES, type CliArgs, type SandboxKind } from '#/shared';
+import {
+  BRANCH_PREFIX,
+  isSandwrightBranch,
+  SANDBOXES,
+  type CliArgs,
+  type SandboxKind,
+} from '#/shared';
 
 interface FlagInput {
   readonly args: CliArgs;
@@ -47,17 +53,11 @@ const withOverride = ({
   overrides: { ...args.overrides, ...override },
 });
 
-const BRANCH_NAME = /^[A-Za-z0-9_][A-Za-z0-9._/-]*$/;
-
 const parseBranch = (value: string) => {
-  const valid =
-    BRANCH_NAME.test(value) &&
-    !value.includes('..') &&
-    !value.includes('//') &&
-    !value.endsWith('/') &&
-    !value.endsWith('.lock');
-  if (!valid) {
-    throw new Error(`Invalid branch name "${value}"`);
+  if (!isSandwrightBranch(value)) {
+    throw new Error(
+      `Invalid branch "${value}": --branch takes a branch sandwright made, under ${BRANCH_PREFIX}`,
+    );
   }
   return value;
 };
