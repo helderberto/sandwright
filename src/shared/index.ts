@@ -1,4 +1,4 @@
-export { SANDBOX, SANDBOXES, SECRET_PATTERN } from './constants.ts';
+export { RUN_STATUS, SANDBOX, SANDBOXES, SECRET_PATTERN } from './constants.ts';
 export { findSecret } from './find-secret.ts';
 export { redact } from './redact.ts';
 export type {
@@ -9,6 +9,8 @@ export type {
   Runner,
   RunDefaults,
   RunPlan,
+  RunRecord,
+  RunStatus,
   SandboxKind,
   SetupPaths,
   ToolchainAccess,

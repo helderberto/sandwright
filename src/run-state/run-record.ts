@@ -1,0 +1,102 @@
+import { redact, RUN_STATUS, type Job, type Outcome, type RunRecord } from '#/shared';
+
+type RecordedJob = Pick<
+  Job,
+  'name' | 'repo' | 'branch' | 'brief' | 'model' | 'sandbox' | 'maxIterations' | 'issue' | 'logPath'
+>;
+
+const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running];
+
+export const runId = (branch: string) => branch.replaceAll('/', '-');
+
+const errorText = (error: Error) =>
+  error.name === 'TimeoutError' ? 'Budget exceeded' : redact(error.message);
+
+export const queuedRecord = ({
+  job,
+  run,
+}: {
+  job: RecordedJob;
+  run: { batchId: string; pid: number; now: string };
+}): RunRecord => ({
+  id: runId(job.branch),
+  batchId: run.batchId,
+  name: job.name,
+  repo: job.repo,
+  branch: job.branch,
+  brief: job.issue === null ? job.brief : '',
+  model: job.model,
+  sandbox: job.sandbox,
+  maxIterations: job.maxIterations,
+  issue: job.issue === null ? null : { number: job.issue.number, title: job.issue.title },
+  status: RUN_STATUS.queued,
+  queuedAt: run.now,
+  startedAt: null,
+  finishedAt: null,
+  commits: null,
+  error: null,
+  prUrl: null,
+  logPath: job.logPath,
+  pid: run.pid,
+});
+
+export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord => ({
+  ...record,
+  status: RUN_STATUS.running,
+  startedAt: now,
+});
+
+const finishedStatus = ({ outcome, aborted }: { outcome: Outcome | Error; aborted: boolean }) => {
+  if (!(outcome instanceof Error) && outcome.completed) {
+    return RUN_STATUS.done;
+  }
+  if (aborted) {
+    return RUN_STATUS.stopped;
+  }
+  return outcome instanceof Error ? RUN_STATUS.failed : RUN_STATUS.incomplete;
+};
+
+export const finishedRecord = ({
+  record,
+  outcome,
+  aborted,
+  now,
+}: {
+  record: RunRecord;
+  outcome: Outcome | Error;
+  aborted: boolean;
+  now: string;
+}): RunRecord => ({
+  ...record,
+  status: finishedStatus({ outcome, aborted }),
+  finishedAt: now,
+  commits: outcome instanceof Error ? null : outcome.commits,
+  error: outcome instanceof Error ? errorText(outcome) : null,
+});
+
+export const publishedRecord = ({
+  record,
+  pr,
+}: {
+  record: RunRecord;
+  pr: string | Error | undefined;
+}): RunRecord => {
+  if (pr === undefined) {
+    return record;
+  }
+  return pr instanceof Error
+    ? { ...record, error: `Not published: ${errorText(pr)}` }
+    : { ...record, prUrl: pr };
+};
+
+// A record left queued or running by a process that no longer exists will never finish.
+export const withLiveness = ({
+  record,
+  isAlive,
+}: {
+  record: RunRecord;
+  isAlive: (pid: number) => boolean;
+}): RunRecord =>
+  ACTIVE.includes(record.status) && !isAlive(record.pid)
+    ? { ...record, status: RUN_STATUS.interrupted }
+    : record;

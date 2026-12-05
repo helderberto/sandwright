@@ -7,3 +7,13 @@ export const SECRET_PATTERN =
 
 // Shorter values would match ordinary text by chance.
 export const MIN_SECRET_LENGTH = 8;
+
+export const RUN_STATUS = {
+  queued: 'queued',
+  running: 'running',
+  done: 'done',
+  incomplete: 'incomplete',
+  failed: 'failed',
+  stopped: 'stopped',
+  interrupted: 'interrupted',
+} as const;

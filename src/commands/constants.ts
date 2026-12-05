@@ -62,3 +62,4 @@ export const MACHINE_PATHS = {
 // Seatbelt puts each sandbox's temp dir under the host's. macOS caps socket paths at 104 characters,
 // and the default /var/folders path pushes tools like tsx past it.
 export const SEATBELT_TMPDIR = '/private/tmp';
+  runsDir: join(home, '.local', 'state', 'sandwright', 'runs'),
