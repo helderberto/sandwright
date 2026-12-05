@@ -1,7 +1,7 @@
 import { stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { readRunLog } from '#/dashboard';
-import { createExec } from '#/exec';
+import { createHostGit } from '#/exec';
 import { parseMcpArgs, serveStdio, type McpDeps } from '#/mcp';
 import { readRunRecords } from '#/run-state';
 import { MACHINE_PATHS } from './constants.ts';
@@ -18,7 +18,7 @@ const machineDeps = (cwd: string): McpDeps => ({
   readRuns: () => readRunRecords({ dir: MACHINE_PATHS.runsDir }),
   readLog: ({ logPath, count }) => readRunLog({ logPath, logsDir: MACHINE_PATHS.logsDir, count }),
   isDirectory,
-  git: (repo) => createExec({ bin: 'git', cwd: repo }),
+  git: createHostGit,
   doctor: (repo) => machineDoctor({ repo: repo === null ? null : resolve(cwd, repo), cwd }),
 });
 

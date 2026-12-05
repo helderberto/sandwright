@@ -1,6 +1,6 @@
 import { realpath } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { createExec } from '#/exec';
+import { createHostGit } from '#/exec';
 import { readRunRecords } from '#/run-state';
 import { applyClean } from './apply-clean.ts';
 import { liveBranches } from './live-branches.ts';
@@ -25,7 +25,7 @@ const planFor = async ({
   branches,
   force,
 }: Omit<CleanArgs, 'yes'> & { runsDir: string }) => {
-  const git = createExec({ bin: 'git', cwd: repo });
+  const git = createHostGit(repo);
   const [facts, live] = await Promise.all([
     readCleanFacts({ repo, git, branches }),
     liveBranchesIn({ repo, runsDir }),

@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { createExec } from '#/exec';
+import { createExec, createHostGit } from '#/exec';
 import { readRunRecord, readRunRecords, removeRunRecord } from '#/run-state';
 import { writeStopRequest } from './control.ts';
 import { isSandwrightRun } from './is-sandwright-run.ts';
@@ -30,7 +30,7 @@ export const createActionDeps = ({
   interrupt: (pid) => {
     process.kill(pid, 'SIGINT');
   },
-  git: (repo) => createExec({ bin: 'git', cwd: repo }),
+  git: createHostGit,
   spawnRun,
   fileExists: existsSync,
   now: () => new Date(),

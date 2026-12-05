@@ -2,7 +2,7 @@ import { it } from '#/test-support';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createExec } from '#/exec';
+import { createHostGit } from '#/exec';
 import { readCleanFacts } from './read-clean-facts.ts';
 
 const AUTHOR = {
@@ -24,7 +24,7 @@ const newRepo = (dir: string) => {
 };
 
 const facts = (repo: string, branches = false) =>
-  readCleanFacts({ repo, git: createExec({ bin: 'git', cwd: repo }), branches });
+  readCleanFacts({ repo, git: createHostGit(repo), branches });
 
 describe('readCleanFacts', () => {
   it('finds nothing in a repo no run has used', async ({ tempDir }) => {

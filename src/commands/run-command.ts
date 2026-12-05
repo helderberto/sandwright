@@ -13,7 +13,7 @@ import {
 } from '#/config';
 import { DOCTOR_HINT, isSetupError, withDoctorHint } from '#/doctor';
 import { prepareHost, sandboxPath, versionManagerAccess } from '#/host-setup';
-import { createExec } from '#/exec';
+import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
@@ -103,7 +103,7 @@ export const runCommand = async (argv: string[]) => {
 
   const tools = {
     gh: createExec({ bin: 'gh', cwd: plan.repo }),
-    git: createExec({ bin: 'git', cwd: plan.repo }),
+    git: createHostGit(plan.repo),
   };
   const stamp = batchStamp(new Date());
   const jobs = await planJobs({
