@@ -170,6 +170,7 @@ sandwright run [brief.md...] [options]   # no files: every brief in .sandwright/
 sandwright run --issues [n...] [options] # GitHub issues instead of briefs
 sandwright dashboard [--port <n>] [--lan] # watch runs in the browser, or on your phone
 sandwright doctor [--repo <path>] [--json] # check this machine and repo are ready to run
+sandwright clean [--repo <path>] [--branches] [--force] [--yes] # remove what stopped runs left
 ```
 
 | Option | Default | Meaning |
@@ -180,8 +181,11 @@ sandwright doctor [--repo <path>] [--json] # check this machine and repo are rea
 | `--iterations <n>` | `10` | Most agent passes per task |
 | `--model <id>` | `claude-opus-5-5` | Claude model |
 | `--sandbox <seatbelt\|bwrap>` | `seatbelt` on macOS, `bwrap` elsewhere | Which [sandbox](#choose-a-sandbox) contains the agents |
+| `--no-keep-awake` | kept awake | Let the machine sleep while the batch runs |
 
 Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C stops every run and keeps their branches.
+
+While a batch runs, sandwright keeps the machine from sleeping when idle, with `caffeinate` on macOS and `systemd-inhibit` on Linux, and lets it sleep again when the batch ends. Closing a laptop's lid can still put it to sleep on battery, so plug it in for overnight runs. Turn this off with `--no-keep-awake`, or with `"keepAwake": false` in your machine config.
 
 `sandwright --help` prints all of this, with examples and the config files.
 
@@ -226,6 +230,21 @@ Anyone on the network who gets the link can see run names, branches and logs, so
 
 The first time, macOS may ask whether to allow incoming connections for `node`. Allow them, or the phone can't connect.
 
+## Clean up
+
+A run that crashes, or a laptop that sleeps mid-batch, can leave worktrees behind in `.sandcastle/worktrees/`. Sandcastle also keeps a run's worktree when it has uncommitted changes. `sandwright clean` lists them:
+
+```bash
+sandwright clean           # print what it would remove, changing nothing
+sandwright clean --yes     # remove it
+```
+
+It removes each worktree with no uncommitted changes, unless a running batch is using it. A worktree with uncommitted changes is kept, with a count of its changed files: add `--force` to remove it and lose those changes.
+
+`--branches` also deletes local `sandwright/` branches already merged into the default branch, with `git branch -d`. It keeps the current branch, a running run's branch, a branch still checked out in a worktree, and every unmerged branch, showing how many commits it's ahead. A branch from a squash-merged pull request counts as unmerged: delete it yourself.
+
+`--repo <path>` cleans another repo. `sandwright doctor` warns when worktrees are left over.
+
 ## Configuration
 
 Each setting lives in one place, chosen by whose it is:
@@ -233,13 +252,13 @@ Each setting lives in one place, chosen by whose it is:
 | File | Committed | Holds |
 |---|---|---|
 | `.sandwright/config.json` | yes | this repo's `setup` commands, `copyToWorktree`, `env` and run `defaults` |
-| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir` and your run `defaults` |
+| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake` and your run `defaults` |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's tokens: `CLAUDE_CODE_OAUTH_TOKEN`, and `GH_TOKEN` only for briefs that call `gh` themselves |
 
 A CLI flag beats the project file, which beats the machine file, which beats the built-in default. Tokens work the same way, key by key: `.sandwright/.env`, then `~/.config/sandwright/env`, then your shell's environment.
 
-`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations` and `model`. `skillsDir` points at a folder of skills, such as a clone of [agent-skills](https://github.com/helderberto/agent-skills). Without it, the agent runs with no skills.
+`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations` and `model`. `skillsDir` points at a folder of skills, such as a clone of [agent-skills](https://github.com/helderberto/agent-skills). Without it, the agent runs with no skills. `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
 
 `copyToWorktree` lists files from your checkout that a run needs but can't make itself, such as `node_modules`. `env` sets plain variables in the sandbox.
 
