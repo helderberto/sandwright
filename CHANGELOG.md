@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `sandwright doctor` checks that your machine, and the repo you're in, are ready for `sandwright run`: Node, the sandbox (bwrap must start a real one), Claude Code and its login, not running as root, your machine and project config, the skills folder, `copyToWorktree` paths, briefs, `gh`, the log folders and the dashboard page. Each problem comes with a fix. It takes `--repo <path>` and `--json`, and exits with 1 when a check fails. It never prints a token, only where it came from, and warns when a token file can be read by other users.
+- When `sandwright run` stops for a setup problem, such as a missing login, a missing skills folder or a sandbox that won't start, it now suggests `sandwright doctor`. A missing `skillsDir` folder now stops the run before it starts, naming the folder.
+
 ## [0.5.0] - 2026-12-05
 
 ### Added
