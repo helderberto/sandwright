@@ -21,6 +21,7 @@ describe('cli', () => {
     ['init', '-h'],
     ['dashboard', '--help'],
     ['doctor', '--help'],
+    ['clean', '--help'],
   ])('prints the usage and succeeds for %s', async (...args: string[]) => {
     const result = await promisify(execFile)(process.execPath, [cli, ...args], {
       env: { PATH: process.env.PATH, NODE_OPTIONS: '' },

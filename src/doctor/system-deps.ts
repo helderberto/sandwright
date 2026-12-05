@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { constants } from 'node:fs';
 import { access, mkdir, readFile, stat } from 'node:fs/promises';
 import { promisify } from 'node:util';
+import { countLeftoverWorktrees } from '#/clean';
 import {
   checkCopyPaths,
   findBriefs,
@@ -80,4 +81,5 @@ export const createSystemDeps = ({ packageJson }: { packageJson: string }): Doct
   loadProjectConfig,
   checkCopyPaths,
   findBriefs,
+  countLeftoverWorktrees,
 });

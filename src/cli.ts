@@ -1,4 +1,5 @@
 import {
+  cleanCommand,
   COMMAND,
   dashboardCommand,
   doctorCommand,
@@ -26,6 +27,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.doctor) {
     return doctorCommand(rest);
+  }
+  if (command === COMMAND.clean) {
+    return cleanCommand(rest);
   }
   console.error(USAGE);
   return 1;

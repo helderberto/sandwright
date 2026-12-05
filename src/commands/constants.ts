@@ -6,6 +6,7 @@ export const COMMAND = {
   init: 'init',
   dashboard: 'dashboard',
   doctor: 'doctor',
+  clean: 'clean',
 } as const;
 
 export const HELP_ARGS = ['--help', '-h', 'help'] as const;
@@ -19,6 +20,7 @@ Usage:
                                    open agent-ready issue whose blockers are closed
   sandwright dashboard             Watch runs live in the browser (--lan: from your phone too)
   sandwright doctor                Check this machine, and the current repo, are ready to run
+  sandwright clean                 Remove worktrees that stopped runs left behind (a plan, until --yes)
   sandwright help                  Show this help (also --help, -h)
 
 Run options:
@@ -38,6 +40,12 @@ Doctor options:
   --repo <path>        Repo to check (default: the current folder, if it's a git repo)
   --json               Print the checks as JSON
 
+Clean options:
+  --repo <path>        Repo to clean (default: current folder)
+  --yes                Do it. Without it, clean only prints what it would do
+  --force              Also remove worktrees with uncommitted changes
+  --branches           Also delete sandwright/ branches merged into the default branch
+
 Examples:
   sandwright init
   sandwright run                                Every brief in .sandwright/briefs/
@@ -48,6 +56,8 @@ Examples:
   sandwright dashboard                          Open http://localhost:4477 to watch runs
   sandwright dashboard --lan                    Open the printed link on your phone, same Wi-Fi
   sandwright doctor                             Check your setup, with a fix for each problem
+  sandwright clean                              See what clean would remove, changing nothing
+  sandwright clean --branches --yes             Remove leftover worktrees and merged branches
 
 Files:
   .sandwright/config.json          Project config: setup, copyToWorktree, env, defaults
