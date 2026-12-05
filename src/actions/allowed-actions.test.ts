@@ -34,4 +34,16 @@ describe('allowedActions', () => {
   it('offers a done run a retry or a discard, with nothing left to continue', () => {
     expect(allowedActions(runRecord({ status: 'done' }), dead)).toEqual(['retry', 'discard']);
   });
+
+  it('offers no retry to a run with a pull request, which a retry would open twice', () => {
+    const record = runRecord({ status: 'done', prUrl: 'https://github.com/me/app/pull/9' });
+
+    expect(allowedActions(record, dead)).toEqual(['discard']);
+  });
+
+  it('offers no retry to an unfinished run with a pull request', () => {
+    const record = runRecord({ status: 'stopped', prUrl: 'https://github.com/me/app/pull/9' });
+
+    expect(allowedActions(record, dead)).toEqual(['continue', 'discard']);
+  });
 });

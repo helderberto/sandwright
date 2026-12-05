@@ -105,6 +105,16 @@ describe('continueRun', () => {
     });
   });
 
+  it('points a done run with a pull request at it, not at a retry', async () => {
+    const url = 'https://github.com/me/app/pull/9';
+    const fakes = deps({ record: runRecord({ status: 'done', prUrl: url }) });
+
+    expect(await continueRun({ runId: id }, fakes)).toEqual({
+      ok: false,
+      reason: `${id} is done: the agent said the task is complete. Its pull request: ${url}`,
+    });
+  });
+
   it('refuses when the branch is gone', async () => {
     const fakes = deps({ branchExists: false });
 

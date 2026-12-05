@@ -21,6 +21,12 @@ export const retryRun = async (
       reason: `${runId} is still ${record.status}. Stop it first: sandwright stop ${runId}`,
     };
   }
+  if (record.prUrl !== null) {
+    return {
+      ok: false,
+      reason: `${runId} already has a pull request: ${record.prUrl}. A retry would open another.${record.issue === null ? '' : ` To start over, close it, then: sandwright run --issues ${record.issue.number}`}`,
+    };
+  }
   // Branches are stamped by the minute: a new run now would land on this run's branch.
   if (record.branch.endsWith(`-${batchStamp(deps.now())}`)) {
     return {

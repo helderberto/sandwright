@@ -16,5 +16,7 @@ export const allowedActions = (
   if (LIVE_STATUSES.includes(status)) {
     return LIVE;
   }
-  return status === RUN_STATUS.done ? DONE : UNFINISHED;
+  const allowed = status === RUN_STATUS.done ? DONE : UNFINISHED;
+  // A retry would open a second pull request for the same task.
+  return record.prUrl === null ? allowed : allowed.filter((action) => action !== ACTION.retry);
 };

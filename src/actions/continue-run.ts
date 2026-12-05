@@ -37,7 +37,7 @@ export const continueRun = async (
   if (record.status === RUN_STATUS.done) {
     return {
       ok: false,
-      reason: `${runId} is done: the agent said the task is complete. To try it again from scratch: sandwright retry ${runId}`,
+      reason: `${runId} is done: the agent said the task is complete. ${record.prUrl === null ? `To try it again from scratch: sandwright retry ${runId}` : `Its pull request: ${record.prUrl}`}`,
     };
   }
   if (record.branch.startsWith('-')) {

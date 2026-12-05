@@ -64,6 +64,19 @@ describe('retryRun', () => {
     expect(fakes.spawnRun).not.toHaveBeenCalled();
   });
 
+  it('refuses a run with a pull request, so the issue never gets a second one', async () => {
+    const url = 'https://github.com/me/app/pull/9';
+    const fakes = deps(
+      runRecord({ status: 'done', brief: '', issue: { number: 42, title: 'Sort' }, prUrl: url }),
+    );
+
+    expect(await retryRun({ runId: runRecord().id }, fakes)).toEqual({
+      ok: false,
+      reason: `${runRecord().id} already has a pull request: ${url}. A retry would open another. To start over, close it, then: sandwright run --issues 42`,
+    });
+    expect(fakes.spawnRun).not.toHaveBeenCalled();
+  });
+
   it('refuses in the minute the run started, whose stamp a new branch would reuse', async () => {
     const fakes = { ...deps(), now: () => new Date('2026-12-05T09:30:40.000Z') };
 
