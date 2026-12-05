@@ -4,6 +4,7 @@ import { readRunLog } from '#/dashboard';
 import { createHostGit } from '#/exec';
 import { parseMcpArgs, serveStdio, type McpDeps } from '#/mcp';
 import { readRunRecords } from '#/run-state';
+import { machineSecrets } from './agent-secrets.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { machineDoctor } from './doctor-command.ts';
 import { packageVersion } from './package-version.ts';
@@ -16,9 +17,11 @@ const isDirectory = (path: string) =>
 
 const machineDeps = (cwd: string): McpDeps => ({
   readRuns: () => readRunRecords({ dir: MACHINE_PATHS.runsDir }),
-  readLog: ({ logPath, count }) => readRunLog({ logPath, logsDir: MACHINE_PATHS.logsDir, count }),
+  readLog: ({ logPath, count, secrets }) =>
+    readRunLog({ logPath, logsDir: MACHINE_PATHS.logsDir, count, secrets }),
   isDirectory,
   git: createHostGit,
+  readSecrets: machineSecrets,
   doctor: (repo) => machineDoctor({ repo: repo === null ? null : resolve(cwd, repo), cwd }),
 });
 

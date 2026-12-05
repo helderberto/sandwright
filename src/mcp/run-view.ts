@@ -1,5 +1,5 @@
 import { basename, resolve } from 'node:path';
-import { redact, RUN_STATUS, type RunRecord } from '#/shared';
+import { RUN_STATUS, type RunRecord } from '#/shared';
 import { ATTENTION_STATUSES, NEEDS_ATTENTION } from './constants.ts';
 import type { RunFilter } from './types.ts';
 
@@ -45,19 +45,6 @@ export const filterRuns = ({
       (status === undefined || matchesStatus({ record, status })) &&
       (repo === undefined || matchesRepo({ record, repo })),
   );
-
-const redactNullable = (text: string | null) => (text === null ? null : redact(text));
-
-// Records are masked as they're written; mask again, in case an older sandwright wrote one.
-export const redactRecord = (record: RunRecord): RunRecord => ({
-  ...record,
-  name: redact(record.name),
-  branch: redact(record.branch),
-  brief: redact(record.brief),
-  error: redactNullable(record.error),
-  prUrl: redactNullable(record.prUrl),
-  issue: record.issue === null ? null : { ...record.issue, title: redact(record.issue.title) },
-});
 
 export const runSummary = (record: RunRecord): RunSummary => ({
   id: record.id,

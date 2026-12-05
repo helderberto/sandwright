@@ -14,7 +14,7 @@ describe('readLog', () => {
 
     const result = await readLog({ input: { id: record.id }, deps: depsWith(reader) });
 
-    expect(reader).toHaveBeenCalledWith({ logPath: record.logPath, count: 200 });
+    expect(reader).toHaveBeenCalledWith({ logPath: record.logPath, count: 200, secrets: [] });
     expect(result.content[0]?.text).toBe(
       [
         'The last 2 lines of the log of run sandwright-fix-login-s1, failed.',
@@ -39,7 +39,22 @@ describe('readLog', () => {
 
     await readLog({ input: { id: record.id, lines: 5 }, deps: depsWith(reader) });
 
-    expect(reader).toHaveBeenCalledWith({ logPath: record.logPath, count: 5 });
+    expect(reader).toHaveBeenCalledWith({ logPath: record.logPath, count: 5, secrets: [] });
+  });
+
+  it("has the reader mask the secret values of the run's repo", async () => {
+    const reader = vi.fn<McpDeps['readLog']>(async () => []);
+    const readSecrets = vi.fn(() => ['plain-looking-value-123']);
+
+    await readLog({
+      input: { id: record.id },
+      deps: fakeMcpDeps({ readRuns: async () => [record], readLog: reader, readSecrets }),
+    });
+
+    expect(readSecrets).toHaveBeenCalledWith([record.repo]);
+    expect(reader).toHaveBeenCalledWith(
+      expect.objectContaining({ secrets: ['plain-looking-value-123'] }),
+    );
   });
 
   it('says so when the log is empty or gone', async () => {

@@ -1,6 +1,6 @@
 import type { RunRecord } from '#/shared';
 import { fakeRun } from '#/test-support';
-import { filterRuns, formatRun, redactRecord, runSummary } from './run-view.ts';
+import { filterRuns, formatRun, runSummary } from './run-view.ts';
 
 const record = fakeRun();
 
@@ -36,23 +36,6 @@ describe('filterRuns', () => {
 
   it('combines the filters', () => {
     expect(ids({ runs, repo: 'app', status: 'done' })).toEqual(['e']);
-  });
-});
-
-describe('redactRecord', () => {
-  it('masks secrets in the text fields an agent can write to', () => {
-    const redacted = redactRecord({
-      ...record,
-      name: 'leak-ghp_abcdefghij1234',
-      error: 'auth failed for sk-ant-abcdefghij',
-      issue: { number: 7, title: 'Rotate AKIAABCDEFGHIJKLMNOP' },
-    });
-
-    expect(redacted).toMatchObject({
-      name: 'leak-***',
-      error: 'auth failed for ***',
-      issue: { number: 7, title: 'Rotate ***' },
-    });
   });
 });
 

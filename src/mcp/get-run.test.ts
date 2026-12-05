@@ -21,6 +21,18 @@ describe('getRun', () => {
     expect(JSON.stringify(result)).not.toContain('sk-ant-abcdefghij');
   });
 
+  it("masks the secret values of the run's repo", async () => {
+    const result = await getRun({
+      input: { id: record.id },
+      deps: fakeMcpDeps({
+        readRuns: async () => [{ ...record, error: 'push failed: plain-looking-value-123' }],
+        readSecrets: () => ['plain-looking-value-123'],
+      }),
+    });
+
+    expect(JSON.stringify(result)).not.toContain('plain-looking-value-123');
+  });
+
   it('answers an unknown id with an error', async () => {
     const result = await getRun({ input: { id: 'nope' }, deps });
 

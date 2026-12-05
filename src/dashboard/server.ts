@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { readRunRecords, runsSignature } from '#/run-state';
+import { createRedact, redactRecord } from '#/shared';
 import { authorize } from './auth.ts';
 import {
   BIND_HOST,
@@ -27,7 +28,19 @@ export interface DashboardOptions {
   readonly pingMs?: number;
   // Set by --lan: listen on every interface, and let in only requests with the token.
   readonly lan?: { readonly token: string; readonly hostnames: readonly string[] } | null;
+  // The agent's secret values sandwright knows for these repos, only ever to mask them.
+  readonly readSecrets?: (repos: readonly string[]) => readonly string[];
 }
+
+const noSecrets = () => [];
+
+// Every record masked before it leaves: token shapes, and the secret values of its repo.
+const readMaskedRuns = async (options: DashboardOptions) => {
+  const records = await readRunRecords({ dir: options.runsDir });
+  const readSecrets = options.readSecrets ?? noSecrets;
+  const redact = createRedact(readSecrets([...new Set(records.map(({ repo }) => repo))]));
+  return records.map((record) => redactRecord({ record, redact }));
+};
 
 export interface Dashboard {
   readonly port: number;
@@ -76,7 +89,12 @@ const serveLog = async ({
   const lines =
     record === undefined
       ? null
-      : await readRunLog({ logPath: record.logPath, logsDir: options.logsDir, count: route.lines });
+      : await readRunLog({
+          logPath: record.logPath,
+          logsDir: options.logsDir,
+          count: route.lines,
+          secrets: (options.readSecrets ?? noSecrets)([record.repo]),
+        });
   if (lines === null) {
     sendError({ res, status: 404 });
     return;
@@ -112,7 +130,7 @@ const handle = async ({
     return;
   }
   const route = routeRequest({ method: req.method, url: req.url });
-  const readRuns = () => readRunRecords({ dir: options.runsDir });
+  const readRuns = () => readMaskedRuns(options);
   switch (route.kind) {
     case 'health':
       return sendJson({ res, status: 200, body: { ok: true, version: options.version } });

@@ -29,12 +29,13 @@ export const fakeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   ...overrides,
 });
 
-// For tests: deps that fail loudly unless a test gives them.
+// For tests: deps that fail loudly unless a test gives them. No secret values are known.
 export const fakeMcpDeps = (overrides: Partial<McpDeps> = {}): McpDeps => ({
   readRuns: unexpected('readRuns'),
   readLog: unexpected('readLog'),
   isDirectory: unexpected('isDirectory'),
   git: unexpected('git'),
   doctor: unexpected('doctor'),
+  readSecrets: () => [],
   ...overrides,
 });

@@ -21,11 +21,15 @@ export interface McpDeps {
   readonly readLog: (input: {
     readonly logPath: string;
     readonly count: number;
+    // Values to mask besides the token shapes.
+    readonly secrets: readonly string[];
   }) => Promise<readonly string[] | null>;
   readonly isDirectory: (path: string) => Promise<boolean>;
   // git, run in the repo given. Rejects when git fails.
   readonly git: (repo: string) => Exec;
   readonly doctor: (repo: string | null) => Promise<readonly CheckResult[]>;
+  // The agent's secret values sandwright knows for these repos, only ever to mask them.
+  readonly readSecrets: (repos: readonly string[]) => readonly string[];
 }
 
 export type RunFilter = RunStatus | typeof NEEDS_ATTENTION;

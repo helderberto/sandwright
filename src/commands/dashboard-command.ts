@@ -8,6 +8,7 @@ import {
   parseDashboardArgs,
   startDashboard,
 } from '#/dashboard';
+import { machineSecrets } from './agent-secrets.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { packageVersion } from './package-version.ts';
 
@@ -48,6 +49,7 @@ export const dashboardCommand = async (argv: string[]) => {
     logsDir: MACHINE_PATHS.logsDir,
     distDir: DIST_DIR,
     version: await packageVersion(),
+    readSecrets: machineSecrets,
   });
   if (access === null) {
     console.log(`Dashboard: http://localhost:${dashboard.port}`);

@@ -7,13 +7,15 @@ export const readRunLog = async ({
   logPath,
   logsDir,
   count,
+  secrets = [],
 }: {
   logPath: string;
   logsDir: string;
   count: number;
+  secrets?: readonly string[];
 }): Promise<readonly string[] | null> => {
   if (!isInside({ root: logsDir, path: logPath })) {
     return null;
   }
-  return logLines({ ...(await readLogTail({ path: logPath })), count });
+  return logLines({ ...(await readLogTail({ path: logPath })), count, secrets });
 };

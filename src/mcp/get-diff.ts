@@ -1,6 +1,6 @@
 import { defaultBranch } from '#/clean';
 import type { Exec } from '#/exec';
-import { redact } from '#/shared';
+import { createRedact } from '#/shared';
 import { DIFF_BYTES, DIFF_FLAGS, HEADS, UNTRUSTED_NOTICE } from './constants.ts';
 import { findRun } from './find-run.ts';
 import { errorResult, textResult, untrusted } from './tool-result.ts';
@@ -23,7 +23,15 @@ const parseCommits = (log: string) =>
     });
 
 // The ref under refs/heads/, so a branch name can never pass as an option.
-const readDiff = async ({ git, ref }: { git: Exec; ref: string }) => {
+const readDiff = async ({
+  git,
+  ref,
+  redact,
+}: {
+  git: Exec;
+  ref: string;
+  redact: (text: string) => string;
+}) => {
   const base = await defaultBranch(git);
   const mergeBase = (await git(['merge-base', base.ref, ref])).trim();
   const [log, stat, diff] = await Promise.all([
@@ -61,7 +69,8 @@ export const getDiff: ToolHandler<GetDiffInput> = async ({ input, deps }) => {
       `The branch ${branch} no longer exists in ${repo}: it was merged and deleted, or removed by sandwright clean --branches.`,
     );
   }
-  const read = await readDiff({ git, ref }).catch((error: unknown) =>
+  const redact = createRedact(deps.readSecrets([repo]));
+  const read = await readDiff({ git, ref, redact }).catch((error: unknown) =>
     error instanceof Error ? error : new Error(String(error)),
   );
   if (read instanceof Error) {

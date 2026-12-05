@@ -43,7 +43,13 @@ const depsWith = ({
 }: {
   git?: Exec;
   isDirectory?: McpDeps['isDirectory'];
-} = {}) => fakeMcpDeps({ readRuns: async () => [record], git: () => git, isDirectory });
+} = {}) =>
+  fakeMcpDeps({
+    readRuns: async () => [record],
+    git: () => git,
+    isDirectory,
+    readSecrets: (repos) => (repos.includes(record.repo) ? ['plain-looking-value-123'] : []),
+  });
 
 const text = (result: Awaited<ReturnType<typeof getDiff>>) => result.content[0]?.text ?? '';
 
@@ -73,6 +79,17 @@ describe('getDiff', () => {
     expect(text(result)).toContain(UNTRUSTED_NOTICE);
     expect(text(result)).toContain('abc1234 Add dark mode');
     expect(JSON.stringify(result)).not.toContain('ghp_abcdefghij1234');
+  });
+
+  it("masks the secret values of the run's repo, whatever their shape", async () => {
+    const git = fakeGit({
+      [`diff ${FLAGS} 1234567890abcdef ${REF} --`]: '+const token = "plain-looking-value-123";\n',
+    });
+
+    const result = await getDiff({ input: { id: record.id }, deps: depsWith({ git }) });
+
+    expect(JSON.stringify(result)).not.toContain('plain-looking-value-123');
+    expect(result.structuredContent?.diff).toContain('+const token = "***";');
   });
 
   it('cuts the diff to maxBytes and says how to see more', async () => {

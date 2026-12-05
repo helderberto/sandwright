@@ -1,5 +1,6 @@
+import { createRedact, redactRecord } from '#/shared';
 import { RUN_LIMIT, UNTRUSTED_NOTICE } from './constants.ts';
-import { filterRuns, formatRun, redactRecord, runSummary } from './run-view.ts';
+import { filterRuns, formatRun, runSummary } from './run-view.ts';
 import { textResult, untrusted } from './tool-result.ts';
 import type { ListRunsInput, ToolHandler } from './types.ts';
 
@@ -10,9 +11,9 @@ const NEXT = 'Call get_run, read_log or get_diff with a run id for more.';
 
 export const listRuns: ToolHandler<ListRunsInput> = async ({ input, deps }) => {
   const matches = filterRuns({ runs: await deps.readRuns(), ...input });
-  const runs = matches
-    .slice(0, input.limit ?? RUN_LIMIT.default)
-    .map((record) => runSummary(redactRecord(record)));
+  const listed = matches.slice(0, input.limit ?? RUN_LIMIT.default);
+  const redact = createRedact(deps.readSecrets([...new Set(listed.map(({ repo }) => repo))]));
+  const runs = listed.map((record) => runSummary(redactRecord({ record, redact })));
   const structured = { runs, total: matches.length, notice: UNTRUSTED_NOTICE };
   if (runs.length === 0) {
     return textResult({ parts: [NONE], structured });

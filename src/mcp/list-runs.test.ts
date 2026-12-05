@@ -56,6 +56,23 @@ describe('listRuns', () => {
     expect(text(result)).toContain('bad token ***');
   });
 
+  it("masks the secret values of the listed runs' repos", async () => {
+    const readSecrets = vi.fn(() => ['plain-looking-value-123']);
+    const result = await listRuns({
+      input: {},
+      deps: fakeMcpDeps({
+        readRuns: async () => [
+          { ...record, error: 'push failed: plain-looking-value-123' },
+          { ...record, id: 'b' },
+        ],
+        readSecrets,
+      }),
+    });
+
+    expect(JSON.stringify(result)).not.toContain('plain-looking-value-123');
+    expect(readSecrets).toHaveBeenCalledWith([record.repo]);
+  });
+
   it('says so when no run matches, and why that may be', async () => {
     const result = await listRuns({ input: { repo: 'api' }, deps: depsWith([record]) });
 

@@ -9,8 +9,12 @@ export const readLog: ToolHandler<ReadLogInput> = async ({ input, deps }) => {
   if ('error' in found) {
     return found.error;
   }
-  const { id, status, logPath } = found.record;
-  const lines = await deps.readLog({ logPath, count: input.lines ?? LOG_LINES.default });
+  const { id, status, logPath, repo } = found.record;
+  const lines = await deps.readLog({
+    logPath,
+    count: input.lines ?? LOG_LINES.default,
+    secrets: deps.readSecrets([repo]),
+  });
   if (lines === null) {
     return errorResult(
       `The log of run ${id} is outside the sandwright logs folder, so it is not read.`,
