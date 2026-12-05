@@ -2,9 +2,7 @@ import { expandHome } from './expand-home.ts';
 
 describe('expandHome', () => {
   it('replaces a leading ~ with the home folder', () => {
-    expect(expandHome({ path: '~/skills', home: '/Users/me' })).toBe(
-      '/Users/me/skills',
-    );
+    expect(expandHome({ path: '~/skills', home: '/Users/me' })).toBe('/Users/me/skills');
   });
 
   it('expands a bare ~', () => {

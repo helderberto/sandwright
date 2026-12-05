@@ -78,10 +78,7 @@ describe('toSandcastleOptions', () => {
     const bare = toSandcastleOptions({ ...job, skillsDir: null });
 
     expect(bare.agent.extraArgs).toEqual([]);
-    expect(bare.mounts.map(({ hostPath }) => hostPath)).toEqual([
-      job.claudeHome,
-      '/home/me/.asdf',
-    ]);
+    expect(bare.mounts.map(({ hostPath }) => hostPath)).toEqual([job.claudeHome, '/home/me/.asdf']);
   });
 
   it("gives the sandbox the project's env, with the machine's secrets taking precedence", () => {
