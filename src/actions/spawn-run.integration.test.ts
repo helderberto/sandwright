@@ -16,11 +16,17 @@ describe('spawnRun', () => {
     const pid = await spawnRun({ repo: tempDir, argv: ['run', 'a.md'], logPath, bin });
 
     expect(pid).toBeGreaterThan(0);
-    await vi.waitFor(async () => {
-      const output = JSON.parse(await readFile(logPath, 'utf8')) as { cwd: string; argv: string[] };
-      expect(output.argv).toEqual(['run', 'a.md']);
-      expect(output.cwd).toContain('sandwright-');
-    });
+    await vi.waitFor(
+      async () => {
+        const output = JSON.parse(await readFile(logPath, 'utf8')) as {
+          cwd: string;
+          argv: string[];
+        };
+        expect(output.argv).toEqual(['run', 'a.md']);
+        expect(output.cwd).toContain('sandwright-');
+      },
+      { timeout: 10_000, interval: 50 },
+    );
   });
 
   it('points at the sandwright bin in this checkout', () => {

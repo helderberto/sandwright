@@ -1,3 +1,4 @@
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { writeStopRequest } from '#/actions';
 import { queuedRecord } from '#/run-state';
@@ -6,6 +7,9 @@ import { it } from '#/test-support';
 import { runJobs } from './run-jobs.ts';
 
 const since = '2026-12-05T09:30:00.000Z';
+
+// A ceiling for a slow machine, not a timing assumption: each wait ends as soon as its condition holds.
+const WAIT = { timeout: 10_000, interval: 5 };
 
 const job = (name: string) =>
   ({
@@ -41,6 +45,9 @@ const untilAborted = (_: Job, signal: AbortSignal) =>
     signal.addEventListener('abort', () => reject(signal.reason as Error), { once: true });
   });
 
+const untilConsumed = (dir: string) =>
+  vi.waitFor(async () => expect(await readdir(dir)).toEqual([]), WAIT);
+
 const runIn = async ({
   dir,
   names,
@@ -71,13 +78,11 @@ describe('runJobs', () => {
     const control = join(tempDir, 'control');
     const runner = vi.fn(async (job: Job, signal: AbortSignal) => {
       if (job.name === 'stuck') {
-        setTimeout(() => {
-          void writeStopRequest({
-            dir: control,
-            runId: 'sandwright-stuck-20261205-0930',
-            now: new Date('2026-12-05T09:40:00.000Z'),
-          });
-        }, 10);
+        await writeStopRequest({
+          dir: control,
+          runId: 'sandwright-stuck-20261205-0930',
+          now: new Date('2026-12-05T09:40:00.000Z'),
+        });
         return untilAborted(job, signal);
       }
       return { commits: 1, completed: true };
@@ -102,7 +107,8 @@ describe('runJobs', () => {
         runId: 'sandwright-later-20261205-0930',
         now: new Date('2026-12-05T09:40:00.000Z'),
       });
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      // The watcher deletes a request once it has acted on it: wait for that, not for a time.
+      await untilConsumed(control);
       return signal.aborted ? untilAborted(job, signal) : { commits: 1, completed: true };
     });
 

@@ -66,7 +66,9 @@ describe('watchControl', () => {
     const watcher = watchControl({ dir: tempDir, runIds: ['run-a'], since, onStop, intervalMs: 5 });
 
     await writeStopRequest({ dir: tempDir, runId: 'run-a', now: later });
-    await vi.waitFor(() => expect(onStop).toHaveBeenCalledWith('run-a'));
+    await vi.waitFor(() => expect(onStop).toHaveBeenCalledWith('run-a'), {
+      timeout: 10_000,
+    });
     watcher.close();
 
     expect(onStop).toHaveBeenCalledTimes(1);
