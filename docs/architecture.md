@@ -23,7 +23,7 @@ sequenceDiagram
         Runner->>Agent: worktree on sandwright/<brief>-<time>, then setup commands
         Agent-->>Runner: commits, completion signal
     end
-    Pool-->>CLI: outcomes
+    Pool-->>CLI: outcomes, each saved to runs/ as it starts and ends
     CLI->>CLI: issue runs done with commits: push, draft PR, remove agent-ready
     CLI-->>You: summary and macOS notification
 ```
@@ -34,7 +34,7 @@ Each module exposes one small surface through its `index.ts`, imported as `#/<mo
 
 ```mermaid
 flowchart LR
-    cli[cli.ts] --> commands["#/commands<br/>runCommand, initCommand"]
+    cli[cli.ts] --> commands["#/commands<br/>runCommand, initCommand, dashboardCommand"]
     commands --> config["#/config<br/>loadConfig, resolvePlan, findBriefs"]
     commands --> init["#/init<br/>initProject"]
     commands --> plan["#/plan<br/>parseRunArgs"]
@@ -44,9 +44,12 @@ flowchart LR
     commands --> pool["#/pool<br/>runPool"]
     commands --> runners["#/runners<br/>createSandcastleRunner"]
     commands --> summary["#/summary<br/>formatSummary"]
+    commands --> runstate["#/run-state<br/>queuedRecord, trackRun, readRunRecords"]
+    commands --> dashboard["#/dashboard<br/>startDashboard"]
+    dashboard --> runstate
     config --> plan
     init --> config
-    config & job & plan & runners & summary --> shared["#/shared<br/>Job, Runner, RunPlan, …"]
+    config & job & plan & runners & summary & runstate & dashboard --> shared["#/shared<br/>Job, Runner, RunPlan, …"]
     runners -.-> sandcastle[("@ai-hero/sandcastle")]
 ```
 
@@ -55,6 +58,27 @@ flowchart LR
 The modules share types through `#/shared`, such as the sandbox-neutral `Job` and the `Runner` type. Only `#/runners` knows about Sandcastle ([ADR 0001](./adr/0001-sandcastle-seatbelt-behind-runner-adapter.md)).
 
 `#/issues` is the only module that talks to GitHub, and only from the host ([ADR 0006](./adr/0006-github-work-on-the-host.md)).
+
+## The dashboard
+
+`sandwright run` and `sandwright dashboard` share nothing but files. The run writes one JSON record per job, and the dashboard reads them ([ADR 0008](./adr/0008-local-dashboard-server.md)).
+
+```mermaid
+flowchart LR
+    run[sandwright run] -- "queued, running, then done, incomplete, failed or stopped" --> runs[("~/.local/state/sandwright/runs/&lt;id&gt;.json")]
+    run -- agent output --> logs[("~/.local/state/sandwright/logs/")]
+    runs --> server["sandwright dashboard<br/>127.0.0.1:4477"]
+    logs -- "tail, masked" --> server
+    dist[("web/dist")] --> server
+    server -- "/api/runs, /api/events, /api/runs/&lt;id&gt;/log" --> browser[Browser on this machine]
+```
+
+- Each record is written to a temp file, then renamed, so the dashboard never reads half of one. A failed write prints a warning and the run goes on.
+- A record still queued or running whose `sandwright run` process is gone reads as `interrupted`.
+- Records older than seven days are deleted when a run starts.
+- `/api/events` sends every run again whenever the folder changes, checked once a second.
+- The server answers on `127.0.0.1` only, and refuses a request whose `Host` isn't `localhost` or `127.0.0.1` on its port, so a web page can't reach it through a name it points at your machine.
+- A log is read only through the record that names it, and only inside the logs folder. Its lines are masked like `gh` errors.
 
 ## What reaches the sandbox
 
@@ -100,4 +124,4 @@ Errors from `gh` and `git` are masked before they reach the terminal.
 
 ## Not built, on purpose
 
-A live dashboard. Unattended runs are read in the morning, not watched, so the CLI prints a summary and logs go to `~/.local/state/sandwright/logs/`.
+Control from the dashboard. It shows runs and their logs, but can't start, stop or publish one: that stays with the CLI, so the server holds no power worth attacking.

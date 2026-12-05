@@ -4,7 +4,7 @@ Start with the [README](../README.md) to set up sandwright and run your first br
 
 ## How it works
 
-- [Architecture](./architecture.md): how a batch runs, how the modules fit together, and what reaches the sandbox.
+- [Architecture](./architecture.md): how a batch runs, how the modules fit together, how the dashboard sees runs, and what reaches the sandbox.
 - [Commands](./commands.md): every npm script and git hook in this repo.
 - [CI and releases](./ci.md): what runs on a pull request, and how a push to main cuts a release.
 - [Brand assets](./assets/README.md): the logo, icons, banners, colors and type.
@@ -24,6 +24,7 @@ Each record states one decision and the reason for it.
 | [0005](./adr/0005-machine-and-project-config.md) | Split config between the machine and the project |
 | [0006](./adr/0006-github-work-on-the-host.md) | Read issues and publish runs on the host |
 | [0007](./adr/0007-vendor-neutral-agents.md) | Keep agents vendor-neutral, with adapters added on the second agent |
+| [0008](./adr/0008-local-dashboard-server.md) | Show runs in a local dashboard that reads files the CLI writes |
 
 ## Conventions
 

@@ -21,7 +21,7 @@ You need Node 24.14 or later, Claude Code, and a [sandbox](#choose-a-sandbox): m
 
 ```bash
 git clone https://github.com/helderberto/sandwright.git
-cd sandwright && npm ci && npm link
+cd sandwright && npm ci && npm run dashboard:build && npm link
 ```
 
 **2. Give the agents a login**
@@ -150,6 +150,7 @@ Nothing else gets in: not your home folder, SSH keys, other repos, or the variab
 sandwright init                          # create .sandwright/ in the current repo
 sandwright run [brief.md...] [options]   # no files: every brief in .sandwright/briefs/
 sandwright run --issues [n...] [options] # GitHub issues instead of briefs
+sandwright dashboard [--port <n>]        # watch runs in the browser
 ```
 
 | Option | Default | Meaning |
@@ -164,6 +165,18 @@ sandwright run --issues [n...] [options] # GitHub issues instead of briefs
 Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C stops every run and keeps their branches.
 
 `sandwright --help` prints all of this, with examples and the config files.
+
+## Dashboard
+
+```bash
+sandwright dashboard   # then open http://localhost:4477
+```
+
+The dashboard lists every run from the last seven days: queued, running, done, incomplete, failed, stopped, or interrupted when its `sandwright run` process died. Each run shows its branch, model, commits, pull request and the tail of its log, and the list updates as runs change.
+
+It reads what `sandwright run` writes to `~/.local/state/sandwright/runs/`, so start it before, during or after a batch, in another terminal. It doesn't start or stop runs.
+
+It stays on your machine: the server listens on `127.0.0.1` only and answers only requests addressed to `localhost` or `127.0.0.1`. Secrets in errors and logs are masked. `--port <n>` picks another port.
 
 ## Configuration
 
