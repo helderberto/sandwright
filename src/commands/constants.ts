@@ -95,6 +95,7 @@ After a run:
   Each run works on its own branch, sandwright/<brief>-<time>.
   Logs: ~/.local/state/sandwright/logs/ (each run prints its tail -f command)
   Run state: ~/.local/state/sandwright/runs/, read by sandwright dashboard
+  Control: ~/.local/state/sandwright/control/, stop requests and start locks for runs
   Issue runs with commits are pushed as draft pull requests, and lose the agent-ready label.
   Ctrl-C stops every run and keeps their branches.
   A run's id is its branch with - for /. Nothing sandwright stop, retry, continue or discard

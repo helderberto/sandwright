@@ -50,6 +50,7 @@ export interface DoctorPaths {
   readonly envFile: string;
   readonly logsDir: string;
   readonly runsDir: string;
+  readonly controlDir: string;
   readonly distDir: string;
 }
 
