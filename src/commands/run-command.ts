@@ -50,10 +50,10 @@ export const runCommand = async (argv: string[]) => {
   });
   const runner = createSandcastleRunner(secrets);
   const paths = {
-    skillsDir: expandHome({
-      path: config.machine.skillsDir ?? MACHINE_PATHS.defaultSkillsDir,
-      home: MACHINE_PATHS.home,
-    }),
+    skillsDir:
+      config.machine.skillsDir === undefined
+        ? null
+        : expandHome({ path: config.machine.skillsDir, home: MACHINE_PATHS.home }),
     claudeHome: MACHINE_PATHS.claudeHome,
     logsDir: MACHINE_PATHS.logsDir,
     toolchain: versionManagerAccess({ env: process.env, home: MACHINE_PATHS.home }),

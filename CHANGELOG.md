@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Skills are optional. sandwright no longer looks for them in a fixed folder: set `skillsDir` in `~/.config/sandwright/config.json` to bring them in. Before, a run failed with `Mount hostPath does not exist` when that folder was missing. If you relied on the old default, add `skillsDir` to your machine config.
+
 ## [0.4.0] - 2026-12-03
 
 ### Added

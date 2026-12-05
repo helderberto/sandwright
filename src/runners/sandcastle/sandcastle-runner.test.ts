@@ -8,7 +8,7 @@ const job = {
   model: 'claude-opus-5-5',
   maxIterations: 4,
   logPath: '/logs/a-s1.log',
-  skillsDir: '/home/me/workspace/agent-skills',
+  skillsDir: '/home/me/agent-skills',
   claudeHome: '/home/me/.cache/sandwright/claude-home',
   toolchainMounts: ['/home/me/.asdf'],
   setup: ['npm ci'],
@@ -71,6 +71,16 @@ describe('toSandcastleOptions', () => {
       { hostPath: job.skillsDir, sandboxPath: job.skillsDir, readonly: true },
       { hostPath: job.claudeHome, sandboxPath: job.claudeHome, readonly: true },
       { hostPath: '/home/me/.asdf', sandboxPath: '/home/me/.asdf', readonly: true },
+    ]);
+  });
+
+  it('runs without skills when no skills folder is set', () => {
+    const bare = toSandcastleOptions({ ...job, skillsDir: null });
+
+    expect(bare.agent.extraArgs).toEqual([]);
+    expect(bare.mounts.map(({ hostPath }) => hostPath)).toEqual([
+      job.claudeHome,
+      '/home/me/.asdf',
     ]);
   });
 

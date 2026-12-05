@@ -55,7 +55,6 @@ export const MACHINE_PATHS = {
   home,
   configFile: join(configDir, 'config.json'),
   envFile: join(configDir, 'env'),
-  defaultSkillsDir: join(home, 'workspace', 'agent-skills'),
   claudeHome: join(home, '.cache', 'sandwright', 'claude-home'),
   logsDir: join(home, '.local', 'state', 'sandwright', 'logs'),
 } as const;

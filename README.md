@@ -39,10 +39,20 @@ A project can keep its own token in `.sandwright/.env` instead, and `sandwright 
 
 GitHub work stays with you: `--issues` pushes and opens pull requests with your own `gh` login, on your machine.
 
+**Optional: bring your skills**
+
+To give the agents your skills, point `skillsDir` in `~/.config/sandwright/config.json` at a folder of them, such as a clone of [agent-skills](https://github.com/helderberto/agent-skills):
+
+```json
+{ "skillsDir": "~/path/to/agent-skills" }
+```
+
+Without it, the agents run with Claude Code's built-in tools only.
+
 **3. Set up a project**
 
 ```bash
-cd ~/workspace/my-app
+cd my-app
 sandwright init
 ```
 
@@ -126,7 +136,7 @@ The agent sees only what sandwright hands it:
 | What | From | How |
 |---|---|---|
 | your rules | `~/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.claude/rules` | copied into the sandbox's private home |
-| your skills | [agent-skills](https://github.com/helderberto/agent-skills) | mounted read-only, loaded as a plugin |
+| your skills, if you set `skillsDir` | a folder such as [agent-skills](https://github.com/helderberto/agent-skills) | mounted read-only, loaded as a plugin |
 | its login | `.sandwright/.env` or `~/.config/sandwright/env` | env variables |
 | your asdf installs, if you use asdf | `~/.asdf`, or `ASDF_DATA_DIR` | mounted read-only |
 | the project | its git-tracked files, plus `copyToWorktree` and `env` from `.sandwright/config.json` | its own worktree |
@@ -168,7 +178,7 @@ Each setting lives in one place, chosen by whose it is:
 
 A CLI flag beats the project file, which beats the machine file, which beats the built-in default. Tokens work the same way, key by key: `.sandwright/.env`, then `~/.config/sandwright/env`, then your shell's environment.
 
-`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations` and `model`. `skillsDir` defaults to `~/workspace/agent-skills`.
+`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations` and `model`. `skillsDir` points at a folder of skills, such as a clone of [agent-skills](https://github.com/helderberto/agent-skills). Without it, the agent runs with no skills.
 
 `copyToWorktree` lists files from your checkout that a run needs but can't make itself, such as `node_modules`. `env` sets plain variables in the sandbox.
 

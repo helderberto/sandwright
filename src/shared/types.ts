@@ -38,7 +38,7 @@ export interface Job {
   readonly model: string;
   readonly maxIterations: number;
   readonly logPath: string;
-  readonly skillsDir: string;
+  readonly skillsDir: string | null;
   readonly claudeHome: string;
   readonly toolchainMounts: readonly string[];
   readonly setup: readonly string[];
@@ -62,7 +62,7 @@ export interface ToolchainAccess {
 }
 
 export interface SetupPaths {
-  readonly skillsDir: string;
+  readonly skillsDir: string | null;
   readonly claudeHome: string;
   readonly logsDir: string;
   readonly toolchain: ToolchainAccess;

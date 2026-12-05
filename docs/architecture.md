@@ -63,7 +63,7 @@ flowchart LR
     subgraph host[Your machine]
         agents["~/AGENTS.md"]
         rules["~/.claude/rules"]
-        skills["~/workspace/agent-skills"]
+        skills["skillsDir, if set"]
         env[".sandwright/.env<br/>or ~/.config/sandwright/env"]
         project[".sandwright/config.json"]
         stage["~/.cache/sandwright/claude-home"]

@@ -39,4 +39,4 @@ You don't cut them. A merge to main releases whatever `[Unreleased]` lists: see 
 
 ## Security problems
 
-Don't open a public issue. [Report it privately](https://github.com/helderberto/sandwright/security/advisories/new) instead.
+Don't open a public issue. [Report it privately](https://github.com/helderberto/sandwright/security/advisories/new) instead. [SECURITY.md](./SECURITY.md) says what counts.
