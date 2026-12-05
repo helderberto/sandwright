@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-05
+
 ### Added
 
 - `sandwright doctor` checks that your machine, and the repo you're in, are ready for `sandwright run`: Node, the sandbox (bwrap must start a real one), Claude Code and its login, not running as root, your machine and project config, the skills folder, `copyToWorktree` paths, briefs, `gh`, the log folders and the dashboard page. Each problem comes with a fix. It takes `--repo <path>` and `--json`, and exits with 1 when a check fails. It never prints a token, only where it came from, and warns when a token file can be read by other users.
@@ -90,7 +92,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.5.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/helderberto/sandwright/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/helderberto/sandwright/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/helderberto/sandwright/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/helderberto/sandwright/compare/v0.3.1...v0.3.2
