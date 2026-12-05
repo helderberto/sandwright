@@ -5,6 +5,7 @@ Start with the [README](../README.md) to set up sandwright and run your first br
 ## How it works
 
 - [Architecture](./architecture.md): how a batch runs, how the modules fit together, how the dashboard sees runs, and what reaches the sandbox.
+- [Dashboard](./dashboard.md): how to use the live dashboard, its shortcuts and phone access, how accessible it is, and how it works.
 - [Commands](./commands.md): every npm script and git hook in this repo.
 - [CI and releases](./ci.md): what runs on a pull request, and how a push to main cuts a release.
 - [Brand assets](./assets/README.md): the logo, icons, banners, colors and type.

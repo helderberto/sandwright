@@ -5,3 +5,4 @@ node_modules/
 .specs/*
 !.specs/issue-tracker.md
 web/dist/
+.claude/worktrees/

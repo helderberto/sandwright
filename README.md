@@ -189,6 +189,8 @@ Notifications: turn them on from the bell, or the prompt above the list, to hear
 
 Shortcuts: `j` and `k` move through the runs, `Enter` opens one, `/` searches, and `?` lists the rest.
 
+[Dashboard](./docs/dashboard.md) covers every feature, its accessibility, and how it works.
+
 It stays on your machine: the server listens on `127.0.0.1` only and answers only requests addressed to `localhost` or `127.0.0.1`. Secrets in errors and logs are masked. `--port <n>` picks another port.
 
 ### Open it on your phone
