@@ -13,12 +13,21 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    name: check (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS is the main platform. Linux runs bwrap.
+        os: [macos-latest, ubuntu-latest]
+        # The engines floor in package.json, and the version .tool-versions pins.
+        node: ['24.14', '.tool-versions']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: .tool-versions
+          node-version: ${{ matrix.node != '.tool-versions' && matrix.node || '' }}
+          node-version-file: ${{ matrix.node == '.tool-versions' && matrix.node || '' }}
           cache: npm
       - run: npm ci
       - run: npm run typecheck

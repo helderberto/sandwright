@@ -4,11 +4,15 @@ Every pull request is checked, and every push to main can cut a release. Both wo
 
 ## Checks on a pull request
 
-`ci.yml` installs with `npm ci`, then runs typecheck, lint, the Prettier check and every test, then builds the dashboard page, so a broken build fails the pull request instead of the release. Node's version comes from `.tool-versions`, the same as on your machine.
+`ci.yml` installs with `npm ci`, then runs typecheck, lint, the Prettier check and every test, then builds the dashboard page, so a broken build fails the pull request instead of the release.
+
+It runs them four times: on `macos-latest`, the main platform, and on `ubuntu-latest`, each with two Node versions: `24.14`, the floor in `engines`, and the version `.tool-versions` pins, the same as on your machine.
+
+One failing run doesn't cancel the others, so you see every platform that breaks. No test starts a real sandbox: tests that mention `bwrap` or `seatbelt` only pass the name around, so both runners need nothing beyond Node.
 
 ## Releases on a push to main
 
-`release.yml` runs the same checks, then releases what `CHANGELOG.md` lists under `[Unreleased]`:
+`release.yml` runs the same checks, all four pairs, then releases what `CHANGELOG.md` lists under `[Unreleased]`:
 
 ```mermaid
 flowchart LR
