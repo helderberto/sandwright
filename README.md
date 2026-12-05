@@ -172,9 +172,22 @@ Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C stops every run a
 sandwright dashboard   # then open http://localhost:4477
 ```
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/screenshots/dashboard-desktop-dark.png">
+  <img alt="The dashboard: a summary of running, queued, done and failed runs, then each batch's runs with status, branch, model, time and commits" src="./docs/assets/screenshots/dashboard-desktop-light.png">
+</picture>
+
 The dashboard lists every run from the last seven days: queued, running, done, incomplete, failed, stopped, or interrupted when its `sandwright run` process died. Each run shows its branch, model, commits, pull request and the tail of its log, and the list updates as runs change.
 
 It reads what `sandwright run` writes to `~/.local/state/sandwright/runs/`, so start it before, during or after a batch, in another terminal. It doesn't start or stop runs.
+
+Click a run for its details and a log that follows along:
+
+<img alt="A run's details beside the list: branch, repo, brief and log paths, times, and its log" src="./docs/assets/screenshots/dashboard-drawer-dark.png">
+
+Notifications: turn them on from the bell, or the prompt above the list, to hear about a run that finishes or needs attention while the page is in the background, with a short chime for the ones that need attention. The tab's title counts runs that need attention.
+
+Shortcuts: `j` and `k` move through the runs, `Enter` opens one, `/` searches, and `?` lists the rest.
 
 It stays on your machine: the server listens on `127.0.0.1` only and answers only requests addressed to `localhost` or `127.0.0.1`. Secrets in errors and logs are masked. `--port <n>` picks another port.
 
