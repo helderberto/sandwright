@@ -2,7 +2,7 @@ import { BUILT_IN_DEFAULTS } from './constants.ts';
 import { resolvePlan } from './resolve-plan.ts';
 import { sandboxFor } from './sandbox-for.ts';
 
-const cli = { briefs: ['/w/a.md'], repo: '/w', overrides: {}, issues: null };
+const cli = { briefs: ['/w/a.md'], repo: '/w', overrides: {}, issues: null, keepAwake: null };
 
 describe('resolvePlan', () => {
   it('falls back to the built-in defaults', () => {

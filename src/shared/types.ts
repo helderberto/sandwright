@@ -15,6 +15,8 @@ export interface CliArgs {
   readonly repo: string;
   readonly overrides: Partial<RunDefaults>;
   readonly issues: readonly number[] | null;
+  // False with --no-keep-awake, null when the flag isn't given.
+  readonly keepAwake: false | null;
 }
 
 export interface RunPlan extends RunDefaults {

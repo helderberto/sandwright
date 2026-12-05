@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { styleText } from 'node:util';
 import {
   checkCopyPaths,
   expandHome,
@@ -13,6 +14,7 @@ import {
 import { DOCTOR_HINT, isSetupError, withDoctorHint } from '#/doctor';
 import { prepareHost, sandboxPath, versionManagerAccess } from '#/host-setup';
 import { createExec } from '#/issues';
+import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
 import { runPool } from '#/pool';
 import {
@@ -131,8 +133,17 @@ export const runCommand = async (argv: string[]) => {
   for (const job of jobs) {
     console.log(`start  ${job.branch}  log: ${job.logPath}`);
   }
-  const tracked = await runPool({ items, limit: plan.parallel }, ({ job, record }) =>
-    trackRun({ record, save, signal }, () => runner(job, signal)),
+  const awake = {
+    enabled: keepAwakeFor({ cli: cli.keepAwake, machine: config.machine.keepAwake }),
+    platform: process.platform,
+    pid: process.pid,
+    log: console.log,
+    warn: (message: string) => console.log(styleText('dim', message)),
+  };
+  const tracked = await keepingAwake(awake, () =>
+    runPool({ items, limit: plan.parallel }, ({ job, record }) =>
+      trackRun({ record, save, signal }, () => runner(job, signal)),
+    ),
   );
   const reports = await publishReports({
     reports: jobs.map((job, i) => ({ job, outcome: outcomeOf(tracked[i]) })),

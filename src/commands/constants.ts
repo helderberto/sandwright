@@ -30,6 +30,7 @@ Run options:
   --budget <time>      Stop the whole batch after 2h, 30m, 90s, or none (default: none)
   --model <id>         Claude model (default: claude-opus-5-5)
   --sandbox <name>     seatbelt or bwrap (default: seatbelt on macOS, bwrap elsewhere)
+  --no-keep-awake      Let the machine sleep while the batch runs (default: kept awake)
 
 Dashboard options:
   --port <n>           Port (default: 4477)
@@ -62,7 +63,7 @@ Examples:
 Files:
   .sandwright/config.json          Project config: setup, copyToWorktree, env, defaults
   .sandwright/.env                 Project token (keep it out of git)
-  ~/.config/sandwright/config.json Machine config: skillsDir, defaults
+  ~/.config/sandwright/config.json Machine config: skillsDir, sandbox, keepAwake, defaults
   ~/.config/sandwright/env         Machine token, if the project has none
   Token keys: CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY
   Precedence: flags, then project, then machine, then built-in defaults

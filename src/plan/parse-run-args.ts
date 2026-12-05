@@ -94,6 +94,9 @@ const parseTokens = ({
       cwd,
     });
   }
+  if (arg === '--no-keep-awake') {
+    return parseTokens({ tokens: rest, args: { ...args, keepAwake: false }, cwd });
+  }
   if (arg === '--issues') {
     const { numbers, rest: after } = leadingNumbers(rest);
     return parseTokens({ tokens: after, args: { ...args, issues: numbers }, cwd });
@@ -111,7 +114,7 @@ const parseTokens = ({
 export const parseRunArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: string }): CliArgs => {
   const args = parseTokens({
     tokens: argv,
-    args: { briefs: [], repo: cwd, overrides: {}, issues: null },
+    args: { briefs: [], repo: cwd, overrides: {}, issues: null, keepAwake: null },
     cwd,
   });
   if (args.briefs.length > 0 && args.issues !== null) {

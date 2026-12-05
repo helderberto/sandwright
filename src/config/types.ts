@@ -2,6 +2,8 @@ import type { RunDefaults } from '#/shared';
 
 export interface MachineConfig {
   readonly skillsDir?: string;
+  // Keep the machine from sleeping while a batch runs. Unset means yes.
+  readonly keepAwake?: boolean;
   readonly defaults: Partial<RunDefaults>;
 }
 
