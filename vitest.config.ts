@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import { nodeApp } from '@helderberto/vitest-config/node-app';
 import { defineConfig, mergeConfig } from 'vitest/config';
 
@@ -21,6 +23,11 @@ export default mergeConfig(
             name: 'integration',
             include: ['src/**/*.integration.test.ts', 'scripts/**/*.integration.test.ts'],
           },
+        },
+        {
+          extends: true,
+          resolve: { alias: { '@': fileURLToPath(new URL('./web/src', import.meta.url)) } },
+          test: { name: 'web', include: ['web/src/**/*.test.ts'] },
         },
       ],
     },
