@@ -78,6 +78,7 @@ flowchart LR
 - Records older than seven days are deleted when a run starts.
 - `/api/events` sends every run again whenever the folder changes, checked once a second.
 - The server answers on `127.0.0.1` only, and refuses a request whose `Host` isn't `localhost` or `127.0.0.1` on its port, so a web page can't reach it through a name it points at your machine.
+- With `--lan`, it listens on every interface and also answers to the machine's `.local` name and LAN addresses. Every request then needs the token printed at start, from the link or from the cookie the link sets ([ADR 0009](./adr/0009-dashboard-lan-mode.md)).
 - A log is read only through the record that names it, and only inside the logs folder. Its lines are masked like `gh` errors.
 
 ## What reaches the sandbox

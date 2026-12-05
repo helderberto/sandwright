@@ -25,6 +25,7 @@ Each record states one decision and the reason for it.
 | [0006](./adr/0006-github-work-on-the-host.md) | Read issues and publish runs on the host |
 | [0007](./adr/0007-vendor-neutral-agents.md) | Keep agents vendor-neutral, with adapters added on the second agent |
 | [0008](./adr/0008-local-dashboard-server.md) | Show runs in a local dashboard that reads files the CLI writes |
+| [0009](./adr/0009-dashboard-lan-mode.md) | Open the dashboard to the LAN only on request, behind a per-start token |
 
 ## Conventions
 

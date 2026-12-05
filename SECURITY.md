@@ -20,7 +20,7 @@ These are in scope:
 - A project file in a cloned repo that widens what the sandbox gets: a mount, a path outside the repo, a token, or a sandbox choice.
 - sandwright pushing a branch that changes `.github/` or holds one of the agent's tokens.
 - A secret leaking into logs, summaries, pull requests or error messages.
-- The dashboard server reachable from outside your machine, or leaking run data it shouldn't.
+- The dashboard server reachable from outside your machine, or leaking run data it shouldn't. With `--lan`, the same goes for reaching it on your network without the token it printed.
 
 These are known limits, not vulnerabilities. The README's [Know the limits](./README.md#know-the-limits) explains each one:
 

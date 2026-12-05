@@ -10,7 +10,7 @@ A run killed outright can't write its last step. Each record holds the run's pro
 
 The server shows repo paths, branches and agent logs, so it stays on the machine:
 
-- It listens on `127.0.0.1` only, with no option to listen elsewhere.
+- It listens on `127.0.0.1` only, unless you ask for LAN mode ([ADR 0009](./0009-dashboard-lan-mode.md)).
 - It refuses a request whose `Host` isn't `localhost` or `127.0.0.1` on its port. Without that, a web page could point a name it controls at `127.0.0.1` and read the API from the browser.
 - It reads a log only through a record that names it, and only inside the logs folder, and masks secrets in each line.
 - It only reads. It can't start, stop or publish a run, so there's nothing to gain by reaching it.
