@@ -8,6 +8,7 @@ describe('COMMAND', () => {
       dashboard: 'dashboard',
       doctor: 'doctor',
       clean: 'clean',
+      mcp: 'mcp',
     });
   });
 });

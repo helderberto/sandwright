@@ -7,6 +7,7 @@ export const COMMAND = {
   dashboard: 'dashboard',
   doctor: 'doctor',
   clean: 'clean',
+  mcp: 'mcp',
 } as const;
 
 export const HELP_ARGS = ['--help', '-h', 'help'] as const;
@@ -21,6 +22,7 @@ Usage:
   sandwright dashboard             Watch runs live in the browser (--lan: from your phone too)
   sandwright doctor                Check this machine, and the current repo, are ready to run
   sandwright clean                 Remove worktrees that stopped runs left behind (a plan, until --yes)
+  sandwright mcp                   Let your coding agent read runs, logs and diffs (MCP, read-only)
   sandwright help                  Show this help (also --help, -h)
 
 Run options:
@@ -59,6 +61,7 @@ Examples:
   sandwright doctor                             Check your setup, with a fix for each problem
   sandwright clean                              See what clean would remove, changing nothing
   sandwright clean --branches --yes             Remove leftover worktrees and merged branches
+  claude mcp add sandwright -- sandwright mcp   Let Claude Code ask "what failed overnight, and why?"
 
 Files:
   .sandwright/config.json          Project config: setup, copyToWorktree, env, defaults

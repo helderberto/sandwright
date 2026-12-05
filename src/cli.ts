@@ -5,6 +5,7 @@ import {
   doctorCommand,
   HELP_ARGS,
   initCommand,
+  mcpCommand,
   runCommand,
   USAGE,
 } from '#/commands';
@@ -30,6 +31,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.clean) {
     return cleanCommand(rest);
+  }
+  if (command === COMMAND.mcp) {
+    return mcpCommand(rest);
   }
   console.error(USAGE);
   return 1;
