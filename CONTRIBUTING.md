@@ -5,7 +5,7 @@ sandwright is built for my own setup first, but fixes and ideas are welcome. Thi
 ## Set up
 
 ```bash
-git clone https://github.com/helderberto/sandwright.git
+git clone git@github.com:helderberto/sandwright.git
 cd sandwright
 asdf install            # Node, as pinned in .tool-versions
 npm ci
