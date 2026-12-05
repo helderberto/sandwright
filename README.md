@@ -20,7 +20,7 @@ You need Node 24.14 or later, Claude Code, and a [sandbox](#choose-a-sandbox): m
 **1. Install**
 
 ```bash
-git clone git@github.com:helderberto/sandwright.git
+git clone https://github.com/helderberto/sandwright.git
 cd sandwright && npm ci && npm link
 ```
 
