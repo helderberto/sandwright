@@ -4,6 +4,8 @@ Start with the [README](../README.md) to set up sandwright and run your first br
 
 ## Use it
 
+- [Concepts](./concepts.md): the words sandwright uses, such as brief, run, batch and iteration, and how a run goes from start to finish.
+- [FAQ](./faq.md): whether it merges for you, how safe it is, what it costs, Windows, servers, and where to look when something fails.
 - [Set up a project](./project-setup.md): what a repo needs in `.sandwright/config.json` to build and test in the sandbox.
 - [Use sandwright with Sandcastle](./with-sandcastle.md): what each layer does, how a `.sandcastle/main.ts` maps to sandwright, and examples for Seatbelt and Bubblewrap.
 - [Dashboard](./dashboard.md): how to use the live dashboard, its shortcuts and phone access, how accessible it is, and how it works.

@@ -7,11 +7,62 @@
 
 **The loop that works through your tasks inside a sandbox, without asking for permission.**
 
-sandwright runs Claude Code on your tasks, several at a time, each in its own sandbox, worktree and branch. It never stops to ask for permission. It stops when every task is done, or when the budget you set runs out.
+sandwright runs coding agents on your tasks, several at a time, each in its own sandbox, worktree and branch. Claude Code is the agent today. It never stops to ask for permission. It stops when every task is done, or when the budget you set runs out. You come back to branches and draft pull requests to review.
 
 ```bash
 sandwright run --issues --parallel 3 --budget 2h
 ```
+
+## Why
+
+Coding agents can work for hours. In a terminal, they don't: every few minutes they stop and wait for you to approve a command. Turning the prompts off on your own machine isn't the answer either, because an agent that can run anything can also read `~/.ssh`, push to `main`, or touch every repo you have.
+
+sandwright flips it around. Instead of trusting the agent, it trusts the walls around it, and lets the agent work without prompts inside them:
+
+| | Agent in your terminal | Agent in sandwright |
+|---|---|---|
+| Permission prompts | constant | none |
+| Context window | one long session, filling up | fresh for every task and every iteration |
+| What it can write | anything you can | only its own worktree |
+| Your home folder, SSH keys, logins | visible | hidden |
+| Where its work lands | your working tree | its own branch, pushed only as a draft pull request for an issue |
+| How many at once | one, while you watch | as many as you allow |
+| When you review | all day, in pieces | once, when it's done |
+
+So you write the tasks in the evening, and review the work in the morning:
+
+```mermaid
+flowchart LR
+    subgraph evening[Evening]
+        w["write briefs, or label<br/>issues agent-ready"] --> r[sandwright run]
+    end
+    subgraph night[Overnight]
+        r --> a1["agent 1<br/>own sandbox"] --> b1["sandwright/dark-mode"]
+        r --> a2["agent 2<br/>own sandbox"] --> b2["sandwright/search"]
+        r --> a3["agent 3<br/>own sandbox"] --> b3["sandwright/fix-login"]
+    end
+    subgraph morning[Morning]
+        b1 & b2 & b3 --> s["dashboard, notifications,<br/>draft pull requests"] --> rev[you review]
+    end
+```
+
+The goal is a loop where you set the direction and review the results, and the agents do the work in between.
+
+## What you get
+
+- **Sandboxed, parallel runs.** Each task gets its own [sandbox](#choose-a-sandbox) (Seatbelt on macOS, Bubblewrap on Linux), git worktree and branch. Nothing is merged for you.
+- **Tasks from where they already live.** [Markdown briefs](#briefs), or [GitHub issues](#github-issues) labelled `agent-ready`, which come back as draft pull requests.
+- **Limits you set.** A time budget for the batch, a cap on iterations per task, and how many run at once.
+- **A live [dashboard](#dashboard).** Every run's status, branch, commits and log, with notifications when one needs you, keyboard shortcuts, and a link to open it on your phone.
+- **Control over each run.** [`stop`, `retry`, `continue` and `discard`](#manage-runs) one run without touching the others.
+- **Triage from your coding agent.** [`sandwright mcp`](#use-it-from-your-coding-agent) lets Claude Code or Codex read your runs, logs and diffs, so you can ask "what failed overnight, and why?"
+- **Upkeep.** `sandwright doctor` checks your setup, `sandwright clean` removes what stopped runs leave behind, and the machine stays awake while a batch runs.
+
+## Who it's for
+
+sandwright fits well-defined work you're happy to review later: features with a clear "done", bugs with a test, chores, a backlog of small issues. It's for repos where an agent with an [open network](#know-the-limits) is an acceptable risk.
+
+It isn't a pair-programming tool. If you want to watch an agent and reply to it as it works, run it in your terminal, or use a session manager such as Claude Squad. sandwright is for the work you hand off and come back to.
 
 ## Quick start
 
@@ -355,40 +406,7 @@ The walls are real, but they aren't complete:
 
 Coding agents are fast. Watching them is not. With Claude Code in my terminal I spent the day as its doorman: approve this command, allow that edit, check back, approve again. The agent could work for hours; it kept waiting for me.
 
-Turning prompts off on my own machine wasn't an answer. An agent that can run any command can also read `~/.ssh`, push to `main`, or touch every repo I have.
-
-So I flipped it around. Instead of trusting the agent, trust the walls around it:
-
-| | Agent in my terminal | Agent in sandwright |
-|---|---|---|
-| Permission prompts | constant | none |
-| Context window | one long session, filling up | fresh for every task and every iteration |
-| What it can write | anything I can | only its own worktree |
-| My home folder, SSH keys, logins | visible | hidden |
-| Where its work lands | my working tree | its own branch, pushed only as a draft pull request for an issue |
-| How many at once | one, while I watch | as many as I allow |
-| When I review | all day, in pieces | once, when it's done |
-
-The walls come from [Sandcastle](https://github.com/mattpocock/sandcastle), which runs each agent in Seatbelt on macOS or Bubblewrap on Linux.
-
-On top of those walls, sandwright adds the parts I need every day: my rules and skills inside the sandbox, tasks in parallel, a budget, and a summary when it's over.
-
-A night with it looks like this:
-
-```mermaid
-flowchart LR
-    subgraph evening[Evening]
-        w["write briefs<br/>.sandwright/briefs/"] --> r[sandwright run]
-    end
-    subgraph night[Overnight]
-        r --> a1["agent 1<br/>own sandbox"] --> b1["sandwright/dark-mode"]
-        r --> a2["agent 2<br/>own sandbox"] --> b2["sandwright/search"]
-        r --> a3["agent 3<br/>own sandbox"] --> b3["sandwright/fix-login"]
-    end
-    subgraph morning[Morning]
-        b1 & b2 & b3 --> s["summary and notification"] --> rev[you review]
-    end
-```
+The walls I wanted already existed in [Sandcastle](https://github.com/mattpocock/sandcastle), which runs each agent in Seatbelt on macOS or Bubblewrap on Linux. On top of those walls, sandwright adds the parts I need every day: my rules and skills inside the sandbox, tasks in parallel, a budget, a way to see and act on every run, and a summary when it's over.
 
 ## Why "sandwright"?
 
@@ -396,11 +414,13 @@ A *wright* is a maker: a shipwright builds ships, a playwright builds plays. A s
 
 ## Status
 
-sandwright is young and built for my own setup first: Claude Code on macOS, rules in `~/AGENTS.md`, skills from agent-skills. If that's close to yours, it may work for you as is.
+sandwright is young. It's built on macOS first and checked on Linux too. It works on its own, and gets better with your rules in `~/AGENTS.md` and your [skills](#skills).
 
-Today a task is a Markdown brief or a GitHub issue, and the sandbox is Seatbelt or Bubblewrap. `doctor` checks your setup, the dashboard and `sandwright mcp` show your runs, `stop`, `retry`, `continue` and `discard` act on one, and `clean` tidies up after them.
+Today a task is a Markdown brief or a GitHub issue, and the agent is Claude Code, in Seatbelt or Bubblewrap. `doctor` checks your setup, the dashboard and `sandwright mcp` show your runs, `stop`, `retry`, `continue` and `discard` act on one, and `clean` tidies up after them.
 
-Next up: agents that can ask you a question mid-run and take your steering, a reviewer pass after each run, and a continuous mode that keeps picking up new tasks.
+Next, toward a loop where you only steer: agents that can ask you a question mid-run and take notes from you without stopping, a reviewer pass that checks each run before you see it, and a continuous mode that keeps picking up new tasks within a daily budget.
+
+Questions people ask first, such as whether it merges for you or what it costs, are in the [FAQ](./docs/faq.md). The words it uses, such as brief, run and batch, are in [Concepts](./docs/concepts.md).
 
 ## Contributing
 
