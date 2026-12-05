@@ -1,0 +1,118 @@
+import { resolveRepo, runDoctor } from './run-doctor.ts';
+import type { DoctorDeps, DoctorExec, DoctorFacts, ExecResult } from './types.ts';
+
+const passed: ExecResult = { ok: true, stdout: 'v1\n', error: '', missing: false };
+
+const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
+  exec: async () => passed,
+  exists: async () => true,
+  isDirectory: async () => true,
+  fileMode: async () => 0o100600,
+  ensureWritableDir: async () => {},
+  readEnvFile: () => ({ CLAUDE_CODE_OAUTH_TOKEN: 'token' }),
+  readEngines: async () => '>=24.14',
+  loadMachineConfig: async () => ({ defaults: {} }),
+  loadProjectConfig: async () => ({ setup: [], copyToWorktree: [], env: {}, defaults: {} }),
+  checkCopyPaths: async () => {},
+  findBriefs: async () => ['/home/me/app/.sandwright/briefs/a.md'],
+  ...overrides,
+});
+
+const facts = (overrides: Partial<DoctorFacts> = {}): DoctorFacts => ({
+  platform: 'linux',
+  uid: 1000,
+  nodeVersion: '24.22.3',
+  hostEnv: {},
+  paths: {
+    home: '/home/me',
+    configFile: '/home/me/.config/sandwright/config.json',
+    envFile: '/home/me/.config/sandwright/env',
+    logsDir: '/home/me/.local/state/sandwright/logs',
+    runsDir: '/home/me/.local/state/sandwright/runs',
+    distDir: '/opt/sandwright/web/dist',
+  },
+  repo: '/home/me/app',
+  timeoutMs: 15_000,
+  ...overrides,
+});
+
+describe('runDoctor', () => {
+  it('runs every check, in order, with the project checks inside a repo', async () => {
+    const results = await runDoctor({ deps: deps(), facts: facts() });
+
+    expect(results.map(({ id, status }) => `${id}:${status}`)).toEqual([
+      'node:ok',
+      'sandbox:ok',
+      'user:ok',
+      'claude:ok',
+      'login:ok',
+      'machine-config:ok',
+      'skills:ok',
+      'project:ok',
+      'project-config:ok',
+      'copy-paths:ok',
+      'briefs:ok',
+      'gh:ok',
+      'state-dirs:ok',
+      'dashboard:ok',
+    ]);
+  });
+
+  it('skips the project checks outside a repo', async () => {
+    const results = await runDoctor({ deps: deps(), facts: facts({ repo: null }) });
+
+    expect(results.map(({ id }) => id)).not.toContain('project');
+  });
+
+  it("honors the machine config's sandbox choice", async () => {
+    const results = await runDoctor({
+      deps: deps({ loadMachineConfig: async () => ({ defaults: { sandbox: 'seatbelt' } }) }),
+      facts: facts({ platform: 'linux' }),
+    });
+
+    expect(results.find(({ id }) => id === 'sandbox')).toMatchObject({
+      status: 'fail',
+      detail: 'seatbelt runs only on macOS, and this is linux',
+    });
+  });
+
+  it('fails a check that hangs, and only warns for an optional one', async () => {
+    vi.useFakeTimers();
+    const hang: DoctorExec = ({ bin }) =>
+      bin === 'claude' || bin === 'gh' ? new Promise(() => {}) : Promise.resolve(passed);
+    const running = runDoctor({ deps: deps({ exec: hang }), facts: facts() });
+
+    await vi.advanceTimersByTimeAsync(15_000);
+    const results = await running;
+
+    expect(results.find(({ id }) => id === 'claude')).toMatchObject({
+      status: 'fail',
+      detail: "the check didn't finish: no answer within 15s",
+    });
+    expect(results.find(({ id }) => id === 'gh')).toMatchObject({ status: 'warn' });
+  });
+});
+
+describe('resolveRepo', () => {
+  it('uses --repo when given, without asking git', async () => {
+    const exec = vi.fn(async () => passed);
+
+    await expect(resolveRepo({ repo: '/home/me/app', cwd: '/home/me', exec })).resolves.toBe(
+      '/home/me/app',
+    );
+    expect(exec).not.toHaveBeenCalled();
+  });
+
+  it('uses the current folder inside a git repo, and none outside', async () => {
+    await expect(
+      resolveRepo({ repo: null, cwd: '/home/me/app', exec: async () => passed }),
+    ).resolves.toBe('/home/me/app');
+    await expect(
+      resolveRepo({
+        repo: null,
+        cwd: '/home/me',
+        exec: async () => ({ ...passed, ok: false }),
+      }),
+    ).resolves.toBeNull();
+  });
+});

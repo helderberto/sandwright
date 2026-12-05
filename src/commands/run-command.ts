@@ -1,15 +1,16 @@
 import { execFile } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseEnv } from 'node:util';
 import {
   checkCopyPaths,
   expandHome,
   findBriefs,
   loadConfig,
   PROJECT_ENV_FILE,
+  readEnvFile,
   resolvePlan,
 } from '#/config';
+import { DOCTOR_HINT, isSetupError, withDoctorHint } from '#/doctor';
 import { prepareHost, sandboxPath, versionManagerAccess } from '#/host-setup';
 import { createExec } from '#/issues';
 import { parseRunArgs } from '#/plan';
@@ -32,9 +33,26 @@ import { publishReports } from './publish-reports.ts';
 
 const stampNow = () => new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
 
-// Parsed, not loaded: a GH_TOKEN meant for the sandbox must not replace the host's gh login.
-const readEnvFile = (path: string) =>
-  existsSync(path) ? parseEnv(readFileSync(path, 'utf8')) : {};
+// Setup problems doctor checks end with a pointer to it.
+const hinted = <T>(make: () => T): T => {
+  try {
+    return make();
+  } catch (error) {
+    throw new Error(withDoctorHint(error instanceof Error ? error.message : String(error)), {
+      cause: error,
+    });
+  }
+};
+
+const checkSkillsDir = (skillsDir: string | null) => {
+  if (skillsDir !== null && !existsSync(skillsDir)) {
+    throw new Error(
+      withDoctorHint(
+        `skillsDir ${skillsDir} not found. Clone your skills there, or fix skillsDir in ~/.config/sandwright/config.json`,
+      ),
+    );
+  }
+};
 
 const outcomeOf = (tracked: TrackedRun | Error | undefined) => {
   if (tracked === undefined) {
@@ -58,11 +76,13 @@ export const runCommand = async (argv: string[]) => {
     cli.issues !== null || cli.briefs.length > 0 ? cli.briefs : await findBriefs(cli.repo);
   const plan = resolvePlan({ cli: { ...cli, briefs }, ...config });
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
-  const secrets = agentEnv({
-    project: readEnvFile(join(plan.repo, PROJECT_ENV_FILE)),
-    machine: readEnvFile(MACHINE_PATHS.envFile),
-    host: process.env,
-  });
+  const secrets = hinted(() =>
+    agentEnv({
+      project: readEnvFile(join(plan.repo, PROJECT_ENV_FILE)),
+      machine: readEnvFile(MACHINE_PATHS.envFile),
+      host: process.env,
+    }),
+  );
   const runner = createSandcastleRunner(secrets);
   const paths = {
     skillsDir:
@@ -73,6 +93,7 @@ export const runCommand = async (argv: string[]) => {
     logsDir: MACHINE_PATHS.logsDir,
     toolchain: versionManagerAccess({ env: process.env, home: MACHINE_PATHS.home }),
   };
+  checkSkillsDir(paths.skillsDir);
   await prepareHost({
     home: MACHINE_PATHS.home,
     repo: plan.repo,
@@ -127,6 +148,9 @@ export const runCommand = async (argv: string[]) => {
     }),
   );
   console.log(formatSummary(reports).join('\n'));
+  if (reports.some(({ outcome }) => outcome instanceof Error && isSetupError(outcome.message))) {
+    console.log(DOCTOR_HINT);
+  }
 
   const failed = reports.filter(
     ({ outcome, pr }) => outcome instanceof Error || pr instanceof Error,
