@@ -1,6 +1,12 @@
 import { resolve } from 'node:path';
 import { DURATION_UNITS } from './constants.ts';
-import { SANDBOXES, type CliArgs, type SandboxKind } from '#/shared';
+import {
+  BRANCH_PREFIX,
+  isSandwrightBranch,
+  SANDBOXES,
+  type CliArgs,
+  type SandboxKind,
+} from '#/shared';
 
 interface FlagInput {
   readonly args: CliArgs;
@@ -47,6 +53,15 @@ const withOverride = ({
   overrides: { ...args.overrides, ...override },
 });
 
+const parseBranch = (value: string) => {
+  if (!isSandwrightBranch(value)) {
+    throw new Error(
+      `Invalid branch "${value}": --branch takes a branch sandwright made, under ${BRANCH_PREFIX}`,
+    );
+  }
+  return value;
+};
+
 const FLAGS = {
   '--repo': ({ args, value, cwd }: FlagInput) => ({ ...args, repo: resolve(cwd, value) }),
   '--parallel': ({ args, value }: FlagInput) =>
@@ -64,6 +79,8 @@ const FLAGS = {
       override: { maxIterations: parsePositiveInt({ label: '--iterations', value }) },
     }),
   '--model': ({ args, value }: FlagInput) => withOverride({ args, override: { model: value } }),
+  // Keeps working on an existing branch: sandwright continue passes it.
+  '--branch': ({ args, value }: FlagInput) => ({ ...args, branch: parseBranch(value) }),
 } as const;
 
 const isFlag = (arg: string): arg is keyof typeof FLAGS => Object.hasOwn(FLAGS, arg);
@@ -114,11 +131,15 @@ const parseTokens = ({
 export const parseRunArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: string }): CliArgs => {
   const args = parseTokens({
     tokens: argv,
-    args: { briefs: [], repo: cwd, overrides: {}, issues: null, keepAwake: null },
+    args: { briefs: [], repo: cwd, overrides: {}, issues: null, keepAwake: null, branch: null },
     cwd,
   });
   if (args.briefs.length > 0 && args.issues !== null) {
     throw new Error('Pass brief files or --issues, not both');
+  }
+  const tasks = args.issues === null ? args.briefs.length : args.issues.length;
+  if (args.branch !== null && tasks !== 1) {
+    throw new Error('--branch needs exactly one brief or one issue');
   }
   return args;
 };

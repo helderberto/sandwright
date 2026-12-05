@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { readRunRecords, runsSignature } from '#/run-state';
+import { createRedact, redactRecord } from '#/shared';
 import { authorize } from './auth.ts';
 import {
   BIND_HOST,
@@ -12,11 +13,10 @@ import {
   SECURITY_HEADERS,
 } from './constants.ts';
 import { streamRuns } from './events.ts';
-import { logLines } from './log-lines.ts';
-import { readLogTail } from './read-log.ts';
+import { readRunLog } from './read-run-log.ts';
 import { isAllowedHost, routeRequest } from './route.ts';
 import { fileSize, sendAuth, sendError, sendFile, sendJson } from './respond.ts';
-import { INDEX_FILE, isAppRoute, isInside, staticPath } from './static-file.ts';
+import { INDEX_FILE, isAppRoute, staticPath } from './static-file.ts';
 
 export interface DashboardOptions {
   readonly port: number;
@@ -28,7 +28,19 @@ export interface DashboardOptions {
   readonly pingMs?: number;
   // Set by --lan: listen on every interface, and let in only requests with the token.
   readonly lan?: { readonly token: string; readonly hostnames: readonly string[] } | null;
+  // The agent's secret values sandwright knows for these repos, only ever to mask them.
+  readonly readSecrets?: (repos: readonly string[]) => readonly string[];
 }
+
+const noSecrets = () => [];
+
+// Every record masked before it leaves: token shapes, and the secret values of its repo.
+const readMaskedRuns = async (options: DashboardOptions) => {
+  const records = await readRunRecords({ dir: options.runsDir });
+  const readSecrets = options.readSecrets ?? noSecrets;
+  const redact = createRedact(readSecrets([...new Set(records.map(({ repo }) => repo))]));
+  return records.map((record) => redactRecord({ record, redact }));
+};
 
 export interface Dashboard {
   readonly port: number;
@@ -74,12 +86,20 @@ const serveLog = async ({
   const records = await readRunRecords({ dir: options.runsDir });
   const record = records.find(({ id }) => id === route.id);
   // Only a log a record names, and only inside the logs folder, whatever the record says.
-  if (record === undefined || !isInside({ root: options.logsDir, path: record.logPath })) {
+  const lines =
+    record === undefined
+      ? null
+      : await readRunLog({
+          logPath: record.logPath,
+          logsDir: options.logsDir,
+          count: route.lines,
+          secrets: (options.readSecrets ?? noSecrets)([record.repo]),
+        });
+  if (lines === null) {
     sendError({ res, status: 404 });
     return;
   }
-  const tail = await readLogTail({ path: record.logPath });
-  sendJson({ res, status: 200, body: { lines: logLines({ ...tail, count: route.lines }) } });
+  sendJson({ res, status: 200, body: { lines } });
 };
 
 const handle = async ({
@@ -110,7 +130,7 @@ const handle = async ({
     return;
   }
   const route = routeRequest({ method: req.method, url: req.url });
-  const readRuns = () => readRunRecords({ dir: options.runsDir });
+  const readRuns = () => readMaskedRuns(options);
   switch (route.kind) {
     case 'health':
       return sendJson({ res, status: 200, body: { ok: true, version: options.version } });

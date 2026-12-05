@@ -23,8 +23,8 @@ describe('publishRun', () => {
 
     expect(url).toBe('https://github.com/me/app/pull/9');
     expect(calls).toEqual([
-      'git diff --name-only HEAD...sandwright/670-sort-s1',
-      'git diff --unified=0 HEAD...sandwright/670-sort-s1',
+      'git diff --no-ext-diff --no-textconv --name-only HEAD...sandwright/670-sort-s1',
+      'git diff --no-ext-diff --no-textconv --unified=0 HEAD...sandwright/670-sort-s1',
       'git push origin sandwright/670-sort-s1',
       'gh pr create --draft --head sandwright/670-sort-s1 --title Sort (#670) --body Closes #670\n\nBuilt by sandwright.',
       'gh issue edit 670 --remove-label agent-ready',

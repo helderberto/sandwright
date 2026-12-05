@@ -49,15 +49,24 @@ flowchart LR
     commands --> doctor["#/doctor<br/>runDoctor, formatReport"]
     commands --> clean["#/clean<br/>cleanRepo, formatClean"]
     commands --> keepawake["#/keep-awake<br/>keepingAwake"]
+    commands --> mcp["#/mcp<br/>serveStdio"]
+    commands --> actions["#/actions<br/>stopRun, retryRun, continueRun, discardRun, allowedActions"]
     doctor --> config
     doctor --> clean
     clean --> runstate
     clean --> issues
     dashboard --> runstate
+    mcp --> runstate
+    mcp --> dashboard
+    mcp --> clean
+    actions --> runstate
+    actions --> clean
+    actions --> issues
     config --> plan
     init --> config
-    config & job & plan & runners & summary & runstate & dashboard & doctor & clean --> shared["#/shared<br/>Job, Runner, RunPlan, …"]
+    config & job & plan & runners & summary & runstate & dashboard & doctor & clean & mcp & actions --> shared["#/shared<br/>Job, Runner, RunPlan, …"]
     runners -.-> sandcastle[("@ai-hero/sandcastle")]
+    mcp -.-> sdk[("@modelcontextprotocol/sdk")]
 ```
 
 `#/config` reads the machine and project files and merges them with the CLI flags ([ADR 0005](./adr/0005-machine-and-project-config.md)).
@@ -71,6 +80,10 @@ The modules share types through `#/shared`, such as the sandbox-neutral `Job` an
 `#/clean` backs `sandwright clean`. It reads the worktrees under `.sandcastle/worktrees/`, the `sandwright/` branches and the live run records, then a pure function plans what to remove: never a live run's worktree or branch, never uncommitted changes without `--force`, never an unmerged branch. Without `--yes` it prints that plan and stops.
 
 `#/keep-awake` holds an inhibitor process while `sandwright run`'s jobs work: `caffeinate -i -w <pid>` on macOS, `systemd-inhibit` around `tail --pid=<pid>` on Linux. Both end with the sandwright process, even after a crash. The run stops the inhibitor when the batch ends, and only warns if it can't start one.
+
+`#/mcp` backs `sandwright mcp`, a read-only MCP server on stdio for the coding agent you already use ([ADR 0011](./adr/0011-read-only-mcp-server.md)). Each tool is a pure handler over injected readers: run records, the dashboard's masked log reader, `git` in the run's repo, and the doctor checks. Run text comes back fenced as untrusted. [Use sandwright from your coding agent](./mcp.md) covers the tools.
+
+`#/actions` backs `sandwright runs`, `stop`, `retry`, `continue` and `discard`, and is the one place later callers, such as the dashboard or MCP write tools, act on a run ([ADR 0010](./adr/0010-run-actions-and-control-channel.md)). Each action takes a run id and injected dependencies, re-reads the record, and returns `{ ok, message }` or `{ ok: false, reason }`. `allowedActions(record, isAlive)` says which actions a run allows.
 
 ## The dashboard
 
@@ -93,6 +106,37 @@ flowchart LR
 - The server answers on `127.0.0.1` only, and refuses a request whose `Host` isn't `localhost` or `127.0.0.1` on its port, so a web page can't reach it through a name it points at your machine.
 - With `--lan`, it listens on every interface and also answers to the machine's `.local` name and LAN addresses. Every request then needs the token printed at start, from the link or from the cookie the link sets ([ADR 0009](./adr/0009-dashboard-lan-mode.md)).
 - A log is read only through the record that names it, and only inside the logs folder. Its lines are masked like `gh` errors.
+
+## Acting on a run
+
+`sandwright stop`, `retry`, `continue` and `discard` act on one run by its id, which is its branch with `-` for `/`. `sandwright runs` lists the ids, and `sandwright run` prints each one as it starts.
+
+A job runs inside its batch's `sandwright run` process, so stopping one job goes through a control folder ([ADR 0010](./adr/0010-run-actions-and-control-channel.md)):
+
+```mermaid
+sequenceDiagram
+    actor You
+    participant Stop as sandwright stop
+    participant Control as control/&lt;id&gt;.json
+    participant Run as sandwright run
+    participant Job as the job's runner
+
+    You->>Stop: run id
+    Stop->>Stop: re-read the record: queued or running, process alive?
+    Stop->>Control: write { action: stop }, temp file then rename
+    loop once a second
+        Run->>Control: any request for my run ids?
+    end
+    Run->>Control: delete the request
+    Run->>Job: abort the job's own signal
+    Job-->>Run: stopped, branch kept
+    Run->>Run: save the record as stopped, the other jobs go on
+```
+
+- Each job's signal combines its own `AbortController` with the batch's, so Ctrl-C and `--budget` still stop every job. A job stopped while queued is skipped.
+- `stop --batch <batch-id>` sends the batch's process `SIGINT`, like Ctrl-C, after checking that a live record of that batch names the pid and that `ps` shows a `sandwright run` there.
+- `retry` and `continue` spawn a detached `sandwright run` for the same brief or issue, repo, model and sandbox, with its output in `logs/retry-…` or `logs/continue-…`. `retry` gets a fresh branch. `continue` passes `--branch` to keep working on the run's branch, and Sandcastle reuses the run's leftover worktree if there is one.
+- `discard` deletes the local branch with `git branch -D` and the record, only with `--yes`. Without it, it lists the commits that would be lost. It never touches a remote.
 
 ## What reaches the sandbox
 
@@ -129,6 +173,7 @@ Nothing else gets in:
 - Issue text goes in as prompt values, which Sandcastle never runs as shell.
 - With asdf, its data folder is mounted read-only and named in `ASDF_DATA_DIR`, because its shims look for installs under a `$HOME` the sandbox replaces.
 - `copyToWorktree` is checked on disk before a run: no env file inside a copied folder, and no symlink out of the repo.
+- The repo's `.git` is mounted read-write, so the agent can commit. Sandcastle mounts its `config`, `hooks` and `info`, and each worktree's own config and pointers, read-only on top, so an agent can't plant a hook or change a remote that runs later on your machine.
 
 What comes out is checked too. Inside the run, git's own config blocks every `git push` ([ADR 0007](./adr/0007-vendor-neutral-agents.md)), so the work leaves only through sandwright.
 

@@ -20,3 +20,5 @@ No new dependency: `node:http`, a poll of the folder once a second, and Server-S
 Considered: the run serving the dashboard itself. Each batch would bind a port, two batches would fight over it, and the view would end with the batch.
 
 Also considered: a SQLite database for run state. It would need a native dependency, and a folder of small files is enough for a week of runs.
+
+Note, 2026-12-05: masking covers the agent's tokens and common token shapes, not every secret.

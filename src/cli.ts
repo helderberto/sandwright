@@ -1,11 +1,17 @@
 import {
   cleanCommand,
   COMMAND,
+  continueCommand,
   dashboardCommand,
+  discardCommand,
   doctorCommand,
   HELP_ARGS,
   initCommand,
+  mcpCommand,
+  retryCommand,
   runCommand,
+  runsCommand,
+  stopCommand,
   USAGE,
 } from '#/commands';
 
@@ -30,6 +36,27 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.clean) {
     return cleanCommand(rest);
+  }
+  if (command === COMMAND.mcp) {
+    return mcpCommand(rest);
+  }
+  if (command === COMMAND.runs) {
+    return runsCommand(rest);
+  }
+  if (command === COMMAND.stop) {
+    return stopCommand(rest);
+  }
+  if (command === COMMAND.retry) {
+    return retryCommand(rest);
+  }
+  if (command === COMMAND.continue) {
+    return continueCommand(rest);
+  }
+  if (command === COMMAND.discard) {
+    return discardCommand(rest);
+  }
+  if (command !== undefined) {
+    console.error(`Unknown command: ${command}\n`);
   }
   console.error(USAGE);
   return 1;

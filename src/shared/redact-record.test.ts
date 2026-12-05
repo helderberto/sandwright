@@ -1,0 +1,35 @@
+import { fakeRun } from '#/test-support';
+import { createRedact } from './create-redact.ts';
+import { redactRecord } from './redact-record.ts';
+
+describe('redactRecord', () => {
+  it('masks secrets in the text fields an agent can write to', () => {
+    const redacted = redactRecord({
+      record: {
+        ...fakeRun(),
+        name: 'leak-ghp_abcdefghij1234',
+        error: 'auth failed for sk-ant-abcdefghij',
+        issue: { number: 7, title: 'Rotate AKIAABCDEFGHIJKLMNOP' },
+      },
+    });
+
+    expect(redacted).toMatchObject({
+      name: 'leak-***',
+      error: 'auth failed for ***',
+      issue: { number: 7, title: 'Rotate ***' },
+    });
+  });
+
+  it('masks with the redact given, such as one that knows secret values', () => {
+    const redacted = redactRecord({
+      record: { ...fakeRun(), error: 'push failed: plain-looking-value-123' },
+      redact: createRedact(['plain-looking-value-123']),
+    });
+
+    expect(redacted.error).toBe('push failed: ***');
+  });
+
+  it('leaves a record without secrets as it was', () => {
+    expect(redactRecord({ record: fakeRun() })).toEqual(fakeRun());
+  });
+});

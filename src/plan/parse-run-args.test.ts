@@ -20,6 +20,7 @@ describe('parseRunArgs', () => {
       overrides: {},
       issues: null,
       keepAwake: null,
+      branch: null,
     });
   });
 
@@ -52,6 +53,7 @@ describe('parseRunArgs', () => {
       },
       issues: null,
       keepAwake: null,
+      branch: null,
     });
   });
 
@@ -62,6 +64,7 @@ describe('parseRunArgs', () => {
       overrides: {},
       issues: null,
       keepAwake: null,
+      branch: null,
     });
   });
 
@@ -115,6 +118,44 @@ describe('parseRunArgs', () => {
   it('refuses briefs and issues together', () => {
     expect(() => parseRunArgs({ argv: ['a.md', '--issues', '670'], cwd: '/w' })).toThrow(
       'Pass brief files or --issues, not both',
+    );
+  });
+
+  it('reads --branch with one brief, to keep working on that branch', () => {
+    expect(
+      parseRunArgs({ argv: ['a.md', '--branch', 'sandwright/a-20261205-0930'], cwd: '/w' }),
+    ).toMatchObject({ briefs: ['/w/a.md'], branch: 'sandwright/a-20261205-0930' });
+  });
+
+  it('reads --branch with one issue', () => {
+    expect(
+      parseRunArgs({ argv: ['--issues', '42', '--branch', 'sandwright/42-x-1'], cwd: '/w' }),
+    ).toMatchObject({ issues: [42], branch: 'sandwright/42-x-1' });
+  });
+
+  it.each([
+    ['no task', ['--branch', 'sandwright/a-1']],
+    ['two briefs', ['a.md', 'b.md', '--branch', 'sandwright/a-1']],
+    ['every ready issue', ['--issues', '--branch', 'sandwright/a-1']],
+    ['two issues', ['--issues', '1', '2', '--branch', 'sandwright/a-1']],
+  ])('refuses --branch with %s', (_, argv) => {
+    expect(() => parseRunArgs({ argv, cwd: '/w' })).toThrow(
+      '--branch needs exactly one brief or one issue',
+    );
+  });
+
+  it.each([['-x'], ['a..b'], ['a b'], ['a/'], ['a.lock'], ['main'], ['sandwright/../main']])(
+    'refuses the branch name %s',
+    (name) => {
+      expect(() => parseRunArgs({ argv: ['a.md', '--branch', name], cwd: '/w' })).toThrow(
+        `Invalid branch "${name}": --branch takes a branch sandwright made, under sandwright/`,
+      );
+    },
+  );
+
+  it('refuses an issue run on the default branch', () => {
+    expect(() => parseRunArgs({ argv: ['--issues', '5', '--branch', 'main'], cwd: '/w' })).toThrow(
+      'Invalid branch "main"',
     );
   });
 });

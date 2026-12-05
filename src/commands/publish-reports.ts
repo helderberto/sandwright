@@ -1,4 +1,5 @@
-import { publishRun, type Exec } from '#/issues';
+import type { Exec } from '#/exec';
+import { publishRun } from '#/issues';
 import type { IssueRef } from '#/shared';
 import type { RunReport } from '#/summary';
 

@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { RunRecord } from '#/shared';
-import { RECORD_EXTENSION, RECORD_MAX_AGE_MS } from './constants.ts';
+import { RECORD_EXTENSION, RECORD_MAX_AGE_MS, RUN_ID_PATTERN } from './constants.ts';
 import { isProcessAlive } from './is-process-alive.ts';
 import { newestFirst, parseRunRecord } from './parse-run-record.ts';
 import { withLiveness } from './run-record.ts';
@@ -46,6 +46,30 @@ export const readRunRecords = async ({
   return newestFirst(
     records.flatMap((record) => (record === null ? [] : [withLiveness({ record, isAlive })])),
   );
+};
+
+// Fresh from disk, for an action about to change the run.
+export const readRunRecord = async ({
+  dir,
+  id,
+  isAlive = isProcessAlive,
+}: {
+  dir: string;
+  id: string;
+  isAlive?: (pid: number) => boolean;
+}): Promise<RunRecord | null> => {
+  if (!RUN_ID_PATTERN.test(id)) {
+    return null;
+  }
+  const record = await readRecord(join(dir, `${id}${RECORD_EXTENSION}`));
+  return record === null || record.id !== id ? null : withLiveness({ record, isAlive });
+};
+
+export const removeRunRecord = async ({ dir, id }: { dir: string; id: string }) => {
+  if (!RUN_ID_PATTERN.test(id)) {
+    throw new Error(`Invalid run id: ${id}`);
+  }
+  await rm(join(dir, `${id}${RECORD_EXTENSION}`), { force: true });
 };
 
 export const pruneRunRecords = async ({

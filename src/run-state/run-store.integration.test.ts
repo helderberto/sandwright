@@ -2,7 +2,14 @@ import { readdir, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { RunRecord } from '#/shared';
 import { it } from '#/test-support';
-import { pruneRunRecords, readRunRecords, runsSignature, writeRunRecord } from './run-store.ts';
+import {
+  pruneRunRecords,
+  readRunRecord,
+  readRunRecords,
+  removeRunRecord,
+  runsSignature,
+  writeRunRecord,
+} from './run-store.ts';
 
 const record = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   id: 'sandwright-fix-login-20261205-0930',
@@ -67,6 +74,35 @@ describe('run store', () => {
     const [read] = await readRunRecords({ dir: tempDir, isAlive: () => false });
 
     expect(read?.status).toBe('interrupted');
+  });
+
+  it('reads one record by id, fresh, with its liveness', async ({ tempDir }) => {
+    await writeRunRecord({ dir: tempDir, record: record() });
+
+    expect(await readRunRecord({ dir: tempDir, id: record().id })).toEqual(record());
+    expect(
+      (await readRunRecord({ dir: tempDir, id: record().id, isAlive: () => false }))?.status,
+    ).toBe('interrupted');
+  });
+
+  it('reads no record for an unknown or unsafe id', async ({ tempDir }) => {
+    await writeRunRecord({ dir: tempDir, record: record() });
+
+    expect(await readRunRecord({ dir: tempDir, id: 'missing' })).toBeNull();
+    expect(await readRunRecord({ dir: tempDir, id: '../runs/x' })).toBeNull();
+  });
+
+  it('removes a record, and ignores one already gone', async ({ tempDir }) => {
+    await writeRunRecord({ dir: tempDir, record: record() });
+
+    await removeRunRecord({ dir: tempDir, id: record().id });
+    await removeRunRecord({ dir: tempDir, id: record().id });
+
+    expect(await readdir(tempDir)).toEqual([]);
+  });
+
+  it('refuses to remove a record by an unsafe id', async ({ tempDir }) => {
+    await expect(removeRunRecord({ dir: tempDir, id: '../x' })).rejects.toThrow('Invalid run id');
   });
 
   it('prunes records older than the limit', async ({ tempDir }) => {

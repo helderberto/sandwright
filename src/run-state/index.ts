@@ -1,7 +1,14 @@
 export { RUN_ID_PATTERN } from './constants.ts';
 export { isProcessAlive } from './is-process-alive.ts';
-export { publishedRecord, queuedRecord, runId } from './run-record.ts';
-export { pruneRunRecords, readRunRecords, runsSignature, writeRunRecord } from './run-store.ts';
+export { publishedRecord, queuedRecord, runId, withLiveness } from './run-record.ts';
+export {
+  pruneRunRecords,
+  readRunRecord,
+  readRunRecords,
+  removeRunRecord,
+  runsSignature,
+  writeRunRecord,
+} from './run-store.ts';
 export { createSaveRecord } from './save-record.ts';
 export { trackRun } from './track-run.ts';
 export type { SaveRecord, TrackedRun } from './track-run.ts';

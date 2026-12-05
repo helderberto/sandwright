@@ -1,6 +1,6 @@
 import { readdir, realpath } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
-import type { Exec } from '#/issues';
+import type { Exec } from '#/exec';
 import { BRANCH_PREFIX, FALLBACK_DEFAULT_BRANCHES, WORKTREES_DIR } from './constants.ts';
 import { parseWorktreeList, type ListedWorktree } from './parse-worktree-list.ts';
 import type { BranchFacts, RepoFacts, WorktreeFact } from './types.ts';
@@ -64,7 +64,8 @@ const worktreeFacts = async ({
   );
 };
 
-const defaultBranch = async (git: Exec) => {
+// The branch runs start from: origin/HEAD, or else main or master.
+export const defaultBranch = async (git: Exec) => {
   const remote = await succeeded(git(['symbolic-ref', '-q', `${REMOTES}origin/HEAD`]));
   if (remote !== null && remote !== '') {
     return { ref: remote, name: remote.slice(REMOTES.length) };

@@ -13,6 +13,7 @@ const toError = (error: unknown) => (error instanceof Error ? error : new Error(
 const isoNow = () => new Date().toISOString();
 
 // Saves the record as the run starts and as it ends. The outcome passes through untouched.
+// A run stopped before its turn never starts.
 export const trackRun = async (
   {
     record,
@@ -22,6 +23,12 @@ export const trackRun = async (
   }: { record: RunRecord; save: SaveRecord; signal: AbortSignal; now?: () => string },
   run: () => Promise<Outcome>,
 ): Promise<TrackedRun> => {
+  if (signal.aborted) {
+    const outcome = toError(signal.reason);
+    const skipped = finishedRecord({ record, outcome, aborted: true, now: now() });
+    await save(skipped);
+    return { outcome, record: skipped };
+  }
   const started = startedRecord({ record, now: now() });
   await save(started);
   const outcome = await run().catch(toError);

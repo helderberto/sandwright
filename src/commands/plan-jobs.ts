@@ -1,11 +1,5 @@
-import {
-  fetchIssues,
-  fetchSpec,
-  issuePromptArgs,
-  issuePromptFile,
-  type Exec,
-  type Issue,
-} from '#/issues';
+import type { Exec } from '#/exec';
+import { fetchIssues, fetchSpec, issuePromptArgs, issuePromptFile, type Issue } from '#/issues';
 import { buildJob } from '#/job';
 import type { Job, RunPlan, SetupPaths } from '#/shared';
 
@@ -13,7 +7,7 @@ const parentsOf = (issues: readonly Issue[]) => [
   ...new Set(issues.flatMap(({ parent }) => (parent === null ? [] : [parent]))),
 ];
 
-export const planJobs = async (input: {
+const planFreshJobs = async (input: {
   issues: readonly number[] | null;
   plan: RunPlan;
   stamp: string;
@@ -44,4 +38,20 @@ export const planJobs = async (input: {
       }),
     }),
   );
+};
+
+// With branch, the job works on that existing branch instead of a new one.
+export const planJobs = async ({
+  branch = null,
+  ...input
+}: {
+  issues: readonly number[] | null;
+  plan: RunPlan;
+  stamp: string;
+  paths: SetupPaths;
+  gh: Exec;
+  branch?: string | null;
+}): Promise<readonly Job[]> => {
+  const jobs = await planFreshJobs(input);
+  return branch === null ? jobs : jobs.map((job) => ({ ...job, branch }));
 };

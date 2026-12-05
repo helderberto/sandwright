@@ -30,6 +30,7 @@ const facts = (overrides: Partial<DoctorFacts> = {}): DoctorFacts => ({
     envFile: '/home/me/.config/sandwright/env',
     logsDir: '/home/me/.local/state/sandwright/logs',
     runsDir: '/home/me/.local/state/sandwright/runs',
+    controlDir: '/home/me/.local/state/sandwright/control',
     distDir: '/opt/sandwright/web/dist',
   },
   repo: '/home/me/app',
@@ -57,6 +58,21 @@ describe('runDoctor', () => {
       'state-dirs:ok',
       'dashboard:ok',
     ]);
+  });
+
+  it('checks every state folder a run writes to, the control folder too', async () => {
+    const ensureWritableDir = vi.fn<DoctorDeps['ensureWritableDir']>(async () => {});
+
+    const results = await runDoctor({ deps: deps({ ensureWritableDir }), facts: facts() });
+
+    expect(ensureWritableDir.mock.calls.map(([dir]) => dir)).toEqual([
+      '/home/me/.local/state/sandwright/logs',
+      '/home/me/.local/state/sandwright/runs',
+      '/home/me/.local/state/sandwright/control',
+    ]);
+    expect(results.find(({ id }) => id === 'state-dirs')?.detail).toContain(
+      '~/.local/state/sandwright/control',
+    );
   });
 
   it('warns about leftover worktrees after the project checks', async () => {

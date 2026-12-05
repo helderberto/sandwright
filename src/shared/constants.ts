@@ -2,8 +2,27 @@ export const SANDBOX = { seatbelt: 'seatbelt', bwrap: 'bwrap' } as const;
 
 export const SANDBOXES = Object.values(SANDBOX);
 
-export const SECRET_PATTERN =
-  /\b(?:sk-ant-|sk-|ghp_|gho_|ghs_|github_pat_|xox[bp]-)\w+|\bAKIA[0-9A-Z]{16}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----/;
+// Every branch sandwright makes is under this, and it only ever deletes or reuses one there.
+export const BRANCH_PREFIX = 'sandwright/';
+
+// Token shapes, each matched whole: the body runs on through dashes, so none is half masked.
+const SECRET_SHAPES = [
+  // Anthropic and OpenAI keys, GitHub tokens, Slack bot and user tokens.
+  String.raw`\b(?:sk-ant-|sk-|gh[oprsu]_|github_pat_|xox[bp]-)[\w-]+`,
+  // Other Slack tokens start their body with digits, so a hug (xoxo-) doesn't match.
+  String.raw`\bxox[aors]-\d[\w-]+`,
+  String.raw`\bnpm_[A-Za-z0-9]{36}\b`,
+  // Stripe live secret and restricted keys.
+  String.raw`\b[rs]k_live_[0-9A-Za-z]{10,}`,
+  // Google API keys.
+  String.raw`\bAIza[0-9A-Za-z_-]{35}`,
+  // JWTs: base64url JSON header, payload and signature.
+  String.raw`\beyJ[\w-]+\.[\w-]+\.[\w-]+`,
+  String.raw`\bAKIA[0-9A-Z]{16}\b`,
+  '-----BEGIN [A-Z ]*PRIVATE KEY-----',
+];
+
+export const SECRET_PATTERN = new RegExp(SECRET_SHAPES.join('|'));
 
 // Shorter values would match ordinary text by chance.
 export const MIN_SECRET_LENGTH = 8;

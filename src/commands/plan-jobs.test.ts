@@ -62,4 +62,19 @@ describe('planJobs', () => {
     });
     expect(gh.mock.calls.filter(([args]) => args[2] === '669')).toHaveLength(1);
   });
+
+  it('puts the job on the branch given, to keep working on it', async () => {
+    const jobs = await planJobs({
+      issues: null,
+      plan,
+      stamp: 's2',
+      paths,
+      gh: fakeGh(),
+      branch: 'sandwright/a-s1',
+    });
+
+    expect(jobs.map(({ branch, logPath }) => ({ branch, logPath }))).toEqual([
+      { branch: 'sandwright/a-s1', logPath: '/logs/a-s2.log' },
+    ]);
+  });
 });

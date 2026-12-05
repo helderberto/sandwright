@@ -48,6 +48,7 @@ describe('createSystemDeps', () => {
       envFile: join(configDir, 'env'),
       logsDir: join(home, '.local', 'state', 'sandwright', 'logs'),
       runsDir: join(home, '.local', 'state', 'sandwright', 'runs'),
+      controlDir: join(home, '.local', 'state', 'sandwright', 'control'),
       distDir: join(tempDir, 'dist'),
     };
 

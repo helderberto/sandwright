@@ -95,7 +95,8 @@ const specsFor = async ({
       id: 'state-dirs',
       label: 'State folders',
       optional: false,
-      run: () => checkStateDirs({ ...deps, dirs: [paths.logsDir, paths.runsDir], home }),
+      run: () =>
+        checkStateDirs({ ...deps, dirs: [paths.logsDir, paths.runsDir, paths.controlDir], home }),
     },
     {
       id: 'dashboard',

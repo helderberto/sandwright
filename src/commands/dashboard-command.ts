@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import { hostname, networkInterfaces } from 'node:os';
 import {
   dashboardUrls,
@@ -9,13 +8,9 @@ import {
   parseDashboardArgs,
   startDashboard,
 } from '#/dashboard';
+import { machineSecrets } from './agent-secrets.ts';
 import { MACHINE_PATHS } from './constants.ts';
-
-const packageVersion = async () => {
-  const text = await readFile(new URL('../../package.json', import.meta.url), 'utf8');
-  const { version } = JSON.parse(text) as { version?: unknown };
-  return typeof version === 'string' ? version : 'unknown';
-};
+import { packageVersion } from './package-version.ts';
 
 const lanAccess = () => {
   const interfaces = networkInterfaces();
@@ -54,6 +49,7 @@ export const dashboardCommand = async (argv: string[]) => {
     logsDir: MACHINE_PATHS.logsDir,
     distDir: DIST_DIR,
     version: await packageVersion(),
+    readSecrets: machineSecrets,
   });
   if (access === null) {
     console.log(`Dashboard: http://localhost:${dashboard.port}`);

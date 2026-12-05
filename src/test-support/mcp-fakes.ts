@@ -1,0 +1,41 @@
+import type { RunRecord } from '#/shared';
+import type { McpDeps } from '#/mcp';
+
+const unexpected = (name: string) => () => {
+  throw new Error(`${name} was not expected in this test`);
+};
+
+// For tests: a finished run, changed only where a test cares.
+export const fakeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
+  id: 'sandwright-fix-login-s1',
+  batchId: 's1',
+  name: 'fix-login',
+  repo: '/home/me/code/app',
+  branch: 'sandwright/fix-login-s1',
+  brief: '/home/me/code/app/.sandwright/briefs/fix-login.md',
+  model: 'claude-opus-5-5',
+  sandbox: 'bwrap',
+  maxIterations: 10,
+  issue: null,
+  status: 'done',
+  queuedAt: '2026-12-05T01:00:00.000Z',
+  startedAt: '2026-12-05T01:00:01.000Z',
+  finishedAt: '2026-12-05T01:30:00.000Z',
+  commits: 2,
+  error: null,
+  prUrl: null,
+  logPath: '/home/me/.local/state/sandwright/logs/fix-login-s1.log',
+  pid: 4242,
+  ...overrides,
+});
+
+// For tests: deps that fail loudly unless a test gives them. No secret values are known.
+export const fakeMcpDeps = (overrides: Partial<McpDeps> = {}): McpDeps => ({
+  readRuns: unexpected('readRuns'),
+  readLog: unexpected('readLog'),
+  isDirectory: unexpected('isDirectory'),
+  git: unexpected('git'),
+  doctor: unexpected('doctor'),
+  readSecrets: () => [],
+  ...overrides,
+});

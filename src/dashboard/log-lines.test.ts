@@ -20,6 +20,17 @@ describe('logLines', () => {
     ]);
   });
 
+  it('masks the secret values given, whatever their shape', () => {
+    expect(
+      logLines({
+        text: 'push with plain-looking-value-123\nok',
+        count: 10,
+        partial: false,
+        secrets: ['plain-looking-value-123'],
+      }),
+    ).toEqual(['push with ***', 'ok']);
+  });
+
   it('returns nothing for an empty log', () => {
     expect(logLines({ text: '', count: 10, partial: false })).toEqual([]);
   });

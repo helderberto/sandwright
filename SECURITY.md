@@ -19,7 +19,7 @@ These are in scope:
 - An agent reading, writing or reaching anything sandwright says it keeps out: your home folder, SSH keys, other repos, your shell's variables, or a token other than its own.
 - A project file in a cloned repo that widens what the sandbox gets: a mount, a path outside the repo, a token, or a sandbox choice.
 - sandwright pushing a branch that changes `.github/` or holds one of the agent's tokens.
-- A secret leaking into logs, summaries, pull requests or error messages.
+- One of the agent's tokens, or a secret in a common token shape, leaking into logs, summaries, pull requests, error messages, the dashboard or `sandwright mcp`.
 - The dashboard server reachable from outside your machine, or leaking run data it shouldn't. With `--lan`, the same goes for reaching it on your network without the token it printed.
 
 These are known limits, not vulnerabilities. The README's [Know the limits](./README.md#know-the-limits) explains each one:
@@ -28,6 +28,6 @@ These are known limits, not vulnerabilities. The README's [Know the limits](./RE
 - The agent can see the tokens you give it.
 - Issue text can steer the agent.
 - CI runs the code an agent pushes.
-- The secret scan catches common token shapes, not every secret.
+- The secret scan, and the masking in logs, the dashboard and `sandwright mcp`, catch the agent's tokens and common token shapes, not every secret.
 
 A weakness in Sandcastle, Seatbelt, Bubblewrap or Claude Code itself belongs with that project. If sandwright makes it worse, report it here too.

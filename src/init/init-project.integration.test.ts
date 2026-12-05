@@ -24,6 +24,18 @@ describe('initProject', () => {
     );
   });
 
+  it('writes an example brief that works in any repo, without skills or placeholders', async ({
+    tempDir: repo,
+  }) => {
+    await initProject(repo);
+
+    const brief = await readFile(join(repo, '.sandwright', 'briefs', 'example.md'), 'utf8');
+
+    expect(brief).toContain('README');
+    expect(brief).not.toMatch(/(^|\s)\/\w/);
+    expect(brief).not.toMatch(/<(?!\/?promise>)[^>]*>/);
+  });
+
   it('refuses to overwrite an existing .sandwright folder', async ({ tempDir: repo }) => {
     await mkdir(join(repo, '.sandwright'));
     await writeFile(join(repo, '.sandwright', 'config.json'), '{}');

@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { styleText } from 'node:util';
+import { holdStartLock, startLockFromEnv } from '#/actions';
 import {
   checkCopyPaths,
   expandHome,
@@ -13,16 +14,15 @@ import {
 } from '#/config';
 import { DOCTOR_HINT, isSetupError, withDoctorHint } from '#/doctor';
 import { prepareHost, sandboxPath, versionManagerAccess } from '#/host-setup';
-import { createExec } from '#/issues';
+import { createExec, createHostGit } from '#/exec';
+import { batchStamp } from '#/job';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
-import { runPool } from '#/pool';
 import {
   createSaveRecord,
   pruneRunRecords,
   publishedRecord,
   queuedRecord,
-  trackRun,
   type TrackedRun,
 } from '#/run-state';
 import { SANDBOX } from '#/shared';
@@ -32,8 +32,7 @@ import { agentEnv } from './agent-env.ts';
 import { MACHINE_PATHS, SEATBELT_TMPDIR } from './constants.ts';
 import { planJobs } from './plan-jobs.ts';
 import { publishReports } from './publish-reports.ts';
-
-const stampNow = () => new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
+import { runJobs } from './run-jobs.ts';
 
 // Setup problems doctor checks end with a pointer to it.
 const hinted = <T>(make: () => T): T => {
@@ -71,7 +70,8 @@ const notify = (message: string) => {
   );
 };
 
-export const runCommand = async (argv: string[]) => {
+// queued: called once this run's records are written, so a retry or continue may start again.
+const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promise<void> }) => {
   const cli = parseRunArgs({ argv, cwd: process.cwd() });
   const config = await loadConfig({ machinePath: MACHINE_PATHS.configFile, repo: cli.repo });
   const briefs =
@@ -105,10 +105,17 @@ export const runCommand = async (argv: string[]) => {
 
   const tools = {
     gh: createExec({ bin: 'gh', cwd: plan.repo }),
-    git: createExec({ bin: 'git', cwd: plan.repo }),
+    git: createHostGit(plan.repo),
   };
-  const stamp = stampNow();
-  const jobs = await planJobs({ issues: cli.issues, plan, stamp, paths, gh: tools.gh });
+  const stamp = batchStamp(new Date());
+  const jobs = await planJobs({
+    issues: cli.issues,
+    plan,
+    stamp,
+    paths,
+    gh: tools.gh,
+    branch: cli.branch,
+  });
   if (jobs.length === 0) {
     console.log('No open agent-ready issues with every blocker closed.');
     return 0;
@@ -129,9 +136,10 @@ export const runCommand = async (argv: string[]) => {
   const run = { batchId: stamp, pid: process.pid, now: new Date().toISOString() };
   const items = jobs.map((job) => ({ job, record: queuedRecord({ job, run }) }));
   await Promise.all(items.map(({ record }) => save(record)));
+  await queued();
 
-  for (const job of jobs) {
-    console.log(`start  ${job.branch}  log: ${job.logPath}`);
+  for (const { job, record } of items) {
+    console.log(`start  ${job.branch}  id: ${record.id}  log: ${job.logPath}`);
   }
   const awake = {
     enabled: keepAwakeFor({ cli: cli.keepAwake, machine: config.machine.keepAwake }),
@@ -141,9 +149,14 @@ export const runCommand = async (argv: string[]) => {
     warn: (message: string) => console.log(styleText('dim', message)),
   };
   const tracked = await keepingAwake(awake, () =>
-    runPool({ items, limit: plan.parallel }, ({ job, record }) =>
-      trackRun({ record, save, signal }, () => runner(job, signal)),
-    ),
+    runJobs({
+      items,
+      limit: plan.parallel,
+      signal,
+      runner,
+      save,
+      control: { dir: MACHINE_PATHS.controlDir, since: run.now },
+    }),
   );
   const reports = await publishReports({
     reports: jobs.map((job, i) => ({ job, outcome: outcomeOf(tracked[i]) })),
@@ -169,3 +182,9 @@ export const runCommand = async (argv: string[]) => {
   notify(`${reports.length - failed} of ${reports.length} runs finished`);
   return failed > 0 ? 1 : 0;
 };
+
+// A run that sandwright retry or continue started holds their start lock until it has queued.
+export const runCommand = (argv: string[]) =>
+  holdStartLock(startLockFromEnv({ env: process.env, dir: MACHINE_PATHS.controlDir }), (queued) =>
+    runBatch({ argv, queued }),
+  );

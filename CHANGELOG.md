@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `sandwright mcp` lets the coding agent you already use, such as Claude Code or Codex, read your runs over MCP, so you can ask it "What failed overnight, and why?" or "Review the diff of the dark-mode run". It lists runs (filtered by status, `needs_attention` or repo), reads a run's record and the tail of its log, shows a run's commits and diff against the default branch, and runs the doctor checks. It only reads, stays on your machine, masks the agent's tokens and common token shapes, and marks agent output as untrusted so your agent treats it as data. Add it to Claude Code with `claude mcp add sandwright -- sandwright mcp`; [docs/mcp.md](./docs/mcp.md) covers Codex and other clients.
+- Act on one run from any terminal, by the id `sandwright run` now prints as each run starts. `sandwright runs` lists the last seven days of runs with their ids, newest first (`--json` for scripts). `sandwright stop <run-id>` stops one run and keeps its branch, while the rest of its batch goes on; `sandwright stop --batch <batch-id>` stops a whole batch, like Ctrl-C. `sandwright retry <run-id>` runs the same brief or issue again on a fresh branch, and `sandwright continue <run-id>` gives an unfinished run more passes on its own branch (`--iterations <n>`, 10 by default). Both start in the background and print where their output goes. `sandwright discard <run-id>` deletes a run's local branch and record, but only with `--yes`: without it, it lists the commits you'd lose. None of them touches a remote branch or a pull request.
+
+### Changed
+
+- The example brief `sandwright init` writes is now a small real task that works in any repo, with no skills: it asks the agent to add a Development section to your README if it's missing. Before, it called a private skill with a placeholder, so running it as is wasted a run. Existing `.sandwright/briefs/example.md` files are left as they are.
+
+### Fixed
+
+- `sandwright retry` refuses a run that already has a pull request, instead of opening a second one for the same issue.
+- Pressing retry or continue twice no longer starts two runs on the same branch: the second is refused while the first is starting.
+- `sandwright continue`, `sandwright discard` and `sandwright run --branch` only touch branches under `sandwright/`, so `--branch main` is refused.
+- `sandwright stop --batch` no longer signals a newer process that reused the batch's process id.
+- `sandwright --help` and `sandwright doctor` include the control folder, `~/.local/state/sandwright/control/`.
+
+### Security
+
+- The dashboard and `sandwright mcp` mask the values of your agent tokens (`CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_API_KEY`, `GH_TOKEN`) in logs, errors and diffs, whatever their shape, and mask the run list again before sending it.
+- More token shapes are masked, and kept out of published branches: GitHub `ghu_` and `ghr_` tokens, npm tokens, Stripe live keys, Google API keys, Slack tokens and JWTs. Tokens with dashes, such as Claude tokens, are masked whole, not only up to the first dash.
+- Git commands sandwright runs on your machine, in a repo an agent worked in, no longer run that repo's hooks, fsmonitor or diff drivers.
+
 ## [0.7.0] - 2026-12-05
 
 ### Added

@@ -1,4 +1,4 @@
-import type { Exec } from '#/issues';
+import type { Exec } from '#/exec';
 import { applyClean } from './apply-clean.ts';
 import type { CleanPlan, WorktreeFact } from './types.ts';
 

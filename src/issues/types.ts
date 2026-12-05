@@ -1,5 +1,3 @@
-export type Exec = (args: readonly string[]) => Promise<string>;
-
 export interface Issue {
   readonly number: number;
   readonly title: string;

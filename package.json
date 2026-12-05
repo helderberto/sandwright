@@ -2,7 +2,32 @@
   "name": "sandwright",
   "version": "0.7.0",
   "private": true,
-  "description": "Trigger parallel Claude Code agents in Sandcastle sandboxes, with my skills and rules",
+  "description": "Run coding agents on your tasks in parallel, each in its own sandbox, worktree and branch",
+  "keywords": [
+    "ai-agents",
+    "coding-agents",
+    "claude-code",
+    "sandbox",
+    "sandcastle",
+    "bubblewrap",
+    "seatbelt",
+    "git-worktree",
+    "cli",
+    "mcp"
+  ],
+  "homepage": "https://github.com/helderberto/sandwright#readme",
+  "bugs": {
+    "url": "https://github.com/helderberto/sandwright/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/helderberto/sandwright.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Helder Berto",
+    "url": "https://github.com/helderberto"
+  },
   "type": "module",
   "prettier": "@helderberto/prettier-config",
   "scripts": {
@@ -58,7 +83,9 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@ai-hero/sandcastle": "0.18.0"
+    "@ai-hero/sandcastle": "0.18.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
   },
   "bin": {
     "sandwright": "bin/sandwright.js"

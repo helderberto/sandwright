@@ -1,0 +1,71 @@
+import { z } from 'zod';
+import { LOG_LINES } from '#/dashboard';
+import { RUN_ID_PATTERN } from '#/run-state';
+import { RUN_STATUS } from '#/shared';
+import {
+  DIFF_BYTES,
+  MAX_ID_LENGTH,
+  MAX_PATH_LENGTH,
+  NEEDS_ATTENTION,
+  RUN_LIMIT,
+} from './constants.ts';
+
+const runId = z
+  .string()
+  .min(1)
+  .max(MAX_ID_LENGTH)
+  .regex(RUN_ID_PATTERN, 'A run id: letters, digits, dots, dashes and underscores')
+  .describe('The run id, as list_runs returns it.');
+
+const repo = z.string().min(1).max(MAX_PATH_LENGTH);
+
+export const LIST_RUNS_INPUT = {
+  status: z
+    .enum([...Object.values(RUN_STATUS), NEEDS_ATTENTION])
+    .optional()
+    .describe(
+      `Only runs with this status. ${NEEDS_ATTENTION} means failed, incomplete, interrupted, or done with an error (such as a pull request that wasn't opened).`,
+    ),
+  repo: repo
+    .optional()
+    .describe("Only runs in this repo: its folder name (such as 'app') or its path."),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(RUN_LIMIT.max)
+    .optional()
+    .describe(`The most runs to return, newest first. Default ${RUN_LIMIT.default}.`),
+};
+
+export const RUN_ID_INPUT = { id: runId };
+
+export const READ_LOG_INPUT = {
+  id: runId,
+  lines: z
+    .number()
+    .int()
+    .min(1)
+    .max(LOG_LINES.max)
+    .optional()
+    .describe(`How many lines from the end of the log. Default ${LOG_LINES.default}.`),
+};
+
+export const GET_DIFF_INPUT = {
+  id: runId,
+  maxBytes: z
+    .number()
+    .int()
+    .min(1)
+    .max(DIFF_BYTES.max)
+    .optional()
+    .describe(`The most bytes of unified diff to return. Default ${DIFF_BYTES.default}.`),
+};
+
+export const DOCTOR_INPUT = {
+  repo: repo
+    .optional()
+    .describe(
+      "A repo to check too, by path. Default: the server's working folder, if it is a git repo.",
+    ),
+};

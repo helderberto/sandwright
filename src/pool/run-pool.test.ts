@@ -1,21 +1,39 @@
 import { runPool } from './run-pool.ts';
 
+// Lets every already-settled promise run its callbacks.
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+// Jobs the test finishes by hand, so nothing depends on timers or machine speed.
+const manualWorker = <T extends string>(names: readonly T[]) => {
+  const jobs = Object.fromEntries(
+    names.map((name) => [name, Promise.withResolvers<T>()]),
+  ) as Record<T, PromiseWithResolvers<T>>;
+  const worker = vi.fn(async (name: T) => jobs[name].promise);
+  const started = () => worker.mock.calls.map(([name]) => name);
+  const finish = async (name: T) => {
+    jobs[name].resolve(name);
+    await settle();
+  };
+  return { worker, started, finish };
+};
+
 describe('runPool', () => {
   it('never runs more than the limit at once and keeps input order', async () => {
-    let active = 0;
-    let peak = 0;
-    const worker = async (n: number) => {
-      active += 1;
-      peak = Math.max(peak, active);
-      await new Promise((resolve) => setTimeout(resolve, 5 - n));
-      active -= 1;
-      return n * 10;
-    };
+    const { worker, started, finish } = manualWorker(['a', 'b', 'c', 'd'] as const);
 
-    const results = await runPool({ items: [1, 2, 3, 4], limit: 2 }, worker);
+    const pending = runPool({ items: ['a', 'b', 'c', 'd'] as const, limit: 2 }, worker);
+    await settle();
+    expect(started()).toEqual(['a', 'b']);
 
-    expect(peak).toBe(2);
-    expect(results).toEqual([10, 20, 30, 40]);
+    await finish('b');
+    expect(started()).toEqual(['a', 'b', 'c']);
+
+    await finish('a');
+    expect(started()).toEqual(['a', 'b', 'c', 'd']);
+
+    await finish('d');
+    await finish('c');
+    await expect(pending).resolves.toEqual(['a', 'b', 'c', 'd']);
   });
 
   it('keeps going when one worker throws', async () => {
@@ -35,18 +53,17 @@ describe('runPool', () => {
 
 describe('runPool scheduling', () => {
   it('starts the next item as soon as any lane frees up', async () => {
-    const started: string[] = [];
-    const delays = { slow: 40, fast: 5, queued: 5 } as const;
-    const worker = async (name: keyof typeof delays) => {
-      started.push(name);
-      await new Promise((resolve) => setTimeout(resolve, delays[name]));
-      return name;
-    };
+    const { worker, started, finish } = manualWorker(['slow', 'fast', 'queued'] as const);
 
     const pending = runPool({ items: ['slow', 'fast', 'queued'] as const, limit: 2 }, worker);
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await settle();
+    expect(started()).toEqual(['slow', 'fast']);
 
-    expect(started).toEqual(['slow', 'fast', 'queued']);
+    await finish('fast');
+    expect(started()).toEqual(['slow', 'fast', 'queued']);
+
+    await finish('queued');
+    await finish('slow');
     await expect(pending).resolves.toEqual(['slow', 'fast', 'queued']);
   });
 });

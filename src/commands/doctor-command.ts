@@ -14,11 +14,10 @@ import { MACHINE_PATHS } from './constants.ts';
 
 const PACKAGE_JSON = fileURLToPath(new URL('../../package.json', import.meta.url));
 
-export const doctorCommand = async (argv: string[]) => {
-  const cwd = process.cwd();
-  const args = parseDoctorArgs({ argv, cwd });
+// The doctor checks on this machine, and on repo or else cwd when it's a git repo.
+export const machineDoctor = async ({ repo, cwd }: { repo: string | null; cwd: string }) => {
   const deps = createSystemDeps({ packageJson: PACKAGE_JSON });
-  const results = await runDoctor({
+  return runDoctor({
     deps,
     facts: {
       platform: process.platform,
@@ -26,10 +25,16 @@ export const doctorCommand = async (argv: string[]) => {
       nodeVersion: process.versions.node,
       hostEnv: process.env,
       paths: { ...MACHINE_PATHS, distDir: DIST_DIR },
-      repo: await resolveRepo({ repo: args.repo, cwd, exec: deps.exec }),
+      repo: await resolveRepo({ repo, cwd, exec: deps.exec }),
       timeoutMs: CHECK_TIMEOUT_MS,
     },
   });
+};
+
+export const doctorCommand = async (argv: string[]) => {
+  const cwd = process.cwd();
+  const args = parseDoctorArgs({ argv, cwd });
+  const results = await machineDoctor({ repo: args.repo, cwd });
   const color = process.stdout.isTTY === true && process.env.NO_COLOR === undefined;
   console.log(args.json ? formatJson(results) : formatReport({ results, color }));
   return exitCode(results);

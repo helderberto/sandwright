@@ -81,4 +81,23 @@ describe('trackRun', () => {
 
     expect(tracked.record).toMatchObject({ status: 'stopped', error: 'Stopped with Ctrl-C' });
   });
+
+  it('skips a run stopped before its turn came, saving it once as stopped', async () => {
+    const controller = new AbortController();
+    controller.abort(new Error('Stopped from sandwright stop'));
+    const save = vi.fn<(saved: RunRecord) => Promise<void>>(async () => {});
+    const run = vi.fn(async () => ({ commits: 1, completed: true }));
+
+    const tracked = await trackRun({ record, save, signal: controller.signal, now: clock() }, run);
+
+    expect(run).not.toHaveBeenCalled();
+    expect(tracked.outcome).toEqual(new Error('Stopped from sandwright stop'));
+    expect(tracked.record).toEqual({
+      ...record,
+      status: 'stopped',
+      finishedAt: '2026-12-05T09:31:00.000Z',
+      error: 'Stopped from sandwright stop',
+    });
+    expect(save.mock.calls).toEqual([[tracked.record]]);
+  });
 });

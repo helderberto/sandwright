@@ -23,7 +23,7 @@ npm test
 4. **Add a changelog entry** under `[Unreleased]` in [CHANGELOG.md](./CHANGELOG.md) for anything a user would notice. Write it for that user, in the section that fits: the section picks the next version.
 5. **Update the docs** the change touches. A decision that's hard to reverse gets an ADR in [docs/adr/](./docs/adr/).
 6. **Commit** in [conventional commits](https://www.conventionalcommits.org).
-7. **Open a pull request.** The template has a short checklist, and [CI](./docs/ci.md) runs the same checks as the hooks.
+7. **Open a pull request.** The template has a short checklist, and [CI](./docs/ci.md) runs the same checks as the hooks, on macOS and Linux.
 
 ## Changes that touch the sandbox
 

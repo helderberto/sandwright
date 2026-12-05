@@ -3,11 +3,12 @@
 The dashboard shows every run sandwright started in the last seven days, live, in a browser. It answers the morning questions: what finished, what needs you, and where its branch and log are.
 
 ```bash
-sandwright dashboard          # http://localhost:4477
-sandwright dashboard --lan    # also open it on your phone, on the same Wi-Fi
+sandwright dashboard              # http://localhost:4477
+sandwright dashboard --port 8080  # another port
+sandwright dashboard --lan        # also open it on your phone, on the same Wi-Fi
 ```
 
-It only reads. It never starts, stops or publishes a run, so you can open it before, during or after a batch, in another terminal.
+It only reads. It never starts, stops or publishes a run, so you can open it before, during or after a batch, in another terminal. Build its page once with `npm run dashboard:build` in the sandwright folder, and again after each update.
 
 ## Use it
 
@@ -17,6 +18,8 @@ It only reads. It never starts, stops or publishes a run, so you can open it bef
 - **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one.
 - **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues.
 - **A run's drawer** opens on click, with its brief, branch, repo and log paths, its times and process, and the log. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read.
+
+<img alt="A run's details beside the list: branch, repo, brief and log paths, times, and its log" src="./assets/screenshots/dashboard-drawer-dark.png">
 
 ### What each status means
 
@@ -80,7 +83,7 @@ Open the `.local` link, or the IP one if your phone doesn't find `.local` names.
 
 Each start makes a new token, so old links stop working. A page opened without a valid link shows "Open the link sandwright printed in the terminal". The first time, macOS may ask whether to allow incoming connections for `node`.
 
-Anyone on the network with the link can see run names, branches and logs. Use it on a network you trust.
+Anyone on the network with the link can see run names, branches and logs. Use it on a network you trust, and don't share the link. They still can't start, stop or publish a run: the dashboard only reads.
 
 ## Accessibility
 
@@ -115,7 +118,7 @@ flowchart LR
 |---|---|
 | `GET /api/health` | `{ "ok": true, "version": "…" }` |
 | `GET /api/runs` | `{ "runs": [...] }`, newest first |
-| `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, with secrets masked |
+| `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |
 | `GET /api/events` | server-sent events: `runs` with the full list on connect and on every change |
 
 Anything but `GET` gets a 405.
@@ -125,7 +128,7 @@ Anything but `GET` gets a 405.
 - **Local by default.** The server listens on `127.0.0.1` only, and answers only requests addressed to `localhost` or `127.0.0.1` on its port. A website that points its own name at your machine gets a 403.
 - **Read-only.** It can't start, stop or publish anything.
 - **Strict headers.** A content security policy allows only the dashboard's own scripts, styles and connections, with no framing and no forms.
-- **Masked secrets.** Errors and log lines pass through the same redaction as the rest of sandwright.
+- **Masked tokens.** Errors and log lines pass through the same redaction as the rest of sandwright, which masks the agent's tokens and common token shapes. A secret in another shape can still show, so treat logs as sensitive.
 - **LAN mode is opt-in**, behind a token made on each start:
 
 ```mermaid

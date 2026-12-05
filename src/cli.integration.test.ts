@@ -13,6 +13,17 @@ describe('cli', () => {
     expect(result).toMatchObject({ code: 1, stderr: expect.stringContaining('Usage:') });
   });
 
+  it('names an unknown command before the usage, and fails', async () => {
+    const result = await promisify(execFile)(process.execPath, [cli, 'nope'], {
+      env: { PATH: process.env.PATH, NODE_OPTIONS: '' },
+    }).catch((error: { code: number; stderr: string }) => error);
+
+    expect(result).toMatchObject({
+      code: 1,
+      stderr: expect.stringMatching(/^Unknown command: nope\n\n.*Usage:/s),
+    });
+  });
+
   it.each([
     ['--help'],
     ['-h'],
@@ -22,6 +33,12 @@ describe('cli', () => {
     ['dashboard', '--help'],
     ['doctor', '--help'],
     ['clean', '--help'],
+    ['runs', '--help'],
+    ['stop', '--help'],
+    ['retry', '-h'],
+    ['continue', '--help'],
+    ['discard', '--help'],
+    ['mcp', '--help'],
   ])('prints the usage and succeeds for %s', async (...args: string[]) => {
     const result = await promisify(execFile)(process.execPath, [cli, ...args], {
       env: { PATH: process.env.PATH, NODE_OPTIONS: '' },
