@@ -1,0 +1,38 @@
+import { DEFAULT_PORT } from './constants.ts';
+
+const MAX_PORT = 65_535;
+
+const parsePort = (value: string | undefined) => {
+  const port = Number(value);
+  if (value === undefined || !Number.isInteger(port) || port < 1 || port > MAX_PORT) {
+    throw new Error(`--port needs a number from 1 to ${MAX_PORT}, got ${value ?? 'nothing'}`);
+  }
+  return port;
+};
+
+export interface DashboardArgs {
+  readonly port: number;
+  readonly lan: boolean;
+}
+
+const USAGE = 'Usage: sandwright dashboard [--port <n>] [--lan]';
+
+const parse = (argv: readonly string[], parsed: DashboardArgs): DashboardArgs => {
+  const [flag, value, ...rest] = argv;
+  if (flag === undefined) {
+    return parsed;
+  }
+  if (flag === '--lan') {
+    return parse(
+      [value, ...rest].filter((arg) => arg !== undefined),
+      { ...parsed, lan: true },
+    );
+  }
+  if (flag === '--port') {
+    return parse(rest, { ...parsed, port: parsePort(value) });
+  }
+  throw new Error(`Unknown dashboard option: ${flag}. ${USAGE}`);
+};
+
+export const parseDashboardArgs = (argv: readonly string[]): DashboardArgs =>
+  parse(argv, { port: DEFAULT_PORT, lan: false });

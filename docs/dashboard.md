@@ -1,0 +1,155 @@
+# Dashboard
+
+The dashboard shows every run sandwright started in the last seven days, live, in a browser. It answers the morning questions: what finished, what needs you, and where its branch and log are.
+
+```bash
+sandwright dashboard          # http://localhost:4477
+sandwright dashboard --lan    # also open it on your phone, on the same Wi-Fi
+```
+
+It only reads. It never starts, stops or publishes a run, so you can open it before, during or after a batch, in another terminal.
+
+## Use it
+
+### What's on the page
+
+- **The summary** counts runs that are running, queued, done, and need attention. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, and what the runs needing attention are.
+- **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one.
+- **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues.
+- **A run's drawer** opens on click, with its brief, branch, repo and log paths, its times and process, and the log. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read.
+
+### What each status means
+
+| Status | Means |
+|---|---|
+| Queued | waiting for a free slot under `--parallel` |
+| Running | an agent is working in its sandbox |
+| Done | the agent printed the completion signal |
+| Incomplete | it reached `--iterations` before finishing |
+| Failed | the run hit an error, such as the sandbox failing to start |
+| Stopped | Ctrl-C or the budget stopped it, and its branch was kept |
+| Interrupted | its `sandwright run` process died without recording an end, as when the machine sleeps or a terminal closes |
+
+Failed, incomplete, stopped and interrupted runs count as **needs attention**.
+
+### Notifications and sound
+
+Turn notifications on from the bell in the header, or from the prompt above the list. The browser asks for permission only then.
+
+- You get a notification when a run finishes or needs attention, with the error's start or the commit count. When several runs of a batch land together, you get one summary instead.
+- Clicking a notification brings the tab forward and opens that run.
+- A short chime plays for runs that need attention, at most once every five seconds. The bell's menu turns sound off.
+- The tab's title counts runs that need attention, as in `(2) sandwright`, and the icon gets a dot.
+
+The chime is made in the browser, and nothing is fetched from the network.
+
+### Keyboard shortcuts
+
+Press `?` on the page for this list. Shortcuts don't fire while you type in the search box, or with Ctrl, Cmd or Alt held.
+
+| Keys | Action |
+|---|---|
+| `j` or `↓`, `k` or `↑` | next run, previous run |
+| `g`, `G` | first run, last run |
+| `Enter` or `o` | open the selected run |
+| `Esc` | close the run, or clear the search |
+| `/` | search |
+| `1` `2` `3` `4` | All, Running, Finished, Needs attention |
+| `f` | follow the log on or off |
+| `c` | copy the selected run's branch |
+| `p` | open its pull request |
+| `t` | cycle the appearance: System, Light, Dark |
+| `n` | notifications on or off |
+| `m` | sound on or off |
+
+### Appearance
+
+The header's display menu picks System, Light or Dark. System follows your operating system as it changes, and the page draws in the right theme from the first frame. The choice is kept in the browser.
+
+### On your phone
+
+`sandwright dashboard --lan` prints one link for this machine and one for each name your phone can reach it by:
+
+```text
+Dashboard (this machine): http://localhost:4477/?token=…
+On your phone (same Wi-Fi): http://my-mac.local:4477/?token=…
+                            http://192.168.1.20:4477/?token=…
+```
+
+Open the `.local` link, or the IP one if your phone doesn't find `.local` names. The layout fits a phone, down to 390 pixels wide: runs stack, and a run opens full width.
+
+Each start makes a new token, so old links stop working. A page opened without a valid link shows "Open the link sandwright printed in the terminal". The first time, macOS may ask whether to allow incoming connections for `node`.
+
+Anyone on the network with the link can see run names, branches and logs. Use it on a network you trust.
+
+## Accessibility
+
+- **Color is never the only signal.** Each status has its own icon and label as well as its color.
+- **Contrast.** Text meets WCAG AA in both themes. The clay accent is darkened for text so it passes too.
+- **Keyboard.** Everything works without a mouse, with a visible focus ring, and the shortcuts above for speed. The drawer and dialogs trap focus and close on `Esc`.
+- **Screen readers.** Controls have labels, shortcuts are announced with `aria-keyshortcuts`, and status changes are announced politely.
+- **Motion.** Pulsing dots and counting numbers stop when your system asks for reduced motion.
+- **Small screens.** It works down to 390 pixels wide, and the key hints only show on desktops with a keyboard.
+
+## How it works
+
+`sandwright run` and the dashboard never talk to each other. The run writes a small JSON file per run, and the dashboard reads those files:
+
+```mermaid
+flowchart LR
+    run["sandwright run"] -- "writes on every change" --> files["~/.local/state/sandwright/runs/*.json"]
+    run -- "agent output" --> logs["~/.local/state/sandwright/logs/*.log"]
+    files --> server["sandwright dashboard<br/>local HTTP server"]
+    logs --> server
+    server -- "/api/runs, /api/runs/:id/log" --> browser[Browser]
+    server -- "/api/events, live" --> browser
+```
+
+- **Run state.** Each run's file holds its status, branch, issue, times, commits, pull request and log path, and is replaced whole on each change, so a reader never sees half a file. Files older than seven days are removed when a run starts. A run marked running whose process has died reads as interrupted.
+- **Live updates.** The server checks the folder every second and pushes the new list over server-sent events. If the stream drops, the page polls every five seconds and reconnects.
+- **The page.** A React app in `web/`, built with Vite, Tailwind CSS and shadcn/ui into `web/dist/`, which the server serves. `npm run dashboard:build` builds it. Fonts and icons are bundled: the page loads nothing from the internet.
+
+### API
+
+| Request | Answer |
+|---|---|
+| `GET /api/health` | `{ "ok": true, "version": "…" }` |
+| `GET /api/runs` | `{ "runs": [...] }`, newest first |
+| `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, with secrets masked |
+| `GET /api/events` | server-sent events: `runs` with the full list on connect and on every change |
+
+Anything but `GET` gets a 405.
+
+### Security
+
+- **Local by default.** The server listens on `127.0.0.1` only, and answers only requests addressed to `localhost` or `127.0.0.1` on its port. A website that points its own name at your machine gets a 403.
+- **Read-only.** It can't start, stop or publish anything.
+- **Strict headers.** A content security policy allows only the dashboard's own scripts, styles and connections, with no framing and no forms.
+- **Masked secrets.** Errors and log lines pass through the same redaction as the rest of sandwright.
+- **LAN mode is opt-in**, behind a token made on each start:
+
+```mermaid
+sequenceDiagram
+    participant T as Terminal
+    participant P as Phone
+    participant S as Dashboard server
+    T->>T: sandwright dashboard --lan<br/>prints links with a fresh token
+    P->>S: GET /?token=…
+    S-->>P: 302 to /, Set-Cookie: sandwright_token (HttpOnly, SameSite=Strict)
+    P->>S: GET /, /api/runs, /api/events with the cookie
+    S-->>P: 200
+    P->>S: a request without the cookie or a valid token
+    S-->>P: 401
+```
+
+The link is plain HTTP, so someone reading traffic on the same network could see the token. [ADR 0009](./adr/0009-dashboard-lan-mode.md) explains that trade-off, and [ADR 0008](./adr/0008-local-dashboard-server.md) why the dashboard is a separate local server.
+
+## Work on it
+
+```bash
+sandwright dashboard       # the API, on port 4477
+npm run dashboard:dev      # the page with hot reload, proxying /api to port 4477
+npm run dashboard:build    # build web/dist/ for sandwright dashboard to serve
+```
+
+The page's logic, such as grouping, filters, durations, notifications and shortcuts, lives in pure functions in `web/src/lib/`, with a test beside each. `npm test` runs them with the rest. The run record's type is in `src/shared/types.ts`, and `web/src/lib/types.ts` mirrors it.

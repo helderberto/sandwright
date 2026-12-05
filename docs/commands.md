@@ -14,6 +14,8 @@ Every tool runs through an npm script, never `npx`, so only the versions pinned 
 | `npm run lint` | ESLint, which checks the [conventions](../AGENTS.md) |
 | `npm run format` | Prettier fixes every file it formats. Markdown is left as written |
 | `npm run format:check` | Prettier reports files it would change |
+| `npm run dashboard:build` | Builds the `sandwright dashboard` page into `web/dist/`. Run it after install and after each pull |
+| `npm run dashboard:dev` | Serves the dashboard page with hot reload. Run `sandwright dashboard` beside it for the API |
 | `npm run hooks:install` | Installs the git hooks below. Run it once per clone |
 | `npm run release:cut` | Moves `[Unreleased]` in `CHANGELOG.md` to a new version. [CI](./ci.md) runs it, not you |
 

@@ -1,7 +1,7 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-export const COMMAND = { run: 'run', init: 'init' } as const;
+export const COMMAND = { run: 'run', init: 'init', dashboard: 'dashboard' } as const;
 
 export const HELP_ARGS = ['--help', '-h', 'help'] as const;
 
@@ -12,6 +12,7 @@ Usage:
   sandwright run [brief.md...]     Run briefs. With none given, every .sandwright/briefs/*.md
   sandwright run --issues [n...]   Run GitHub issues: the numbers given (ready or not), or every
                                    open agent-ready issue whose blockers are closed
+  sandwright dashboard             Watch runs live in the browser (--lan: from your phone too)
   sandwright help                  Show this help (also --help, -h)
 
 Run options:
@@ -22,6 +23,11 @@ Run options:
   --model <id>         Claude model (default: claude-opus-5-5)
   --sandbox <name>     seatbelt or bwrap (default: seatbelt on macOS, bwrap elsewhere)
 
+Dashboard options:
+  --port <n>           Port (default: 4477)
+  --lan                Also open it to phones on your network, behind a link with a fresh token
+                       (default: this machine only, on 127.0.0.1)
+
 Examples:
   sandwright init
   sandwright run                                Every brief in .sandwright/briefs/
@@ -29,6 +35,8 @@ Examples:
   sandwright run --issues                       Every ready issue
   sandwright run --issues 42 43 --budget 1h     Two issues, an hour at most
   sandwright run --repo ~/code/app --model claude-sonnet-5-5
+  sandwright dashboard                          Open http://localhost:4477 to watch runs
+  sandwright dashboard --lan                    Open the printed link on your phone, same Wi-Fi
 
 Files:
   .sandwright/config.json          Project config: setup, copyToWorktree, env, defaults
@@ -41,6 +49,7 @@ Files:
 After a run:
   Each run works on its own branch, sandwright/<brief>-<time>.
   Logs: ~/.local/state/sandwright/logs/ (each run prints its tail -f command)
+  Run state: ~/.local/state/sandwright/runs/, read by sandwright dashboard
   Issue runs with commits are pushed as draft pull requests, and lose the agent-ready label.
   Ctrl-C stops every run and keeps their branches.
 
@@ -55,9 +64,9 @@ export const MACHINE_PATHS = {
   home,
   configFile: join(configDir, 'config.json'),
   envFile: join(configDir, 'env'),
-  defaultSkillsDir: join(home, 'workspace', 'agent-skills'),
   claudeHome: join(home, '.cache', 'sandwright', 'claude-home'),
   logsDir: join(home, '.local', 'state', 'sandwright', 'logs'),
+  runsDir: join(home, '.local', 'state', 'sandwright', 'runs'),
 } as const;
 
 // Seatbelt puts each sandbox's temp dir under the host's. macOS caps socket paths at 104 characters,

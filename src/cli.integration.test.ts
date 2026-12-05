@@ -13,14 +13,18 @@ describe('cli', () => {
     expect(result).toMatchObject({ code: 1, stderr: expect.stringContaining('Usage:') });
   });
 
-  it.each([['--help'], ['-h'], ['help'], ['run', '--help'], ['init', '-h']])(
-    'prints the usage and succeeds for %s',
-    async (...args: string[]) => {
-      const result = await promisify(execFile)(process.execPath, [cli, ...args], {
-        env: { PATH: process.env.PATH, NODE_OPTIONS: '' },
-      });
+  it.each([
+    ['--help'],
+    ['-h'],
+    ['help'],
+    ['run', '--help'],
+    ['init', '-h'],
+    ['dashboard', '--help'],
+  ])('prints the usage and succeeds for %s', async (...args: string[]) => {
+    const result = await promisify(execFile)(process.execPath, [cli, ...args], {
+      env: { PATH: process.env.PATH, NODE_OPTIONS: '' },
+    });
 
-      expect(result.stdout).toContain('Usage:');
-    },
-  );
+    expect(result.stdout).toContain('Usage:');
+  });
 });

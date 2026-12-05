@@ -14,6 +14,14 @@ import { prepareHost, sandboxPath, versionManagerAccess } from '#/host-setup';
 import { createExec } from '#/issues';
 import { parseRunArgs } from '#/plan';
 import { runPool } from '#/pool';
+import {
+  createSaveRecord,
+  pruneRunRecords,
+  publishedRecord,
+  queuedRecord,
+  trackRun,
+  type TrackedRun,
+} from '#/run-state';
 import { SANDBOX } from '#/shared';
 import { createSandcastleRunner } from '#/runners';
 import { formatSummary } from '#/summary';
@@ -27,6 +35,13 @@ const stampNow = () => new Date().toISOString().slice(0, 16).replace(/[-:]/g, ''
 // Parsed, not loaded: a GH_TOKEN meant for the sandbox must not replace the host's gh login.
 const readEnvFile = (path: string) =>
   existsSync(path) ? parseEnv(readFileSync(path, 'utf8')) : {};
+
+const outcomeOf = (tracked: TrackedRun | Error | undefined) => {
+  if (tracked === undefined) {
+    return new Error('No outcome');
+  }
+  return tracked instanceof Error ? tracked : tracked.outcome;
+};
 
 const notify = (message: string) => {
   execFile(
@@ -50,10 +65,10 @@ export const runCommand = async (argv: string[]) => {
   });
   const runner = createSandcastleRunner(secrets);
   const paths = {
-    skillsDir: expandHome({
-      path: config.machine.skillsDir ?? MACHINE_PATHS.defaultSkillsDir,
-      home: MACHINE_PATHS.home,
-    }),
+    skillsDir:
+      config.machine.skillsDir === undefined
+        ? null
+        : expandHome({ path: config.machine.skillsDir, home: MACHINE_PATHS.home }),
     claudeHome: MACHINE_PATHS.claudeHome,
     logsDir: MACHINE_PATHS.logsDir,
     toolchain: versionManagerAccess({ env: process.env, home: MACHINE_PATHS.home }),
@@ -69,7 +84,8 @@ export const runCommand = async (argv: string[]) => {
     gh: createExec({ bin: 'gh', cwd: plan.repo }),
     git: createExec({ bin: 'git', cwd: plan.repo }),
   };
-  const jobs = await planJobs({ issues: cli.issues, plan, stamp: stampNow(), paths, gh: tools.gh });
+  const stamp = stampNow();
+  const jobs = await planJobs({ issues: cli.issues, plan, stamp, paths, gh: tools.gh });
   if (jobs.length === 0) {
     console.log('No open agent-ready issues with every blocker closed.');
     return 0;
@@ -85,17 +101,31 @@ export const runCommand = async (argv: string[]) => {
       ? controller.signal
       : AbortSignal.any([controller.signal, AbortSignal.timeout(plan.budgetMs)]);
 
+  const save = createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn });
+  await pruneRunRecords({ dir: MACHINE_PATHS.runsDir }).catch(() => []);
+  const run = { batchId: stamp, pid: process.pid, now: new Date().toISOString() };
+  const items = jobs.map((job) => ({ job, record: queuedRecord({ job, run }) }));
+  await Promise.all(items.map(({ record }) => save(record)));
+
   for (const job of jobs) {
     console.log(`start  ${job.branch}  log: ${job.logPath}`);
   }
-  const outcomes = await runPool({ items: jobs, limit: plan.parallel }, (job) =>
-    runner(job, signal),
+  const tracked = await runPool({ items, limit: plan.parallel }, ({ job, record }) =>
+    trackRun({ record, save, signal }, () => runner(job, signal)),
   );
   const reports = await publishReports({
-    reports: jobs.map((job, i) => ({ job, outcome: outcomes[i] ?? new Error('No outcome') })),
+    reports: jobs.map((job, i) => ({ job, outcome: outcomeOf(tracked[i]) })),
     tools,
     secrets: Object.values(secrets),
   });
+  await Promise.all(
+    tracked.map((finished, i) => {
+      const pr = reports[i]?.pr;
+      return finished instanceof Error || pr === undefined
+        ? undefined
+        : save(publishedRecord({ record: finished.record, pr }));
+    }),
+  );
   console.log(formatSummary(reports).join('\n'));
 
   const failed = reports.filter(

@@ -1,4 +1,4 @@
-import type { SANDBOX } from './constants.ts';
+import type { RUN_STATUS, SANDBOX } from './constants.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
@@ -38,7 +38,7 @@ export interface Job {
   readonly model: string;
   readonly maxIterations: number;
   readonly logPath: string;
-  readonly skillsDir: string;
+  readonly skillsDir: string | null;
   readonly claudeHome: string;
   readonly toolchainMounts: readonly string[];
   readonly setup: readonly string[];
@@ -62,8 +62,33 @@ export interface ToolchainAccess {
 }
 
 export interface SetupPaths {
-  readonly skillsDir: string;
+  readonly skillsDir: string | null;
   readonly claudeHome: string;
   readonly logsDir: string;
   readonly toolchain: ToolchainAccess;
+}
+
+export type RunStatus = (typeof RUN_STATUS)[keyof typeof RUN_STATUS];
+
+// The dashboard reads these from disk. Its UI mirrors the fields, so rename none of them.
+export interface RunRecord {
+  readonly id: string;
+  readonly batchId: string;
+  readonly name: string;
+  readonly repo: string;
+  readonly branch: string;
+  readonly brief: string;
+  readonly model: string;
+  readonly sandbox: SandboxKind;
+  readonly maxIterations: number;
+  readonly issue: IssueRef | null;
+  readonly status: RunStatus;
+  readonly queuedAt: string;
+  readonly startedAt: string | null;
+  readonly finishedAt: string | null;
+  readonly commits: number | null;
+  readonly error: string | null;
+  readonly prUrl: string | null;
+  readonly logPath: string;
+  readonly pid: number;
 }

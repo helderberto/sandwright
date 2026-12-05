@@ -20,8 +20,8 @@ You need Node 24.14 or later, Claude Code, and a [sandbox](#choose-a-sandbox): m
 **1. Install**
 
 ```bash
-git clone git@github.com:helderberto/sandwright.git
-cd sandwright && npm ci && npm link
+git clone https://github.com/helderberto/sandwright.git
+cd sandwright && npm ci && npm run dashboard:build && npm link
 ```
 
 **2. Give the agents a login**
@@ -39,10 +39,20 @@ A project can keep its own token in `.sandwright/.env` instead, and `sandwright 
 
 GitHub work stays with you: `--issues` pushes and opens pull requests with your own `gh` login, on your machine.
 
+**Optional: bring your skills**
+
+To give the agents your skills, point `skillsDir` in `~/.config/sandwright/config.json` at a folder of them, such as a clone of [agent-skills](https://github.com/helderberto/agent-skills):
+
+```json
+{ "skillsDir": "~/path/to/agent-skills" }
+```
+
+Without it, the agents run with Claude Code's built-in tools only.
+
 **3. Set up a project**
 
 ```bash
-cd ~/workspace/my-app
+cd my-app
 sandwright init
 ```
 
@@ -126,7 +136,7 @@ The agent sees only what sandwright hands it:
 | What | From | How |
 |---|---|---|
 | your rules | `~/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.claude/rules` | copied into the sandbox's private home |
-| your skills | [agent-skills](https://github.com/helderberto/agent-skills) | mounted read-only, loaded as a plugin |
+| your skills, if you set `skillsDir` | a folder such as [agent-skills](https://github.com/helderberto/agent-skills) | mounted read-only, loaded as a plugin |
 | its login | `.sandwright/.env` or `~/.config/sandwright/env` | env variables |
 | your asdf installs, if you use asdf | `~/.asdf`, or `ASDF_DATA_DIR` | mounted read-only |
 | the project | its git-tracked files, plus `copyToWorktree` and `env` from `.sandwright/config.json` | its own worktree |
@@ -140,6 +150,7 @@ Nothing else gets in: not your home folder, SSH keys, other repos, or the variab
 sandwright init                          # create .sandwright/ in the current repo
 sandwright run [brief.md...] [options]   # no files: every brief in .sandwright/briefs/
 sandwright run --issues [n...] [options] # GitHub issues instead of briefs
+sandwright dashboard [--port <n>] [--lan] # watch runs in the browser, or on your phone
 ```
 
 | Option | Default | Meaning |
@@ -155,6 +166,47 @@ Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C stops every run a
 
 `sandwright --help` prints all of this, with examples and the config files.
 
+## Dashboard
+
+```bash
+sandwright dashboard   # then open http://localhost:4477
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/screenshots/dashboard-desktop-dark.png">
+  <img alt="The dashboard: a summary of running, queued, done and failed runs, then each batch's runs with status, branch, model, time and commits" src="./docs/assets/screenshots/dashboard-desktop-light.png">
+</picture>
+
+The dashboard lists every run from the last seven days: queued, running, done, incomplete, failed, stopped, or interrupted when its `sandwright run` process died. Each run shows its branch, model, commits, pull request and the tail of its log, and the list updates as runs change.
+
+It reads what `sandwright run` writes to `~/.local/state/sandwright/runs/`, so start it before, during or after a batch, in another terminal. It doesn't start or stop runs.
+
+Click a run for its details and a log that follows along:
+
+<img alt="A run's details beside the list: branch, repo, brief and log paths, times, and its log" src="./docs/assets/screenshots/dashboard-drawer-dark.png">
+
+Notifications: turn them on from the bell, or the prompt above the list, to hear about a run that finishes or needs attention while the page is in the background, with a short chime for the ones that need attention. The tab's title counts runs that need attention.
+
+Shortcuts: `j` and `k` move through the runs, `Enter` opens one, `/` searches, and `?` lists the rest.
+
+[Dashboard](./docs/dashboard.md) covers every feature, its accessibility, and how it works.
+
+It stays on your machine: the server listens on `127.0.0.1` only and answers only requests addressed to `localhost` or `127.0.0.1`. Secrets in errors and logs are masked. `--port <n>` picks another port.
+
+### Open it on your phone
+
+```bash
+sandwright dashboard --lan
+```
+
+With `--lan`, the dashboard listens on your network too, and prints a link for this machine and one for each name your phone can reach it by, such as `http://my-mac.local:4477/?token=…` or `http://192.168.1.20:4477/?token=…`. Open one on a phone on the same Wi-Fi.
+
+Each link holds a token made fresh on every start. The first visit swaps it for a cookie, and a request without either gets turned away. Ctrl-C stops the server, and the next start makes a new token, so old links stop working.
+
+Anyone on the network who gets the link can see run names, branches and logs, so use it on a network you trust, and don't share the link. The dashboard still only reads: no one can start, stop or publish a run from it.
+
+The first time, macOS may ask whether to allow incoming connections for `node`. Allow them, or the phone can't connect.
+
 ## Configuration
 
 Each setting lives in one place, chosen by whose it is:
@@ -168,7 +220,7 @@ Each setting lives in one place, chosen by whose it is:
 
 A CLI flag beats the project file, which beats the machine file, which beats the built-in default. Tokens work the same way, key by key: `.sandwright/.env`, then `~/.config/sandwright/env`, then your shell's environment.
 
-`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations` and `model`. `skillsDir` defaults to `~/workspace/agent-skills`.
+`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations` and `model`. `skillsDir` points at a folder of skills, such as a clone of [agent-skills](https://github.com/helderberto/agent-skills). Without it, the agent runs with no skills.
 
 `copyToWorktree` lists files from your checkout that a run needs but can't make itself, such as `node_modules`. `env` sets plain variables in the sandbox.
 

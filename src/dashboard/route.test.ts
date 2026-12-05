@@ -1,0 +1,89 @@
+import { isAllowedHost, lineCount, routeRequest } from './route.ts';
+
+const get = (url: string) => routeRequest({ method: 'GET', url });
+
+describe('routeRequest', () => {
+  it.each([
+    ['/api/health', { kind: 'health' }],
+    ['/api/runs', { kind: 'runs' }],
+    ['/api/runs?x=1', { kind: 'runs' }],
+    ['/api/events', { kind: 'events' }],
+    ['/api/runs/sandwright-fix-1/log', { kind: 'log', id: 'sandwright-fix-1', lines: 200 }],
+    ['/api/runs/sandwright-fix-1/log?lines=50', { kind: 'log', id: 'sandwright-fix-1', lines: 50 }],
+    ['/', { kind: 'static', pathname: '/' }],
+    ['/assets/app.js', { kind: 'static', pathname: '/assets/app.js' }],
+    ['/runs/abc', { kind: 'static', pathname: '/runs/abc' }],
+  ])('routes %s', (url, route) => {
+    expect(get(url)).toEqual(route);
+  });
+
+  it.each([
+    '/api',
+    '/api/unknown',
+    '/api/runs/a/b/log',
+    '/api/runs/..%2Fetc/log',
+    '/api/runs/%2e%2e/log',
+    '/api/runs/a%20b/log',
+  ])('finds nothing at %s', (url) => {
+    expect(get(url)).toEqual({ kind: 'notFound' });
+  });
+
+  it('allows only GET', () => {
+    expect(routeRequest({ method: 'POST', url: '/api/runs' })).toEqual({
+      kind: 'methodNotAllowed',
+    });
+  });
+
+  it.each([undefined, 'http://evil.example/api/runs', '/%E0%A4%A', '/a%00b'])(
+    'refuses a malformed target: %s',
+    (url) => {
+      expect(routeRequest({ method: 'GET', url })).toEqual({ kind: 'badRequest' });
+    },
+  );
+
+  it('keeps dot segments out of static paths', () => {
+    expect(get('/../../etc/passwd')).toEqual({ kind: 'static', pathname: '/etc/passwd' });
+  });
+});
+
+describe('isAllowedHost', () => {
+  it.each(['localhost:4477', '127.0.0.1:4477'])('allows %s', (host) => {
+    expect(isAllowedHost({ host, port: 4477 })).toBe(true);
+  });
+
+  it.each([undefined, 'localhost', 'localhost:80', 'evil.example:4477', '127.0.0.1.nip.io:4477'])(
+    'refuses %s',
+    (host) => {
+      expect(isAllowedHost({ host, port: 4477 })).toBe(false);
+    },
+  );
+});
+
+describe('isAllowedHost with LAN names', () => {
+  const hostnames = ['localhost', '127.0.0.1', 'my-mac.local', '192.168.1.20'];
+
+  it.each(['my-mac.local:4477', 'My-Mac.local:4477', '192.168.1.20:4477', 'localhost:4477'])(
+    'allows %s',
+    (host) => {
+      expect(isAllowedHost({ host, port: 4477, hostnames })).toBe(true);
+    },
+  );
+
+  it.each(['evil.example:4477', '192.168.1.21:4477', 'my-mac.local:80'])('refuses %s', (host) => {
+    expect(isAllowedHost({ host, port: 4477, hostnames })).toBe(false);
+  });
+});
+
+describe('lineCount', () => {
+  it.each([
+    [null, 200],
+    ['50', 50],
+    ['0', 200],
+    ['-3', 200],
+    ['1.5', 200],
+    ['many', 200],
+    ['999999', 2000],
+  ])('reads %s as %i', (value, count) => {
+    expect(lineCount(value)).toBe(count);
+  });
+});

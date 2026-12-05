@@ -4,3 +4,5 @@ node_modules/
 !.env.example
 .specs/*
 !.specs/issue-tracker.md
+web/dist/
+.claude/worktrees/

@@ -1,0 +1,147 @@
+import { AlertCircleIcon, GitPullRequestIcon } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { errorExcerpt } from '@/lib/format';
+import { repoName, runTitle } from '@/lib/runs';
+import type { RunRecord } from '@/lib/types';
+import { cn } from '@/lib/utils';
+
+import { BranchNode } from './branch-graph';
+import { CopyButton } from './copy-button';
+import { RunTime } from './run-time';
+import { STATUS_STYLES } from './status';
+import { StatusBadge } from './status-badge';
+
+// Run | Status | Model | Time | Commits | PR | (room for a future actions menu)
+export const ROW_GRID =
+  'lg:grid lg:grid-cols-[minmax(0,1fr)_8rem_9.5rem_5.5rem_4.5rem_2.5rem_2rem] lg:items-start lg:gap-x-4';
+
+const PrLink = ({ url, className }: { readonly url: string; readonly className?: string }) => (
+  <a
+    href={url}
+    target="_blank"
+    rel="noreferrer"
+    className={cn(
+      'inline-flex items-center gap-1 rounded-sm text-primary hover:underline',
+      className,
+    )}
+    aria-label="Open pull request"
+    onClick={(event) => {
+      event.stopPropagation();
+    }}
+  >
+    <GitPullRequestIcon className="size-3.5" aria-hidden="true" />
+    <span className="lg:sr-only">PR</span>
+  </a>
+);
+
+const Meta = ({ run }: { readonly run: RunRecord }) => (
+  <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="shrink-0 rounded-sm" tabIndex={0}>
+          {repoName(run.repo)}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent className="font-mono">{run.repo}</TooltipContent>
+    </Tooltip>
+    <span aria-hidden="true">/</span>
+    <span className="truncate font-mono text-[0.75rem] text-foreground/80">{run.branch}</span>
+    <CopyButton
+      value={run.branch}
+      label={`Copy branch ${run.branch}`}
+      className="-my-1 size-6 opacity-60 group-hover:opacity-100 focus-visible:opacity-100"
+    />
+  </div>
+);
+
+export const RunRow = ({
+  run,
+  now,
+  last,
+  selected,
+  onOpen,
+}: {
+  readonly run: RunRecord;
+  readonly now: number;
+  readonly last: boolean;
+  readonly selected: boolean;
+  readonly onOpen: (id: string) => void;
+}) => {
+  const rowRef = useRef<HTMLLIElement>(null);
+
+  useEffect(() => {
+    if (selected) {
+      rowRef.current?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [selected]);
+
+  return (
+    <li
+      ref={rowRef}
+      className="group flex scroll-my-14"
+      aria-current={selected ? 'true' : undefined}
+    >
+      <BranchNode status={run.status} last={last} />
+      <div
+        className={cn(
+          'min-w-0 flex-1 cursor-pointer rounded-lg px-3 py-3 transition-[background-color,box-shadow] duration-150 hover:bg-accent/70',
+          selected && 'bg-accent/80 shadow-[inset_0_0_0_1.5px_var(--ring)]',
+          ROW_GRID,
+        )}
+        onClick={() => {
+          onOpen(run.id);
+        }}
+      >
+        <div className="min-w-0">
+          <div className="flex items-start justify-between gap-3">
+            <button
+              type="button"
+              className="line-clamp-2 min-w-0 rounded-sm text-left text-sm leading-5 font-medium hover:underline focus-visible:outline-offset-1"
+              onClick={(event) => {
+                event.stopPropagation();
+                onOpen(run.id);
+              }}
+            >
+              {runTitle(run)}
+            </button>
+            <StatusBadge status={run.status} className="lg:hidden" />
+          </div>
+          <Meta run={run} />
+          {run.error !== null && run.status !== 'done' ? (
+            <p
+              className={cn(
+                'mt-1.5 flex items-start gap-1.5 text-xs',
+                STATUS_STYLES[run.status].text,
+              )}
+            >
+              <AlertCircleIcon className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+              <span className="line-clamp-2">{errorExcerpt(run.error)}</span>
+            </p>
+          ) : null}
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums lg:hidden">
+            <span>{run.model}</span>
+            <RunTime run={run} now={now} />
+            {run.commits === null ? null : <span>{run.commits} commits</span>}
+            {run.prUrl === null ? null : <PrLink url={run.prUrl} />}
+          </div>
+        </div>
+        <StatusBadge status={run.status} className="hidden lg:inline-flex lg:justify-self-start" />
+        <span className="hidden truncate pt-0.5 text-sm text-muted-foreground lg:block">
+          {run.model}
+        </span>
+        <span className="hidden pt-0.5 text-right text-sm tabular-nums lg:block">
+          <RunTime run={run} now={now} />
+        </span>
+        <span className="hidden pt-0.5 text-right text-sm tabular-nums lg:block">
+          {run.commits ?? <span className="text-muted-foreground">—</span>}
+        </span>
+        <span className="hidden justify-center pt-1 lg:flex">
+          {run.prUrl === null ? null : <PrLink url={run.prUrl} />}
+        </span>
+        <span className="hidden lg:block" />
+      </div>
+    </li>
+  );
+};
