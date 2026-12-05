@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-05
+
 ### Added
 
 - `sandwright dashboard` opens a live view of your runs at `http://localhost:4477`: each run's status, branch, commits, pull request and the tail of its log, updated as they change. Start it in another terminal while a batch runs, or later to look back over the last seven days. By default it listens on your machine only. It masks secrets and takes `--port <n>`. Build its page once with `npm run dashboard:build` in the sandwright folder. With `--lan` you can open it on your phone on the same Wi-Fi, through a link with a token made fresh on each start. The page can send you system notifications, with a chime, when runs finish or need attention, and takes keyboard shortcuts: press `?` to list them.
@@ -83,7 +85,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.4.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/helderberto/sandwright/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/helderberto/sandwright/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/helderberto/sandwright/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/helderberto/sandwright/compare/v0.3.0...v0.3.1
