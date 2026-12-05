@@ -1,16 +1,25 @@
 import { existsSync } from 'node:fs';
 import { createExec, createHostGit } from '#/exec';
-import { readRunRecord, readRunRecords, removeRunRecord } from '#/run-state';
+import { isProcessAlive, readRunRecord, readRunRecords, removeRunRecord } from '#/run-state';
 import { writeStopRequest } from './control.ts';
-import { isSandwrightRun } from './is-sandwright-run.ts';
+import { parseProcessStart } from './process-start.ts';
 import { spawnRun } from './spawn-run.ts';
 import { releaseStartLock, startLockPath, takeStartLock } from './start-lock.ts';
-import type { ActionDeps } from './types.ts';
+import type { ActionDeps, ProcessInfo } from './types.ts';
 
 const ps = createExec({ bin: 'ps', cwd: '/' });
 
-const isSandwrightProcess = async (pid: number) =>
-  ps(['-p', String(pid), '-o', 'command=']).then(isSandwrightRun, () => false);
+const inspectProcess = async (pid: number): Promise<ProcessInfo> => {
+  const read = await Promise.all([
+    ps(['-p', String(pid), '-o', 'command=']),
+    ps(['-p', String(pid), '-o', 'lstart=']),
+  ]).catch(() => null);
+  if (read === null) {
+    return isProcessAlive(pid) ? { kind: 'unverifiable' } : { kind: 'gone' };
+  }
+  const [command, lstart] = read;
+  return { kind: 'found', command: command.trim(), startedAt: parseProcessStart(lstart) };
+};
 
 // The real machine: run records, control requests, git, ps and process signals.
 export const createActionDeps = ({
@@ -27,7 +36,7 @@ export const createActionDeps = ({
   readRecords: () => readRunRecords({ dir: runsDir }),
   removeRecord: (id) => removeRunRecord({ dir: runsDir, id }),
   requestStop: (id) => writeStopRequest({ dir: controlDir, runId: id, now: new Date() }),
-  isSandwrightProcess,
+  inspectProcess,
   interrupt: (pid) => {
     process.kill(pid, 'SIGINT');
   },

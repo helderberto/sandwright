@@ -31,6 +31,12 @@ export interface SpawnRunInput {
   readonly startLock: string;
 }
 
+// What ps says of a pid. Unverifiable: ps is missing, or failed while the process is alive.
+export type ProcessInfo =
+  | { readonly kind: 'unverifiable' }
+  | { readonly kind: 'gone' }
+  | { readonly kind: 'found'; readonly command: string; readonly startedAt: Date | null };
+
 // Everything an action touches outside itself, so each can be tested against fakes.
 export interface ActionDeps {
   readonly logsDir: string;
@@ -39,7 +45,7 @@ export interface ActionDeps {
   readonly readRecords: () => Promise<readonly RunRecord[]>;
   readonly removeRecord: (id: string) => Promise<void>;
   readonly requestStop: (id: string) => Promise<void>;
-  readonly isSandwrightProcess: (pid: number) => Promise<boolean>;
+  readonly inspectProcess: (pid: number) => Promise<ProcessInfo>;
   readonly interrupt: (pid: number) => void;
   readonly git: (repo: string) => Exec;
   readonly spawnRun: (input: SpawnRunInput) => Promise<number>;

@@ -33,10 +33,15 @@ describe('createActionDeps', () => {
     expect(await readdir(dirs.controlDir)).toEqual(['run-a.json']);
   });
 
-  it('tells a sandwright run from any other process', async ({ tempDir }) => {
+  it("reads a process's command and start time, and knows one that has exited", async ({
+    tempDir,
+  }) => {
     const { deps } = setup(tempDir);
 
-    expect(await deps.isSandwrightProcess(process.pid)).toBe(false);
-    expect(await deps.isSandwrightProcess(2 ** 22 + 1)).toBe(false);
+    const info = await deps.inspectProcess(process.pid);
+
+    expect(info).toMatchObject({ kind: 'found', command: expect.stringContaining('node') });
+    expect(info.kind === 'found' ? info.startedAt?.getTime() : 0).toBeLessThanOrEqual(Date.now());
+    expect(await deps.inspectProcess(2 ** 22 + 1)).toEqual({ kind: 'gone' });
   });
 });
