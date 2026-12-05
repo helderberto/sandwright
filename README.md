@@ -172,6 +172,8 @@ sandwright dashboard [--port <n>] [--lan] # watch runs in the browser, or on you
 sandwright doctor [--repo <path>] [--json] # check this machine and repo are ready to run
 sandwright clean [--repo <path>] [--branches] [--force] [--yes] # remove what stopped runs left
 sandwright mcp                           # serve runs to your coding agent over MCP, read-only
+sandwright runs [--json]                 # list recent runs and their ids
+sandwright stop|retry|continue|discard <run-id> # act on one run, see Manage runs
 ```
 
 | Option | Default | Meaning |
@@ -184,7 +186,7 @@ sandwright mcp                           # serve runs to your coding agent over 
 | `--sandbox <seatbelt\|bwrap>` | `seatbelt` on macOS, `bwrap` elsewhere | Which [sandbox](#choose-a-sandbox) contains the agents |
 | `--no-keep-awake` | kept awake | Let the machine sleep while the batch runs |
 
-Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C stops every run and keeps their branches.
+Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C stops every run and keeps their branches. To stop just one, see [Manage runs](#manage-runs).
 
 While a batch runs, sandwright keeps the machine from sleeping when idle, with `caffeinate` on macOS and `systemd-inhibit` on Linux, and lets it sleep again when the batch ends. Closing a laptop's lid can still put it to sleep on battery, so plug it in for overnight runs. Turn this off with `--no-keep-awake`, or with `"keepAwake": false` in your machine config.
 
@@ -255,6 +257,25 @@ It removes each worktree with no uncommitted changes, unless a running batch is 
 `--branches` also deletes local `sandwright/` branches already merged into the default branch, with `git branch -d`. It keeps the current branch, a running run's branch, a branch still checked out in a worktree, and every unmerged branch, showing how many commits it's ahead. A branch from a squash-merged pull request counts as unmerged: delete it yourself.
 
 `--repo <path>` cleans another repo. `sandwright doctor` warns when worktrees are left over.
+
+## Manage runs
+
+Each run has an id: its branch with `-` for `/`, such as `sandwright-fix-login-20261205-0930`. `sandwright run` prints it as each run starts, and `sandwright runs` lists the last seven days of runs, newest first:
+
+```bash
+sandwright runs                                   # id, status, brief or issue, branch, age
+sandwright stop sandwright-fix-login-20261205-0930      # stop one run, keep its branch
+sandwright stop --batch 20261205-0930             # stop a whole batch, like Ctrl-C in its terminal
+sandwright retry sandwright-fix-login-20261205-0930     # same task from scratch, on a fresh branch
+sandwright continue sandwright-fix-login-20261205-0930  # 10 more passes on the same branch
+sandwright discard sandwright-fix-login-20261205-0930   # list the commits it would delete
+```
+
+- `stop` works from any terminal. The batch's other runs go on, and a run still queued is skipped.
+- `retry` and `continue` start a new `sandwright run` in the background, with the run's repo, model and sandbox, and print where its output goes. `continue` takes `--iterations <n>`, and refuses a run that's done: use `retry` for that.
+- `discard` deletes the run's local branch, even unmerged, and its record, but only with `--yes`. Without it, it lists the commits you'd lose.
+- None of them touches a remote branch or a pull request. Each refuses a run in the wrong state, such as stopping one that already ended, and says why.
+- `sandwright runs --json` prints the records, with the actions each run allows, for scripts.
 
 ## Configuration
 

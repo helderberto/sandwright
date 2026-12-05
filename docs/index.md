@@ -4,7 +4,7 @@ Start with the [README](../README.md) to set up sandwright and run your first br
 
 ## How it works
 
-- [Architecture](./architecture.md): how a batch runs, how the modules fit together, how the dashboard sees runs, and what reaches the sandbox.
+- [Architecture](./architecture.md): how a batch runs, how the modules fit together, how the dashboard sees runs, how you stop, retry, continue or discard one, and what reaches the sandbox.
 - [Dashboard](./dashboard.md): how to use the live dashboard, its shortcuts and phone access, how accessible it is, and how it works.
 - [Use sandwright from your coding agent](./mcp.md): set up `sandwright mcp` in Claude Code, Codex or another MCP client, its read-only tools, and how it handles untrusted run output.
 - [Commands](./commands.md): every npm script and git hook in this repo.
@@ -28,6 +28,7 @@ Each record states one decision and the reason for it.
 | [0007](./adr/0007-vendor-neutral-agents.md) | Keep agents vendor-neutral, with adapters added on the second agent |
 | [0008](./adr/0008-local-dashboard-server.md) | Show runs in a local dashboard that reads files the CLI writes |
 | [0009](./adr/0009-dashboard-lan-mode.md) | Open the dashboard to the LAN only on request, behind a per-start token |
+| [0010](./adr/0010-run-actions-and-control-channel.md) | Act on runs through one action layer, a control folder and detached runs |
 | [0011](./adr/0011-read-only-mcp-server.md) | Let coding agents read runs through a read-only MCP server |
 
 ## Conventions
