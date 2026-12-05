@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import { hostname, networkInterfaces } from 'node:os';
 import {
   dashboardUrls,
@@ -10,12 +9,7 @@ import {
   startDashboard,
 } from '#/dashboard';
 import { MACHINE_PATHS } from './constants.ts';
-
-const packageVersion = async () => {
-  const text = await readFile(new URL('../../package.json', import.meta.url), 'utf8');
-  const { version } = JSON.parse(text) as { version?: unknown };
-  return typeof version === 'string' ? version : 'unknown';
-};
+import { packageVersion } from './package-version.ts';
 
 const lanAccess = () => {
   const interfaces = networkInterfaces();

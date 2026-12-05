@@ -12,11 +12,10 @@ import {
   SECURITY_HEADERS,
 } from './constants.ts';
 import { streamRuns } from './events.ts';
-import { logLines } from './log-lines.ts';
-import { readLogTail } from './read-log.ts';
+import { readRunLog } from './read-run-log.ts';
 import { isAllowedHost, routeRequest } from './route.ts';
 import { fileSize, sendAuth, sendError, sendFile, sendJson } from './respond.ts';
-import { INDEX_FILE, isAppRoute, isInside, staticPath } from './static-file.ts';
+import { INDEX_FILE, isAppRoute, staticPath } from './static-file.ts';
 
 export interface DashboardOptions {
   readonly port: number;
@@ -74,12 +73,15 @@ const serveLog = async ({
   const records = await readRunRecords({ dir: options.runsDir });
   const record = records.find(({ id }) => id === route.id);
   // Only a log a record names, and only inside the logs folder, whatever the record says.
-  if (record === undefined || !isInside({ root: options.logsDir, path: record.logPath })) {
+  const lines =
+    record === undefined
+      ? null
+      : await readRunLog({ logPath: record.logPath, logsDir: options.logsDir, count: route.lines });
+  if (lines === null) {
     sendError({ res, status: 404 });
     return;
   }
-  const tail = await readLogTail({ path: record.logPath });
-  sendJson({ res, status: 200, body: { lines: logLines({ ...tail, count: route.lines }) } });
+  sendJson({ res, status: 200, body: { lines } });
 };
 
 const handle = async ({

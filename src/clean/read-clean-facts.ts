@@ -64,7 +64,8 @@ const worktreeFacts = async ({
   );
 };
 
-const defaultBranch = async (git: Exec) => {
+// The branch runs start from: origin/HEAD, or else main or master.
+export const defaultBranch = async (git: Exec) => {
   const remote = await succeeded(git(['symbolic-ref', '-q', `${REMOTES}origin/HEAD`]));
   if (remote !== null && remote !== '') {
     return { ref: remote, name: remote.slice(REMOTES.length) };
