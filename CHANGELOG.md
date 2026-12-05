@@ -16,6 +16,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The example brief `sandwright init` writes is now a small real task that works in any repo, with no skills: it asks the agent to add a Development section to your README if it's missing. Before, it called a private skill with a placeholder, so running it as is wasted a run. Existing `.sandwright/briefs/example.md` files are left as they are.
 
+### Fixed
+
+- `sandwright retry` refuses a run that already has a pull request, instead of opening a second one for the same issue.
+- Pressing retry or continue twice no longer starts two runs on the same branch: the second is refused while the first is starting.
+- `sandwright continue`, `sandwright discard` and `sandwright run --branch` only touch branches under `sandwright/`, so `--branch main` is refused.
+- `sandwright stop --batch` no longer signals a newer process that reused the batch's process id.
+- `sandwright --help` and `sandwright doctor` include the control folder, `~/.local/state/sandwright/control/`.
+
+### Security
+
+- The dashboard and `sandwright mcp` mask the values of your agent tokens (`CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_API_KEY`, `GH_TOKEN`) in logs, errors and diffs, whatever their shape, and mask the run list again before sending it.
+- More token shapes are masked, and kept out of published branches: GitHub `ghu_` and `ghr_` tokens, npm tokens, Stripe live keys, Google API keys, Slack tokens and JWTs. Tokens with dashes, such as Claude tokens, are masked whole, not only up to the first dash.
+- Git commands sandwright runs on your machine, in a repo an agent worked in, no longer run that repo's hooks, fsmonitor or diff drivers.
+
 ## [0.7.0] - 2026-12-05
 
 ### Added
