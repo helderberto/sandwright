@@ -171,6 +171,7 @@ sandwright run --issues [n...] [options] # GitHub issues instead of briefs
 sandwright dashboard [--port <n>] [--lan] # watch runs in the browser, or on your phone
 sandwright doctor [--repo <path>] [--json] # check this machine and repo are ready to run
 sandwright clean [--repo <path>] [--branches] [--force] [--yes] # remove what stopped runs left
+sandwright mcp                           # serve runs to your coding agent over MCP, read-only
 ```
 
 | Option | Default | Meaning |
@@ -229,6 +230,16 @@ Each link holds a token made fresh on every start. The first visit swaps it for 
 Anyone on the network who gets the link can see run names, branches and logs, so use it on a network you trust, and don't share the link. The dashboard still only reads: no one can start, stop or publish a run from it.
 
 The first time, macOS may ask whether to allow incoming connections for `node`. Allow them, or the phone can't connect.
+
+## Use it from your coding agent
+
+```bash
+claude mcp add sandwright -- sandwright mcp
+```
+
+`sandwright mcp` is a read-only MCP server, so Claude Code, Codex or any other MCP client can read your runs. Then ask your agent "What failed overnight, and why?" or "Review the diff of the dark-mode run": it lists runs, reads their logs and diffs, and runs the doctor checks.
+
+It only reads, stays on your machine, masks secrets, and marks agent output as untrusted. [Use sandwright from your coding agent](./docs/mcp.md) covers setup for each client, the tools and the safety details.
 
 ## Clean up
 
