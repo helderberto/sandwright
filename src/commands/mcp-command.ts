@@ -1,7 +1,7 @@
 import { stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { readRunLog } from '#/dashboard';
-import { createExec } from '#/issues';
+import { createExec } from '#/exec';
 import { parseMcpArgs, serveStdio, type McpDeps } from '#/mcp';
 import { readRunRecords } from '#/run-state';
 import { MACHINE_PATHS } from './constants.ts';

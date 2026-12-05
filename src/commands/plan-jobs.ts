@@ -1,11 +1,5 @@
-import {
-  fetchIssues,
-  fetchSpec,
-  issuePromptArgs,
-  issuePromptFile,
-  type Exec,
-  type Issue,
-} from '#/issues';
+import type { Exec } from '#/exec';
+import { fetchIssues, fetchSpec, issuePromptArgs, issuePromptFile, type Issue } from '#/issues';
 import { buildJob } from '#/job';
 import type { Job, RunPlan, SetupPaths } from '#/shared';
 

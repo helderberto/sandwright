@@ -1,5 +1,5 @@
 import { UNTRUSTED_NOTICE } from './constants.ts';
-import { fakeDeps, fakeRun } from './fakes.ts';
+import { fakeMcpDeps, fakeRun } from '#/test-support';
 import { getRun } from './get-run.ts';
 
 const record = fakeRun({
@@ -8,7 +8,7 @@ const record = fakeRun({
   error: 'Budget exceeded',
 });
 
-const deps = fakeDeps({ readRuns: async () => [record] });
+const deps = fakeMcpDeps({ readRuns: async () => [record] });
 
 describe('getRun', () => {
   it('returns the whole record, masked, fenced as untrusted', async () => {

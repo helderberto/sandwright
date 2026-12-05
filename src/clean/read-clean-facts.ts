@@ -1,6 +1,6 @@
 import { readdir, realpath } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
-import type { Exec } from '#/issues';
+import type { Exec } from '#/exec';
 import { BRANCH_PREFIX, FALLBACK_DEFAULT_BRANCHES, WORKTREES_DIR } from './constants.ts';
 import { parseWorktreeList, type ListedWorktree } from './parse-worktree-list.ts';
 import type { BranchFacts, RepoFacts, WorktreeFact } from './types.ts';

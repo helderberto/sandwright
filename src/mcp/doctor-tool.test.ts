@@ -1,6 +1,6 @@
 import type { CheckResult } from '#/doctor';
 import { doctorTool } from './doctor-tool.ts';
-import { fakeDeps } from './fakes.ts';
+import { fakeMcpDeps } from '#/test-support';
 import type { McpDeps } from './types.ts';
 
 const checks: readonly CheckResult[] = [
@@ -13,7 +13,7 @@ describe('doctorTool', () => {
   it('returns the checks as data, with a summary line each', async () => {
     const doctor = vi.fn<McpDeps['doctor']>(async () => checks);
 
-    const result = await doctorTool({ input: {}, deps: fakeDeps({ doctor }) });
+    const result = await doctorTool({ input: {}, deps: fakeMcpDeps({ doctor }) });
 
     expect(doctor).toHaveBeenCalledWith(null);
     expect(result.structuredContent).toEqual({ ok: false, checks });
@@ -34,7 +34,7 @@ describe('doctorTool', () => {
 
     const result = await doctorTool({
       input: { repo: '/home/me/code/app' },
-      deps: fakeDeps({ doctor }),
+      deps: fakeMcpDeps({ doctor }),
     });
 
     expect(doctor).toHaveBeenCalledWith('/home/me/code/app');

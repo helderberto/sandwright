@@ -1,4 +1,4 @@
-import type { Exec } from '#/issues';
+import type { Exec } from '#/exec';
 import type { RunRecord } from '#/shared';
 import type { ACTION } from './constants.ts';
 

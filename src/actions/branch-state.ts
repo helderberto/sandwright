@@ -1,6 +1,6 @@
 import { basename, dirname } from 'node:path';
 import { parseWorktreeList } from '#/clean';
-import type { Exec } from '#/issues';
+import type { Exec } from '#/exec';
 
 export interface BranchState {
   readonly exists: boolean;

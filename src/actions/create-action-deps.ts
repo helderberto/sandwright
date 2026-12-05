@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { createExec } from '#/issues';
+import { createExec } from '#/exec';
 import { readRunRecord, readRunRecords, removeRunRecord } from '#/run-state';
 import { writeStopRequest } from './control.ts';
 import { isSandwrightRun } from './is-sandwright-run.ts';

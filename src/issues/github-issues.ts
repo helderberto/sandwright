@@ -1,5 +1,6 @@
 import { ISSUE_FIELDS, LIST_LIMIT, READY_LABEL, SPEC_FIELDS } from './constants.ts';
-import type { Exec, Issue, Spec } from './types.ts';
+import type { Exec } from '#/exec';
+import type { Issue, Spec } from './types.ts';
 
 interface RawIssue {
   readonly number: number;

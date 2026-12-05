@@ -13,7 +13,7 @@ import {
 } from '#/config';
 import { DOCTOR_HINT, isSetupError, withDoctorHint } from '#/doctor';
 import { prepareHost, sandboxPath, versionManagerAccess } from '#/host-setup';
-import { createExec } from '#/issues';
+import { createExec } from '#/exec';
 import { batchStamp } from '#/job';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';

@@ -1,5 +1,5 @@
 import type { CheckResult } from '#/doctor';
-import type { Exec } from '#/issues';
+import type { Exec } from '#/exec';
 import type { RunRecord, RunStatus } from '#/shared';
 import type { NEEDS_ATTENTION } from './constants.ts';
 

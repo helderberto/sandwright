@@ -6,9 +6,8 @@ import { promisify } from 'node:util';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { writeRunRecord } from '#/run-state';
-import { it } from '#/test-support';
+import { fakeRun, it } from '#/test-support';
 import { UNTRUSTED_NOTICE } from './constants.ts';
-import { fakeRun } from './fakes.ts';
 
 const BIN = fileURLToPath(new URL('../../bin/sandwright.js', import.meta.url));
 

@@ -1,6 +1,6 @@
 import { realpath } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { createExec } from '#/issues';
+import { createExec } from '#/exec';
 import { readRunRecords } from '#/run-state';
 import { applyClean } from './apply-clean.ts';
 import { liveBranches } from './live-branches.ts';

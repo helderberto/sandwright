@@ -1,4 +1,4 @@
-import type { Exec } from '#/issues';
+import type { Exec } from '#/exec';
 import type { CleanPlan, CleanResult } from './types.ts';
 
 interface Step<T> {

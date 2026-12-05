@@ -1,4 +1,4 @@
-import { fakeDeps, fakeRun } from './fakes.ts';
+import { fakeMcpDeps, fakeRun } from './mcp-fakes.ts';
 
 describe('fakeRun', () => {
   it('builds a finished run, with the overrides given', () => {
@@ -10,12 +10,12 @@ describe('fakeRun', () => {
   });
 });
 
-describe('fakeDeps', () => {
+describe('fakeMcpDeps', () => {
   it('fails loudly for a dependency a test did not give', () => {
-    expect(() => fakeDeps().readRuns()).toThrow('readRuns was not expected in this test');
+    expect(() => fakeMcpDeps().readRuns()).toThrow('readRuns was not expected in this test');
   });
 
   it('uses the dependencies given', async () => {
-    expect(await fakeDeps({ readRuns: async () => [] }).readRuns()).toEqual([]);
+    expect(await fakeMcpDeps({ readRuns: async () => [] }).readRuns()).toEqual([]);
   });
 });

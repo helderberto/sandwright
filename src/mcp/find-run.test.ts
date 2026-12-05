@@ -1,4 +1,4 @@
-import { fakeRun } from './fakes.ts';
+import { fakeRun } from '#/test-support';
 import { findRun } from './find-run.ts';
 
 const record = fakeRun();

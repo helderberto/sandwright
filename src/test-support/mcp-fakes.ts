@@ -1,5 +1,5 @@
 import type { RunRecord } from '#/shared';
-import type { McpDeps } from './types.ts';
+import type { McpDeps } from '#/mcp';
 
 const unexpected = (name: string) => () => {
   throw new Error(`${name} was not expected in this test`);
@@ -30,7 +30,7 @@ export const fakeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
 });
 
 // For tests: deps that fail loudly unless a test gives them.
-export const fakeDeps = (overrides: Partial<McpDeps> = {}): McpDeps => ({
+export const fakeMcpDeps = (overrides: Partial<McpDeps> = {}): McpDeps => ({
   readRuns: unexpected('readRuns'),
   readLog: unexpected('readLog'),
   isDirectory: unexpected('isDirectory'),

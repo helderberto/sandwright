@@ -1,12 +1,12 @@
 import { UNTRUSTED_NOTICE } from './constants.ts';
-import { fakeDeps, fakeRun } from './fakes.ts';
+import { fakeMcpDeps, fakeRun } from '#/test-support';
 import { readLog } from './read-log.ts';
 import type { McpDeps } from './types.ts';
 
 const record = fakeRun({ status: 'failed' });
 
 const depsWith = (readLogFn: McpDeps['readLog']) =>
-  fakeDeps({ readRuns: async () => [record], readLog: readLogFn });
+  fakeMcpDeps({ readRuns: async () => [record], readLog: readLogFn });
 
 describe('readLog', () => {
   it('reads 200 lines by default, fenced as untrusted', async () => {

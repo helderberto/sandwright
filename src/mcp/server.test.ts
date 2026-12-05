@@ -1,11 +1,11 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { fakeDeps, fakeRun } from './fakes.ts';
+import { fakeMcpDeps, fakeRun } from '#/test-support';
 import { createMcpServer } from './server.ts';
 
 const record = fakeRun({ status: 'failed', error: 'Budget exceeded' });
 
-const deps = fakeDeps({
+const deps = fakeMcpDeps({
   readRuns: async () => [record],
   readLog: async () => ['last line'],
 });

@@ -1,5 +1,5 @@
 import { defaultBranch } from '#/clean';
-import type { Exec } from '#/issues';
+import type { Exec } from '#/exec';
 import { redact } from '#/shared';
 import { DIFF_BYTES, DIFF_FLAGS, HEADS, UNTRUSTED_NOTICE } from './constants.ts';
 import { findRun } from './find-run.ts';

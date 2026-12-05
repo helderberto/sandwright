@@ -1,6 +1,6 @@
-import type { Exec } from '#/issues';
+import type { Exec } from '#/exec';
 import { UNTRUSTED_NOTICE } from './constants.ts';
-import { fakeDeps, fakeRun } from './fakes.ts';
+import { fakeMcpDeps, fakeRun } from '#/test-support';
 import { getDiff } from './get-diff.ts';
 import type { McpDeps } from './types.ts';
 
@@ -43,7 +43,7 @@ const depsWith = ({
 }: {
   git?: Exec;
   isDirectory?: McpDeps['isDirectory'];
-} = {}) => fakeDeps({ readRuns: async () => [record], git: () => git, isDirectory });
+} = {}) => fakeMcpDeps({ readRuns: async () => [record], git: () => git, isDirectory });
 
 const text = (result: Awaited<ReturnType<typeof getDiff>>) => result.content[0]?.text ?? '';
 

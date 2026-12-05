@@ -1,11 +1,11 @@
 import type { RunRecord } from '#/shared';
 import { UNTRUSTED_NOTICE } from './constants.ts';
-import { fakeDeps, fakeRun } from './fakes.ts';
+import { fakeMcpDeps, fakeRun } from '#/test-support';
 import { listRuns } from './list-runs.ts';
 
 const record = fakeRun();
 
-const depsWith = (runs: readonly RunRecord[]) => fakeDeps({ readRuns: async () => runs });
+const depsWith = (runs: readonly RunRecord[]) => fakeMcpDeps({ readRuns: async () => runs });
 
 const text = (result: Awaited<ReturnType<typeof listRuns>>) => result.content[0]?.text ?? '';
 

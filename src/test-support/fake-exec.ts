@@ -1,4 +1,4 @@
-import type { Exec } from '#/issues';
+import type { Exec } from '#/exec';
 
 // A command, such as git, that answers the arguments it knows and fails on any other.
 export const fakeExec = (answers: Readonly<Record<string, string>>) =>

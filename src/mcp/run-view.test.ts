@@ -1,5 +1,5 @@
 import type { RunRecord } from '#/shared';
-import { fakeRun } from './fakes.ts';
+import { fakeRun } from '#/test-support';
 import { filterRuns, formatRun, redactRecord, runSummary } from './run-view.ts';
 
 const record = fakeRun();

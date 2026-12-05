@@ -1,5 +1,5 @@
 import { defaultBranch } from '#/clean';
-import type { Exec } from '#/issues';
+import type { Exec } from '#/exec';
 import { branchState } from './branch-state.ts';
 import { LIVE_STATUSES } from './constants.ts';
 import { loadRun } from './load-run.ts';
