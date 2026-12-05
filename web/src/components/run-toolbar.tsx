@@ -1,4 +1,5 @@
 import { SearchIcon } from 'lucide-react';
+import type { RefObject } from 'react';
 
 import { Input } from '@/components/ui/input';
 import { TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -16,18 +17,25 @@ export const RunToolbar = ({
   query,
   counts,
   onQueryChange,
+  searchRef,
 }: {
   readonly query: string;
   readonly counts: Readonly<Record<RunTab, number>>;
   readonly onQueryChange: (query: string) => void;
+  readonly searchRef: RefObject<HTMLInputElement | null>;
 }) => (
   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <TabsList
       aria-label="Filter runs by status"
       className="w-full justify-start overflow-x-auto sm:w-fit"
     >
-      {RUN_TABS.map((value) => (
-        <TabsTrigger key={value} value={value} className="flex-1 px-2.5 sm:flex-none sm:px-3">
+      {RUN_TABS.map((value, index) => (
+        <TabsTrigger
+          key={value}
+          value={value}
+          aria-keyshortcuts={String(index + 1)}
+          className="flex-1 px-2.5 sm:flex-none sm:px-3"
+        >
           {value === 'attention' ? (
             <>
               <span className="sm:hidden">Attention</span>
@@ -47,12 +55,20 @@ export const RunToolbar = ({
         aria-hidden="true"
       />
       <Input
+        ref={searchRef}
         type="search"
+        aria-keyshortcuts="/"
         value={query}
         placeholder="Search name, branch, repo, issue"
         className="pl-9"
         onChange={(event) => {
           onQueryChange(event.target.value);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            onQueryChange('');
+            event.currentTarget.blur();
+          }
         }}
       />
     </label>

@@ -21,3 +21,7 @@ export const nextThemeClass = (theme: Theme): { readonly add: Theme; readonly re
   add: theme,
   remove: theme === 'dark' ? 'light' : 'dark',
 });
+
+export const nextPreference = (preference: ThemePreference): ThemePreference =>
+  THEME_PREFERENCES[(THEME_PREFERENCES.indexOf(preference) + 1) % THEME_PREFERENCES.length] ??
+  'system';

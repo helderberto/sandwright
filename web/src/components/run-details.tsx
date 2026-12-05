@@ -46,6 +46,11 @@ export const RunDetails = ({ run, now }: { readonly run: RunRecord; readonly now
       <Row term="Repo">
         <Path value={run.repo} copy="Copy repo path" />
       </Row>
+      {run.brief === '' ? null : (
+        <Row term="Brief">
+          <Path value={run.brief} copy="Copy brief path" />
+        </Row>
+      )}
       <Row term="Log file">
         <Path value={run.logPath} copy="Copy log path" />
       </Row>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -7,10 +7,17 @@ import type { RunRecord } from '@/lib/types';
 
 const NEAR_BOTTOM_PX = 24;
 
-export const LogViewer = ({ run }: { readonly run: RunRecord }) => {
+export const LogViewer = ({
+  run,
+  follow,
+  onFollowChange,
+}: {
+  readonly run: RunRecord;
+  readonly follow: boolean;
+  readonly onFollowChange: (follow: boolean) => void;
+}) => {
   const live = run.status === 'running';
   const { lines, failed } = useRunLog({ id: run.id, live });
-  const [follow, setFollow] = useState(true);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,7 +40,12 @@ export const LogViewer = ({ run }: { readonly run: RunRecord }) => {
         </h3>
         <label className="flex items-center gap-2 text-xs text-muted-foreground">
           Follow
-          <Switch checked={follow} onCheckedChange={setFollow} aria-label="Follow the log" />
+          <Switch
+            checked={follow}
+            onCheckedChange={onFollowChange}
+            aria-label="Follow the log"
+            aria-keyshortcuts="f"
+          />
         </label>
       </div>
       <div
@@ -47,7 +59,7 @@ export const LogViewer = ({ run }: { readonly run: RunRecord }) => {
           const atBottom =
             element.scrollHeight - element.scrollTop - element.clientHeight < NEAR_BOTTOM_PX;
           if (atBottom !== follow) {
-            setFollow(atBottom);
+            onFollowChange(atBottom);
           }
         }}
       >

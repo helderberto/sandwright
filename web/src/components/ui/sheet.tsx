@@ -20,8 +20,15 @@ export const SheetContent = ({
     />
     <SheetPrimitive.Content
       data-slot="sheet-content"
+      onOpenAutoFocus={(event) => {
+        // Focus the panel itself, not its first button, so no focus ring lands on open.
+        event.preventDefault();
+        if (event.currentTarget instanceof HTMLElement) {
+          event.currentTarget.focus();
+        }
+      }}
       className={cn(
-        'fixed inset-y-0 right-0 z-50 flex h-full w-full flex-col border-l bg-background shadow-2xl shadow-black/20 transition ease-out-expo data-[state=closed]:duration-200 data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:duration-300 data-[state=open]:animate-in data-[state=open]:slide-in-from-right sm:max-w-2xl',
+        'fixed inset-y-0 right-0 z-50 outline-none flex h-full w-full flex-col border-l bg-background shadow-2xl shadow-black/20 transition ease-out-expo data-[state=closed]:duration-200 data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:duration-300 data-[state=open]:animate-in data-[state=open]:slide-in-from-right sm:max-w-2xl',
         className,
       )}
       {...props}

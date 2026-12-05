@@ -6,6 +6,7 @@ const LABELS: Readonly<Record<Connection, { readonly label: string; readonly dot
   live: { label: 'Live', dot: 'bg-[#95b987]' },
   reconnecting: { label: 'Reconnecting', dot: 'bg-[#dcab5e] animate-pulse' },
   offline: { label: 'Offline', dot: 'bg-[#f28b7f]' },
+  unauthorized: { label: 'Locked', dot: 'bg-[#dcab5e]' },
 };
 
 export const ConnectionIndicator = ({ connection }: { readonly connection: Connection }) => {

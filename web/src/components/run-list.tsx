@@ -38,10 +38,12 @@ const ColumnHeads = () => (
 const BatchGroup = ({
   batch,
   now,
+  cursorId,
   onOpen,
 }: {
   readonly batch: Batch;
   readonly now: number;
+  readonly cursorId: string | null;
   readonly onOpen: (id: string) => void;
 }) => (
   <section aria-label={`Batch ${batch.batchId}`} className="animate-in fade-in-0 duration-300">
@@ -66,6 +68,7 @@ const BatchGroup = ({
           run={run}
           now={now}
           last={index === batch.runs.length - 1}
+          selected={run.id === cursorId}
           onOpen={onOpen}
         />
       ))}
@@ -76,17 +79,25 @@ const BatchGroup = ({
 export const RunList = ({
   batches,
   now,
+  cursorId,
   onOpen,
 }: {
   readonly batches: readonly Batch[];
   readonly now: number;
+  readonly cursorId: string | null;
   readonly onOpen: (id: string) => void;
 }) => (
   <div className="rounded-xl border bg-surface p-2 pt-4 shadow-[0_1px_2px_rgb(30_26_23/0.04)] sm:p-4">
     <ColumnHeads />
     <div className="flex flex-col gap-5">
       {batches.map((batch) => (
-        <BatchGroup key={batch.batchId} batch={batch} now={now} onOpen={onOpen} />
+        <BatchGroup
+          key={batch.batchId}
+          batch={batch}
+          now={now}
+          cursorId={cursorId}
+          onOpen={onOpen}
+        />
       ))}
     </div>
   </div>

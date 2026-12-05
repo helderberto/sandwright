@@ -1,10 +1,24 @@
 import markDark from '@/assets/mark-dark.svg';
+import type { NotificationSettings } from '@/hooks/use-notification-settings';
 import type { Connection } from '@/hooks/use-runs';
+import type { ThemePreference } from '@/lib/theme';
 
 import { ConnectionIndicator } from './connection-indicator';
+import { NotifyMenu } from './notify-menu';
 import { ThemeToggle } from './theme-toggle';
 
-export const Header = ({ connection }: { readonly connection: Connection }) => (
+export const Header = ({
+  connection,
+  notifications,
+  theme,
+}: {
+  readonly connection: Connection;
+  readonly notifications: NotificationSettings;
+  readonly theme: {
+    readonly preference: ThemePreference;
+    readonly setPreference: (preference: ThemePreference) => void;
+  };
+}) => (
   <header className="sticky top-0 z-40 bg-shell text-shell-foreground">
     <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
       <a
@@ -20,7 +34,8 @@ export const Header = ({ connection }: { readonly connection: Connection }) => (
       <span className="hidden text-sm text-shell-muted sm:inline">Runs</span>
       <div className="ml-auto flex items-center gap-1.5">
         <ConnectionIndicator connection={connection} />
-        <ThemeToggle />
+        <NotifyMenu settings={notifications} />
+        <ThemeToggle preference={theme.preference} setPreference={theme.setPreference} />
       </div>
     </div>
   </header>

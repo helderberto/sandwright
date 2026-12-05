@@ -9,7 +9,6 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useTheme } from '@/hooks/use-theme';
 import { parsePreference, THEME_PREFERENCES, type ThemePreference } from '@/lib/theme';
 
 const OPTIONS: Readonly<
@@ -20,13 +19,23 @@ const OPTIONS: Readonly<
   dark: { label: 'Dark', icon: MoonIcon },
 };
 
-export const ThemeToggle = () => {
-  const { preference, setPreference } = useTheme();
+export const ThemeToggle = ({
+  preference,
+  setPreference,
+}: {
+  readonly preference: ThemePreference;
+  readonly setPreference: (preference: ThemePreference) => void;
+}) => {
   const Current = OPTIONS[preference].icon;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="shell" size="icon" aria-label={`Appearance: ${OPTIONS[preference].label}`}>
+        <Button
+          variant="shell"
+          size="icon"
+          aria-label={`Appearance: ${OPTIONS[preference].label}`}
+          aria-keyshortcuts="t"
+        >
           <Current />
         </Button>
       </DropdownMenuTrigger>

@@ -1,84 +1,102 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Header } from '@/components/header';
-import { RunList } from '@/components/run-list';
+import { KeyHints } from '@/components/key-hints';
+import { NotifyPrompt } from '@/components/notify-prompt';
 import { RunSheet } from '@/components/run-sheet';
 import { RunToolbar } from '@/components/run-toolbar';
-import { EmptyState, ErrorState, ListSkeleton, NoMatches } from '@/components/states';
+import { RunsPanel } from '@/components/runs-panel';
+import { ShortcutsDialog } from '@/components/shortcuts-dialog';
+import { ErrorState, ListSkeleton } from '@/components/states';
 import { SummarySkeleton, SummaryStrip } from '@/components/summary-strip';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { useAnnouncement } from '@/hooks/use-announcement';
+import { useAttentionBadge } from '@/hooks/use-attention-badge';
+import { useDashboardShortcuts } from '@/hooks/use-dashboard-shortcuts';
+import { useNotificationSettings } from '@/hooks/use-notification-settings';
 import { useNow } from '@/hooks/use-now';
+import { useRunNotifications } from '@/hooks/use-run-notifications';
 import { useRuns } from '@/hooks/use-runs';
+import { useTheme } from '@/hooks/use-theme';
+import { attentionCount } from '@/lib/notify';
 import { filterRuns, groupByBatch, isRunTab, RUN_TABS, tabCounts, type RunTab } from '@/lib/runs';
-import type { RunRecord } from '@/lib/types';
-
-const RunsPanel = ({
-  runs,
-  now,
-  tab,
-  query,
-  onOpen,
-  onReset,
-}: {
-  readonly runs: readonly RunRecord[];
-  readonly now: number;
-  readonly tab: RunTab;
-  readonly query: string;
-  readonly onOpen: (id: string) => void;
-  readonly onReset: () => void;
-}) => {
-  if (runs.length === 0) {
-    return <EmptyState />;
-  }
-  const visible = filterRuns(runs, { tab, query });
-  if (visible.length === 0) {
-    return <NoMatches onReset={onReset} />;
-  }
-  return <RunList batches={groupByBatch(visible)} now={now} onOpen={onOpen} />;
-};
 
 export const App = () => {
   const { runs, connection } = useRuns();
+  const theme = useTheme();
+  const notifications = useNotificationSettings();
   const [tab, setTab] = useState<RunTab>('all');
   const [query, setQuery] = useState('');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [cursorId, setCursorId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [follow, setFollow] = useState(true);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [message, announce] = useAnnouncement();
+  const searchRef = useRef<HTMLInputElement>(null);
   const now = useNow(runs?.some((run) => run.status === 'running') ?? false);
-  const selected = runs?.find((run) => run.id === selectedId) ?? null;
-  const unreachable = runs === null && connection === 'offline';
+  const batches = groupByBatch(filterRuns(runs ?? [], { tab, query }));
+  const ids = batches.flatMap((batch) => batch.runs.map((run) => run.id));
+  const cursor = runs?.find((run) => run.id === cursorId) ?? null;
+  const blocked = runs === null && (connection === 'offline' || connection === 'unauthorized');
+  const changeTab = (value: string) => {
+    if (isRunTab(value)) {
+      setTab(value);
+    }
+  };
+  const openRun = (id: string) => {
+    setCursorId(id);
+    setFollow(true);
+    setSheetOpen(true);
+  };
+
+  useRunNotifications({ runs, settings: notifications, onOpen: openRun });
+  useAttentionBadge(attentionCount(runs ?? []));
+  useDashboardShortcuts({
+    ids,
+    cursor,
+    sheetOpen,
+    helpOpen,
+    searchRef,
+    notifications,
+    preference: theme.preference,
+    setPreference: theme.setPreference,
+    setCursor: setCursorId,
+    openRun,
+    setTab: changeTab,
+    toggleFollow: () => {
+      setFollow((on) => !on);
+    },
+    setHelpOpen,
+    announce,
+  });
 
   return (
     <TooltipProvider>
-      <Header connection={connection} />
-      <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
-        {unreachable ? <ErrorState /> : null}
-        {!unreachable && runs === null ? <SummarySkeleton /> : null}
+      <Header connection={connection} notifications={notifications} theme={theme} />
+      <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16">
+        {runs === null ? null : <NotifyPrompt settings={notifications} />}
+        {blocked ? <ErrorState unauthorized={connection === 'unauthorized'} /> : null}
+        {!blocked && runs === null ? <SummarySkeleton /> : null}
         {runs === null ? null : <SummaryStrip runs={runs} now={now} />}
-        <Tabs
-          hidden={unreachable}
-          value={tab}
-          onValueChange={(value) => {
-            if (isRunTab(value)) {
-              setTab(value);
-            }
-          }}
-          className="gap-4"
-        >
-          <RunToolbar query={query} counts={tabCounts(runs ?? [])} onQueryChange={setQuery} />
+        <Tabs hidden={blocked} value={tab} onValueChange={changeTab} className="gap-4">
+          <RunToolbar
+            query={query}
+            counts={tabCounts(runs ?? [])}
+            onQueryChange={setQuery}
+            searchRef={searchRef}
+          />
           {RUN_TABS.map((value) => (
             <TabsContent key={value} value={value} className="outline-none">
-              {runs === null ? <ListSkeleton /> : null}
-              {runs === null ? null : (
+              {runs === null ? (
+                <ListSkeleton />
+              ) : (
                 <RunsPanel
-                  runs={runs}
+                  total={runs.length}
+                  batches={batches}
                   now={now}
-                  tab={tab}
-                  query={query}
-                  onOpen={(id) => {
-                    setSelectedId(id);
-                    setSheetOpen(true);
-                  }}
+                  cursorId={cursorId}
+                  onOpen={openRun}
                   onReset={() => {
                     setTab('all');
                     setQuery('');
@@ -89,10 +107,19 @@ export const App = () => {
           ))}
         </Tabs>
       </main>
+      <KeyHints
+        message={message}
+        onHelp={() => {
+          setHelpOpen(true);
+        }}
+      />
+      <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
       <RunSheet
-        run={selected}
+        run={cursor}
         open={sheetOpen}
         now={now}
+        follow={follow}
+        onFollowChange={setFollow}
         onClose={() => {
           setSheetOpen(false);
         }}

@@ -19,11 +19,15 @@ export const RunSheet = ({
   run,
   open,
   now,
+  follow,
+  onFollowChange,
   onClose,
 }: {
   readonly run: RunRecord | null;
   readonly open: boolean;
   readonly now: number;
+  readonly follow: boolean;
+  readonly onFollowChange: (follow: boolean) => void;
   readonly onClose: () => void;
 }) => (
   <Sheet
@@ -70,15 +74,7 @@ export const RunSheet = ({
             </div>
           )}
           <RunDetails run={run} now={now} />
-          {run.brief === '' ? null : (
-            <section aria-label="Brief">
-              <h3 className="pb-1.5 text-sm font-semibold">Brief</h3>
-              <p className="line-clamp-6 text-sm text-pretty whitespace-pre-line text-muted-foreground">
-                {run.brief}
-              </p>
-            </section>
-          )}
-          <LogViewer run={run} />
+          <LogViewer run={run} follow={follow} onFollowChange={onFollowChange} />
         </div>
       </SheetContent>
     )}

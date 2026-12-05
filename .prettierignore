@@ -5,3 +5,4 @@ docs/assets/
 *.md
 eslint-suppressions.json
 web/dist/
+.claude/

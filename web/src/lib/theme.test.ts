@@ -1,4 +1,4 @@
-import { nextThemeClass, parsePreference, resolveTheme } from './theme';
+import { nextPreference, nextThemeClass, parsePreference, resolveTheme } from './theme';
 
 describe('parsePreference', () => {
   it('reads a stored preference', () => {
@@ -29,5 +29,13 @@ describe('nextThemeClass', () => {
   it('names the class to add and the one to remove', () => {
     expect(nextThemeClass('dark')).toEqual({ add: 'dark', remove: 'light' });
     expect(nextThemeClass('light')).toEqual({ add: 'light', remove: 'dark' });
+  });
+});
+
+describe('nextPreference', () => {
+  it('cycles system, light, dark', () => {
+    expect(nextPreference('system')).toBe('light');
+    expect(nextPreference('light')).toBe('dark');
+    expect(nextPreference('dark')).toBe('system');
   });
 });

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
-import { EVENTS_URL, fetchRuns, parseRunsEvent } from '@/lib/api';
+import { classifyFailure, EVENTS_URL, fetchRuns, parseRunsEvent, type Failure } from '@/lib/api';
 import type { RunRecord } from '@/lib/types';
 
-export type Connection = 'connecting' | 'live' | 'reconnecting' | 'offline';
+export type Connection = 'connecting' | 'live' | 'reconnecting' | 'offline' | 'unauthorized';
 
 const POLL_MS = 5000;
 const RETRY_MS = 5000;
@@ -15,36 +15,41 @@ export interface RunsState {
 
 const connectionOf = (state: {
   readonly live: boolean;
-  readonly unreachable: boolean;
+  readonly failure: Failure | null;
   readonly loaded: boolean;
 }): Connection => {
   if (state.live) {
     return 'live';
   }
-  if (state.unreachable) {
-    return 'offline';
+  if (state.failure !== null) {
+    return state.failure;
   }
   return state.loaded ? 'reconnecting' : 'connecting';
 };
 
 // Runs pushed over server-sent events, polled every 5 s whenever the stream is down.
+// Without the token (401) it stops asking, and tries again when the window gets focus.
 export const useRuns = (): RunsState => {
   const [runs, setRuns] = useState<readonly RunRecord[] | null>(null);
   const [live, setLive] = useState(false);
-  const [unreachable, setUnreachable] = useState(false);
+  const [failure, setFailure] = useState<Failure | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [closed, setClosed] = useState(false);
+  const locked = failure === 'unauthorized';
 
   useEffect(() => {
+    if (locked) {
+      return undefined;
+    }
     const source = new EventSource(EVENTS_URL);
     const onRuns = (event: MessageEvent<string>) => {
       setRuns(parseRunsEvent(event.data));
       setLive(true);
-      setUnreachable(false);
+      setFailure(null);
     };
     const onOpen = () => {
       setLive(true);
-      setUnreachable(false);
+      setFailure(null);
     };
     const onError = () => {
       setLive(false);
@@ -62,10 +67,10 @@ export const useRuns = (): RunsState => {
       source.removeEventListener('error', onError);
       source.close();
     };
-  }, [attempt]);
+  }, [attempt, locked]);
 
   useEffect(() => {
-    if (!closed) {
+    if (!closed || locked) {
       return undefined;
     }
     const timer = window.setTimeout(() => {
@@ -75,10 +80,10 @@ export const useRuns = (): RunsState => {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [closed]);
+  }, [closed, locked]);
 
   useEffect(() => {
-    if (live) {
+    if (live || locked) {
       return undefined;
     }
     const controller = new AbortController();
@@ -86,11 +91,11 @@ export const useRuns = (): RunsState => {
       fetchRuns(controller.signal).then(
         (fresh) => {
           setRuns(fresh);
-          setUnreachable(false);
+          setFailure(null);
         },
-        () => {
+        (error: unknown) => {
           if (!controller.signal.aborted) {
-            setUnreachable(true);
+            setFailure(classifyFailure(error));
           }
         },
       );
@@ -101,7 +106,22 @@ export const useRuns = (): RunsState => {
       controller.abort();
       window.clearInterval(timer);
     };
-  }, [live]);
+  }, [live, locked, attempt]);
 
-  return { runs, connection: connectionOf({ live, unreachable, loaded: runs !== null }) };
+  useEffect(() => {
+    if (!locked) {
+      return undefined;
+    }
+    const retry = () => {
+      setFailure(null);
+      setClosed(false);
+      setAttempt((count) => count + 1);
+    };
+    window.addEventListener('focus', retry);
+    return () => {
+      window.removeEventListener('focus', retry);
+    };
+  }, [locked]);
+
+  return { runs, connection: connectionOf({ live, failure, loaded: runs !== null }) };
 };

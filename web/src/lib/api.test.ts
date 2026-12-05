@@ -1,6 +1,6 @@
 import { makeRun } from '@/test-support/make-run';
 
-import { fetchLog, fetchRuns, logUrl, parseRunsEvent } from './api';
+import { classifyFailure, fetchLog, fetchRuns, HttpError, logUrl, parseRunsEvent } from './api';
 
 describe('parseRunsEvent', () => {
   it('reads the runs out of an event payload', () => {
@@ -39,5 +39,23 @@ describe('fetchLog', () => {
       'one',
       'two',
     ]);
+  });
+});
+
+describe('classifyFailure', () => {
+  it('reads a 401 as a missing or wrong token', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(Response.json({ error: 'Unauthorized' }, { status: 401 })),
+    );
+
+    const error = await fetchRuns(new AbortController().signal).catch((caught: unknown) => caught);
+
+    expect(classifyFailure(error)).toBe('unauthorized');
+  });
+
+  it('reads any other failure as the server being unreachable', () => {
+    expect(classifyFailure(new HttpError({ url: '/api/runs', status: 502 }))).toBe('offline');
+    expect(classifyFailure(new TypeError('Failed to fetch'))).toBe('offline');
   });
 });

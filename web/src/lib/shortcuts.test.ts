@@ -1,0 +1,99 @@
+import { actionFor, moveCursor, SHORTCUT_GROUPS } from './shortcuts';
+
+const press = (key: string, extra: Partial<Parameters<typeof actionFor>[0]> = {}) =>
+  actionFor({
+    key,
+    ctrlKey: false,
+    metaKey: false,
+    altKey: false,
+    typing: false,
+    onControl: false,
+    ...extra,
+  });
+
+describe('actionFor', () => {
+  it.each([
+    ['j', 'next'],
+    ['ArrowDown', 'next'],
+    ['k', 'previous'],
+    ['ArrowUp', 'previous'],
+    ['g', 'first'],
+    ['G', 'last'],
+    ['Enter', 'open'],
+    ['o', 'open'],
+    ['/', 'search'],
+    ['1', 'tab:all'],
+    ['2', 'tab:running'],
+    ['3', 'tab:finished'],
+    ['4', 'tab:attention'],
+    ['f', 'follow'],
+    ['c', 'copy-branch'],
+    ['p', 'open-pr'],
+    ['t', 'cycle-theme'],
+    ['n', 'toggle-notifications'],
+    ['m', 'toggle-sound'],
+    ['?', 'help'],
+  ])('maps %s to %s', (key, action) => {
+    expect(press(key)).toBe(action);
+  });
+
+  it('ignores keys it does not know', () => {
+    expect(press('x')).toBeNull();
+    expect(press('5')).toBeNull();
+  });
+
+  it('ignores every key while typing', () => {
+    expect(press('j', { typing: true })).toBeNull();
+    expect(press('/', { typing: true })).toBeNull();
+  });
+
+  it('leaves browser shortcuts alone', () => {
+    expect(press('c', { ctrlKey: true })).toBeNull();
+    expect(press('t', { metaKey: true })).toBeNull();
+    expect(press('g', { altKey: true })).toBeNull();
+  });
+
+  it('lets Enter press a focused control instead of opening a run', () => {
+    expect(press('Enter', { onControl: true })).toBeNull();
+    expect(press('o', { onControl: true })).toBe('open');
+  });
+});
+
+describe('moveCursor', () => {
+  const ids = ['a', 'b', 'c'];
+
+  it('starts at the first run when nothing is selected', () => {
+    expect(moveCursor({ ids, current: null, action: 'next' })).toBe('a');
+    expect(moveCursor({ ids, current: null, action: 'previous' })).toBe('a');
+  });
+
+  it('moves one run down and up, stopping at the ends', () => {
+    expect(moveCursor({ ids, current: 'a', action: 'next' })).toBe('b');
+    expect(moveCursor({ ids, current: 'c', action: 'next' })).toBe('c');
+    expect(moveCursor({ ids, current: 'b', action: 'previous' })).toBe('a');
+    expect(moveCursor({ ids, current: 'a', action: 'previous' })).toBe('a');
+  });
+
+  it('jumps to the first and the last run', () => {
+    expect(moveCursor({ ids, current: 'b', action: 'first' })).toBe('a');
+    expect(moveCursor({ ids, current: 'b', action: 'last' })).toBe('c');
+  });
+
+  it('starts over when the selected run is no longer listed', () => {
+    expect(moveCursor({ ids, current: 'gone', action: 'next' })).toBe('a');
+  });
+
+  it('selects nothing in an empty list', () => {
+    expect(moveCursor({ ids: [], current: null, action: 'last' })).toBeNull();
+  });
+});
+
+describe('SHORTCUT_GROUPS', () => {
+  it('lists every key it maps', () => {
+    const listed = SHORTCUT_GROUPS.flatMap((group) => group.items.flatMap((item) => item.keys));
+
+    expect(listed).toEqual(
+      expect.arrayContaining(['j', 'k', 'g', 'G', 'Enter', '/', '1', '?', 't', 'n', 'm']),
+    );
+  });
+});

@@ -1,4 +1,5 @@
 import { AlertCircleIcon, GitPullRequestIcon } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { errorExcerpt } from '@/lib/format';
@@ -59,71 +60,88 @@ export const RunRow = ({
   run,
   now,
   last,
+  selected,
   onOpen,
 }: {
   readonly run: RunRecord;
   readonly now: number;
   readonly last: boolean;
+  readonly selected: boolean;
   readonly onOpen: (id: string) => void;
-}) => (
-  <li className="group flex">
-    <BranchNode status={run.status} last={last} />
-    <div
-      className={cn(
-        'min-w-0 flex-1 cursor-pointer rounded-lg px-3 py-3 transition-colors duration-150 hover:bg-accent/70',
-        ROW_GRID,
-      )}
-      onClick={() => {
-        onOpen(run.id);
-      }}
+}) => {
+  const rowRef = useRef<HTMLLIElement>(null);
+
+  useEffect(() => {
+    if (selected) {
+      rowRef.current?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [selected]);
+
+  return (
+    <li
+      ref={rowRef}
+      className="group flex scroll-my-14"
+      aria-current={selected ? 'true' : undefined}
     >
-      <div className="min-w-0">
-        <div className="flex items-start justify-between gap-3">
-          <button
-            type="button"
-            className="line-clamp-2 min-w-0 rounded-sm text-left text-sm leading-5 font-medium hover:underline focus-visible:outline-offset-1"
-            onClick={(event) => {
-              event.stopPropagation();
-              onOpen(run.id);
-            }}
-          >
-            {runTitle(run)}
-          </button>
-          <StatusBadge status={run.status} className="lg:hidden" />
+      <BranchNode status={run.status} last={last} />
+      <div
+        className={cn(
+          'min-w-0 flex-1 cursor-pointer rounded-lg px-3 py-3 transition-[background-color,box-shadow] duration-150 hover:bg-accent/70',
+          selected && 'bg-accent/80 shadow-[inset_0_0_0_1.5px_var(--ring)]',
+          ROW_GRID,
+        )}
+        onClick={() => {
+          onOpen(run.id);
+        }}
+      >
+        <div className="min-w-0">
+          <div className="flex items-start justify-between gap-3">
+            <button
+              type="button"
+              className="line-clamp-2 min-w-0 rounded-sm text-left text-sm leading-5 font-medium hover:underline focus-visible:outline-offset-1"
+              onClick={(event) => {
+                event.stopPropagation();
+                onOpen(run.id);
+              }}
+            >
+              {runTitle(run)}
+            </button>
+            <StatusBadge status={run.status} className="lg:hidden" />
+          </div>
+          <Meta run={run} />
+          {run.error !== null && run.status !== 'done' ? (
+            <p
+              className={cn(
+                'mt-1.5 flex items-start gap-1.5 text-xs',
+                STATUS_STYLES[run.status].text,
+              )}
+            >
+              <AlertCircleIcon className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+              <span className="line-clamp-2">{errorExcerpt(run.error)}</span>
+            </p>
+          ) : null}
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums lg:hidden">
+            <span>{run.model}</span>
+            <RunTime run={run} now={now} />
+            {run.commits === null ? null : <span>{run.commits} commits</span>}
+            {run.prUrl === null ? null : <PrLink url={run.prUrl} />}
+          </div>
         </div>
-        <Meta run={run} />
-        {run.error !== null && run.status !== 'done' ? (
-          <p
-            className={cn(
-              'mt-1.5 flex items-start gap-1.5 text-xs',
-              STATUS_STYLES[run.status].text,
-            )}
-          >
-            <AlertCircleIcon className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-            <span className="line-clamp-2">{errorExcerpt(run.error)}</span>
-          </p>
-        ) : null}
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums lg:hidden">
-          <span>{run.model}</span>
+        <StatusBadge status={run.status} className="hidden lg:inline-flex lg:justify-self-start" />
+        <span className="hidden truncate pt-0.5 text-sm text-muted-foreground lg:block">
+          {run.model}
+        </span>
+        <span className="hidden pt-0.5 text-right text-sm tabular-nums lg:block">
           <RunTime run={run} now={now} />
-          {run.commits === null ? null : <span>{run.commits} commits</span>}
+        </span>
+        <span className="hidden pt-0.5 text-right text-sm tabular-nums lg:block">
+          {run.commits ?? <span className="text-muted-foreground">—</span>}
+        </span>
+        <span className="hidden justify-center pt-1 lg:flex">
           {run.prUrl === null ? null : <PrLink url={run.prUrl} />}
-        </div>
+        </span>
+        <span className="hidden lg:block" />
       </div>
-      <StatusBadge status={run.status} className="hidden lg:inline-flex lg:justify-self-start" />
-      <span className="hidden truncate pt-0.5 text-sm text-muted-foreground lg:block">
-        {run.model}
-      </span>
-      <span className="hidden pt-0.5 text-right text-sm tabular-nums lg:block">
-        <RunTime run={run} now={now} />
-      </span>
-      <span className="hidden pt-0.5 text-right text-sm tabular-nums lg:block">
-        {run.commits ?? <span className="text-muted-foreground">—</span>}
-      </span>
-      <span className="hidden justify-center pt-1 lg:flex">
-        {run.prUrl === null ? null : <PrLink url={run.prUrl} />}
-      </span>
-      <span className="hidden lg:block" />
-    </div>
-  </li>
-);
+    </li>
+  );
+};

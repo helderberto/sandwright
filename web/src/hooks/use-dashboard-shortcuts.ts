@@ -1,0 +1,97 @@
+import type { RefObject } from 'react';
+
+import { moveCursor, type ShortcutAction } from '@/lib/shortcuts';
+import { nextPreference, type ThemePreference } from '@/lib/theme';
+import type { RunRecord } from '@/lib/types';
+
+import type { NotificationSettings } from './use-notification-settings';
+import { useShortcuts } from './use-shortcuts';
+
+export interface DashboardControls {
+  readonly ids: readonly string[];
+  readonly cursor: RunRecord | null;
+  readonly sheetOpen: boolean;
+  readonly helpOpen: boolean;
+  readonly searchRef: RefObject<HTMLInputElement | null>;
+  readonly notifications: NotificationSettings;
+  readonly preference: ThemePreference;
+  readonly setPreference: (preference: ThemePreference) => void;
+  readonly setCursor: (id: string | null) => void;
+  readonly openRun: (id: string) => void;
+  readonly setTab: (tab: string) => void;
+  readonly toggleFollow: () => void;
+  readonly setHelpOpen: (open: boolean) => void;
+  readonly announce: (message: string) => void;
+}
+
+// What each key does on the dashboard. Returns false for keys it leaves to the browser.
+const perform = (controls: DashboardControls, action: ShortcutAction): boolean => {
+  const { cursor, notifications } = controls;
+  if (controls.helpOpen) {
+    if (action === 'help') {
+      controls.setHelpOpen(false);
+    }
+    return action === 'help';
+  }
+  if (action === 'next' || action === 'previous' || action === 'first' || action === 'last') {
+    const id = moveCursor({ ids: controls.ids, current: cursor?.id ?? null, action });
+    controls.setCursor(id);
+    if (controls.sheetOpen && id !== null) {
+      controls.openRun(id);
+    }
+    return true;
+  }
+  if (action.startsWith('tab:')) {
+    controls.setTab(action.slice('tab:'.length));
+    return true;
+  }
+  const actions: Readonly<Record<string, () => void>> = {
+    open: () => {
+      if (cursor !== null) {
+        controls.openRun(cursor.id);
+      }
+    },
+    search: () => {
+      controls.searchRef.current?.focus();
+    },
+    follow: controls.toggleFollow,
+    'copy-branch': () => {
+      if (cursor !== null) {
+        navigator.clipboard.writeText(cursor.branch).then(
+          () => {
+            controls.announce(`Copied ${cursor.branch}`);
+          },
+          () => undefined,
+        );
+      }
+    },
+    'open-pr': () => {
+      if (cursor?.prUrl) {
+        window.open(cursor.prUrl, '_blank', 'noreferrer');
+      }
+    },
+    'cycle-theme': () => {
+      controls.setPreference(nextPreference(controls.preference));
+    },
+    'toggle-notifications': () => {
+      if (notifications.notificationsOn) {
+        notifications.disable();
+      } else {
+        notifications.enable();
+      }
+    },
+    'toggle-sound': () => {
+      notifications.setSound(!notifications.soundOn);
+      controls.announce(notifications.soundOn ? 'Sound off' : 'Sound on');
+    },
+    help: () => {
+      controls.setHelpOpen(true);
+    },
+  };
+  actions[action]?.();
+  return true;
+};
+
+export const useDashboardShortcuts = (controls: DashboardControls): void => {
+  useShortcuts((action) => perform(controls, action));
+};
