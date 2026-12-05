@@ -173,6 +173,7 @@ Nothing else gets in:
 - Issue text goes in as prompt values, which Sandcastle never runs as shell.
 - With asdf, its data folder is mounted read-only and named in `ASDF_DATA_DIR`, because its shims look for installs under a `$HOME` the sandbox replaces.
 - `copyToWorktree` is checked on disk before a run: no env file inside a copied folder, and no symlink out of the repo.
+- The repo's `.git` is mounted read-write, so the agent can commit. Sandcastle mounts its `config`, `hooks` and `info`, and each worktree's own config and pointers, read-only on top, so an agent can't plant a hook or change a remote that runs later on your machine.
 
 What comes out is checked too. Inside the run, git's own config blocks every `git push` ([ADR 0007](./adr/0007-vendor-neutral-agents.md)), so the work leaves only through sandwright.
 

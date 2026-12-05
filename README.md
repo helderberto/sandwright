@@ -15,16 +15,24 @@ sandwright run --issues --parallel 3 --budget 2h
 
 ## Quick start
 
-You need Node 24.14 or later, Claude Code, and a [sandbox](#choose-a-sandbox): macOS 14 or later has one built in.
+You need Node 24.14 or later, [Claude Code](https://docs.claude.com/en/docs/claude-code), and a [sandbox](#choose-a-sandbox): macOS 14 or later has one built in.
 
 **1. Install**
+
+sandwright isn't published to npm. You install it from a clone:
 
 ```bash
 git clone https://github.com/helderberto/sandwright.git
 cd sandwright && npm ci && npm run dashboard:build && npm link
 ```
 
+With a system-wide Node, `npm link` may need `sudo`. A version manager such as asdf or nvm avoids that.
+
+To update later, run `git pull && npm ci && npm run dashboard:build` in the same folder.
+
 **2. Give the agents a login**
+
+Install [Claude Code](https://docs.claude.com/en/docs/claude-code) if you haven't, then make a token for the agents:
 
 ```bash
 mkdir -p ~/.config/sandwright
@@ -33,23 +41,31 @@ echo 'CLAUDE_CODE_OAUTH_TOKEN=<token>' > ~/.config/sandwright/env
 chmod 600 ~/.config/sandwright/env
 ```
 
-That's the only token the agent needs.
-
-A project can keep its own token in `.sandwright/.env` instead, and `sandwright init` keeps that file out of git.
+An API key works too: put `ANTHROPIC_API_KEY=<key>` in the same file instead. That's the only secret the agent needs. A project can keep its own in `.sandwright/.env`: see [Configuration](#configuration).
 
 GitHub work stays with you: `--issues` pushes and opens pull requests with your own `gh` login, on your machine.
 
-**Optional: bring your skills**
+**3. Check your setup**
 
-To give the agents your skills, point `skillsDir` in `~/.config/sandwright/config.json` at a folder of them, such as a clone of [agent-skills](https://github.com/helderberto/agent-skills):
-
-```json
-{ "skillsDir": "~/path/to/agent-skills" }
+```bash
+sandwright doctor
 ```
 
-Without it, the agents run with Claude Code's built-in tools only.
+It checks Node, the sandbox, Claude Code and its login, your config, and, inside a repo, the project. Each problem comes with a fix:
 
-**3. Set up a project**
+```text
+✓ Sandbox: bwrap can start a sandbox
+✗ Agent login: no CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY in .sandwright/.env, ~/.config/sandwright/env, your shell environment
+    Fix: run claude setup-token, put CLAUDE_CODE_OAUTH_TOKEN=<token> in ~/.config/sandwright/env, then chmod 600 it
+! gh: not signed in: needed only for --issues
+    Fix: gh auth login
+```
+
+Run it again whenever a run fails before it starts. `--repo <path>` checks another repo, and `--json` prints the checks for scripts. It exits with 1 when a check fails; warnings alone don't. It never prints a token, only where it came from.
+
+On Linux, run sandwright as a regular user, not root: Claude Code refuses to skip permission prompts as root. Some systems stop Bubblewrap from creating a sandbox, for example when AppArmor restricts unprivileged user namespaces, as Ubuntu 24.04 can. If yours does, `sandwright doctor` says so.
+
+**4. Set up a project**
 
 ```bash
 cd my-app
@@ -65,6 +81,8 @@ This creates a `.sandwright/` folder to commit:
     └── example.md  # one Markdown brief per task
 ```
 
+Read `example.md` before your first run, because `sandwright run` runs every brief in the folder. It asks the agent to add a short Development section to your README if it's missing: a cheap way to watch one run through. Then replace it with your own tasks.
+
 A run's worktree holds only what git tracks: no `node_modules`, no `.env`. Tell sandwright how to get them in `.sandwright/config.json`:
 
 ```json
@@ -73,7 +91,7 @@ A run's worktree holds only what git tracks: no `node_modules`, no `.env`. Tell 
 
 [Set up a project](./docs/project-setup.md) has recipes for pnpm, `.env` files and local services. Already using Sandcastle? [Use sandwright with Sandcastle](./docs/with-sandcastle.md) maps your `.sandcastle/main.ts` to this file.
 
-**4. Run**
+**5. Run**
 
 ```bash
 sandwright run            # every brief in .sandwright/briefs/
@@ -90,35 +108,31 @@ failed      fix-login.md  sandwright/fix-login-20261203-2210  budget exceeded
 
 Each run starts clean: a new Claude Code process with an empty context window, in its own git worktree, so parallel runs never share memory or files. Nothing is merged for you.
 
-**5. Check your setup**
-
-```bash
-sandwright doctor
-```
-
-It checks Node, the sandbox, Claude Code and its login, your config, and, inside a repo, the project. Each problem comes with a fix:
-
-```text
-✓ Sandbox: bwrap can start a sandbox
-✗ Agent login: no CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY in .sandwright/.env, ~/.config/sandwright/env, your shell environment
-    Fix: run claude setup-token, put CLAUDE_CODE_OAUTH_TOKEN=<token> in ~/.config/sandwright/env, then chmod 600 it
-! gh: not signed in: needed only for --issues
-    Fix: gh auth login
-```
-
-Run it whenever a run fails before it starts. `--repo <path>` checks another repo, and `--json` prints the checks for scripts. It exits with 1 when a check fails; warnings alone don't. It never prints a token, only where it came from.
-
 ## Give it tasks
 
 A task is a Markdown brief you write, or a GitHub issue.
 
 ### Briefs
 
-A brief is a prompt the agent reads at the start of every iteration. Your skills come along, so a brief can be one command you already use:
+A brief is a prompt the agent reads at the start of every iteration. The one `sandwright init` writes works in any repo:
 
 ```markdown
-Run /hb:build dark-mode on the next unblocked ticket.
-When the ticket is done, print <promise>COMPLETE</promise>.
+Read the README. If it has no Development section that explains how to install
+the project and run its tests, add one, based on package.json, a Makefile or
+whatever build files the repo has. Keep it short, and only list commands that exist.
+If the section is already there and right, change nothing.
+
+Commit any change with a conventional commit message, such as
+"docs: add a Development section to the README".
+
+When you're done, print <promise>COMPLETE</promise>.
+```
+
+If you bring your [skills](#skills), a brief can be one command you already use:
+
+```markdown
+Run /build dark-mode.
+When the feature is done and its tests pass, print <promise>COMPLETE</promise>.
 ```
 
 - **One task per brief.** Each brief gets its own branch, so small briefs make small reviews.
@@ -154,31 +168,37 @@ The agent sees only what sandwright hands it:
 | What | From | How |
 |---|---|---|
 | your rules | `~/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.claude/rules` | copied into the sandbox's private home |
-| your skills, if you set `skillsDir` | a folder such as [agent-skills](https://github.com/helderberto/agent-skills) | mounted read-only, loaded as a plugin |
+| your skills, if you set [`skillsDir`](#skills) | your skills folder | mounted read-only, loaded as a plugin |
 | its login | `.sandwright/.env` or `~/.config/sandwright/env` | env variables |
 | your asdf installs, if you use asdf | `~/.asdf`, or `ASDF_DATA_DIR` | mounted read-only |
 | the project | its git-tracked files, plus `copyToWorktree` and `env` from `.sandwright/config.json` | its own worktree |
 | the task | a brief, or an issue with its spec | the prompt |
 
-Nothing else gets in: not your home folder, SSH keys, other repos, or the variables in your shell. agent-skills decides *how* the work is done. sandwright decides *where and when*: sandboxed, in parallel, while you're away.
+Nothing else gets in: not your home folder, SSH keys, other repos, or the variables in your shell. Your rules, and your skills if you set `skillsDir`, shape *how* the work is done. sandwright decides *where and when*: sandboxed, in parallel, while you're away.
 
 ## Usage
 
 ```bash
-sandwright init                          # create .sandwright/ in the current repo
-sandwright run [brief.md...] [options]   # no files: every brief in .sandwright/briefs/
-sandwright run --issues [n...] [options] # GitHub issues instead of briefs
-sandwright dashboard [--port <n>] [--lan] # watch runs in the browser, or on your phone
-sandwright doctor [--repo <path>] [--json] # check this machine and repo are ready to run
-sandwright clean [--repo <path>] [--branches] [--force] [--yes] # remove what stopped runs left
-sandwright mcp                           # serve runs to your coding agent over MCP, read-only
-sandwright runs [--json]                 # list recent runs and their ids
-sandwright stop|retry|continue|discard <run-id> # act on one run, see Manage runs
+sandwright init                                   # create .sandwright/ in the current repo
+sandwright run [brief.md...] [options]            # no files: every brief in .sandwright/briefs/
+sandwright run --issues [n...] [options]          # GitHub issues instead of briefs
+sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
+sandwright dashboard [--port <n>] [--lan]         # watch runs in the browser, or on your phone
+sandwright runs [--json]                          # list recent runs and their ids
+sandwright stop <run-id>                          # stop one run, keep its branch
+sandwright stop --batch <batch-id>                # stop a whole batch
+sandwright retry <run-id>                         # the same task again, on a fresh branch
+sandwright continue <run-id> [--iterations <n>]   # more passes on the same branch
+sandwright discard <run-id> [--yes]               # delete a run's local branch and record
+sandwright clean [--branches] [--force] [--yes]   # remove what stopped runs left behind
+sandwright mcp                                    # serve runs to your coding agent, read-only
 ```
+
+`run` takes these options:
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--repo <path>` | current folder | The repo the agents work on |
+| `--repo <path>` | current folder | The repo the agents work on. `doctor` and `clean` take it too |
 | `--parallel <n>` | `2` | How many runs go at once |
 | `--budget <2h\|30m\|90s\|none>` | none | Time limit for the whole batch. Runs still going are stopped, and their branches kept. Without one, it runs until every task is done |
 | `--iterations <n>` | `10` | Most agent passes per task |
@@ -192,80 +212,14 @@ While a batch runs, sandwright keeps the machine from sleeping when idle, with `
 
 `sandwright --help` prints all of this, with examples and the config files.
 
-## Dashboard
-
-```bash
-sandwright dashboard   # then open http://localhost:4477
-```
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/screenshots/dashboard-desktop-dark.png">
-  <img alt="The dashboard: a summary of running, queued, done and failed runs, then each batch's runs with status, branch, model, time and commits" src="./docs/assets/screenshots/dashboard-desktop-light.png">
-</picture>
-
-The dashboard lists every run from the last seven days: queued, running, done, incomplete, failed, stopped, or interrupted when its `sandwright run` process died. Each run shows its branch, model, commits, pull request and the tail of its log, and the list updates as runs change.
-
-It reads what `sandwright run` writes to `~/.local/state/sandwright/runs/`, so start it before, during or after a batch, in another terminal. It doesn't start or stop runs.
-
-Click a run for its details and a log that follows along:
-
-<img alt="A run's details beside the list: branch, repo, brief and log paths, times, and its log" src="./docs/assets/screenshots/dashboard-drawer-dark.png">
-
-Notifications: turn them on from the bell, or the prompt above the list, to hear about a run that finishes or needs attention while the page is in the background, with a short chime for the ones that need attention. The tab's title counts runs that need attention.
-
-Shortcuts: `j` and `k` move through the runs, `Enter` opens one, `/` searches, and `?` lists the rest.
-
-[Dashboard](./docs/dashboard.md) covers every feature, its accessibility, and how it works.
-
-It stays on your machine: the server listens on `127.0.0.1` only and answers only requests addressed to `localhost` or `127.0.0.1`. Secrets in errors and logs are masked. `--port <n>` picks another port.
-
-### Open it on your phone
-
-```bash
-sandwright dashboard --lan
-```
-
-With `--lan`, the dashboard listens on your network too, and prints a link for this machine and one for each name your phone can reach it by, such as `http://my-mac.local:4477/?token=…` or `http://192.168.1.20:4477/?token=…`. Open one on a phone on the same Wi-Fi.
-
-Each link holds a token made fresh on every start. The first visit swaps it for a cookie, and a request without either gets turned away. Ctrl-C stops the server, and the next start makes a new token, so old links stop working.
-
-Anyone on the network who gets the link can see run names, branches and logs, so use it on a network you trust, and don't share the link. The dashboard still only reads: no one can start, stop or publish a run from it.
-
-The first time, macOS may ask whether to allow incoming connections for `node`. Allow them, or the phone can't connect.
-
-## Use it from your coding agent
-
-```bash
-claude mcp add sandwright -- sandwright mcp
-```
-
-`sandwright mcp` is a read-only MCP server, so Claude Code, Codex or any other MCP client can read your runs. Then ask your agent "What failed overnight, and why?" or "Review the diff of the dark-mode run": it lists runs, reads their logs and diffs, and runs the doctor checks.
-
-It only reads, stays on your machine, masks secrets, and marks agent output as untrusted. [Use sandwright from your coding agent](./docs/mcp.md) covers setup for each client, the tools and the safety details.
-
-## Clean up
-
-A run that crashes, or a laptop that sleeps mid-batch, can leave worktrees behind in `.sandcastle/worktrees/`. Sandcastle also keeps a run's worktree when it has uncommitted changes. `sandwright clean` lists them:
-
-```bash
-sandwright clean           # print what it would remove, changing nothing
-sandwright clean --yes     # remove it
-```
-
-It removes each worktree with no uncommitted changes, unless a running batch is using it. A worktree with uncommitted changes is kept, with a count of its changed files: add `--force` to remove it and lose those changes.
-
-`--branches` also deletes local `sandwright/` branches already merged into the default branch, with `git branch -d`. It keeps the current branch, a running run's branch, a branch still checked out in a worktree, and every unmerged branch, showing how many commits it's ahead. A branch from a squash-merged pull request counts as unmerged: delete it yourself.
-
-`--repo <path>` cleans another repo. `sandwright doctor` warns when worktrees are left over.
-
 ## Manage runs
 
 Each run has an id: its branch with `-` for `/`, such as `sandwright-fix-login-20261205-0930`. `sandwright run` prints it as each run starts, and `sandwright runs` lists the last seven days of runs, newest first:
 
 ```bash
-sandwright runs                                   # id, status, brief or issue, branch, age
+sandwright runs                                         # id, status, brief or issue, branch, age
 sandwright stop sandwright-fix-login-20261205-0930      # stop one run, keep its branch
-sandwright stop --batch 20261205-0930             # stop a whole batch, like Ctrl-C in its terminal
+sandwright stop --batch 20261205-0930                   # stop a whole batch, like Ctrl-C in its terminal
 sandwright retry sandwright-fix-login-20261205-0930     # same task from scratch, on a fresh branch
 sandwright continue sandwright-fix-login-20261205-0930  # 10 more passes on the same branch
 sandwright discard sandwright-fix-login-20261205-0930   # list the commits it would delete
@@ -277,6 +231,49 @@ sandwright discard sandwright-fix-login-20261205-0930   # list the commits it wo
 - None of them touches a remote branch or a pull request. Each refuses a run in the wrong state, such as stopping one that already ended, and says why.
 - `sandwright runs --json` prints the records, with the actions each run allows, for scripts.
 
+## Dashboard
+
+```bash
+sandwright dashboard         # then open http://localhost:4477
+sandwright dashboard --lan   # open it on your phone too, through the link it prints
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/screenshots/dashboard-desktop-dark.png">
+  <img alt="The dashboard: a summary of running, queued, done and failed runs, then each batch's runs with status, branch, model, time and commits" src="./docs/assets/screenshots/dashboard-desktop-light.png">
+</picture>
+
+The dashboard lists every run from the last seven days, live: its status, branch, model, commits, pull request and log. It can notify you when a run finishes or needs attention, and `?` lists its keyboard shortcuts.
+
+It only reads, so start it before, during or after a batch, in another terminal. It stays on your machine unless you add `--lan`, and it masks the agent's tokens and common token shapes in errors and logs.
+
+[Dashboard](./docs/dashboard.md) covers every feature, phone access and its token, accessibility, and how it works.
+
+## Use it from your coding agent
+
+```bash
+claude mcp add sandwright -- sandwright mcp
+```
+
+`sandwright mcp` is a read-only MCP server, so Claude Code, Codex or any other MCP client can read your runs. Then ask your agent "What failed overnight, and why?" or "Review the diff of the dark-mode run": it lists runs, reads their logs and diffs, and runs the doctor checks.
+
+It only reads, stays on your machine, masks the agent's tokens and common token shapes, and marks agent output as untrusted. [Use sandwright from your coding agent](./docs/mcp.md) covers setup for each client, the tools and the safety details.
+
+## Clean up
+
+A run that crashes, or a laptop that sleeps mid-batch, can leave worktrees behind in `.sandcastle/worktrees/`. Sandcastle also keeps a run's worktree when it has uncommitted changes. `sandwright clean` lists them:
+
+```bash
+sandwright clean         # print what it would remove, changing nothing
+sandwright clean --yes   # remove it
+```
+
+It removes each worktree with no uncommitted changes, unless a running batch is using it. A worktree with uncommitted changes is kept, with a count of its changed files: add `--force` to remove it and lose those changes.
+
+`--branches` also deletes local `sandwright/` branches already merged into the default branch, with `git branch -d`. It keeps the current branch, a running run's branch, a branch still checked out in a worktree, and every unmerged branch, showing how many commits it's ahead. A branch from a squash-merged pull request counts as unmerged: delete it yourself.
+
+`--repo <path>` cleans another repo. `sandwright doctor` warns when worktrees are left over.
+
 ## Configuration
 
 Each setting lives in one place, chosen by whose it is:
@@ -286,15 +283,25 @@ Each setting lives in one place, chosen by whose it is:
 | `.sandwright/config.json` | yes | this repo's `setup` commands, `copyToWorktree`, `env` and run `defaults` |
 | `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake` and your run `defaults` |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
-| `~/.config/sandwright/env` | no | the agent's tokens: `CLAUDE_CODE_OAUTH_TOKEN`, and `GH_TOKEN` only for briefs that call `gh` themselves |
+| `~/.config/sandwright/env` | no | the agent's tokens: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`, and `GH_TOKEN` only for briefs that call `gh` themselves |
 
 A CLI flag beats the project file, which beats the machine file, which beats the built-in default. Tokens work the same way, key by key: `.sandwright/.env`, then `~/.config/sandwright/env`, then your shell's environment.
 
-`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations` and `model`. `skillsDir` points at a folder of skills, such as a clone of [agent-skills](https://github.com/helderberto/agent-skills). Without it, the agent runs with no skills. `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
+`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations` and `model`. `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
 
 `copyToWorktree` lists files from your checkout that a run needs but can't make itself, such as `node_modules`. `env` sets plain variables in the sandbox.
 
 A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push rights.
+
+### Skills
+
+Skills are optional. To give the agents yours, point `skillsDir` in `~/.config/sandwright/config.json` at a folder that Claude Code can load as a plugin, such as a clone of [agent-skills](https://github.com/helderberto/agent-skills):
+
+```json
+{ "skillsDir": "~/path/to/agent-skills" }
+```
+
+Each run mounts it read-only and loads it with `--plugin-dir`. If the folder is missing, the run stops before it starts and names it, and `sandwright doctor` checks it too. Without `skillsDir`, the agents run with Claude Code's built-in tools only.
 
 ## Choose a sandbox
 
@@ -339,6 +346,8 @@ The walls are real, but they aren't complete:
 - **Issue text is input you didn't write.** On a public repo anyone can open an issue, and its text could steer the agent. Label `agent-ready` only issues you've read. `--issues <n>` runs any issue you name.
 - **CI runs the agent's code.** A pushed branch runs your workflows. sandwright won't push a branch that changes `.github/`, but changed tests and scripts still run in CI. Keep deploy secrets in environments that need approval.
 - **The secret check is a net, not a wall.** Before pushing, sandwright scans the added lines for the agent's tokens and token-shaped strings. A secret in another shape gets through, so review each draft pull request.
+- **Masking works the same way.** Logs, the dashboard and `sandwright mcp` mask the agent's tokens and common token shapes, not every secret a log could hold.
+- **The agent writes to the repo's `.git`.** It needs to, to commit. Sandcastle mounts `.git/config`, `.git/hooks` and `.git/info` read-only, so an agent can't plant a hook or change a remote that runs later on your machine.
 - **A cloned repo can't widen access.** sandwright refuses a project file that holds a token, a secret-named env variable, a mount, a path outside the repo, a folder holding an env file, or a sandbox choice.
 - **A token without push rights is the real block.** Inside the sandbox, git's config and Claude Code's settings both block `git push`, but an agent can get around them. `--issues` pushes from your machine instead, after the run.
 
@@ -362,7 +371,7 @@ So I flipped it around. Instead of trusting the agent, trust the walls around it
 
 The walls come from [Sandcastle](https://github.com/mattpocock/sandcastle), which runs each agent in Seatbelt on macOS or Bubblewrap on Linux.
 
-On top of those walls, sandwright adds the parts I need every day: my skills and rules inside the sandbox, tasks in parallel, a budget, and a summary when it's over.
+On top of those walls, sandwright adds the parts I need every day: my rules and skills inside the sandbox, tasks in parallel, a budget, and a summary when it's over.
 
 A night with it looks like this:
 
@@ -389,7 +398,9 @@ A *wright* is a maker: a shipwright builds ships, a playwright builds plays. A s
 
 sandwright is young and built for my own setup first: Claude Code on macOS, rules in `~/AGENTS.md`, skills from agent-skills. If that's close to yours, it may work for you as is.
 
-Today a task is a Markdown brief or a GitHub issue, and the sandbox is Seatbelt or Bubblewrap. Next up, toward the goal: tasks from Jira, Linear or local `.specs/`, and a review pass after each run.
+Today a task is a Markdown brief or a GitHub issue, and the sandbox is Seatbelt or Bubblewrap. `doctor` checks your setup, the dashboard and `sandwright mcp` show your runs, `stop`, `retry`, `continue` and `discard` act on one, and `clean` tidies up after them.
+
+Next up: agents that can ask you a question mid-run and take your steering, a reviewer pass after each run, and a continuous mode that keeps picking up new tasks.
 
 ## Contributing
 

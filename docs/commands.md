@@ -2,6 +2,8 @@
 
 Every tool runs through an npm script, never `npx`, so only the versions pinned in `package-lock.json` run. Node comes from `.tool-versions`: run `asdf install` once.
 
+sandwright isn't published to npm, so `package.json` is marked `private`. You install it from a clone with `npm link`, as the [README](../README.md#quick-start) shows.
+
 ## Scripts
 
 | Script | What it does |

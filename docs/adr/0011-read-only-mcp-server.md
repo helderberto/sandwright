@@ -19,3 +19,5 @@ It uses the official TypeScript SDK, with zod for the tool schemas, both runtime
 Considered: a terminal UI. It would serve one person at one terminal and leave the reading to them.
 
 Also considered: a plugin per agent. Each vendor's format would need its own code and upkeep, for the same five reads.
+
+Note, 2026-12-05: masking covers the agent's tokens and common token shapes, not every secret.

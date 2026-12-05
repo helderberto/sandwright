@@ -2,16 +2,19 @@
 
 Start with the [README](../README.md) to set up sandwright and run your first brief. These pages explain how it works and why.
 
-## How it works
+## Use it
 
-- [Architecture](./architecture.md): how a batch runs, how the modules fit together, how the dashboard sees runs, how you stop, retry, continue or discard one, and what reaches the sandbox.
-- [Dashboard](./dashboard.md): how to use the live dashboard, its shortcuts and phone access, how accessible it is, and how it works.
-- [Use sandwright from your coding agent](./mcp.md): set up `sandwright mcp` in Claude Code, Codex or another MCP client, its read-only tools, and how it handles untrusted run output.
-- [Commands](./commands.md): every npm script and git hook in this repo.
-- [CI and releases](./ci.md): what runs on a pull request, and how a push to main cuts a release.
-- [Brand assets](./assets/README.md): the logo, icons, banners, colors and type.
 - [Set up a project](./project-setup.md): what a repo needs in `.sandwright/config.json` to build and test in the sandbox.
 - [Use sandwright with Sandcastle](./with-sandcastle.md): what each layer does, how a `.sandcastle/main.ts` maps to sandwright, and examples for Seatbelt and Bubblewrap.
+- [Dashboard](./dashboard.md): how to use the live dashboard, its shortcuts and phone access, how accessible it is, and how it works.
+- [Use sandwright from your coding agent](./mcp.md): set up `sandwright mcp` in Claude Code, Codex or another MCP client, its read-only tools, and how it handles untrusted run output.
+
+## How it's built
+
+- [Architecture](./architecture.md): how a batch runs, how the modules fit together, how the dashboard sees runs, how you stop, retry, continue or discard one, and what reaches the sandbox.
+- [Commands](./commands.md): every npm script and git hook in this repo.
+- [CI and releases](./ci.md): what runs on a pull request, on which platforms and Node versions, and how a push to main cuts a release.
+- [Brand assets](./assets/README.md): the logo, icons, banners, colors and type.
 
 ## Decisions
 
@@ -33,4 +36,4 @@ Each record states one decision and the reason for it.
 
 ## Conventions
 
-[AGENTS.md](../AGENTS.md) holds the code and docs conventions. [CONTRIBUTING.md](../CONTRIBUTING.md) walks through a change, from clone to pull request.
+[AGENTS.md](../AGENTS.md) holds the code and docs conventions. [CONTRIBUTING.md](../CONTRIBUTING.md) walks through a change, from clone to pull request. [SECURITY.md](../SECURITY.md) says how to report a vulnerability, and what counts as one. [CHANGELOG.md](../CHANGELOG.md) lists every release.
