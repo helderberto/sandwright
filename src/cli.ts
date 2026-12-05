@@ -55,6 +55,9 @@ const main = async ([command, ...rest]: string[]) => {
   if (command === COMMAND.discard) {
     return discardCommand(rest);
   }
+  if (command !== undefined) {
+    console.error(`Unknown command: ${command}\n`);
+  }
   console.error(USAGE);
   return 1;
 };
