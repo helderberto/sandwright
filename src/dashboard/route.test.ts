@@ -59,6 +59,21 @@ describe('isAllowedHost', () => {
   );
 });
 
+describe('isAllowedHost with LAN names', () => {
+  const hostnames = ['localhost', '127.0.0.1', 'my-mac.local', '192.168.1.20'];
+
+  it.each(['my-mac.local:4477', 'My-Mac.local:4477', '192.168.1.20:4477', 'localhost:4477'])(
+    'allows %s',
+    (host) => {
+      expect(isAllowedHost({ host, port: 4477, hostnames })).toBe(true);
+    },
+  );
+
+  it.each(['evil.example:4477', '192.168.1.21:4477', 'my-mac.local:80'])('refuses %s', (host) => {
+    expect(isAllowedHost({ host, port: 4477, hostnames })).toBe(false);
+  });
+});
+
 describe('lineCount', () => {
   it.each([
     [null, 200],

@@ -5,6 +5,11 @@ export const DEFAULT_PORT = 4477;
 // Loopback only: the dashboard shows repo paths, branches and logs, so it never leaves the machine.
 export const BIND_HOST = '127.0.0.1';
 
+// With --lan, every interface, so a phone on the same network can reach it, with the token.
+export const LAN_BIND_HOST = '0.0.0.0';
+
+export const TOKEN_COOKIE = 'sandwright_token';
+
 export const ALLOWED_HOSTNAMES = ['localhost', '127.0.0.1'] as const;
 
 export const LOG_LINES = { default: 200, max: 2000 } as const;
@@ -57,6 +62,16 @@ export const CONTENT_TYPES: Readonly<Record<string, string>> = {
   '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
 };
+
+export const UNAUTHORIZED_HTML = `<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><title>sandwright dashboard</title></head>
+  <body>
+    <h1>sandwright dashboard</h1>
+    <p>Open the link sandwright printed in the terminal.</p>
+  </body>
+</html>
+`;
 
 export const FALLBACK_CONTENT_TYPE = 'application/octet-stream';
 

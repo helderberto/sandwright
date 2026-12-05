@@ -14,8 +14,15 @@ export type Route =
 const LOG_ROUTE = /^\/api\/runs\/([^/]+)\/log$/;
 
 // A page on another site can point a name it controls at 127.0.0.1; its requests carry that name.
-export const isAllowedHost = ({ host, port }: { host: string | undefined; port: number }) =>
-  ALLOWED_HOSTNAMES.some((name) => host === `${name}:${port}`);
+export const isAllowedHost = ({
+  host,
+  port,
+  hostnames = ALLOWED_HOSTNAMES,
+}: {
+  host: string | undefined;
+  port: number;
+  hostnames?: readonly string[];
+}) => hostnames.some((name) => host?.toLowerCase() === `${name}:${port}`);
 
 export const lineCount = (value: string | null) => {
   const parsed = value === null ? Number.NaN : Number(value);

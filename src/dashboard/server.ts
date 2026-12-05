@@ -1,15 +1,22 @@
-import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { readRunRecords, runsSignature } from '#/run-state';
-import { BIND_HOST, MISSING_DIST_HTML, PING_MS, POLL_MS, SECURITY_HEADERS } from './constants.ts';
+import { authorize } from './auth.ts';
+import {
+  BIND_HOST,
+  LAN_BIND_HOST,
+  MISSING_DIST_HTML,
+  PING_MS,
+  POLL_MS,
+  SECURITY_HEADERS,
+} from './constants.ts';
 import { streamRuns } from './events.ts';
 import { logLines } from './log-lines.ts';
 import { readLogTail } from './read-log.ts';
 import { isAllowedHost, routeRequest } from './route.ts';
-import { contentTypeFor, INDEX_FILE, isAppRoute, isInside, staticPath } from './static-file.ts';
+import { fileSize, sendAuth, sendError, sendFile, sendJson } from './respond.ts';
+import { INDEX_FILE, isAppRoute, isInside, staticPath } from './static-file.ts';
 
 export interface DashboardOptions {
   readonly port: number;
@@ -19,45 +26,14 @@ export interface DashboardOptions {
   readonly version: string;
   readonly pollMs?: number;
   readonly pingMs?: number;
+  // Set by --lan: listen on every interface, and let in only requests with the token.
+  readonly lan?: { readonly token: string; readonly hostnames: readonly string[] } | null;
 }
 
 export interface Dashboard {
   readonly port: number;
   readonly close: () => Promise<void>;
 }
-
-const sendJson = ({
-  res,
-  status,
-  body,
-}: {
-  res: ServerResponse;
-  status: number;
-  body: unknown;
-}) => {
-  res.writeHead(status, {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store',
-  });
-  res.end(JSON.stringify(body));
-};
-
-const sendError = ({ res, status }: { res: ServerResponse; status: number }) =>
-  sendJson({ res, status, body: { error: status === 403 ? 'Forbidden' : 'Not found' } });
-
-const fileSize = async (path: string) => {
-  const info = await stat(path).catch(() => null);
-  return info?.isFile() === true ? info.size : null;
-};
-
-const sendFile = ({ res, path, size }: { res: ServerResponse; path: string; size: number }) => {
-  res.writeHead(200, {
-    'Content-Type': contentTypeFor(path),
-    'Content-Length': size,
-    'Cache-Control': 'no-cache',
-  });
-  createReadStream(path).pipe(res);
-};
 
 const serveStatic = async ({
   res,
@@ -120,8 +96,17 @@ const handle = async ({
   signal: AbortSignal;
 }) => {
   Object.entries(SECURITY_HEADERS).forEach(([name, value]) => res.setHeader(name, value));
-  if (!isAllowedHost({ host: req.headers.host, port })) {
+  const lan = options.lan ?? null;
+  if (!isAllowedHost({ host: req.headers.host, port, hostnames: lan?.hostnames })) {
     sendError({ res, status: 403 });
+    return;
+  }
+  const decision =
+    lan === null || req.url === undefined
+      ? ({ kind: 'allow' } as const)
+      : authorize({ token: lan.token, url: req.url, cookie: req.headers.cookie });
+  if (decision.kind !== 'allow') {
+    sendAuth({ res, decision, api: req.url?.startsWith('/api') === true });
     return;
   }
   const route = routeRequest({ method: req.method, url: req.url });
@@ -170,7 +155,7 @@ export const startDashboard = async (options: DashboardOptions): Promise<Dashboa
   });
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);
-    server.listen(options.port, BIND_HOST, () => resolve());
+    server.listen(options.port, options.lan ? LAN_BIND_HOST : BIND_HOST, () => resolve());
   });
   return {
     port: (server.address() as AddressInfo).port,

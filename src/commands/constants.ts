@@ -12,7 +12,7 @@ Usage:
   sandwright run [brief.md...]     Run briefs. With none given, every .sandwright/briefs/*.md
   sandwright run --issues [n...]   Run GitHub issues: the numbers given (ready or not), or every
                                    open agent-ready issue whose blockers are closed
-  sandwright dashboard             Watch runs live in the browser, on this machine only
+  sandwright dashboard             Watch runs live in the browser (--lan: from your phone too)
   sandwright help                  Show this help (also --help, -h)
 
 Run options:
@@ -24,7 +24,9 @@ Run options:
   --sandbox <name>     seatbelt or bwrap (default: seatbelt on macOS, bwrap elsewhere)
 
 Dashboard options:
-  --port <n>           Port on 127.0.0.1 (default: 4477)
+  --port <n>           Port (default: 4477)
+  --lan                Also open it to phones on your network, behind a link with a fresh token
+                       (default: this machine only, on 127.0.0.1)
 
 Examples:
   sandwright init
@@ -34,6 +36,7 @@ Examples:
   sandwright run --issues 42 43 --budget 1h     Two issues, an hour at most
   sandwright run --repo ~/code/app --model claude-sonnet-5-5
   sandwright dashboard                          Open http://localhost:4477 to watch runs
+  sandwright dashboard --lan                    Open the printed link on your phone, same Wi-Fi
 
 Files:
   .sandwright/config.json          Project config: setup, copyToWorktree, env, defaults

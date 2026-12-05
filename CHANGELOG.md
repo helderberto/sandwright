@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `sandwright dashboard` opens a live view of your runs at `http://localhost:4477`: each run's status, branch, commits, pull request and the tail of its log, updated as they change. Start it in another terminal while a batch runs, or later to look back over the last seven days. It listens on your machine only, masks secrets, and takes `--port <n>`. Build its page once with `npm run dashboard:build` in the sandwright folder.
+- `sandwright dashboard` opens a live view of your runs at `http://localhost:4477`: each run's status, branch, commits, pull request and the tail of its log, updated as they change. Start it in another terminal while a batch runs, or later to look back over the last seven days. By default it listens on your machine only. It masks secrets and takes `--port <n>`. Build its page once with `npm run dashboard:build` in the sandwright folder. With `--lan` you can open it on your phone on the same Wi-Fi, through a link with a token made fresh on each start.
 
 ### Changed
 

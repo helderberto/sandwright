@@ -10,15 +10,29 @@ const parsePort = (value: string | undefined) => {
   return port;
 };
 
-export const parseDashboardArgs = (argv: readonly string[]): { readonly port: number } => {
+export interface DashboardArgs {
+  readonly port: number;
+  readonly lan: boolean;
+}
+
+const USAGE = 'Usage: sandwright dashboard [--port <n>] [--lan]';
+
+const parse = (argv: readonly string[], parsed: DashboardArgs): DashboardArgs => {
   const [flag, value, ...rest] = argv;
   if (flag === undefined) {
-    return { port: DEFAULT_PORT };
+    return parsed;
   }
-  if (flag !== '--port' || rest.length > 0) {
-    throw new Error(
-      `Unknown dashboard option: ${argv.join(' ')}. Usage: sandwright dashboard [--port <n>]`,
+  if (flag === '--lan') {
+    return parse(
+      [value, ...rest].filter((arg) => arg !== undefined),
+      { ...parsed, lan: true },
     );
   }
-  return { port: parsePort(value) };
+  if (flag === '--port') {
+    return parse(rest, { ...parsed, port: parsePort(value) });
+  }
+  throw new Error(`Unknown dashboard option: ${flag}. ${USAGE}`);
 };
+
+export const parseDashboardArgs = (argv: readonly string[]): DashboardArgs =>
+  parse(argv, { port: DEFAULT_PORT, lan: false });
