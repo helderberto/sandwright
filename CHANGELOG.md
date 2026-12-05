@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-05
+
 ### Added
 
 - `sandwright clean` removes the worktrees that crashed or interrupted runs leave in `.sandcastle/worktrees/`. It only prints what it would do until you add `--yes`. It never touches a worktree a running batch uses, and keeps one with uncommitted changes, listing how many files changed, unless you add `--force`. `--branches` also deletes local `sandwright/` branches already merged into your default branch, keeping unmerged ones with how many commits they're ahead. `--repo <path>` cleans another repo. `sandwright doctor` now warns when worktrees are left over.
@@ -97,7 +99,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.6.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/helderberto/sandwright/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/helderberto/sandwright/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/helderberto/sandwright/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/helderberto/sandwright/compare/v0.3.2...v0.4.0
