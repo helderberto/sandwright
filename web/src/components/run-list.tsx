@@ -1,0 +1,93 @@
+import { formatRelative } from '@/lib/format';
+import { repoName, type Batch } from '@/lib/runs';
+import type { RunRecord } from '@/lib/types';
+import { cn } from '@/lib/utils';
+
+import { BatchNode } from './branch-graph';
+import { ROW_GRID, RunRow } from './run-row';
+
+const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+const batchSummary = (runs: readonly RunRecord[]): string => {
+  const repos = [...new Set(runs.map((run) => repoName(run.repo)))];
+  const running = runs.filter((run) => run.status === 'running').length;
+  return [
+    plural(runs.length, 'run'),
+    repos.length === 1 ? repos[0] : plural(repos.length, 'repo'),
+    running > 0 ? `${running} running` : null,
+  ]
+    .filter((part) => part !== null)
+    .join(' · ');
+};
+
+const ColumnHeads = () => (
+  <div
+    className={cn('hidden pr-3 pb-2 pl-12 text-xs font-medium text-muted-foreground', ROW_GRID)}
+    aria-hidden="true"
+  >
+    <span>Run</span>
+    <span>Status</span>
+    <span>Model</span>
+    <span className="text-right">Time</span>
+    <span className="text-right">Commits</span>
+    <span className="text-center">PR</span>
+    <span />
+  </div>
+);
+
+const BatchGroup = ({
+  batch,
+  now,
+  onOpen,
+}: {
+  readonly batch: Batch;
+  readonly now: number;
+  readonly onOpen: (id: string) => void;
+}) => (
+  <section aria-label={`Batch ${batch.batchId}`} className="animate-in fade-in-0 duration-300">
+    <h2 className="flex min-h-9 items-center text-sm">
+      <BatchNode />
+      <span className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5 py-1.5 pl-1">
+        <span className="font-semibold">Batch</span>
+        <span className="font-mono text-xs text-muted-foreground">{batch.batchId}</span>
+        <span className="text-xs text-muted-foreground">
+          <time dateTime={batch.queuedAt} title={new Date(batch.queuedAt).toLocaleString()}>
+            {formatRelative(batch.queuedAt, now)}
+          </time>
+          {' · '}
+          {batchSummary(batch.runs)}
+        </span>
+      </span>
+    </h2>
+    <ul>
+      {batch.runs.map((run, index) => (
+        <RunRow
+          key={run.id}
+          run={run}
+          now={now}
+          last={index === batch.runs.length - 1}
+          onOpen={onOpen}
+        />
+      ))}
+    </ul>
+  </section>
+);
+
+export const RunList = ({
+  batches,
+  now,
+  onOpen,
+}: {
+  readonly batches: readonly Batch[];
+  readonly now: number;
+  readonly onOpen: (id: string) => void;
+}) => (
+  <div className="rounded-xl border bg-surface p-2 pt-4 shadow-[0_1px_2px_rgb(30_26_23/0.04)] sm:p-4">
+    <ColumnHeads />
+    <div className="flex flex-col gap-5">
+      {batches.map((batch) => (
+        <BatchGroup key={batch.batchId} batch={batch} now={now} onOpen={onOpen} />
+      ))}
+    </div>
+  </div>
+);

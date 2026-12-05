@@ -1,0 +1,60 @@
+import { SearchIcon } from 'lucide-react';
+
+import { Input } from '@/components/ui/input';
+import { TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { RUN_TABS, type RunTab } from '@/lib/runs';
+
+const TAB_LABELS: Readonly<Record<RunTab, string>> = {
+  all: 'All',
+  running: 'Running',
+  finished: 'Finished',
+  attention: 'Needs attention',
+};
+
+// Sits inside the <Tabs> that owns the run list, so each tab controls a real panel.
+export const RunToolbar = ({
+  query,
+  counts,
+  onQueryChange,
+}: {
+  readonly query: string;
+  readonly counts: Readonly<Record<RunTab, number>>;
+  readonly onQueryChange: (query: string) => void;
+}) => (
+  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <TabsList
+      aria-label="Filter runs by status"
+      className="w-full justify-start overflow-x-auto sm:w-fit"
+    >
+      {RUN_TABS.map((value) => (
+        <TabsTrigger key={value} value={value} className="flex-1 px-2.5 sm:flex-none sm:px-3">
+          {value === 'attention' ? (
+            <>
+              <span className="sm:hidden">Attention</span>
+              <span className="hidden sm:inline">{TAB_LABELS[value]}</span>
+            </>
+          ) : (
+            TAB_LABELS[value]
+          )}
+          <span className="text-xs text-muted-foreground tabular-nums">{counts[value]}</span>
+        </TabsTrigger>
+      ))}
+    </TabsList>
+    <label className="relative block sm:w-72">
+      <span className="sr-only">Search runs</span>
+      <SearchIcon
+        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+        aria-hidden="true"
+      />
+      <Input
+        type="search"
+        value={query}
+        placeholder="Search name, branch, repo, issue"
+        className="pl-9"
+        onChange={(event) => {
+          onQueryChange(event.target.value);
+        }}
+      />
+    </label>
+  </div>
+);
