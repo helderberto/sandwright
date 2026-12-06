@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Runs now merge by default, so agents never wait on you to land their work, like Sandcastle's `merge-to-head`. A run that finishes with commits and passes its `checks` is merged: an issue run's pull request is merged, or set to auto-merge behind branch protection, which closes the issue, and a brief run is merged into the branch your repo has checked out. To keep a batch for review as before, pass `--no-merge`, or set `"merge": false` in a config's `defaults`.
+- Runs are checked by default, like Sandcastle's templates. A project whose `.sandwright/config.json` sets no `checks` uses its `typecheck` and `test` scripts from `package.json`, run with the package manager its lockfile points to, such as `pnpm run test`. A failing check goes back to the agent for another pass. `"checks": []` turns them off, so `sandwright init` no longer writes an empty list. A project with no checks at all merges a run as soon as the agent says it's done.
+
 ## [0.9.0] - 2026-12-06
 
 ### Added

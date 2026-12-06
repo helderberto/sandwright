@@ -86,6 +86,16 @@ const checkCopies = async ({
   });
 };
 
+const checkChecks = (checks: readonly string[]): CheckResult =>
+  checks.length === 0
+    ? warn({
+        id: 'checks',
+        label: 'Checks',
+        detail: "none, so a run merges as soon as the agent says it's done",
+        fix: `add typecheck or test scripts to package.json, or list checks in ${PROJECT_FILE}`,
+      })
+    : ok({ id: 'checks', label: 'Checks', detail: checks.join(', ') });
+
 const checkBriefs = async ({ repo, findBriefs }: ProjectInput): Promise<CheckResult> => {
   const briefs = await findBriefs(repo).catch(() => []);
   if (briefs.length === 0) {
@@ -131,6 +141,7 @@ export const checkProject = async (input: ProjectInput): Promise<readonly CheckR
     ok({ id: 'project', label: 'Project', detail: `${shown} is a git repo` }),
     project.result,
     ...(copies === null ? [] : [copies]),
+    ...(project.config === null ? [] : [checkChecks(project.config.checks ?? [])]),
     briefs,
   ];
 };

@@ -44,8 +44,8 @@ Run options:
   --sandbox <name>     seatbelt or bwrap (default: seatbelt on macOS, bwrap elsewhere)
   --no-keep-awake      Let the machine sleep while the batch runs (default: kept awake)
   --merge              Merge runs that finish and pass their checks: issue runs on GitHub,
-                       brief runs into the branch the repo has checked out (default: off)
-  --no-merge           Leave every run on its branch, even when a config turns merge on
+                       brief runs into the branch the repo has checked out (default: on)
+  --no-merge           Leave every run on its branch, for you to review
 
 Dashboard options:
   --port <n>           Port (default: 4477)
@@ -73,7 +73,7 @@ Examples:
   sandwright run --issues                       Every ready issue
   sandwright run --issues 42 43 --budget 1h     Two issues, an hour at most
   sandwright run --repo ~/code/app --model claude-sonnet-5-5
-  sandwright run --issues --merge               Every ready issue, merged when it passes its checks
+  sandwright run --issues --no-merge            Every ready issue, as draft pull requests for you
   sandwright dashboard                          Open http://localhost:4477 to watch runs
   sandwright dashboard --lan                    Open the printed link on your phone, same Wi-Fi
   sandwright doctor                             Check your setup, with a fix for each problem
@@ -100,10 +100,10 @@ After a run:
   Logs: ~/.local/state/sandwright/logs/ (each run prints its tail -f command)
   Run state: ~/.local/state/sandwright/runs/, read by sandwright dashboard
   Control: ~/.local/state/sandwright/control/, stop requests and start locks for runs
-  With checks in the project config, each run's checks run in its sandbox when the agent
-  says it's done, and a failure goes back to the agent for another pass.
-  Finished issue runs are pushed as pull requests that close their issue, and lose the
-  agent-ready label: drafts, or merged with --merge.
+  Each run's checks, by default the project's typecheck and test scripts, run in its sandbox
+  when the agent says it's done, and a failure goes back to the agent for another pass.
+  Finished runs are merged: issue runs as pull requests that close their issue, brief runs
+  into the checked-out branch. With --no-merge, they wait on their branch, issue runs as drafts.
   Ctrl-C stops every run and keeps their branches.
   A run's id is its branch with - for /. Nothing sandwright stop, retry, continue or discard
   does touches a remote branch.

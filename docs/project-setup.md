@@ -21,13 +21,13 @@ The env variable stops pnpm from running an install before every script, which w
 
 ## Checks a run must pass
 
-List the commands that prove a task is done. sandwright runs them in the run's sandbox when the agent says it's done, and sends any failure back to the agent:
+sandwright runs checks in the run's sandbox when the agent says it's done, and sends any failure back to the agent. Without config, they're the `typecheck` and `test` scripts in `package.json`, run with pnpm here, since the repo has `pnpm-lock.yaml`. To add lint, or run something else, list them:
 
 ```json
 { "checks": ["pnpm lint", "pnpm typecheck", "pnpm test"] }
 ```
 
-Keep them fast and offline-safe, since they can run several times a run. With `--merge`, only runs that pass them merge. See [Check and merge](../README.md#check-and-merge).
+Keep them fast and offline-safe, since they can run several times a run. Only runs that pass them merge. `"checks": []` turns them off, and then a run merges as soon as the agent says it's done. See [Check and merge](../README.md#check-and-merge).
 
 ## Files kept out of git
 

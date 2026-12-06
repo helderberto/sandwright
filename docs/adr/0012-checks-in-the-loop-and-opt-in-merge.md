@@ -1,5 +1,7 @@
 # Run checks inside the loop, and merge finished runs when asked
 
+> Merging is now on by default: [ADR 0013](./0013-merge-by-default.md) changes the "Merging is opt-in" part below. The rest stands.
+
 sandwright was built to let agents work while you're away. Until now a run ended on a branch, or a draft pull request, and waited for you. Ten runs overnight meant ten branches to review and merge in the morning, and the agents sat idle until you did. You want them to keep going: finish a task, prove it works, land it, and move on to the next, with only the runs that couldn't make it waiting for you.
 
 Two things were missing: a way to know a run's work passes your checks, and a way to land it.

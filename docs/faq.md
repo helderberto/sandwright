@@ -2,13 +2,11 @@
 
 ## Does it merge anything for me?
 
-Only if you ask. By default every run works on its own branch: brief runs stay on your machine for you to review and push, and issue runs are pushed as **draft** pull requests, from your machine with your own `gh` login.
-
-With `--merge`, or `"merge": true` in a config's `defaults`, runs that finish with commits and pass your `checks` land on their own. Issue pull requests open ready and are merged, or set to auto-merge when branch protection waits for CI, and their issues close. Brief branches merge into the branch your repo has checked out. [Check and merge](../README.md#check-and-merge) has the details.
+Yes, by default, so agents never wait on you, as with Sandcastle's `merge-to-head`. Runs that finish with commits and pass your `checks` land on their own. Issue pull requests open ready and are merged, or set to auto-merge when branch protection waits for CI, and their issues close. Brief branches merge into the branch your repo has checked out. To review a batch first, pass `--no-merge`: brief runs stay on their branches, and issue runs are pushed as **draft** pull requests. `"merge": false` in a config's `defaults` makes that the default. [Check and merge](../README.md#check-and-merge) has the details.
 
 ## Do failing tests stop the batch?
 
-No. With `checks` in `.sandwright/config.json`, sandwright runs them in the sandbox each time the agent says it's done. A failure goes back to that agent as its next pass, and the other runs carry on. A run that can't make its checks pass within `--iterations` ends as `incomplete`, keeps its branch, and is never merged.
+No. sandwright runs your checks, by default your `typecheck` and `test` scripts, in the sandbox each time the agent says it's done. A failure goes back to that agent as its next pass, and the other runs carry on. A run that can't make its checks pass within `--iterations` ends as `incomplete`, keeps its branch, and is never merged.
 
 ## How do I make sure only good work merges?
 

@@ -14,7 +14,7 @@ const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
   loadMachineConfig: async () => ({ defaults: {} }),
   loadProjectConfig: async () => ({
     setup: [],
-    checks: [],
+    checks: ['npm run test'],
     copyToWorktree: [],
     env: {},
     defaults: {},
@@ -59,6 +59,7 @@ describe('runDoctor', () => {
       'project:ok',
       'project-config:ok',
       'copy-paths:ok',
+      'checks:ok',
       'briefs:ok',
       'gh:ok',
       'state-dirs:ok',
@@ -87,9 +88,10 @@ describe('runDoctor', () => {
       facts: facts(),
     });
 
-    expect(results.map(({ id }) => id).slice(8, 12)).toEqual([
+    expect(results.map(({ id }) => id).slice(8, 13)).toEqual([
       'project-config',
       'copy-paths',
+      'checks',
       'briefs',
       'leftover-worktrees',
     ]);

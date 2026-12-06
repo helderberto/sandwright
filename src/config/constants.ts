@@ -7,7 +7,7 @@ export const BUILT_IN_DEFAULTS: RunDefaults = {
   maxIterations: 10,
   model: 'claude-opus-5-5',
   sandbox: sandboxFor(process.platform),
-  merge: false,
+  merge: true,
 };
 
 export const MACHINE_FILE = 'config.json';
