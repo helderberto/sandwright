@@ -43,6 +43,9 @@ Run options:
   --model <id>         Claude model (default: claude-opus-5-5)
   --sandbox <name>     seatbelt or bwrap (default: seatbelt on macOS, bwrap elsewhere)
   --no-keep-awake      Let the machine sleep while the batch runs (default: kept awake)
+  --merge              Merge runs that finish and pass their checks: issue runs on GitHub,
+                       brief runs into the branch the repo has checked out (default: off)
+  --no-merge           Leave every run on its branch, even when a config turns merge on
 
 Dashboard options:
   --port <n>           Port (default: 4477)
@@ -70,6 +73,7 @@ Examples:
   sandwright run --issues                       Every ready issue
   sandwright run --issues 42 43 --budget 1h     Two issues, an hour at most
   sandwright run --repo ~/code/app --model claude-sonnet-5-5
+  sandwright run --issues --merge               Every ready issue, merged when it passes its checks
   sandwright dashboard                          Open http://localhost:4477 to watch runs
   sandwright dashboard --lan                    Open the printed link on your phone, same Wi-Fi
   sandwright doctor                             Check your setup, with a fix for each problem
@@ -84,7 +88,7 @@ Examples:
   claude mcp add sandwright -- sandwright mcp   Let Claude Code ask "what failed overnight, and why?"
 
 Files:
-  .sandwright/config.json          Project config: setup, copyToWorktree, env, defaults
+  .sandwright/config.json          Project config: setup, checks, copyToWorktree, env, defaults
   .sandwright/.env                 Project token (keep it out of git)
   ~/.config/sandwright/config.json Machine config: skillsDir, sandbox, keepAwake, defaults
   ~/.config/sandwright/env         Machine token, if the project has none
@@ -96,7 +100,10 @@ After a run:
   Logs: ~/.local/state/sandwright/logs/ (each run prints its tail -f command)
   Run state: ~/.local/state/sandwright/runs/, read by sandwright dashboard
   Control: ~/.local/state/sandwright/control/, stop requests and start locks for runs
-  Issue runs with commits are pushed as draft pull requests, and lose the agent-ready label.
+  With checks in the project config, each run's checks run in its sandbox when the agent
+  says it's done, and a failure goes back to the agent for another pass.
+  Finished issue runs are pushed as pull requests that close their issue, and lose the
+  agent-ready label: drafts, or merged with --merge.
   Ctrl-C stops every run and keeps their branches.
   A run's id is its branch with - for /. Nothing sandwright stop, retry, continue or discard
   does touches a remote branch.

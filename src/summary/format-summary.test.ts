@@ -65,4 +65,30 @@ describe('formatSummary', () => {
       'done        #670  sandwright/670-sort-s1  2 commits  not published: git push failed: denied',
     );
   });
+
+  it('says a run merged, or why it did not', () => {
+    const job = { brief: '/w/a.md', branch: 'sandwright/a-s1', issue: null };
+
+    expect(
+      formatSummary([
+        { job, outcome: { commits: 1, completed: true }, merge: 'merged into main' },
+        { job, outcome: { commits: 1, completed: true }, merge: new Error('it conflicts') },
+      ]),
+    ).toEqual([
+      'done        a.md  sandwright/a-s1  1 commit  merged into main',
+      'done        a.md  sandwright/a-s1  1 commit  not merged: it conflicts',
+    ]);
+  });
+
+  it('names the check still failing when a run ran out of passes', () => {
+    const job = { brief: '/w/a.md', branch: 'sandwright/a-s1', issue: null };
+
+    const [line] = formatSummary([
+      { job, outcome: { commits: 2, completed: false, failedCheck: 'npm test' } },
+    ]);
+
+    expect(line).toBe(
+      'incomplete  a.md  sandwright/a-s1  2 commits, check still failing: npm test',
+    );
+  });
 });

@@ -1,3 +1,4 @@
+import type { Exec } from '#/exec';
 import { publishRun } from './publish-run.ts';
 
 describe('publishRun', () => {
@@ -18,6 +19,7 @@ describe('publishRun', () => {
         branch: 'sandwright/670-sort-s1',
         issue: { number: 670, title: 'Sort' },
         secrets: ['tok-123456789'],
+        draft: true,
       },
     });
 
@@ -28,6 +30,26 @@ describe('publishRun', () => {
       'git push origin sandwright/670-sort-s1',
       'gh pr create --draft --head sandwright/670-sort-s1 --title Sort (#670) --body Closes #670\n\nBuilt by sandwright.',
       'gh issue edit 670 --remove-label agent-ready',
+    ]);
+  });
+
+  it('opens the pull request ready for review when it is to be merged', async () => {
+    const gh = vi.fn<Exec>(async () => 'https://github.com/me/app/pull/9');
+
+    await publishRun({
+      tools: { gh, git: vi.fn(async () => '') },
+      run: { branch: 'b', issue: { number: 1, title: 'T' }, secrets: [], draft: false },
+    });
+
+    expect(gh.mock.calls[0]?.[0]).toEqual([
+      'pr',
+      'create',
+      '--head',
+      'b',
+      '--title',
+      'T (#1)',
+      '--body',
+      'Closes #1\n\nBuilt by sandwright.',
     ]);
   });
 
@@ -46,6 +68,7 @@ describe('publishRun', () => {
             branch: 'sandwright/670-sort-s1',
             issue: { number: 670, title: 'Sort' },
             secrets: ['tok-123456789'],
+            draft: true,
           },
         }),
       ).rejects.toThrow(`it changes ${file}: review the branch, then push it yourself`);
@@ -72,6 +95,7 @@ describe('publishRun', () => {
         branch: 'sandwright/670-sort-s1',
         issue: { number: 670, title: 'Sort' },
         secrets: ['tok-123456789'],
+        draft: true,
       },
     });
 
@@ -92,7 +116,7 @@ describe('publishRun', () => {
     await expect(
       publishRun({
         tools: { gh, git },
-        run: { branch: 'b', issue: { number: 1, title: 'T' }, secrets: [] },
+        run: { branch: 'b', issue: { number: 1, title: 'T' }, secrets: [], draft: true },
       }),
     ).resolves.toBe('https://github.com/me/app/pull/9');
   });

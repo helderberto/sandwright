@@ -23,6 +23,7 @@ describe('publishReports', () => {
       ],
       tools: { gh, git },
       secrets: [],
+      merge: false,
     });
 
     expect(reports.map(({ pr }) => pr)).toEqual([
@@ -43,8 +44,76 @@ describe('publishReports', () => {
       reports: [{ job: job(sort), outcome: { commits: 2, completed: true } }],
       tools: { gh: vi.fn(), git },
       secrets: [],
+      merge: false,
     });
 
     expect(report?.pr).toEqual(new Error('git push failed: denied'));
+  });
+
+  it('merges finished runs when asked: issue runs on GitHub, brief runs into the checked-out branch', async () => {
+    const git = vi.fn(async (args: readonly string[]) =>
+      args[0] === 'symbolic-ref' ? 'main\n' : '',
+    );
+    const gh = vi.fn(async (args: readonly string[]) =>
+      args[1] === 'create' ? 'https://github.com/me/app/pull/9\n' : '',
+    );
+
+    const reports = await publishReports({
+      reports: [
+        { job: job(sort), outcome: { commits: 2, completed: true } },
+        { job: job(null), outcome: { commits: 3, completed: true } },
+        { job: job(null), outcome: { commits: 1, completed: false, failedCheck: 'npm test' } },
+      ],
+      tools: { gh, git },
+      secrets: [],
+      merge: true,
+    });
+
+    expect(reports.map(({ pr, merge }) => ({ pr, merge }))).toEqual([
+      { pr: 'https://github.com/me/app/pull/9', merge: 'merged' },
+      { pr: undefined, merge: 'merged into main' },
+      { pr: undefined, merge: undefined },
+    ]);
+    expect(gh.mock.calls.map(([args]) => args.slice(0, 2).join(' '))).toEqual([
+      'pr create',
+      'issue edit',
+      'pr merge',
+    ]);
+    expect(gh.mock.calls[0]?.[0]).not.toContain('--draft');
+    expect(git.mock.calls.filter(([args]) => args[0] === 'merge')).toHaveLength(1);
+  });
+
+  it('merges one run at a time, in order', async () => {
+    const order: string[] = [];
+    const git = vi.fn(async (args: readonly string[]) => {
+      if (args[0] === 'merge') {
+        order.push(`start ${args.at(-1)}`);
+        await new Promise((resolve) => setImmediate(resolve));
+        order.push(`end ${args.at(-1)}`);
+      }
+      return args[0] === 'symbolic-ref' ? 'main\n' : '';
+    });
+    const brief = (name: string) => ({
+      brief: `/${name}.md`,
+      branch: `sandwright/${name}-s1`,
+      issue: null,
+    });
+
+    await publishReports({
+      reports: [
+        { job: brief('a'), outcome: { commits: 1, completed: true } },
+        { job: brief('b'), outcome: { commits: 1, completed: true } },
+      ],
+      tools: { gh: vi.fn(), git },
+      secrets: [],
+      merge: true,
+    });
+
+    expect(order).toEqual([
+      'start sandwright/a-s1',
+      'end sandwright/a-s1',
+      'start sandwright/b-s1',
+      'end sandwright/b-s1',
+    ]);
   });
 });
