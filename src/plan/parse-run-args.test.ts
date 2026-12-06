@@ -21,6 +21,7 @@ describe('parseRunArgs', () => {
       issues: null,
       keepAwake: null,
       branch: null,
+      triage: false,
     });
   });
 
@@ -54,6 +55,7 @@ describe('parseRunArgs', () => {
       issues: null,
       keepAwake: null,
       branch: null,
+      triage: false,
     });
   });
 
@@ -65,6 +67,7 @@ describe('parseRunArgs', () => {
       issues: null,
       keepAwake: null,
       branch: null,
+      triage: false,
     });
   });
 
@@ -123,6 +126,22 @@ describe('parseRunArgs', () => {
     const args = parseRunArgs({ argv: ['--issues', '670', '671', '--parallel', '2'], cwd: '/w' });
 
     expect(args).toMatchObject({ issues: [670, 671], overrides: { parallel: 2 } });
+  });
+
+  it('reads --triage with --issues, to triage before picking the ready issues', () => {
+    expect(parseRunArgs({ argv: ['--issues', '--triage'], cwd: '/w' })).toMatchObject({
+      issues: [],
+      triage: true,
+    });
+  });
+
+  it.each([
+    ['briefs', ['a.md', '--triage']],
+    ['issues named', ['--issues', '5', '--triage']],
+  ])('refuses --triage with %s', (_, argv) => {
+    expect(() => parseRunArgs({ argv, cwd: '/w' })).toThrow(
+      '--triage needs --issues, with no issue numbers',
+    );
   });
 
   it('refuses briefs and issues together', () => {

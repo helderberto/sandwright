@@ -9,6 +9,7 @@ const cli = {
   issues: null,
   keepAwake: null,
   branch: null,
+  triage: false,
 };
 
 describe('resolvePlan', () => {

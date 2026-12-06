@@ -22,6 +22,8 @@ export interface CliArgs {
   readonly keepAwake: false | null;
   // An existing branch to work on instead of a new one, for a single task.
   readonly branch: string | null;
+  // With --triage, a triage pass labels issues before the ready ones are read.
+  readonly triage: boolean;
 }
 
 export interface RunPlan extends RunDefaults {
