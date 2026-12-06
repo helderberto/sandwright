@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A `sandwright` skill answers common questions about your runs in one ask: `status`, what needs me, why a run or issue failed, review a run against its issue, and triage issues into `agent-ready` or `hitl`. Agents that load Agent Skills read it from `skills/sandwright/`. `sandwright mcp` serves the same asks as MCP prompts, so any MCP client gets them with nothing to install. [docs/mcp.md](./docs/mcp.md) shows how each agent gets them.
+
 ## [0.11.0] - 2026-12-06
 
 ### Added
