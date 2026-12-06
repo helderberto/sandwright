@@ -4,6 +4,7 @@ import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
 import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
 import type { Job, Runner, SandboxKind } from '#/shared';
 import { repoEnvKeys } from './repo-env-keys.ts';
+import { fillPrompt } from './fill-prompt.ts';
 import { runWithChecks } from './run-with-checks.ts';
 
 export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<
@@ -89,7 +90,7 @@ const runChecked = async ({
 }) => {
   const options = toSandcastleOptions(job);
   const agent = claudeCode(job.model, options.agent);
-  const task = await readFile(job.brief, 'utf8');
+  const task = fillPrompt({ text: await readFile(job.brief, 'utf8'), args: job.promptArgs });
   const session = await createSandbox({
     branch: job.branch,
     cwd: job.repo,
@@ -104,7 +105,6 @@ const runChecked = async ({
           const result = await session.run({
             agent,
             prompt,
-            promptArgs: job.promptArgs,
             maxIterations,
             name: job.name,
             logging: options.run.logging,
