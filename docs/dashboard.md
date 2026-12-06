@@ -17,9 +17,16 @@ It only reads. It never starts, stops or publishes a run, so you can open it bef
 - **The summary** counts runs that are running, queued, done, and need attention. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, and what the runs needing attention are.
 - **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one.
 - **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues.
-- **A run's drawer** opens on click, with its brief, branch, repo and log paths, its times and process, and the log. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read.
+- **A run's drawer** opens on click. It shows what you need to judge the run, and only reads:
+  - **Links:** its issue, its pull request once it exists, and its worktree path with a copy button.
+  - **Work so far:** each commit's subject, and the files changed and lines added and removed, against the branch the run started from. It refreshes while the run is running.
+  - **Batch:** the run's place in its batch, as in "2 of 8", whether it merges when its checks pass or waits for review, the batch's budget left, and the run it retries or continues.
+  - **Details:** its branch, repo, brief and log paths, model, times and process, and the tokens its agent used, when the agent reports them.
+  - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read.
 
-<img alt="A run's details beside the list: branch, repo, brief and log paths, times, and its log" src="./assets/screenshots/dashboard-drawer-dark.png">
+<img alt="A run's drawer beside the list: links, work so far, batch, details, and its log as steps" src="./assets/screenshots/dashboard-drawer-dark.png">
+
+Runs started before this version show no batch, work or usage: their records don't hold them.
 
 ### What each status means
 
@@ -104,11 +111,12 @@ flowchart LR
     run -- "agent output" --> logs["~/.local/state/sandwright/logs/*.log"]
     files --> server["sandwright dashboard<br/>local HTTP server"]
     logs --> server
-    server -- "/api/runs, /api/runs/:id/log" --> browser[Browser]
+    repo["the run's repo"] -- "git log, git diff" --> server
+    server -- "/api/runs, /api/runs/:id/log, /api/runs/:id/work" --> browser[Browser]
     server -- "/api/events, live" --> browser
 ```
 
-- **Run state.** Each run's file holds its status, branch, issue, times, commits, pull request and log path, and is replaced whole on each change, so a reader never sees half a file. Files older than seven days are removed when a run starts. A run marked running whose process has died reads as interrupted.
+- **Run state.** Each run's file holds its status, branch, issue, times, commits, pull request and log path. It also holds the commit the run started from, its place in its batch, the run it retries or continues, and the tokens its agent used. The file is replaced whole on each change, so a reader never sees half a file. Files older than seven days are removed when a run starts. A run marked running whose process has died reads as interrupted.
 - **Live updates.** The server checks the folder every second and pushes the new list over server-sent events. If the stream drops, the page polls every five seconds and reconnects.
 - **The page.** A React app in `web/`, built with Vite, Tailwind CSS and shadcn/ui into `web/dist/`, which the server serves. `npm run dashboard:build` builds it. Fonts and icons are bundled: the page loads nothing from the internet.
 
@@ -119,6 +127,7 @@ flowchart LR
 | `GET /api/health` | `{ "ok": true, "version": "…" }` |
 | `GET /api/runs` | `{ "runs": [...] }`, newest first |
 | `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |
+| `GET /api/runs/<id>/work` | `{ "work": { "baseBranch", "commits": [{ "sha", "subject" }], "files", "added", "removed" } }`, masked, or `{ "work": null }` when git can't tell |
 | `GET /api/events` | server-sent events: `runs` with the full list on connect and on every change |
 
 Anything but `GET` gets a 405.
@@ -126,7 +135,7 @@ Anything but `GET` gets a 405.
 ### Security
 
 - **Local by default.** The server listens on `127.0.0.1` only, and answers only requests addressed to `localhost` or `127.0.0.1` on its port. A website that points its own name at your machine gets a 403.
-- **Read-only.** It can't start, stop or publish anything.
+- **Read-only.** It can't start, stop or publish anything. For a run's work, it runs `git log` and `git diff` in the run's repo, with the repo's hooks off.
 - **Strict headers.** A content security policy allows only the dashboard's own scripts, styles and connections, with no framing and no forms.
 - **Masked tokens.** Errors and log lines pass through the same redaction as the rest of sandwright, which masks the agent's tokens and common token shapes. A secret in another shape can still show, so treat logs as sensitive.
 - **LAN mode is opt-in**, behind a token made on each start:
@@ -155,7 +164,7 @@ npm run dashboard:dev      # the page with hot reload, proxying /api to port 447
 npm run dashboard:build    # build web/dist/ for sandwright dashboard to serve
 ```
 
-The page's logic, such as grouping, filters, durations, notifications and shortcuts, lives in pure functions in `web/src/lib/`, with a test beside each. `npm test` runs them with the rest. The run record's type is in `src/shared/types.ts`, and `web/src/lib/types.ts` mirrors it.
+The page's logic, such as grouping, filters, durations, notifications and shortcuts, lives in pure functions in `web/src/lib/`, with a test beside each. Components have tests beside them too, run in happy-dom with Testing Library. `npm test` runs them with the rest. The run record's type is in `src/shared/types.ts`, and `web/src/lib/types.ts` mirrors it.
 
 ---
 
