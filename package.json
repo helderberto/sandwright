@@ -43,7 +43,7 @@
     "hooks:install": "lefthook install",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:web": "vitest run --project web",
+    "test:web": "vitest run --project web --project web-dom",
     "dashboard:dev": "vite web",
     "dashboard:build": "vite build web"
   },

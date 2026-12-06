@@ -28,9 +28,14 @@ export default mergeConfig(
         {
           extends: true,
           resolve: { alias: { '@': fileURLToPath(new URL('./web/src', import.meta.url)) } },
+          test: { name: 'web', include: ['web/src/**/*.test.ts'] },
+        },
+        {
+          extends: true,
+          resolve: { alias: { '@': fileURLToPath(new URL('./web/src', import.meta.url)) } },
           test: {
-            name: 'web',
-            include: ['web/src/**/*.test.{ts,tsx}'],
+            name: 'web-dom',
+            include: ['web/src/**/*.test.tsx'],
             environment: reactApp.test?.environment,
             setupFiles: reactApp.test?.setupFiles,
           },
