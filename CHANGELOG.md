@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `sandwright run --issues --watch` keeps going until its budget runs out or you stop it. It checks GitHub for ready issues every 5 minutes (`--poll`), runs each one it finds, and retries a failed one once. Issues a merge unblocks start at the next check. `--daily-budget` caps each day's agent time.
+
 ## [0.10.1] - 2026-12-06
 
 ### Fixed

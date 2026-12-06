@@ -8,6 +8,7 @@ What each command does, the options of `sandwright run`, and how to stop, retry,
 sandwright init                                   # create .sandwright/ in the current repo
 sandwright run [brief.md...] [options]            # no files: every brief in .sandwright/briefs/
 sandwright run --issues [n...] [options]          # GitHub issues instead of briefs
+sandwright run --issues --watch [options]         # keep picking up ready issues until stopped
 sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
 sandwright dashboard [--port <n>] [--lan]         # watch runs in the browser, or on your phone
 sandwright runs [--json]                          # list recent runs and their ids
@@ -29,6 +30,9 @@ sandwright mcp                                    # serve runs to your coding ag
 | `--repo <path>` | current folder | The repo the agents work on. `doctor` and `clean` take it too |
 | `--parallel <n>` | `2` | How many runs go at once |
 | `--budget <2h\|30m\|90s\|none>` | none | Time limit for the whole batch. Runs still going are stopped, and their branches kept. Without one, it runs until every task is done |
+| `--watch` | off | With `--issues` and no numbers: keep checking GitHub for ready issues, and run each one found, until the budget runs out or you stop it. See [Watch for ready issues](./tasks.md#watch-for-ready-issues) |
+| `--poll <10m\|90s>` | `5m` | With `--watch`: how often it checks GitHub |
+| `--daily-budget <4h\|30m>` | none | With `--watch`: most agent time per day, added up across runs. Once spent, no run starts until the next day |
 | `--iterations <n>` | `10` | Most agent passes per task |
 | `--model <id>` | `claude-opus-5-5` | Claude model |
 | `--sandbox <seatbelt\|bwrap>` | `seatbelt` on macOS, `bwrap` elsewhere | Which [sandbox](./configuration.md#choose-a-sandbox) contains the agents |

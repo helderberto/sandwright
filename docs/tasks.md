@@ -75,7 +75,32 @@ flowchart LR
 
 Merges happen after the batch, one at a time. So issues blocked by others in the same batch wait for the next `sandwright run --issues`, and a chain moves one step per batch. Issues labelled while a batch runs also wait for the next one.
 
-It doesn't start by itself: you run the command. A watch mode that keeps picking up newly ready issues until its budget runs out is planned ([#34](https://github.com/helderberto/sandwright/issues/34)).
+It doesn't start by itself: you run the command. To keep picking up issues as they become ready, use `--watch`.
+
+### Watch for ready issues
+
+`--watch` keeps one batch going until its budget runs out or you stop it:
+
+```bash
+sandwright run --issues --watch --budget 8h --daily-budget 3h
+```
+
+It checks GitHub for ready issues every 5 minutes, or as often as `--poll` says, and after each run ends. Each check starts the ready issues that have no run in flight, `--parallel` at a time. Each run lands as soon as it ends, so when its pull request merges and closes the issue, the issues it blocked start at the next check.
+
+- An issue that failed is retried once, on a fresh branch, then left for you. One that finished isn't run again in the same watch, even while it stays open.
+- `--budget` caps the whole watch. `--daily-budget` caps each day's agent time: once spent, no run starts until midnight, and runs already going finish.
+- A failed check, such as GitHub being unreachable, prints a warning, and the next check tries again.
+- Ctrl-C or `sandwright stop --batch <batch-id>` ends it. The batch id is printed when the watch starts. The summary prints when it ends, and the dashboard shows the watch as one batch.
+
+```mermaid
+flowchart LR
+    c["check GitHub<br/>for ready issues"] --> s["start those with no run in flight,<br/>--parallel at a time"]
+    s --> w["wait --poll,<br/>or until a run ends"]
+    w --> l["land what ended:<br/>pull request, merge"]
+    l --> e{"budget out<br/>or stopped?"}
+    e -- no --> c
+    e -- yes --> m["print the summary"]
+```
 
 The agent works from a built-in prompt. To write your own, add `.sandwright/issue-prompt.md`, using `{{ISSUE_NUMBER}}`, `{{ISSUE_TITLE}}`, `{{ISSUE_BODY}}` and `{{SPEC}}`.
 
