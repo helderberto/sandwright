@@ -49,6 +49,34 @@ When a run finishes with commits and passes its checks, sandwright pushes the br
 
 An unfinished run keeps its branch local, and the issue keeps its label. So does a branch that changes `.github/` or adds what looks like a secret: review it, then push it yourself.
 
+### How a batch works through your issues
+
+Once a project is set up, one command keeps agents busy on its backlog:
+
+```bash
+sandwright run --issues --budget 4h
+```
+
+It reads the ready issues once, when it starts, then works through them, `--parallel` at a time. As each run ends, the next queued issue starts. It keeps going until one of these happens:
+
+- Every issue it read has had its run.
+- The `--budget` runs out. Runs still going stop, and keep their branches.
+- You stop it, with Ctrl-C or `sandwright stop --batch <batch-id>`.
+
+```mermaid
+flowchart LR
+    s["sandwright run --issues"] --> r["read open agent-ready issues<br/>whose blockers are closed"]
+    r --> q[queue]
+    q --> a["agents work,<br/>--parallel at a time"]
+    a --> q
+    a --> e{"queue empty,<br/>budget out, or stopped?"}
+    e -- yes --> m["merge what passed,<br/>print the summary"]
+```
+
+Merges happen after the batch, one at a time. So issues blocked by others in the same batch wait for the next `sandwright run --issues`, and a chain moves one step per batch. Issues labelled while a batch runs also wait for the next one.
+
+It doesn't start by itself: you run the command. A watch mode that keeps picking up newly ready issues until its budget runs out is planned ([#34](https://github.com/helderberto/sandwright/issues/34)).
+
 The agent works from a built-in prompt. To write your own, add `.sandwright/issue-prompt.md`, using `{{ISSUE_NUMBER}}`, `{{ISSUE_TITLE}}`, `{{ISSUE_BODY}}` and `{{SPEC}}`.
 
 ---
