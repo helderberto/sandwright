@@ -26,6 +26,7 @@ import { agentEnv } from './agent-env.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS, SEATBELT_TMPDIR } from './constants.ts';
 import { planJobs } from './plan-jobs.ts';
 import { runItems } from './run-items.ts';
+import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
 import { watchRuns } from './watch-runs.ts';
 
 // Setup problems doctor checks end with a pointer to it.
@@ -106,8 +107,13 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     process.env.TMPDIR = SEATBELT_TMPDIR;
   }
   process.env.PATH = sandboxPath({ env: process.env, home: MACHINE_PATHS.home });
+  const run = { batchId: stamp, pid: process.pid, now: new Date().toISOString() };
+  const items = jobs.map((job) => ({ job, record: queuedRecord({ job, run }) }));
   const controller = new AbortController();
-  process.once('SIGINT', () => controller.abort(new Error('Stopped with Ctrl-C')));
+  stopOnCtrlC({
+    controller,
+    records: { dir: MACHINE_PATHS.runsDir, ids: items.map(({ record }) => record.id) },
+  });
   const signal =
     plan.budgetMs === null
       ? controller.signal
@@ -115,8 +121,6 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
 
   const save = createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn });
   await pruneRunRecords({ dir: MACHINE_PATHS.runsDir }).catch(() => []);
-  const run = { batchId: stamp, pid: process.pid, now: new Date().toISOString() };
-  const items = jobs.map((job) => ({ job, record: queuedRecord({ job, run }) }));
   await Promise.all(items.map(({ record }) => save(record)));
   await queued();
 

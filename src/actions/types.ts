@@ -46,7 +46,6 @@ export interface ActionDeps {
   readonly removeRecord: (id: string) => Promise<void>;
   readonly requestStop: (id: string) => Promise<void>;
   readonly inspectProcess: (pid: number) => Promise<ProcessInfo>;
-  readonly interrupt: (pid: number) => void;
   readonly git: (repo: string) => Exec;
   readonly spawnRun: (input: SpawnRunInput) => Promise<number>;
   // Takes the start lock for a run id: its path, or null when another start holds it.

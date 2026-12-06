@@ -57,6 +57,16 @@ Seatbelt shares your network, `localhost` included, so tests reach the databases
 
 Runs share them too, with each other and with your own dev server. A test that binds a fixed port or resets a shared database clashes when two run at once. Run those tests with `--parallel 1` and your dev server stopped, or leave them to CI.
 
+## Tests that need host access
+
+Inside a run, the sandbox blocks some host access, such as `ps` under Seatbelt. A test that needs it fails in every run, however correct the agent's work is. sandwright sets `SANDWRIGHT_SANDBOX=1` in every run's sandbox, so skip only those tests there, and keep CI running them:
+
+```ts
+it.skipIf(process.env.SANDWRIGHT_SANDBOX === '1')('reads the process table', () => {
+  // …
+});
+```
+
 ## Temp folders on macOS
 
 Nothing to set. macOS caps socket paths at 104 characters, and Seatbelt's default temp folder pushes tools like tsx past it, so sandwright puts each sandbox's temp folder under `/private/tmp`.

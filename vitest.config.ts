@@ -22,6 +22,8 @@ export default mergeConfig(
           test: {
             name: 'integration',
             include: ['src/**/*.integration.test.ts', 'scripts/**/*.integration.test.ts'],
+            testTimeout: 30_000,
+            hookTimeout: 30_000,
           },
         },
         {

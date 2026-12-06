@@ -124,4 +124,31 @@ describe('runJobs', () => {
     expect(tracked[1]).toMatchObject({ record: { status: 'stopped', startedAt: null } });
     expect(saved.filter(({ id }) => id === 'sandwright-later-20261205-0930')).toHaveLength(1);
   });
+
+  it('ends a whole batch as stopped when every run has a request, like stop --batch', async ({
+    tempDir,
+  }) => {
+    const control = join(tempDir, 'control');
+    const runner = vi.fn(async (job: Job, signal: AbortSignal) => {
+      await Promise.all(
+        ['sandwright-first-20261205-0930', 'sandwright-later-20261205-0930'].map((runId) =>
+          writeStopRequest({ dir: control, runId, now: new Date('2026-12-05T09:40:00.000Z') }),
+        ),
+      );
+      return untilAborted(job, signal);
+    });
+
+    const { tracked } = await runIn({
+      dir: control,
+      names: ['first', 'later'],
+      limit: 1,
+      runner,
+    });
+
+    expect(runner).toHaveBeenCalledTimes(1);
+    expect(tracked).toMatchObject([
+      { record: { status: 'stopped', error: 'Stopped with sandwright stop' } },
+      { record: { status: 'stopped', startedAt: null } },
+    ]);
+  });
 });

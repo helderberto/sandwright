@@ -39,7 +39,7 @@ sandwright mcp                                    # serve runs to your coding ag
 | `--no-keep-awake` | kept awake | Let the machine sleep while the batch runs |
 | `--merge`, `--no-merge` | merge | [Merge runs](./check-and-merge.md) that finish and pass their checks, or leave every run on its branch for you |
 
-Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C stops every run and keeps their branches. To stop just one, see [Manage runs](#manage-runs).
+Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C ends every run as stopped and keeps their branches, but exits at once: what finished isn't published and no summary is printed. To stop a batch and still get both, run `sandwright stop --batch <batch-id>` from another terminal. To stop just one, see [Manage runs](#manage-runs).
 
 ## Keep the machine awake
 
@@ -54,13 +54,14 @@ Each run has an id: its branch with `-` for `/`, such as `sandwright-fix-login-2
 ```bash
 sandwright runs                                         # id, status, brief or issue, branch, age
 sandwright stop sandwright-fix-login-20261205-0930      # stop one run, keep its branch
-sandwright stop --batch 20261205-0930                   # stop a whole batch, like Ctrl-C in its terminal
+sandwright stop --batch 20261205-0930                   # stop every run of a batch, keep their branches
 sandwright retry sandwright-fix-login-20261205-0930     # same task from scratch, on a fresh branch
 sandwright continue sandwright-fix-login-20261205-0930  # 10 more passes on the same branch
 sandwright discard sandwright-fix-login-20261205-0930   # list the commits it would delete
 ```
 
 - `stop` works from any terminal. The batch's other runs go on, and a run still queued is skipped.
+- `stop --batch` asks each live run of the batch to stop, the same way. Each ends as stopped within a few seconds, and the batch still publishes what finished and prints its summary.
 - `retry` and `continue` start a new `sandwright run` in the background, with the run's repo, model and sandbox, and print where its output goes. `continue` takes `--iterations <n>`, and refuses a run that's done: use `retry` for that.
 - `discard` deletes the run's local branch, even unmerged, and its record, but only with `--yes`. Without it, it lists the commits you'd lose.
 - None of them touches a remote branch or a pull request. Each refuses a run in the wrong state, such as stopping one that already ended, and says why.
