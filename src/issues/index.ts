@@ -7,4 +7,5 @@ export { issuePromptArgs } from './prompt-args.ts';
 export { issuePromptFile } from './issue-prompt-file.ts';
 export { mergePullRequest } from './merge-pull-request.ts';
 export { publishRun } from './publish-run.ts';
+export { publishToPull } from './publish-to-pull.ts';
 export type { Issue, OpenPull, Spec } from './types.ts';
