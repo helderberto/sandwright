@@ -40,6 +40,22 @@ describe('resolvePlan', () => {
     expect(plan).toMatchObject({ budgetMs: null, sandbox: sandboxFor(process.platform) });
   });
 
+  it('merges finished runs unless told not to, so agents never wait on a person', () => {
+    const project = { setup: [], checks: [], copyToWorktree: [], env: {}, defaults: {} };
+
+    expect(resolvePlan({ cli, machine: { defaults: {} }, project }).merge).toBe(true);
+    expect(resolvePlan({ cli, machine: { defaults: { merge: false } }, project }).merge).toBe(
+      false,
+    );
+    expect(
+      resolvePlan({
+        cli: { ...cli, overrides: { merge: false } },
+        machine: { defaults: {} },
+        project,
+      }).merge,
+    ).toBe(false);
+  });
+
   it('lets the CLI beat the project, the project beat the machine', () => {
     const plan = resolvePlan({
       cli: { ...cli, overrides: { parallel: 5 } },

@@ -27,7 +27,7 @@ List the commands that prove a task is done. sandwright runs them in the run's s
 { "checks": ["pnpm lint", "pnpm typecheck", "pnpm test"] }
 ```
 
-Keep them fast and offline-safe, since they can run several times a run. With `--merge`, only runs that pass them merge. See [Check and merge](../README.md#check-and-merge).
+Keep them fast and offline-safe, since they can run several times a run. Only runs that pass them merge. Without checks, a run merges as soon as the agent says it's done. See [Check and merge](../README.md#check-and-merge).
 
 ## Files kept out of git
 

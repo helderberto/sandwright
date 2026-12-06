@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Runs now merge by default, so agents never wait on you to land their work, like Sandcastle's `merge-to-head`. A run that finishes with commits and passes its `checks` is merged: an issue run's pull request is merged, or set to auto-merge behind branch protection, which closes the issue, and a brief run is merged into the branch your repo has checked out. To keep a batch for review as before, pass `--no-merge`, or set `"merge": false` in a config's `defaults`. Without `checks`, a run merges as soon as the agent says it's done, so add checks first.
+
 ## [0.9.0] - 2026-12-06
 
 ### Added

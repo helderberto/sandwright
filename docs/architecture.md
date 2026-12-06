@@ -29,7 +29,7 @@ sequenceDiagram
     end
     Pool-->>CLI: outcomes, each saved to runs/ as it starts and ends
     CLI->>CLI: issue runs done with commits: push, PR, remove agent-ready
-    CLI->>CLI: with --merge, one at a time: merge each PR, or each brief branch into HEAD
+    CLI->>CLI: unless --no-merge, one at a time: merge each PR, or each brief branch into HEAD
     CLI-->>You: summary and macOS notification
 ```
 
@@ -80,7 +80,7 @@ flowchart LR
 
 The modules share types through `#/shared`, such as the sandbox-neutral `Job` and the `Runner` type. Only `#/runners` knows about Sandcastle ([ADR 0001](./adr/0001-sandcastle-seatbelt-behind-runner-adapter.md)).
 
-`#/issues` is the only module that talks to GitHub, and only from the host ([ADR 0006](./adr/0006-github-work-on-the-host.md)). With `--merge`, it also merges a finished issue run's pull request, or turns on auto-merge.
+`#/issues` is the only module that talks to GitHub, and only from the host ([ADR 0006](./adr/0006-github-work-on-the-host.md)). Unless `--no-merge` is given, it also merges a finished issue run's pull request, or turns on auto-merge.
 
 `#/merge` holds what a branch must pass before it leaves the agent's hands, no change under `.github/` and no secret in its added lines, and merges a finished brief run into the repo's checked-out branch, aborting on a conflict ([ADR 0012](./adr/0012-checks-in-the-loop-and-opt-in-merge.md)).
 
