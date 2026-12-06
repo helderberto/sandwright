@@ -19,6 +19,16 @@ Seatbelt hides your home folder, and with it pnpm's store, so `pnpm install` fai
 
 The env variable stops pnpm from running an install before every script, which would fail without the store. Agents can't add dependencies this way: leave tickets that need one to a person.
 
+## Checks a run must pass
+
+List the commands that prove a task is done. sandwright runs them in the run's sandbox when the agent says it's done, and sends any failure back to the agent:
+
+```json
+{ "checks": ["pnpm lint", "pnpm typecheck", "pnpm test"] }
+```
+
+Keep them fast and offline-safe, since they can run several times a run. With `--merge`, only runs that pass them merge. See [Check and merge](../README.md#check-and-merge).
+
 ## Files kept out of git
 
 A worktree holds only what git tracks, so `.env` is missing. Make one from a committed template in `setup`:
@@ -62,6 +72,7 @@ The built-in prompt tells the agent to follow the repo's own `AGENTS.md` or `CLA
 ```json
 {
   "setup": ["cp .env.example .env"],
+  "checks": ["pnpm lint", "pnpm typecheck", "pnpm test"],
   "copyToWorktree": [
     "node_modules",
     "apps/api/node_modules",

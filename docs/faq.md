@@ -2,7 +2,17 @@
 
 ## Does it merge anything for me?
 
-No. Every run works on its own branch. Brief runs stay on your machine for you to review and push. Issue runs are pushed as **draft** pull requests, from your machine with your own `gh` login, and never merged.
+Only if you ask. By default every run works on its own branch: brief runs stay on your machine for you to review and push, and issue runs are pushed as **draft** pull requests, from your machine with your own `gh` login.
+
+With `--merge`, or `"merge": true` in a config's `defaults`, runs that finish with commits and pass your `checks` land on their own. Issue pull requests open ready and are merged, or set to auto-merge when branch protection waits for CI, and their issues close. Brief branches merge into the branch your repo has checked out. [Check and merge](../README.md#check-and-merge) has the details.
+
+## Do failing tests stop the batch?
+
+No. With `checks` in `.sandwright/config.json`, sandwright runs them in the sandbox each time the agent says it's done. A failure goes back to that agent as its next pass, and the other runs carry on. A run that can't make its checks pass within `--iterations` ends as `incomplete`, keeps its branch, and is never merged.
+
+## How do I make sure only good work merges?
+
+Layer the gates. Your `checks` catch most failures inside the run, where the agent can fix them. For issue runs, protect the default branch with required CI and allow auto-merge in the repo's settings: CI runs your workflows from `.github/`, which no run can change, and the pull request merges only when it passes. Start with low-risk tasks, and read what merged.
 
 ## Is it safe to run an agent without permission prompts?
 

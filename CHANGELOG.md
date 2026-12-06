@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Runs can prove their work. List commands in `checks` in `.sandwright/config.json`, such as `["npm run lint", "npm test"]`. The brief tells the agent about them. When it says it's done, sandwright runs them in the run's sandbox. A failing check doesn't stop anything: the agent's next pass gets the command and the end of its output, and fixes it. A run that still fails when its passes run out ends as incomplete, keeps its branch, and the summary names the check. `sandwright init` now writes an empty `checks` list.
+- `sandwright run --merge`, or `"merge": true` in a config's `defaults`, lands runs that finish with commits and pass their checks, so agents can keep working without waiting for you. An issue run's pull request opens ready and is squash-merged, which closes the issue. When branch protection waits for CI, auto-merge is turned on instead. A brief run is merged into the branch your repo has checked out, on your machine only. Merges run one at a time after the batch. A run that conflicts, changes `.github/` or adds what looks like a secret keeps its branch, and the summary says why. Merging is off by default, and `--no-merge` turns it off for one batch.
+
 ## [0.8.0] - 2026-12-05
 
 ### Added
