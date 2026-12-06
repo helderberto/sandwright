@@ -27,7 +27,7 @@ sandwright runs checks in the run's sandbox when the agent says it's done, and s
 { "checks": ["pnpm lint", "pnpm typecheck", "pnpm test"] }
 ```
 
-Keep them fast and offline-safe, since they can run several times a run. Only runs that pass them merge. `"checks": []` turns them off, and then a run merges as soon as the agent says it's done. See [Check and merge](../README.md#check-and-merge).
+Keep them fast and offline-safe, since they can run several times a run. Only runs that pass them merge. `"checks": []` turns them off, and then a run merges as soon as the agent says it's done. See [Check and merge](./check-and-merge.md).
 
 ## Files kept out of git
 
@@ -65,7 +65,7 @@ Nothing to set. macOS caps socket paths at 104 characters, and Seatbelt's defaul
 
 `sandwright run --issues` reads issues and opens pull requests with your `gh` login, on your machine. Check it with `gh auth status`. The agent needs no GitHub token.
 
-The built-in prompt tells the agent to follow the repo's own `AGENTS.md` or `CLAUDE.md`. To write your own prompt, see [GitHub issues](../README.md#github-issues).
+The built-in prompt tells the agent to follow the repo's own `AGENTS.md` or `CLAUDE.md`. To write your own prompt, see [GitHub issues](./tasks.md#github-issues).
 
 ## A pnpm monorepo, in full
 
@@ -83,3 +83,7 @@ The built-in prompt tells the agent to follow the repo's own `AGENTS.md` or `CLA
   "defaults": { "parallel": 3 }
 }
 ```
+
+---
+
+Previous: [Configuration](./configuration.md) · Next: [Use sandwright with Sandcastle](./with-sandcastle.md)

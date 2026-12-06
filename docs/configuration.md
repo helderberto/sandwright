@@ -1,0 +1,74 @@
+# Configuration
+
+Where each setting lives, what it does, how to bring your skills, and which sandbox runs the agents. For recipes that get a repo building and testing in the sandbox, see [Set up a project](./project-setup.md).
+
+## Where settings live
+
+Each setting lives in one place, chosen by whose it is:
+
+| File | Committed | Holds |
+|---|---|---|
+| `.sandwright/config.json` | yes | this repo's `setup` commands, `checks`, `copyToWorktree`, `env` and run `defaults` |
+| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake` and your run `defaults` |
+| `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
+| `~/.config/sandwright/env` | no | the agent's tokens: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`, and `GH_TOKEN` only for briefs that call `gh` themselves |
+
+A CLI flag beats the project file, which beats the machine file, which beats the built-in default. Tokens work the same way, key by key: `.sandwright/.env`, then `~/.config/sandwright/env`, then your shell's environment.
+
+## What each setting does
+
+`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations`, `model` and `merge` (`true` or `false`). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
+
+`checks` lists the commands a run must pass before it counts as done. Left out, they're the project's `typecheck` and `test` scripts: see [Check and merge](./check-and-merge.md).
+
+`copyToWorktree` lists files from your checkout that a run needs but can't make itself, such as `node_modules`. `env` sets plain variables in the sandbox.
+
+A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push rights.
+
+## Skills
+
+Skills are optional. To give the agents yours, point `skillsDir` in `~/.config/sandwright/config.json` at a folder that Claude Code can load as a plugin, such as a clone of [agent-skills](https://github.com/helderberto/agent-skills):
+
+```json
+{ "skillsDir": "~/path/to/agent-skills" }
+```
+
+Each run mounts it read-only and loads it with `--plugin-dir`. If the folder is missing, the run stops before it starts and names it, and `sandwright doctor` checks it too. Without `skillsDir`, the agents run with Claude Code's built-in tools only.
+
+## Choose a sandbox
+
+> [!WARNING]
+> sandwright only runs agents inside a sandbox, and has no way to turn it off.
+>
+> The agents skip permission prompts because the sandbox is the safety boundary. Without one, an agent with no prompts could read your keys, push your code, or touch any repo on your machine.
+
+sandwright runs agents through [Sandcastle](https://github.com/mattpocock/sandcastle), which is what I use. It doesn't replace Sandcastle or the sandbox: they isolate the agent, and sandwright decides what runs.
+
+It picks the sandbox for your platform. To choose another, set `{ "sandbox": "bwrap" }` in your machine config, or pass `--sandbox`:
+
+| Sandbox | Platform | Setup |
+|---|---|---|
+| `seatbelt` | macOS 14 or later | Built into macOS: nothing to install |
+| `bwrap` | Linux, Windows with WSL2 | Install [Bubblewrap](https://github.com/containers/bubblewrap): `sudo apt install bubblewrap` |
+
+<details>
+<summary>Other sandboxes popular for agent work, not supported yet</summary>
+
+Each one would be a new adapter in `src/runners/`.
+
+| Sandbox | Isolation | Good for |
+|---|---|---|
+| Sandcastle's [Docker and Podman providers](https://github.com/mattpocock/sandcastle/blob/main/docs/guide/sandbox-providers.md) | Containers, in a VM on macOS | Toolchains you'd rather not install on your machine |
+| [Docker Sandboxes](https://www.docker.com/products/docker-sandboxes/) | A microVM per agent, with its own kernel | The strongest local isolation |
+| [E2B](https://e2b.dev) | Firecracker microVMs, in the cloud | Short tasks run remotely |
+| [Daytona](https://www.daytona.io) | Containers or VMs, in the cloud | Long-lived agent workspaces |
+| [Modal](https://modal.com) | gVisor, in the cloud | Agents that need GPUs |
+| [Vercel Sandbox](https://vercel.com/docs/vercel-sandbox) | microVMs, in the cloud | Billing for CPU time only, not time spent waiting on the model |
+
+Sandcastle already supports E2B, Daytona, Modal and Vercel, so those are the easiest to add.
+
+</details>
+
+---
+
+Previous: [Use sandwright from your coding agent](./mcp.md) · Next: [Set up a project](./project-setup.md)

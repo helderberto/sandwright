@@ -17,7 +17,7 @@ flowchart TD
 | **Issue run** | A task taken from a GitHub issue labelled `agent-ready`. When it finishes with commits, sandwright pushes its branch and opens a draft pull request that closes the issue. |
 | **Batch** | Everything one `sandwright run` starts. Its runs share a budget and `--parallel` limit, and one batch id, such as `20261205-2210`. |
 | **Run** | One task in one batch, with its own sandbox, worktree, branch, log and record. Its id is its branch with `/` made `-`, such as `sandwright-dark-mode-20261205-2210`. |
-| **Sandbox** | The walls around the agent: Seatbelt on macOS, Bubblewrap on Linux, through [Sandcastle](https://github.com/mattpocock/sandcastle). The agent sees only [what sandwright hands it](../README.md#what-the-sandbox-gets). |
+| **Sandbox** | The walls around the agent: Seatbelt on macOS, Bubblewrap on Linux, through [Sandcastle](https://github.com/mattpocock/sandcastle). The agent sees only [what sandwright hands it](./sandbox-and-safety.md#what-the-sandbox-gets). |
 | **Worktree** | A separate checkout of your repo under `.sandcastle/worktrees/`, so parallel runs never share files. It holds only what git tracks, plus what `copyToWorktree` brings in. |
 | **Branch** | Where a run's commits land: `sandwright/<task>-<time>`. Merged when the run is done, unless you pass `--no-merge`. |
 | **Iteration** | One pass of the agent, starting with an empty context and the brief. A run repeats iterations until the agent prints the completion signal, or reaches `--iterations` (10 by default). |
@@ -39,11 +39,17 @@ sequenceDiagram
     You->>S: sandwright run --issues
     S->>S: plan the batch, write a record per run
     S->>A: worktree + branch + sandbox, then the brief or issue
-    loop each iteration
+    loop until the checks pass, or iterations or budget run out
         A->>A: read the task, work, commit
+        A-->>S: completion signal
+        S->>A: run the checks in the sandbox, send back any failure
     end
-    A-->>S: completion signal, or out of iterations or budget
     S->>S: record the outcome
-    S->>You: push and open a draft PR (issue runs), summary, notification
-    You->>You: review the branch, or retry, continue or discard the run
+    S->>S: merge what passed: the issue's PR, or the brief's branch into yours
+    S->>You: summary and notification
+    You->>You: look at what merged, and retry, continue or discard the rest
 ```
+
+---
+
+Previous: [Quick start](../README.md#quick-start) · Next: [Give it tasks](./tasks.md)

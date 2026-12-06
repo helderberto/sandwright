@@ -78,3 +78,7 @@ Every tool only reads. Each answers with text for the agent and the same data as
 - **Only the reads listed.** A run id must look like one sandwright writes. A log is read only through the record that names it, and only inside the logs folder. `get_diff` runs `git log` and `git diff` in the run's repo, on its branch under `refs/heads/`, with external diff tools and textconv filters turned off. It refuses a repo folder that's gone or isn't a git repo.
 
 The agent you connect can read what the dashboard shows: repo paths, branches, briefs and logs. Connect agents you trust with that.
+
+---
+
+Previous: [Dashboard](./dashboard.md) · Next: [Configuration](./configuration.md)
