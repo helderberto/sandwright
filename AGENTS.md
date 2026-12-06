@@ -20,12 +20,12 @@
 - Tests that touch those are `*.integration.test.ts`. Each takes a fresh folder from the `tempDir` fixture: `import { it } from '#/test-support'`, then `it('…', async ({ tempDir }) => …)`.
 - Prefer `vi.spyOn` to replace a dependency. Use `vi.mock` only when a spy can't reach it, such as an ES module's own exports. Spies and mocks reset after each test.
 - No mutation: no `let`, no `push`, no reassigned fields. Build new values with spread, `map`, `filter` or recursion. Types are `readonly`, so the compiler catches a slip. Pure functions are easier to unit test.
-- Strongly typed. `as const` objects or string unions, never enums.
+- Strongly typed. `as const` objects or string unions, never enums. Object shapes are `interface`; `type` only where an interface can't be: unions, tuples, mapped types. ESLint enforces it.
 - Named exports and imports only: no `export default`, no `export *`. A barrel names everything it exposes. Config files that a tool reads by default export are the only exception.
 - No inline ifs: always braces.
 - Prettier formats code with `@helderberto/prettier-config`: single quotes, semicolons, 100 columns. `.editorconfig` sets the rest. Markdown is left as written.
 - ESLint, TypeScript, Vitest and the git hooks extend the `@helderberto/*` `node-app` presets. Fix what ESLint reports; never disable a rule. Existing violations sit in `eslint-suppressions.json`.
-- A file growing long: move its types to `types.ts` and its constants to `constants.ts` in the same module.
+- A file growing long: move its types to `types.ts` and its constants to `constants.ts` in the same module. Other files import them from there, and the module's `index.ts` exports the ones other modules need.
 
 ## Commits and releases
 
