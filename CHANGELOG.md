@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-06
+
 ### Fixed
 
 - Issue runs with checks start again. Each one failed at once with "promptArgs is only supported with promptFile".
@@ -143,7 +145,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.10.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.10.1...HEAD
+[0.10.1]: https://github.com/helderberto/sandwright/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/helderberto/sandwright/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/helderberto/sandwright/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/helderberto/sandwright/compare/v0.7.0...v0.8.0
