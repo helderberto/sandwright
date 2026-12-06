@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-06
+
 ### Changed
 
 - Runs now merge by default, so agents never wait on you to land their work, like Sandcastle's `merge-to-head`. A run that finishes with commits and passes its `checks` is merged: an issue run's pull request is merged, or set to auto-merge behind branch protection, which closes the issue, and a brief run is merged into the branch your repo has checked out. To keep a batch for review as before, pass `--no-merge`, or set `"merge": false` in a config's `defaults`.
@@ -136,7 +138,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.9.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/helderberto/sandwright/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/helderberto/sandwright/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/helderberto/sandwright/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/helderberto/sandwright/compare/v0.6.0...v0.7.0
