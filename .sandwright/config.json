@@ -1,0 +1,5 @@
+{
+  "checks": ["npm run lint", "npm run typecheck", "npm test"],
+  "copyToWorktree": ["node_modules"],
+  "defaults": { "parallel": 2 }
+}
