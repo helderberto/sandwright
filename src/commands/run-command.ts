@@ -18,21 +18,15 @@ import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
-import {
-  createSaveRecord,
-  pruneRunRecords,
-  publishedRecord,
-  queuedRecord,
-  type TrackedRun,
-} from '#/run-state';
+import { createSaveRecord, pruneRunRecords, queuedRecord } from '#/run-state';
 import { SANDBOX } from '#/shared';
 import { createSandcastleRunner } from '#/runners';
 import { formatSummary } from '#/summary';
 import { agentEnv } from './agent-env.ts';
-import { MACHINE_PATHS, SEATBELT_TMPDIR } from './constants.ts';
+import { DEFAULT_POLL_MS, MACHINE_PATHS, SEATBELT_TMPDIR } from './constants.ts';
 import { planJobs } from './plan-jobs.ts';
-import { publishReports } from './publish-reports.ts';
-import { runJobs } from './run-jobs.ts';
+import { runItems } from './run-items.ts';
+import { watchRuns } from './watch-runs.ts';
 
 // Setup problems doctor checks end with a pointer to it.
 const hinted = <T>(make: () => T): T => {
@@ -53,13 +47,6 @@ const checkSkillsDir = (skillsDir: string | null) => {
       ),
     );
   }
-};
-
-const outcomeOf = (tracked: TrackedRun | Error | undefined) => {
-  if (tracked === undefined) {
-    return new Error('No outcome');
-  }
-  return tracked instanceof Error ? tracked : tracked.outcome;
 };
 
 const notify = (message: string) => {
@@ -108,15 +95,10 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     git: createHostGit(plan.repo),
   };
   const stamp = batchStamp(new Date());
-  const jobs = await planJobs({
-    issues: cli.issues,
-    plan,
-    stamp,
-    paths,
-    gh: tools.gh,
-    branch: cli.branch,
-  });
-  if (jobs.length === 0) {
+  const jobs = cli.watch
+    ? []
+    : await planJobs({ issues: cli.issues, plan, stamp, paths, gh: tools.gh, branch: cli.branch });
+  if (!cli.watch && jobs.length === 0) {
     console.log('No open agent-ready issues with every blocker closed.');
     return 0;
   }
@@ -148,29 +130,34 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     log: console.log,
     warn: (message: string) => console.log(styleText('dim', message)),
   };
-  const tracked = await keepingAwake(awake, () =>
-    runJobs({
-      items,
-      limit: plan.parallel,
-      signal,
-      runner,
-      save,
-      control: { dir: MACHINE_PATHS.controlDir, since: run.now },
-    }),
-  );
-  const reports = await publishReports({
-    reports: jobs.map((job, i) => ({ job, outcome: outcomeOf(tracked[i]) })),
-    tools,
-    secrets: Object.values(secrets),
-    merge: plan.merge,
-  });
-  await Promise.all(
-    tracked.map((finished, i) => {
-      const pr = reports[i]?.pr;
-      return finished instanceof Error || pr === undefined
-        ? undefined
-        : save(publishedRecord({ record: finished.record, pr }));
-    }),
+  const context = {
+    runner,
+    signal,
+    save,
+    controlDir: MACHINE_PATHS.controlDir,
+    landing: { tools, secrets: Object.values(secrets), merge: plan.merge },
+  };
+  const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
+  if (cli.watch) {
+    console.log(
+      `watch  batch: ${stamp}  checks every ${pollMs / 60_000}m for ready issues, until Ctrl-C or sandwright stop --batch ${stamp}`,
+    );
+  }
+  const reports = await keepingAwake(awake, () =>
+    cli.watch
+      ? watchRuns({
+          watch: {
+            plan,
+            paths,
+            batchId: stamp,
+            pollMs,
+            dailyBudgetMs: cli.dailyBudgetMs,
+            log: console.log,
+            warn: console.warn,
+          },
+          context,
+        })
+      : runItems({ items, limit: plan.parallel, since: run.now, context }),
   );
   console.log(formatSummary(reports).join('\n'));
   if (reports.some(({ outcome }) => outcome instanceof Error && isSetupError(outcome.message))) {

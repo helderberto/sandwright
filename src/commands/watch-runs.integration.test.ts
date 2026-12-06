@@ -1,0 +1,103 @@
+import { join } from 'node:path';
+import type { RunPlan, RunRecord } from '#/shared';
+import { fakeExec, it } from '#/test-support';
+import { watchRuns } from './watch-runs.ts';
+
+const FIELDS = 'number,title,body,labels,blockedBy,parent';
+
+const issue = {
+  number: 7,
+  title: 'Add watch',
+  body: 'Keep going',
+  labels: [{ name: 'agent-ready' }],
+  blockedBy: { nodes: [] },
+  parent: null,
+};
+
+const plan = (repo: string): RunPlan => ({
+  parallel: 2,
+  budgetMs: null,
+  sandbox: 'bwrap',
+  maxIterations: 10,
+  model: 'claude-opus-5-5',
+  merge: false,
+  briefs: [],
+  repo,
+  setup: [],
+  checks: [],
+  copyToWorktree: [],
+  env: {},
+});
+
+const watchIn = ({ tempDir, gh }: { tempDir: string; gh: ReturnType<typeof fakeExec> }) => {
+  const controller = new AbortController();
+  const save = vi.fn<(record: RunRecord) => Promise<void>>(async () => {});
+  const warn = vi.fn();
+  const runner = vi.fn(async () => ({ commits: 0, completed: true }));
+  // The first wait lasts until a run finishes. The second stops the watch.
+  const sleep = vi.fn(async ({ signal }: { ms: number; signal: AbortSignal }) => {
+    if (sleep.mock.calls.length > 1) {
+      controller.abort(new Error('Stopped with Ctrl-C'));
+      return;
+    }
+    await new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true }));
+  });
+  const done = watchRuns({
+    watch: {
+      plan: plan(tempDir),
+      paths: {
+        skillsDir: null,
+        claudeHome: join(tempDir, 'claude-home'),
+        logsDir: join(tempDir, 'logs'),
+        toolchain: { env: {}, mounts: [] },
+      },
+      batchId: '20261206-1950',
+      pollMs: 1000,
+      dailyBudgetMs: null,
+      log: vi.fn(),
+      warn,
+      sleep,
+    },
+    context: {
+      runner,
+      signal: controller.signal,
+      save,
+      controlDir: join(tempDir, 'control'),
+      landing: { tools: { gh, git: fakeExec({}) }, secrets: [], merge: false },
+    },
+  });
+  return { done, save, warn, runner };
+};
+
+describe('watchRuns', () => {
+  it('runs each ready issue as part of the one watch batch', async ({ tempDir }) => {
+    const gh = fakeExec({
+      [`issue list --state open --limit 300 --json ${FIELDS}`]: JSON.stringify([issue]),
+      [`issue view 7 --json ${FIELDS}`]: JSON.stringify(issue),
+    });
+
+    const { done, save, runner } = watchIn({ tempDir, gh });
+    const reports = await done;
+
+    expect(reports.map(({ job }) => job.issue)).toEqual([{ number: 7, title: 'Add watch' }]);
+    expect(runner).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        batchId: '20261206-1950',
+        issue: { number: 7, title: 'Add watch' },
+      }),
+    );
+  });
+
+  it('warns about an issue it could not start, and keeps watching', async ({ tempDir }) => {
+    const gh = fakeExec({
+      [`issue list --state open --limit 300 --json ${FIELDS}`]: JSON.stringify([issue]),
+    });
+
+    const { done, warn, runner } = watchIn({ tempDir, gh });
+
+    expect(await done).toEqual([]);
+    expect(runner).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('#7'));
+  });
+});
