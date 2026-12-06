@@ -1,0 +1,36 @@
+import { ExternalLinkIcon } from 'lucide-react';
+
+import { worktreePath } from '@/lib/run-facts';
+import type { RunRecord } from '@/lib/types';
+
+import { Path, Row } from './detail-row';
+
+const External = ({ href, children }: { readonly href: string; readonly children: string }) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noreferrer"
+    className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
+  >
+    {children}
+    <ExternalLinkIcon className="size-3" aria-hidden="true" />
+  </a>
+);
+
+export const RunLinks = ({ run }: { readonly run: RunRecord }) => (
+  <dl className="flex flex-col">
+    {run.issue === null || run.issueUrl === null ? null : (
+      <Row term="Issue">
+        <External href={run.issueUrl}>{`Issue #${run.issue.number}`}</External>
+      </Row>
+    )}
+    {run.prUrl === null ? null : (
+      <Row term="PR">
+        <External href={run.prUrl}>Pull request</External>
+      </Row>
+    )}
+    <Row term="Worktree">
+      <Path value={worktreePath(run)} copy="Copy worktree path" />
+    </Row>
+  </dl>
+);
