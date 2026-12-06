@@ -81,7 +81,24 @@ const FLAGS = {
   '--model': ({ args, value }: FlagInput) => withOverride({ args, override: { model: value } }),
   // Keeps working on an existing branch: sandwright continue passes it.
   '--branch': ({ args, value }: FlagInput) => ({ ...args, branch: parseBranch(value) }),
+  '--poll': ({ args, value }: FlagInput) => ({ ...args, pollMs: parseDuration(value) }),
+  '--daily-budget': ({ args, value }: FlagInput) => ({
+    ...args,
+    dailyBudgetMs: parseDuration(value),
+  }),
 } as const;
+
+const checkWatch = (args: CliArgs) => {
+  if (args.watch && args.issues?.length !== 0) {
+    throw new Error('--watch needs --issues, without numbers');
+  }
+  if (!args.watch && args.pollMs !== null) {
+    throw new Error('--poll needs --watch');
+  }
+  if (!args.watch && args.dailyBudgetMs !== null) {
+    throw new Error('--daily-budget needs --watch');
+  }
+};
 
 const isFlag = (arg: string): arg is keyof typeof FLAGS => Object.hasOwn(FLAGS, arg);
 
@@ -114,6 +131,9 @@ const parseTokens = ({
   if (arg === '--no-keep-awake') {
     return parseTokens({ tokens: rest, args: { ...args, keepAwake: false }, cwd });
   }
+  if (arg === '--watch') {
+    return parseTokens({ tokens: rest, args: { ...args, watch: true }, cwd });
+  }
   if (arg === '--merge' || arg === '--no-merge') {
     return parseTokens({
       tokens: rest,
@@ -138,9 +158,20 @@ const parseTokens = ({
 export const parseRunArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: string }): CliArgs => {
   const args = parseTokens({
     tokens: argv,
-    args: { briefs: [], repo: cwd, overrides: {}, issues: null, keepAwake: null, branch: null },
+    args: {
+      briefs: [],
+      repo: cwd,
+      overrides: {},
+      issues: null,
+      keepAwake: null,
+      branch: null,
+      watch: false,
+      pollMs: null,
+      dailyBudgetMs: null,
+    },
     cwd,
   });
+  checkWatch(args);
   if (args.briefs.length > 0 && args.issues !== null) {
     throw new Error('Pass brief files or --issues, not both');
   }
