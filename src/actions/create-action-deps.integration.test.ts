@@ -33,15 +33,17 @@ describe('createActionDeps', () => {
     expect(await readdir(dirs.controlDir)).toEqual(['run-a.json']);
   });
 
-  it("reads a process's command and start time, and knows one that has exited", async ({
-    tempDir,
-  }) => {
-    const { deps } = setup(tempDir);
+  // Seatbelt blocks ps inside a sandwright run. CI runs this test outside any sandbox.
+  it.skipIf(process.env.SANDWRIGHT_SANDBOX === '1')(
+    "reads a process's command and start time, and knows one that has exited",
+    async ({ tempDir }) => {
+      const { deps } = setup(tempDir);
 
-    const info = await deps.inspectProcess(process.pid);
+      const info = await deps.inspectProcess(process.pid);
 
-    expect(info).toMatchObject({ kind: 'found', command: expect.stringContaining('node') });
-    expect(info.kind === 'found' ? info.startedAt?.getTime() : 0).toBeLessThanOrEqual(Date.now());
-    expect(await deps.inspectProcess(2 ** 22 + 1)).toEqual({ kind: 'gone' });
-  });
+      expect(info).toMatchObject({ kind: 'found', command: expect.stringContaining('node') });
+      expect(info.kind === 'found' ? info.startedAt?.getTime() : 0).toBeLessThanOrEqual(Date.now());
+      expect(await deps.inspectProcess(2 ** 22 + 1)).toEqual({ kind: 'gone' });
+    },
+  );
 });

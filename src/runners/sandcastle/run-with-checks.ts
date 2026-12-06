@@ -37,9 +37,16 @@ export const checksPrompt = ({ task, checks }: { task: string; checks: readonly 
     '## Checks',
     '',
     'When you print the completion signal, sandwright runs these in your sandbox, in order.',
-    'If one fails, you get its output and another pass. Run them yourself before you finish:',
+    'If one fails, you get its output and another pass:',
     '',
     list(checks),
+    '',
+    "So don't run the full set yourself. Before you finish, run only what covers your change:",
+    'the tests next to the files you touched, and typecheck or lint for those files',
+    'when the project offers a way to scope them.',
+    '',
+    'Run a long command in the foreground, with its output.',
+    'Never wait on a background command without printing progress.',
     '',
   ].join('\n');
 
@@ -65,7 +72,8 @@ export const failedChecksPrompt = ({
     '```',
     '',
     "Fix the cause. Don't skip, weaken or delete tests, rules or checks to make them pass.",
-    'Commit, run every check again, and print the completion signal only when they all pass.',
+    `Commit, rerun \`${failure.command}\`, and print the completion signal only when it passes.`,
+    'sandwright runs every check again after that.',
     '',
   ].join('\n');
 

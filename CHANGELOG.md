@@ -12,6 +12,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Issue runs pick up a stalled pull request instead of starting over. Before starting an issue, sandwright looks for an open pull request that closes it, from a `sandwright/` branch, or any branch with `--adopt-any`. The run works on that branch, and its prompt holds the pull request's commits, a diff summary, failing checks with the end of their logs, conflicts with the default branch, and unresolved review comments. Comments from people without write access are framed as untrusted. When the run finishes, sandwright pushes to the same branch, comments with what changed, and merges under the usual rules. No second pull request is opened for the issue.
 - `sandwright run --pr 686 687` picks up the pull requests you name, whether or not their issues are labelled. It refuses one that doesn't exist, is closed, comes from a fork or closes no issue, and says why.
 
+## [0.11.0] - 2026-12-06
+
+### Added
+
+- Every run's sandbox sets `SANDWRIGHT_SANDBOX=1`, so a project can skip the few tests that need host access the sandbox blocks, and keep running them in CI. See [Set up a project](./docs/project-setup.md#tests-that-need-host-access).
+
+### Changed
+
+- Agents no longer run your full checks before they finish, since sandwright runs them right after. The brief asks them for the tests next to the files they touched instead, and to run long commands in the foreground with output, so a run no longer stops on the idle limit while its agent waits silently. After a failed check, the agent reruns only that check. See [Check and merge](./docs/check-and-merge.md#checks).
+
+### Fixed
+
+- Integration tests no longer time out on a loaded machine: each test and hook gets 30 seconds. Runs on sandwright's own repo stop failing their checks when many run in parallel.
+- Runs on sandwright's own repo can pass their checks: the one test that calls `ps`, which Seatbelt blocks, now skips inside a run.
+- `sandwright stop --batch` and Ctrl-C end a batch's runs as stopped, no longer as interrupted. `stop --batch` also lets the batch publish what finished and print its summary. Ctrl-C still exits at once, without either.
+
 ## [0.10.1] - 2026-12-06
 
 ### Fixed
@@ -150,7 +166,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.10.1...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/helderberto/sandwright/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/helderberto/sandwright/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/helderberto/sandwright/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/helderberto/sandwright/compare/v0.8.0...v0.9.0

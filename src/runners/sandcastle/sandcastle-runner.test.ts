@@ -98,6 +98,7 @@ describe('toSandcastleOptions', () => {
     expect(sandboxEnv({ job, secrets: { CLAUDE_CODE_OAUTH_TOKEN: 't' }, blanked: [] })).toEqual({
       pnpm_config_verify_deps_before_run: 'false',
       CLAUDE_CODE_OAUTH_TOKEN: 't',
+      SANDWRIGHT_SANDBOX: '1',
     });
     expect(
       sandboxEnv({
@@ -105,7 +106,7 @@ describe('toSandcastleOptions', () => {
         secrets: { GH_TOKEN: 'machine' },
         blanked: [],
       }),
-    ).toEqual({ GH_TOKEN: 'machine' });
+    ).toEqual({ GH_TOKEN: 'machine', SANDWRIGHT_SANDBOX: '1' });
   });
 
   it("blanks what Sandcastle would load from the repo's .sandcastle/.env or the host", () => {
@@ -115,7 +116,22 @@ describe('toSandcastleOptions', () => {
       blanked: ['GH_TOKEN', 'AWS_SECRET_ACCESS_KEY', 'CLAUDE_CODE_OAUTH_TOKEN'],
     });
 
-    expect(env).toEqual({ GH_TOKEN: '', AWS_SECRET_ACCESS_KEY: '', CLAUDE_CODE_OAUTH_TOKEN: 't' });
+    expect(env).toEqual({
+      GH_TOKEN: '',
+      AWS_SECRET_ACCESS_KEY: '',
+      CLAUDE_CODE_OAUTH_TOKEN: 't',
+      SANDWRIGHT_SANDBOX: '1',
+    });
+  });
+
+  it('marks the sandbox, and neither the project nor the machine can unset the mark', () => {
+    const env = sandboxEnv({
+      job: { ...job, env: { SANDWRIGHT_SANDBOX: '0' } },
+      secrets: { SANDWRIGHT_SANDBOX: '' },
+      blanked: ['SANDWRIGHT_SANDBOX'],
+    });
+
+    expect(env.SANDWRIGHT_SANDBOX).toBe('1');
   });
 
   it('has a Sandcastle provider for every sandbox sandwright accepts', () => {
