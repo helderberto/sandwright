@@ -2,8 +2,8 @@ import { ESLint } from 'eslint';
 import { check, resolveConfig } from 'prettier';
 
 const eslint = new ESLint({ cwd: process.cwd() });
-// Importing TypeScript and the presets takes seconds. Collection has no timeout, unlike hooks and tests.
-await eslint.calculateConfigForFile('src/job/example.ts');
+// The first lint imports TypeScript and the presets, which takes seconds. Collection has no timeout.
+await eslint.lintText('', { filePath: 'src/job/example.ts' });
 
 const ruleIds = async ({ code, filePath }: { code: string; filePath: string }) => {
   const [result] = await eslint.lintText(code, { filePath });
