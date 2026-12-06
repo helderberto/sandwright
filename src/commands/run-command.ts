@@ -18,7 +18,7 @@ import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
-import { createSaveRecord, pruneRunRecords, queuedRecord } from '#/run-state';
+import { batchRunIdsSync, createSaveRecord, pruneRunRecords, queuedRecord } from '#/run-state';
 import { SANDBOX } from '#/shared';
 import { createSandcastleRunner } from '#/runners';
 import { formatSummary } from '#/summary';
@@ -112,7 +112,12 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
   const controller = new AbortController();
   stopOnCtrlC({
     controller,
-    records: { dir: MACHINE_PATHS.runsDir, ids: items.map(({ record }) => record.id) },
+    records: {
+      dir: MACHINE_PATHS.runsDir,
+      ids: cli.watch
+        ? () => batchRunIdsSync({ dir: MACHINE_PATHS.runsDir, batchId: stamp })
+        : () => items.map(({ record }) => record.id),
+    },
   });
   const signal =
     plan.budgetMs === null
