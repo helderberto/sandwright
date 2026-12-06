@@ -22,7 +22,7 @@ These are in scope:
 - One of the agent's tokens, or a secret in a common token shape, leaking into logs, summaries, pull requests, error messages, the dashboard or `sandwright mcp`.
 - The dashboard server reachable from outside your machine, or leaking run data it shouldn't. With `--lan`, the same goes for reaching it on your network without the token it printed.
 
-These are known limits, not vulnerabilities. The README's [Know the limits](./README.md#know-the-limits) explains each one:
+These are known limits, not vulnerabilities. [Know the limits](./docs/sandbox-and-safety.md#know-the-limits) explains each one:
 
 - The network inside the sandbox is open.
 - The agent can see the tokens you give it.

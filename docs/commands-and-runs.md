@@ -1,0 +1,82 @@
+# Commands and runs
+
+What each command does, the options of `sandwright run`, and how to stop, retry, continue, discard or clean up after a run.
+
+## Every command
+
+```bash
+sandwright init                                   # create .sandwright/ in the current repo
+sandwright run [brief.md...] [options]            # no files: every brief in .sandwright/briefs/
+sandwright run --issues [n...] [options]          # GitHub issues instead of briefs
+sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
+sandwright dashboard [--port <n>] [--lan]         # watch runs in the browser, or on your phone
+sandwright runs [--json]                          # list recent runs and their ids
+sandwright stop <run-id>                          # stop one run, keep its branch
+sandwright stop --batch <batch-id>                # stop a whole batch
+sandwright retry <run-id>                         # the same task again, on a fresh branch
+sandwright continue <run-id> [--iterations <n>]   # more passes on the same branch
+sandwright discard <run-id> [--yes]               # delete a run's local branch and record
+sandwright clean [--branches] [--force] [--yes]   # remove what stopped runs left behind
+sandwright mcp                                    # serve runs to your coding agent, read-only
+```
+
+## Run options
+
+`run` takes these options:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--repo <path>` | current folder | The repo the agents work on. `doctor` and `clean` take it too |
+| `--parallel <n>` | `2` | How many runs go at once |
+| `--budget <2h\|30m\|90s\|none>` | none | Time limit for the whole batch. Runs still going are stopped, and their branches kept. Without one, it runs until every task is done |
+| `--iterations <n>` | `10` | Most agent passes per task |
+| `--model <id>` | `claude-opus-5-5` | Claude model |
+| `--sandbox <seatbelt\|bwrap>` | `seatbelt` on macOS, `bwrap` elsewhere | Which [sandbox](./configuration.md#choose-a-sandbox) contains the agents |
+| `--no-keep-awake` | kept awake | Let the machine sleep while the batch runs |
+| `--merge`, `--no-merge` | merge | [Merge runs](./check-and-merge.md) that finish and pass their checks, or leave every run on its branch for you |
+
+Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C stops every run and keeps their branches. To stop just one, see [Manage runs](#manage-runs).
+
+## Keep the machine awake
+
+While a batch runs, sandwright keeps the machine from sleeping when idle, with `caffeinate` on macOS and `systemd-inhibit` on Linux, and lets it sleep again when the batch ends. Closing a laptop's lid can still put it to sleep on battery, so plug it in for overnight runs. Turn this off with `--no-keep-awake`, or with `"keepAwake": false` in your machine config.
+
+`sandwright --help` prints all of this, with examples and the config files.
+
+## Manage runs
+
+Each run has an id: its branch with `-` for `/`, such as `sandwright-fix-login-20261205-0930`. `sandwright run` prints it as each run starts, and `sandwright runs` lists the last seven days of runs, newest first:
+
+```bash
+sandwright runs                                         # id, status, brief or issue, branch, age
+sandwright stop sandwright-fix-login-20261205-0930      # stop one run, keep its branch
+sandwright stop --batch 20261205-0930                   # stop a whole batch, like Ctrl-C in its terminal
+sandwright retry sandwright-fix-login-20261205-0930     # same task from scratch, on a fresh branch
+sandwright continue sandwright-fix-login-20261205-0930  # 10 more passes on the same branch
+sandwright discard sandwright-fix-login-20261205-0930   # list the commits it would delete
+```
+
+- `stop` works from any terminal. The batch's other runs go on, and a run still queued is skipped.
+- `retry` and `continue` start a new `sandwright run` in the background, with the run's repo, model and sandbox, and print where its output goes. `continue` takes `--iterations <n>`, and refuses a run that's done: use `retry` for that.
+- `discard` deletes the run's local branch, even unmerged, and its record, but only with `--yes`. Without it, it lists the commits you'd lose.
+- None of them touches a remote branch or a pull request. Each refuses a run in the wrong state, such as stopping one that already ended, and says why.
+- `sandwright runs --json` prints the records, with the actions each run allows, for scripts.
+
+## Clean up
+
+A run that crashes, or a laptop that sleeps mid-batch, can leave worktrees behind in `.sandcastle/worktrees/`. Sandcastle also keeps a run's worktree when it has uncommitted changes. `sandwright clean` lists them:
+
+```bash
+sandwright clean         # print what it would remove, changing nothing
+sandwright clean --yes   # remove it
+```
+
+It removes each worktree with no uncommitted changes, unless a running batch is using it. A worktree with uncommitted changes is kept, with a count of its changed files: add `--force` to remove it and lose those changes.
+
+`--branches` also deletes local `sandwright/` branches already merged into the default branch, with `git branch -d`. It keeps the current branch, a running run's branch, a branch still checked out in a worktree, and every unmerged branch, showing how many commits it's ahead. A branch from a squash-merged pull request counts as unmerged: delete it yourself.
+
+`--repo <path>` cleans another repo. `sandwright doctor` warns when worktrees are left over.
+
+---
+
+Previous: [Check and merge](./check-and-merge.md) · Next: [Dashboard](./dashboard.md)

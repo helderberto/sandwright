@@ -2,7 +2,7 @@
 
 ## Does it merge anything for me?
 
-Yes, by default, so agents never wait on you, as with Sandcastle's `merge-to-head`. Runs that finish with commits and pass your `checks` land on their own. Issue pull requests open ready and are merged, or set to auto-merge when branch protection waits for CI, and their issues close. Brief branches merge into the branch your repo has checked out. To review a batch first, pass `--no-merge`: brief runs stay on their branches, and issue runs are pushed as **draft** pull requests. `"merge": false` in a config's `defaults` makes that the default. [Check and merge](../README.md#check-and-merge) has the details.
+Yes, by default, so agents never wait on you, as with Sandcastle's `merge-to-head`. Runs that finish with commits and pass your `checks` land on their own. Issue pull requests open ready and are merged, or set to auto-merge when branch protection waits for CI, and their issues close. Brief branches merge into the branch your repo has checked out. To review a batch first, pass `--no-merge`: brief runs stay on their branches, and issue runs are pushed as **draft** pull requests. `"merge": false` in a config's `defaults` makes that the default. [Check and merge](./check-and-merge.md) has the details.
 
 ## Do failing tests stop the batch?
 
@@ -16,7 +16,7 @@ Layer the gates. Your `checks` catch most failures inside the run, where the age
 
 The prompts are replaced by walls: each agent runs in a sandbox that can only write its own worktree and can't see your home folder, SSH keys, other repos or shell variables. [ADR 0002](./adr/0002-skip-permission-prompts-inside-sandbox.md) explains the decision.
 
-The walls aren't complete. Most importantly, the network is open, so an agent could send code out. Read [Know the limits](../README.md#know-the-limits) before running it on a repo, and only label issues `agent-ready` after you've read them.
+The walls aren't complete. Most importantly, the network is open, so an agent could send code out. Read [Know the limits](./sandbox-and-safety.md#know-the-limits) before running it on a repo, and only label issues `agent-ready` after you've read them.
 
 ## What does it cost?
 
@@ -61,3 +61,7 @@ Each run's log is in `~/.local/state/sandwright/logs/`, and each run's record in
 ## Something isn't working. Where do I start?
 
 Run `sandwright doctor`. It checks Node, the sandbox, Claude Code and its login, your config and the repo, and gives a fix for each problem. If that doesn't help, [open an issue](https://github.com/helderberto/sandwright/issues/new/choose). For a security problem, follow [SECURITY.md](../SECURITY.md) instead.
+
+---
+
+Previous: [Sandbox and safety](./sandbox-and-safety.md) · Next: [All docs](./index.md)

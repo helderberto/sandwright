@@ -1,0 +1,48 @@
+# Check and merge
+
+To keep agents working without you, sandwright gives each run a way to prove its work, and lands what passes. Both are on by default, like Sandcastle: your `typecheck` and `test` scripts are the checks, and finished runs merge.
+
+## Checks
+
+Checks are commands a run must pass before it counts as done. By default, like Sandcastle's templates, they're your project's `typecheck` and `test` scripts from `package.json`, run with the package manager its lockfile points to, such as `pnpm run typecheck` and `pnpm run test`. To choose your own, list them in `.sandwright/config.json`:
+
+```json
+{ "checks": ["npm run lint", "npm run typecheck", "npm test"] }
+```
+
+`"checks": []` turns them off. A project without those scripts, such as one that isn't JavaScript, has no default checks: list its own.
+
+The brief tells the agent about them. When the agent prints the completion signal, sandwright runs them itself, in the run's sandbox, in order. If one fails, the run doesn't stop: the agent's next pass gets the task, the command that failed and the end of its output, and it fixes the cause and signals again. That repeats within `--iterations`. A run that still fails when its passes run out ends as `incomplete`, keeps its branch, and the rest of the batch carries on. The summary names the check that failed.
+
+## Merging
+
+Merging is on by default, like Sandcastle's `merge-to-head`: agents never wait for you to land their work. Every run that finishes with commits, and passes its checks, lands:
+
+| Task | What merging does |
+|---|---|
+| GitHub issue | Opens the pull request ready, not as a draft, and squash-merges it, which closes the issue. If branch protection holds the merge back, such as required CI, it turns on auto-merge, and GitHub merges when CI passes. |
+| Brief | Merges the branch into the branch your repo has checked out, with a merge commit, on your machine only. Nothing is pushed. |
+
+```mermaid
+flowchart LR
+    t[task] --> a[agent works] --> d{done?}
+    d -- no, passes left --> a
+    d -- signals done --> c{checks pass<br/>in the sandbox?}
+    c -- "no: failure goes back" --> a
+    c -- yes --> m{--no-merge?}
+    m -- no --> l[merged]
+    m -- yes --> b[branch or draft PR<br/>for you]
+    a -- passes run out --> i[incomplete:<br/>branch kept for you]
+```
+
+To keep a batch for review, pass `--no-merge`, or set `"merge": false` in a config's `defaults`. A run with no checks, because the project has no `typecheck` or `test` script and lists none, merges as soon as the agent says it's done, so give it checks before you rely on it.
+
+Merges run one at a time after the batch. A run that doesn't merge, because it conflicts with an earlier merge, changes `.github/`, adds what looks like a secret, or finds no branch checked out, keeps its branch and the summary says why. `sandwright continue <run-id>` gives it another pass.
+
+## Make the gate stronger
+
+Your checks run the agent's version of your tests and scripts, so an agent can weaken them on its branch. For issue runs, the stronger gate is GitHub's: protect your default branch with required CI and allow auto-merge in the repo's settings. CI runs from `.github/`, which a run can't change, so a pull request only merges once your real pipeline passes. Start with low-risk tasks, and read what merged. [ADR 0012](./adr/0012-checks-in-the-loop-and-opt-in-merge.md) and [ADR 0013](./adr/0013-merge-by-default.md) explain the design.
+
+---
+
+Previous: [Give it tasks](./tasks.md) · Next: [Commands and runs](./commands-and-runs.md)

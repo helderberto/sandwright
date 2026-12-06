@@ -156,3 +156,7 @@ npm run dashboard:build    # build web/dist/ for sandwright dashboard to serve
 ```
 
 The page's logic, such as grouping, filters, durations, notifications and shortcuts, lives in pure functions in `web/src/lib/`, with a test beside each. `npm test` runs them with the rest. The run record's type is in `src/shared/types.ts`, and `web/src/lib/types.ts` mirrors it.
+
+---
+
+Previous: [Commands and runs](./commands-and-runs.md) · Next: [Use sandwright from your coding agent](./mcp.md)

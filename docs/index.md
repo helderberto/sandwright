@@ -1,15 +1,23 @@
 # sandwright docs
 
-Start with the [README](../README.md) to set up sandwright and run your first brief. These pages explain how it works and why.
+New here? Install sandwright and run your first task with the [Quick start](../README.md#quick-start). Then read the guides in order: each page ends with a link to the next.
 
-## Use it
+## Guides
 
-- [Concepts](./concepts.md): the words sandwright uses, such as brief, run, batch and iteration, and how a run goes from start to finish.
-- [FAQ](./faq.md): whether it merges for you, how safe it is, what it costs, Windows, servers, and where to look when something fails.
-- [Set up a project](./project-setup.md): what a repo needs in `.sandwright/config.json` to build and test in the sandbox.
-- [Use sandwright with Sandcastle](./with-sandcastle.md): what each layer does, how a `.sandcastle/main.ts` maps to sandwright, and examples for Seatbelt and Bubblewrap.
-- [Dashboard](./dashboard.md): how to use the live dashboard, its shortcuts and phone access, how accessible it is, and how it works.
-- [Use sandwright from your coding agent](./mcp.md): set up `sandwright mcp` in Claude Code, Codex or another MCP client, its read-only tools, and how it handles untrusted run output.
+| | Page | Read it to |
+|---|---|---|
+| 1 | [Concepts](./concepts.md) | learn the words, such as brief, run, batch and check, and follow a run from start to finish |
+| 2 | [Give it tasks](./tasks.md) | write briefs, and work through GitHub issues labelled `agent-ready` |
+| 3 | [Check and merge](./check-and-merge.md) | see how runs prove their work with your checks and land it, and keep a batch for review |
+| 4 | [Commands and runs](./commands-and-runs.md) | look up every command and option, and stop, retry, continue, discard or clean up a run |
+| 5 | [Dashboard](./dashboard.md) | watch runs live in a browser or on your phone, with notifications and shortcuts |
+| 6 | [Use sandwright from your coding agent](./mcp.md) | ask Claude Code or Codex about your runs, logs and diffs |
+| 7 | [Configuration](./configuration.md) | change settings, bring your skills, and choose a sandbox |
+| 8 | [Set up a project](./project-setup.md) | get a real repo installing, building and testing in the sandbox |
+| 9 | [Use sandwright with Sandcastle](./with-sandcastle.md) | move a `.sandcastle/main.ts` over, or run both |
+| 10 | [Sandbox and safety](./sandbox-and-safety.md) | know what an agent can reach, and where the walls stop |
+
+Stuck, or wondering about cost, servers or Windows? Start with the [FAQ](./faq.md), then `sandwright doctor`.
 
 ## How it's built
 

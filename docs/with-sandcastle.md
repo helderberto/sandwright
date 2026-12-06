@@ -6,7 +6,7 @@ sandwright doesn't replace [Sandcastle](https://github.com/mattpocock/sandcastle
 |---|---|
 | The sandbox: Seatbelt or Bubblewrap | Isolates the agent from your machine |
 | Sandcastle | Creates worktrees, starts the agent in the sandbox, collects its commits |
-| sandwright | Picks the tasks, runs several at once, brings your skills and rules, publishes issue runs, prints a summary |
+| sandwright | Picks the tasks, runs several at once, brings your skills and rules, checks each run's work, merges what passes, prints a summary |
 
 So the safety comes from the sandbox, through Sandcastle. sandwright decides what runs, when, and with which config.
 
@@ -27,7 +27,9 @@ Both can live in one repo: use sandwright for the common loop, and keep your scr
 | A loop that picks the next issue | `sandwright run --issues`: every open `agent-ready` issue whose blockers are closed |
 | Prompt files such as `implement-prompt.md` | Briefs in `.sandwright/briefs/`, or `.sandwright/issue-prompt.md` for issues |
 | `.sandcastle/.env` with the agent's token | `.sandwright/.env`, or `~/.config/sandwright/env` for every project |
-| The agent pushes and opens the pull request | sandwright pushes from your machine and opens a draft pull request |
+| The agent pushes and opens the pull request | sandwright pushes from your machine, opens the pull request and merges it once the run passes its checks |
+| `branchStrategy: { type: 'merge-to-head' }` | The default for brief runs: a finished run merges into your checked-out branch. `--no-merge` keeps it on its branch |
+| A verify step that runs `typecheck` and `test` | The default `checks`: the same scripts, run in the sandbox after the agent says it's done, with failures sent back to it |
 
 Your skills and rules come along too: `~/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.claude/rules` and your skills folder. In Sandcastle you would mount them yourself.
 
@@ -147,3 +149,7 @@ Sandcastle has more providers than sandwright uses. Each would need a new adapte
 | E2B, Daytona, Modal, Vercel, Sprites | A cloud VM or container | Code and tokens leave your machine. Local services and copied `node_modules` aren't reachable |
 
 For those, use Sandcastle directly. sandwright refuses a `sandbox` it doesn't know.
+
+---
+
+Previous: [Set up a project](./project-setup.md) · Next: [Sandbox and safety](./sandbox-and-safety.md)
