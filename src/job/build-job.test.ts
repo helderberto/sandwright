@@ -56,6 +56,47 @@ describe('buildJob', () => {
       sandbox: 'seatbelt',
       promptArgs: {},
       issue: null,
+      pull: null,
+    });
+  });
+
+  it("works on an adopted pull request's own branch", () => {
+    const plan = {
+      repo: '/w/repo',
+      maxIterations: 1,
+      model: 'm',
+      budgetMs: null,
+      parallel: 1,
+      merge: false,
+      briefs: [],
+      setup: [],
+      checks: [],
+      copyToWorktree: [],
+      env: {},
+      sandbox: 'seatbelt',
+    } as const;
+    const paths = {
+      skillsDir: '/s',
+      claudeHome: '/h',
+      logsDir: '/logs',
+      toolchain: { env: {}, mounts: [] },
+    };
+    const pull = { number: 686, url: 'https://github.com/me/app/pull/686', branch: 'fix/sort' };
+
+    expect(
+      buildJob({
+        plan,
+        brief: '/p.md',
+        stamp: 's2',
+        paths,
+        issue: { number: 670, title: 'Sort' },
+        pull,
+      }),
+    ).toMatchObject({
+      name: '670-sort',
+      branch: 'fix/sort',
+      logPath: '/logs/670-sort-s2.log',
+      pull,
     });
   });
 

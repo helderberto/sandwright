@@ -68,6 +68,8 @@ export interface Job {
   readonly sandbox: SandboxKind;
   readonly promptArgs: Readonly<Record<string, string>>;
   readonly issue: IssueRef | null;
+  // The open pull request it adopted, whose branch it works on, or null for a fresh branch.
+  readonly pull: PullRef | null;
 }
 
 export interface Outcome {
