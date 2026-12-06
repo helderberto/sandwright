@@ -24,6 +24,12 @@ export const serveWork = async ({
   }
   const work = await readWork({ git: createHostGit(record.repo), run: record });
   const redact = createRedact((options.readSecrets ?? (() => []))([record.repo]));
-  const body = work === null ? null : { ...work, commits: work.commits.map(redact) };
+  const body =
+    work === null
+      ? null
+      : {
+          ...work,
+          commits: work.commits.map((commit) => ({ ...commit, subject: redact(commit.subject) })),
+        };
   sendJson({ res, status: 200, body: { work: body } });
 };

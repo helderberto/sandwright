@@ -6,17 +6,20 @@ const run = {
   base: { branch: 'main', sha: 'abc123' },
 };
 
-const LOG = 'log --no-color --reverse --format=%s abc123..refs/heads/sandwright/fix-login-s1 --';
+const LOG = 'log --no-color --reverse --format=%h %s abc123..refs/heads/sandwright/fix-login-s1 --';
 const DIFF =
   'diff --no-color --no-ext-diff --no-textconv --numstat abc123...refs/heads/sandwright/fix-login-s1 --';
 
 describe('readWork', () => {
   it('summarizes the branch against the commit the run started from', async () => {
-    const git = fakeExec({ [LOG]: 'feat: one\nfix: two\n', [DIFF]: '4\t1\ta.ts\n' });
+    const git = fakeExec({ [LOG]: 'aaa111 feat: one\nbbb222 fix: two\n', [DIFF]: '4\t1\ta.ts\n' });
 
     expect(await readWork({ git, run })).toEqual({
       baseBranch: 'main',
-      commits: ['feat: one', 'fix: two'],
+      commits: [
+        { sha: 'aaa111', subject: 'feat: one' },
+        { sha: 'bbb222', subject: 'fix: two' },
+      ],
       files: 1,
       added: 4,
       removed: 1,

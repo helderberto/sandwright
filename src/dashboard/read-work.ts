@@ -24,7 +24,7 @@ export const readWork = async ({
   const ref = `refs/heads/${run.branch}`;
   try {
     const [log, numstat] = await Promise.all([
-      git(['log', '--no-color', '--reverse', '--format=%s', `${run.base.sha}..${ref}`, '--']),
+      git(['log', '--no-color', '--reverse', '--format=%h %s', `${run.base.sha}..${ref}`, '--']),
       git(['diff', ...DIFF_FLAGS, '--numstat', `${run.base.sha}...${ref}`, '--']),
     ]);
     return { baseBranch: run.base.branch, ...summarizeWork({ log, numstat }) };

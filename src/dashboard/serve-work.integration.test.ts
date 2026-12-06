@@ -80,7 +80,10 @@ describe('dashboard server work', () => {
     expect(JSON.parse(reply.body)).toEqual({
       work: {
         baseBranch: 'main',
-        commits: ['feat: two lines', 'fix: drop ***'],
+        commits: [
+          { sha: expect.any(String), subject: 'feat: two lines' },
+          { sha: expect.any(String), subject: 'fix: drop ***' },
+        ],
         files: 2,
         added: 3,
         removed: 0,
