@@ -14,6 +14,7 @@ describe('COMMAND', () => {
       retry: 'retry',
       continue: 'continue',
       discard: 'discard',
+      triage: 'triage',
     });
   });
 });

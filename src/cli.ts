@@ -12,6 +12,7 @@ import {
   runCommand,
   runsCommand,
   stopCommand,
+  triageCommand,
   USAGE,
 } from '#/commands';
 
@@ -51,6 +52,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.continue) {
     return continueCommand(rest);
+  }
+  if (command === COMMAND.triage) {
+    return triageCommand(rest);
   }
   if (command === COMMAND.discard) {
     return discardCommand(rest);

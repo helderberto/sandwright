@@ -10,3 +10,4 @@ export { retryCommand } from './retry-command.ts';
 export { runCommand } from './run-command.ts';
 export { runsCommand } from './runs-command.ts';
 export { stopCommand } from './stop-command.ts';
+export { triageCommand } from './triage-command.ts';
