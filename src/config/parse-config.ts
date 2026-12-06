@@ -71,7 +71,7 @@ const parseCount = ({ file, path, value }: { file: string; path: string; value: 
   return value;
 };
 
-const DEFAULT_KEYS = ['parallel', 'budget', 'iterations', 'model'] as const;
+const DEFAULT_KEYS = ['parallel', 'budget', 'iterations', 'model', 'merge'] as const;
 
 export const parseDefaults = ({
   file,
@@ -99,6 +99,9 @@ export const parseDefaults = ({
     ...(raw.model === undefined
       ? {}
       : { model: parseString({ file, path: 'defaults.model', value: raw.model }) }),
+    ...(raw.merge === undefined
+      ? {}
+      : { merge: parseBoolean({ file, path: 'defaults.merge', value: raw.merge }) }),
   };
 };
 

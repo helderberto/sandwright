@@ -24,6 +24,7 @@ const job = (name: string) =>
     claudeHome: '/home/me/.cache/sandwright/claude-home',
     toolchainMounts: [],
     setup: [],
+    checks: [],
     copyToWorktree: [],
     env: {},
     sandbox: 'bwrap',

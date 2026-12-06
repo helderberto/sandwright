@@ -114,6 +114,13 @@ const parseTokens = ({
   if (arg === '--no-keep-awake') {
     return parseTokens({ tokens: rest, args: { ...args, keepAwake: false }, cwd });
   }
+  if (arg === '--merge' || arg === '--no-merge') {
+    return parseTokens({
+      tokens: rest,
+      args: withOverride({ args, override: { merge: arg === '--merge' } }),
+      cwd,
+    });
+  }
   if (arg === '--issues') {
     const { numbers, rest: after } = leadingNumbers(rest);
     return parseTokens({ tokens: after, args: { ...args, issues: numbers }, cwd });

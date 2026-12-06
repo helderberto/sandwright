@@ -16,13 +16,14 @@ describe('resolvePlan', () => {
     const plan = resolvePlan({
       cli,
       machine: { defaults: {} },
-      project: { setup: [], copyToWorktree: [], env: {}, defaults: {} },
+      project: { setup: [], checks: [], copyToWorktree: [], env: {}, defaults: {} },
     });
 
     expect(plan).toEqual({
       briefs: ['/w/a.md'],
       repo: '/w',
       setup: [],
+      checks: [],
       copyToWorktree: [],
       env: {},
       ...BUILT_IN_DEFAULTS,
@@ -33,7 +34,7 @@ describe('resolvePlan', () => {
     const plan = resolvePlan({
       cli,
       machine: { defaults: {} },
-      project: { setup: [], copyToWorktree: [], env: {}, defaults: {} },
+      project: { setup: [], checks: [], copyToWorktree: [], env: {}, defaults: {} },
     });
 
     expect(plan).toMatchObject({ budgetMs: null, sandbox: sandboxFor(process.platform) });
@@ -45,6 +46,7 @@ describe('resolvePlan', () => {
       machine: { defaults: { parallel: 3, model: 'machine-model', maxIterations: 7 } },
       project: {
         setup: ['npm ci'],
+        checks: [],
         copyToWorktree: ['node_modules'],
         env: { CI: '1' },
         defaults: { parallel: 4, model: 'project-model' },
@@ -56,6 +58,7 @@ describe('resolvePlan', () => {
       model: 'project-model',
       maxIterations: 7,
       setup: ['npm ci'],
+      checks: [],
       copyToWorktree: ['node_modules'],
       env: { CI: '1' },
     });

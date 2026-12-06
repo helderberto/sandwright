@@ -1,7 +1,7 @@
 import { parseProjectConfig } from './parse-project-config.ts';
 
 describe('parseProjectConfig', () => {
-  const EMPTY = { setup: [], copyToWorktree: [], env: {}, defaults: {} };
+  const EMPTY = { setup: [], checks: [], copyToWorktree: [], env: {}, defaults: {} };
 
   it('reads setup commands, files to copy, env and run defaults', () => {
     const raw = {
@@ -11,7 +11,20 @@ describe('parseProjectConfig', () => {
       defaults: { parallel: 1 },
     };
 
-    expect(parseProjectConfig(raw)).toEqual(raw);
+    expect(parseProjectConfig(raw)).toEqual({ ...EMPTY, ...raw });
+  });
+
+  it('reads the checks a finished run must pass', () => {
+    expect(parseProjectConfig({ checks: ['npm test', 'npm run lint'] })).toEqual({
+      ...EMPTY,
+      checks: ['npm test', 'npm run lint'],
+    });
+  });
+
+  it('refuses checks that are not a list of commands', () => {
+    expect(() => parseProjectConfig({ checks: 'npm test' })).toThrow(
+      '.sandwright/config.json: checks must be a list',
+    );
   });
 
   it('treats a missing file as empty', () => {

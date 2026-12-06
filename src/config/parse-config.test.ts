@@ -43,6 +43,18 @@ describe('parseMachineConfig', () => {
     );
   });
 
+  it('reads whether to merge finished runs', () => {
+    expect(parseMachineConfig({ defaults: { merge: true } })).toMatchObject({
+      defaults: { merge: true },
+    });
+  });
+
+  it('rejects a merge that is not true or false', () => {
+    expect(() => parseMachineConfig({ defaults: { merge: 'yes' } })).toThrow(
+      'config.json: defaults.merge must be true or false',
+    );
+  });
+
   it('rejects unknown keys with the file name', () => {
     expect(() => parseMachineConfig({ paralel: 2 })).toThrow('config.json: unknown key "paralel"');
   });

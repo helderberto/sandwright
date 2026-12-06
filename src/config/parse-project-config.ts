@@ -84,10 +84,11 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
   rejectUnknownKeys({
     file: PROJECT_FILE,
     raw,
-    allowed: ['setup', 'copyToWorktree', 'env', 'defaults'],
+    allowed: ['setup', 'checks', 'copyToWorktree', 'env', 'defaults'],
   });
   return {
     setup: parseList({ path: 'setup', value: raw.setup }),
+    checks: parseList({ path: 'checks', value: raw.checks }),
     copyToWorktree: parseRepoPaths(raw.copyToWorktree),
     env: parseEnv(raw.env),
     defaults: parseDefaults({ file: PROJECT_FILE, value: raw.defaults }),

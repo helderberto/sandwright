@@ -14,6 +14,7 @@ export const resolvePlan = ({
   briefs: cli.briefs,
   repo: cli.repo,
   setup: project.setup,
+  checks: project.checks,
   copyToWorktree: project.copyToWorktree,
   env: project.env,
 });
