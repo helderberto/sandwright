@@ -23,7 +23,7 @@ The walls are real, but they aren't complete:
 
 - **The network is open.** An agent could send code out. Only run briefs or issues on repos where that risk is acceptable.
 - **The agent sees its tokens.** Each token in `.sandwright/.env` or `~/.config/sandwright/env` reaches every run, so keep them narrow. No other secret does: sandwright blanks a repo's `.sandcastle/.env`.
-- **Issue text is input you didn't write.** On a public repo anyone can open an issue, and its text could steer the agent. Label `agent-ready` only issues you've read. `--issues <n>` runs any issue you name.
+- **Issue text is input you didn't write.** On a public repo anyone can open an issue, and its text could steer the agent. Label `agent-ready` only issues you've read. `--issues <n>` runs any issue you name. When a run picks up an open pull request, review comments from people without write access to the repo reach the prompt framed as untrusted, but framing only steers the agent: it isn't a wall.
 - **Merged work is only as checked as your checks.** By default, agent code reaches your branch without a person reading it. With no checks, the agent's word is the only check. The agent can change tests and scripts on its branch, and your checks then run its version. Required CI on a protected branch is the stronger gate.
 - **CI runs the agent's code.** A pushed branch runs your workflows. sandwright won't push a branch that changes `.github/`, but changed tests and scripts still run in CI. Keep deploy secrets in environments that need approval.
 - **The secret check is a net, not a wall.** Before pushing or merging, sandwright scans the added lines for the agent's tokens and token-shaped strings. A secret in another shape gets through, so review what it pushes.

@@ -37,6 +37,8 @@ flowchart LR
 
 To keep a batch for review, pass `--no-merge`, or set `"merge": false` in a config's `defaults`. A run with no checks, because the project has no `typecheck` or `test` script and lists none, merges as soon as the agent says it's done, so give it checks before you rely on it.
 
+A run that [picked up an open pull request](./tasks.md#pick-up-an-open-pull-request) lands the same way, on that pull request. sandwright pushes to its branch instead of opening a new one, comments with the commits it added, then merges it. With `--no-merge`, the pull request stays open for you. sandwright pushes without force, so the agent merges the default branch in rather than rebasing.
+
 Merges run one at a time after the batch. A run that doesn't merge, because it conflicts with an earlier merge, changes `.github/`, adds what looks like a secret, or finds no branch checked out, keeps its branch and the summary says why. `sandwright continue <run-id>` gives it another pass.
 
 ## Make the gate stronger
