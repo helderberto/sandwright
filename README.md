@@ -163,6 +163,8 @@ incomplete  search.md     sandwright/search-20261203-2210     1 commit
 failed      fix-login.md  sandwright/fix-login-20261203-2210  budget exceeded
 ```
 
+`--issues` reads the ready issues once, then works until each has had its run, the `--budget` runs out, or you press Ctrl-C. See [How a batch works through your issues](./docs/tasks.md#how-a-batch-works-through-your-issues).
+
 Each run starts clean: a new Claude Code process with an empty context window, in its own git worktree, so parallel runs never share memory or files. What finishes, and passes its checks, is [merged](./docs/check-and-merge.md), unless you pass `--no-merge`. Next, [give it your own tasks](./docs/tasks.md).
 
 ## How a run works
