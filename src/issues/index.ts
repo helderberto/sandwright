@@ -1,7 +1,10 @@
-export { READY_LABEL } from './constants.ts';
+export { PULL_PROMPT, READY_LABEL } from './constants.ts';
+export { fetchOpenPulls, fetchPull } from './open-pulls.ts';
+export { fetchPullContext } from './pull-context.ts';
+export { pullPromptArgs } from './pull-prompt-args.ts';
 export { fetchIssues, fetchSpec } from './github-issues.ts';
 export { issuePromptArgs } from './prompt-args.ts';
 export { issuePromptFile } from './issue-prompt-file.ts';
 export { mergePullRequest } from './merge-pull-request.ts';
 export { publishRun } from './publish-run.ts';
-export type { Issue, Spec } from './types.ts';
+export type { Issue, OpenPull, Spec } from './types.ts';
