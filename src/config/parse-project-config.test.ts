@@ -1,7 +1,14 @@
 import { parseProjectConfig } from './parse-project-config.ts';
 
 describe('parseProjectConfig', () => {
-  const EMPTY = { setup: [], checks: null, copyToWorktree: [], env: {}, defaults: {} };
+  const EMPTY = {
+    setup: [],
+    checks: null,
+    copyToWorktree: [],
+    env: {},
+    defaults: {},
+    triage: { trustedAuthors: [] },
+  };
 
   it('reads setup commands, files to copy, env and run defaults', () => {
     const raw = {
@@ -28,6 +35,24 @@ describe('parseProjectConfig', () => {
   it('refuses checks that are not a list of commands', () => {
     expect(() => parseProjectConfig({ checks: 'npm test' })).toThrow(
       '.sandwright/config.json: checks must be a list',
+    );
+  });
+
+  it('reads the authors whose issues triage may label', () => {
+    expect(parseProjectConfig({ triage: { trustedAuthors: ['octocat'] } }).triage).toEqual({
+      trustedAuthors: ['octocat'],
+    });
+  });
+
+  it('refuses trusted authors that are not a list of logins', () => {
+    expect(() => parseProjectConfig({ triage: { trustedAuthors: 'octocat' } })).toThrow(
+      '.sandwright/config.json: triage.trustedAuthors must be a list',
+    );
+  });
+
+  it('refuses an unknown triage key', () => {
+    expect(() => parseProjectConfig({ triage: { labels: [] } })).toThrow(
+      '.sandwright/config.json: unknown key "labels"',
     );
   });
 
