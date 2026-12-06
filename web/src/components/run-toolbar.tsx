@@ -1,5 +1,5 @@
 import { SearchIcon } from 'lucide-react';
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
 import { Input } from '@/components/ui/input';
 import { TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -18,11 +18,13 @@ export const RunToolbar = ({
   counts,
   onQueryChange,
   searchRef,
+  children,
 }: {
   readonly query: string;
   readonly counts: Readonly<Record<RunTab, number>>;
   readonly onQueryChange: (query: string) => void;
   readonly searchRef: RefObject<HTMLInputElement | null>;
+  readonly children?: ReactNode;
 }) => (
   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <TabsList
@@ -48,29 +50,32 @@ export const RunToolbar = ({
         </TabsTrigger>
       ))}
     </TabsList>
-    <label className="relative block sm:w-72">
-      <span className="sr-only">Search runs</span>
-      <SearchIcon
-        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-        aria-hidden="true"
-      />
-      <Input
-        ref={searchRef}
-        type="search"
-        aria-keyshortcuts="/"
-        value={query}
-        placeholder="Search name, branch, repo, issue"
-        className="pl-9"
-        onChange={(event) => {
-          onQueryChange(event.target.value);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            onQueryChange('');
-            event.currentTarget.blur();
-          }
-        }}
-      />
-    </label>
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      {children}
+      <label className="relative block sm:w-72">
+        <span className="sr-only">Search runs</span>
+        <SearchIcon
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <Input
+          ref={searchRef}
+          type="search"
+          aria-keyshortcuts="/"
+          value={query}
+          placeholder="Search name, branch, repo, issue"
+          className="pl-9"
+          onChange={(event) => {
+            onQueryChange(event.target.value);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              onQueryChange('');
+              event.currentTarget.blur();
+            }
+          }}
+        />
+      </label>
+    </div>
   </div>
 );
