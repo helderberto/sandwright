@@ -21,7 +21,7 @@ const inspectProcess = async (pid: number): Promise<ProcessInfo> => {
   return { kind: 'found', command: command.trim(), startedAt: parseProcessStart(lstart) };
 };
 
-// The real machine: run records, control requests, git, ps and process signals.
+// The real machine: run records, control requests, git and ps.
 export const createActionDeps = ({
   runsDir,
   controlDir,
@@ -37,9 +37,6 @@ export const createActionDeps = ({
   removeRecord: (id) => removeRunRecord({ dir: runsDir, id }),
   requestStop: (id) => writeStopRequest({ dir: controlDir, runId: id, now: new Date() }),
   inspectProcess,
-  interrupt: (pid) => {
-    process.kill(pid, 'SIGINT');
-  },
   git: createHostGit,
   spawnRun,
   lockStart: async (runId) => {
