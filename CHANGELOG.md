@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Integration tests no longer time out on a loaded machine: each test and hook gets 30 seconds. Runs on sandwright's own repo stop failing their checks when many run in parallel.
 - Runs on sandwright's own repo can pass their checks: the one test that calls `ps`, which Seatbelt blocks, now skips inside a run.
 - `sandwright stop --batch` and Ctrl-C end a batch's runs as stopped, no longer as interrupted. `stop --batch` also lets the batch publish what finished and print its summary. Ctrl-C still exits at once, without either.
 

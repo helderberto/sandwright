@@ -11,7 +11,7 @@ sandwright isn't published to npm, so `package.json` is marked `private`. You in
 | `npm start -- <args>` | Runs the CLI from source, like `sandwright <args>` |
 | `npm test` | Every test, unit and integration |
 | `npm run test:unit` | Unit tests: no filesystem, git or network |
-| `npm run test:integration` | Integration tests: real files and git, in temp folders |
+| `npm run test:integration` | Integration tests: real files and git, in temp folders. Each test and hook gets 30 seconds, not 5, since spawning processes slows down when parallel runs load the machine |
 | `npm run typecheck` | TypeScript 7, with no output. `scripts/release` is checked on its own, without `noUncheckedIndexedAccess` |
 | `npm run lint` | ESLint, which checks the [conventions](../AGENTS.md) |
 | `npm run format` | Prettier fixes every file it formats. Markdown is left as written |
