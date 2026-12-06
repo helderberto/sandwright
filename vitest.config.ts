@@ -29,6 +29,15 @@ export default mergeConfig(
           resolve: { alias: { '@': fileURLToPath(new URL('./web/src', import.meta.url)) } },
           test: { name: 'web', include: ['web/src/**/*.test.ts'] },
         },
+        {
+          extends: true,
+          resolve: { alias: { '@': fileURLToPath(new URL('./web/src', import.meta.url)) } },
+          test: {
+            name: 'web-components',
+            include: ['web/src/**/*.test.tsx'],
+            environment: 'happy-dom',
+          },
+        },
       ],
     },
   }),
