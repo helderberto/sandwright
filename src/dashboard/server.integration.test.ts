@@ -170,7 +170,9 @@ describe('dashboard server', () => {
 
   it('streams the runs on connect and again when they change', async ({ tempDir }) => {
     const { dashboard, runsDir, logsDir } = await setup(tempDir);
-    const events = await new Promise<string>((resolve, reject) => {
+    // The record is written once, and awaited, so no write is still going when the folder is removed.
+    const empty = Promise.withResolvers<undefined>();
+    const events = new Promise<string>((resolve, reject) => {
       get(
         {
           host: '127.0.0.1',
@@ -185,7 +187,7 @@ describe('dashboard server', () => {
             received.push(chunk.toString('utf8'));
             const text = received.join('');
             if (text.includes('"runs":[]')) {
-              void writeRunRecord({ dir: runsDir, record: record({ logsDir }) });
+              empty.resolve(undefined);
             }
             if (text.includes('sandwright-fix-login-s1')) {
               res.destroy();
@@ -195,8 +197,11 @@ describe('dashboard server', () => {
         },
       ).on('error', reject);
     });
+    await empty.promise;
+    await writeRunRecord({ dir: runsDir, record: record({ logsDir }) });
 
-    expect(events).toMatch(/^event: runs\ndata: \{"runs":\[\]\}\n\n/);
-    expect(events).toContain('event: runs\ndata: {"runs":[{"id":"sandwright-fix-login-s1"');
+    const text = await events;
+    expect(text).toMatch(/^event: runs\ndata: \{"runs":\[\]\}\n\n/);
+    expect(text).toContain('event: runs\ndata: {"runs":[{"id":"sandwright-fix-login-s1"');
   });
 });

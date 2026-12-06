@@ -99,6 +99,16 @@ describe('parseRunArgs', () => {
     });
   });
 
+  it.each([
+    ['--merge', true],
+    ['--no-merge', false],
+  ])('reads %s, which takes no value', (flag, merge) => {
+    expect(parseRunArgs({ argv: [flag, 'a.md'], cwd: '/w' })).toMatchObject({
+      briefs: ['/w/a.md'],
+      overrides: { merge },
+    });
+  });
+
   it('rejects an unknown flag', () => {
     expect(() => parseRunArgs({ argv: ['--fast', 'a.md'], cwd: '/w' })).toThrow(
       'Unknown flag --fast',

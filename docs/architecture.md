@@ -22,9 +22,14 @@ sequenceDiagram
         Pool->>Runner: job, budget signal
         Runner->>Agent: worktree on sandwright/<brief>-<time>, then setup commands
         Agent-->>Runner: commits, completion signal
+        opt the project has checks
+            Runner->>Agent: run each check in the same sandbox
+            Agent-->>Runner: a failure starts the agent's next pass
+        end
     end
     Pool-->>CLI: outcomes, each saved to runs/ as it starts and ends
-    CLI->>CLI: issue runs done with commits: push, draft PR, remove agent-ready
+    CLI->>CLI: issue runs done with commits: push, PR, remove agent-ready
+    CLI->>CLI: with --merge, one at a time: merge each PR, or each brief branch into HEAD
     CLI-->>You: summary and macOS notification
 ```
 
@@ -39,7 +44,9 @@ flowchart LR
     commands --> init["#/init<br/>initProject"]
     commands --> plan["#/plan<br/>parseRunArgs"]
     commands --> host["#/host-setup<br/>prepareHost"]
-    commands --> issues["#/issues<br/>fetchIssues, publishRun"]
+    commands --> issues["#/issues<br/>fetchIssues, publishRun, mergePullRequest"]
+    commands --> merge["#/merge<br/>checkBranch, mergeIntoHead"]
+    issues --> merge
     commands --> job["#/job<br/>buildJob"]
     commands --> pool["#/pool<br/>runPool"]
     commands --> runners["#/runners<br/>createSandcastleRunner"]
@@ -73,7 +80,11 @@ flowchart LR
 
 The modules share types through `#/shared`, such as the sandbox-neutral `Job` and the `Runner` type. Only `#/runners` knows about Sandcastle ([ADR 0001](./adr/0001-sandcastle-seatbelt-behind-runner-adapter.md)).
 
-`#/issues` is the only module that talks to GitHub, and only from the host ([ADR 0006](./adr/0006-github-work-on-the-host.md)).
+`#/issues` is the only module that talks to GitHub, and only from the host ([ADR 0006](./adr/0006-github-work-on-the-host.md)). With `--merge`, it also merges a finished issue run's pull request, or turns on auto-merge.
+
+`#/merge` holds what a branch must pass before it leaves the agent's hands, no change under `.github/` and no secret in its added lines, and merges a finished brief run into the repo's checked-out branch, aborting on a conflict ([ADR 0012](./adr/0012-checks-in-the-loop-and-opt-in-merge.md)).
+
+The Sandcastle runner runs a project's `checks` in the run's sandbox after the completion signal, through a pure loop in `run-with-checks.ts` that sends a failure back as the agent's next pass.
 
 `#/doctor` backs `sandwright doctor`. Each check is a small function that reaches the machine only through injected dependencies (commands, files, config loaders), so its unit tests run against fakes. The checks run at once, each under a timeout, and reuse `#/config` so they judge the setup the way a run would.
 

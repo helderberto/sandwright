@@ -8,6 +8,9 @@ export interface RunDefaults {
   readonly sandbox: SandboxKind;
   readonly maxIterations: number;
   readonly model: string;
+  // Merge runs that finish with commits and pass their checks: issue runs on GitHub, brief runs
+  // into the branch the repo has checked out.
+  readonly merge: boolean;
 }
 
 export interface CliArgs {
@@ -25,6 +28,7 @@ export interface RunPlan extends RunDefaults {
   readonly briefs: readonly string[];
   readonly repo: string;
   readonly setup: readonly string[];
+  readonly checks: readonly string[];
   readonly copyToWorktree: readonly string[];
   readonly env: Readonly<Record<string, string>>;
 }
@@ -46,6 +50,8 @@ export interface Job {
   readonly claudeHome: string;
   readonly toolchainMounts: readonly string[];
   readonly setup: readonly string[];
+  // Run in the sandbox each time the agent says it's done; a failure starts its next pass.
+  readonly checks: readonly string[];
   readonly copyToWorktree: readonly string[];
   readonly env: Readonly<Record<string, string>>;
   readonly sandbox: SandboxKind;
@@ -56,6 +62,8 @@ export interface Job {
 export interface Outcome {
   readonly commits: number;
   readonly completed: boolean;
+  // The check still failing when an agent that said it was done ran out of passes.
+  readonly failedCheck?: string;
 }
 
 export type Runner = (job: Job, signal: AbortSignal) => Promise<Outcome>;

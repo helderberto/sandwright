@@ -12,6 +12,7 @@ const job = {
   claudeHome: '/home/me/.cache/sandwright/claude-home',
   toolchainMounts: ['/home/me/.asdf'],
   setup: ['npm ci'],
+  checks: [],
   copyToWorktree: ['node_modules'],
   env: { pnpm_config_verify_deps_before_run: 'false' },
   sandbox: 'seatbelt',
@@ -44,8 +45,8 @@ describe('toSandcastleOptions', () => {
   });
 
   it('runs several setup commands in order, as one hook, since hooks run in parallel', () => {
-    const hooks = toSandcastleOptions({ ...job, setup: ['npm ci', 'npm run build'] }).run.hooks
-      .sandbox.onSandboxReady;
+    const hooks = toSandcastleOptions({ ...job, setup: ['npm ci', 'npm run build'], checks: [] })
+      .run.hooks.sandbox.onSandboxReady;
 
     expect(hooks).toEqual([
       { command: `cp -R '${job.claudeHome}/.' "$HOME/"` },
@@ -54,7 +55,8 @@ describe('toSandcastleOptions', () => {
   });
 
   it('adds no setup hook when the project has none', () => {
-    const hooks = toSandcastleOptions({ ...job, setup: [] }).run.hooks.sandbox.onSandboxReady;
+    const hooks = toSandcastleOptions({ ...job, setup: [], checks: [] }).run.hooks.sandbox
+      .onSandboxReady;
 
     expect(hooks).toEqual([{ command: `cp -R '${job.claudeHome}/.' "$HOME/"` }]);
   });

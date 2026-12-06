@@ -40,6 +40,7 @@ export const buildJob = (input: {
     claudeHome: input.paths.claudeHome,
     toolchainMounts: input.paths.toolchain.mounts,
     setup: input.plan.setup,
+    checks: input.plan.checks,
     copyToWorktree: input.plan.copyToWorktree,
     env: { ...input.plan.env, ...input.paths.toolchain.env, ...NO_PUSH_GIT_ENV },
     sandbox: input.plan.sandbox,

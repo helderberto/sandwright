@@ -17,6 +17,7 @@ describe('initProject', () => {
     expect(await readFile(join(repo, '.sandwright', '.gitignore'), 'utf8')).toBe('.env\n');
     expect(JSON.parse(await readFile(join(repo, '.sandwright', 'config.json'), 'utf8'))).toEqual({
       setup: [],
+      checks: [],
       defaults: {},
     });
     expect(await readFile(join(repo, '.sandwright', 'briefs', 'example.md'), 'utf8')).toContain(

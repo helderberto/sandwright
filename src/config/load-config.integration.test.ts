@@ -8,11 +8,14 @@ describe('loadConfig', () => {
     await mkdir(join(dir, '.sandwright'));
     const machinePath = join(dir, 'config.json');
     await writeFile(machinePath, JSON.stringify({ skillsDir: '/s' }));
-    await writeFile(join(dir, '.sandwright', 'config.json'), JSON.stringify({ setup: ['npm ci'] }));
+    await writeFile(
+      join(dir, '.sandwright', 'config.json'),
+      JSON.stringify({ setup: ['npm ci'], checks: [] }),
+    );
 
     await expect(loadConfig({ machinePath, repo: dir })).resolves.toEqual({
       machine: { skillsDir: '/s', defaults: {} },
-      project: { setup: ['npm ci'], copyToWorktree: [], env: {}, defaults: {} },
+      project: { setup: ['npm ci'], checks: [], copyToWorktree: [], env: {}, defaults: {} },
     });
   });
 
@@ -20,7 +23,7 @@ describe('loadConfig', () => {
     await mkdir(join(dir, '.sandwright'));
     await expect(loadConfig({ machinePath: join(dir, 'none.json'), repo: dir })).resolves.toEqual({
       machine: { defaults: {} },
-      project: { setup: [], copyToWorktree: [], env: {}, defaults: {} },
+      project: { setup: [], checks: [], copyToWorktree: [], env: {}, defaults: {} },
     });
   });
 
@@ -46,8 +49,11 @@ describe('loadMachineConfig', () => {
 describe('loadProjectConfig', () => {
   it("reads the repo's .sandwright/config.json alone", async ({ tempDir: dir }) => {
     await mkdir(join(dir, '.sandwright'));
-    await writeFile(join(dir, '.sandwright', 'config.json'), JSON.stringify({ setup: ['npm ci'] }));
+    await writeFile(
+      join(dir, '.sandwright', 'config.json'),
+      JSON.stringify({ setup: ['npm ci'], checks: [] }),
+    );
 
-    await expect(loadProjectConfig(dir)).resolves.toMatchObject({ setup: ['npm ci'] });
+    await expect(loadProjectConfig(dir)).resolves.toMatchObject({ setup: ['npm ci'], checks: [] });
   });
 });

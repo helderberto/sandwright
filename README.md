@@ -25,7 +25,7 @@ sandwright flips it around. Instead of trusting the agent, it trusts the walls a
 | Context window | one long session, filling up | fresh for every task and every iteration |
 | What it can write | anything you can | only its own worktree |
 | Your home folder, SSH keys, logins | visible | hidden |
-| Where its work lands | your working tree | its own branch, pushed only as a draft pull request for an issue |
+| Where its work lands | your working tree | its own branch, merged only if you turn merging on and it passes your checks |
 | How many at once | one, while you watch | as many as you allow |
 | When you review | all day, in pieces | once, when it's done |
 
@@ -42,16 +42,17 @@ flowchart LR
         r --> a3["agent 3<br/>own sandbox"] --> b3["sandwright/fix-login"]
     end
     subgraph morning[Morning]
-        b1 & b2 & b3 --> s["dashboard, notifications,<br/>draft pull requests"] --> rev[you review]
+        b1 & b2 & b3 --> s["dashboard, notifications,<br/>branches, pull requests,<br/>or merged work"] --> rev[you review]
     end
 ```
 
-The goal is a loop where you set the direction and review the results, and the agents do the work in between.
+The goal is a loop where you set the direction and review the results, and the agents do the work in between. With [checks and merging](#check-and-merge) turned on, that loop runs on its own: each agent proves its work passes your checks, lands it, and the next task starts, so only the runs that couldn't make it wait for you.
 
 ## What you get
 
-- **Sandboxed, parallel runs.** Each task gets its own [sandbox](#choose-a-sandbox) (Seatbelt on macOS, Bubblewrap on Linux), git worktree and branch. Nothing is merged for you.
+- **Sandboxed, parallel runs.** Each task gets its own [sandbox](#choose-a-sandbox) (Seatbelt on macOS, Bubblewrap on Linux), git worktree and branch.
 - **Tasks from where they already live.** [Markdown briefs](#briefs), or [GitHub issues](#github-issues) labelled `agent-ready`, which come back as draft pull requests.
+- **Checks in the loop, and merging when you want it.** [List your checks](#check-and-merge), such as tests and lint. sandwright runs them in the sandbox when the agent says it's done, and sends any failure back to it. With `--merge`, what passes lands on its own: issue pull requests merge and close their issue, brief branches merge into your branch.
 - **Limits you set.** A time budget for the batch, a cap on iterations per task, and how many run at once.
 - **A live [dashboard](#dashboard).** Every run's status, branch, commits and log, with notifications when one needs you, keyboard shortcuts, and a link to open it on your phone.
 - **Control over each run.** [`stop`, `retry`, `continue` and `discard`](#manage-runs) one run without touching the others.
@@ -157,7 +158,7 @@ incomplete  search.md     sandwright/search-20261203-2210     1 commit
 failed      fix-login.md  sandwright/fix-login-20261203-2210  budget exceeded
 ```
 
-Each run starts clean: a new Claude Code process with an empty context window, in its own git worktree, so parallel runs never share memory or files. Nothing is merged for you.
+Each run starts clean: a new Claude Code process with an empty context window, in its own git worktree, so parallel runs never share memory or files. Nothing is merged unless you [turn merging on](#check-and-merge).
 
 ## Give it tasks
 
@@ -191,7 +192,7 @@ When the feature is done and its tests pass, print <promise>COMPLETE</promise>.
 - **End with the completion signal.** The agent repeats iterations until it prints `<promise>COMPLETE</promise>` or reaches `--iterations`.
 - **Pull in live context.** `` !`git log --oneline -5` `` runs inside the sandbox and puts its output into the brief.
 
-A brief's branch stays on your machine. Review it, then push it yourself.
+A brief's branch stays on your machine. Review it, then push it yourself, or let [`--merge`](#check-and-merge) merge it for you.
 
 ### GitHub issues
 
@@ -206,11 +207,46 @@ An issue is ready when it's open, labelled `agent-ready`, and every issue blocki
 
 Each issue gets its own run and branch. The agent reads the issue and, for a sub-issue, its parent spec with the spec's comments.
 
-When a run finishes with commits, sandwright pushes the branch from your machine, opens a draft pull request that closes the issue, and removes `agent-ready`.
+When a run finishes with commits, sandwright pushes the branch from your machine, opens a draft pull request that closes the issue, and removes `agent-ready`. With [`--merge`](#check-and-merge), the pull request opens ready and is merged, so the issue closes.
 
 An unfinished run keeps its branch local, and the issue keeps its label. So does a branch that changes `.github/` or adds what looks like a secret: review it, then push it yourself.
 
 The agent works from a built-in prompt. To write your own, add `.sandwright/issue-prompt.md`, using `{{ISSUE_NUMBER}}`, `{{ISSUE_TITLE}}`, `{{ISSUE_BODY}}` and `{{SPEC}}`.
+
+## Check and merge
+
+To keep agents working without you, give them a way to prove their work, and let what passes land.
+
+**Checks** are commands in `.sandwright/config.json`:
+
+```json
+{ "checks": ["npm run lint", "npm run typecheck", "npm test"] }
+```
+
+The brief tells the agent about them. When the agent prints the completion signal, sandwright runs them itself, in the run's sandbox, in order. If one fails, the run doesn't stop: the agent's next pass gets the task, the command that failed and the end of its output, and it fixes the cause and signals again. That repeats within `--iterations`. A run that still fails when its passes run out ends as `incomplete`, keeps its branch, and the rest of the batch carries on. The summary names the check that failed.
+
+**Merging** is off until you turn it on, with `--merge` or `"merge": true` in a config's `defaults`. Then every run that finishes with commits, and passes its checks, lands:
+
+| Task | What `--merge` does |
+|---|---|
+| GitHub issue | Opens the pull request ready, not as a draft, and squash-merges it, which closes the issue. If branch protection holds the merge back, such as required CI, it turns on auto-merge, and GitHub merges when CI passes. |
+| Brief | Merges the branch into the branch your repo has checked out, with a merge commit, on your machine only. Nothing is pushed. |
+
+```mermaid
+flowchart LR
+    t[task] --> a[agent works] --> d{done?}
+    d -- no, passes left --> a
+    d -- signals done --> c{checks pass<br/>in the sandbox?}
+    c -- "no: failure goes back" --> a
+    c -- yes --> m{--merge?}
+    m -- no --> b[branch or draft PR<br/>for you]
+    m -- yes --> l[merged]
+    a -- passes run out --> i[incomplete:<br/>branch kept for you]
+```
+
+Merges run one at a time after the batch. A run that doesn't merge, because it conflicts with an earlier merge, changes `.github/`, adds what looks like a secret, or finds no branch checked out, keeps its branch and the summary says why. `sandwright continue <run-id>` gives it another pass.
+
+Your checks run the agent's version of your tests and scripts, so an agent can weaken them on its branch. For issue runs, the stronger gate is GitHub's: protect your default branch with required CI and allow auto-merge in the repo's settings. CI runs from `.github/`, which a run can't change, so a pull request only merges once your real pipeline passes. Start with low-risk tasks, and read what merged. [ADR 0012](./docs/adr/0012-checks-in-the-loop-and-opt-in-merge.md) explains the design.
 
 ## What the sandbox gets
 
@@ -256,6 +292,7 @@ sandwright mcp                                    # serve runs to your coding ag
 | `--model <id>` | `claude-opus-5-5` | Claude model |
 | `--sandbox <seatbelt\|bwrap>` | `seatbelt` on macOS, `bwrap` elsewhere | Which [sandbox](#choose-a-sandbox) contains the agents |
 | `--no-keep-awake` | kept awake | Let the machine sleep while the batch runs |
+| `--merge`, `--no-merge` | off | [Merge runs](#check-and-merge) that finish and pass their checks, or don't, whatever a config says |
 
 Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C stops every run and keeps their branches. To stop just one, see [Manage runs](#manage-runs).
 
@@ -331,14 +368,16 @@ Each setting lives in one place, chosen by whose it is:
 
 | File | Committed | Holds |
 |---|---|---|
-| `.sandwright/config.json` | yes | this repo's `setup` commands, `copyToWorktree`, `env` and run `defaults` |
+| `.sandwright/config.json` | yes | this repo's `setup` commands, `checks`, `copyToWorktree`, `env` and run `defaults` |
 | `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake` and your run `defaults` |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's tokens: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`, and `GH_TOKEN` only for briefs that call `gh` themselves |
 
 A CLI flag beats the project file, which beats the machine file, which beats the built-in default. Tokens work the same way, key by key: `.sandwright/.env`, then `~/.config/sandwright/env`, then your shell's environment.
 
-`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations` and `model`. `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
+`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations`, `model` and `merge` (`true` or `false`). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
+
+`checks` lists the commands a run must pass before it counts as done: see [Check and merge](#check-and-merge).
 
 `copyToWorktree` lists files from your checkout that a run needs but can't make itself, such as `node_modules`. `env` sets plain variables in the sandbox.
 
@@ -395,8 +434,9 @@ The walls are real, but they aren't complete:
 - **The network is open.** An agent could send code out. Only run briefs or issues on repos where that risk is acceptable.
 - **The agent sees its tokens.** Each token in `.sandwright/.env` or `~/.config/sandwright/env` reaches every run, so keep them narrow. No other secret does: sandwright blanks a repo's `.sandcastle/.env`.
 - **Issue text is input you didn't write.** On a public repo anyone can open an issue, and its text could steer the agent. Label `agent-ready` only issues you've read. `--issues <n>` runs any issue you name.
+- **Merged work is only as checked as your checks.** With `--merge`, agent code reaches your branch without a person reading it. The agent can change tests and scripts on its branch, and your checks then run its version. Required CI on a protected branch is the stronger gate.
 - **CI runs the agent's code.** A pushed branch runs your workflows. sandwright won't push a branch that changes `.github/`, but changed tests and scripts still run in CI. Keep deploy secrets in environments that need approval.
-- **The secret check is a net, not a wall.** Before pushing, sandwright scans the added lines for the agent's tokens and token-shaped strings. A secret in another shape gets through, so review each draft pull request.
+- **The secret check is a net, not a wall.** Before pushing or merging, sandwright scans the added lines for the agent's tokens and token-shaped strings. A secret in another shape gets through, so review what it pushes.
 - **Masking works the same way.** Logs, the dashboard and `sandwright mcp` mask the agent's tokens and common token shapes, not every secret a log could hold.
 - **The agent writes to the repo's `.git`.** It needs to, to commit. Sandcastle mounts `.git/config`, `.git/hooks` and `.git/info` read-only, so an agent can't plant a hook or change a remote that runs later on your machine.
 - **A cloned repo can't widen access.** sandwright refuses a project file that holds a token, a secret-named env variable, a mount, a path outside the repo, a folder holding an env file, or a sandbox choice.
@@ -416,9 +456,9 @@ A *wright* is a maker: a shipwright builds ships, a playwright builds plays. A s
 
 sandwright is young. It's built on macOS first and checked on Linux too. It works on its own, and gets better with your rules in `~/AGENTS.md` and your [skills](#skills).
 
-Today a task is a Markdown brief or a GitHub issue, and the agent is Claude Code, in Seatbelt or Bubblewrap. `doctor` checks your setup, the dashboard and `sandwright mcp` show your runs, `stop`, `retry`, `continue` and `discard` act on one, and `clean` tidies up after them.
+Today a task is a Markdown brief or a GitHub issue, and the agent is Claude Code, in Seatbelt or Bubblewrap. Runs can prove their work with your checks and merge what passes. `doctor` checks your setup, the dashboard and `sandwright mcp` show your runs, `stop`, `retry`, `continue` and `discard` act on one, and `clean` tidies up after them.
 
-Next, toward a loop where you only steer: agents that can ask you a question mid-run and take notes from you without stopping, a reviewer pass that checks each run before you see it, and a continuous mode that keeps picking up new tasks within a daily budget.
+Next, toward a loop where you only steer: agents that can ask you a question mid-run and take notes from you without stopping, a reviewer pass that reads each run's diff before it merges, and a continuous mode that keeps picking up new tasks within a daily budget.
 
 Questions people ask first, such as whether it merges for you or what it costs, are in the [FAQ](./docs/faq.md). The words it uses, such as brief, run and batch, are in [Concepts](./docs/concepts.md).
 

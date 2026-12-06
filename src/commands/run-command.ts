@@ -162,6 +162,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     reports: jobs.map((job, i) => ({ job, outcome: outcomeOf(tracked[i]) })),
     tools,
     secrets: Object.values(secrets),
+    merge: plan.merge,
   });
   await Promise.all(
     tracked.map((finished, i) => {

@@ -1,8 +1,10 @@
-import { claudeCode, run } from '@ai-hero/sandcastle';
+import { appendFile, readFile } from 'node:fs/promises';
+import { claudeCode, createSandbox, run } from '@ai-hero/sandcastle';
 import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
 import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
 import type { Job, Runner, SandboxKind } from '#/shared';
 import { repoEnvKeys } from './repo-env-keys.ts';
+import { runWithChecks } from './run-with-checks.ts';
 
 export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<
   SandboxKind,
@@ -61,17 +63,89 @@ export const sandboxEnv = ({
   blanked: readonly string[];
 }) => ({ ...Object.fromEntries(blanked.map((key) => [key, ''])), ...job.env, ...secrets });
 
+// Rejects as soon as the signal aborts, so sandwright stop and the budget also end a check.
+const abortable = <T>({ signal, work }: { signal: AbortSignal; work: Promise<T> }) =>
+  new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason as Error);
+    if (signal.aborted) {
+      onAbort();
+      return;
+    }
+    signal.addEventListener('abort', onAbort, { once: true });
+    work.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
+  });
+
+const log = ({ job, text }: { job: Job; text: string }) => appendFile(job.logPath, text);
+
+// With checks, one sandbox lives for the whole run: the agent's passes and the checks share it.
+const runChecked = async ({
+  job,
+  sandbox,
+  signal,
+}: {
+  job: Job;
+  sandbox: ReturnType<(typeof SANDBOX_PROVIDERS)[SandboxKind]>;
+  signal: AbortSignal;
+}) => {
+  const options = toSandcastleOptions(job);
+  const agent = claudeCode(job.model, options.agent);
+  const task = await readFile(job.brief, 'utf8');
+  const session = await createSandbox({
+    branch: job.branch,
+    cwd: job.repo,
+    sandbox,
+    hooks: options.run.hooks,
+    copyToWorktree: options.run.copyToWorktree,
+  });
+  try {
+    return await runWithChecks({
+      session: {
+        run: async ({ prompt, maxIterations }) => {
+          const result = await session.run({
+            agent,
+            prompt,
+            promptArgs: job.promptArgs,
+            maxIterations,
+            name: job.name,
+            logging: options.run.logging,
+            signal,
+          });
+          return {
+            iterations: result.iterations.length,
+            commits: result.commits.length,
+            completed: result.completionSignal !== undefined,
+          };
+        },
+        exec: async (command) => {
+          await log({ job, text: `\nsandwright: check: ${command}\n` });
+          const result = await abortable({ signal, work: session.exec(command) });
+          const output = `${result.stdout}${result.stderr}`;
+          await log({ job, text: `${output}\nsandwright: exit ${result.exitCode}: ${command}\n` });
+          return { exitCode: result.exitCode, output };
+        },
+      },
+      run: { task, checks: job.checks, maxIterations: job.maxIterations },
+    });
+  } finally {
+    await session.close();
+  }
+};
+
 export const createSandcastleRunner =
   (secrets: Readonly<Record<string, string>>): Runner =>
   async (job, signal) => {
     const options = toSandcastleOptions(job);
+    const sandbox = SANDBOX_PROVIDERS[job.sandbox]({
+      env: sandboxEnv({ job, secrets, blanked: repoEnvKeys(job.repo) }),
+      mounts: options.mounts,
+    });
+    if (job.checks.length > 0) {
+      return runChecked({ job, sandbox, signal });
+    }
     const result = await run({
       ...options.run,
       agent: claudeCode(job.model, options.agent),
-      sandbox: SANDBOX_PROVIDERS[job.sandbox]({
-        env: sandboxEnv({ job, secrets, blanked: repoEnvKeys(job.repo) }),
-        mounts: options.mounts,
-      }),
+      sandbox,
       signal,
     });
     return { commits: result.commits.length, completed: result.completionSignal !== undefined };
