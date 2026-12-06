@@ -2,6 +2,8 @@ import { ESLint } from 'eslint';
 import { check, resolveConfig } from 'prettier';
 
 const eslint = new ESLint({ cwd: process.cwd() });
+// Importing TypeScript and the presets takes seconds. Collection has no timeout, unlike hooks and tests.
+await eslint.calculateConfigForFile('src/job/example.ts');
 
 const ruleIds = async ({ code, filePath }: { code: string; filePath: string }) => {
   const [result] = await eslint.lintText(code, { filePath });
@@ -16,9 +18,6 @@ const isFormatted = async (code: string) => {
 };
 
 describe('lint conventions', () => {
-  // Loading the ESLint presets takes seconds. That is setup, not the rule under test.
-  beforeAll(() => eslint.calculateConfigForFile('src/job/example.ts'));
-
   it('accepts code that follows them', async () => {
     await expect(
       inSource("import { runPool } from '#/pool';\nexport const run = runPool;\n"),
