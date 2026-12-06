@@ -36,6 +36,7 @@ export interface RunPlan extends RunDefaults {
 export interface IssueRef {
   readonly number: number;
   readonly title: string;
+  readonly url?: string;
 }
 
 export interface Job {
@@ -59,8 +60,15 @@ export interface Job {
   readonly issue: IssueRef | null;
 }
 
+export interface Usage {
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+}
+
 export interface Outcome {
   readonly commits: number;
+  // Tokens the agent reported over its passes, when it reports any.
+  readonly usage?: Usage;
   readonly completed: boolean;
   // The check still failing when an agent that said it was done ran out of passes.
   readonly failedCheck?: string;
@@ -81,6 +89,27 @@ export interface SetupPaths {
 }
 
 export type RunStatus = (typeof RUN_STATUS)[keyof typeof RUN_STATUS];
+
+// The commit a run started from, and the branch the repo had checked out then.
+export interface RunBase {
+  readonly branch: string;
+  readonly sha: string;
+}
+
+export interface RunBatch {
+  // 1-based, in the order the batch queued its runs.
+  readonly position: number;
+  readonly size: number;
+  readonly merge: boolean;
+  readonly budgetEndsAt: string | null;
+}
+
+export type LineageKind = 'retry' | 'continue';
+
+export interface RunLineage {
+  readonly kind: LineageKind;
+  readonly runId: string;
+}
 
 // The dashboard reads these from disk. Its UI mirrors the fields, so rename none of them.
 export interface RunRecord {
@@ -103,4 +132,10 @@ export interface RunRecord {
   readonly prUrl: string | null;
   readonly logPath: string;
   readonly pid: number;
+  // Null in records written before these fields existed.
+  readonly issueUrl: string | null;
+  readonly base: RunBase | null;
+  readonly batch: RunBatch | null;
+  readonly lineage: RunLineage | null;
+  readonly usage: Usage | null;
 }

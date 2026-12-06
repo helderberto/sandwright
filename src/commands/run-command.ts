@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { styleText } from 'node:util';
-import { holdStartLock, startLockFromEnv } from '#/actions';
+import { holdStartLock, lineageFromEnv, startLockFromEnv } from '#/actions';
 import {
   checkCopyPaths,
   expandHome,
@@ -18,17 +18,12 @@ import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
-import {
-  createSaveRecord,
-  pruneRunRecords,
-  publishedRecord,
-  queuedRecord,
-  type TrackedRun,
-} from '#/run-state';
+import { createSaveRecord, pruneRunRecords, publishedRecord, type TrackedRun } from '#/run-state';
 import { SANDBOX } from '#/shared';
 import { createSandcastleRunner } from '#/runners';
 import { formatSummary } from '#/summary';
 import { agentEnv } from './agent-env.ts';
+import { batchRecords, readBase } from './batch-records.ts';
 import { MACHINE_PATHS, SEATBELT_TMPDIR } from './constants.ts';
 import { planJobs } from './plan-jobs.ts';
 import { publishReports } from './publish-reports.ts';
@@ -134,7 +129,16 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
   const save = createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn });
   await pruneRunRecords({ dir: MACHINE_PATHS.runsDir }).catch(() => []);
   const run = { batchId: stamp, pid: process.pid, now: new Date().toISOString() };
-  const items = jobs.map((job) => ({ job, record: queuedRecord({ job, run }) }));
+  const items = batchRecords({
+    jobs,
+    run: {
+      ...run,
+      base: await readBase(tools.git),
+      merge: plan.merge,
+      budgetMs: plan.budgetMs,
+      lineage: lineageFromEnv(process.env),
+    },
+  });
   await Promise.all(items.map(({ record }) => save(record)));
   await queued();
 

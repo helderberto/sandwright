@@ -1,5 +1,5 @@
 import type { Exec } from '#/exec';
-import type { RunRecord } from '#/shared';
+import type { RunLineage, RunRecord } from '#/shared';
 import type { ACTION } from './constants.ts';
 
 export type ActionName = (typeof ACTION)[keyof typeof ACTION];
@@ -29,6 +29,7 @@ export interface SpawnRunInput {
   readonly logPath: string;
   // The start lock the new run releases once it has queued its record.
   readonly startLock: string;
+  readonly lineage: RunLineage;
 }
 
 // What ps says of a pid. Unverifiable: ps is missing, or failed while the process is alive.

@@ -1,6 +1,12 @@
 import { issuePromptArgs } from './prompt-args.ts';
 
-const issue = { number: 670, title: 'Businesses sort in the API', body: 'Do it', parent: 669 };
+const issue = {
+  number: 670,
+  title: 'Businesses sort in the API',
+  body: 'Do it',
+  url: 'https://github.com/me/app/issues/670',
+  parent: 669,
+};
 
 describe('issuePromptArgs', () => {
   it('gives the prompt the issue and its spec with comments', () => {

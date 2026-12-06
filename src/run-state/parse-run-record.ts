@@ -1,4 +1,14 @@
-import { RUN_STATUS, SANDBOXES, type IssueRef, type RunRecord } from '#/shared';
+import {
+  RUN_STATUS,
+  SANDBOXES,
+  type IssueRef,
+  type LineageKind,
+  type RunBase,
+  type RunBatch,
+  type RunLineage,
+  type RunRecord,
+  type Usage,
+} from '#/shared';
 import { RUN_ID_PATTERN } from './constants.ts';
 
 const STATUSES: readonly unknown[] = Object.values(RUN_STATUS);
@@ -23,6 +33,38 @@ const parseIssue = (value: unknown): IssueRef | null | undefined => {
     ? { number: value.number, title: value.title }
     : undefined;
 };
+
+const isLineageKind = (value: unknown): value is LineageKind =>
+  value === 'retry' || value === 'continue';
+
+const parseBase = (value: unknown): RunBase | null =>
+  isObject(value) && isString(value.branch) && isString(value.sha)
+    ? { branch: value.branch, sha: value.sha }
+    : null;
+
+const parseBatch = (value: unknown): RunBatch | null =>
+  isObject(value) &&
+  isNumber(value.position) &&
+  isNumber(value.size) &&
+  typeof value.merge === 'boolean' &&
+  isStringOrNull(value.budgetEndsAt)
+    ? {
+        position: value.position,
+        size: value.size,
+        merge: value.merge,
+        budgetEndsAt: value.budgetEndsAt,
+      }
+    : null;
+
+const parseLineage = (value: unknown): RunLineage | null =>
+  isObject(value) && isLineageKind(value.kind) && isString(value.runId)
+    ? { kind: value.kind, runId: value.runId }
+    : null;
+
+const parseUsage = (value: unknown): Usage | null =>
+  isObject(value) && isNumber(value.inputTokens) && isNumber(value.outputTokens)
+    ? { inputTokens: value.inputTokens, outputTokens: value.outputTokens }
+    : null;
 
 const hasStrings = (fields: Fields) =>
   ['batchId', 'name', 'repo', 'branch', 'brief', 'model', 'queuedAt', 'logPath'].every((key) =>
@@ -67,6 +109,12 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     prUrl: record.prUrl,
     logPath: record.logPath,
     pid: record.pid,
+    // Added later: a record without them, or with them malformed, still shows.
+    issueUrl: isString(value.issueUrl) ? value.issueUrl : null,
+    base: parseBase(value.base),
+    batch: parseBatch(value.batch),
+    lineage: parseLineage(value.lineage),
+    usage: parseUsage(value.usage),
   };
 };
 

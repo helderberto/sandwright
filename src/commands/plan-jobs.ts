@@ -31,7 +31,7 @@ const planFreshJobs = async (input: {
       brief,
       stamp,
       paths,
-      issue: { number: issue.number, title: issue.title },
+      issue: { number: issue.number, title: issue.title, url: issue.url },
       promptArgs: issuePromptArgs({
         issue,
         spec: issue.parent === null ? null : (specs.get(issue.parent) ?? null),
