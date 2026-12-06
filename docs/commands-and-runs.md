@@ -8,6 +8,7 @@ What each command does, the options of `sandwright run`, and how to stop, retry,
 sandwright init                                   # create .sandwright/ in the current repo
 sandwright run [brief.md...] [options]            # no files: every brief in .sandwright/briefs/
 sandwright run --issues [n...] [options]          # GitHub issues instead of briefs
+sandwright triage [--repo <path>] [--dry-run]     # an agent labels issues it can finish
 sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
 sandwright dashboard [--port <n>] [--lan]         # watch runs in the browser, or on your phone
 sandwright runs [--json]                          # list recent runs and their ids
@@ -33,6 +34,7 @@ sandwright mcp                                    # serve runs to your coding ag
 | `--model <id>` | `claude-opus-5-5` | Claude model |
 | `--sandbox <seatbelt\|bwrap>` | `seatbelt` on macOS, `bwrap` elsewhere | Which [sandbox](./configuration.md#choose-a-sandbox) contains the agents |
 | `--no-keep-awake` | kept awake | Let the machine sleep while the batch runs |
+| `--triage` | off | With `--issues` and no numbers: [triage](./tasks.md#let-an-agent-triage) open issues first, then pick the ready ones |
 | `--merge`, `--no-merge` | merge | [Merge runs](./check-and-merge.md) that finish and pass their checks, or leave every run on its branch for you |
 
 Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C ends every run as stopped and keeps their branches, but exits at once: what finished isn't published and no summary is printed. To stop a batch and still get both, run `sandwright stop --batch <batch-id>` from another terminal. To stop just one, see [Manage runs](#manage-runs).

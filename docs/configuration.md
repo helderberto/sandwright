@@ -8,7 +8,7 @@ Each setting lives in one place, chosen by whose it is:
 
 | File | Committed | Holds |
 |---|---|---|
-| `.sandwright/config.json` | yes | this repo's `setup` commands, `checks`, `copyToWorktree`, `env` and run `defaults` |
+| `.sandwright/config.json` | yes | this repo's `setup` commands, `checks`, `copyToWorktree`, `env`, run `defaults` and `triage` |
 | `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake` and your run `defaults` |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's tokens: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`, and `GH_TOKEN` only for briefs that call `gh` themselves |
@@ -22,6 +22,12 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 `checks` lists the commands a run must pass before it counts as done. Left out, they're the project's `typecheck` and `test` scripts: see [Check and merge](./check-and-merge.md).
 
 `copyToWorktree` lists files from your checkout that a run needs but can't make itself, such as `node_modules`. `env` sets plain variables in the sandbox.
+
+`triage.trustedAuthors` lists the GitHub logins, besides the repo owner, whose issues [`sandwright triage`](./tasks.md#let-an-agent-triage) may label. Anyone else's issues get a comment, never a label:
+
+```json
+{ "triage": { "trustedAuthors": ["octocat"] } }
+```
 
 A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push rights.
 
