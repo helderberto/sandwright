@@ -62,6 +62,8 @@ export interface Job {
 export interface Outcome {
   readonly commits: number;
   readonly completed: boolean;
+  // The check still failing when an agent that said it was done ran out of passes.
+  readonly failedCheck?: string;
 }
 
 export type Runner = (job: Job, signal: AbortSignal) => Promise<Outcome>;
