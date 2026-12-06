@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-06
+
 ### Added
 
 - Every run's sandbox sets `SANDWRIGHT_SANDBOX=1`, so a project can skip the few tests that need host access the sandbox blocks, and keep running them in CI. See [Set up a project](./docs/project-setup.md#tests-that-need-host-access).
@@ -153,7 +155,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.10.1...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/helderberto/sandwright/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/helderberto/sandwright/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/helderberto/sandwright/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/helderberto/sandwright/compare/v0.8.0...v0.9.0
