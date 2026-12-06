@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-06
+
 ### Added
 
 - Runs can prove their work. List commands in `checks` in `.sandwright/config.json`, such as `["npm run lint", "npm test"]`. The brief tells the agent about them. When it says it's done, sandwright runs them in the run's sandbox. A failing check doesn't stop anything: the agent's next pass gets the command and the end of its output, and fixes it. A run that still fails when its passes run out ends as incomplete, keeps its branch, and the summary names the check. `sandwright init` now writes an empty `checks` list.
@@ -129,7 +131,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.8.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/helderberto/sandwright/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/helderberto/sandwright/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/helderberto/sandwright/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/helderberto/sandwright/compare/v0.5.0...v0.6.0
