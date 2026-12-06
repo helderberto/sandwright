@@ -68,6 +68,9 @@ export interface Outcome {
 
 export type Runner = (job: Job, signal: AbortSignal) => Promise<Outcome>;
 
+// One agent pass on a prompt, in the job's sandbox. Resolves to what the agent printed.
+export type Asker = (request: { job: Job; prompt: string }, signal: AbortSignal) => Promise<string>;
+
 export interface ToolchainAccess {
   readonly env: Readonly<Record<string, string>>;
   readonly mounts: readonly string[];
