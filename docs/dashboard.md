@@ -17,6 +17,7 @@ It only reads. It never starts, stops or publishes a run, so you can open it bef
 - **The summary** counts runs that are running, queued, done, and need attention. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, and what the runs needing attention are.
 - **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one.
 - **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues.
+- **The Project menu** shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path, so a reload or a saved link opens on it.
 - **A run's drawer** opens on click, with its brief, branch, repo and log paths, its times and process, and the log. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read.
 
 <img alt="A run's details beside the list: branch, repo, brief and log paths, times, and its log" src="./assets/screenshots/dashboard-drawer-dark.png">

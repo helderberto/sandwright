@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The dashboard filters runs by project. With runs from more than one repo, a Project menu beside the tabs picks one, by folder name, and the runs, summary and tab counts show only that repo. Status tabs and search still apply. The choice is kept in the link as `?project=`, so a reload or a saved link keeps it.
+
 ## [0.10.1] - 2026-12-06
 
 ### Fixed
