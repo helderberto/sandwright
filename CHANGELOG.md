@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Agents no longer run your full checks before they finish, since sandwright runs them right after. The brief asks them for the tests next to the files they touched instead, and to run long commands in the foreground with output, so a run no longer stops on the idle limit while its agent waits silently. After a failed check, the agent reruns only that check. See [Check and merge](./docs/check-and-merge.md#checks).
+
 ### Added
 
 - Every run's sandbox sets `SANDWRIGHT_SANDBOX=1`, so a project can skip the few tests that need host access the sandbox blocks, and keep running them in CI. See [Set up a project](./docs/project-setup.md#tests-that-need-host-access).
