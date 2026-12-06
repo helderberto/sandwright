@@ -7,7 +7,7 @@ const passed: ExecResult = { ok: true, stdout: 'true\n', error: '', missing: fal
 
 const config = (copyToWorktree: readonly string[] = []): ProjectConfig => ({
   setup: [],
-  checks: [],
+  checks: ['npm run typecheck', 'npm run test'],
   copyToWorktree,
   env: {},
   defaults: {},
@@ -35,10 +35,12 @@ describe('checkProject', () => {
       'project:ok',
       'project-config:ok',
       'copy-paths:ok',
+      'checks:ok',
       'briefs:ok',
     ]);
     expect(results[0]?.detail).toBe('~/app is a git repo');
-    expect(results[3]?.detail).toBe('2 in .sandwright/briefs/');
+    expect(results[3]?.detail).toBe('npm run typecheck, npm run test');
+    expect(results[4]?.detail).toBe('2 in .sandwright/briefs/');
   });
 
   it('asks git in the repo, and stops when it is not one', async () => {
@@ -104,6 +106,17 @@ describe('checkProject', () => {
       id: 'copy-paths',
       status: 'warn',
       detail: "node_modules not found, so runs won't get it",
+    });
+  });
+
+  it("warns that runs merge on the agent's word when the project has no checks", async () => {
+    const results = await checkProject(
+      deps({ loadProjectConfig: async () => ({ ...config(), checks: [] }) }),
+    );
+
+    expect(results.find(({ id }) => id === 'checks')).toMatchObject({
+      status: 'warn',
+      detail: "none, so a run merges as soon as the agent says it's done",
     });
   });
 });

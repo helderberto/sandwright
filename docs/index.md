@@ -36,7 +36,7 @@ Each record states one decision and the reason for it.
 | [0010](./adr/0010-run-actions-and-control-channel.md) | Act on runs through one action layer, a control folder and detached runs |
 | [0011](./adr/0011-read-only-mcp-server.md) | Let coding agents read runs through a read-only MCP server |
 | [0012](./adr/0012-checks-in-the-loop-and-opt-in-merge.md) | Run checks inside the loop, and merge finished runs when asked |
-| [0013](./adr/0013-merge-by-default.md) | Merge finished runs by default |
+| [0013](./adr/0013-merge-by-default.md) | Merge finished runs by default, after default checks |
 
 ## Conventions
 

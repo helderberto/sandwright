@@ -217,11 +217,13 @@ The agent works from a built-in prompt. To write your own, add `.sandwright/issu
 
 To keep agents working without you, give them a way to prove their work, and let what passes land.
 
-**Checks** are commands in `.sandwright/config.json`:
+**Checks** are commands a run must pass before it counts as done. By default, like Sandcastle's templates, they're your project's `typecheck` and `test` scripts from `package.json`, run with the package manager its lockfile points to, such as `pnpm run typecheck` and `pnpm run test`. To choose your own, list them in `.sandwright/config.json`:
 
 ```json
 { "checks": ["npm run lint", "npm run typecheck", "npm test"] }
 ```
+
+`"checks": []` turns them off. A project without those scripts, such as one that isn't JavaScript, has no default checks: list its own.
 
 The brief tells the agent about them. When the agent prints the completion signal, sandwright runs them itself, in the run's sandbox, in order. If one fails, the run doesn't stop: the agent's next pass gets the task, the command that failed and the end of its output, and it fixes the cause and signals again. That repeats within `--iterations`. A run that still fails when its passes run out ends as `incomplete`, keeps its branch, and the rest of the batch carries on. The summary names the check that failed.
 
@@ -244,7 +246,7 @@ flowchart LR
     a -- passes run out --> i[incomplete:<br/>branch kept for you]
 ```
 
-To keep a batch for review, pass `--no-merge`, or set `"merge": false` in a config's `defaults`. Without `checks`, a run merges as soon as the agent says it's done, so add checks before you rely on it.
+To keep a batch for review, pass `--no-merge`, or set `"merge": false` in a config's `defaults`. A run with no checks, because the project has no `typecheck` or `test` script and lists none, merges as soon as the agent says it's done, so give it checks before you rely on it.
 
 Merges run one at a time after the batch. A run that doesn't merge, because it conflicts with an earlier merge, changes `.github/`, adds what looks like a secret, or finds no branch checked out, keeps its branch and the summary says why. `sandwright continue <run-id>` gives it another pass.
 
@@ -379,7 +381,7 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 `defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`), `iterations`, `model` and `merge` (`true` or `false`). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
 
-`checks` lists the commands a run must pass before it counts as done: see [Check and merge](#check-and-merge).
+`checks` lists the commands a run must pass before it counts as done. Left out, they're the project's `typecheck` and `test` scripts: see [Check and merge](#check-and-merge).
 
 `copyToWorktree` lists files from your checkout that a run needs but can't make itself, such as `node_modules`. `env` sets plain variables in the sandbox.
 
@@ -436,7 +438,7 @@ The walls are real, but they aren't complete:
 - **The network is open.** An agent could send code out. Only run briefs or issues on repos where that risk is acceptable.
 - **The agent sees its tokens.** Each token in `.sandwright/.env` or `~/.config/sandwright/env` reaches every run, so keep them narrow. No other secret does: sandwright blanks a repo's `.sandcastle/.env`.
 - **Issue text is input you didn't write.** On a public repo anyone can open an issue, and its text could steer the agent. Label `agent-ready` only issues you've read. `--issues <n>` runs any issue you name.
-- **Merged work is only as checked as your checks.** By default, agent code reaches your branch without a person reading it. Without `checks`, the agent's word is the only check. The agent can change tests and scripts on its branch, and your checks then run its version. Required CI on a protected branch is the stronger gate.
+- **Merged work is only as checked as your checks.** By default, agent code reaches your branch without a person reading it. With no checks, the agent's word is the only check. The agent can change tests and scripts on its branch, and your checks then run its version. Required CI on a protected branch is the stronger gate.
 - **CI runs the agent's code.** A pushed branch runs your workflows. sandwright won't push a branch that changes `.github/`, but changed tests and scripts still run in CI. Keep deploy secrets in environments that need approval.
 - **The secret check is a net, not a wall.** Before pushing or merging, sandwright scans the added lines for the agent's tokens and token-shaped strings. A secret in another shape gets through, so review what it pushes.
 - **Masking works the same way.** Logs, the dashboard and `sandwright mcp` mask the agent's tokens and common token shapes, not every secret a log could hold.

@@ -1,7 +1,7 @@
 import { parseProjectConfig } from './parse-project-config.ts';
 
 describe('parseProjectConfig', () => {
-  const EMPTY = { setup: [], checks: [], copyToWorktree: [], env: {}, defaults: {} };
+  const EMPTY = { setup: [], checks: null, copyToWorktree: [], env: {}, defaults: {} };
 
   it('reads setup commands, files to copy, env and run defaults', () => {
     const raw = {
@@ -19,6 +19,10 @@ describe('parseProjectConfig', () => {
       ...EMPTY,
       checks: ['npm test', 'npm run lint'],
     });
+  });
+
+  it('keeps an empty checks list, which turns the default checks off', () => {
+    expect(parseProjectConfig({ checks: [] })).toEqual({ ...EMPTY, checks: [] });
   });
 
   it('refuses checks that are not a list of commands', () => {

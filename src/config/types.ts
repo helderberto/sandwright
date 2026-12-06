@@ -9,7 +9,8 @@ export interface MachineConfig {
 
 export interface ProjectConfig {
   readonly setup: readonly string[];
-  readonly checks: readonly string[];
+  // null until loaded, when the config sets none: then the project's default checks.
+  readonly checks: readonly string[] | null;
   readonly copyToWorktree: readonly string[];
   readonly env: Readonly<Record<string, string>>;
   readonly defaults: Partial<RunDefaults>;

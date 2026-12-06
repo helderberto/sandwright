@@ -1,4 +1,4 @@
-export const STARTER_CONFIG = { setup: [], checks: [], defaults: {} } as const;
+export const STARTER_CONFIG = { setup: [], defaults: {} } as const;
 
 export const EXAMPLE_BRIEF = `Read the README. If it has no Development section that explains how to install
 the project and run its tests, add one, based on package.json, a Makefile or

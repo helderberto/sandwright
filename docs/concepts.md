@@ -22,7 +22,7 @@ flowchart TD
 | **Branch** | Where a run's commits land: `sandwright/<task>-<time>`. Merged when the run is done, unless you pass `--no-merge`. |
 | **Iteration** | One pass of the agent, starting with an empty context and the brief. A run repeats iterations until the agent prints the completion signal, or reaches `--iterations` (10 by default). |
 | **Completion signal** | `<promise>COMPLETE</promise>`. The agent prints it when the task is done. Without checks, the run ends as `done`. |
-| **Checks** | Commands in `.sandwright/config.json`, such as `npm test`, that sandwright runs in the sandbox after the completion signal. If one fails, the agent gets its output and another pass. A run is `done` only when they pass. |
+| **Checks** | Commands, such as `npm run test`, that sandwright runs in the sandbox after the completion signal: the project's `typecheck` and `test` scripts by default, or `checks` in `.sandwright/config.json`. If one fails, the agent gets its output and another pass. A run is `done` only when they pass. |
 | **Merge** | A run that's done with commits lands: an issue run's pull request is merged, a brief run's branch is merged into your checked-out branch. On by default; `--no-merge` turns it off. |
 | **Budget** | A time limit for the whole batch, such as `--budget 2h`. Runs still going are stopped, and their branches kept. |
 | **Status** | Where a run stands: queued, running, done, incomplete, failed, stopped or interrupted. [Dashboard](./dashboard.md#what-each-status-means) explains each one. |

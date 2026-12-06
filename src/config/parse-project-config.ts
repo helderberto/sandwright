@@ -88,7 +88,8 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
   });
   return {
     setup: parseList({ path: 'setup', value: raw.setup }),
-    checks: parseList({ path: 'checks', value: raw.checks }),
+    // null: not set, so the project's own typecheck and test scripts are used.
+    checks: raw.checks === undefined ? null : parseList({ path: 'checks', value: raw.checks }),
     copyToWorktree: parseRepoPaths(raw.copyToWorktree),
     env: parseEnv(raw.env),
     defaults: parseDefaults({ file: PROJECT_FILE, value: raw.defaults }),

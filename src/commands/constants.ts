@@ -100,8 +100,8 @@ After a run:
   Logs: ~/.local/state/sandwright/logs/ (each run prints its tail -f command)
   Run state: ~/.local/state/sandwright/runs/, read by sandwright dashboard
   Control: ~/.local/state/sandwright/control/, stop requests and start locks for runs
-  With checks in the project config, each run's checks run in its sandbox when the agent
-  says it's done, and a failure goes back to the agent for another pass.
+  Each run's checks, by default the project's typecheck and test scripts, run in its sandbox
+  when the agent says it's done, and a failure goes back to the agent for another pass.
   Finished runs are merged: issue runs as pull requests that close their issue, brief runs
   into the checked-out branch. With --no-merge, they wait on their branch, issue runs as drafts.
   Ctrl-C stops every run and keeps their branches.

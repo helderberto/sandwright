@@ -6,7 +6,7 @@ Yes, by default, so agents never wait on you, as with Sandcastle's `merge-to-hea
 
 ## Do failing tests stop the batch?
 
-No. With `checks` in `.sandwright/config.json`, sandwright runs them in the sandbox each time the agent says it's done. A failure goes back to that agent as its next pass, and the other runs carry on. A run that can't make its checks pass within `--iterations` ends as `incomplete`, keeps its branch, and is never merged.
+No. sandwright runs your checks, by default your `typecheck` and `test` scripts, in the sandbox each time the agent says it's done. A failure goes back to that agent as its next pass, and the other runs carry on. A run that can't make its checks pass within `--iterations` ends as `incomplete`, keeps its branch, and is never merged.
 
 ## How do I make sure only good work merges?
 

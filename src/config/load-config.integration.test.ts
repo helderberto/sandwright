@@ -27,6 +27,28 @@ describe('loadConfig', () => {
     });
   });
 
+  it("checks with the project's typecheck and test scripts when the config sets no checks", async ({
+    tempDir: dir,
+  }) => {
+    await writeFile(
+      join(dir, 'package.json'),
+      JSON.stringify({ scripts: { test: 'vitest run', typecheck: 'tsc --noEmit', dev: 'vite' } }),
+    );
+    await writeFile(join(dir, 'pnpm-lock.yaml'), '');
+
+    await expect(loadProjectConfig(dir)).resolves.toMatchObject({
+      checks: ['pnpm run typecheck', 'pnpm run test'],
+    });
+  });
+
+  it('runs no checks when the config sets an empty list', async ({ tempDir: dir }) => {
+    await mkdir(join(dir, '.sandwright'));
+    await writeFile(join(dir, 'package.json'), JSON.stringify({ scripts: { test: 'vitest' } }));
+    await writeFile(join(dir, '.sandwright', 'config.json'), JSON.stringify({ checks: [] }));
+
+    await expect(loadProjectConfig(dir)).resolves.toMatchObject({ checks: [] });
+  });
+
   it('names the file when its JSON is broken', async ({ tempDir: dir }) => {
     await mkdir(join(dir, '.sandwright'));
     await writeFile(join(dir, '.sandwright', 'config.json'), '{ nope');
