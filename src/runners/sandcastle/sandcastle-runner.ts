@@ -4,6 +4,7 @@ import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
 import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
 import type { Job, Runner, SandboxKind } from '#/shared';
 import { repoEnvKeys } from './repo-env-keys.ts';
+import { fillPrompt } from './fill-prompt.ts';
 import { runWithChecks } from './run-with-checks.ts';
 
 export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<
@@ -11,7 +12,14 @@ export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<
   unknown
 >;
 
-const SETUP_TIMEOUT_MS = 10 * 60 * 1000;
+const MINUTE_IN_SECONDS = 60;
+const MINUTE_IN_MS = MINUTE_IN_SECONDS * 1000;
+
+const SETUP_TIMEOUT_MS = 10 * MINUTE_IN_MS;
+// An agent waiting on a full test suite prints nothing until it ends.
+const IDLE_TIMEOUT_SECONDS = 30 * MINUTE_IN_SECONDS;
+// A monorepo's node_modules can take minutes to copy while other runs work.
+const COPY_TIMEOUT_MS = 10 * MINUTE_IN_MS;
 
 const setupHook = (setup: readonly string[]) => {
   if (setup.length === 0) {
@@ -33,6 +41,8 @@ export const toSandcastleOptions = (job: Job) => ({
     name: job.name,
     branchStrategy: { type: 'branch' as const, branch: job.branch },
     logging: { type: 'file' as const, path: job.logPath },
+    idleTimeoutSeconds: IDLE_TIMEOUT_SECONDS,
+    timeouts: { copyToWorktreeMs: COPY_TIMEOUT_MS },
     hooks: {
       sandbox: {
         onSandboxReady: [
@@ -89,13 +99,14 @@ const runChecked = async ({
 }) => {
   const options = toSandcastleOptions(job);
   const agent = claudeCode(job.model, options.agent);
-  const task = await readFile(job.brief, 'utf8');
+  const task = fillPrompt({ text: await readFile(job.brief, 'utf8'), args: job.promptArgs });
   const session = await createSandbox({
     branch: job.branch,
     cwd: job.repo,
     sandbox,
     hooks: options.run.hooks,
     copyToWorktree: options.run.copyToWorktree,
+    timeouts: options.run.timeouts,
   });
   try {
     return await runWithChecks({
@@ -104,10 +115,10 @@ const runChecked = async ({
           const result = await session.run({
             agent,
             prompt,
-            promptArgs: job.promptArgs,
             maxIterations,
             name: job.name,
             logging: options.run.logging,
+            idleTimeoutSeconds: options.run.idleTimeoutSeconds,
             signal,
           });
           return {

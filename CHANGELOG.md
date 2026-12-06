@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Issue runs with checks start again. Each one failed at once with "promptArgs is only supported with promptFile".
+- A run no longer fails while its agent waits on a long test suite, or while a large `node_modules` is copied into its worktree. An agent may now go 30 minutes without output, up from 10, and a copy may take 10 minutes, up from 1.
+
 ## [0.10.0] - 2026-12-06
 
 ### Changed

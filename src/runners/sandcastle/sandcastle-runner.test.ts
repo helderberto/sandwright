@@ -1,5 +1,8 @@
 import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-runner.ts';
 
+const THIRTY_MINUTES_IN_SECONDS = 30 * 60;
+const TEN_MINUTES_IN_MS = 10 * 60 * 1000;
+
 const job = {
   name: 'a',
   repo: '/w/repo',
@@ -33,15 +36,22 @@ describe('toSandcastleOptions', () => {
       name: 'a',
       branchStrategy: { type: 'branch', branch: 'sandwright/a-s1' },
       logging: { type: 'file', path: '/logs/a-s1.log' },
+      idleTimeoutSeconds: THIRTY_MINUTES_IN_SECONDS,
+      timeouts: { copyToWorktreeMs: TEN_MINUTES_IN_MS },
       hooks: {
         sandbox: {
           onSandboxReady: [
             { command: `cp -R '${job.claudeHome}/.' "$HOME/"` },
-            { command: 'npm ci', timeoutMs: 10 * 60 * 1000 },
+            { command: 'npm ci', timeoutMs: TEN_MINUTES_IN_MS },
           ],
         },
       },
     });
+  });
+
+  it('waits through long silent test runs, and long copies of node_modules', () => {
+    expect(options.run.idleTimeoutSeconds).toBe(THIRTY_MINUTES_IN_SECONDS);
+    expect(options.run.timeouts.copyToWorktreeMs).toBe(TEN_MINUTES_IN_MS);
   });
 
   it('runs several setup commands in order, as one hook, since hooks run in parallel', () => {
@@ -50,7 +60,7 @@ describe('toSandcastleOptions', () => {
 
     expect(hooks).toEqual([
       { command: `cp -R '${job.claudeHome}/.' "$HOME/"` },
-      { command: 'npm ci && npm run build', timeoutMs: 10 * 60 * 1000 },
+      { command: 'npm ci && npm run build', timeoutMs: TEN_MINUTES_IN_MS },
     ]);
   });
 
