@@ -16,6 +16,9 @@ const isFormatted = async (code: string) => {
 };
 
 describe('lint conventions', () => {
+  // Loading the ESLint presets takes seconds. That is setup, not the rule under test.
+  beforeAll(() => eslint.calculateConfigForFile('src/job/example.ts'));
+
   it('accepts code that follows them', async () => {
     await expect(
       inSource("import { runPool } from '#/pool';\nexport const run = runPool;\n"),
