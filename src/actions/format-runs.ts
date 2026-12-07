@@ -40,7 +40,7 @@ export const formatRuns = ({
     ['ID', 'STATUS', 'TASK', 'BRANCH', 'AGE'],
     ...records.map((record) => [
       record.id,
-      record.status,
+      record.resolvedAt === null ? record.status : 'resolved',
       task(record),
       record.branch,
       age({ from: record.queuedAt, now }),
