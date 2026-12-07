@@ -13,6 +13,7 @@ export {
   parseRunsArgs,
   parseStopArgs,
 } from './parse-action-args.ts';
+export { parseResolveArgs, parseUnresolveArgs } from './parse-resolve-args.ts';
 export { resolveRun, unresolveRun } from './resolve-run.ts';
 export { resolveRuns } from './resolve-runs.ts';
 export { retryRun } from './retry-run.ts';

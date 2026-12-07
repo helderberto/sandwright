@@ -39,6 +39,8 @@ describe('cli', () => {
     ['retry', '-h'],
     ['continue', '--help'],
     ['discard', '--help'],
+    ['resolve', '--help'],
+    ['unresolve', '-h'],
     ['mcp', '--help'],
   ])('prints the usage and succeeds for %s', async (...args: string[]) => {
     const result = await promisify(execFile)(process.execPath, [cli, ...args], {
