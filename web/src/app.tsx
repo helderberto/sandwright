@@ -22,49 +22,60 @@ import { useHealth } from '@/hooks/use-health';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useNotificationSettings } from '@/hooks/use-notification-settings';
 import { useNow } from '@/hooks/use-now';
-import { useProjectParam } from '@/hooks/use-project-param';
 import { useRunNotifications } from '@/hooks/use-run-notifications';
 import { useRuns } from '@/hooks/use-runs';
 import { useTheme } from '@/hooks/use-theme';
+import { useViewState } from '@/hooks/use-view-state';
 import { attentionCount } from '@/lib/notify';
 import { filterByProject, listProjects, projectsFrom } from '@/lib/projects';
-import { filterRuns, groupByBatch, isRunTab, RUN_TABS, tabCounts, type RunTab } from '@/lib/runs';
+import { filterRuns, groupByBatch, isRunTab, repoName, RUN_TABS, tabCounts } from '@/lib/runs';
+import { toQuery } from '@/lib/view-state';
 
 export const App = () => {
   const { runs, connection } = useRuns();
   const health = useHealth();
   const theme = useTheme();
   const notifications = useNotificationSettings();
-  const [tab, setTab] = useState<RunTab>('all');
-  const [query, setQuery] = useState('');
+  const [view, changeView] = useViewState();
+  const { tab, query, project } = view;
   const wide = useMediaQuery(WIDE_QUERY);
-  const [projectParam, setProject] = useProjectParam();
-  const [cursorId, setCursorId] = useState<string | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [cursorId, setCursorId] = useState<string | null>(view.run);
+  const sheetOpen = view.run !== null;
   const [follow, setFollow] = useState(true);
   const [helpOpen, setHelpOpen] = useState(false);
   const [message, announce] = useAnnouncement();
   const searchRef = useRef<HTMLInputElement>(null);
   const now = useNow(runs?.some((run) => run.status === 'running') ?? false);
   const projects = listProjects(runs ?? []);
-  const project =
-    projects.length > 1 && projects.some((option) => option.repo === projectParam)
-      ? projectParam
-      : null;
+  const knownProject = projects.some((option) => option.repo === project) ? project : null;
   const projectRuns = runs === null ? null : filterByProject(runs, project);
   const batches = groupByBatch(filterRuns(projectRuns ?? [], { tab, query }));
   const ids = batches.flatMap((batch) => batch.runs.map((run) => run.id));
-  const cursor = runs?.find((run) => run.id === cursorId) ?? null;
+  const cursorOrRun = view.run ?? cursorId;
+  const cursor = runs?.find((run) => run.id === cursorOrRun) ?? null;
+  const setProject = (repo: string | null) => {
+    changeView({ project: repo });
+  };
+  const missingProject =
+    project !== null && projectRuns?.length === 0
+      ? {
+          name: repoName(project),
+          allHref: `${window.location.pathname}${toQuery({ ...view, project: null })}`,
+          onAll: () => {
+            setProject(null);
+          },
+        }
+      : null;
   const blocked = runs === null && (connection === 'offline' || connection === 'unauthorized');
   const changeTab = (value: string) => {
     if (isRunTab(value)) {
-      setTab(value);
+      changeView({ tab: value });
     }
   };
   const openRun = (id: string) => {
     setCursorId(id);
     setFollow(true);
-    setSheetOpen(true);
+    changeView({ run: id }, sheetOpen ? 'replace' : 'push');
   };
 
   useRunNotifications({ runs, settings: notifications, onOpen: openRun });
@@ -111,11 +122,13 @@ export const App = () => {
               <RunToolbar
                 query={query}
                 counts={tabCounts(projectRuns ?? [])}
-                onQueryChange={setQuery}
+                onQueryChange={(value) => {
+                  changeView({ query: value }, 'replace');
+                }}
                 searchRef={searchRef}
               >
                 {wide ? null : (
-                  <ProjectFilter projects={projects} value={project} onChange={setProject} />
+                  <ProjectFilter projects={projects} value={knownProject} onChange={setProject} />
                 )}
               </RunToolbar>
               {RUN_TABS.map((value) => (
@@ -133,12 +146,11 @@ export const App = () => {
                       total={runs.length}
                       batches={batches}
                       now={now}
-                      cursorId={cursorId}
+                      cursorId={cursorOrRun}
+                      missingProject={missingProject}
                       onOpen={openRun}
                       onReset={() => {
-                        setTab('all');
-                        setQuery('');
-                        setProject(null);
+                        changeView({ tab: 'all', query: '', project: null });
                       }}
                     />
                   )}
@@ -163,7 +175,7 @@ export const App = () => {
         follow={follow}
         onFollowChange={setFollow}
         onClose={() => {
-          setSheetOpen(false);
+          changeView({ run: null });
         }}
       />
     </TooltipProvider>
