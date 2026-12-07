@@ -16,7 +16,7 @@ export interface RunNotification {
 }
 
 const eventFor = (run: RunRecord): RunEvent | null => {
-  if (needsAttention(run.status)) {
+  if (needsAttention(run)) {
     return { kind: 'attention', run };
   }
   return run.status === 'done' ? { kind: 'finished', run } : null;
@@ -66,7 +66,7 @@ const runNotification = (event: RunEvent): RunNotification => {
 
 const batchNotification = (members: readonly RunRecord[]): RunNotification => {
   const done = members.filter((run) => run.status === 'done').length;
-  const attention = members.filter((run) => needsAttention(run.status)).length;
+  const attention = members.filter(needsAttention).length;
   const batchId = members[0]?.batchId ?? '';
   return {
     tag: `batch-${batchId}`,
@@ -96,7 +96,7 @@ export const coalesce = (input: {
 };
 
 export const attentionCount = (runs: readonly RunRecord[]): number =>
-  runs.filter((run) => needsAttention(run.status)).length;
+  runs.filter(needsAttention).length;
 
 export const documentTitle = (attention: number): string =>
   attention > 0 ? `(${attention}) sandwright` : 'sandwright';

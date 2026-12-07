@@ -7,10 +7,20 @@ export const ACTION = {
   retry: 'retry',
   continue: 'continue',
   discard: 'discard',
+  resolve: 'resolve',
+  unresolve: 'unresolve',
 } as const;
 
 // Statuses whose sandwright run process still has the job: it may yet start, or is working.
 export const LIVE_STATUSES: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running];
+
+// Statuses of a run that ended short, for a person to look at until it's resolved.
+export const ATTENTION_STATUSES: readonly string[] = [
+  RUN_STATUS.failed,
+  RUN_STATUS.incomplete,
+  RUN_STATUS.stopped,
+  RUN_STATUS.interrupted,
+];
 
 // A run started where another left off gets this many more agent passes, unless told otherwise.
 export const DEFAULT_EXTRA_ITERATIONS = 10;

@@ -30,6 +30,8 @@ const record = {
   batch: null,
   lineage: null,
   usage: null,
+  resolvedAt: null,
+  resolvedReason: null,
   currentPass: null,
   passes: [],
 } as const satisfies RunRecord;

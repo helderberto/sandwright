@@ -15,6 +15,8 @@ describe('COMMAND', () => {
       retry: 'retry',
       continue: 'continue',
       discard: 'discard',
+      resolve: 'resolve',
+      unresolve: 'unresolve',
       triage: 'triage',
     });
   });

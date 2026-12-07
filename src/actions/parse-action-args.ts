@@ -8,10 +8,11 @@ const USAGE = {
   runs: 'Usage: sandwright runs [--json]',
 } as const;
 
-const isId = (arg: string | undefined): arg is string => arg !== undefined && !arg.startsWith('-');
+export const isId = (arg: string | undefined): arg is string =>
+  arg !== undefined && !arg.startsWith('-');
 
 // The one id an action takes, and nothing else.
-const onlyId = ({ argv, usage }: { argv: readonly string[]; usage: string }) => {
+export const onlyId = ({ argv, usage }: { argv: readonly string[]; usage: string }) => {
   const [id, ...rest] = argv;
   if (!isId(id) || rest.length > 0) {
     throw new Error(usage);

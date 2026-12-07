@@ -60,6 +60,8 @@ export const queuedRecord = ({
   batch: run.batch,
   lineage: run.lineage,
   usage: null,
+  resolvedAt: null,
+  resolvedReason: null,
   currentPass: null,
   passes: [],
 });

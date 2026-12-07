@@ -3,7 +3,8 @@ export type RunStatus =
 
 export type Sandbox = 'seatbelt' | 'bwrap';
 
-export type RunAction = 'stop' | 'stopBatch' | 'retry' | 'continue' | 'discard';
+export type RunAction =
+  'stop' | 'stopBatch' | 'retry' | 'continue' | 'discard' | 'resolve' | 'unresolve';
 
 export interface RunIssue {
   readonly number: number;
@@ -68,6 +69,8 @@ export interface RunRecord {
   readonly batch: RunBatch | null;
   readonly lineage: RunLineage | null;
   readonly usage: Usage | null;
+  readonly resolvedAt: string | null;
+  readonly resolvedReason: string | null;
   readonly currentPass: number | null;
   readonly passes: readonly RunPass[];
   // Served by the dashboard, not stored: what the run allows right now.

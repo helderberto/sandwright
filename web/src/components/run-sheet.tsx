@@ -14,6 +14,7 @@ import { repoName, runTitle } from '@/lib/runs';
 import type { RunRecord } from '@/lib/types';
 
 import { LogViewer } from './log-viewer';
+import { ResolvedBadge, ResolvedReason } from './resolved-badge';
 import { RunBatch } from './run-batch';
 import { RunDetails } from './run-details';
 import { RunFailure } from './run-failure';
@@ -42,6 +43,7 @@ const RunBody = ({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-4 pb-6 sm:px-6">
       <RunFailure run={run} lines={log.lines ?? []} />
+      <ResolvedReason run={run} className="text-sm" />
       <RunLinks run={run} />
       <RunWorkSection run={run} />
       <RunBatch run={run} now={now} />
@@ -81,6 +83,7 @@ export const RunSheet = ({
         <SheetHeader className="border-b pt-5 pr-24 pb-4 pl-5 sm:pl-6">
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={run.status} />
+            <ResolvedBadge run={run} />
             {run.prUrl === null ? null : (
               <Button
                 asChild

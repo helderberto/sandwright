@@ -1,6 +1,6 @@
 # Commands and runs
 
-What each command does, the options of `sandwright run`, and how to stop, retry, continue, discard or clean up after a run.
+What each command does, the options of `sandwright run`, and how to stop, retry, continue, resolve, discard or clean up after a run.
 
 ## Every command
 
@@ -19,6 +19,10 @@ sandwright stop --batch <batch-id>                # stop a whole batch
 sandwright retry <run-id>                         # the same task again, on a fresh branch
 sandwright continue <run-id> [--iterations <n>]   # more passes on the same branch
 sandwright discard <run-id> [--yes]               # delete a run's local branch and record
+sandwright resolve <run-id...> [--reason "<text>"]  # mark runs handled, keeping everything
+sandwright resolve --batch <batch-id>             # every run of a batch that needs attention
+sandwright resolve --failed-before <time>         # every failed run that ended before then
+sandwright unresolve <run-id>                     # the run needs attention again
 sandwright clean [--branches] [--force] [--yes]   # remove what stopped runs left behind
 sandwright mcp                                    # serve runs to your coding agent, read-only
 ```
@@ -67,12 +71,15 @@ sandwright stop --batch 20261205-0930                   # stop every run of a ba
 sandwright retry sandwright-fix-login-20261205-0930     # same task from scratch, on a fresh branch
 sandwright continue sandwright-fix-login-20261205-0930  # 10 more passes on the same branch
 sandwright discard sandwright-fix-login-20261205-0930   # list the commits it would delete
+sandwright resolve sandwright-fix-login-20261205-0930 --reason "fixed in 0.10.1"
+sandwright resolve --failed-before 2h --reason "fixed in 0.10.1"  # failures from before the fix
 ```
 
 - `stop` works from any terminal. The batch's other runs go on, and a run still queued is skipped.
 - `stop --batch` asks each live run of the batch to stop, the same way. Each ends as stopped within a few seconds, and the batch still publishes what finished and prints its summary.
 - `retry` and `continue` start a new `sandwright run` in the background, with the run's repo, model and sandbox, and print where its output goes. `continue` takes `--iterations <n>`, and refuses a run that's done: use `retry` for that.
 - `discard` deletes the run's local branch, even unmerged, and its record, but only with `--yes`. Without it, it lists the commits you'd lose.
+- `resolve` marks runs as handled, such as failures a released fix already covers. A resolved run keeps its branch, log and record, gets `resolvedAt` and the `--reason` you give, and leaves Needs attention. `sandwright runs` shows it as `resolved`. Give run ids, `--batch <batch-id>` for every run of a batch that needs attention, or `--failed-before <time>` for every failed run that ended longer ago than `2h`, `30m` or `90s`. Only failed, incomplete, stopped and interrupted runs can be resolved. `unresolve <run-id>` undoes it.
 - None of them touches a remote branch or a pull request. Each refuses a run in the wrong state, such as stopping one that already ended, and says why.
 - `sandwright runs --json` prints the records, with the actions each run allows, for scripts.
 

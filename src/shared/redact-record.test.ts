@@ -20,6 +20,17 @@ describe('redactRecord', () => {
     });
   });
 
+  it('masks secrets in the reason a run was resolved', () => {
+    const redacted = redactRecord({
+      record: {
+        ...fakeRun(),
+        resolvedReason: `rotated ${['sk', 'ant', 'abcdefghij'].join('-')}`,
+      },
+    });
+
+    expect(redacted.resolvedReason).toBe('rotated ***');
+  });
+
   it('masks with the redact given, such as one that knows secret values', () => {
     const redacted = redactRecord({
       record: { ...fakeRun(), error: 'push failed: plain-looking-value-123' },

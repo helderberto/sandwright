@@ -14,6 +14,8 @@ export const COMMAND = {
   retry: 'retry',
   continue: 'continue',
   discard: 'discard',
+  resolve: 'resolve',
+  unresolve: 'unresolve',
   triage: 'triage',
 } as const;
 
@@ -41,6 +43,9 @@ Usage:
   sandwright retry <run-id>        Run the same task again, on a fresh branch
   sandwright continue <run-id>     Run the task again on the same branch, where the agent stopped
   sandwright discard <run-id>      Delete a run's local branch and record (a plan, until --yes)
+  sandwright resolve <run-id...>   Mark runs handled: they leave Needs attention, keeping everything
+                                   (--batch <batch-id>, --failed-before <time>, --reason "<text>")
+  sandwright unresolve <run-id>    Undo resolve: the run needs attention again
   sandwright help                  Show this help (also --help, -h)
 
 Run options:
@@ -83,6 +88,9 @@ Triage options:
 Run actions:
   --iterations <n>     continue: most agent passes for the new run (default: 10)
   --yes                discard: do it. Without it, discard only prints the commits it would lose
+  --batch <batch-id>   resolve: every run of the batch that needs attention
+  --failed-before <t>  resolve: every failed run that ended longer ago than 2h, 30m or 90s
+  --reason "<text>"    resolve: why, such as "fixed in 0.10.1"
 
 Examples:
   sandwright init
@@ -108,6 +116,8 @@ Examples:
   sandwright retry <run-id>                     Try a failed run again from scratch
   sandwright continue <run-id> --iterations 5   Give an incomplete run five more passes
   sandwright discard <run-id> --yes             Delete its local branch and record
+  sandwright resolve --failed-before 2h --reason "fixed in 0.10.1"
+                                                Clear failures a released fix handled
   claude mcp add sandwright -- sandwright mcp   Let Claude Code ask "what failed overnight, and why?"
 
 Files:
@@ -131,8 +141,8 @@ After a run:
   Finished runs are merged: issue runs as pull requests that close their issue, brief runs
   into the checked-out branch. With --no-merge, they wait on their branch, issue runs as drafts.
   Ctrl-C stops every run and keeps their branches.
-  A run's id is its branch with - for /. Nothing sandwright stop, retry, continue or discard
-  does touches a remote branch.
+  A run's id is its branch with - for /. Nothing sandwright stop, retry, continue, discard
+  or resolve does touches a remote branch.
 
 Docs: https://github.com/helderberto/sandwright#readme`;
 

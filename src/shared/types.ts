@@ -186,6 +186,9 @@ export interface RunRecord {
   readonly batch: RunBatch | null;
   readonly lineage: RunLineage | null;
   readonly usage: Usage | null;
+  // Set by sandwright resolve: the run was handled, so it no longer needs attention.
+  readonly resolvedAt: string | null;
+  readonly resolvedReason: string | null;
   // Null and empty before the first pass, and in records written before passes were.
   readonly currentPass: number | null;
   readonly passes: readonly RunPass[];

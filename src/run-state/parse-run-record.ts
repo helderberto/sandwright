@@ -138,6 +138,8 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     batch: parseBatch(value.batch),
     lineage: parseLineage(value.lineage),
     usage: parseUsage(value.usage),
+    resolvedAt: isString(value.resolvedAt) ? value.resolvedAt : null,
+    resolvedReason: isString(value.resolvedReason) ? value.resolvedReason : null,
     currentPass: isNumber(value.currentPass) ? value.currentPass : null,
     passes: parsePasses(value.passes),
   };
