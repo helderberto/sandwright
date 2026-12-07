@@ -7,6 +7,7 @@ import { authorize, generateToken } from './auth.ts';
 import { BIND_HOST, LAN_BIND_HOST, PING_MS, POLL_MS, SECURITY_HEADERS } from './constants.ts';
 import { streamRuns } from './events.ts';
 import { health } from './health.ts';
+import { NO_MACHINE_STATE, type MachineState } from './machine-state.ts';
 import { readRunLog } from './read-run-log.ts';
 import { serveStatic } from './serve-static.ts';
 import { serveWork } from './serve-work.ts';
@@ -30,6 +31,8 @@ export interface DashboardOptions {
   readonly lan?: { readonly token: string; readonly hostnames: readonly string[] } | null;
   // The agent's secret values sandwright knows for these repos, only ever to mask them.
   readonly readSecrets?: (repos: readonly string[]) => readonly string[];
+  // The agent cap and live watches, for the control rail.
+  readonly readMachine?: () => Promise<MachineState>;
 }
 
 const noSecrets = () => [];
@@ -119,6 +122,12 @@ const handle = async ({
   switch (route.kind) {
     case 'health':
       return sendJson({ res, status: 200, body: await health(options) });
+    case 'machine':
+      return sendJson({
+        res,
+        status: 200,
+        body: await (options.readMachine?.() ?? NO_MACHINE_STATE),
+      });
     case 'runs':
       return sendJson({ res, status: 200, body: { runs: await readRuns() } });
     case 'log':

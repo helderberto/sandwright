@@ -5,6 +5,7 @@ const get = (url: string) => routeRequest({ method: 'GET', url });
 describe('routeRequest', () => {
   it.each([
     ['/api/health', { kind: 'health' }],
+    ['/api/machine', { kind: 'machine' }],
     ['/api/runs', { kind: 'runs' }],
     ['/api/runs?x=1', { kind: 'runs' }],
     ['/api/events', { kind: 'events' }],

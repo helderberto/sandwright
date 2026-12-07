@@ -1,17 +1,30 @@
 import { hostname, networkInterfaces } from 'node:os';
+import { readBatches } from '#/batches';
+import { loadMachineConfig } from '#/config';
 import {
   dashboardUrls,
   DIST_DIR,
   generateToken,
   lanAddresses,
   lanHostnames,
+  machineState,
   parseDashboardArgs,
   startDashboard,
 } from '#/dashboard';
+import { isProcessAlive } from '#/run-state';
 import { machineSecrets } from './agent-secrets.ts';
 import { DASHBOARD_TOKEN_ENV, watchDashboard } from './dashboard-watch.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { packageVersion } from './package-version.ts';
+
+// Read on each request, so a changed cap shows without a restart. A broken config shows no cap.
+const readMachine = async () =>
+  machineState({
+    maxAgents:
+      (await loadMachineConfig(MACHINE_PATHS.configFile).catch(() => null))?.maxAgents ?? null,
+    batches: await readBatches(MACHINE_PATHS.batchesDir),
+    isAlive: isProcessAlive,
+  });
 
 // Under --watch, the supervising process hands down its token, so a restart keeps it.
 const lanAccess = (token = process.env[DASHBOARD_TOKEN_ENV] ?? generateToken()) => {
@@ -57,6 +70,7 @@ export const dashboardCommand = async (argv: string[]) => {
     version: await packageVersion(),
     installedVersion: () => packageVersion(),
     readSecrets: machineSecrets,
+    readMachine,
   });
   if (access === null) {
     console.log(`Dashboard: http://localhost:${dashboard.port}`);
