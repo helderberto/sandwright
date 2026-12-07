@@ -1,0 +1,97 @@
+import { CirclePlayIcon } from 'lucide-react';
+import { useId, useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { formatRelative } from '@/lib/format';
+import type { ActOnRun } from '@/lib/run-actions';
+import type { RunNote, RunRecord } from '@/lib/types';
+
+// sandwright continue takes no longer note.
+const NOTE_CAP = 2000;
+
+const SentNotes = ({ notes, now }: { readonly notes: readonly RunNote[]; readonly now: number }) =>
+  notes.length === 0 ? null : (
+    <ul aria-label="Notes sent" className="flex flex-col gap-1.5">
+      {notes.map((note) => (
+        <li key={note.addedAt} className="rounded-md border bg-muted/50 p-2 text-xs">
+          <p className="whitespace-pre-wrap break-words">{note.text}</p>
+          <time dateTime={note.addedAt} className="text-muted-foreground tabular-nums">
+            {formatRelative(note.addedAt, now)}
+          </time>
+        </li>
+      ))}
+    </ul>
+  );
+
+// A one-shot note for the next pass, sent as sandwright continue --note does.
+export const RunNextNote = ({
+  run,
+  notes,
+  now,
+  onAct,
+}: {
+  readonly run: RunRecord;
+  readonly notes: readonly RunNote[];
+  readonly now: number;
+  // Null when the dashboard can't write, as in LAN mode.
+  readonly onAct: ActOnRun | null;
+}) => {
+  const id = useId();
+  const [text, setText] = useState('');
+  const [pending, setPending] = useState(false);
+  if (onAct === null || !run.allowedActions.includes('continue')) {
+    return null;
+  }
+  const note = text.trim();
+  return (
+    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-1.5">
+      <h3 id={`${id}-title`} className="text-sm font-semibold">
+        For the next pass
+      </h3>
+      <p className="text-xs text-muted-foreground">
+        Sending it continues the run. The next pass reads it once: it isn't a chat.
+      </p>
+      <SentNotes notes={notes} now={now} />
+      <form
+        className="flex flex-col gap-1.5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setPending(true);
+          void onAct({ action: 'continue', id: run.id, body: { note } })
+            .then((outcome) => {
+              if (outcome.ok) {
+                setText('');
+              }
+            })
+            .finally(() => {
+              setPending(false);
+            });
+        }}
+      >
+        <label htmlFor={id} className="text-xs text-muted-foreground">
+          Note
+        </label>
+        <textarea
+          id={id}
+          value={text}
+          maxLength={NOTE_CAP}
+          rows={3}
+          placeholder="Use the v2 API, and leave the migration for later."
+          className="w-full min-w-0 rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25"
+          onChange={(event) => {
+            setText(event.target.value);
+          }}
+        />
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {text.length} / {NOTE_CAP}
+          </span>
+          <Button type="submit" variant="outline" size="sm" disabled={pending || note === ''}>
+            <CirclePlayIcon aria-hidden="true" />
+            Continue with note
+          </Button>
+        </div>
+      </form>
+    </section>
+  );
+};

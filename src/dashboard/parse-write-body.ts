@@ -18,6 +18,7 @@ const SCHEMAS = {
   retry: z.strictObject({}),
   continue: z.strictObject({
     iterations: z.number().int().min(1).max(ITERATIONS_MAX).optional(),
+    note: z.string().optional(),
   }),
   discard: z.strictObject({ confirm: z.boolean().default(false) }),
 } as const;

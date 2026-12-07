@@ -1,0 +1,1 @@
+The dashboard's run drawer has a **For the next pass** box for a run you can continue. Sending a note does what `sandwright continue <id> --note "…"` does, without a terminal. The drawer lists the notes already sent to the run and its earlier tries. See [Dashboard](./docs/dashboard.md).
