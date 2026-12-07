@@ -6,7 +6,7 @@ const watch = (overrides: Partial<BatchFile> = {}): BatchFile => ({
     id: '20261207-0900',
     pid: 4242,
     cwd: '/home/me/app',
-    argv: ['run', '--issues', '--watch'],
+    argv: ['--issues', '--watch'],
     options: { parallel: 2, merge: false, budgetMs: null, watch: true },
     runIds: [],
     resume: null,
@@ -24,8 +24,29 @@ describe('machineState', () => {
     expect(machineState({ maxAgents: 4, defaults, batches: [watch()], isAlive: alive })).toEqual({
       maxAgents: 4,
       defaults,
-      watches: [{ batchId: '20261207-0900', nextCheckAt: '2026-12-07T09:05:00.000Z' }],
+      watches: [
+        {
+          batchId: '20261207-0900',
+          nextCheckAt: '2026-12-07T09:05:00.000Z',
+          repo: '/home/me/app',
+          dailyBudgetMs: null,
+        },
+      ],
     });
+  });
+
+  it('reads the daily budget and the repo from the arguments the watch started with', () => {
+    const batch = watch({ argv: ['--issues', '--watch', '--daily-budget', '2h', '--repo', 'api'] });
+    expect(
+      machineState({ maxAgents: null, defaults: {}, batches: [batch], isAlive: alive }).watches[0],
+    ).toMatchObject({ repo: '/home/me/app/api', dailyBudgetMs: 2 * 60 * 60 * 1000 });
+  });
+
+  it('reads no daily budget from arguments it cannot parse', () => {
+    const batch = watch({ argv: ['--daily-budget', 'soon'] });
+    expect(
+      machineState({ maxAgents: null, defaults: {}, batches: [batch], isAlive: alive }).watches[0],
+    ).toMatchObject({ repo: '/home/me/app', dailyBudgetMs: null });
   });
 
   it.each([

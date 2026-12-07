@@ -102,7 +102,9 @@ describe('projectsFrom', () => {
 
   it('reads a project as watching while a live watch ran its runs', () => {
     const runs = [makeRun({ batchId: 'w1', repo: '/code/api', ...recent })];
-    const watches = [{ batchId: 'w1', nextCheckAt: '2026-01-10T12:04:00.000Z' }];
+    const watches = [
+      { batchId: 'w1', nextCheckAt: '2026-01-10T12:04:00.000Z', repo: '/r', dailyBudgetMs: null },
+    ];
     expect(projectsFrom({ runs, now, watches })[0]).toMatchObject({
       state: 'watching',
       line: 'next check in 4m',

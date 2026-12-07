@@ -56,7 +56,14 @@ describe('ProjectCard', () => {
 
     it('shows Watching with its next check', () => {
       renderCard([makeRun({ repo: REPO, batchId: 'w1', ...DONE })], {
-        watches: [{ batchId: 'w1', nextCheckAt: '2026-12-07T12:04:00.000Z' }],
+        watches: [
+          {
+            batchId: 'w1',
+            nextCheckAt: '2026-12-07T12:04:00.000Z',
+            repo: '/r',
+            dailyBudgetMs: null,
+          },
+        ],
       });
       expect(card()).toHaveTextContent('Watching');
       expect(card()).toHaveTextContent('next check in 4m');

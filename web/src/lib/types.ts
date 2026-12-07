@@ -156,6 +156,8 @@ export interface WorkPayload {
 export interface MachineWatch {
   readonly batchId: string;
   readonly nextCheckAt: string | null;
+  readonly repo: string;
+  readonly dailyBudgetMs: number | null;
 }
 
 // Mirrors RunDefaults in src/shared/types.ts: what a config sets for each run.
