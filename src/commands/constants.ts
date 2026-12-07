@@ -9,6 +9,7 @@ export const COMMAND = {
   clean: 'clean',
   mcp: 'mcp',
   runs: 'runs',
+  status: 'status',
   stop: 'stop',
   retry: 'retry',
   continue: 'continue',
@@ -29,6 +30,7 @@ Usage:
   sandwright clean                 Remove worktrees that stopped runs left behind (a plan, until --yes)
   sandwright mcp                   Let your coding agent read runs, logs and diffs (MCP, read-only)
   sandwright runs                  List recent runs with their ids, newest first (--json for scripts)
+  sandwright status                Watch runs live in this terminal, grouped by batch (--once: print and exit)
   sandwright stop <run-id>         Stop one run, keeping its branch (--batch <batch-id>: a whole batch)
   sandwright retry <run-id>        Run the same task again, on a fresh branch
   sandwright continue <run-id>     Run the task again on the same branch, where the agent stopped
@@ -80,6 +82,7 @@ Examples:
   sandwright clean                              See what clean would remove, changing nothing
   sandwright clean --branches --yes             Remove leftover worktrees and merged branches
   sandwright runs                               Find a run's id, like sandwright-fix-login-20261205-0930
+  sandwright status                             Watch runs refresh in place, q to quit
   sandwright stop <run-id>                      Stop that run, keep its branch
   sandwright stop --batch 20261205-0930         Stop every run of that batch, like Ctrl-C
   sandwright retry <run-id>                     Try a failed run again from scratch

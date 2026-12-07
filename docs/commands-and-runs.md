@@ -11,6 +11,7 @@ sandwright run --issues [n...] [options]          # GitHub issues instead of bri
 sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
 sandwright dashboard [--port <n>] [--lan]         # watch runs in the browser, or on your phone
 sandwright runs [--json]                          # list recent runs and their ids
+sandwright status [--once]                        # watch runs live in this terminal
 sandwright stop <run-id>                          # stop one run, keep its branch
 sandwright stop --batch <batch-id>                # stop a whole batch
 sandwright retry <run-id>                         # the same task again, on a fresh branch
@@ -68,6 +69,20 @@ sandwright discard sandwright-fix-login-20261205-0930   # list the commits it wo
 - `discard` deletes the run's local branch, even unmerged, and its record, but only with `--yes`. Without it, it lists the commits you'd lose.
 - None of them touches a remote branch or a pull request. Each refuses a run in the wrong state, such as stopping one that already ended, and says why.
 - `sandwright runs --json` prints the records, with the actions each run allows, for scripts.
+
+## Watch runs in the terminal
+
+`sandwright status` is the [dashboard](./dashboard.md) for a terminal, over SSH too. It reads the same run state, and never changes it.
+
+```bash
+sandwright status          # a live table, redrawn in place as runs change. q or Ctrl-C quits
+sandwright status --once   # print the table and exit, for scripts
+```
+
+- Runs are grouped by batch, newest first, with each run's status, task, repo, branch, time and commits. Time is how long the run has worked so far, or worked in all once it ended.
+- A run that needs you, failed, incomplete, interrupted or stopped, starts with `!` and shows in red. Set `NO_COLOR` to turn colour off: the `!` stays.
+- A narrow terminal drops columns, branch first, then repo, commits and time, so a run never wraps onto two lines.
+- `--once` prints plain text with no colour, and so does a pipe. Piped output keeps every column.
 
 ## Clean up
 

@@ -11,6 +11,7 @@ import {
   retryCommand,
   runCommand,
   runsCommand,
+  statusCommand,
   stopCommand,
   USAGE,
 } from '#/commands';
@@ -42,6 +43,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.runs) {
     return runsCommand(rest);
+  }
+  if (command === COMMAND.status) {
+    return statusCommand(rest);
   }
   if (command === COMMAND.stop) {
     return stopCommand(rest);
