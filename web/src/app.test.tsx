@@ -106,6 +106,8 @@ describe('project filter', () => {
       const { user } = render(<App />);
       await user.click(screen.getByRole('searchbox', { name: 'Search runs' }));
       await user.tab({ shift: true });
+      expect(screen.getByRole('combobox', { name: 'Origin' })).toHaveFocus();
+      await user.tab({ shift: true });
       expect(screen.getByRole('combobox', { name: 'Project' })).toHaveFocus();
     });
   });

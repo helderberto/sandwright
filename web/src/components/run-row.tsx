@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 
 import { BranchNode } from './branch-graph';
 import { CopyButton } from './copy-button';
+import { OriginLabel } from './origin-label';
 import { ResolvedBadge, ResolvedReason } from './resolved-badge';
 import { RunProgress } from './run-progress';
 import { RunTime } from './run-time';
@@ -116,16 +117,19 @@ export const RunRow = ({
       >
         <div className="min-w-0">
           <div className="flex items-start justify-between gap-3">
-            <button
-              type="button"
-              className="line-clamp-2 min-w-0 rounded-sm text-left text-sm leading-5 font-medium hover:underline focus-visible:outline-offset-1"
-              onClick={(event) => {
-                event.stopPropagation();
-                onOpen(run.id);
-              }}
-            >
-              {runTitle(run)}
-            </button>
+            <div className="flex min-w-0 items-start gap-2">
+              <button
+                type="button"
+                className="line-clamp-2 min-w-0 rounded-sm text-left text-sm leading-5 font-medium hover:underline focus-visible:outline-offset-1"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onOpen(run.id);
+                }}
+              >
+                {runTitle(run)}
+              </button>
+              <OriginLabel run={run} />
+            </div>
             <div className="flex shrink-0 flex-col items-end gap-1 lg:hidden">
               <StatusBadge status={run.status} />
               <ResolvedBadge run={run} />

@@ -1,4 +1,4 @@
-import type { RunBudget, RunTriage } from '#/shared';
+import type { RunBudget, RunOrigin, RunTriage } from '#/shared';
 
 export type RunStatus =
   'queued' | 'running' | 'paused' | 'done' | 'incomplete' | 'failed' | 'stopped' | 'interrupted';
@@ -104,6 +104,8 @@ export interface RunRecord {
   readonly batch: RunBatch | null;
   readonly lineage: RunLineage | null;
   readonly resume: RunResume | null;
+  // Null for a run recorded before origins were.
+  readonly origin: RunOrigin | null;
   readonly usage: Usage | null;
   readonly resolvedAt: string | null;
   readonly resolvedReason: string | null;
