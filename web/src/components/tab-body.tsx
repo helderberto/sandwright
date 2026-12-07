@@ -1,5 +1,7 @@
+import { ListChecksIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { Button } from '@/components/ui/button';
 import type { ActOnRuns, ResolveRuns } from '@/lib/run-actions';
 import type { RunTab } from '@/lib/runs';
 import type { RunRecord } from '@/lib/types';
@@ -15,6 +17,7 @@ export const TabBody = ({
   onOpen,
   onResolve,
   onBulk,
+  onTriage,
   children,
 }: {
   readonly tab: RunTab;
@@ -24,6 +27,7 @@ export const TabBody = ({
   readonly onOpen: (id: string) => void;
   readonly onResolve: ResolveRuns | null;
   readonly onBulk: ActOnRuns | null;
+  readonly onTriage: () => void;
   // The run list.
   readonly children: ReactNode;
 }) => {
@@ -32,6 +36,14 @@ export const TabBody = ({
   }
   return (
     <>
+      {tab === 'attention' && runs.length > 0 ? (
+        <div className="flex justify-end">
+          <Button variant="outline" size="sm" aria-keyshortcuts="t" onClick={onTriage}>
+            <ListChecksIcon aria-hidden="true" />
+            Triage
+          </Button>
+        </div>
+      ) : null}
       {tab === 'attention' ? (
         <CauseGroups runs={runs} onOpen={onOpen} onResolve={onResolve} onBulk={onBulk} />
       ) : null}

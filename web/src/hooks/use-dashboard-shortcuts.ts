@@ -13,6 +13,9 @@ export interface DashboardControls {
   readonly cursor: RunRecord | null;
   readonly sheetOpen: boolean;
   readonly helpOpen: boolean;
+  readonly triageOpen: boolean;
+  // Opens triage mode, on Needs attention only. Elsewhere t cycles the appearance.
+  readonly openTriage: (() => void) | null;
   readonly searchRef: RefObject<HTMLInputElement | null>;
   readonly notifications: NotificationSettings;
   readonly preference: ThemePreference;
@@ -54,6 +57,9 @@ const projectsOf = ({ projects, project }: DashboardControls) => ({
 // What each key does on the dashboard. Returns false for keys it leaves to the browser.
 const perform = (controls: DashboardControls, action: ShortcutAction): boolean => {
   const { cursor, notifications } = controls;
+  if (controls.triageOpen) {
+    return false;
+  }
   if (controls.helpOpen) {
     if (action === 'help') {
       controls.setHelpOpen(false);
@@ -108,6 +114,10 @@ const perform = (controls: DashboardControls, action: ShortcutAction): boolean =
       }
     },
     'cycle-theme': () => {
+      if (controls.openTriage !== null) {
+        controls.openTriage();
+        return;
+      }
       controls.setPreference(nextPreference(controls.preference));
     },
     'toggle-notifications': () => {

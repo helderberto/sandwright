@@ -56,6 +56,18 @@ describe('useQuickActs', () => {
     expect(show).toHaveBeenCalledWith([{ kind: 'error', text: 'a is gone.' }]);
   });
 
+  it('sends a continue with its note', async () => {
+    vi.stubGlobal('fetch', answer({ ok: true, message: 'Continued.' }));
+    const { result } = setup();
+
+    await act(() => result.current?.act({ action: 'continue', id: 'a', note: 'Use v2.' }));
+
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/runs/a/continue',
+      expect.objectContaining({ body: JSON.stringify({ note: 'Use v2.' }) }),
+    );
+  });
+
   it('sends a discard confirmed, and a resolve without a reason', async () => {
     vi.stubGlobal('fetch', answer({ ok: true, message: 'Done.' }));
     const { result } = setup();

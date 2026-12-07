@@ -9,18 +9,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { QuickActs } from '@/hooks/use-quick-acts';
-import { quickActions, type QuickAction } from '@/lib/quick-actions';
+import { QUICK_LABELS, quickActions, type QuickAction } from '@/lib/quick-actions';
 import { runTitle } from '@/lib/runs';
 import type { RunRecord } from '@/lib/types';
 
 import { ProjectConfirm, type ConfirmRequest } from './project-confirm';
-
-const LABELS: Readonly<Record<QuickAction, string>> = {
-  continue: 'Continue',
-  retry: 'Retry',
-  resolve: 'Resolve',
-  discard: 'Discard',
-};
 
 const ICONS: Readonly<Record<QuickAction, ReactNode>> = {
   continue: <CirclePlayIcon aria-hidden="true" />,
@@ -69,7 +62,7 @@ export const RunQuickActions = ({
         {primary === null ? null : (
           <Button variant="outline" size="sm" onClick={choose(primary)}>
             {ICONS[primary]}
-            {LABELS[primary]}
+            {QUICK_LABELS[primary]}
           </Button>
         )}
         {more.length === 0 ? null : (
@@ -82,7 +75,7 @@ export const RunQuickActions = ({
             <DropdownMenuContent align="start">
               {more.map((action) => (
                 <DropdownMenuItem key={action} onSelect={choose(action)}>
-                  {LABELS[action]}
+                  {QUICK_LABELS[action]}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
