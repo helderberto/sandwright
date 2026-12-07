@@ -23,6 +23,8 @@ const plan = (repo: string): RunPlan => ({
   maxIterations: 10,
   model: 'claude-opus-5-5',
   merge: false,
+  review: false,
+  reviewModel: null,
   briefs: [],
   repo,
   setup: [],

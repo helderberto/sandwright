@@ -71,7 +71,15 @@ const parseCount = ({ file, path, value }: { file: string; path: string; value: 
   return value;
 };
 
-const DEFAULT_KEYS = ['parallel', 'budget', 'iterations', 'model', 'merge'] as const;
+const DEFAULT_KEYS = [
+  'parallel',
+  'budget',
+  'iterations',
+  'model',
+  'merge',
+  'review',
+  'reviewModel',
+] as const;
 
 export const parseDefaults = ({
   file,
@@ -102,6 +110,14 @@ export const parseDefaults = ({
     ...(raw.merge === undefined
       ? {}
       : { merge: parseBoolean({ file, path: 'defaults.merge', value: raw.merge }) }),
+    ...(raw.review === undefined
+      ? {}
+      : { review: parseBoolean({ file, path: 'defaults.review', value: raw.review }) }),
+    ...(raw.reviewModel === undefined
+      ? {}
+      : {
+          reviewModel: parseString({ file, path: 'defaults.reviewModel', value: raw.reviewModel }),
+        }),
   };
 };
 

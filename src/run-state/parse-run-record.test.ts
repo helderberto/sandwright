@@ -64,6 +64,7 @@ const record: RunRecord = {
   lastActivityAt: '2026-12-05T09:51:00.000Z',
   activity: 'Running npm test',
   waitingFor: { reason: 'machine', limit: 3 },
+  reviews: [],
 };
 
 const NEW_FIELDS = {

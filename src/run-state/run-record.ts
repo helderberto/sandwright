@@ -77,6 +77,7 @@ export const queuedRecord = ({
   lastActivityAt: null,
   activity: null,
   waitingFor: null,
+  reviews: [],
 });
 
 export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord =>
@@ -85,6 +86,15 @@ export const startedRecord = ({ record, now }: { record: RunRecord; now: string 
     entry: { phase: RUN_PHASE.setup, detail: null },
     now,
   });
+
+const REVIEW_NOT_PASSED = 'Review not passed';
+
+const outcomeError = (outcome: Outcome | Error) => {
+  if (outcome instanceof Error) {
+    return errorText(outcome);
+  }
+  return outcome.reviewNotPassed === true ? REVIEW_NOT_PASSED : null;
+};
 
 const finishedStatus = ({ outcome, aborted }: { outcome: Outcome | Error; aborted: boolean }) => {
   if (!(outcome instanceof Error) && outcome.completed) {
@@ -111,7 +121,7 @@ export const finishedRecord = ({
   status: finishedStatus({ outcome, aborted }),
   finishedAt: now,
   commits: outcome instanceof Error ? null : outcome.commits,
-  error: outcome instanceof Error ? errorText(outcome) : null,
+  error: outcomeError(outcome),
   usage: outcome instanceof Error ? record.usage : (outcome.usage ?? null),
   waitingFor: null,
   resumesAt: null,

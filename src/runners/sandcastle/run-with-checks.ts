@@ -1,9 +1,12 @@
 import {
   findSecretInDiff,
   PASS_REASON,
+  REVIEW_VERDICT,
   type Outcome,
   type PassReason,
+  type Review,
   type TrackPass,
+  type TrackReview,
   type Usage,
 } from '#/shared';
 import {
@@ -13,7 +16,12 @@ import {
   type CheckFailure,
   type Failure,
 } from './checks-prompt.ts';
+import { parseReview } from './parse-review.ts';
+import { reviewChangesPrompt } from './review-prompt.ts';
 import { addUsage } from './sum-usage.ts';
+
+// Review rounds before a run that still has findings goes to you.
+export const REVIEW_ROUNDS = 2;
 
 export interface Pass {
   readonly iterations: number;
@@ -28,6 +36,8 @@ export interface CheckSession {
   readonly exec: (command: string) => Promise<{ exitCode: number; output: string }>;
   // The diff of what the agent committed on its branch.
   readonly diff: () => Promise<string>;
+  // What a read-only reviewer printed about the branch.
+  readonly review: () => Promise<string>;
 }
 
 const secretFound = async ({
@@ -55,51 +65,83 @@ export const runWithChecks = ({
   session,
   run,
   trackPass,
+  trackReview,
 }: {
   session: CheckSession;
   trackPass: TrackPass;
+  trackReview: TrackReview;
   run: {
     task: string;
     checks: readonly string[];
     maxIterations: number;
     secrets: readonly string[];
+    review: boolean;
   };
 }): Promise<Outcome> => {
+  const reviewed = (reviews: readonly Review[]) => (run.review ? { reviews } : {});
   const pass = async ({
     reason,
     prompt,
     left,
     commits,
     usage,
+    reviews,
   }: {
     reason: PassReason;
     prompt: string;
     left: number;
     commits: number;
     usage: Usage | undefined;
+    reviews: readonly Review[];
   }): Promise<Outcome> => {
     const result = await trackPass({ reason, prompt }, () =>
       session.run({ prompt, maxIterations: left }),
     );
-    const total = { commits: commits + result.commits, usage: addUsage(usage, result.usage) };
+    const total = {
+      commits: commits + result.commits,
+      usage: addUsage(usage, result.usage),
+      ...reviewed(reviews),
+    };
     if (!result.completed) {
       return { ...total, completed: false };
     }
     const failure =
       (await secretFound({ session, secrets: run.secrets })) ??
       (await commandFailed({ session, checks: run.checks }));
-    if (failure === null) {
+    const remaining = left - result.iterations;
+    if (failure !== null) {
+      if (remaining < 1) {
+        return { ...total, completed: false, failedCheck: failure.command };
+      }
+      return pass({
+        reason: PASS_REASON.checkFailed,
+        prompt: failedChecksPrompt({ task: run.task, checks: run.checks, failure }),
+        left: remaining,
+        ...total,
+        reviews,
+      });
+    }
+    if (!run.review) {
       return { ...total, completed: true };
     }
-    const remaining = left - result.iterations;
-    if (remaining < 1) {
-      return { ...total, completed: false, failedCheck: failure.command };
+    const review = await trackReview(async () => parseReview(await session.review()));
+    const rounds = [...reviews, review];
+    if (review.verdict === REVIEW_VERDICT.approve) {
+      return { ...total, completed: true, reviews: rounds };
+    }
+    if (rounds.length >= REVIEW_ROUNDS || remaining < 1) {
+      return { ...total, completed: false, reviews: rounds, reviewNotPassed: true };
     }
     return pass({
-      reason: PASS_REASON.checkFailed,
-      prompt: failedChecksPrompt({ task: run.task, checks: run.checks, failure }),
+      reason: PASS_REASON.reviewChanges,
+      prompt: reviewChangesPrompt({
+        task: run.task,
+        checks: run.checks,
+        findings: review.findings,
+      }),
       left: remaining,
       ...total,
+      reviews: rounds,
     });
   };
   return pass({
@@ -108,5 +150,6 @@ export const runWithChecks = ({
     left: run.maxIterations,
     commits: 0,
     usage: undefined,
+    reviews: [],
   });
 };

@@ -19,6 +19,8 @@ const job = {
   promptArgs: {},
   issue: null,
   pull: null,
+  review: false,
+  reviewModel: 'claude-opus-5-5',
 } as const;
 
 describe('toAskOptions', () => {

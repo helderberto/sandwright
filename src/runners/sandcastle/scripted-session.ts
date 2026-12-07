@@ -1,4 +1,4 @@
-import type { TrackPass } from '#/shared';
+import type { TrackPass, TrackReview } from '#/shared';
 import type { CheckSession, Pass } from './run-with-checks.ts';
 
 export const TASK = 'Add a Development section to the README. Print <promise>COMPLETE</promise>.';
@@ -6,15 +6,19 @@ export const TASK = 'Add a Development section to the README. Print <promise>COM
 // Tracks nothing: for tests about what a pass does, not how it's recorded.
 export const trackPass: TrackPass = async (_, work) => work();
 
-// A sandbox that answers each agent pass and each check from a script, in order.
+export const trackReview: TrackReview = async (work) => work();
+
+// A sandbox that answers each agent pass, each check and each review from a script, in order.
 export const scriptedSession = ({
   passes,
   checks,
   diffs = [],
+  reviews = [],
 }: {
   passes: readonly Pass[];
   checks: readonly { exitCode: number; output: string }[];
   diffs?: readonly string[];
+  reviews?: readonly string[];
 }) => {
   const run = passes.reduce(
     (fn, pass) => fn.mockResolvedValueOnce(pass),
@@ -28,5 +32,9 @@ export const scriptedSession = ({
     (fn, text) => fn.mockResolvedValueOnce(text),
     vi.fn<CheckSession['diff']>().mockResolvedValue(''),
   );
-  return { run, exec, diff };
+  const review = reviews.reduce(
+    (fn, text) => fn.mockResolvedValueOnce(text),
+    vi.fn<CheckSession['review']>().mockRejectedValue(new Error('no more reviews scripted')),
+  );
+  return { run, exec, diff, review };
 };

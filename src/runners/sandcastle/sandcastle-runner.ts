@@ -3,10 +3,13 @@ import { claudeCode, createSandbox, run } from '@ai-hero/sandcastle';
 import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
 import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
 import { PASS_REASON, type Job, type Runner, type RunContext, type SandboxKind } from '#/shared';
+import { abortable } from './abortable.ts';
 import { asPlanLimit } from './claude-plan-limit.ts';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
+import { runReviewer } from './reviewer.ts';
 import { runWithChecks } from './run-with-checks.ts';
+import { stdout } from './stdout.ts';
 import { streamLogging } from './stream-logging.ts';
 import { sumUsage } from './sum-usage.ts';
 
@@ -84,28 +87,8 @@ export const sandboxEnv = ({
   [SANDBOX_MARKER]: '1',
 });
 
-// Rejects as soon as the signal aborts, so sandwright stop and the budget also end a check.
-const abortable = <T>({ signal, work }: { signal: AbortSignal; work: Promise<T> }) =>
-  new Promise<T>((resolve, reject) => {
-    const onAbort = () => reject(signal.reason as Error);
-    if (signal.aborted) {
-      onAbort();
-      return;
-    }
-    signal.addEventListener('abort', onAbort, { once: true });
-    work.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
-  });
-
 // Run in the sandbox, so the diff never leaves it except as a file and line.
 const BRANCH_DIFF = 'git diff --no-ext-diff --no-textconv --no-color --unified=0';
-
-const stdout = async (result: Promise<{ exitCode: number; stdout: string; stderr: string }>) => {
-  const { exitCode, stdout: out, stderr } = await result;
-  if (exitCode !== 0) {
-    throw new Error(stderr.trim());
-  }
-  return out;
-};
 
 // Sandcastle may still run a prompt file's shell blocks, which a host can't know ahead.
 const briefPrompt = async (job: Job) =>
@@ -172,9 +155,19 @@ const runChecked = async ({
         },
         diff: () =>
           abortable({ signal, work: stdout(session.exec(`${BRANCH_DIFF} ${base} HEAD`)) }),
+        review: () =>
+          abortable({
+            signal,
+            work: runReviewer({
+              exec: (command, execOptions) => session.exec(command, execOptions),
+              log: (text) => log({ job, text }),
+              review: { task, base, model: job.reviewModel },
+            }),
+          }),
       },
-      run: { task, checks: job.checks, maxIterations: job.maxIterations, secrets },
+      run: { ...job, task, secrets },
       trackPass,
+      trackReview: context.trackReview,
     });
   } finally {
     await session.close();
@@ -195,7 +188,7 @@ const runJob = async ({
     env: sandboxEnv({ job, secrets, blanked: repoEnvKeys(job.repo) }),
     mounts: options.mounts,
   });
-  if (job.checks.length > 0) {
+  if (job.checks.length > 0 || job.review) {
     return runChecked({ job, sandbox, context, secrets: Object.values(secrets) });
   }
   const prompt = await briefPrompt(job);

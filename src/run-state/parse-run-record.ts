@@ -19,6 +19,7 @@ import {
 } from '#/shared';
 import { RUN_ID_PATTERN } from './constants.ts';
 import { parseBudget } from './parse-budget.ts';
+import { parseReviews } from './parse-reviews.ts';
 
 const STATUSES: readonly unknown[] = Object.values(RUN_STATUS);
 const SANDBOX_NAMES: readonly unknown[] = SANDBOXES;
@@ -185,6 +186,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     lastActivityAt: stringOrNull(value.lastActivityAt),
     activity: stringOrNull(value.activity),
     waitingFor: parseWait(value.waitingFor),
+    reviews: parseReviews(value.reviews),
   };
 };
 

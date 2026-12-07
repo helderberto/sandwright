@@ -10,6 +10,8 @@ const plan = {
   budgetMs: null,
   parallel: 2,
   merge: false,
+  review: false,
+  reviewModel: null,
   setup: [],
   checks: [],
   copyToWorktree: [],

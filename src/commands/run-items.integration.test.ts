@@ -23,6 +23,8 @@ const job = {
   promptArgs: {},
   issue: null,
   pull: null,
+  review: false,
+  reviewModel: 'claude-opus-5-5',
 } satisfies Job;
 
 const since = '2026-12-05T09:30:00.000Z';

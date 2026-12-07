@@ -20,6 +20,29 @@ describe('redactRecord', () => {
     });
   });
 
+  it("masks secrets in the reviewer's findings", () => {
+    const token = ['sk', 'ant', 'abcdefghij'].join('-');
+    const redacted = redactRecord({
+      record: {
+        ...fakeRun(),
+        reviews: [
+          {
+            round: 1,
+            at: '2026-12-05T09:55:00.000Z',
+            verdict: 'changes',
+            findings: [{ file: `src/${token}.ts`, line: 1, problem: `Hardcodes ${token}` }],
+          },
+        ],
+      },
+    });
+
+    expect(redacted.reviews[0]?.findings[0]).toEqual({
+      file: 'src/***.ts',
+      line: 1,
+      problem: 'Hardcodes ***',
+    });
+  });
+
   it('masks secrets in the reason a run was resolved', () => {
     const redacted = redactRecord({
       record: {

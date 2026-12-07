@@ -1,6 +1,6 @@
 import { checksPrompt, failedChecksPrompt } from './checks-prompt.ts';
 import { runWithChecks } from './run-with-checks.ts';
-import { scriptedSession, TASK, trackPass } from './scripted-session.ts';
+import { scriptedSession, TASK, trackPass, trackReview } from './scripted-session.ts';
 
 const TOKEN = ['sk', 'live', 'f'.repeat(24)].join('_');
 
@@ -8,7 +8,7 @@ const addedLine = (text: string) =>
   ['+++ b/src/a.test.ts', '@@ -4,0 +5,2 @@', '+const ok = 1;', `+${text}`].join('\n');
 
 describe('runWithChecks, scanning for secrets', () => {
-  const run = { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] };
+  const run = { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [], review: false };
 
   it('fails a diff that adds a token, naming the file and line but not the token', async () => {
     const session = scriptedSession({
@@ -20,7 +20,7 @@ describe('runWithChecks, scanning for secrets', () => {
       diffs: [addedLine(`const key = '${TOKEN}';`)],
     });
 
-    const outcome = await runWithChecks({ session, run, trackPass });
+    const outcome = await runWithChecks({ session, run, trackPass, trackReview });
 
     expect(outcome).toEqual({ commits: 2, completed: true });
     expect(session.exec).toHaveBeenCalledTimes(1);
@@ -37,7 +37,7 @@ describe('runWithChecks, scanning for secrets', () => {
       diffs: [addedLine("const key = ['sk', 'live', 'f'.repeat(24)].join('_');")],
     });
 
-    await expect(runWithChecks({ session, run, trackPass })).resolves.toEqual({
+    await expect(runWithChecks({ session, run, trackPass, trackReview })).resolves.toEqual({
       commits: 1,
       completed: true,
     });
@@ -53,6 +53,7 @@ describe('runWithChecks, scanning for secrets', () => {
     const outcome = await runWithChecks({
       session,
       trackPass,
+      trackReview,
       run: { ...run, secrets: ['plain-value-123'] },
     });
 
@@ -73,7 +74,14 @@ describe('runWithChecks', () => {
     const outcome = await runWithChecks({
       session,
       trackPass,
-      run: { task: TASK, checks: ['npm test', 'npm run lint'], maxIterations: 5, secrets: [] },
+      trackReview,
+      run: {
+        task: TASK,
+        checks: ['npm test', 'npm run lint'],
+        maxIterations: 5,
+        secrets: [],
+        review: false,
+      },
     });
 
     expect(outcome).toEqual({ commits: 3, completed: true });
@@ -104,7 +112,8 @@ describe('runWithChecks', () => {
     const outcome = await runWithChecks({
       session,
       trackPass,
-      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] },
+      trackReview,
+      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [], review: false },
     });
 
     expect(outcome.usage).toEqual({ inputTokens: 15, outputTokens: 3 });
@@ -119,7 +128,8 @@ describe('runWithChecks', () => {
     const outcome = await runWithChecks({
       session,
       trackPass,
-      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] },
+      trackReview,
+      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [], review: false },
     });
 
     expect(outcome).toEqual({ commits: 1, completed: false });
@@ -141,7 +151,8 @@ describe('runWithChecks', () => {
     const outcome = await runWithChecks({
       session,
       trackPass,
-      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] },
+      trackReview,
+      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [], review: false },
     });
 
     expect(outcome).toEqual({ commits: 2, completed: true });
@@ -164,7 +175,14 @@ describe('runWithChecks', () => {
     await runWithChecks({
       session,
       trackPass,
-      run: { task: TASK, checks: ['npm run lint', 'npm test'], maxIterations: 5, secrets: [] },
+      trackReview,
+      run: {
+        task: TASK,
+        checks: ['npm run lint', 'npm test'],
+        maxIterations: 5,
+        secrets: [],
+        review: false,
+      },
     });
 
     expect(session.exec).toHaveBeenCalledTimes(1);
@@ -185,7 +203,8 @@ describe('runWithChecks', () => {
     const outcome = await runWithChecks({
       session,
       trackPass,
-      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] },
+      trackReview,
+      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [], review: false },
     });
 
     expect(outcome).toEqual({ commits: 1, completed: false, failedCheck: 'npm test' });

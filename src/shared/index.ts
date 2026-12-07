@@ -1,6 +1,7 @@
 export {
   BRANCH_PREFIX,
   PASS_REASON,
+  REVIEW_VERDICT,
   RUN_PHASE,
   RUN_STATUS,
   SANDBOX,
@@ -20,19 +21,14 @@ export { redactRecord } from './redact-record.ts';
 export { statusLabel } from './status-label.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
 export type {
-  Asker,
-  CheckStart,
   CliArgs,
   EarlierTry,
   IssueRef,
   Job,
   LineageKind,
   Outcome,
-  PassReason,
-  PassStart,
   PlanLimit,
   PullRef,
-  Runner,
   RunBase,
   RunBatch,
   RunDefaults,
@@ -40,7 +36,6 @@ export type {
   RunResume,
   RunTriage,
   Supersession,
-  RunContext,
   RunPass,
   RunPhase,
   RunPhaseEntry,
@@ -52,8 +47,23 @@ export type {
   SandboxKind,
   SetupPaths,
   ToolchainAccess,
+} from './types.ts';
+export type { BudgetSource, ErrorCause, RunBudget } from './cause-types.ts';
+export type {
+  Review,
+  ReviewFinding,
+  ReviewVerdict,
+  RunReview,
+  TrackReview,
+} from './review-types.ts';
+export type {
+  Asker,
+  CheckStart,
+  PassReason,
+  PassStart,
+  Runner,
+  RunContext,
   TrackActivity,
   TrackCheck,
   TrackPass,
-} from './types.ts';
-export type { BudgetSource, ErrorCause, RunBudget } from './cause-types.ts';
+} from './runner-types.ts';
