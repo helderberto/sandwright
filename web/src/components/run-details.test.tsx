@@ -1,3 +1,5 @@
+import { shortRunId } from '#/shared';
+
 import { makeRun } from '@/test-support/make-run';
 import { render, screen } from '@/test-support/render';
 
@@ -19,6 +21,13 @@ describe('RunDetails', () => {
     render(<RunDetails run={makeRun()} now={now} />);
 
     expect(screen.queryByText('Tokens')).toBeNull();
+  });
+
+  it('shows the short id with a copy button', () => {
+    render(<RunDetails run={makeRun({ id: 'sandwright-dark-mode-20260110-1000' })} now={now} />);
+
+    expect(screen.getByText(shortRunId('sandwright-dark-mode-20260110-1000'))).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Copy run id' })).toBeDefined();
   });
 
   it('shows the branch with a copy button', () => {

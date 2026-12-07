@@ -1,4 +1,4 @@
-import { triageRuns, type RunRecord, type RunTriage } from '#/shared';
+import { shortRunId, triageRuns, type RunRecord, type RunTriage } from '#/shared';
 import { fakeRun } from '#/test-support';
 import { filterRuns, formatRun, runSummary } from './run-view.ts';
 
@@ -63,6 +63,7 @@ describe('runSummary', () => {
   it('keeps what triage needs, without the brief, log path or pid', () => {
     expect(runSummary(record, ALONE)).toEqual({
       id: 'sandwright-fix-login-s1',
+      shortId: shortRunId('sandwright-fix-login-s1'),
       batchId: 's1',
       name: 'fix-login',
       issue: null,
@@ -125,7 +126,7 @@ describe('formatRun', () => {
 
     expect(text).toBe(
       [
-        '- sandwright-fix-login-s1 [failed] fix-login (issue #42: Sort) · repo app · branch sandwright/fix-login-s1 · claude-opus-5-5 · queued 2026-12-05T01:00:00.000Z · finished 2026-12-05T01:30:00.000Z · 2 commits',
+        `- ${shortRunId('sandwright-fix-login-s1')} sandwright-fix-login-s1 [failed] fix-login (issue #42: Sort) · repo app · branch sandwright/fix-login-s1 · claude-opus-5-5 · queued 2026-12-05T01:00:00.000Z · finished 2026-12-05T01:30:00.000Z · 2 commits`,
         "  cause: The batch's time budget ran out. Continue, to pick up from its branch",
         '  error: Budget exceeded',
         '  pr: https://github.com/me/app/pull/9',
@@ -150,7 +151,7 @@ describe('formatRun', () => {
 
     expect(text).toBe(
       [
-        '- sandwright-fix-login-s1 [running (working)] fix-login · repo app · branch sandwright/fix-login-s1 · claude-opus-5-5 · queued 2026-12-05T01:00:00.000Z',
+        `- ${shortRunId('sandwright-fix-login-s1')} sandwright-fix-login-s1 [running (working)] fix-login · repo app · branch sandwright/fix-login-s1 · claude-opus-5-5 · queued 2026-12-05T01:00:00.000Z`,
         '  now: Editing src/x.ts',
       ].join('\n'),
     );
@@ -167,7 +168,7 @@ describe('formatRun', () => {
 
     expect(text).toBe(
       [
-        '- sandwright-fix-login-s1 [stopped] fix-login · repo app · branch sandwright/fix-login-s1 · claude-opus-5-5 · queued 2026-12-05T01:00:00.000Z · finished 2026-12-05T01:30:00.000Z · 1 earlier try',
+        `- ${shortRunId('sandwright-fix-login-s1')} sandwright-fix-login-s1 [stopped] fix-login · repo app · branch sandwright/fix-login-s1 · claude-opus-5-5 · queued 2026-12-05T01:00:00.000Z · finished 2026-12-05T01:30:00.000Z · 1 earlier try`,
         '  superseded by: new https://github.com/me/app/pull/9',
       ].join('\n'),
     );
@@ -182,7 +183,7 @@ describe('formatRun', () => {
     );
 
     expect(text).toBe(
-      '- sandwright-fix-login-s1 [queued] fix-login · repo app · branch sandwright/fix-login-s1 · claude-opus-5-5 · queued 2026-12-05T01:00:00.000Z',
+      `- ${shortRunId('sandwright-fix-login-s1')} sandwright-fix-login-s1 [queued] fix-login · repo app · branch sandwright/fix-login-s1 · claude-opus-5-5 · queued 2026-12-05T01:00:00.000Z`,
     );
   });
 });

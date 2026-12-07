@@ -96,11 +96,13 @@ Every tool only reads. Each answers with text for the agent and the same data as
 
 | Tool | Input | Returns |
 |---|---|---|
-| `list_runs` | `status`: a run status, or `needs_attention`. `repo`: a folder name such as `app`, or a path. `limit`: 1 to 100, default 20 | Runs, newest first: id, batch, name, issue, repo, branch, status, model, times, commits, error, pull request, how many earlier tries its task had, and what superseded it |
+| `list_runs` | `status`: a run status, or `needs_attention`. `repo`: a folder name such as `app`, or a path. `limit`: 1 to 100, default 20 | Runs, newest first: id, short id, batch, name, issue, repo, branch, status, model, times, commits, error, pull request, how many earlier tries its task had, and what superseded it |
 | `get_run` | `id` | The whole run record, with its brief, sandbox, log path and process id, and each agent pass: its number, why it started (`first`, `check-failed` or `continue`), its times and its prompt |
 | `read_log` | `id`, `lines`: 1 to 2000, default 200 | The last lines of the run's log, masked |
 | `get_diff` | `id`, `maxBytes`: up to 200000, default 60000 | The commits the run's branch has over the default branch, the files changed, and the unified diff against the merge-base, cut to `maxBytes` with a note when cut |
 | `doctor` | `repo`: a path, optional | `sandwright doctor`'s checks: each with a status, a detail and a fix |
+
+Each `id` takes a run id, its short id, or a prefix that matches one run. A prefix that matches several runs answers with the matches.
 
 `needs_attention` lists what the dashboard's Needs attention does: the latest run of each task that failed, was `incomplete`, `stopped` or `interrupted`, unless it's resolved or a later run of the task is done. [Needs attention](./dashboard.md#needs-attention) explains the rule.
 

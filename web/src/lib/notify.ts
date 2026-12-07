@@ -1,3 +1,5 @@
+import { shortRunId } from '#/shared';
+
 import { errorExcerpt } from './format';
 import { isActive, needsAttention, runTitle } from './runs';
 import type { RunRecord } from './types';
@@ -53,7 +55,7 @@ const runNotification = (event: RunEvent): RunNotification => {
   const attention = event.kind === 'attention';
   return {
     tag: `run-${run.id}`,
-    title: `${runTitle(run)} ${attention ? run.status : 'finished'}`,
+    title: `${runTitle(run)} ${attention ? run.status : 'finished'} · ${shortRunId(run.id)}`,
     body: attention
       ? run.error === null
         ? `The run ${run.status}.`
@@ -93,6 +95,16 @@ export const coalesce = (input: {
     const ended = members.length > 0 && members.every((run) => !isActive(run.status));
     return ended && events.length > 1 ? [batchNotification(members)] : events.map(runNotification);
   });
+};
+
+type NotificationKind = 'attention' | 'batches';
+
+// A batch summary of runs needing attention counts as both, so either switch shows it.
+export const kindsOf = (notification: RunNotification): readonly NotificationKind[] => {
+  if (notification.runId !== null) {
+    return [notification.attention ? 'attention' : 'batches'];
+  }
+  return notification.attention ? ['attention', 'batches'] : ['batches'];
 };
 
 export const attentionCount = (runs: readonly RunRecord[]): number =>

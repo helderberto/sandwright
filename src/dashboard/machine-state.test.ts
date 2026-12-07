@@ -19,9 +19,11 @@ const watch = (overrides: Partial<BatchFile> = {}): BatchFile => ({
 const alive = () => true;
 
 describe('machineState', () => {
-  it('gives the agent cap and each live watch with its next check', () => {
-    expect(machineState({ maxAgents: 4, batches: [watch()], isAlive: alive })).toEqual({
+  it('gives the agent cap, the run defaults and each live watch with its next check', () => {
+    const defaults = { parallel: 3, model: 'claude-opus-5-5' };
+    expect(machineState({ maxAgents: 4, defaults, batches: [watch()], isAlive: alive })).toEqual({
       maxAgents: 4,
+      defaults,
       watches: [{ batchId: '20261207-0900', nextCheckAt: '2026-12-07T09:05:00.000Z' }],
     });
   });
@@ -31,12 +33,16 @@ describe('machineState', () => {
     ['an ended watch', watch({ endedAt: '2026-12-07T10:00:00.000Z' })],
     ['a stopped watch', watch({ stopped: true })],
   ])('leaves out %s', (_, batch) => {
-    expect(machineState({ maxAgents: null, batches: [batch], isAlive: alive }).watches).toEqual([]);
+    expect(
+      machineState({ maxAgents: null, defaults: {}, batches: [batch], isAlive: alive }).watches,
+    ).toEqual([]);
   });
 
   it('leaves out a watch whose process died', () => {
     const isAlive = vi.fn(() => false);
-    expect(machineState({ maxAgents: null, batches: [watch()], isAlive }).watches).toEqual([]);
+    expect(
+      machineState({ maxAgents: null, defaults: {}, batches: [watch()], isAlive }).watches,
+    ).toEqual([]);
     expect(isAlive).toHaveBeenCalledWith(4242);
   });
 });

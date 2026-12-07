@@ -1,3 +1,5 @@
+import { shortRunId } from '#/shared';
+
 import type { RunRecord, RunStatus } from './types';
 
 export type RunTab = 'all' | 'running' | 'finished' | 'attention';
@@ -59,7 +61,9 @@ const searchText = (run: RunRecord): string =>
 export const filterRuns = (runs: readonly RunRecord[], filter: RunFilter): readonly RunRecord[] => {
   const query = filter.query.trim().toLowerCase();
   return runs.filter(
-    (run) => matchesTab(run, filter.tab) && (query === '' || searchText(run).includes(query)),
+    (run) =>
+      matchesTab(run, filter.tab) &&
+      (query === '' || shortRunId(run.id).startsWith(query) || searchText(run).includes(query)),
   );
 };
 

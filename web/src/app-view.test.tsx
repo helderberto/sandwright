@@ -1,3 +1,5 @@
+import { shortRunId } from '#/shared';
+
 import { App } from '@/app';
 import { useRuns } from '@/hooks/use-runs';
 import { makeRun } from '@/test-support/make-run';
@@ -38,7 +40,7 @@ beforeEach(() => {
     vi.fn(() => new Promise(() => undefined)),
   );
   visit('');
-  vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live' });
+  vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live', receivedAt: null });
 });
 
 describe('view in the URL', () => {
@@ -70,6 +72,17 @@ describe('view in the URL', () => {
       expect(params().get('tab')).toBe('attention');
       expect(params().get('q')).toBe('billing');
       expect(params().get('run')).toBe('c2');
+    });
+
+    it('finds a run by a prefix of its short id', async () => {
+      const { user } = render(<App />);
+      await user.type(
+        screen.getByRole('searchbox', { name: 'Search runs' }),
+        shortRunId('c2').slice(0, 4),
+      );
+
+      expect(screen.getByText('billing.md')).toBeInTheDocument();
+      expect(screen.queryByText('login.md')).not.toBeInTheDocument();
     });
 
     it('closes the drawer on Back', async () => {

@@ -1,53 +1,66 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { isSoundOn, parseSwitch } from '@/lib/notify';
+import { readStored, store } from '@/lib/storage';
 
 export type Permission = NotificationPermission | 'unsupported';
 
+// What a notification is about: a run needing attention, or runs and batches finishing.
+export type NotifyKind = 'attention' | 'batches';
+
 const KEYS = {
   notify: 'sandwright:notifications',
+  attention: 'sandwright:notify-attention',
+  batches: 'sandwright:notify-batches',
   sound: 'sandwright:sound',
   prompt: 'sandwright:notify-prompt',
 } as const;
 
-const read = (key: string): string | null => {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
+type Kinds = Readonly<Record<NotifyKind, boolean>>;
 
-const write = (options: { readonly key: string; readonly value: string }): void => {
-  try {
-    window.localStorage.setItem(options.key, options.value);
-  } catch {
-    // Storage can be off (private mode); the choice then lasts for this page only.
-  }
-};
+const BOTH: readonly NotifyKind[] = ['attention', 'batches'];
 
 const readPermission = (): Permission =>
   'Notification' in window ? Notification.permission : 'unsupported';
 
+// Before kinds, one switch turned both on: it still counts until a kind is set on its own.
+const readKinds = (): Kinds => {
+  const both = parseSwitch(readStored(KEYS.notify)) === true;
+  return {
+    attention: parseSwitch(readStored(KEYS.attention)) ?? both,
+    batches: parseSwitch(readStored(KEYS.batches)) ?? both,
+  };
+};
+
 export interface NotificationSettings {
   readonly permission: Permission;
+  // Any kind on, with the browser's permission.
   readonly notificationsOn: boolean;
+  readonly attentionOn: boolean;
+  readonly batchesOn: boolean;
   readonly soundOn: boolean;
   readonly promptDismissed: boolean;
   readonly audio: () => AudioContext | null;
+  // Every kind on, or off.
   readonly enable: () => void;
   readonly disable: () => void;
+  readonly setKind: (kind: NotifyKind, on: boolean) => void;
   readonly setSound: (on: boolean) => void;
   readonly dismissPrompt: () => void;
 }
 
 export const useNotificationSettings = (): NotificationSettings => {
   const [permission, setPermission] = useState<Permission>(readPermission);
-  const [storedNotify, setStoredNotify] = useState(() => parseSwitch(read(KEYS.notify)));
-  const [storedSound, setStoredSound] = useState(() => parseSwitch(read(KEYS.sound)));
-  const [promptDismissed, setPromptDismissed] = useState(() => read(KEYS.prompt) === 'dismissed');
+  const [kinds, setKinds] = useState<Kinds>(readKinds);
+  const [storedSound, setStoredSound] = useState(() => parseSwitch(readStored(KEYS.sound)));
+  const [promptDismissed, setPromptDismissed] = useState(
+    () => readStored(KEYS.prompt) === 'dismissed',
+  );
   const audioRef = useRef<AudioContext | null>(null);
-  const notificationsOn = storedNotify === true && permission === 'granted';
+  const granted = permission === 'granted';
+  const attentionOn = granted && kinds.attention;
+  const batchesOn = granted && kinds.batches;
+  const notificationsOn = attentionOn || batchesOn;
   const soundOn = isSoundOn({ stored: storedSound, notificationsOn });
 
   // Browsers start audio only from a user gesture: make or wake the context inside one.
@@ -70,43 +83,64 @@ export const useNotificationSettings = (): NotificationSettings => {
     };
   }, [soundOn, unlockAudio]);
 
-  const setNotify = (on: boolean) => {
-    write({ key: KEYS.notify, value: on ? 'on' : 'off' });
-    setStoredNotify(on);
+  const saveKinds = (names: readonly NotifyKind[], on: boolean) => {
+    names.forEach((kind) => {
+      store({ key: KEYS[kind], value: on ? 'on' : 'off' });
+    });
+    setKinds((current) => ({ ...current, ...Object.fromEntries(names.map((kind) => [kind, on])) }));
+  };
+
+  // Asks the browser only when it hasn't granted permission yet.
+  const turnOn = (names: readonly NotifyKind[]) => {
+    unlockAudio();
+    if (!('Notification' in window)) {
+      setPermission('unsupported');
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      setPermission('granted');
+      saveKinds(names, true);
+      return;
+    }
+    Notification.requestPermission().then(
+      (result) => {
+        setPermission(result);
+        saveKinds(names, result === 'granted');
+      },
+      () => {
+        setPermission(readPermission());
+      },
+    );
   };
 
   return {
     permission,
     notificationsOn,
+    attentionOn,
+    batchesOn,
     soundOn,
     promptDismissed,
     audio: () => audioRef.current,
     enable: () => {
-      unlockAudio();
-      if (!('Notification' in window)) {
-        setPermission('unsupported');
-        return;
-      }
-      Notification.requestPermission().then(
-        (result) => {
-          setPermission(result);
-          setNotify(result === 'granted');
-        },
-        () => {
-          setPermission(readPermission());
-        },
-      );
+      turnOn(BOTH);
     },
     disable: () => {
-      setNotify(false);
+      saveKinds(BOTH, false);
+    },
+    setKind: (kind, on) => {
+      if (on) {
+        turnOn([kind]);
+      } else {
+        saveKinds([kind], false);
+      }
     },
     setSound: (on) => {
       unlockAudio();
-      write({ key: KEYS.sound, value: on ? 'on' : 'off' });
+      store({ key: KEYS.sound, value: on ? 'on' : 'off' });
       setStoredSound(on);
     },
     dismissPrompt: () => {
-      write({ key: KEYS.prompt, value: 'dismissed' });
+      store({ key: KEYS.prompt, value: 'dismissed' });
       setPromptDismissed(true);
     },
   };

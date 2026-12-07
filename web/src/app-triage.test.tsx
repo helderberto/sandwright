@@ -42,7 +42,7 @@ beforeEach(() => {
     vi.fn(() => new Promise(() => undefined)),
   );
   window.history.replaceState(null, '', '/');
-  vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live' });
+  vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live', receivedAt: null });
 });
 
 describe('needs attention, one entry per task', () => {

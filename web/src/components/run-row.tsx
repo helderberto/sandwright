@@ -1,4 +1,4 @@
-import { explainError } from '#/shared';
+import { explainError, shortRunId } from '#/shared';
 import { AlertCircleIcon, GitPullRequestIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
@@ -46,8 +46,23 @@ const PrLink = ({ url, className }: { readonly url: string; readonly className?:
   </a>
 );
 
+const ShortId = ({ id }: { readonly id: string }) => {
+  const short = shortRunId(id);
+  return (
+    <span className="flex shrink-0 items-center">
+      <span className="font-mono text-[0.75rem] text-foreground/80">{short}</span>
+      <CopyButton
+        value={short}
+        label={`Copy run id ${short}`}
+        className="-my-1 size-6 opacity-60 group-hover:opacity-100 focus-visible:opacity-100"
+      />
+    </span>
+  );
+};
+
 const Meta = ({ run }: { readonly run: RunRecord }) => (
   <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+    <ShortId id={run.id} />
     <Tooltip>
       <TooltipTrigger asChild>
         <span className="shrink-0 rounded-sm" tabIndex={0}>
@@ -98,7 +113,7 @@ export const RunRow = ({
       <BranchNode status={run.status} last={last} />
       <div
         className={cn(
-          'min-w-0 flex-1 cursor-pointer rounded-lg px-3 py-3 transition-[background-color,box-shadow] duration-150 hover:bg-accent/70',
+          'min-w-0 flex-1 cursor-pointer rounded-lg px-3 py-3 compact:py-1.5 transition-[background-color,box-shadow] duration-150 hover:bg-accent/70',
           selected && 'bg-accent/80 shadow-[inset_0_0_0_1.5px_var(--ring)]',
           rowGrid(showModel),
         )}

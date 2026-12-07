@@ -134,16 +134,20 @@ A limit Claude Code waits out without printing anything still trips the 30-minut
 
 ## Manage runs
 
-Each run has an id: its branch with `-` for `/`, such as `sandwright-fix-login-20261205-0930`. `sandwright run` prints it as each run starts, and `sandwright runs` lists the last seven days of runs, newest first:
+Each run has an id: its branch with `-` for `/`, such as `sandwright-fix-login-20261205-0930`. `sandwright run` prints it as each run starts.
+
+Each run also has a short id, 6 characters derived from its id, such as `hpc5m0`. It never changes, so it stays the same across restarts. `sandwright runs` lists the last seven days of runs by short id, newest first, and the dashboard and MCP show it too.
+
+Every command that takes a run id accepts the short id, the full id, or any prefix of either that matches one run. A prefix that matches several runs lists them, with both ids, and exits with an error. So does an id no run has.
 
 ```bash
-sandwright runs                                         # id, status, brief or issue, branch, age
-sandwright stop sandwright-fix-login-20261205-0930      # stop one run, keep its branch
-sandwright stop --batch 20261205-0930                   # stop every run of a batch, keep their branches
-sandwright retry sandwright-fix-login-20261205-0930     # same task from scratch, on a fresh branch
-sandwright continue sandwright-fix-login-20261205-0930  # 10 more passes on the same branch
-sandwright discard sandwright-fix-login-20261205-0930   # list the commits it would delete
-sandwright resolve sandwright-fix-login-20261205-0930 --reason "fixed in 0.10.1"
+sandwright runs                              # short id, status, brief or issue, branch, age
+sandwright stop hpc5m0                       # stop one run, keep its branch
+sandwright stop --batch 20261205-0930        # stop every run of a batch, keep their branches
+sandwright retry hpc5m0                      # same task from scratch, on a fresh branch
+sandwright continue hpc                      # 10 more passes on the same branch, by a prefix
+sandwright discard sandwright-fix-login-20261205-0930  # the full id works too
+sandwright resolve hpc5m0 --reason "fixed in 0.10.1"
 sandwright resolve --failed-before 2h --reason "fixed in 0.10.1"  # failures from before the fix
 ```
 
@@ -153,7 +157,7 @@ sandwright resolve --failed-before 2h --reason "fixed in 0.10.1"  # failures fro
 - `discard` deletes the run's local branch, even unmerged, and its record, but only with `--yes`. Without it, it lists the commits you'd lose.
 - `resolve` marks runs as handled, such as failures a released fix already covers. A resolved run keeps its branch, log and record, gets `resolvedAt` and the `--reason` you give, and leaves Needs attention. `sandwright runs` shows it as `resolved`, and a run that a later run of its task replaced as `superseded`, as [Needs attention](./dashboard.md#needs-attention) explains. Its task column counts earlier tries, and `--json` adds each run's `triage`. Give run ids, `--batch <batch-id>` for every run of a batch that needs attention, or `--failed-before <time>` for every failed run that ended longer ago than `2h`, `30m` or `90s`. Only failed, incomplete, stopped and interrupted runs can be resolved. `unresolve <run-id>` undoes it.
 - None of them touches a remote branch or a pull request. Each refuses a run in the wrong state, such as stopping one that already ended, and says why.
-- `sandwright runs --json` prints the records, with the actions each run allows, for scripts.
+- `sandwright runs --json` prints the records, with each run's `shortId` and the actions it allows, for scripts.
 
 ## Watch runs in the terminal
 

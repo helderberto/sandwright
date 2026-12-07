@@ -1,3 +1,5 @@
+import { shortRunId } from '#/shared';
+
 import { makeRun } from '@/test-support/make-run';
 import { render, screen, within } from '@/test-support/render';
 
@@ -54,7 +56,9 @@ describe('CauseGroups', () => {
 
     await user.click(screen.getByRole('button', { name: 'Copy all 2 commands' }));
 
-    expect(await navigator.clipboard.readText()).toBe('sandwright retry a\nsandwright retry b');
+    expect(await navigator.clipboard.readText()).toBe(
+      `sandwright retry ${shortRunId('a')}\nsandwright retry ${shortRunId('b')}`,
+    );
   });
 
   it('opens a run of the group', async () => {

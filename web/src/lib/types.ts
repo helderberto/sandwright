@@ -154,9 +154,22 @@ export interface MachineWatch {
   readonly nextCheckAt: string | null;
 }
 
-// Mirrors /api/machine: the agent cap and the live watches.
+// Mirrors RunDefaults in src/shared/types.ts: what a config sets for each run.
+export interface RunDefaults {
+  readonly parallel: number;
+  readonly budgetMs: number | null;
+  readonly sandbox: Sandbox;
+  readonly maxIterations: number;
+  readonly model: string;
+  readonly merge: boolean;
+  readonly review: boolean;
+  readonly reviewModel: string | null;
+}
+
+// Mirrors /api/machine: the agent cap, the machine's run defaults and the live watches.
 export interface MachinePayload {
   readonly maxAgents: number | null;
+  readonly defaults: Partial<RunDefaults>;
   readonly watches: readonly MachineWatch[];
 }
 
@@ -167,9 +180,16 @@ export interface HealthPayload {
   readonly outdated: boolean;
 }
 
-// Mirrors /api/projects: where each repo's agent-ready issues are, when on GitHub.
+export interface ProjectLinks {
+  readonly repo: string;
+  readonly readyIssuesUrl: string | null;
+  // Null when its config can't be read. Absent from a server before the Settings view.
+  readonly defaults?: Partial<RunDefaults> | null;
+}
+
+// Mirrors /api/projects: where each repo's agent-ready issues are, and its run defaults.
 export interface ProjectsPayload {
-  readonly projects: readonly { readonly repo: string; readonly readyIssuesUrl: string | null }[];
+  readonly projects: readonly ProjectLinks[];
 }
 
 // A repo's path to its agent-ready issues on GitHub.

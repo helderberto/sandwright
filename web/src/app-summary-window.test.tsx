@@ -51,7 +51,7 @@ beforeEach(() => {
   );
   window.localStorage.clear();
   visit('');
-  vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live' });
+  vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live', receivedAt: null });
 });
 
 describe('summary window', () => {

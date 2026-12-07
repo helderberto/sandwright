@@ -20,7 +20,7 @@ beforeEach(() => {
     'matchMedia',
     vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
   );
-  vi.mocked(useRuns).mockReturnValue({ runs: [], connection: 'live' });
+  vi.mocked(useRuns).mockReturnValue({ runs: [], connection: 'live', receivedAt: null });
 });
 
 describe('dashboard version', () => {

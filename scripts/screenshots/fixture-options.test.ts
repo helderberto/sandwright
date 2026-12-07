@@ -32,7 +32,11 @@ describe('fixtureOptions', () => {
   });
 
   it('reads no machine config or secrets', async () => {
-    await expect(options.readMachine?.()).resolves.toEqual({ maxAgents: 4, watches: [] });
+    await expect(options.readMachine?.()).resolves.toEqual({
+      maxAgents: 4,
+      defaults: {},
+      watches: [],
+    });
     expect(options.readSecrets?.(['/work/acme/storefront'])).toEqual([]);
   });
 

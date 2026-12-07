@@ -48,7 +48,7 @@ beforeEach(() => {
     vi.fn((url: string) => answer(url)),
   );
   window.history.replaceState(null, '', '/?run=r1');
-  vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live' });
+  vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live', receivedAt: null });
 });
 
 describe('run actions from the dashboard', () => {

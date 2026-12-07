@@ -1,7 +1,10 @@
+import { shortRunId } from '#/shared';
+
 import { makeRun } from '@/test-support/make-run';
 
 import {
   attentionCount,
+  kindsOf,
   coalesce,
   diffRuns,
   documentTitle,
@@ -62,7 +65,7 @@ describe('coalesce', () => {
     expect(coalesce({ events: [{ kind: 'attention', run }], runs })).toEqual([
       {
         tag: 'run-r6',
-        title: '#655 CSV export failed',
+        title: `#655 CSV export failed · ${shortRunId('r6')}`,
         body: 'Sandbox exited with code 137',
         runId: 'r6',
         attention: true,
@@ -75,7 +78,7 @@ describe('coalesce', () => {
     const runs = [run, batch({ id: 'r7', status: 'running' })];
 
     expect(coalesce({ events: [{ kind: 'finished', run }], runs })[0]).toMatchObject({
-      title: 'dark-mode.md finished',
+      title: `dark-mode.md finished · ${shortRunId('r5')}`,
       body: '5 commits · pull request opened',
       attention: false,
     });
@@ -145,6 +148,26 @@ describe('parseSwitch', () => {
     expect(parseSwitch('off')).toBe(false);
     expect(parseSwitch(null)).toBeNull();
     expect(parseSwitch('maybe')).toBeNull();
+  });
+});
+
+describe('kindsOf', () => {
+  const notification = { tag: 't', title: 'x', body: '' };
+
+  it('counts a run needing attention as attention', () => {
+    expect(kindsOf({ ...notification, runId: 'r1', attention: true })).toEqual(['attention']);
+  });
+
+  it('counts a finished run and a batch summary as batches', () => {
+    expect(kindsOf({ ...notification, runId: 'r1', attention: false })).toEqual(['batches']);
+    expect(kindsOf({ ...notification, runId: null, attention: false })).toEqual(['batches']);
+  });
+
+  it('counts a batch summary of runs needing attention as both', () => {
+    expect(kindsOf({ ...notification, runId: null, attention: true })).toEqual([
+      'attention',
+      'batches',
+    ]);
   });
 });
 

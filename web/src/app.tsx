@@ -1,200 +1,78 @@
-import { useRef, useState } from 'react';
-
+import { DisplayContext } from '@/components/display-context';
 import { Header } from '@/components/header';
-import { KeyHints } from '@/components/key-hints';
-import { ProjectFilter } from '@/components/project-filter';
-import { ProjectSidebar, WIDE_QUERY } from '@/components/project-sidebar';
-import { NotifyPrompt } from '@/components/notify-prompt';
-import { PlanLimitBanner } from '@/components/plan-limit-banner';
-import { RunSheet } from '@/components/run-sheet';
-import { RunToolbar } from '@/components/run-toolbar';
-import { CauseGroups } from '@/components/cause-groups';
-import { RunsPanel } from '@/components/runs-panel';
-import { ShortcutsDialog } from '@/components/shortcuts-dialog';
-import { Toasts } from '@/components/toasts';
-import { ErrorState } from '@/components/states';
-import { SummaryStrip } from '@/components/summary-strip';
-import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { SettingsView } from '@/components/settings-view';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { UpdateBanner, VersionFooter } from '@/components/version-notice';
-import { useAnnouncement } from '@/hooks/use-announcement';
 import { useAttentionBadge } from '@/hooks/use-attention-badge';
-import { useDashboardShortcuts } from '@/hooks/use-dashboard-shortcuts';
+import { useDisplaySettings } from '@/hooks/use-display-settings';
 import { useHealth } from '@/hooks/use-health';
-import { useMediaQuery } from '@/hooks/use-media-query';
+import { useLiveRuns } from '@/hooks/use-live-runs';
 import { useNotificationSettings } from '@/hooks/use-notification-settings';
-import { useNow } from '@/hooks/use-now';
+import { navigate, usePage } from '@/hooks/use-page';
 import { useRail } from '@/hooks/use-rail';
 import { useRunNotifications } from '@/hooks/use-run-notifications';
-import { useRunPages } from '@/hooks/use-run-pages';
+import { usePageSize } from '@/hooks/use-run-pages';
 import { useRuns } from '@/hooks/use-runs';
 import { useTheme } from '@/hooks/use-theme';
-import { useToasts } from '@/hooks/use-toasts';
-import { useViewState } from '@/hooks/use-view-state';
 import { attentionCount } from '@/lib/notify';
-import { createAct, createBulk, createResolve, readCsrfToken } from '@/lib/run-actions';
-import { filterByProject, listProjects, railOrder } from '@/lib/projects';
-import { missingProject } from '@/lib/missing-project';
-import { filterRuns, isRunTab, RUN_TABS, tabCounts } from '@/lib/runs';
+import { readCsrfToken } from '@/lib/run-actions';
+import { RunsPage } from '@/runs-page';
 
+// What every page shares: the live runs, notifications and settings. The URL picks the page.
 export const App = () => {
-  const { runs, connection } = useRuns();
+  const { runs, connection, receivedAt } = useRuns();
+  const live = useLiveRuns(runs);
+  const page = usePage();
   const health = useHealth();
   const rail = useRail();
   const theme = useTheme();
   const notifications = useNotificationSettings();
-  const toaster = useToasts();
-  const writer = { token: readCsrfToken(), show: toaster.show };
-  const onResolve = createResolve(writer);
-  const onAct = createAct(writer);
-  const onBulk = createBulk(writer);
-  const [view, changeView, summaryWindow] = useViewState();
-  const { tab, query, project } = view;
-  const wide = useMediaQuery(WIDE_QUERY);
-  const [cursorId, setCursorId] = useState<string | null>(view.run);
-  const sheetOpen = view.run !== null;
-  const [follow, setFollow] = useState(true);
-  const [helpOpen, setHelpOpen] = useState(false);
-  const [message, announce] = useAnnouncement();
-  const searchRef = useRef<HTMLInputElement>(null);
-  const now = useNow(runs?.some((run) => run.status === 'running') ?? false);
-  const projects = listProjects(runs ?? []);
-  const knownProject = projects.some((option) => option.repo === project) ? project : null;
-  const projectRuns = runs === null ? null : filterByProject(runs, project);
-  const pages = useRunPages(filterRuns(projectRuns ?? [], { tab, query }));
-  const ids = pages.batches.flatMap((batch) => batch.runs.map((run) => run.id));
-  const cursorOrRun = view.run ?? cursorId;
-  const cursor = runs?.find((run) => run.id === cursorOrRun) ?? null;
-  const setProject = (repo: string | null) => {
-    changeView({ project: repo });
-  };
-  const missing = missingProject({
-    view,
-    runs: projectRuns,
-    onAll: () => {
-      setProject(null);
-    },
-  });
-  const blocked = runs === null && (connection === 'offline' || connection === 'unauthorized');
-  const changeTab = (value: string) => {
-    if (isRunTab(value)) {
-      changeView({ tab: value });
-    }
-  };
-  const openRun = (id: string) => {
-    setCursorId(id);
-    setFollow(true);
-    changeView({ run: id }, sheetOpen ? 'replace' : 'push');
-  };
+  const display = useDisplaySettings();
+  const pageSize = usePageSize();
 
-  useRunNotifications({ runs, settings: notifications, onOpen: openRun });
-  useAttentionBadge(attentionCount(runs ?? []));
-  useDashboardShortcuts({
-    ids,
-    cursor,
-    sheetOpen,
-    helpOpen,
-    searchRef,
-    notifications,
-    preference: theme.preference,
-    setPreference: theme.setPreference,
-    setCursor: setCursorId,
-    openRun,
-    setTab: changeTab,
-    toggleFollow: () => {
-      setFollow((on) => !on);
+  // Notifications and the tab's badge follow the runs as they are, even while the list is paused.
+  useRunNotifications({
+    runs,
+    settings: notifications,
+    onOpen: (id) => {
+      navigate(`/?run=${encodeURIComponent(id)}`);
     },
-    toggleRail: rail.toggle,
-    projects: railOrder({ runs: runs ?? [], now, watches: rail.machine.watches, pins: rail.pins }),
-    project,
-    setProject,
-    setHelpOpen,
-    announce,
-    act: onAct,
-    resolve: onResolve,
   });
+  useAttentionBadge(attentionCount(runs ?? []));
 
   return (
     <TooltipProvider>
-      <Header connection={connection} notifications={notifications} theme={theme} pages={pages} />
-      <main className="mx-auto flex max-w-[120rem] flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16">
-        <UpdateBanner health={health} />
-        <PlanLimitBanner runs={runs ?? []} />
-        {runs === null ? null : <NotifyPrompt settings={notifications} />}
-        <div className="flex flex-col gap-6 md:flex-row md:items-start">
-          <ProjectSidebar
-            runs={runs ?? []}
-            rail={rail}
-            writers={{ onAct, onResolve }}
-            value={project}
-            now={now}
-            onView={changeView}
+      <DisplayContext value={display.display}>
+        <Header
+          connection={connection}
+          notifications={notifications}
+          theme={theme}
+          pageSize={pageSize}
+        />
+        {page === 'settings' ? (
+          <SettingsView
+            theme={theme}
+            live={live}
+            connection={connection}
+            receivedAt={receivedAt}
+            notifications={notifications}
+            pageSize={pageSize}
+            display={display}
+            health={health}
+            machine={rail.machine}
+            lan={readCsrfToken() === null}
           />
-          <div className="flex min-w-0 flex-1 flex-col gap-6">
-            {blocked ? <ErrorState unauthorized={connection === 'unauthorized'} /> : null}
-            {blocked ? null : <SummaryStrip runs={projectRuns} now={now} choice={summaryWindow} />}
-            <Tabs hidden={blocked} value={tab} onValueChange={changeTab} className="gap-4">
-              <RunToolbar
-                query={query}
-                counts={tabCounts(projectRuns ?? [])}
-                onQueryChange={(value) => {
-                  changeView({ query: value }, 'replace');
-                }}
-                searchRef={searchRef}
-              >
-                {wide ? null : (
-                  <ProjectFilter projects={projects} value={knownProject} onChange={setProject} />
-                )}
-              </RunToolbar>
-              {RUN_TABS.map((value) => (
-                <TabsContent key={value} value={value} className="flex flex-col gap-4 outline-none">
-                  {value === 'attention' ? (
-                    <CauseGroups
-                      runs={filterRuns(projectRuns ?? [], { tab: value, query })}
-                      onOpen={openRun}
-                      onResolve={onResolve}
-                      onBulk={onBulk}
-                    />
-                  ) : null}
-                  <RunsPanel
-                    runs={runs}
-                    pages={pages}
-                    now={now}
-                    cursorId={cursorOrRun}
-                    missingProject={missing}
-                    onOpen={openRun}
-                    onReset={() => {
-                      changeView({ tab: 'all', query: '', project: null });
-                    }}
-                  />
-                </TabsContent>
-              ))}
-            </Tabs>
-          </div>
-        </div>
-        <VersionFooter health={health} />
-      </main>
-      <KeyHints
-        message={message}
-        onHelp={() => {
-          setHelpOpen(true);
-        }}
-      />
-      <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
-      <RunSheet
-        run={cursor}
-        open={sheetOpen}
-        now={now}
-        follow={follow}
-        onFollowChange={setFollow}
-        onClose={() => {
-          changeView({ run: null });
-        }}
-        onResolve={onResolve}
-        onAct={onAct}
-        onOpen={openRun}
-      />
-      <Toasts toasts={toaster.toasts} onDismiss={toaster.dismiss} />
+        ) : (
+          <RunsPage
+            live={live}
+            connection={connection}
+            health={health}
+            rail={rail}
+            theme={theme}
+            notifications={notifications}
+            pageSize={pageSize.size}
+          />
+        )}
+      </DisplayContext>
     </TooltipProvider>
   );
 };

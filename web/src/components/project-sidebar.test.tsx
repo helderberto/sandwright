@@ -48,7 +48,7 @@ const renderSidebar = ({
       <ProjectSidebar
         runs={runs}
         rail={{
-          machine: { maxAgents: 4, watches: [] },
+          machine: { maxAgents: 4, defaults: {}, watches: [] },
           readyIssues: {},
           collapsed,
           toggle,
@@ -172,7 +172,7 @@ describe('ProjectSidebar in the dashboard', () => {
     vi.setSystemTime(NOW);
     window.history.replaceState(null, '', '/');
     window.localStorage.removeItem(RAIL_KEY);
-    vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live' });
+    vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live', receivedAt: null });
   });
 
   it('filters the list through the project filter', async () => {
