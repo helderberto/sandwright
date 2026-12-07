@@ -21,6 +21,8 @@ const plan = {
   budgetMs: null,
   parallel: 1,
   merge: false,
+  review: false,
+  reviewModel: null,
   setup: [],
   checks: [],
   copyToWorktree: [],

@@ -5,6 +5,7 @@ const PHASE_LABEL = {
   setup: 'setting up',
   working: 'working',
   checking: 'checking',
+  reviewing: 'reviewing',
 } as const satisfies Record<RunPhase, string>;
 
 // A run's status, with its phase while it runs, as in "running (checking)".

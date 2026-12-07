@@ -43,6 +43,7 @@ const record = {
   lastActivityAt: null,
   activity: null,
   waitingFor: null,
+  reviews: [],
 } as const satisfies RunRecord;
 
 describe('createSaveRecord', () => {

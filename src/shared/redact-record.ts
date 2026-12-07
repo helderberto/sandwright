@@ -20,4 +20,12 @@ export const redactRecord = ({
   resolvedReason: record.resolvedReason === null ? null : redact(record.resolvedReason),
   activity: record.activity === null ? null : redact(record.activity),
   passes: record.passes.map((pass) => ({ ...pass, prompt: redact(pass.prompt) })),
+  reviews: record.reviews.map((review) => ({
+    ...review,
+    findings: review.findings.map((finding) => ({
+      ...finding,
+      file: redact(finding.file),
+      problem: redact(finding.problem),
+    })),
+  })),
 });

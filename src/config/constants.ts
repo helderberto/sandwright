@@ -8,6 +8,8 @@ export const BUILT_IN_DEFAULTS: RunDefaults = {
   model: 'claude-opus-5-5',
   sandbox: sandboxFor(process.platform),
   merge: true,
+  review: true,
+  reviewModel: null,
 };
 
 export const MACHINE_FILE = 'config.json';

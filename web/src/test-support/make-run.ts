@@ -40,6 +40,7 @@ const baseRun = (overrides: Partial<RunRecord>): Omit<RunRecord, 'triage'> => ({
   lastActivityAt: null,
   activity: null,
   waitingFor: null,
+  reviews: [],
   allowedActions: ['retry', 'discard'],
   ...overrides,
 });

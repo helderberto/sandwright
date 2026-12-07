@@ -1,6 +1,6 @@
 # Check and merge
 
-To keep agents working without you, sandwright gives each run a way to prove its work, and lands what passes. Both are on by default, like Sandcastle: your `typecheck` and `test` scripts are the checks, and finished runs merge.
+To keep agents working without you, sandwright gives each run a way to prove its work, has a second agent review it, and lands what passes. All three are on by default: your `typecheck` and `test` scripts are the checks, a reviewer reads each run that passes them, and approved runs merge.
 
 ## Checks
 
@@ -18,6 +18,56 @@ When the agent prints the completion signal, sandwright first scans the branch's
 
 A secret in the diff counts as a failed check. The agent's next pass gets the file and line, never the matched text, and is told to build a fake secret in tests from parts, such as `['sk', 'live', 'f'.repeat(24)].join('_')`. The same scan still guards publishing, as the last check.
 
+### Stop hook
+
+A failed check costs the agent a whole pass. To catch most failures sooner, sandwright gives Claude Code a `Stop` hook, and the same hook on `SubagentStop`. It's passed with `--settings` in the sandbox, so your project commits nothing for it.
+
+Each time Claude is about to stop, the hook looks at the files changed since the run's branch started. With none, it does nothing. Otherwise it runs your checks in the sandbox, stopping at the first that fails:
+
+1. The test check, such as `npm test`. When the project's `test` script runs Vitest or Jest, the hook runs only the tests related to the changed files: `vitest related` or `jest --findRelatedTests`. Otherwise it runs the check whole.
+2. The other checks, such as lint and typecheck, in the order you listed them.
+
+```mermaid
+flowchart LR
+    s[Claude stops] --> f{files changed?}
+    f -- no --> ok[exit 0: stop]
+    f -- yes --> t[related tests, then the other checks]
+    t -- pass --> ok
+    t -- fail --> r{same failure again,<br/>after the hook sent it back?}
+    r -- yes --> ok
+    r -- no --> b[exit 2: output on stderr,<br/>Claude keeps working]
+```
+
+When a check fails, the hook prints its command and the end of its output on stderr, and exits 2: Claude reads it and keeps working, within the same pass. If Claude stops again with the same failure after the hook already sent it back, the hook exits 0 and lets it stop. sandwright's own checks then run as usual, and mark the run.
+
+Before it runs anything, the hook drops the variables that point git at another repo, such as `GIT_DIR` and `GIT_WORK_TREE`. It keeps sandwright's no-push config.
+
+The hook needs `node` 22.18 or later in the sandbox, from your toolchain. A run without checks gets no hook.
+
+## Review
+
+Checks prove the code builds and its tests pass. They don't say whether the change does what the task asks. So once the checks pass, a reviewer agent reads the run before it lands.
+
+The reviewer is a separate `claude -p` in the run's sandbox, with no tools: it can't edit, commit or run anything. It gets the task, `git diff` against the default branch, and the repo's `AGENTS.md`, and nothing from the coding agent's session. It checks the acceptance criteria, bugs, scope creep, missing tests and the repo's conventions, and reports only blocking problems. Style is left to lint.
+
+It answers in typed JSON: `{ "verdict": "approve" | "changes", "findings": [{ "file", "line", "problem" }] }`. Output that doesn't parse counts as `changes`, with a finding that says so, so a run never lands by accident.
+
+```mermaid
+flowchart LR
+    a[agent works] --> c{checks pass?}
+    c -- no --> a
+    c -- yes --> r{reviewer}
+    r -- approve --> l[publish and merge]
+    r -- "changes, round 1" --> a
+    r -- "changes, round 2" --> n[incomplete:<br/>Review not passed]
+```
+
+On `changes`, the findings become the brief for the agent's next pass on the same branch, then the checks and the review run again. After 2 rounds without approval, the run ends as `incomplete` and shows in Needs attention as "Review not passed", with its findings. The rounds count against `--iterations` like any pass.
+
+Each round's verdict and findings go in the run's record, its log and its pull request's body. The dashboard shows a **Reviewing** phase while the reviewer works, and each round in the run's drawer. Findings are agent text: the dashboard shows them as untrusted text, and they're masked like the log.
+
+The review is on by default. Pass `--no-review`, or set `"review": false` in a config's `defaults`, to skip it. `"reviewModel"` in `defaults` picks the reviewer's model; left out, it's the run's own. A project with no checks still gets the review, after the secret scan.
+
 ## Merging
 
 Merging is on by default, like Sandcastle's `merge-to-head`: agents never wait for you to land their work. Every run that finishes with commits, and passes its checks, lands:
@@ -33,7 +83,9 @@ flowchart LR
     d -- no, passes left --> a
     d -- signals done --> c{checks pass<br/>in the sandbox?}
     c -- "no: failure goes back" --> a
-    c -- yes --> m{--no-merge?}
+    c -- yes --> r{reviewer approves?}
+    r -- "no: findings go back" --> a
+    r -- yes --> m{--no-merge?}
     m -- no --> l[merged]
     m -- yes --> b[branch or draft PR<br/>for you]
     a -- passes run out --> i[incomplete:<br/>branch kept for you]
@@ -51,4 +103,4 @@ Your checks run the agent's version of your tests and scripts, so an agent can w
 
 ---
 
-Previous: [Give it tasks](./tasks.md) · Next: [Commands and runs](./commands-and-runs.md)
+Previous: [Give it tasks](./tasks.md) · Next: [Where you come in](./human-in-the-loop.md)

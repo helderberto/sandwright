@@ -39,6 +39,21 @@ describe('publishDone', () => {
     expect(message).toBe(`published: ${url}`);
   });
 
+  it("lists the run's review rounds in the pull request it opens", async () => {
+    const fakes = tools([]);
+    const reviewed = {
+      ...done,
+      reviews: [
+        { round: 1, at: '2026-12-05T09:55:00.000Z', verdict: 'approve' as const, findings: [] },
+      ],
+    };
+
+    await publishDone({ record: reviewed, merge: false }, { ...fakes, secrets: [], save: vi.fn() });
+
+    const create = fakes.gh.mock.calls.find(([args]) => args[1] === 'create');
+    expect(create?.[0].at(-1)).toContain('Round 1: approve');
+  });
+
   it('pushes to the pull request it already has, opening no second one', async () => {
     const fakes = tools([{ number: 9, url, state: 'OPEN' }]);
 

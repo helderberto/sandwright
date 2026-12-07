@@ -39,6 +39,7 @@ const record: RunRecord = {
   lastActivityAt: null,
   activity: null,
   waitingFor: null,
+  reviews: [],
 };
 
 const SETUP = {

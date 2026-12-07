@@ -1,0 +1,39 @@
+import type { PASS_REASON } from './constants.ts';
+import type { TrackReview } from './review-types.ts';
+import type { Job, Outcome } from './types.ts';
+
+export type PassReason = (typeof PASS_REASON)[keyof typeof PASS_REASON];
+
+// What a runner says as an agent pass starts: why, and the prompt the agent gets.
+export interface PassStart {
+  readonly reason: PassReason;
+  readonly prompt: string;
+}
+
+// Records the pass while the work runs it.
+export type TrackPass = <T>(pass: PassStart, work: () => Promise<T>) => Promise<T>;
+
+// A check the run starts: its command, and its 1-based place among the run's checks.
+export interface CheckStart {
+  readonly command: string;
+  readonly number: number;
+  readonly total: number;
+}
+
+export type TrackCheck = (check: CheckStart) => Promise<void>;
+
+// The agent printed a line. text is its latest step, or null when the line names none.
+export type TrackActivity = (text: string | null) => void;
+
+export interface RunContext {
+  readonly signal: AbortSignal;
+  readonly trackPass: TrackPass;
+  readonly trackCheck: TrackCheck;
+  readonly trackReview: TrackReview;
+  readonly trackActivity: TrackActivity;
+}
+
+export type Runner = (job: Job, context: RunContext) => Promise<Outcome>;
+
+// One agent pass on a prompt, in the job's sandbox. Resolves to what the agent printed.
+export type Asker = (request: { job: Job; prompt: string }, signal: AbortSignal) => Promise<string>;

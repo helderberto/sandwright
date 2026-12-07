@@ -147,6 +147,13 @@ const parseTokens = ({
       cwd,
     });
   }
+  if (arg === '--review' || arg === '--no-review') {
+    return parseTokens({
+      tokens: rest,
+      args: withOverride({ args, override: { review: arg === '--review' } }),
+      cwd,
+    });
+  }
   if (arg === '--issues') {
     const { numbers, rest: after } = leadingNumbers(rest);
     return parseTokens({ tokens: after, args: { ...args, issues: numbers }, cwd });

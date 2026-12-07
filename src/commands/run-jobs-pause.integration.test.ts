@@ -29,6 +29,8 @@ const job = ({ name, batch }: { name: string; batch: string }) =>
     promptArgs: {},
     issue: null,
     pull: null,
+    review: false,
+    reviewModel: 'claude-opus-5-5',
   }) satisfies Job;
 
 const itemFor = ({ name, batch }: { name: string; batch: string }) => ({

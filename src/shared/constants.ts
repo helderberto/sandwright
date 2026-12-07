@@ -42,18 +42,23 @@ export const RUN_STATUS = {
   interrupted: 'interrupted',
 } as const;
 
-// Why an agent pass started: the run's first, a check that failed, or a continued run's first.
+// Why an agent pass started: the run's first, a check that failed, the reviewer's findings,
+// or a continued run's first.
 export const PASS_REASON = {
   first: 'first',
   checkFailed: 'check-failed',
+  reviewChanges: 'review-changes',
   continue: 'continue',
 } as const;
+
+export const REVIEW_VERDICT = { approve: 'approve', changes: 'changes' } as const;
 
 // What a running run is doing. Phases are part of running, not statuses of their own.
 export const RUN_PHASE = {
   setup: 'setup',
   working: 'working',
   checking: 'checking',
+  reviewing: 'reviewing',
 } as const;
 
 // Why a queued run waits: its batch's --parallel, or the machine-wide maxAgents cap.

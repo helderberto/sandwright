@@ -1,7 +1,8 @@
 import type { Exec } from '#/exec';
 import { checkBranch } from '#/merge';
-import type { IssueRef, PullRef } from '#/shared';
+import type { IssueRef, PullRef, Review } from '#/shared';
 import { READY_LABEL } from './constants.ts';
+import { reviewSection } from './review-section.ts';
 
 // Updates an adopted pull request: a push to its own branch, never a second pull request.
 export const publishToPull = async ({
@@ -9,7 +10,7 @@ export const publishToPull = async ({
   run,
 }: {
   tools: { gh: Exec; git: Exec };
-  run: { pull: PullRef; issue: IssueRef; secrets: readonly string[] };
+  run: { pull: PullRef; issue: IssueRef; secrets: readonly string[]; reviews: readonly Review[] };
 }) => {
   const { pull, issue } = run;
   await checkBranch({
@@ -26,7 +27,12 @@ export const publishToPull = async ({
     'comment',
     String(pull.number),
     '--body',
-    `sandwright picked this up again and pushed ${subjects.length} commits:\n\n${subjects.map((subject) => `- ${subject}`).join('\n')}`,
+    [
+      `sandwright picked this up again and pushed ${subjects.length} commits:\n\n${subjects.map((subject) => `- ${subject}`).join('\n')}`,
+      reviewSection({ reviews: run.reviews, secrets: run.secrets }),
+    ]
+      .filter((part) => part !== '')
+      .join('\n\n'),
   ]);
   await tools.gh(['issue', 'edit', String(issue.number), '--remove-label', READY_LABEL]);
   return pull.url;
