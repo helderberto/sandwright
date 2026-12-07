@@ -18,7 +18,7 @@ const thenCommand = (argv: readonly string[]): string | null => {
   }
   const command = argv[index + 1];
   if (command === undefined || command === '') {
-    throw new Error(`${THEN} needs a command, such as ${THEN} "~/.claude/statusline.sh"`);
+    throw new Error(`${THEN} needs a command, such as ${THEN} "$HOME/.claude/statusline.sh"`);
   }
   return command;
 };
