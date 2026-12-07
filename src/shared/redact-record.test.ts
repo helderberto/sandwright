@@ -43,6 +43,25 @@ describe('redactRecord', () => {
     });
   });
 
+  it('masks secrets in the handoff note and the failed check output', () => {
+    const value = ['private', 'value', '42'].join('-');
+    const redacted = redactRecord({
+      record: {
+        ...fakeRun(),
+        handoff: {
+          note: `Next: use ${value}`,
+          failedCheck: { command: 'npm test', output: `FAIL ${value}` },
+        },
+      },
+      redact: createRedact([value]),
+    });
+
+    expect(redacted.handoff).toEqual({
+      note: 'Next: use ***',
+      failedCheck: { command: 'npm test', output: 'FAIL ***' },
+    });
+  });
+
   it('masks secrets in the proposal for a guarded path', () => {
     const redacted = redactRecord({
       record: { ...fakeRun(), proposal: `Set ${['sk', 'ant', 'abcdefghij'].join('-')} in CI` },

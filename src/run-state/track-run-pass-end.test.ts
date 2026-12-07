@@ -36,4 +36,47 @@ describe('trackRun, a pass end', () => {
       },
     );
   });
+
+  it('keeps the latest handoff on the record, masked, and off the pass', async () => {
+    const token = ['sk', 'live', 'f'.repeat(24)].join('_');
+    const tracked = await trackRun(
+      { record, save: async () => {}, signal: new AbortController().signal },
+      async ({ trackPass, trackPassEnd }) => {
+        await trackPass({ reason: 'first', prompt: 'Fix the login.' }, async () => {});
+        await trackPassEnd({
+          ended: 'check-failed',
+          contextSize: null,
+          handoff: {
+            note: `Next: the form. Key ${token}`,
+            failedCheck: { command: 'npm test', output: `FAIL ${token}` },
+          },
+        });
+        return { commits: 1, completed: false };
+      },
+    );
+
+    expect(tracked.record.handoff).toEqual({
+      note: 'Next: the form. Key ***',
+      failedCheck: { command: 'npm test', output: 'FAIL ***' },
+    });
+    expect(tracked.record.passes[0]).not.toHaveProperty('handoff');
+  });
+
+  it('keeps the earlier handoff when a pass end brings none', async () => {
+    const handoff = { note: 'Next: the form.', failedCheck: null };
+    const tracked = await trackRun(
+      {
+        record: { ...record, handoff },
+        save: async () => {},
+        signal: new AbortController().signal,
+      },
+      async ({ trackPass, trackPassEnd }) => {
+        await trackPass({ reason: 'first', prompt: 'Fix the login.' }, async () => {});
+        await trackPassEnd({ ended: 'done', contextSize: null });
+        return { commits: 1, completed: true };
+      },
+    );
+
+    expect(tracked.record.handoff).toEqual(handoff);
+  });
 });

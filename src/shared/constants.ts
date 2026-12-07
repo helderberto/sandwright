@@ -73,6 +73,23 @@ export const PASS_END = {
   outOfPasses: 'out-of-passes',
 } as const;
 
+// The run's handoff note, in its worktree. Agents commit it; sandwright drops it before a merge.
+export const HANDOFF_NOTE = '.sandwright/handoff.md';
+
+// Why the run before this one, or the attempt before a plan limit, ended.
+export const EARLIER_END = {
+  checkFailed: 'check-failed',
+  reviewNotPassed: 'review-not-passed',
+  outOfPasses: 'out-of-passes',
+  idle: 'idle',
+  budget: 'budget',
+  planLimit: 'plan-limit',
+  restart: 'restart',
+  stopped: 'stopped',
+  failed: 'failed',
+  done: 'done',
+} as const;
+
 export const REVIEW_VERDICT = { approve: 'approve', changes: 'changes' } as const;
 
 // What a running run is doing. Phases are part of running, not statuses of their own.

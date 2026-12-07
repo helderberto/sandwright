@@ -133,6 +133,11 @@ export interface RunRecord {
   readonly proposal: string | null;
   // How many of its new tests failed on the default branch. Null when that step was skipped.
   readonly failFirst: { readonly failed: number; readonly total: number } | null;
+  // The latest handoff note, and the check that failed the latest pass. Agent text: untrusted.
+  readonly handoff: {
+    readonly note: string;
+    readonly failedCheck: { readonly command: string; readonly output: string } | null;
+  } | null;
   // Served by the dashboard, not stored: what the run allows right now.
   readonly allowedActions: readonly RunAction[];
   // Served by the dashboard, not stored: where the run stands among the runs of its task.

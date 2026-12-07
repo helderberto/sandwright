@@ -1,5 +1,6 @@
 import type { PASS_END } from './constants.ts';
 import type { PassReason } from './runner-types.ts';
+import type { RunHandoff } from './handoff-types.ts';
 
 // A token count, or a share of the model's context window.
 export type ContextLimit = { readonly tokens: number } | { readonly percent: number };
@@ -10,6 +11,8 @@ export type PassEndReason = (typeof PASS_END)[keyof typeof PASS_END];
 export interface PassEnd {
   readonly ended: PassEndReason;
   readonly contextSize: number | null;
+  // What the pass hands on. Absent when the runner read none.
+  readonly handoff?: RunHandoff;
 }
 
 export interface RunPass {

@@ -44,6 +44,7 @@ const record: RunRecord = {
   reviewModel: null,
   proposal: null,
   failFirst: null,
+  handoff: null,
 };
 
 const SETUP = {

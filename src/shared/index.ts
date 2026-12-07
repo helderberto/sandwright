@@ -1,6 +1,8 @@
 export {
   BRANCH_PREFIX,
   CHECK_SCRIPTS,
+  EARLIER_END,
+  HANDOFF_NOTE,
   PASS_END,
   PASS_REASON,
   PROJECT_FILE,
@@ -25,7 +27,7 @@ export { isSandwrightBranch } from './is-sandwright-branch.ts';
 export { matchRunId } from './match-run-id.ts';
 export { PlanLimitError } from './plan-limit-error.ts';
 export { redact } from './redact.ts';
-export { redactRecord } from './redact-record.ts';
+export { redactHandoff, redactRecord } from './redact-record.ts';
 export { shortRunId } from './short-run-id.ts';
 export { statusLabel } from './status-label.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
@@ -58,6 +60,7 @@ export type {
 } from './types.ts';
 export { FAIL_FIRST_LABEL, failFirstAnswer, failFirstLine } from './fail-first-line.ts';
 export type { FailFirst, FailFirstResult } from './fail-first-types.ts';
+export type { Earlier, EarlierEnd, FailedCheckOutput, RunHandoff } from './handoff-types.ts';
 export type { ContextLimit, PassEnd, PassEndReason, RunPass } from './pass-types.ts';
 export type { AreaHolder, AreaWait, HeldArea, LimitWait, RunWait } from './wait-types.ts';
 export type { BudgetSource, ErrorCause, RunBudget } from './cause-types.ts';
