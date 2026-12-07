@@ -1,4 +1,4 @@
-import { AlertCircleIcon, GitPullRequestIcon } from 'lucide-react';
+import { GitPullRequestIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -8,6 +8,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
+import { useRunLog } from '@/hooks/use-run-log';
 import { useRunWork } from '@/hooks/use-run-work';
 import { repoName, runTitle } from '@/lib/runs';
 import type { RunRecord } from '@/lib/types';
@@ -15,6 +16,7 @@ import type { RunRecord } from '@/lib/types';
 import { LogViewer } from './log-viewer';
 import { RunBatch } from './run-batch';
 import { RunDetails } from './run-details';
+import { RunFailure } from './run-failure';
 import { RunLinks } from './run-links';
 import { RunWork } from './run-work';
 import { StatusBadge } from './status-badge';
@@ -22,6 +24,30 @@ import { StatusBadge } from './status-badge';
 const RunWorkSection = ({ run }: { readonly run: RunRecord }) => {
   const work = useRunWork({ id: run.id, live: run.status === 'running' });
   return <RunWork work={work} />;
+};
+
+const RunBody = ({
+  run,
+  now,
+  follow,
+  onFollowChange,
+}: {
+  readonly run: RunRecord;
+  readonly now: number;
+  readonly follow: boolean;
+  readonly onFollowChange: (follow: boolean) => void;
+}) => {
+  const log = useRunLog({ id: run.id, live: run.status === 'running' });
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-4 pb-6 sm:px-6">
+      <RunFailure run={run} lines={log.lines ?? []} />
+      <RunLinks run={run} />
+      <RunWorkSection run={run} />
+      <RunBatch run={run} now={now} />
+      <RunDetails run={run} now={now} />
+      <LogViewer run={run} log={log} follow={follow} onFollowChange={onFollowChange} />
+    </div>
+  );
 };
 
 export const RunSheet = ({
@@ -72,22 +98,7 @@ export const RunSheet = ({
             {repoName(run.repo)} · {run.issue === null ? 'brief' : `issue #${run.issue.number}`}
           </SheetDescription>
         </SheetHeader>
-        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-4 pb-6 sm:px-6">
-          {run.error === null ? null : (
-            <div
-              role="alert"
-              className="flex gap-2.5 rounded-lg border border-status-failed/30 bg-status-failed/8 p-3 text-sm text-status-failed"
-            >
-              <AlertCircleIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <pre className="font-sans break-words whitespace-pre-wrap">{run.error}</pre>
-            </div>
-          )}
-          <RunLinks run={run} />
-          <RunWorkSection run={run} />
-          <RunBatch run={run} now={now} />
-          <RunDetails run={run} now={now} />
-          <LogViewer run={run} follow={follow} onFollowChange={onFollowChange} />
-        </div>
+        <RunBody run={run} now={now} follow={follow} onFollowChange={onFollowChange} />
       </SheetContent>
     )}
   </Sheet>

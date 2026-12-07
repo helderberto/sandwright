@@ -1,3 +1,4 @@
+import type { RunRecord } from '@/lib/types';
 import { makeRun } from '@/test-support/make-run';
 import { render, screen } from '@/test-support/render';
 
@@ -14,10 +15,18 @@ const LINES = [
   'sandwright: exit 1: npm test',
 ];
 
-const renderViewer = () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ lines: LINES })));
-  return render(<LogViewer run={makeRun()} follow={false} onFollowChange={() => undefined} />);
-};
+const renderViewer = ({
+  run = makeRun(),
+  lines = LINES,
+}: { readonly run?: RunRecord; readonly lines?: readonly string[] } = {}) =>
+  render(
+    <LogViewer
+      run={run}
+      log={{ lines, failed: false }}
+      follow={false}
+      onFollowChange={() => undefined}
+    />,
+  );
 
 describe('LogViewer', () => {
   it('shows agent text, a folded tool call and a check result as steps', async () => {
@@ -51,5 +60,20 @@ describe('LogViewer', () => {
     await user.click(screen.getByRole('button', { name: 'Raw' }));
 
     expect(screen.getByText('Check npm test: failed, exit 1')).toBeDefined();
+  });
+
+  it('says a finished run with no log failed before its agent started', () => {
+    renderViewer({ run: makeRun({ status: 'failed' }), lines: [] });
+
+    expect(screen.getByText('No log: the run failed before its agent started.')).toBeDefined();
+    expect(screen.queryByText(/last 0 lines/)).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'Follow the log' })).toBeNull();
+  });
+
+  it('waits for the log of a running run, and offers to follow it', () => {
+    renderViewer({ run: makeRun({ status: 'running' }), lines: [] });
+
+    expect(screen.getByText('Nothing logged yet.')).toBeDefined();
+    expect(screen.getByRole('switch', { name: 'Follow the log' })).toBeDefined();
   });
 });
