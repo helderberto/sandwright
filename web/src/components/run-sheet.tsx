@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/sheet';
 import { useRunLog } from '@/hooks/use-run-log';
 import { useRunWork } from '@/hooks/use-run-work';
+import type { ResolveRuns } from '@/lib/run-actions';
 import { repoName, runTitle } from '@/lib/runs';
 import type { RunRecord } from '@/lib/types';
 
@@ -20,6 +21,7 @@ import { RunDetails } from './run-details';
 import { RunFailure } from './run-failure';
 import { RunLinks } from './run-links';
 import { RunPasses } from './run-passes';
+import { RunResolve } from './run-resolve';
 import { RunWork } from './run-work';
 import { StatusBadge } from './status-badge';
 
@@ -33,16 +35,19 @@ const RunBody = ({
   now,
   follow,
   onFollowChange,
+  onResolve,
 }: {
   readonly run: RunRecord;
   readonly now: number;
   readonly follow: boolean;
   readonly onFollowChange: (follow: boolean) => void;
+  readonly onResolve: ResolveRuns | null;
 }) => {
   const log = useRunLog({ id: run.id, live: run.status === 'running' });
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-4 pb-6 sm:px-6">
       <RunFailure run={run} lines={log.lines ?? []} />
+      <RunResolve run={run} onResolve={onResolve} />
       <ResolvedReason run={run} className="text-sm" />
       <RunLinks run={run} />
       <RunWorkSection run={run} />
@@ -61,6 +66,7 @@ export const RunSheet = ({
   follow,
   onFollowChange,
   onClose,
+  onResolve = null,
 }: {
   readonly run: RunRecord | null;
   readonly open: boolean;
@@ -68,6 +74,7 @@ export const RunSheet = ({
   readonly follow: boolean;
   readonly onFollowChange: (follow: boolean) => void;
   readonly onClose: () => void;
+  readonly onResolve?: ResolveRuns | null;
 }) => (
   <Sheet
     open={open && run !== null}
@@ -103,7 +110,13 @@ export const RunSheet = ({
             {repoName(run.repo)} · {run.issue === null ? 'brief' : `issue #${run.issue.number}`}
           </SheetDescription>
         </SheetHeader>
-        <RunBody run={run} now={now} follow={follow} onFollowChange={onFollowChange} />
+        <RunBody
+          run={run}
+          now={now}
+          follow={follow}
+          onFollowChange={onFollowChange}
+          onResolve={onResolve}
+        />
       </SheetContent>
     )}
   </Sheet>

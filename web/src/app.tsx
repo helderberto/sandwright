@@ -10,6 +10,7 @@ import { RunToolbar } from '@/components/run-toolbar';
 import { CauseGroups } from '@/components/cause-groups';
 import { RunsPanel } from '@/components/runs-panel';
 import { ShortcutsDialog } from '@/components/shortcuts-dialog';
+import { Toasts } from '@/components/toasts';
 import { ErrorState, ListSkeleton } from '@/components/states';
 import { SummarySkeleton, SummaryStrip } from '@/components/summary-strip';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
@@ -25,7 +26,9 @@ import { useProjectParam } from '@/hooks/use-project-param';
 import { useRunNotifications } from '@/hooks/use-run-notifications';
 import { useRuns } from '@/hooks/use-runs';
 import { useTheme } from '@/hooks/use-theme';
+import { useToasts } from '@/hooks/use-toasts';
 import { attentionCount } from '@/lib/notify';
+import { createResolve, readCsrfToken } from '@/lib/run-actions';
 import { filterByProject, listProjects, projectsFrom } from '@/lib/projects';
 import { filterRuns, groupByBatch, isRunTab, RUN_TABS, tabCounts, type RunTab } from '@/lib/runs';
 
@@ -34,6 +37,8 @@ export const App = () => {
   const health = useHealth();
   const theme = useTheme();
   const notifications = useNotificationSettings();
+  const toaster = useToasts();
+  const onResolve = createResolve({ token: readCsrfToken(), show: toaster.show });
   const [tab, setTab] = useState<RunTab>('all');
   const [query, setQuery] = useState('');
   const [projectParam, setProject] = useProjectParam();
@@ -118,6 +123,7 @@ export const App = () => {
                     <CauseGroups
                       runs={filterRuns(projectRuns ?? [], { tab: value, query })}
                       onOpen={openRun}
+                      onResolve={onResolve}
                     />
                   ) : null}
                   {runs === null ? (
@@ -159,7 +165,9 @@ export const App = () => {
         onClose={() => {
           setSheetOpen(false);
         }}
+        onResolve={onResolve}
       />
+      <Toasts toasts={toaster.toasts} onDismiss={toaster.dismiss} />
     </TooltipProvider>
   );
 };
