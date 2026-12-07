@@ -1,8 +1,9 @@
 import { shortRunId } from '#/shared';
 
+import { reviewState } from './reviews';
 import type { RunRecord, RunStatus } from './types';
 
-export type RunTab = 'all' | 'running' | 'finished' | 'attention';
+export type RunTab = 'all' | 'running' | 'finished' | 'attention' | 'reviews';
 
 export interface RunSummary {
   readonly running: number;
@@ -51,6 +52,7 @@ const TAB_TESTS: Readonly<Record<RunTab, (run: RunRecord) => boolean>> = {
   running: (run) => isActive(run.status),
   finished: (run) => !isActive(run.status),
   attention: needsAttention,
+  reviews: (run) => reviewState(run) !== null,
 };
 
 export const matchesTab = (run: RunRecord, tab: RunTab): boolean => TAB_TESTS[tab](run);
@@ -91,11 +93,15 @@ export const attentionBreakdown = (runs: readonly RunRecord[]): string =>
 export const totalCommits = (runs: readonly RunRecord[]): number =>
   runs.reduce((sum, run) => sum + (run.commits ?? 0), 0);
 
-export const RUN_TABS: readonly RunTab[] = ['all', 'running', 'finished', 'attention'];
+export const RUN_TABS: readonly RunTab[] = ['all', 'running', 'finished', 'attention', 'reviews'];
 
 export const isRunTab = (value: string): value is RunTab => RUN_TABS.some((tab) => tab === value);
 
 export const tabCounts = (runs: readonly RunRecord[]): Readonly<Record<RunTab, number>> =>
-  Object.fromEntries(
-    RUN_TABS.map((tab) => [tab, runs.filter((run) => matchesTab(run, tab)).length]),
-  ) as Record<RunTab, number>;
+  ({
+    ...Object.fromEntries(
+      RUN_TABS.map((tab) => [tab, runs.filter((run) => matchesTab(run, tab)).length]),
+    ),
+    // The Reviews tab counts what is under review now, not every review.
+    reviews: runs.filter((run) => reviewState(run) === 'reviewing').length,
+  }) as Record<RunTab, number>;

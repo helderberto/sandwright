@@ -56,6 +56,8 @@ export interface ActionDeps {
   // Takes the start lock for a run id: its path, or null when another start holds it.
   readonly lockStart: (runId: string) => Promise<string | null>;
   readonly unlockStart: (path: string) => Promise<void>;
+  // Opens the run's pull request as it is, without merging: its url.
+  readonly publishRun: (record: RunRecord) => Promise<string>;
   readonly fileExists: (path: string) => boolean;
   readonly now: () => Date;
 }

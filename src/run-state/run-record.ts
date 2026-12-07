@@ -10,12 +10,23 @@ import {
   type RunRecord,
   type RunResume,
 } from '#/shared';
+import { REVIEW_NOT_PASSED } from './constants.ts';
 import { endOpenPasses } from './pass-record.ts';
 import { enteredPhase } from './phase-record.ts';
 
 type RecordedJob = Pick<
   Job,
-  'name' | 'repo' | 'branch' | 'brief' | 'model' | 'sandbox' | 'maxIterations' | 'issue' | 'logPath'
+  | 'name'
+  | 'repo'
+  | 'branch'
+  | 'brief'
+  | 'model'
+  | 'sandbox'
+  | 'maxIterations'
+  | 'issue'
+  | 'logPath'
+  | 'review'
+  | 'reviewModel'
 >;
 
 export const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running, RUN_STATUS.paused];
@@ -78,6 +89,7 @@ export const queuedRecord = ({
   activity: null,
   waitingFor: null,
   reviews: [],
+  reviewModel: job.review ? job.reviewModel : null,
 });
 
 export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord =>
@@ -86,8 +98,6 @@ export const startedRecord = ({ record, now }: { record: RunRecord; now: string 
     entry: { phase: RUN_PHASE.setup, detail: null },
     now,
   });
-
-const REVIEW_NOT_PASSED = 'Review not passed';
 
 const outcomeError = (outcome: Outcome | Error) => {
   if (outcome instanceof Error) {

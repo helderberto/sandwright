@@ -9,7 +9,13 @@ import { batchStamp } from '#/job';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { pausePath } from '#/pause';
 import { parseRunArgs } from '#/plan';
-import { batchRunIdsSync, createSaveRecord, pruneRunRecords } from '#/run-state';
+import {
+  batchRunIdsSync,
+  createSaveRecord,
+  notPassedFindings,
+  pruneRunRecords,
+  readRunRecord,
+} from '#/run-state';
 import { createSandcastleAsker, createSandcastleRunner } from '#/runners';
 import { formatSummary } from '#/summary';
 import { agentLogin } from './agent-env.ts';
@@ -76,15 +82,21 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     console.log('No open agent-ready issues with every blocker closed.');
     return 0;
   }
+  const lineage = lineageFromEnv(process.env);
+  // Read before this run's record replaces it: a continue keeps the branch, so the id too.
+  const findings =
+    lineage?.kind === 'continue'
+      ? notPassedFindings(await readRunRecord({ dir: MACHINE_PATHS.runsDir, id: lineage.runId }))
+      : [];
   const run = { batchId: stamp, pid: process.pid, now: new Date().toISOString() };
   const items = batchRecords({
-    jobs,
+    jobs: jobs.map((job) => ({ ...job, findings })),
     run: {
       ...run,
       base: await readBase(tools.git),
       merge: plan.merge,
       budget,
-      lineage: lineageFromEnv(process.env),
+      lineage,
       resume: resumeFromEnv(process.env),
     },
   });

@@ -22,6 +22,7 @@ const fakeDeps = (record: RunRecord, git: Readonly<Record<string, string>> = {})
   lockStart: unexpected,
   unlockStart: unexpected,
   fileExists: () => true,
+  publishRun: vi.fn(async () => 'https://github.com/me/app/pull/7'),
   now: () => new Date('2026-12-05T11:02:03.000Z'),
 });
 
@@ -82,5 +83,23 @@ describe('performWrite', () => {
       expect.objectContaining({ resolvedReason: 'fixed' }),
     );
     expect(undo).toEqual({ ok: false, reason: `${id} isn't resolved. Nothing to undo.` });
+  });
+
+  it('approves a run whose review did not pass, publishing it as is', async () => {
+    const deps = fakeDeps(
+      runRecord({
+        status: 'incomplete',
+        error: 'Review not passed',
+        issue: { number: 41, title: 'Fix login' },
+      }),
+    );
+
+    const result = await performWrite({ action: 'approve', id, body: {} }, deps);
+
+    expect(result).toMatchObject({ ok: true });
+    expect(deps.publishRun).toHaveBeenCalledTimes(1);
+    expect(deps.writeRecord).toHaveBeenCalledWith(
+      expect.objectContaining({ prUrl: 'https://github.com/me/app/pull/7' }),
+    );
   });
 });

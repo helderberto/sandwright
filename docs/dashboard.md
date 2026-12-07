@@ -9,7 +9,7 @@ sandwright dashboard --lan        # also open it on your phone, on the same Wi-F
 sandwright dashboard --watch      # restart by itself after you update sandwright
 ```
 
-It never publishes a run. On this machine only, it can stop, retry, continue, discard and resolve runs, through the same code as the commands. You can open it before, during or after a batch, in another terminal. Build its page once with `npm run dashboard:build` in the sandwright folder, and again after each update.
+It publishes a run only when you approve it over its reviewer. On this machine only, it can stop, retry, continue, discard, resolve and approve runs, through the same code as the commands. You can open it before, during or after a batch, in another terminal. Build its page once with `npm run dashboard:build` in the sandwright folder, and again after each update.
 
 ## Use it
 
@@ -17,7 +17,7 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
 
 - **The summary** counts runs that are running, queued, done, and need attention, and gives the landed rate. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, what the runs needing attention are, and how many merged of how many finished. [The summary window](#the-summary-window) says which runs it counts.
 - **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one. While a run is running, it also shows its phase and, while the agent works, its latest step, as [Phases](#phases) explains. A queued run says what it waits for.
-- **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues, and the start of a run's short id. Each row shows its short id with a copy button, and the copy-command buttons use it.
+- **The tabs** filter by All, Running, Finished and Needs attention. **Reviews** lists the runs a reviewer read, as [the Reviews tab](#the-reviews-tab) explains. **The search** matches names, branches, repos and issues, and the start of a run's short id. Each row shows its short id with a copy button, and the copy-command buttons use it.
 - **Long histories come in pages.** The list shows the newest 50 finished runs, and **Show more** adds 50 more. Running, queued and needs-attention runs always show. The tabs and search apply first, so a search finds a run beyond the first page. The tab counts and the summary ignore the page limit. The header's display menu, or the Display group in [Settings](#settings), sets the page size: 50, 100, 200 or 500 runs, kept in the browser.
 - **The projects rail**, or **the Project menu** on a narrow screen, shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path. A link to a repo with no runs says so, with a link to all projects. [The projects rail](#the-projects-rail) says what else it shows.
 - **A run's drawer** opens on click. It shows what you need to judge the run:
@@ -30,7 +30,7 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
     | Incomplete: its checks failed, or it ran out of passes | `sandwright continue <id>` |
     | Stopped or interrupted | `sandwright continue <id>` |
 
-  - **Actions**, the ones the run allows now, as `allowedActions` lists: **Stop** and **Stop batch** for a queued or running run, **Retry**, **Continue** with 10 more passes, and **Discard**. Discard takes two steps: the first lists the commits that would be lost and deletes nothing, and **Discard for good** deletes the branch, any leftover worktree and the run record. Remote branches and pull requests are never touched.
+  - **Actions**, the ones the run allows now, as `allowedActions` lists: **Stop** and **Stop batch** for a queued or running run, **Retry**, **Continue** with 10 more passes, **Discard**, and **Approve anyway** for an issue run whose review did not pass. Discard takes two steps: the first lists the commits that would be lost and deletes nothing, and **Discard for good** deletes the branch, any leftover worktree and the run record. Remote branches and pull requests are never touched.
   - **Resolve**, for a run that needs attention, with an optional reason, such as `fixed in 0.10.1`. The run leaves Needs attention and keeps its branch, as with `sandwright resolve`.
   - **Copy for Claude** copies one block to paste into Claude Code: the run id, the task, the repo, the branch, the error, the failed check if any, the last 80 log lines, the log path and the suggested commands. Secrets are masked as in the logs.
   - **Earlier tries** of its task, each with its outcome and time, and for a superseded run, what replaced it. [Needs attention](#needs-attention) explains both.
@@ -40,7 +40,7 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
   - **Details:** its branch, repo, brief and log paths, model, times and process, and the tokens its agent used, when the agent reports them.
   - **Phases:** each phase the run went through, and how long it took.
   - **Passes:** each time the agent was started, with why: the first pass, a check that failed, the reviewer's findings, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output or the findings. Prompts are masked like the log.
-  - **Review:** each [review](./check-and-merge.md#review) round, with its verdict and findings. Findings are the reviewer agent's text: shown as plain, untrusted text, and masked like the log.
+  - **Review:** each [review](./check-and-merge.md#review) round in order, with its verdict and its findings grouped by file. Once the run has a pull request, each finding links to its line in the diff. Findings are the reviewer agent's text: shown as plain, untrusted text, never as HTML, and masked like the log.
   - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read. A finished run has no Follow switch, and one with no log says "No log: the run failed before its agent started".
 - **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error's cause and action, the raw error behind **Details**. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Retry all**, **Resolve all** and **Discard all** act on every run of the group that allows it, after you confirm the count, as in "Retry 3 runs?". Resolve all takes one optional reason. Discard all deletes without listing the commits first.
 - **Each action shows its result** in a toast at the bottom right. A refusal, such as resolving a run that's already resolved, shows its reason and stays until you dismiss it.
@@ -51,6 +51,20 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
 </picture>
 
 Runs started before this version show no batch, work, usage or passes: their records don't hold them.
+
+### The Reviews tab
+
+The Reviews tab lists each run a [reviewer](./check-and-merge.md#review) read, latest first. Its count is the reviews in progress.
+
+- **Each row** shows the run, its issue, the round, as in `1/2`, the verdict, the reviewer's model, the number of findings in the last round, and how long ago. A click opens the run's drawer, with its findings and every round.
+- **The verdict** is Reviewing, Approved, Changes requested or Not passed. Changes requested means the agent is working on the findings. Not passed means 2 rounds ended without approval.
+- **The Verdict menu** keeps one verdict. The project and the search apply as on the other tabs.
+- **A review that did not pass** also shows in Needs attention. Its drawer offers these actions:
+  - **Continue** starts a new run on its branch, whose first pass gets the last findings.
+  - **Approve anyway** opens its pull request as it is, without merging, after you confirm. The run is then resolved. Only an issue run has it: merge a brief run's branch yourself.
+  - **Discard** deletes its branch, as for any run.
+
+It reads the rounds the review loop writes to each run's record, like every other tab. For runs from before this version, the reviewer column shows the run's own model.
 
 ### The summary window
 
@@ -246,7 +260,7 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 | `Enter` or `o` | open the selected run |
 | `Esc` | close the run, or clear the search |
 | `/` | search |
-| `1` `2` `3` `4` | All, Running, Finished, Needs attention |
+| `1` `2` `3` `4` `5` | All, Running, Finished, Needs attention, Reviews |
 | `f` | follow the log on or off |
 | `c` | copy the selected run's branch |
 | `p` | open its pull request |
@@ -382,13 +396,14 @@ flowchart LR
 | `POST /api/runs/<id>/retry` | body `{}`: the same answers, with the new run's `pid` and `logPath` |
 | `POST /api/runs/<id>/continue` | body `{ "iterations": 10 }` or `{}`, up to 100: the same answers as retry |
 | `POST /api/runs/<id>/discard` | body `{ "confirm": true }` deletes. Without it, a preview: `{ "ok": true, "applied": false, "commits": ["a1b2c3d Add login"], "message" }` |
+| `POST /api/runs/<id>/approve` | body `{}`: opens the pull request of a run whose review did not pass, and resolves it. The same answers as resolve |
 
 A `POST` must pass the write guard below. Any other method gets a 405.
 
 ### Security
 
 - **Local by default.** The server listens on `127.0.0.1` only, and answers only requests addressed to `localhost` or `127.0.0.1` on its port. A website that points its own name at your machine gets a 403.
-- **Writes behind a guard.** It can't publish anything. It can stop, retry, continue, discard, resolve and unresolve runs, through the same code as the commands, and only when each request passes every check:
+- **Writes behind a guard.** It publishes only a run you approve over its reviewer. It can stop, retry, continue, discard, resolve, unresolve and approve runs, through the same code as the commands, and only when each request passes every check:
   - It's a `POST`, and the dashboard isn't in LAN mode. With `--lan`, every write answers 403, so the phone page has no action buttons.
   - Its `Origin` is exactly `http://localhost:<port>` or `http://127.0.0.1:<port>`.
   - It carries the token made on each start, in the `X-Sandwright-CSRF` header. The server puts the token in the page it sends, so only the dashboard's own page knows it. After a restart, reload the page.

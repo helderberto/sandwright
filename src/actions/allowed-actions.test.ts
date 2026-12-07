@@ -37,6 +37,28 @@ describe('allowedActions', () => {
     expect(allowedActions(runRecord({ status: 'done' }), dead)).toEqual(['retry', 'discard']);
   });
 
+  it('offers an approval to an issue run whose review did not pass', () => {
+    const record = runRecord({
+      status: 'incomplete',
+      error: 'Review not passed',
+      issue: { number: 41, title: 'Fix login' },
+    });
+
+    expect(allowedActions(record, dead)).toEqual([
+      'continue',
+      'retry',
+      'discard',
+      'approve',
+      'resolve',
+    ]);
+  });
+
+  it('offers no approval to a brief run, which has nothing to publish to', () => {
+    const record = runRecord({ status: 'incomplete', error: 'Review not passed' });
+
+    expect(allowedActions(record, dead)).not.toContain('approve');
+  });
+
   it('offers no retry to a run with a pull request, which a retry would open twice', () => {
     const record = runRecord({ status: 'done', prUrl: 'https://github.com/me/app/pull/9' });
 
