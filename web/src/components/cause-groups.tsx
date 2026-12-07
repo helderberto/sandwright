@@ -1,16 +1,60 @@
 import { groupCommands, sameCauseGroups, type CauseGroup } from '@/lib/same-cause';
+import type { ActOnRuns, ResolveRuns } from '@/lib/run-actions';
 import { runTitle } from '@/lib/runs';
-import type { RunRecord } from '@/lib/types';
+import type { RunAction, RunRecord } from '@/lib/types';
 
+import { ConfirmAction } from './confirm-action';
 import { CopyButton } from './copy-button';
+import { ResolveForm } from './resolve-form';
+import { RunErrorCause } from './run-error-cause';
+
+const allowing = (runs: readonly RunRecord[], action: RunAction) =>
+  runs.filter((run) => run.allowedActions.includes(action)).map((run) => run.id);
+
+const runsLabel = (count: number) => (count === 1 ? '1 run' : `${count} runs`);
+
+const BulkActions = ({
+  runs,
+  onBulk,
+}: {
+  readonly runs: readonly RunRecord[];
+  readonly onBulk: ActOnRuns;
+}) => {
+  const retryable = allowing(runs, 'retry');
+  const discardable = allowing(runs, 'discard');
+  return (
+    <div className="flex flex-wrap gap-2">
+      {retryable.length === 0 ? null : (
+        <ConfirmAction
+          label={`Retry all ${retryable.length}`}
+          question={`Retry ${runsLabel(retryable.length)}?`}
+          onConfirm={() => onBulk({ action: 'retry', ids: retryable })}
+        />
+      )}
+      {discardable.length === 0 ? null : (
+        <ConfirmAction
+          label={`Discard all ${discardable.length}`}
+          question={`Discard ${runsLabel(discardable.length)}? Their branches and unmerged commits are deleted.`}
+          onConfirm={() => onBulk({ action: 'discard', ids: discardable })}
+        />
+      )}
+    </div>
+  );
+};
 
 const Group = ({
   group,
   onOpen,
+  onResolve,
+  onBulk,
 }: {
   readonly group: CauseGroup;
   readonly onOpen: (id: string) => void;
+  readonly onResolve: ResolveRuns | null;
+  readonly onBulk: ActOnRuns | null;
 }) => {
+  const resolvable = allowing(group.runs, 'resolve');
+  const [first] = group.runs;
   const title = `${group.runs.length} runs, same cause`;
   const commands = groupCommands(group);
   const count = commands === '' ? 0 : commands.split('\n').length;
@@ -29,9 +73,11 @@ const Group = ({
           />
         )}
       </div>
-      <pre className="font-sans text-sm break-words whitespace-pre-wrap text-status-failed">
-        {group.error}
-      </pre>
+      {first === undefined ? null : (
+        <div className="text-status-failed">
+          <RunErrorCause run={first} />
+        </div>
+      )}
       <ul className="flex flex-wrap gap-1.5">
         {group.runs.map((run) => (
           <li key={run.id}>
@@ -47,6 +93,14 @@ const Group = ({
           </li>
         ))}
       </ul>
+      {onResolve === null || resolvable.length === 0 ? null : (
+        <ResolveForm
+          label={`Resolve all ${resolvable.length}`}
+          confirm={`Resolve ${runsLabel(resolvable.length)}?`}
+          onResolve={(reason) => onResolve(resolvable, reason)}
+        />
+      )}
+      {onBulk === null ? null : <BulkActions runs={group.runs} onBulk={onBulk} />}
     </section>
   );
 };
@@ -55,15 +109,26 @@ const Group = ({
 export const CauseGroups = ({
   runs,
   onOpen,
+  onResolve = null,
+  onBulk = null,
 }: {
   readonly runs: readonly RunRecord[];
   readonly onOpen: (id: string) => void;
+  // Null when the dashboard can't write, as in LAN mode.
+  readonly onResolve?: ResolveRuns | null;
+  readonly onBulk?: ActOnRuns | null;
 }) => {
   const groups = sameCauseGroups(runs);
   return groups.length === 0 ? null : (
     <div className="flex flex-col gap-3">
       {groups.map((group) => (
-        <Group key={group.runs[0]?.id} group={group} onOpen={onOpen} />
+        <Group
+          key={group.runs[0]?.id}
+          group={group}
+          onOpen={onOpen}
+          onResolve={onResolve}
+          onBulk={onBulk}
+        />
       ))}
     </div>
   );

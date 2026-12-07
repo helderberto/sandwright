@@ -17,3 +17,5 @@ The cookie isn't `Secure`, because the LAN link is plain HTTP. Anyone who can re
 Considered: HTTPS with a self-signed certificate. Phones warn on every visit, and setting up a trusted local certificate is more than this view is worth.
 
 Also considered: a fixed token in the machine config. It would outlive the session and end up in screenshots and shell history. A token that ends with the process doesn't.
+
+Note, 2026-12-07: [ADR 0014](./0014-dashboard-write-guard.md) replaces what this record says about the dashboard only reading. The dashboard may now resolve runs, on loopback only, behind a write guard.

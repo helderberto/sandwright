@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { errorExcerpt } from '@/lib/format';
+import { pausedText } from '@/lib/plan-limit';
 import { repoName, runTitle } from '@/lib/runs';
 import type { RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -10,7 +11,9 @@ import { cn } from '@/lib/utils';
 import { BranchNode } from './branch-graph';
 import { CopyButton } from './copy-button';
 import { ResolvedBadge, ResolvedReason } from './resolved-badge';
+import { RunProgress } from './run-progress';
 import { RunTime } from './run-time';
+import { EarlierTries, SupersededBadge } from './run-tries';
 import { STATUS_STYLES } from './status';
 import { StatusBadge } from './status-badge';
 
@@ -110,14 +113,15 @@ export const RunRow = ({
             <div className="flex shrink-0 flex-col items-end gap-1 lg:hidden">
               <StatusBadge status={run.status} />
               <ResolvedBadge run={run} />
+              <SupersededBadge run={run} />
             </div>
           </div>
           <Meta run={run} />
           <ResolvedReason run={run} className="mt-1.5" />
-          {run.status === 'running' && run.currentPass !== null ? (
-            <p className="mt-1 text-xs text-status-running tabular-nums">
-              {`pass ${run.currentPass} of ${run.maxIterations}`}
-            </p>
+          <EarlierTries run={run} className="mt-1" />
+          <RunProgress run={run} now={now} />
+          {run.status === 'paused' ? (
+            <p className="mt-1 text-xs text-status-queued tabular-nums">{pausedText(run)}</p>
           ) : null}
           {run.error !== null && run.status !== 'done' ? (
             <p
@@ -140,6 +144,7 @@ export const RunRow = ({
         <div className="hidden flex-col items-start gap-1 lg:flex">
           <StatusBadge status={run.status} />
           <ResolvedBadge run={run} />
+          <SupersededBadge run={run} />
         </div>
         <span className="hidden truncate pt-0.5 text-sm text-muted-foreground lg:block">
           {run.model}

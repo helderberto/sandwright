@@ -1,15 +1,18 @@
 import { execFile } from 'node:child_process';
 import { styleText } from 'node:util';
-import { holdStartLock, lineageFromEnv, startLockFromEnv } from '#/actions';
-import { checkCopyPaths, findBriefs, loadConfig, resolvePlan } from '#/config';
+import { newBatch, trackBatch } from '#/batches';
+import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
+import { checkCopyPaths, findBriefs, loadConfig, resolveBudget, resolvePlan } from '#/config';
 import { DOCTOR_HINT, isSetupError } from '#/doctor';
 import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
+import { pausePath } from '#/pause';
 import { parseRunArgs } from '#/plan';
 import { batchRunIdsSync, createSaveRecord, pruneRunRecords } from '#/run-state';
 import { createSandcastleAsker, createSandcastleRunner } from '#/runners';
 import { formatSummary } from '#/summary';
+import { agentLogin } from './agent-env.ts';
 import { enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
@@ -36,6 +39,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       ? cli.briefs
       : await findBriefs(cli.repo);
   const plan = resolvePlan({ cli: { ...cli, briefs }, ...config });
+  const budget = resolveBudget({ cli, ...config });
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
   const runner = createSandcastleRunner(secrets);
@@ -79,8 +83,9 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       ...run,
       base: await readBase(tools.git),
       merge: plan.merge,
-      budgetMs: plan.budgetMs,
+      budget,
       lineage: lineageFromEnv(process.env),
+      resume: resumeFromEnv(process.env),
     },
   });
   stopOnCtrlC({
@@ -92,12 +97,32 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
         : () => items.map(({ record }) => record.id),
     },
   });
+  const batch = trackBatch({
+    dir: MACHINE_PATHS.batchesDir,
+    batch: newBatch({
+      id: stamp,
+      pid: process.pid,
+      cwd: process.cwd(),
+      argv,
+      options: {
+        parallel: plan.parallel,
+        merge: plan.merge,
+        budgetMs: plan.budgetMs,
+        watch: cli.watch,
+      },
+      runIds: items.map(({ record }) => record.id),
+      resume: resumeFromEnv(process.env),
+      now: run.now,
+    }),
+    warn: console.warn,
+  });
+  process.prependOnceListener('SIGINT', batch.stop);
   const signal =
     plan.budgetMs === null
       ? controller.signal
       : AbortSignal.any([controller.signal, AbortSignal.timeout(plan.budgetMs)]);
 
-  const save = createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn });
+  const save = batch.save(createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn }));
   await pruneRunRecords({ dir: MACHINE_PATHS.runsDir }).catch(() => []);
   await Promise.all(items.map(({ record }) => save(record)));
   await queued();
@@ -119,6 +144,14 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     controlDir: MACHINE_PATHS.controlDir,
     landing: { tools, secrets: Object.values(secrets), merge: plan.merge },
     slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
+    landed: batch.landed,
+    pause: {
+      path: pausePath({
+        dir: MACHINE_PATHS.pausesDir,
+        agent: 'claude',
+        login: agentLogin(secrets),
+      }),
+    },
   };
   const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
   if (cli.watch) {
@@ -127,7 +160,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     );
   }
   const reports = await keepingAwake(awake, () =>
-    cli.watch
+    (cli.watch
       ? watchRuns({
           watch: {
             plan,
@@ -135,14 +168,16 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
             batchId: stamp,
             pollMs,
             dailyBudgetMs: cli.dailyBudgetMs,
+            budget,
             log: console.log,
             warn: console.warn,
           },
           context,
         })
-      : runItems({ items, limit: plan.parallel, since: run.now, context }),
+      : runItems({ items, limit: plan.parallel, since: run.now, context })
+    ).finally(batch.end),
   );
-  console.log(formatSummary(reports).join('\n'));
+  console.log(formatSummary(reports, budget).join('\n'));
   if (reports.some(({ outcome }) => outcome instanceof Error && isSetupError(outcome.message))) {
     console.log(DOCTOR_HINT);
   }

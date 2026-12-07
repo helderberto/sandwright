@@ -5,7 +5,6 @@ import {
   queuedRecord,
   runId,
   startedRecord,
-  withLiveness,
 } from './run-record.ts';
 
 const job: Pick<
@@ -30,8 +29,9 @@ const queued = queuedRecord({
     pid: 4242,
     now: '2026-12-05T09:30:00.000Z',
     base: { branch: 'main', sha: 'abc123' },
-    batch: { position: 2, size: 8, merge: false, budgetEndsAt: null },
+    batch: { position: 2, size: 8, merge: false, budgetEndsAt: null, budget: null },
     lineage: null,
+    resume: null,
   },
 });
 const running = startedRecord({ record: queued, now: '2026-12-05T09:31:00.000Z' });
@@ -67,13 +67,22 @@ describe('queuedRecord', () => {
       pid: 4242,
       issueUrl: null,
       base: { branch: 'main', sha: 'abc123' },
-      batch: { position: 2, size: 8, merge: false, budgetEndsAt: null },
+      batch: { position: 2, size: 8, merge: false, budgetEndsAt: null, budget: null },
       lineage: null,
+      resume: null,
       usage: null,
       resolvedAt: null,
       resolvedReason: null,
+      resumesAt: null,
       currentPass: null,
       passes: [],
+      phase: null,
+      phaseSince: null,
+      phaseDetail: null,
+      timeline: [],
+      lastActivityAt: null,
+      activity: null,
+      waitingFor: null,
     });
   });
 
@@ -90,6 +99,7 @@ describe('queuedRecord', () => {
         base: null,
         batch: null,
         lineage: { kind: 'retry', runId: 'sandwright-42-sort-20261204-0930' },
+        resume: { count: 1, gapMs: 60_000 },
       },
     });
 
@@ -98,6 +108,7 @@ describe('queuedRecord', () => {
       issue: { number: 42, title: 'Sort' },
       issueUrl: 'https://github.com/me/app/issues/42',
       lineage: { kind: 'retry', runId: 'sandwright-42-sort-20261204-0930' },
+      resume: { count: 1, gapMs: 60_000 },
     });
   });
 });
@@ -206,22 +217,5 @@ describe('publishedRecord', () => {
 
   it('leaves a run that was not published as it is', () => {
     expect(publishedRecord({ record: done, pr: undefined })).toBe(done);
-  });
-});
-
-describe('withLiveness', () => {
-  it('marks an active record interrupted when its process is gone', () => {
-    expect(withLiveness({ record: running, isAlive: () => false }).status).toBe('interrupted');
-    expect(withLiveness({ record: queued, isAlive: () => false }).status).toBe('interrupted');
-  });
-
-  it('leaves an active record whose process lives', () => {
-    expect(withLiveness({ record: running, isAlive: (pid) => pid === 4242 })).toBe(running);
-  });
-
-  it('leaves a finished record, whatever its process', () => {
-    const done: RunRecord = { ...running, status: 'done' };
-
-    expect(withLiveness({ record: done, isAlive: () => false })).toBe(done);
   });
 });

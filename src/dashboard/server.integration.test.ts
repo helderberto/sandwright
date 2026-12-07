@@ -62,11 +62,20 @@ const record = ({
   base: null,
   batch: null,
   lineage: null,
+  resume: null,
   usage: null,
   resolvedAt: null,
   resolvedReason: null,
+  resumesAt: null,
   currentPass: null,
   passes: [],
+  phase: null,
+  phaseSince: null,
+  phaseDetail: null,
+  timeline: [],
+  lastActivityAt: null,
+  activity: null,
+  waitingFor: null,
   ...overrides,
 });
 
@@ -74,6 +83,7 @@ const setup = async (tempDir: string) => {
   const dirs = {
     runsDir: join(tempDir, 'runs'),
     logsDir: join(tempDir, 'logs'),
+    controlDir: join(tempDir, 'control'),
     distDir: join(tempDir, 'dist'),
   };
   await mkdir(dirs.logsDir, { recursive: true });
@@ -96,8 +106,8 @@ describe('dashboard server', () => {
 
     expect(JSON.parse(reply.body)).toEqual({
       runs: [
-        { ...newer, allowedActions: ['retry', 'discard'] },
-        { ...older, allowedActions: ['retry', 'discard'] },
+        { ...newer, allowedActions: ['retry', 'discard'], triage: expect.any(Object) },
+        { ...older, allowedActions: ['retry', 'discard'], triage: expect.any(Object) },
       ],
     });
   });

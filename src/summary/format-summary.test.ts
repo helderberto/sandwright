@@ -24,14 +24,30 @@ describe('formatSummary', () => {
     ]);
   });
 
-  it('says the budget ran out when the batch timed out', () => {
+  it('names the budget that ran out, and where it was set', () => {
     const timeout = new DOMException('The operation was aborted due to timeout', 'TimeoutError');
 
+    const [line] = formatSummary(
+      [{ job: { brief: '/w/c.md', branch: 'sandwright/c-s1', issue: null }, outcome: timeout }],
+      { ms: 2 * 60 * 60 * 1000, source: 'flag' },
+    );
+
+    expect(line).toBe(
+      "failed      c.md  sandwright/c-s1  The batch's time budget (2h, from --budget) ran out. Continue, to pick up from its branch",
+    );
+  });
+
+  it('reads a known error as its cause and action', () => {
     const [line] = formatSummary([
-      { job: { brief: '/w/c.md', branch: 'sandwright/c-s1', issue: null }, outcome: timeout },
+      {
+        job: { brief: '/w/c.md', branch: 'sandwright/c-s1', issue: null },
+        outcome: new Error('Agent idle for 600 seconds. Increase the idleTimeoutSeconds option.'),
+      },
     ]);
 
-    expect(line).toBe('failed      c.md  sandwright/c-s1  budget exceeded');
+    expect(line).toBe(
+      "failed      c.md  sandwright/c-s1  The agent went quiet for 10 min. Retry. If it repeats, check the machine's load",
+    );
   });
 
   it('names an issue run by its number and links its pull request', () => {
@@ -77,6 +93,33 @@ describe('formatSummary', () => {
     ).toEqual([
       'done        a.md  sandwright/a-s1  1 commit  merged into main',
       'done        a.md  sandwright/a-s1  1 commit  not merged: it conflicts',
+    ]);
+  });
+
+  it('reads a held branch and a conflicting pull request as their causes', () => {
+    const job = {
+      brief: '/p.md',
+      branch: 'sandwright/670-sort-s1',
+      issue: { number: 670, title: 'Sort' },
+    };
+
+    expect(
+      formatSummary([
+        {
+          job,
+          outcome: { commits: 2, completed: true },
+          pr: new Error('it changes .github/ci.yml: review the branch, then push it yourself'),
+        },
+        {
+          job,
+          outcome: { commits: 2, completed: true },
+          pr: 'https://github.com/me/app/pull/9',
+          merge: new Error("it doesn't merge cleanly into main: CONFLICT"),
+        },
+      ]),
+    ).toEqual([
+      'done        #670  sandwright/670-sort-s1  2 commits  not published: Held for your review. Read the branch, then push it yourself',
+      'done        #670  sandwright/670-sort-s1  2 commits  https://github.com/me/app/pull/9  not merged: Its pull request conflicts with main. sandwright run --pr 9',
     ]);
   });
 

@@ -10,9 +10,18 @@ export type Route =
   | { readonly kind: 'static'; readonly pathname: string }
   | { readonly kind: 'notFound' }
   | { readonly kind: 'badRequest' }
-  | { readonly kind: 'methodNotAllowed' };
+  | { readonly kind: 'methodNotAllowed' }
+  | { readonly kind: 'action'; readonly action: WriteAction; readonly id: string };
+
+export type WriteAction = (typeof WRITE_ACTIONS)[number] | 'stopBatch';
+
+const WRITE_ACTIONS = ['resolve', 'unresolve', 'stop', 'retry', 'continue', 'discard'] as const;
 
 const RUN_ROUTE = /^\/api\/runs\/([^/]+)\/(log|work)$/;
+
+const ACTION_ROUTE = /^\/api\/runs\/([^/]+)\/([^/]+)$/;
+
+const BATCH_STOP_ROUTE = /^\/api\/batches\/([^/]+)\/stop$/;
 
 // A page on another site can point a name it controls at 127.0.0.1; its requests carry that name.
 export const isAllowedHost = ({
@@ -61,6 +70,29 @@ const apiRoute = (url: URL): Route => {
     : { kind: 'log', id, lines: lineCount(url.searchParams.get('lines')) };
 };
 
+const isAction = (resource: string | undefined): resource is WriteAction =>
+  WRITE_ACTIONS.some((action) => action === resource);
+
+const matchAction = (pathname: string): { encoded: string; action: WriteAction | null } => {
+  const batch = BATCH_STOP_ROUTE.exec(pathname);
+  if (batch !== null) {
+    return { encoded: batch[1] ?? '', action: 'stopBatch' };
+  }
+  const [, encoded = '', action] = ACTION_ROUTE.exec(pathname) ?? [];
+  return { encoded, action: isAction(action) ? action : null };
+};
+
+const actionRoute = (url: string): Route => {
+  const { encoded, action } = matchAction(new URL(url, 'http://localhost').pathname);
+  if (action === null) {
+    return { kind: 'methodNotAllowed' };
+  }
+  const id = decode(encoded);
+  return id === null || !RUN_ID_PATTERN.test(id)
+    ? { kind: 'notFound' }
+    : { kind: 'action', action, id };
+};
+
 export const routeRequest = ({
   method,
   url,
@@ -68,6 +100,9 @@ export const routeRequest = ({
   method: string | undefined;
   url: string | undefined;
 }): Route => {
+  if (method === 'POST' && url?.startsWith('/') === true) {
+    return actionRoute(url);
+  }
   if (method !== 'GET') {
     return { kind: 'methodNotAllowed' };
   }

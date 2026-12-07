@@ -1,0 +1,98 @@
+import { explainError } from './explain-error.ts';
+
+describe('explainError', () => {
+  it('reads an idle agent in minutes, and says to retry', () => {
+    const cause = explainError({
+      error:
+        'Agent idle for 1800 seconds — no output received. Increase the idleTimeoutSeconds option to allow longer silences.',
+    });
+
+    expect(cause).toMatchObject({
+      title: 'The agent went quiet for 30 min',
+      action: "Retry. If it repeats, check the machine's load",
+    });
+    expect(cause.explanation).not.toContain('idleTimeoutSeconds');
+  });
+
+  it("names the budget's length and where it was set", () => {
+    const cause = explainError({
+      error: 'Budget exceeded',
+      budget: { ms: 2 * 60 * 60 * 1000, source: 'project' },
+    });
+
+    expect(cause).toMatchObject({
+      title: "The batch's time budget (2h, from the project config) ran out",
+      action: 'Continue, to pick up from its branch',
+    });
+    expect(cause.explanation).toContain('not your Claude plan');
+  });
+
+  it.each([
+    [{ ms: 90 * 60 * 1000, source: 'flag' }, '1h 30m, from --budget'],
+    [{ ms: 45 * 60 * 1000, source: 'machine' }, '45m, from the machine config'],
+  ] as const)('reads the budget %o as %s', (budget, text) => {
+    expect(explainError({ error: 'Budget exceeded', budget }).title).toContain(`(${text})`);
+  });
+
+  it('still explains a budget whose length the record lacks', () => {
+    expect(explainError({ error: 'Budget exceeded' }).title).toBe(
+      "The batch's time budget ran out",
+    );
+  });
+
+  it.each(['Stopped with sandwright stop', 'Stopped with Ctrl-C'])(
+    'reads "%s" as yours',
+    (error) => {
+      expect(explainError({ error })).toMatchObject({
+        title: 'You stopped it',
+        action: 'Continue, or discard',
+      });
+    },
+  );
+
+  it.each([
+    'Not published: it changes .github/workflows/ci.yml: review the branch, then push it yourself',
+    'Not published: it adds what looks like a secret to src/a.ts: review the branch, then push it yourself',
+  ])('holds "%s" for review', (error) => {
+    expect(explainError({ error })).toMatchObject({
+      title: 'Held for your review',
+      action: 'Read the branch, then push it yourself',
+    });
+  });
+
+  it('suggests adopting a conflicting pull request', () => {
+    expect(
+      explainError({
+        error: "not merged: it doesn't merge cleanly into main: CONFLICT (content)",
+        prUrl: 'https://github.com/me/app/pull/42',
+      }),
+    ).toMatchObject({
+      title: 'Its pull request conflicts with main',
+      action: 'sandwright run --pr 42',
+    });
+  });
+
+  it('names the branch a conflict is with', () => {
+    expect(
+      explainError({ error: "it doesn't merge cleanly into develop: CONFLICT" }),
+    ).toMatchObject({
+      title: 'Its pull request conflicts with develop',
+      action: 'sandwright run --pr <number>',
+    });
+  });
+
+  it('sends setup errors to doctor', () => {
+    expect(explainError({ error: 'bwrap: setting up uid map: Permission denied' })).toMatchObject({
+      title: 'Setup problem',
+      action: 'Run `sandwright doctor`',
+    });
+  });
+
+  it('falls back to the raw error and a retry', () => {
+    expect(explainError({ error: 'Something odd' })).toEqual({
+      title: 'Something odd',
+      explanation: null,
+      action: 'Retry',
+    });
+  });
+});

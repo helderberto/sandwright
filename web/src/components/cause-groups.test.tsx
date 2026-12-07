@@ -9,7 +9,7 @@ const failed = (id: string, error: string) =>
     name: `task-${id}`,
     status: 'failed',
     error,
-    allowedActions: ['continue', 'retry', 'discard'],
+    allowedActions: ['continue', 'retry', 'discard', 'resolve'],
   });
 
 const runs = [
@@ -29,6 +29,22 @@ describe('CauseGroups', () => {
     expect(screen.queryByText('Sandbox failed')).toBeNull();
   });
 
+  it('shows the cause and action of a known error, with the raw error behind Details', async () => {
+    const idle = (id: string) =>
+      failed(id, 'Agent idle for 1800 seconds. Increase the idleTimeoutSeconds option.');
+    const { user } = render(<CauseGroups runs={[idle('a'), idle('b')]} onOpen={() => undefined} />);
+
+    const group = screen.getByRole('region', { name: '2 runs, same cause' });
+    expect(within(group).getByText('The agent went quiet for 30 min')).toBeVisible();
+    expect(within(group).getByText("Retry. If it repeats, check the machine's load")).toBeVisible();
+    const raw = within(group).getByText(/idleTimeoutSeconds/);
+    expect(raw).not.toBeVisible();
+
+    await user.click(within(group).getByText('Details'));
+
+    expect(raw).toBeVisible();
+  });
+
   it('copies one command per run', async () => {
     const { user } = render(<CauseGroups runs={runs} onOpen={() => undefined} />);
 
@@ -44,6 +60,64 @@ describe('CauseGroups', () => {
     await user.click(screen.getByRole('button', { name: 'task-b' }));
 
     expect(onOpen).toHaveBeenCalledWith('b');
+  });
+
+  it('resolves every run of the group that allows it, with the reason', async () => {
+    const onResolve = vi.fn().mockResolvedValue(undefined);
+    const group = [
+      ...runs,
+      { ...failed('d', 'promptArgs missing for #21'), allowedActions: ['retry' as const] },
+    ];
+    const { user } = render(
+      <CauseGroups runs={group} onOpen={() => undefined} onResolve={onResolve} />,
+    );
+
+    await user.type(screen.getByLabelText('Reason (optional)'), 'fixed in 0.10.1');
+    await user.click(screen.getByRole('button', { name: 'Resolve all 2' }));
+
+    expect(screen.getByRole('group', { name: 'Resolve 2 runs?' })).toBeInTheDocument();
+    expect(onResolve).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    expect(onResolve).toHaveBeenCalledWith(['a', 'b'], 'fixed in 0.10.1');
+  });
+
+  it.each([
+    ['Retry all 2', 'Retry 2 runs?', 'retry'],
+    [
+      'Discard all 2',
+      'Discard 2 runs? Their branches and unmerged commits are deleted.',
+      'discard',
+    ],
+  ] as const)('%s, once the count is confirmed', async (label, question, action) => {
+    const onBulk = vi.fn().mockResolvedValue(undefined);
+    const group = [
+      ...runs,
+      { ...failed('d', 'promptArgs missing for #21'), allowedActions: ['resolve' as const] },
+    ];
+    const { user } = render(<CauseGroups runs={group} onOpen={() => undefined} onBulk={onBulk} />);
+
+    await user.click(screen.getByRole('button', { name: label }));
+
+    expect(screen.getByRole('group', { name: question })).toBeInTheDocument();
+    expect(onBulk).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    expect(onBulk).toHaveBeenCalledWith({ action, ids: ['a', 'b'] });
+  });
+
+  it('offers no Retry all or Discard all when the dashboard cannot write', () => {
+    render(<CauseGroups runs={runs} onOpen={() => undefined} />);
+
+    expect(screen.queryByRole('button', { name: /Retry all|Discard all/ })).toBeNull();
+  });
+
+  it('offers no Resolve all when the dashboard cannot write', () => {
+    render(<CauseGroups runs={runs} onOpen={() => undefined} />);
+
+    expect(screen.queryByRole('button', { name: /Resolve all/ })).toBeNull();
   });
 
   it('shows nothing when no two runs share a cause', () => {

@@ -24,12 +24,17 @@ const SECRET_SHAPES = [
 
 export const SECRET_PATTERN = new RegExp(SECRET_SHAPES.join('|'));
 
+// Errors from a broken sandbox or a missing mount, which doctor can explain.
+export const SETUP_ERROR_PATTERN = /bwrap|bubblewrap|sandbox-exec|user namespace|hostPath/i;
+
 // Shorter values would match ordinary text by chance.
 export const MIN_SECRET_LENGTH = 8;
 
 export const RUN_STATUS = {
   queued: 'queued',
   running: 'running',
+  // Stopped at the agent's plan limit, waiting for it to reset.
+  paused: 'paused',
   done: 'done',
   incomplete: 'incomplete',
   failed: 'failed',
@@ -42,4 +47,17 @@ export const PASS_REASON = {
   first: 'first',
   checkFailed: 'check-failed',
   continue: 'continue',
+} as const;
+
+// What a running run is doing. Phases are part of running, not statuses of their own.
+export const RUN_PHASE = {
+  setup: 'setup',
+  working: 'working',
+  checking: 'checking',
+} as const;
+
+// Why a queued run waits: its batch's --parallel, or the machine-wide maxAgents cap.
+export const WAIT_REASON = {
+  parallel: 'parallel',
+  machine: 'machine',
 } as const;

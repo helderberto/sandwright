@@ -1,0 +1,36 @@
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { makeRun } from '@/test-support/make-run';
+import { render, screen } from '@/test-support/render';
+
+import { RunList } from './run-list';
+
+const now = Date.parse('2026-01-10T10:15:00.000Z');
+
+const listOf = (runs: ReturnType<typeof makeRun>[]) => (
+  <TooltipProvider>
+    <RunList
+      batches={[{ batchId: 'batch-1', queuedAt: '2026-01-10T10:00:00.000Z', runs }]}
+      now={now}
+      cursorId={null}
+      onOpen={() => {}}
+    />
+  </TooltipProvider>
+);
+
+describe('RunList', () => {
+  it('shows in the batch header that sandwright resumed the batch', () => {
+    render(listOf([makeRun({ resume: { count: 1, gapMs: 60_000 } })]));
+
+    expect(screen.getByRole('region', { name: 'Batch batch-1' }).textContent).toContain(
+      'resumed after restart',
+    );
+  });
+
+  it('says nothing of a restart for a batch that ran straight through', () => {
+    render(listOf([makeRun()]));
+
+    expect(screen.getByRole('region', { name: 'Batch batch-1' }).textContent).not.toContain(
+      'resumed',
+    );
+  });
+});

@@ -12,7 +12,11 @@ export const ACTION = {
 } as const;
 
 // Statuses whose sandwright run process still has the job: it may yet start, or is working.
-export const LIVE_STATUSES: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running];
+export const LIVE_STATUSES: readonly string[] = [
+  RUN_STATUS.queued,
+  RUN_STATUS.running,
+  RUN_STATUS.paused,
+];
 
 // Statuses of a run that ended short, for a person to look at until it's resolved.
 export const ATTENTION_STATUSES: readonly string[] = [
@@ -43,3 +47,6 @@ export const START_LOCK_ENV = 'SANDWRIGHT_START_LOCK';
 
 // How a retry or continue tells the run it spawns which run it comes from.
 export const LINEAGE_ENV = 'SANDWRIGHT_LINEAGE';
+
+// How sandwright resume tells the run it spawns how often its task was resumed, and after what gap.
+export const RESUME_ENV = 'SANDWRIGHT_RESUME';

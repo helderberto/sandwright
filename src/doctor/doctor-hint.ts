@@ -1,4 +1,5 @@
-import { DOCTOR_HINT, SETUP_ERROR_PATTERN } from './constants.ts';
+import { SETUP_ERROR_PATTERN } from '#/shared';
+import { DOCTOR_HINT } from './constants.ts';
 
 export const withDoctorHint = (message: string) => `${message}\n${DOCTOR_HINT}`;
 

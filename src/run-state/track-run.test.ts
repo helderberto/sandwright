@@ -25,12 +25,28 @@ const record: RunRecord = {
   base: null,
   batch: null,
   lineage: null,
+  resume: null,
   usage: null,
   resolvedAt: null,
   resolvedReason: null,
+  resumesAt: null,
   currentPass: null,
   passes: [],
+  phase: null,
+  phaseSince: null,
+  phaseDetail: null,
+  timeline: [],
+  lastActivityAt: null,
+  activity: null,
+  waitingFor: null,
 };
+
+const SETUP = {
+  phase: 'setup',
+  phaseSince: '2026-12-05T09:31:00.000Z',
+  timeline: [{ phase: 'setup', since: '2026-12-05T09:31:00.000Z' }],
+  lastActivityAt: '2026-12-05T09:31:00.000Z',
+} as const;
 
 const clock = () => {
   const times = [
@@ -54,7 +70,12 @@ describe('trackRun', () => {
     );
 
     expect(save.mock.calls.map(([saved]) => saved)).toEqual([
-      { ...record, status: 'running', startedAt: '2026-12-05T09:31:00.000Z' },
+      {
+        ...record,
+        status: 'running',
+        startedAt: '2026-12-05T09:31:00.000Z',
+        ...SETUP,
+      },
       tracked.record,
     ]);
     expect(tracked).toEqual({
@@ -65,6 +86,7 @@ describe('trackRun', () => {
         startedAt: '2026-12-05T09:31:00.000Z',
         finishedAt: '2026-12-05T10:00:00.000Z',
         commits: 2,
+        ...SETUP,
       },
     });
   });
@@ -76,7 +98,7 @@ describe('trackRun', () => {
 
     const tracked = await trackRun(
       { record, save, signal: new AbortController().signal, now },
-      async (trackPass) => {
+      async ({ trackPass }) => {
         await trackPass({ reason: 'first', prompt: 'Fix the login.' }, async () => {
           expect(save).toHaveBeenLastCalledWith(
             expect.objectContaining({ status: 'running', currentPass: 1 }),
@@ -113,7 +135,7 @@ describe('trackRun', () => {
   it("ends a pass the run's error cut short, when the run ends", async () => {
     const tracked = await trackRun(
       { record, save: async () => {}, signal: new AbortController().signal, now: clock() },
-      async (trackPass) =>
+      async ({ trackPass }) =>
         trackPass({ reason: 'first', prompt: 'Fix the login.' }, async () => {
           throw new Error('idle timeout');
         }),
@@ -133,7 +155,7 @@ describe('trackRun', () => {
         save: async () => {},
         signal: new AbortController().signal,
       },
-      async (trackPass) => {
+      async ({ trackPass }) => {
         await trackPass({ reason: 'first', prompt: 'Fix the login.' }, async () => {});
         return { commits: 0, completed: false };
       },

@@ -1,1 +1,0 @@
-- The dashboard's Appearance menu offers Nord, Catppuccin, Solarized, Gruvbox, Rosé Pine and Tokyo Night palettes, each in light and dark. Status colours are adjusted where needed to keep them readable.

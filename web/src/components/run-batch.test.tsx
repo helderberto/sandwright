@@ -4,7 +4,13 @@ import { render, screen } from '@/test-support/render';
 import { RunBatch } from './run-batch';
 
 const now = Date.parse('2026-01-10T10:15:00.000Z');
-const batch = { position: 2, size: 8, merge: true, budgetEndsAt: '2026-01-10T11:00:00.000Z' };
+const batch = {
+  position: 2,
+  size: 8,
+  merge: true,
+  budgetEndsAt: '2026-01-10T11:00:00.000Z',
+  budget: null,
+};
 
 describe('RunBatch', () => {
   it("shows the run's place in its batch and the budget left", () => {
@@ -47,6 +53,20 @@ describe('RunBatch', () => {
     render(<RunBatch run={makeRun({ batch })} now={now} />);
 
     expect(screen.queryByText(/^(Retries|Continues)/)).toBeNull();
+  });
+
+  it('says a resumed run was resumed after a restart, with the gap', () => {
+    const resume = { count: 1, gapMs: 2 * 60 * 60 * 1000 + 5 * 60 * 1000 };
+
+    render(<RunBatch run={makeRun({ batch, resume })} now={now} />);
+
+    expect(screen.getByText('Resumed after restart, 2h 05m later')).toBeDefined();
+  });
+
+  it('says nothing of a restart for a run that was never resumed', () => {
+    render(<RunBatch run={makeRun({ batch })} now={now} />);
+
+    expect(screen.queryByText(/Resumed after restart/)).toBeNull();
   });
 
   it('renders nothing for a run recorded before batches were', () => {

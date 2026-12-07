@@ -1,3 +1,4 @@
+import type { PauseGate } from '#/pause';
 import { publishedRecord, type SaveRecord, type TrackedRun } from '#/run-state';
 import type { Job, RunRecord, Runner } from '#/shared';
 import type { Slots } from '#/slots';
@@ -12,6 +13,9 @@ export interface RunContext {
   readonly controlDir: string;
   readonly landing: Landing;
   readonly slots: Slots;
+  // Landing was tried for these runs: sandwright resume must not land them again.
+  readonly landed: (runIds: readonly string[]) => void;
+  readonly pause: PauseGate;
 }
 
 const outcomeOf = (tracked: TrackedRun | Error | undefined) => {
@@ -33,7 +37,7 @@ export const runItems = async ({
   since: string;
   context: RunContext;
 }): Promise<readonly RunReport[]> => {
-  const { runner, signal, save, controlDir, landing, slots } = context;
+  const { runner, signal, save, controlDir, landing, slots, pause } = context;
   const tracked = await runJobs({
     items,
     limit,
@@ -42,11 +46,13 @@ export const runItems = async ({
     save,
     control: { dir: controlDir, since },
     slots,
+    pause,
   });
   const reports = await publishReports({
     reports: items.map(({ job }, i) => ({ job, outcome: outcomeOf(tracked[i]) })),
     ...landing,
   });
+  context.landed(items.map(({ record }) => record.id));
   await Promise.all(
     tracked.map((finished, i) => {
       const pr = reports[i]?.pr;

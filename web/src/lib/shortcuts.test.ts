@@ -33,18 +33,27 @@ describe('actionFor', () => {
     ['n', 'toggle-notifications'],
     ['m', 'toggle-sound'],
     ['?', 'help'],
+    ['s', 'stop'],
+    ['r', 'retry'],
+    ['C', 'continue'],
+    ['x', 'resolve'],
   ])('maps %s to %s', (key, action) => {
     expect(press(key)).toBe(action);
   });
 
   it('ignores keys it does not know', () => {
-    expect(press('x')).toBeNull();
+    expect(press('z')).toBeNull();
     expect(press('5')).toBeNull();
   });
 
   it('ignores every key while typing', () => {
     expect(press('j', { typing: true })).toBeNull();
     expect(press('/', { typing: true })).toBeNull();
+  });
+
+  it('tells c, copy the branch, from C, continue', () => {
+    expect(press('c')).toBe('copy-branch');
+    expect(press('C')).toBe('continue');
   });
 
   it('leaves browser shortcuts alone', () => {
@@ -95,5 +104,16 @@ describe('SHORTCUT_GROUPS', () => {
     expect(listed).toEqual(
       expect.arrayContaining(['j', 'k', 'g', 'G', 'Enter', '/', '1', '?', 't', 'n', 'm']),
     );
+  });
+
+  it('lists the run action keys', () => {
+    const group = SHORTCUT_GROUPS.find(({ title }) => title === 'Run actions');
+
+    expect(group?.items.map((item) => [item.keys, item.label])).toEqual([
+      [['s'], 'Stop the selected run'],
+      [['r'], 'Retry it'],
+      [['C'], 'Continue it'],
+      [['x'], 'Resolve it'],
+    ]);
   });
 });

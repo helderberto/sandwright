@@ -1,6 +1,6 @@
 # Commands and runs
 
-What each command does, the options of `sandwright run`, and how to stop, retry, continue, resolve, discard or clean up after a run.
+What each command does, the options of `sandwright run`, how to stop, retry, continue, resolve, discard or clean up after a run, and how sandwright picks up after a restart.
 
 ## Every command
 
@@ -24,6 +24,9 @@ sandwright resolve --batch <batch-id>             # every run of a batch that ne
 sandwright resolve --failed-before <time>         # every failed run that ended before then
 sandwright unresolve <run-id>                     # the run needs attention again
 sandwright clean [--branches] [--force] [--yes]   # remove what stopped runs left behind
+sandwright resume [--yes]                         # pick up batches a restart or crash cut short
+sandwright service install                        # at each login: resume, then the dashboard
+sandwright service uninstall                      # remove the login service
 sandwright mcp                                    # serve runs to your coding agent, read-only
 ```
 
@@ -52,11 +55,79 @@ Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C ends every run as
 
 While a batch runs, sandwright keeps the machine from sleeping when idle, with `caffeinate` on macOS and `systemd-inhibit` on Linux, and lets it sleep again when the batch ends. Closing a laptop's lid can still put it to sleep on battery, so plug it in for overnight runs. Turn this off with `--no-keep-awake`, or with `"keepAwake": false` in your machine config.
 
+Keeping awake doesn't survive a restart, a crash or a closed lid. For those, see [Pick up after a restart](#pick-up-after-a-restart).
+
+## Pick up after a restart
+
+Each batch saves its plan to `~/.local/state/sandwright/batches/<batch-id>.json` as it goes: its tasks, its options, which runs are queued, running, done or landed, and whether you stopped it. Each write replaces the file in one rename, so a crash mid-write leaves the last whole plan.
+
+When a restart or crash ends `sandwright run`, `sandwright resume` finds the batches whose process is gone, though nobody stopped them and they never finished:
+
+```bash
+sandwright resume         # print what it would do, then ask
+sandwright resume --yes   # do it without asking
+```
+
+For each batch it:
+
+- continues the runs that were working, on their own branches, like `sandwright continue`;
+- publishes or merges the runs that finished but didn't land;
+- starts the runs that were still queued, like `sandwright retry`;
+- restarts a `--watch` with the arguments it had.
+
+```mermaid
+flowchart LR
+  B[batch file] --> Q{process gone,<br/>not stopped,<br/>not ended?}
+  Q -- no --> L[left alone]
+  Q -- yes --> R[sandwright resume]
+  R --> C[running: continue]
+  R --> P[done: publish once]
+  R --> S[queued: start]
+  R --> W[watch: restart]
+```
+
+- Running it twice does nothing the second time. Each batch is resumed under a lock, and marked resumed before anything starts. Publishing looks for the branch's pull request first, so it never opens a second one.
+- A run is resumed at most twice in a row, then left for you.
+- What you stopped stays stopped: a batch you stopped with Ctrl-C, a batch that ended, and runs you stopped, discarded or resolved are never resumed. Once a batch's budget has run out, resume only publishes what finished.
+- The dashboard shows a resumed run as "Resumed after restart", with how long the gap was, and the batch header says it was resumed after a restart.
+
+### Resume at login
+
+`sandwright service install` adds a login service: a launchd agent on macOS, in `~/Library/LaunchAgents/dev.sandwright.agent.plist`, or a systemd user unit on Linux, in `~/.config/systemd/user/sandwright.service`. At each login it runs `sandwright resume --yes`, then starts the dashboard. It keeps the `PATH` you installed it with, and writes its output to `~/.local/state/sandwright/logs/service.log`. `sandwright service uninstall` removes it, and `sandwright doctor` shows whether it's installed.
+
 ## Cap agents across batches
 
 `--parallel` caps one batch, so two batches with `--parallel 2` run four agents. To cap the total across every batch on the machine, set `maxAgents` in `~/.config/sandwright/config.json`: see [Configuration](./configuration.md#what-each-setting-does).
 
 A run starts only when both `--parallel` and `maxAgents` allow it. Until then it waits with status `queued`. It takes a slot in `~/.local/state/sandwright/slots/` before its sandbox starts, and frees it when it ends: done, failed, stopped or out of budget. A slot whose batch crashed is reclaimed, so it never blocks the machine.
+
+## Pause at the plan limit
+
+When Claude Code stops at your claude.ai plan limit, the run doesn't fail. It ends its pass as **paused**, with the time the limit resets when Claude Code gives one: "Plan limit reached, resumes at 18:00". A paused run isn't idle, failed or in need of attention.
+
+The pause holds for the whole machine. A file in `~/.local/state/sandwright/pauses/`, one per agent and login, records it and its reset time. Every batch on that login waits: no queued run starts until the reset.
+
+```mermaid
+sequenceDiagram
+    participant Run as A run
+    participant Pause as pauses/claude-&lt;login&gt;.json
+    participant Other as Other runs, any batch
+
+    Run->>Run: Claude Code says the plan limit is reached
+    Run->>Pause: record the pause and its reset time
+    Run->>Run: status paused, resumes at the reset
+    Other->>Pause: queued runs wait before they start
+    Note over Run,Other: the reset time comes
+    Run->>Run: a fresh pass on its branch
+    Other->>Other: queued runs start
+    Run->>Pause: got through: clear the pause
+```
+
+- At the reset time, paused runs continue from their branches with a fresh pass, and queued runs start.
+- With no reset time, one run tries every 15 minutes. Once it gets through, it clears the pause and the rest resume.
+- `sandwright stop`, Ctrl-C and `--budget` still end a paused run as stopped, keeping its branch.
+
+A limit Claude Code waits out without printing anything still trips the 30-minute idle limit, and the run fails.
 
 `sandwright --help` prints all of this, with examples and the config files.
 
@@ -79,7 +150,7 @@ sandwright resolve --failed-before 2h --reason "fixed in 0.10.1"  # failures fro
 - `stop --batch` asks each live run of the batch to stop, the same way. Each ends as stopped within a few seconds, and the batch still publishes what finished and prints its summary.
 - `retry` and `continue` start a new `sandwright run` in the background, with the run's repo, model and sandbox, and print where its output goes. `continue` takes `--iterations <n>`, and refuses a run that's done: use `retry` for that.
 - `discard` deletes the run's local branch, even unmerged, and its record, but only with `--yes`. Without it, it lists the commits you'd lose.
-- `resolve` marks runs as handled, such as failures a released fix already covers. A resolved run keeps its branch, log and record, gets `resolvedAt` and the `--reason` you give, and leaves Needs attention. `sandwright runs` shows it as `resolved`. Give run ids, `--batch <batch-id>` for every run of a batch that needs attention, or `--failed-before <time>` for every failed run that ended longer ago than `2h`, `30m` or `90s`. Only failed, incomplete, stopped and interrupted runs can be resolved. `unresolve <run-id>` undoes it.
+- `resolve` marks runs as handled, such as failures a released fix already covers. A resolved run keeps its branch, log and record, gets `resolvedAt` and the `--reason` you give, and leaves Needs attention. `sandwright runs` shows it as `resolved`, and a run that a later run of its task replaced as `superseded`, as [Needs attention](./dashboard.md#needs-attention) explains. Its task column counts earlier tries, and `--json` adds each run's `triage`. Give run ids, `--batch <batch-id>` for every run of a batch that needs attention, or `--failed-before <time>` for every failed run that ended longer ago than `2h`, `30m` or `90s`. Only failed, incomplete, stopped and interrupted runs can be resolved. `unresolve <run-id>` undoes it.
 - None of them touches a remote branch or a pull request. Each refuses a run in the wrong state, such as stopping one that already ended, and says why.
 - `sandwright runs --json` prints the records, with the actions each run allows, for scripts.
 

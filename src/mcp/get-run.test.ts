@@ -15,7 +15,14 @@ describe('getRun', () => {
     const result = await getRun({ input: { id: record.id }, deps });
 
     const masked = { ...record, brief: 'Fix the login. Token: ***' };
-    expect(result.structuredContent).toEqual({ run: masked, notice: UNTRUSTED_NOTICE });
+    expect(result.structuredContent).toEqual({
+      run: masked,
+      cause: expect.objectContaining({ title: "The batch's time budget ran out" }),
+      notice: UNTRUSTED_NOTICE,
+    });
+    expect(result.content[0]?.text).toContain(
+      "Cause: The batch's time budget ran out. Continue, to pick up from its branch",
+    );
     expect(result.content[0]?.text).toContain(UNTRUSTED_NOTICE);
     expect(result.content[0]?.text).toContain(JSON.stringify(masked, null, 2));
     expect(JSON.stringify(result)).not.toContain('sk-ant-abcdefghij');

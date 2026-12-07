@@ -1,5 +1,7 @@
+import type { RunBudget, RunTriage } from '#/shared';
+
 export type RunStatus =
-  'queued' | 'running' | 'done' | 'incomplete' | 'failed' | 'stopped' | 'interrupted';
+  'queued' | 'running' | 'paused' | 'done' | 'incomplete' | 'failed' | 'stopped' | 'interrupted';
 
 export type Sandbox = 'seatbelt' | 'bwrap';
 
@@ -21,6 +23,7 @@ export interface RunBatch {
   readonly size: number;
   readonly merge: boolean;
   readonly budgetEndsAt: string | null;
+  readonly budget: RunBudget | null;
 }
 
 export interface RunLineage {
@@ -28,9 +31,27 @@ export interface RunLineage {
   readonly runId: string;
 }
 
+// A run sandwright resume started after a restart or crash ended its batch's process.
+export interface RunResume {
+  readonly count: number;
+  readonly gapMs: number;
+}
+
 export interface Usage {
   readonly inputTokens: number;
   readonly outputTokens: number;
+}
+
+export type RunPhase = 'setup' | 'working' | 'checking';
+
+export interface RunPhaseEntry {
+  readonly phase: RunPhase;
+  readonly since: string;
+}
+
+export interface RunWait {
+  readonly reason: 'parallel' | 'machine';
+  readonly limit: number;
 }
 
 export type PassReason = 'first' | 'check-failed' | 'continue';
@@ -68,13 +89,24 @@ export interface RunRecord {
   readonly base: RunBase | null;
   readonly batch: RunBatch | null;
   readonly lineage: RunLineage | null;
+  readonly resume: RunResume | null;
   readonly usage: Usage | null;
   readonly resolvedAt: string | null;
   readonly resolvedReason: string | null;
+  readonly resumesAt: string | null;
   readonly currentPass: number | null;
   readonly passes: readonly RunPass[];
+  readonly phase: RunPhase | null;
+  readonly phaseSince: string | null;
+  readonly phaseDetail: string | null;
+  readonly timeline: readonly RunPhaseEntry[];
+  readonly lastActivityAt: string | null;
+  readonly activity: string | null;
+  readonly waitingFor: RunWait | null;
   // Served by the dashboard, not stored: what the run allows right now.
   readonly allowedActions: readonly RunAction[];
+  // Served by the dashboard, not stored: where the run stands among the runs of its task.
+  readonly triage: RunTriage;
 }
 
 export interface RunsPayload {

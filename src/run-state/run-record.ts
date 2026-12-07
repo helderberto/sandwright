@@ -1,5 +1,6 @@
 import {
   redact,
+  RUN_PHASE,
   RUN_STATUS,
   type Job,
   type Outcome,
@@ -7,15 +8,17 @@ import {
   type RunBatch,
   type RunLineage,
   type RunRecord,
+  type RunResume,
 } from '#/shared';
 import { endOpenPasses } from './pass-record.ts';
+import { enteredPhase } from './phase-record.ts';
 
 type RecordedJob = Pick<
   Job,
   'name' | 'repo' | 'branch' | 'brief' | 'model' | 'sandbox' | 'maxIterations' | 'issue' | 'logPath'
 >;
 
-export const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running];
+export const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running, RUN_STATUS.paused];
 
 export const runId = (branch: string) => branch.replaceAll('/', '-');
 
@@ -34,6 +37,7 @@ export const queuedRecord = ({
     base: RunBase | null;
     batch: RunBatch | null;
     lineage: RunLineage | null;
+    resume: RunResume | null;
   };
 }): RunRecord => ({
   id: runId(job.branch),
@@ -59,18 +63,28 @@ export const queuedRecord = ({
   base: run.base,
   batch: run.batch,
   lineage: run.lineage,
+  resume: run.resume,
   usage: null,
   resolvedAt: null,
   resolvedReason: null,
+  resumesAt: null,
   currentPass: null,
   passes: [],
+  phase: null,
+  phaseSince: null,
+  phaseDetail: null,
+  timeline: [],
+  lastActivityAt: null,
+  activity: null,
+  waitingFor: null,
 });
 
-export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord => ({
-  ...record,
-  status: RUN_STATUS.running,
-  startedAt: now,
-});
+export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord =>
+  enteredPhase({
+    record: { ...record, status: RUN_STATUS.running, startedAt: now, waitingFor: null },
+    entry: { phase: RUN_PHASE.setup, detail: null },
+    now,
+  });
 
 const finishedStatus = ({ outcome, aborted }: { outcome: Outcome | Error; aborted: boolean }) => {
   if (!(outcome instanceof Error) && outcome.completed) {
@@ -99,6 +113,8 @@ export const finishedRecord = ({
   commits: outcome instanceof Error ? null : outcome.commits,
   error: outcome instanceof Error ? errorText(outcome) : null,
   usage: outcome instanceof Error ? record.usage : (outcome.usage ?? null),
+  waitingFor: null,
+  resumesAt: null,
   passes: endOpenPasses({ passes: record.passes, now }),
 });
 

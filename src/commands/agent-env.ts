@@ -24,3 +24,7 @@ export const agentEnv = ({
   }
   return env;
 };
+
+// Runs on one login share its plan limit.
+export const agentLogin = (env: Readonly<Record<string, string>>) =>
+  env.CLAUDE_CODE_OAUTH_TOKEN ?? env.ANTHROPIC_API_KEY ?? '';

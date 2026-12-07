@@ -44,6 +44,29 @@ describe('withSlot', () => {
     expect(event.mock.calls.flat()).toEqual(['a start', 'a end', 'b start']);
   });
 
+  it('says once that it waits, only when no slot is free', async ({ tempDir }) => {
+    const slots = { dir: tempDir, max: 1, intervalMs: 5 };
+    const signal = new AbortController().signal;
+    const firstWait = vi.fn(async () => {});
+    const secondWait = vi.fn(async () => {});
+
+    const second = await withSlot(
+      { slots, holder: holder('a'), signal, onWait: firstWait },
+      async () => {
+        const waiting = withSlot(
+          { slots, holder: holder('b'), signal, onWait: secondWait },
+          async () => {},
+        );
+        await vi.waitFor(() => expect(secondWait).toHaveBeenCalled());
+        return { waiting };
+      },
+    );
+    await second.waiting;
+
+    expect(firstWait).not.toHaveBeenCalled();
+    expect(secondWait).toHaveBeenCalledOnce();
+  });
+
   it('reclaims a slot whose process is dead', async ({ tempDir }) => {
     await writeFile(join(tempDir, '0.json'), JSON.stringify({ pid: DEAD_PID, runId: 'gone' }));
     const slots = { dir: tempDir, max: 1, intervalMs: 5 };

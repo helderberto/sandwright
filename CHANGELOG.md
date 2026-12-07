@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-07
+
+### Added
+
+- Stop, retry, continue and discard runs from the dashboard. A run's drawer offers the actions it allows: Stop, Stop batch, Retry, Continue and Discard. Discard first lists the commits that would be lost, and deletes only once you confirm. A group in Needs attention has Retry all, Resolve all and Discard all, each confirmed with a count. Keys `s`, `r`, `C` and `x` stop, retry, continue and resolve the selected run. With `--lan` the dashboard still only reads. See [Dashboard](./docs/dashboard.md).
+- A running run shows its phase: Setting up, Working with its pass, or Checking with the check running. While the agent works, the dashboard row shows its latest step, such as "Editing src/x.ts", and says "quiet for 7m" when it has printed nothing for 5 minutes, in the warning colour past half the idle limit. A queued run says what it waits for: "waiting for a slot (2 of 2 running in this batch)" or "waiting for the machine cap (3 of 3 agents)". The drawer lists each phase and how long it took, and `sandwright runs`, `sandwright status` and the MCP server show the phase. See [Phases](./docs/dashboard.md#phases).
+- Runs pause at Claude's plan limit instead of failing, and resume on their branches when it resets. The pause holds for every batch on the machine that uses the same login, so no queued run starts until then. Without a reset time, one run tries again every 15 minutes. The dashboard shows paused runs and a banner: "Claude plan limit reached. 6 runs paused, resuming at 18:00". See [Pause at the plan limit](./docs/commands-and-runs.md#pause-at-the-plan-limit).
+- sandwright picks up where it left off after a restart or crash. Each batch saves its plan to `~/.local/state/sandwright/batches/` as it goes, and `sandwright resume` continues the runs that were working, starts the queued ones, publishes the ones that finished but never landed, and restarts a `--watch`. It asks first, unless you add `--yes`. Running it twice does nothing the second time, a run is resumed at most twice, and what you stopped, discarded or resolved stays that way. `sandwright service install` runs `sandwright resume --yes` and starts the dashboard at each login, with a launchd agent on macOS or a systemd user unit on Linux, and `sandwright doctor` shows whether it's installed. The dashboard shows a resumed run as "Resumed after restart", with the gap. See [Pick up after a restart](./docs/commands-and-runs.md#pick-up-after-a-restart).
+
+### Changed
+
+- Needs attention shows each task once. For runs of the same issue, or the same brief in a repo, it lists only the latest, with "3 earlier tries" on its row and each try in its drawer. A run whose task a later run finished is marked Superseded, and leaves Needs attention on its own. The summary, tab counts, projects sidebar, notifications, `sandwright runs` and `sandwright mcp` follow the same rule. MCP's `needs_attention` now matches the dashboard: it includes stopped runs, and no longer done runs with an error. See [Needs attention](./docs/dashboard.md#needs-attention).
+
+## [0.22.0] - 2026-12-07
+
+### Added
+
+- A run records each agent pass: its number, why it started (the first pass, a failed check, or a continued run), when it started and ended, and the prompt the agent got. The dashboard shows "pass 2 of 10" on a running run, and lists the passes in its drawer, each opening to its prompt. MCP's `get_run` returns them too. Prompts are masked like logs. See [Dashboard](./docs/dashboard.md).
+- A failed run in the dashboard is easy to copy and fix. Its drawer copies the error, suggests the next command, such as `sandwright retry <id>` or `sandwright continue <id>`, and copies one block to paste into Claude Code, with the error, the failed check and the last 80 log lines, masked. The dashboard still only reads.
+- Needs attention groups runs that failed the same way, ignoring ids, paths and numbers, and copies one command per run.
+- A finished run with no log says it failed before its agent started, instead of "Nothing logged yet", and hides the Follow switch. Copy buttons announce "Copied" to screen readers.
+- The dashboard has a projects sidebar: each repo with runs in the last seven days, a live dot while anything runs, its running, queued and needs-attention counts, its current batch's progress and when it was last active. Choosing one filters the runs and the summary. On a phone it's a switcher at the top.
+- Every dashboard view has an address: the project, tab, search and open run live in the URL. A reload keeps the view, Back and Forward move through it, and a link opens the same view elsewhere, your phone included. A link to a project with no runs says so, with a link to all projects.
+- `sandwright resolve` marks runs as handled without deleting anything, so failures a fix already covers stop crowding Needs attention. Resolve run ids, a whole `--batch`, or every run that failed `--failed-before 2h`, with an optional `--reason "fixed in 0.10.1"`. The dashboard shows resolved runs under Finished with a Resolved badge and the reason, and `sandwright runs` lists them as `resolved`. `sandwright unresolve` undoes it. See [Commands and runs](./docs/commands-and-runs.md#manage-runs).
+- Resolve runs from the dashboard. A run's drawer has a Resolve button with an optional reason, and a group in Needs attention has Resolve all. Each result shows as a toast, and a refusal shows its reason. Writes work only on this machine, from the dashboard's own page: with `--lan` the dashboard still only reads. See [Dashboard](./docs/dashboard.md#security).
+- `sandwright run --issues --watch` keeps going until its budget runs out or you stop it. It checks GitHub for ready issues every 5 minutes (`--poll`), runs each one it finds, and retries a failed one once. Issues a merge unblocks start at the next check. `--daily-budget` caps each day's agent time.
+- The dashboard's Appearance menu offers a High contrast palette: black on white in light, white on black in dark, with strong status colours. Body text keeps at least 7:1 contrast.
+- The dashboard's Appearance menu offers Nord, Catppuccin, Solarized, Gruvbox, Rosé Pine and Tokyo Night palettes, each in light and dark. Status colours are adjusted where needed to keep them readable.
+- The dashboard shows its version in the page footer, and a banner when a newer version is installed: "v0.13.0 installed, restart the dashboard to use it." `sandwright dashboard --watch` restarts by itself after an update, on the same port and, with `--lan`, the same token. See [After an update](./docs/dashboard.md#after-an-update).
+
+### Changed
+
+- The dashboard uses the full width of wide screens. Its status tabs no longer get cut off, and the search takes the space left. Projects show as the sidebar on wide screens and as a Project menu on narrow ones, instead of both.
+
 ## [0.21.0] - 2026-12-07
 
 ### Changed
@@ -231,7 +265,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.21.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/helderberto/sandwright/compare/v0.22.0...v0.23.0
+[0.22.0]: https://github.com/helderberto/sandwright/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/helderberto/sandwright/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/helderberto/sandwright/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/helderberto/sandwright/compare/v0.18.0...v0.19.0

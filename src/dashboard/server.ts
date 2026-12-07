@@ -1,30 +1,25 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { join } from 'node:path';
-import { allowedActions } from '#/actions';
+import { allowedActions, createActionDeps } from '#/actions';
 import { isProcessAlive, readRunRecords, runsSignature } from '#/run-state';
-import { createRedact, redactRecord } from '#/shared';
-import { authorize } from './auth.ts';
-import {
-  BIND_HOST,
-  LAN_BIND_HOST,
-  MISSING_DIST_HTML,
-  PING_MS,
-  POLL_MS,
-  SECURITY_HEADERS,
-} from './constants.ts';
+import { createRedact, redactRecord, triageRuns } from '#/shared';
+import { authorize, generateToken } from './auth.ts';
+import { BIND_HOST, LAN_BIND_HOST, PING_MS, POLL_MS, SECURITY_HEADERS } from './constants.ts';
 import { streamRuns } from './events.ts';
 import { health } from './health.ts';
 import { readRunLog } from './read-run-log.ts';
+import { serveStatic } from './serve-static.ts';
 import { serveWork } from './serve-work.ts';
+import { serveWrite } from './serve-write.ts';
 import { isAllowedHost, routeRequest } from './route.ts';
-import { fileSize, sendAuth, sendError, sendFile, sendJson } from './respond.ts';
-import { INDEX_FILE, isAppRoute, staticPath } from './static-file.ts';
+import { sendAuth, sendError, sendJson } from './respond.ts';
 
 export interface DashboardOptions {
   readonly port: number;
   readonly runsDir: string;
   readonly logsDir: string;
+  // Where stop requests go, for the run process to pick up.
+  readonly controlDir: string;
   readonly distDir: string;
   readonly version: string;
   // The version in the package.json it started from, read again on each health check.
@@ -44,9 +39,11 @@ const readMaskedRuns = async (options: DashboardOptions) => {
   const records = await readRunRecords({ dir: options.runsDir });
   const readSecrets = options.readSecrets ?? noSecrets;
   const redact = createRedact(readSecrets([...new Set(records.map(({ repo }) => repo))]));
+  const triage = triageRuns({ runs: records });
   return records.map((record) => ({
     ...redactRecord({ record, redact }),
     allowedActions: allowedActions(record, isProcessAlive),
+    triage: triage.get(record.id),
   }));
 };
 
@@ -54,33 +51,6 @@ export interface Dashboard {
   readonly port: number;
   readonly close: () => Promise<void>;
 }
-
-const serveStatic = async ({
-  res,
-  distDir,
-  pathname,
-}: {
-  res: ServerResponse;
-  distDir: string;
-  pathname: string;
-}) => {
-  const index = join(distDir, INDEX_FILE);
-  const indexSize = await fileSize(index);
-  if (indexSize === null) {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-    res.end(MISSING_DIST_HTML);
-    return;
-  }
-  const path = staticPath({ root: distDir, pathname });
-  const size = path === null ? null : await fileSize(path);
-  if (path !== null && size !== null) {
-    sendFile({ res, path, size });
-  } else if (path !== null && isAppRoute(pathname)) {
-    sendFile({ res, path: index, size: indexSize });
-  } else {
-    sendError({ res, status: 404 });
-  }
-};
 
 const serveLog = async ({
   res,
@@ -116,16 +86,23 @@ const handle = async ({
   options,
   port,
   signal,
+  csrfToken,
 }: {
   req: IncomingMessage;
   res: ServerResponse;
   options: DashboardOptions;
   port: number;
   signal: AbortSignal;
+  csrfToken: string;
 }) => {
   Object.entries(SECURITY_HEADERS).forEach(([name, value]) => res.setHeader(name, value));
   const lan = options.lan ?? null;
   if (!isAllowedHost({ host: req.headers.host, port, hostnames: lan?.hostnames })) {
+    sendError({ res, status: 403 });
+    return;
+  }
+  // LAN mode never writes, and says so before asking for its token.
+  if (lan !== null && req.method === 'POST') {
     sendError({ res, status: 403 });
     return;
   }
@@ -160,7 +137,18 @@ const handle = async ({
       return streamRuns({ res, sources, signal: AbortSignal.any([closed.signal, signal]) });
     }
     case 'static':
-      return serveStatic({ res, distDir: options.distDir, pathname: route.pathname });
+      return serveStatic({
+        res,
+        distDir: options.distDir,
+        pathname: route.pathname,
+        csrfToken: lan === null ? csrfToken : null,
+      });
+    case 'action': {
+      const { runsDir, controlDir, logsDir } = options;
+      const deps = createActionDeps({ runsDir, controlDir, logsDir });
+      const context = { port, csrfToken, lan: lan !== null, deps };
+      return serveWrite({ req, res, route, context });
+    }
     case 'methodNotAllowed':
       res.setHeader('Allow', 'GET');
       return sendJson({ res, status: 405, body: { error: 'Method not allowed' } });
@@ -173,9 +161,11 @@ const handle = async ({
 
 export const startDashboard = async (options: DashboardOptions): Promise<Dashboard> => {
   const stopping = new AbortController();
+  // Made fresh on each start, and only ever sent inside the page.
+  const csrfToken = generateToken();
   const server = createServer((req, res) => {
     const { port } = server.address() as AddressInfo;
-    handle({ req, res, options, port, signal: stopping.signal }).catch(() => {
+    handle({ req, res, options, port, signal: stopping.signal, csrfToken }).catch(() => {
       if (!res.headersSent) {
         sendJson({ res, status: 500, body: { error: 'Internal error' } });
       } else {

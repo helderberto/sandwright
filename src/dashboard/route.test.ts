@@ -31,6 +31,66 @@ describe('routeRequest', () => {
     expect(get(url)).toEqual({ kind: 'notFound' });
   });
 
+  it.each(['stop', 'retry', 'continue', 'discard'] as const)(
+    'routes a POST to %s a run',
+    (action) => {
+      expect(routeRequest({ method: 'POST', url: `/api/runs/sandwright-fix-1/${action}` })).toEqual(
+        {
+          kind: 'action',
+          action,
+          id: 'sandwright-fix-1',
+        },
+      );
+    },
+  );
+
+  it('routes a POST to stop a batch', () => {
+    expect(routeRequest({ method: 'POST', url: '/api/batches/sandwright-1/stop' })).toEqual({
+      kind: 'action',
+      action: 'stopBatch',
+      id: 'sandwright-1',
+    });
+  });
+
+  it.each(['/api/batches/a%20b/stop', '/api/batches/..%2Fetc/stop'])(
+    'finds no batch to stop at %s',
+    (url) => {
+      expect(routeRequest({ method: 'POST', url })).toEqual({ kind: 'notFound' });
+    },
+  );
+
+  it.each(['/api/batches/b1/retry', '/api/runs/sandwright-fix-1/stopBatch'])(
+    'refuses a POST to an unknown action at %s',
+    (url) => {
+      expect(routeRequest({ method: 'POST', url })).toEqual({ kind: 'methodNotAllowed' });
+    },
+  );
+
+  it.each(['resolve', 'unresolve'] as const)('routes a POST to %s a run', (action) => {
+    expect(routeRequest({ method: 'POST', url: `/api/runs/sandwright-fix-1/${action}` })).toEqual({
+      kind: 'action',
+      action,
+      id: 'sandwright-fix-1',
+    });
+  });
+
+  it.each(['/api/runs/..%2Fetc/resolve', '/api/runs/a%20b/unresolve'])(
+    'finds no run to act on at %s',
+    (url) => {
+      expect(routeRequest({ method: 'POST', url })).toEqual({ kind: 'notFound' });
+    },
+  );
+
+  it('finds nothing on a GET to an action', () => {
+    expect(get('/api/runs/sandwright-fix-1/resolve')).toEqual({ kind: 'notFound' });
+  });
+
+  it.each(['PUT', 'PATCH', 'DELETE'])('refuses %s on an action', (method) => {
+    expect(routeRequest({ method, url: '/api/runs/sandwright-fix-1/resolve' })).toEqual({
+      kind: 'methodNotAllowed',
+    });
+  });
+
   it.each(['POST', 'PUT', 'PATCH', 'DELETE'])('refuses %s, on every route', (method) => {
     ['/api/runs', '/api/runs/sandwright-fix-1/work', '/api/runs/sandwright-fix-1/log'].forEach(
       (url) => {

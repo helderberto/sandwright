@@ -1,4 +1,4 @@
-import { agentEnv } from './agent-env.ts';
+import { agentEnv, agentLogin } from './agent-env.ts';
 
 describe('agentEnv', () => {
   it('prefers the project file, then the machine file, then the host environment, key by key', () => {
@@ -39,5 +39,14 @@ describe('agentEnv', () => {
     expect(() => agentEnv({ project: {}, machine: { GH_TOKEN: 'g' }, host: {} })).toThrow(
       /\.sandwright\/\.env.*~\/\.config\/sandwright\/env/,
     );
+  });
+});
+
+describe('agentLogin', () => {
+  it('is the login the agent runs as: its OAuth token, else its API key', () => {
+    expect(agentLogin({ CLAUDE_CODE_OAUTH_TOKEN: 'oauth', ANTHROPIC_API_KEY: 'key' })).toBe(
+      'oauth',
+    );
+    expect(agentLogin({ ANTHROPIC_API_KEY: 'key', GH_TOKEN: 'gh' })).toBe('key');
   });
 });

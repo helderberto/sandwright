@@ -1,1 +1,0 @@
-The dashboard has a projects sidebar: each repo with runs in the last seven days, a live dot while anything runs, its running, queued and needs-attention counts, its current batch's progress and when it was last active. Choosing one filters the runs and the summary. On a phone it's a switcher at the top.

@@ -47,20 +47,31 @@ Picking the scope and setting the gates decide quality. An issue's text becomes 
 
 ## What needs you
 
-These are the runs that stop and wait. Everything else either landed or is still working.
+These are the runs that stop and wait. Everything else either landed or is still working. Each move is also a button in the run's drawer in the dashboard.
 
 | What you see | Usual cause | Your move |
 |---|---|---|
 | Incomplete | It used every pass, often on a check that kept failing | Read the end of the log. Fix the issue's text, then `sandwright retry <id>`. Or `sandwright continue <id>` for more passes on the same branch |
 | Failed | The sandbox, setup or the agent errored | `sandwright doctor`, fix the cause, then `sandwright retry <id>` |
 | Stopped | You stopped it, or the time budget you set ran out ("Budget exceeded") | `sandwright continue <id>` to pick up from its branch |
-| Interrupted | Its process died, such as when the machine slept | `sandwright continue <id>` |
+| Interrupted | Its process died, such as when the machine restarted | `sandwright resume`, or `sandwright continue <id>` |
+| Paused | Your Claude plan hit its limit | Nothing: it resumes when the limit resets |
 | Done, "not published" | Its branch changes `.github/` or adds something shaped like a secret | Read the branch, then push it and open the pull request yourself |
 | A pull request left open | It conflicts with something that merged first | `sandwright run --pr <n>` brings it up to date and tries again |
 | Already handled | You fixed it another way, or a later run did | `sandwright resolve <id>` clears it from Needs attention, keeping its branch and log |
 | Work you don't want | Any of the above | `sandwright discard <id>` removes its branch and worktree |
 
 A run "not published" shows as done, so the dashboard doesn't count it as needing attention yet ([#76](https://github.com/helderberto/sandwright/issues/76)). Check the summary, or `sandwright runs`, for its reason.
+
+## Your stops stay stopped
+
+A batch you stopped with Ctrl-C or `sandwright stop --batch`, and a run you stopped, discarded or resolved, is never started again on its own.
+
+## After a restart or a crash
+
+A restart, a crash or a closed lid ends `sandwright run` partway. sandwright saves each batch's plan as it goes, so nothing is lost: `sandwright resume` continues the runs that were working, starts the queued ones, publishes what finished, and restarts a watch. It asks first, unless you add `--yes`.
+
+With `sandwright service install`, that happens at each login without you. A run is resumed at most twice in a row, then left for you. See [Pick up after a restart](./commands-and-runs.md#pick-up-after-a-restart).
 
 ## Run several projects at once
 
@@ -94,12 +105,10 @@ These move more of your touchpoints to where you already are, such as GitHub or 
 | [#65](https://github.com/helderberto/sandwright/issues/65) | An agent that can't finish says why and stops, instead of using up its passes |
 | [#68](https://github.com/helderberto/sandwright/issues/68) | That agent asks on its issue, and your reply continues the run |
 | [#15](https://github.com/helderberto/sandwright/issues/15), [#69](https://github.com/helderberto/sandwright/issues/69) | A note for the next pass, from the terminal or the dashboard |
-| [#88](https://github.com/helderberto/sandwright/issues/88), [#90](https://github.com/helderberto/sandwright/issues/90) | Needs attention shows each task once, drops runs a later run fixed, and says each cause with one recommended action |
-| [#95](https://github.com/helderberto/sandwright/issues/95) | A running run shows its phase and what the agent is doing now |
-| [#96](https://github.com/helderberto/sandwright/issues/96) | Runs pause at your Claude plan limit and resume when it resets, instead of failing |
-| [#31](https://github.com/helderberto/sandwright/issues/31), [#32](https://github.com/helderberto/sandwright/issues/32) | Stop, retry, continue and discard from the dashboard, behind a write guard |
 | [#63](https://github.com/helderberto/sandwright/issues/63) | Each pull request is retested against the latest main before it merges |
 | [#64](https://github.com/helderberto/sandwright/issues/64) | A batch checks main first, and doesn't start when its checks already fail |
+| [#98](https://github.com/helderberto/sandwright/issues/98), [#99](https://github.com/helderberto/sandwright/issues/99) | Agents leave a handoff note, and a task moves to the next agent when one can't go on |
+| [#108](https://github.com/helderberto/sandwright/issues/108), [#109](https://github.com/helderberto/sandwright/issues/109) | A projects rail that shows what needs you across repos, with actions per project |
 
 ---
 

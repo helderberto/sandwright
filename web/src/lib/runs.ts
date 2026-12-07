@@ -21,11 +21,10 @@ export interface Batch {
 }
 
 const ATTENTION: readonly RunStatus[] = ['failed', 'incomplete', 'interrupted', 'stopped'];
-const ACTIVE: readonly RunStatus[] = ['queued', 'running'];
+const ACTIVE: readonly RunStatus[] = ['queued', 'running', 'paused'];
 
-// A resolved run was handled: it ended short, but nobody needs to look at it again.
-export const needsAttention = (run: RunRecord): boolean =>
-  ATTENTION.includes(run.status) && run.resolvedAt === null;
+// The server decides it with the shared rule: the latest run of a task, ended short, unresolved.
+export const needsAttention = (run: RunRecord): boolean => run.triage.attention;
 
 export const isActive = (status: RunStatus): boolean => ACTIVE.includes(status);
 

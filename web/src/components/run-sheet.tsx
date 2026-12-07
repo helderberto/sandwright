@@ -10,16 +10,21 @@ import {
 } from '@/components/ui/sheet';
 import { useRunLog } from '@/hooks/use-run-log';
 import { useRunWork } from '@/hooks/use-run-work';
+import type { ActOnRun, ResolveRuns } from '@/lib/run-actions';
 import { repoName, runTitle } from '@/lib/runs';
 import type { RunRecord } from '@/lib/types';
 
 import { LogViewer } from './log-viewer';
 import { ResolvedBadge, ResolvedReason } from './resolved-badge';
+import { RunActionBar } from './run-action-bar';
 import { RunBatch } from './run-batch';
 import { RunDetails } from './run-details';
 import { RunFailure } from './run-failure';
 import { RunLinks } from './run-links';
 import { RunPasses } from './run-passes';
+import { RunResolve } from './run-resolve';
+import { RunTimeline } from './run-timeline';
+import { RunTries, SupersededBadge } from './run-tries';
 import { RunWork } from './run-work';
 import { StatusBadge } from './status-badge';
 
@@ -33,21 +38,31 @@ const RunBody = ({
   now,
   follow,
   onFollowChange,
+  onResolve,
+  onAct,
+  onOpen,
 }: {
   readonly run: RunRecord;
   readonly now: number;
   readonly follow: boolean;
   readonly onFollowChange: (follow: boolean) => void;
+  readonly onResolve: ResolveRuns | null;
+  readonly onAct: ActOnRun | null;
+  readonly onOpen: (id: string) => void;
 }) => {
   const log = useRunLog({ id: run.id, live: run.status === 'running' });
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-4 pb-6 sm:px-6">
+      <RunActionBar run={run} onAct={onAct} />
       <RunFailure run={run} lines={log.lines ?? []} />
+      <RunResolve run={run} onResolve={onResolve} />
       <ResolvedReason run={run} className="text-sm" />
+      <RunTries run={run} now={now} onOpen={onOpen} />
       <RunLinks run={run} />
       <RunWorkSection run={run} />
       <RunBatch run={run} now={now} />
       <RunDetails run={run} now={now} />
+      <RunTimeline run={run} now={now} />
       <RunPasses run={run} now={now} />
       <LogViewer run={run} log={log} follow={follow} onFollowChange={onFollowChange} />
     </div>
@@ -61,6 +76,9 @@ export const RunSheet = ({
   follow,
   onFollowChange,
   onClose,
+  onResolve = null,
+  onAct = null,
+  onOpen,
 }: {
   readonly run: RunRecord | null;
   readonly open: boolean;
@@ -68,6 +86,9 @@ export const RunSheet = ({
   readonly follow: boolean;
   readonly onFollowChange: (follow: boolean) => void;
   readonly onClose: () => void;
+  readonly onResolve?: ResolveRuns | null;
+  readonly onAct?: ActOnRun | null;
+  readonly onOpen: (id: string) => void;
 }) => (
   <Sheet
     open={open && run !== null}
@@ -84,6 +105,7 @@ export const RunSheet = ({
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={run.status} />
             <ResolvedBadge run={run} />
+            <SupersededBadge run={run} />
             {run.prUrl === null ? null : (
               <Button
                 asChild
@@ -103,7 +125,15 @@ export const RunSheet = ({
             {repoName(run.repo)} · {run.issue === null ? 'brief' : `issue #${run.issue.number}`}
           </SheetDescription>
         </SheetHeader>
-        <RunBody run={run} now={now} follow={follow} onFollowChange={onFollowChange} />
+        <RunBody
+          run={run}
+          now={now}
+          follow={follow}
+          onFollowChange={onFollowChange}
+          onResolve={onResolve}
+          onAct={onAct}
+          onOpen={onOpen}
+        />
       </SheetContent>
     )}
   </Sheet>

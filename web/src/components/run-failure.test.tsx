@@ -19,6 +19,25 @@ describe('RunFailure', () => {
     expect(await navigator.clipboard.readText()).toBe(failed.error);
   });
 
+  it('shows the cause and action, with the raw error behind Details', async () => {
+    const stopped = makeRun({
+      id: 'r3',
+      status: 'stopped',
+      error: 'Stopped with sandwright stop',
+      allowedActions: ['continue', 'discard'],
+    });
+    const { user } = render(<RunFailure run={stopped} lines={[]} />);
+
+    const alert = screen.getByRole('alert');
+    expect(within(alert).getByText('You stopped it')).toBeVisible();
+    expect(within(alert).getByText('Continue, or discard')).toBeVisible();
+    expect(within(alert).getByText('Stopped with sandwright stop')).not.toBeVisible();
+
+    await user.click(within(alert).getByText('Details'));
+
+    expect(within(alert).getByText('Stopped with sandwright stop')).toBeVisible();
+  });
+
   it('suggests the next command, with a copy button for each', async () => {
     const { user } = render(<RunFailure run={failed} lines={[]} />);
 

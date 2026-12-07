@@ -25,11 +25,20 @@ const record = (overrides: Partial<RunRecord>): RunRecord => ({
   base: null,
   batch: null,
   lineage: null,
+  resume: null,
   usage: null,
   resolvedAt: null,
   resolvedReason: null,
+  resumesAt: null,
   currentPass: null,
   passes: [],
+  phase: null,
+  phaseSince: null,
+  phaseDetail: null,
+  timeline: [],
+  lastActivityAt: null,
+  activity: null,
+  waitingFor: null,
   ...overrides,
 });
 
@@ -41,11 +50,13 @@ describe('liveBranches', () => {
       record({ branch: 'sandwright/c', status: 'done' }),
       record({ branch: 'sandwright/d', status: 'interrupted' }),
       record({ branch: 'sandwright/e', repo: '/home/me/api' }),
+      record({ branch: 'sandwright/f', status: 'paused' }),
     ];
 
     expect(liveBranches({ records, repo: '/home/me/app' })).toEqual([
       'sandwright/a',
       'sandwright/b',
+      'sandwright/f',
     ]);
   });
 

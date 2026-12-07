@@ -52,6 +52,7 @@ export const dashboardCommand = async (argv: string[]) => {
     port,
     runsDir: MACHINE_PATHS.runsDir,
     logsDir: MACHINE_PATHS.logsDir,
+    controlDir: MACHINE_PATHS.controlDir,
     distDir: DIST_DIR,
     version: await packageVersion(),
     installedVersion: () => packageVersion(),

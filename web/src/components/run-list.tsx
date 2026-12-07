@@ -15,6 +15,7 @@ const batchSummary = (runs: readonly RunRecord[]): string => {
     plural(runs.length, 'run'),
     repos.length === 1 ? repos[0] : plural(repos.length, 'repo'),
     running > 0 ? `${running} running` : null,
+    runs.some((run) => run.resume !== null) ? 'resumed after restart' : null,
   ]
     .filter((part) => part !== null)
     .join(' · ');

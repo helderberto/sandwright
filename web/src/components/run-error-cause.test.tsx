@@ -1,0 +1,49 @@
+import { makeRun } from '@/test-support/make-run';
+import { render, screen } from '@/test-support/render';
+
+import { RunErrorCause } from './run-error-cause';
+
+const idle =
+  'Agent idle for 1800 seconds — no output received. Increase the idleTimeoutSeconds option.';
+
+describe('RunErrorCause', () => {
+  it('shows the cause and its action, not the raw error', () => {
+    render(<RunErrorCause run={makeRun({ status: 'failed', error: idle })} />);
+
+    expect(screen.getByText('The agent went quiet for 30 min')).toBeVisible();
+    expect(screen.getByText("Retry. If it repeats, check the machine's load")).toBeVisible();
+    expect(screen.getByText(idle)).not.toBeVisible();
+  });
+
+  it('shows the raw error behind Details', async () => {
+    const { user } = render(<RunErrorCause run={makeRun({ status: 'failed', error: idle })} />);
+
+    await user.click(screen.getByText('Details'));
+
+    expect(screen.getByText(idle)).toBeVisible();
+  });
+
+  it("names the batch's budget and where it was set", () => {
+    const batch = {
+      position: 1,
+      size: 1,
+      merge: true,
+      budgetEndsAt: null,
+      budget: { ms: 7_200_000, source: 'project' as const },
+    };
+
+    render(<RunErrorCause run={makeRun({ status: 'stopped', error: 'Budget exceeded', batch })} />);
+
+    expect(
+      screen.getByText("The batch's time budget (2h, from the project config) ran out"),
+    ).toBeVisible();
+  });
+
+  it('shows an unknown error as it is, with a retry and no Details', () => {
+    render(<RunErrorCause run={makeRun({ status: 'failed', error: 'Something odd' })} />);
+
+    expect(screen.getByText('Something odd')).toBeVisible();
+    expect(screen.getByText('Retry')).toBeVisible();
+    expect(screen.queryByText('Details')).toBeNull();
+  });
+});

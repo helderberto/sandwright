@@ -1,6 +1,6 @@
 import type { Exec } from '#/exec';
 import { queuedRecord } from '#/run-state';
-import type { RunBase, RunLineage } from '#/shared';
+import type { RunBase, RunBudget, RunLineage, RunResume } from '#/shared';
 
 type RecordedJob = Parameters<typeof queuedRecord>[0]['job'];
 
@@ -16,12 +16,13 @@ export const batchRecords = <J extends RecordedJob>({
     now: string;
     base: RunBase | null;
     merge: boolean;
-    budgetMs: number | null;
+    budget: RunBudget | null;
     lineage: RunLineage | null;
+    resume: RunResume | null;
   };
 }) => {
   const budgetEndsAt =
-    run.budgetMs === null ? null : new Date(Date.parse(run.now) + run.budgetMs).toISOString();
+    run.budget === null ? null : new Date(Date.parse(run.now) + run.budget.ms).toISOString();
   return jobs.map((job, index) => ({
     job,
     record: queuedRecord({
@@ -32,7 +33,14 @@ export const batchRecords = <J extends RecordedJob>({
         now: run.now,
         base: run.base,
         lineage: run.lineage,
-        batch: { position: index + 1, size: jobs.length, merge: run.merge, budgetEndsAt },
+        resume: run.resume,
+        batch: {
+          position: index + 1,
+          size: jobs.length,
+          merge: run.merge,
+          budgetEndsAt,
+          budget: run.budget,
+        },
       },
     }),
   }));

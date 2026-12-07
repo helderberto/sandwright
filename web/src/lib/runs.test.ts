@@ -23,10 +23,17 @@ describe('needsAttention', () => {
     ).toEqual([true, true, true, true]);
   });
 
-  it('leaves queued, running and done runs alone', () => {
+  it('leaves queued, running, paused and done runs alone', () => {
     expect(needsAttention(makeRun({ status: 'queued' }))).toBe(false);
+    expect(needsAttention(makeRun({ status: 'paused' }))).toBe(false);
     expect(needsAttention(makeRun({ status: 'running' }))).toBe(false);
     expect(needsAttention(makeRun({ status: 'done' }))).toBe(false);
+  });
+
+  it('leaves out an earlier try or a superseded run, as the server triaged it', () => {
+    const triage = { attention: false, earlier: [], supersededBy: { runId: 'b', url: null } };
+
+    expect(needsAttention(makeRun({ status: 'failed', triage }))).toBe(false);
   });
 });
 
@@ -85,6 +92,7 @@ describe('matchesTab', () => {
   it('keeps queued and running runs on the running tab', () => {
     expect(matchesTab(makeRun({ status: 'running' }), 'running')).toBe(true);
     expect(matchesTab(makeRun({ status: 'queued' }), 'running')).toBe(true);
+    expect(matchesTab(makeRun({ status: 'paused' }), 'running')).toBe(true);
     expect(matchesTab(makeRun({ status: 'done' }), 'running')).toBe(false);
   });
 

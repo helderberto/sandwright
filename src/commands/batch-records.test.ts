@@ -19,17 +19,30 @@ const run = {
   now: '2026-12-05T09:30:00.000Z',
   base: { branch: 'main', sha: 'abc123' },
   merge: true,
-  budgetMs: 60 * 60 * 1000,
+  budget: { ms: 60 * 60 * 1000, source: 'project' as const },
   lineage: null,
+  resume: null,
 };
 
 describe('batchRecords', () => {
-  it('gives each run its place in the batch, the merge choice and when the budget ends', () => {
+  it('gives each run its place in the batch, the merge choice and when the budget ends, how long it is and where it was set', () => {
     const items = batchRecords({ jobs: [job('a'), job('b')], run });
 
     expect(items.map(({ record }) => record.batch)).toEqual([
-      { position: 1, size: 2, merge: true, budgetEndsAt: '2026-12-05T10:30:00.000Z' },
-      { position: 2, size: 2, merge: true, budgetEndsAt: '2026-12-05T10:30:00.000Z' },
+      {
+        position: 1,
+        size: 2,
+        merge: true,
+        budgetEndsAt: '2026-12-05T10:30:00.000Z',
+        budget: run.budget,
+      },
+      {
+        position: 2,
+        size: 2,
+        merge: true,
+        budgetEndsAt: '2026-12-05T10:30:00.000Z',
+        budget: run.budget,
+      },
     ]);
     expect(items[1]).toMatchObject({
       job: job('b'),
@@ -40,9 +53,9 @@ describe('batchRecords', () => {
   it('has no budget end without a budget, and keeps the lineage', () => {
     const lineage = { kind: 'retry', runId: 'sandwright-a-20261204-0930' } as const;
 
-    const [item] = batchRecords({ jobs: [job('a')], run: { ...run, budgetMs: null, lineage } });
+    const [item] = batchRecords({ jobs: [job('a')], run: { ...run, budget: null, lineage } });
 
-    expect(item?.record).toMatchObject({ batch: { budgetEndsAt: null }, lineage });
+    expect(item?.record).toMatchObject({ batch: { budgetEndsAt: null, budget: null }, lineage });
   });
 });
 

@@ -18,6 +18,7 @@ export const spawnRun = async ({
   logPath,
   startLock,
   lineage,
+  env = {},
   bin = SANDWRIGHT_BIN,
 }: SpawnRunInput & { bin?: string }): Promise<number> => {
   await mkdir(dirname(logPath), { recursive: true });
@@ -25,7 +26,12 @@ export const spawnRun = async ({
   try {
     const child = spawn(process.execPath, [bin, ...argv], {
       cwd: repo,
-      env: { ...process.env, [START_LOCK_ENV]: startLock, ...lineageEnv(lineage) },
+      env: {
+        ...process.env,
+        [START_LOCK_ENV]: startLock,
+        ...(lineage === null ? {} : lineageEnv(lineage)),
+        ...env,
+      },
       detached: true,
       stdio: ['ignore', log.fd, log.fd],
     });

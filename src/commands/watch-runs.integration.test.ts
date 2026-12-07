@@ -56,6 +56,7 @@ const watchIn = ({ tempDir, gh }: { tempDir: string; gh: ReturnType<typeof fakeE
       batchId: '20261206-1950',
       pollMs: 1000,
       dailyBudgetMs: null,
+      budget: null,
       log: vi.fn(),
       warn,
       sleep,
@@ -67,6 +68,8 @@ const watchIn = ({ tempDir, gh }: { tempDir: string; gh: ReturnType<typeof fakeE
       controlDir: join(tempDir, 'control'),
       landing: { tools: { gh, git: fakeExec({}) }, secrets: [], merge: false },
       slots: { dir: join(tempDir, 'slots'), max: null },
+      landed: vi.fn(),
+      pause: { path: join(tempDir, 'pauses', 'claude.json') },
     },
   });
   return { done, save, warn, runner };

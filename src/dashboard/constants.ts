@@ -12,6 +12,20 @@ export const TOKEN_COOKIE = 'sandwright_token';
 
 export const ALLOWED_HOSTNAMES = ['localhost', '127.0.0.1'] as const;
 
+// A write carries the page's per-start token in this header. Node lowercases header names.
+export const CSRF_HEADER = 'x-sandwright-csrf';
+
+// The server puts the token in index.html, in a meta tag of this name.
+export const CSRF_META = 'sandwright-csrf';
+
+// A write body holds a run's options and nothing else: a few hundred bytes at most.
+export const WRITE_BODY_MAX_BYTES = 4096;
+
+export const REASON_MAX_LENGTH = 500;
+
+// More passes than this from one click is more likely a typo than a plan.
+export const ITERATIONS_MAX = 100;
+
 export const LOG_LINES = { default: 200, max: 2000 } as const;
 
 // Enough for 2000 long lines, without reading a huge log whole.
