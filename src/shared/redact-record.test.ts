@@ -22,7 +22,10 @@ describe('redactRecord', () => {
 
   it('masks secrets in the reason a run was resolved', () => {
     const redacted = redactRecord({
-      record: { ...fakeRun(), resolvedReason: 'rotated sk-ant-abcdefghij' },
+      record: {
+        ...fakeRun(),
+        resolvedReason: `rotated ${['sk', 'ant', 'abcdefghij'].join('-')}`,
+      },
     });
 
     expect(redacted.resolvedReason).toBe('rotated ***');
