@@ -1,6 +1,6 @@
 import type { Exec } from '#/exec';
 import { checkBranch } from '#/merge';
-import type { IssueRef, Review } from '#/shared';
+import { failFirstLine, type FailFirstResult, type IssueRef, type Review } from '#/shared';
 import { READY_LABEL } from './constants.ts';
 import { reviewSection } from './review-section.ts';
 
@@ -16,6 +16,7 @@ export const publishRun = async ({
     secrets: readonly string[];
     draft: boolean;
     reviews: readonly Review[];
+    failFirst?: FailFirstResult;
   };
 }) => {
   const { branch, issue } = run;
@@ -30,7 +31,11 @@ export const publishRun = async ({
     '--title',
     `${issue.title} (#${issue.number})`,
     '--body',
-    [`Closes #${issue.number}`, reviewSection({ reviews: run.reviews, secrets: run.secrets })]
+    [
+      `Closes #${issue.number}`,
+      run.failFirst === undefined ? '' : `## Checks\n\n${failFirstLine(run.failFirst)}`,
+      reviewSection({ reviews: run.reviews, secrets: run.secrets }),
+    ]
       .filter((part) => part !== '')
       .concat('Built by sandwright.')
       .join('\n\n'),

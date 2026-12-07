@@ -1,4 +1,4 @@
-import { shortRunId } from '#/shared';
+import { FAIL_FIRST_LABEL, failFirstAnswer, shortRunId } from '#/shared';
 
 import { formatDuration, runDuration } from '@/lib/format';
 import { formatTokens } from '@/lib/run-facts';
@@ -59,6 +59,9 @@ export const RunDetails = ({ run, now }: { readonly run: RunRecord; readonly now
                 {`${formatTokens(run.usage.inputTokens)} in, ${formatTokens(run.usage.outputTokens)} out`}
               </span>
             </Row>
+          )}
+          {run.failFirst === null ? null : (
+            <Row term={FAIL_FIRST_LABEL}>{failFirstAnswer(run.failFirst)}</Row>
           )}
           <Row term="Process">
             <span className="font-mono text-[0.8125rem] tabular-nums">{run.pid}</span>

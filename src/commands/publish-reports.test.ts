@@ -36,7 +36,7 @@ describe('publishReports', () => {
     ]);
   });
 
-  it("lists the run's review rounds in the pull request it opens", async () => {
+  it("lists the run's review rounds and fail-first result in the pull request it opens", async () => {
     const gh = vi.fn(async (args: readonly string[]) =>
       args[1] === 'create' ? 'https://github.com/me/app/pull/9\n' : '',
     );
@@ -45,7 +45,12 @@ describe('publishReports', () => {
       reports: [
         {
           job: job(sort),
-          outcome: { commits: 1, completed: true, reviews: [{ verdict: 'approve', findings: [] }] },
+          outcome: {
+            commits: 1,
+            completed: true,
+            reviews: [{ verdict: 'approve', findings: [] }],
+            failFirst: { failed: 1, total: 1 },
+          },
         },
       ],
       tools: { gh, git: vi.fn(async () => '') },
@@ -55,6 +60,7 @@ describe('publishReports', () => {
 
     const create = gh.mock.calls.find(([args]) => args[1] === 'create');
     expect(create?.[0].at(-1)).toContain('Round 1: approve');
+    expect(create?.[0].at(-1)).toContain('New tests fail without the change: yes (1 of 1');
   });
 
   it("checks a pull request's branch against the fetched default branch before merging it", async () => {

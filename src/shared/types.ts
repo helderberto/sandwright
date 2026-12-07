@@ -248,6 +248,8 @@ export interface RunRecord {
   // A change to a guarded path the reviewer approved, for a person to apply. Agent text: untrusted.
   // Null without one, and in records written before proposals were.
   readonly proposal: string | null;
+  // The fail-first step's last result. Null when it was skipped, and in records written before it.
+  readonly failFirst: FailFirstResult | null;
 }
 
 // One earlier try at a run's task.

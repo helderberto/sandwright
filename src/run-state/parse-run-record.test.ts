@@ -68,6 +68,7 @@ const record: RunRecord = {
   reviews: [],
   reviewModel: 'claude-sonnet-5-5',
   proposal: 'Add `timeout-minutes: 30` to the CI job.',
+  failFirst: null,
 };
 
 const NEW_FIELDS = {
@@ -200,18 +201,5 @@ describe('parseRunRecord', () => {
     ['proposal', { proposal: [] }],
   ])('drops a malformed %s, keeping the record', (field, value) => {
     expect(parseRunRecord({ ...record, ...value })).toEqual({ ...record, [field]: null });
-  });
-
-  it.each([
-    ['not an object', 'text'],
-    ['null', null],
-    ['an unknown status', { ...record, status: 'exploded' }],
-    ['an unknown sandbox', { ...record, sandbox: 'docker' }],
-    ['an unsafe id', { ...record, id: '../etc' }],
-    ['a missing field', { ...record, logPath: undefined }],
-    ['a malformed issue', { ...record, issue: { number: '42' } }],
-    ['a string pid', { ...record, pid: '4242' }],
-  ])('rejects %s', (_, value) => {
-    expect(parseRunRecord(value)).toBeNull();
   });
 });

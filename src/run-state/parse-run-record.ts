@@ -16,6 +16,7 @@ import {
   type RunResume,
   type RunRecord,
   type Usage,
+  type FailFirstResult,
 } from '#/shared';
 import { RUN_ID_PATTERN } from './constants.ts';
 import { parseBudget } from './parse-budget.ts';
@@ -86,6 +87,11 @@ const parseResume = (value: unknown): RunResume | null =>
 const parseUsage = (value: unknown): Usage | null =>
   isObject(value) && isNumber(value.inputTokens) && isNumber(value.outputTokens)
     ? { inputTokens: value.inputTokens, outputTokens: value.outputTokens }
+    : null;
+
+const parseFailFirst = (value: unknown): FailFirstResult | null =>
+  isObject(value) && isNumber(value.failed) && isNumber(value.total)
+    ? { failed: value.failed, total: value.total }
     : null;
 
 const isPass = (value: unknown): value is RunPass =>
@@ -186,6 +192,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     reviews: parseReviews(value.reviews),
     reviewModel: stringOrNull(value.reviewModel),
     proposal: stringOrNull(value.proposal),
+    failFirst: parseFailFirst(value.failFirst),
   };
 };
 

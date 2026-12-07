@@ -89,6 +89,7 @@ const landOne = async <J extends LandingJob>({
   }
   const reviews = report.outcome instanceof Error ? [] : (report.outcome.reviews ?? []);
   const proposed = report.outcome instanceof Error ? undefined : report.outcome.proposal;
+  const failFirst = report.outcome instanceof Error ? undefined : report.outcome.failFirst;
   if (proposed !== undefined) {
     return held(report);
   }
@@ -103,7 +104,10 @@ const landOne = async <J extends LandingJob>({
   const updated = merge ? await settle(upToDate({ landing, job: report.job })) : undefined;
   const pr = await settle(
     pull === null
-      ? publishRun({ tools, run: { branch, issue, secrets, draft: !merge, reviews } })
+      ? publishRun({
+          tools,
+          run: { branch, issue, secrets, draft: !merge, reviews, ...(failFirst && { failFirst }) },
+        })
       : publishToPull({ tools, run: { pull, issue, secrets, reviews } }),
   );
   if (pr instanceof Error || !merge) {

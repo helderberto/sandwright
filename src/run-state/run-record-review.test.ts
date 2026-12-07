@@ -67,6 +67,17 @@ describe('run records, with reviews', () => {
     ).toMatchObject({ status: 'done', proposal });
   });
 
+  it("keeps the fail-first step's result in the record", () => {
+    expect(
+      finishedRecord({
+        record: runRecord({ status: 'running' }),
+        outcome: { commits: 1, completed: true, failFirst: { failed: 3, total: 4 } },
+        aborted: false,
+        now: '2026-12-05T10:00:00.000Z',
+      }),
+    ).toMatchObject({ failFirst: { failed: 3, total: 4 } });
+  });
+
   it('has no proposal when the run made none', () => {
     const record = finishedRecord({
       record: runRecord({ status: 'running' }),

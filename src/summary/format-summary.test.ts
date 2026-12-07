@@ -144,4 +144,26 @@ describe('formatSummary', () => {
 
     expect(line).toBe('incomplete  a.md  sandwright/a-s1  2 commits, review not passed');
   });
+
+  it("says whether the run's new tests failed without its change", () => {
+    const job = { brief: '/w/a.md', branch: 'sandwright/a-s1', issue: null };
+
+    const lines = formatSummary([
+      { job, outcome: { commits: 2, completed: true, failFirst: { failed: 3, total: 4 } } },
+      {
+        job,
+        outcome: {
+          commits: 1,
+          completed: false,
+          failedCheck: 'new tests fail without the change',
+          failFirst: { failed: 0, total: 1 },
+        },
+      },
+    ]);
+
+    expect(lines).toEqual([
+      'done        a.md  sandwright/a-s1  2 commits, new tests fail without the change: yes (3 of 4 failed on the default branch)',
+      'incomplete  a.md  sandwright/a-s1  1 commit, check still failing: new tests fail without the change',
+    ]);
+  });
 });

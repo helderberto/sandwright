@@ -36,4 +36,17 @@ describe('RunDetails', () => {
     expect(screen.getByText('sandwright/dark-mode-20260110-1000')).toBeDefined();
     expect(screen.getByRole('button', { name: 'Copy branch' })).toBeDefined();
   });
+
+  it('shows whether the new tests fail without the change', () => {
+    render(<RunDetails run={makeRun({ failFirst: { failed: 3, total: 4 } })} now={now} />);
+
+    expect(screen.getByText('New tests fail without the change')).toBeDefined();
+    expect(screen.getByText('yes (3 of 4 failed on the default branch)')).toBeDefined();
+  });
+
+  it('hides the fail-first step when it was skipped', () => {
+    render(<RunDetails run={makeRun()} now={now} />);
+
+    expect(screen.queryByText('New tests fail without the change')).toBeNull();
+  });
 });
