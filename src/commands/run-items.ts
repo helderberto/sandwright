@@ -1,3 +1,4 @@
+import type { Notes } from '#/notes';
 import type { PauseGate } from '#/pause';
 import { publishedRecord, type SaveRecord, type TrackedRun } from '#/run-state';
 import type { Job, RunRecord, Runner, Updater } from '#/shared';
@@ -18,6 +19,8 @@ export interface RunContext {
   // Landing was tried for these runs: sandwright resume must not land them again.
   readonly landed: (runIds: readonly string[]) => void;
   readonly pause: PauseGate;
+  // Posts each run's notes to its issue and pull request as it moves.
+  readonly notes: Notes;
 }
 
 const outcomeOf = (tracked: TrackedRun | Error | undefined) => {
@@ -40,12 +43,13 @@ export const runItems = async ({
   context: RunContext;
 }): Promise<readonly RunReport[]> => {
   const { runner, signal, save, controlDir, landing, slots, pause } = context;
+  const pulls = new Map(items.map(({ job, record }) => [record.id, job.pull?.url ?? null]));
   const tracked = await runJobs({
     items,
     limit,
     signal,
     runner,
-    save,
+    save: context.notes.track({ save, pullOf: (runId) => pulls.get(runId) ?? null }),
     control: { dir: controlDir, since },
     slots,
     pause,
@@ -57,12 +61,17 @@ export const runItems = async ({
   });
   context.landed(items.map(({ record }) => record.id));
   await Promise.all(
-    tracked.map((finished, i) => {
+    tracked.map(async (finished, i) => {
+      if (finished instanceof Error) {
+        return;
+      }
       const report = reports[i];
       const pr = report?.pr;
-      return finished instanceof Error || pr === undefined
-        ? undefined
-        : save(publishedRecord({ record: finished.record, pr, merge: report?.merge }));
+      const record = publishedRecord({ record: finished.record, pr, merge: report?.merge });
+      if (pr !== undefined) {
+        await save(record);
+      }
+      await context.notes.finish({ record, merged: report?.merge === 'merged' });
     }),
   );
   return reports;

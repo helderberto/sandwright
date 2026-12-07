@@ -119,3 +119,5 @@ export const createNotes = (setup: NotesSetup) => {
     },
   };
 };
+
+export type Notes = ReturnType<typeof createNotes>;
