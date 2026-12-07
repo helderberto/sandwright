@@ -1,7 +1,7 @@
 import { makeRun } from '@/test-support/make-run';
 import { render, screen } from '@/test-support/render';
 
-import { RunLinks } from './run-links';
+import { RunLinks, RunSubject } from './run-links';
 
 const issueRun = makeRun({
   issue: { number: 29, title: 'The run drawer' },
@@ -43,5 +43,29 @@ describe('RunLinks', () => {
     ).toBeDefined();
     expect(screen.getByRole('button', { name: 'Copy worktree path' })).toBeDefined();
     expect(screen.queryByRole('link', { name: /issue/i })).toBeNull();
+  });
+});
+
+describe('RunSubject', () => {
+  it('links the issue number to the issue', () => {
+    render(<RunSubject run={issueRun} />);
+
+    expect(screen.getByRole('link', { name: 'issue #29' })).toHaveAttribute(
+      'href',
+      'https://github.com/me/my-app/issues/29',
+    );
+  });
+
+  it('shows the issue number alone without its url', () => {
+    render(<RunSubject run={{ ...issueRun, issueUrl: null }} />);
+
+    expect(screen.getByText('issue #29')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('names a brief run', () => {
+    render(<RunSubject run={makeRun()} />);
+
+    expect(screen.getByText('brief')).toBeInTheDocument();
   });
 });

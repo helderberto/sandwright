@@ -3,8 +3,6 @@ import { render, screen } from '@/test-support/render';
 
 import { EarlierTries, RunTries, SupersededBadge } from './run-tries';
 
-const NOW = Date.parse('2026-01-10T12:00:00.000Z');
-
 const retried = makeRun({
   status: 'failed',
   triage: {
@@ -67,45 +65,27 @@ describe('EarlierTries', () => {
 
 describe('RunTries', () => {
   describe('Rendering', () => {
-    it('lists each earlier try with its outcome and time', () => {
-      render(<RunTries run={retried} now={NOW} onOpen={vi.fn()} />);
-
-      expect(screen.getByRole('button', { name: 'Open run-b: Stopped, 2h ago' })).toBeVisible();
-      expect(screen.getByRole('button', { name: 'Open run-a: Incomplete, 3h ago' })).toBeVisible();
-    });
-
     it('links a run superseded by a closed issue to the issue', () => {
       const url = 'https://github.com/me/app/issues/7';
 
-      render(<RunTries run={superseded({ runId: null, url })} now={NOW} onOpen={vi.fn()} />);
+      render(<RunTries run={superseded({ runId: null, url })} onOpen={vi.fn()} />);
 
       expect(screen.getByRole('link', { name: 'Closed issue' })).toHaveAttribute('href', url);
     });
 
-    it('shows nothing for a first try nothing replaced', () => {
-      const { container } = render(
-        <RunTries run={makeRun({ status: 'failed' })} now={NOW} onOpen={vi.fn()} />,
-      );
+    it('shows nothing for a run nothing replaced', () => {
+      const { container } = render(<RunTries run={retried} onOpen={vi.fn()} />);
 
       expect(container).toBeEmptyDOMElement();
     });
   });
 
   describe('User Interactions', () => {
-    it('opens an earlier try', async () => {
-      const onOpen = vi.fn();
-      const { user } = render(<RunTries run={retried} now={NOW} onOpen={onOpen} />);
-
-      await user.click(screen.getByRole('button', { name: /Open run-a/ }));
-
-      expect(onOpen).toHaveBeenCalledWith('run-a');
-    });
-
     it('opens the run that superseded it, and links its pull request', async () => {
       const onOpen = vi.fn();
       const url = 'https://github.com/me/app/pull/7';
       const { user } = render(
-        <RunTries run={superseded({ runId: 'run-2', url })} now={NOW} onOpen={onOpen} />,
+        <RunTries run={superseded({ runId: 'run-2', url })} onOpen={onOpen} />,
       );
 
       expect(screen.getByRole('link', { name: 'Pull request' })).toHaveAttribute('href', url);
