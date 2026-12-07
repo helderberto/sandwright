@@ -1,6 +1,6 @@
 import { ISSUE_FIELDS, LIST_LIMIT, READY_LABEL, SPEC_FIELDS } from './constants.ts';
 import type { Exec } from '#/exec';
-import type { Issue, Spec } from './types.ts';
+import type { Issue, OpenBlockers, Spec } from './types.ts';
 
 interface RawIssue {
   readonly number: number;
@@ -8,7 +8,9 @@ interface RawIssue {
   readonly body: string;
   readonly url: string;
   readonly labels: readonly { readonly name: string }[];
-  readonly blockedBy: { readonly nodes: readonly { readonly state: string }[] } | null;
+  readonly blockedBy: {
+    readonly nodes: readonly { readonly number: number; readonly state: string }[];
+  } | null;
   readonly parent: { readonly number: number } | null;
 }
 
@@ -49,6 +51,22 @@ export const fetchIssues = async ({
     await gh(['issue', 'list', '--state', 'open', '--limit', LIST_LIMIT, '--json', ISSUE_FIELDS]),
   );
   return raws.filter(isReady).map(toIssue).toSorted(byNumber);
+};
+
+export const fetchOpenBlockers = async ({
+  gh,
+  numbers,
+}: {
+  gh: Exec;
+  numbers: readonly number[];
+}): Promise<readonly OpenBlockers[]> => {
+  const raws = await Promise.all(numbers.map((number) => viewIssue({ gh, number })));
+  return raws.map((raw) => ({
+    number: raw.number,
+    blockers: (raw.blockedBy?.nodes ?? [])
+      .filter(({ state }) => state !== 'CLOSED')
+      .map(({ number }) => number),
+  }));
 };
 
 export const fetchSpec = async ({ gh, number }: { gh: Exec; number: number }): Promise<Spec> => {
