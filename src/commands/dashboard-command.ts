@@ -13,13 +13,14 @@ import {
 } from '#/dashboard';
 import { createExec, createHostGit } from '#/exec';
 import { isProcessAlive } from '#/run-state';
+import { readUsage } from '#/usage';
 import { machineSecrets } from './agent-secrets.ts';
 import { DASHBOARD_TOKEN_ENV, watchDashboard } from './dashboard-watch.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { packageVersion } from './package-version.ts';
 import { publishApproved } from './publish-approved.ts';
 
-// Read on each request, so a changed cap shows without a restart. A broken config shows no cap.
+// Read on each request, so a changed cap or new usage shows without a restart. A broken config shows no cap.
 const readMachine = async () => {
   const config = await loadMachineConfig(MACHINE_PATHS.configFile).catch(() => null);
   return machineState({
@@ -27,6 +28,7 @@ const readMachine = async () => {
     defaults: config?.defaults ?? {},
     batches: await readBatches(MACHINE_PATHS.batchesDir),
     isAlive: isProcessAlive,
+    usage: await readUsage(MACHINE_PATHS.usageFile),
   });
 };
 

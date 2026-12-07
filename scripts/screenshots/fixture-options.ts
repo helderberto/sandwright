@@ -24,5 +24,5 @@ export const fixtureOptions = ({
   version,
   installedVersion: async () => version,
   readSecrets: () => [],
-  readMachine: async () => ({ maxAgents: 4, defaults: {}, watches: [] }),
+  readMachine: async () => ({ maxAgents: 4, defaults: {}, watches: [], usage: null }),
 });

@@ -35,6 +35,7 @@ describe('dashboard machine', () => {
       maxAgents: null,
       defaults: {},
       watches: [],
+      usage: null,
     });
   });
 
@@ -43,6 +44,11 @@ describe('dashboard machine', () => {
       maxAgents: 3,
       defaults: { parallel: 2 },
       watches: [{ batchId: '20261207-0900', nextCheckAt: '2026-12-07T09:05:00.000Z' }],
+      usage: {
+        recordedAt: '2026-12-07T08:48:00.000Z',
+        fiveHour: { usedPercentage: 62, resetsAt: '2026-12-07T12:00:00.000Z' },
+        sevenDay: null,
+      },
     };
     const port = await start(tempDir, { readMachine: async () => state });
 
