@@ -99,4 +99,17 @@ describe('RunRow', () => {
     expect(screen.getByText('Plan limit reached, tries again every 15 minutes')).toBeDefined();
     expect(screen.getAllByText('Paused').length).toBeGreaterThan(0);
   });
+
+  it('explains an idle agent in the error line, not its raw message', () => {
+    renderRow(
+      makeRun({
+        status: 'failed',
+        error:
+          'Agent idle for 1800 seconds — no output received. Increase the idleTimeoutSeconds option to allow longer silences.',
+      }),
+    );
+
+    expect(screen.getByText('The agent went quiet for 30 minutes')).toBeDefined();
+    expect(screen.queryByText(/Increase the idleTimeoutSeconds/)).toBeNull();
+  });
 });

@@ -1,3 +1,4 @@
+import { explainError } from '#/shared';
 import { AlertCircleIcon, GitPullRequestIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
@@ -138,7 +139,9 @@ export const RunRow = ({
               )}
             >
               <AlertCircleIcon className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-              <span className="line-clamp-2">{errorExcerpt(run.error)}</span>
+              <span className="line-clamp-2">
+                {errorExcerpt(explainError({ error: run.error }).title)}
+              </span>
             </p>
           ) : null}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums lg:hidden">

@@ -46,7 +46,7 @@ describe('formatSummary', () => {
     ]);
 
     expect(line).toBe(
-      "failed      c.md  sandwright/c-s1  The agent went quiet for 10 min. Retry. If it repeats, check the machine's load",
+      'failed      c.md  sandwright/c-s1  The agent went quiet for 10 minutes. Retry it; if the task needs long silent steps, raise idleTimeoutSeconds',
     );
   });
 
