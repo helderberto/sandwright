@@ -221,13 +221,19 @@ describe('tabCounts', () => {
       makeRun({ status: 'failed' }),
     ];
 
-    expect(tabCounts(runs)).toEqual({ all: 4, running: 2, finished: 2, attention: 1 });
+    expect(tabCounts(runs)).toEqual({
+      all: 4,
+      running: 2,
+      finished: 2,
+      attention: 1,
+      reviews: 0,
+    });
   });
 });
 
 describe('isRunTab', () => {
-  it('accepts the four tabs only', () => {
-    expect(['all', 'running', 'finished', 'attention'].every(isRunTab)).toBe(true);
+  it('accepts the five tabs only', () => {
+    expect(['all', 'running', 'finished', 'attention', 'reviews'].every(isRunTab)).toBe(true);
     expect(isRunTab('queued')).toBe(false);
   });
 });

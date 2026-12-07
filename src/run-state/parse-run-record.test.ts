@@ -66,6 +66,7 @@ const record: RunRecord = {
   activity: 'Running npm test',
   waitingFor: { reason: 'machine', limit: 3 },
   reviews: [],
+  reviewModel: 'claude-sonnet-5-5',
 };
 
 const NEW_FIELDS = {
@@ -88,6 +89,7 @@ const NEW_FIELDS = {
   lastActivityAt: undefined,
   activity: undefined,
   waitingFor: undefined,
+  reviewModel: undefined,
 };
 
 describe('parseRunRecord', () => {
@@ -131,6 +133,7 @@ describe('parseRunRecord', () => {
       lastActivityAt: null,
       activity: null,
       waitingFor: null,
+      reviewModel: null,
     });
   });
 
@@ -190,6 +193,7 @@ describe('parseRunRecord', () => {
     ['lastActivityAt', { lastActivityAt: 3 }],
     ['activity', { activity: [] }],
     ['waitingFor', { waitingFor: { reason: 'lunch', limit: 2 } }],
+    ['reviewModel', { reviewModel: 7 }],
   ])('drops a malformed %s, keeping the record', (field, value) => {
     expect(parseRunRecord({ ...record, ...value })).toEqual({ ...record, [field]: null });
   });

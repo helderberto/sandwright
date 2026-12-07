@@ -12,6 +12,8 @@ const job = (name: string) => ({
   issue: null,
   pull: null,
   logPath: `/logs/${name}.log`,
+  review: false,
+  reviewModel: 'claude-opus-5-5',
 });
 
 const run = {

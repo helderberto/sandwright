@@ -6,7 +6,7 @@ export type RunStatus =
 export type Sandbox = 'seatbelt' | 'bwrap';
 
 export type RunAction =
-  'stop' | 'stopBatch' | 'retry' | 'continue' | 'discard' | 'resolve' | 'unresolve';
+  'stop' | 'stopBatch' | 'retry' | 'continue' | 'discard' | 'resolve' | 'unresolve' | 'approve';
 
 export interface RunIssue {
   readonly number: number;
@@ -120,6 +120,7 @@ export interface RunRecord {
   readonly activity: string | null;
   readonly waitingFor: RunWait | null;
   readonly reviews: readonly RunReview[];
+  readonly reviewModel: string | null;
   // Served by the dashboard, not stored: what the run allows right now.
   readonly allowedActions: readonly RunAction[];
   // Served by the dashboard, not stored: where the run stands among the runs of its task.

@@ -4,6 +4,7 @@ import { render, screen } from '@/test-support/render';
 import { MachineStrip } from './machine-strip';
 
 const running = (id: string) => makeRun({ id, status: 'running', finishedAt: null });
+const queued = (id: string) => makeRun({ id, status: 'queued', startedAt: null, finishedAt: null });
 
 describe('MachineStrip', () => {
   describe('Rendering', () => {
@@ -12,13 +13,23 @@ describe('MachineStrip', () => {
       const meter = screen.getByRole('meter', { name: 'Agents running' });
       expect(meter).toHaveAttribute('aria-valuenow', '2');
       expect(meter).toHaveAttribute('aria-valuemax', '4');
-      expect(screen.getByText('2 of 4 running')).toBeInTheDocument();
+      expect(screen.getByText('2 of 4 agents active · 0 queued')).toBeInTheDocument();
+      expect(screen.getByText('Across all projects')).toBeInTheDocument();
+      expect(screen.queryByText(/free agent/)).not.toBeInTheDocument();
     });
 
-    it('shows only the running count without a cap', () => {
-      render(<MachineStrip runs={[running('a')]} maxAgents={null} timeZone="UTC" />);
-      expect(screen.getByText('1 running')).toBeInTheDocument();
+    it('says queued runs wait for a free agent when the machine is full', () => {
+      const runs = [running('a'), running('b'), queued('c'), queued('d')];
+      render(<MachineStrip runs={runs} maxAgents={2} timeZone="UTC" />);
+      expect(screen.getByText('2 of 2 agents active · 2 queued')).toBeInTheDocument();
+      expect(screen.getByText('Full · queued runs wait for a free agent')).toBeInTheDocument();
+    });
+
+    it('shows only the active count and the queue without a cap', () => {
+      render(<MachineStrip runs={[running('a'), queued('b')]} maxAgents={null} timeZone="UTC" />);
+      expect(screen.getByText('1 agent active · 1 queued')).toBeInTheDocument();
       expect(screen.queryByRole('meter')).not.toBeInTheDocument();
+      expect(screen.queryByText(/free agent/)).not.toBeInTheDocument();
     });
 
     it('shows the plan limit while a run is paused', () => {

@@ -4,7 +4,7 @@ import { render, screen } from '@/test-support/render';
 
 import { RunActionBar } from './run-action-bar';
 
-const BUTTONS = ['Stop', 'Stop batch', 'Retry', 'Continue', 'Discard'];
+const BUTTONS = ['Stop', 'Stop batch', 'Retry', 'Continue', 'Discard', 'Approve anyway'];
 
 const shown = () => BUTTONS.filter((name) => screen.queryByRole('button', { name }) !== null);
 
@@ -25,6 +25,10 @@ describe('RunActionBar', () => {
       [
         ['retry', 'discard'],
         ['Retry', 'Discard'],
+      ],
+      [
+        ['continue', 'retry', 'discard', 'approve', 'resolve'],
+        ['Retry', 'Continue', 'Discard', 'Approve anyway'],
       ],
       [['unresolve'], []],
     ] as const)('offers only what %j allows', (allowed, buttons) => {
@@ -53,6 +57,18 @@ describe('RunActionBar', () => {
       await user.click(screen.getByRole('button', { name }));
 
       expect(onAct).toHaveBeenCalledWith(request);
+    });
+
+    it('Approve anyway publishes the run once you confirm', async () => {
+      const onAct = vi.fn().mockResolvedValue({ ok: true, message: 'ok' });
+      const { user } = render(<RunActionBar run={withActions(['approve'])} onAct={onAct} />);
+
+      await user.click(screen.getByRole('button', { name: 'Approve anyway' }));
+      expect(onAct).not.toHaveBeenCalled();
+      expect(screen.getByText(/Open its pull request as it is/)).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+      expect(onAct).toHaveBeenCalledWith({ action: 'approve', id: 'r1', body: {} });
     });
   });
 });

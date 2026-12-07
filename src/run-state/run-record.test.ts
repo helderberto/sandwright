@@ -1,10 +1,6 @@
-import type { Job } from '#/shared';
 import { finishedRecord, queuedRecord, runId, startedRecord } from './run-record.ts';
 
-const job: Pick<
-  Job,
-  'name' | 'repo' | 'branch' | 'brief' | 'model' | 'sandbox' | 'maxIterations' | 'issue' | 'logPath'
-> = {
+const job: Parameters<typeof queuedRecord>[0]['job'] = {
   name: 'fix-login',
   repo: '/home/me/app',
   branch: 'sandwright/fix-login-20261205-0930',
@@ -14,6 +10,8 @@ const job: Pick<
   maxIterations: 10,
   issue: null,
   logPath: '/home/me/.local/state/sandwright/logs/fix-login-20261205-0930.log',
+  review: false,
+  reviewModel: 'claude-opus-5-5',
 };
 
 const queued = queuedRecord({
@@ -80,6 +78,7 @@ describe('queuedRecord', () => {
       activity: null,
       waitingFor: null,
       reviews: [],
+      reviewModel: null,
     });
   });
 

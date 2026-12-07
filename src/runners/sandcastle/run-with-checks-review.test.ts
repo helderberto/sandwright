@@ -59,6 +59,26 @@ describe('runWithChecks, with a reviewer', () => {
     expect(session.exec).toHaveBeenCalledTimes(2);
   });
 
+  it("starts with a continued run's findings, so its first pass fixes them", async () => {
+    const tracked = vi.fn<(pass: PassStart) => void>();
+    const recording: TrackPass = async (pass, work) => {
+      tracked(pass);
+      return work();
+    };
+    const session = scriptedSession({ passes: [done], checks: [ok], reviews: [said(APPROVE)] });
+
+    await runWithChecks({
+      session,
+      run: { ...run, findings: CHANGES.findings },
+      trackPass: recording,
+      trackReview,
+    });
+
+    expect(tracked.mock.calls.map(([pass]) => pass.reason)).toEqual(['review-changes']);
+    const prompt = session.run.mock.calls[0]?.[0].prompt ?? '';
+    expect(prompt).toContain('`src/a.ts:12`: Off by one in the loop');
+  });
+
   it('runs no third round: the run ends as review not passed, with its findings', async () => {
     const session = scriptedSession({
       passes: [done, done, done],

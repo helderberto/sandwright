@@ -9,6 +9,7 @@ export const ACTION = {
   discard: 'discard',
   resolve: 'resolve',
   unresolve: 'unresolve',
+  approve: 'approve',
 } as const;
 
 // Statuses whose sandwright run process still has the job: it may yet start, or is working.
