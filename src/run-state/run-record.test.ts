@@ -14,19 +14,18 @@ const job: Parameters<typeof queuedRecord>[0]['job'] = {
   reviewModel: 'claude-opus-5-5',
 };
 
-const queued = queuedRecord({
-  job,
-  run: {
-    batchId: '20261205-0930',
-    pid: 4242,
-    now: '2026-12-05T09:30:00.000Z',
-    base: { branch: 'main', sha: 'abc123' },
-    batch: { position: 2, size: 8, merge: false, budgetEndsAt: null, budget: null },
-    lineage: null,
-    resume: null,
-    origin: 'brief',
-  },
-});
+const RUN = {
+  batchId: '20261205-0930',
+  pid: 4242,
+  now: '2026-12-05T09:30:00.000Z',
+  base: { branch: 'main', sha: 'abc123' },
+  batch: { position: 2, size: 8, merge: false, budgetEndsAt: null, budget: null },
+  lineage: null,
+  resume: null,
+  origin: 'brief',
+} as const;
+
+const queued = queuedRecord({ job, run: RUN });
 const running = startedRecord({ record: queued, now: '2026-12-05T09:31:00.000Z' });
 const finishedAt = '2026-12-05T10:00:00.000Z';
 
@@ -82,7 +81,14 @@ describe('queuedRecord', () => {
       proposal: null,
       failFirst: null,
       handoff: null,
+      note: null,
     });
+  });
+
+  it('keeps the note a continue gave, with when it was added, so the passes show who got it', () => {
+    const note = { text: 'The fixture is stale.', addedAt: '2026-12-05T09:29:00.000Z' };
+
+    expect(queuedRecord({ job: { ...job, note }, run: RUN }).note).toEqual(note);
   });
 
   it('leaves the brief empty for an issue, whose prompt sandwright writes itself', () => {

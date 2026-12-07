@@ -49,6 +49,7 @@ const record = {
   proposal: null,
   failFirst: null,
   handoff: null,
+  note: null,
 } as const satisfies RunRecord;
 
 describe('createSaveRecord', () => {

@@ -24,3 +24,9 @@ export interface Earlier {
   // The error that ended it, for a failed run. Null otherwise.
   readonly error: string | null;
 }
+
+// Guidance the person running sandwright gave a continue, for the next pass. Their text, not an agent's.
+export interface RunNote {
+  readonly text: string;
+  readonly addedAt: string;
+}
