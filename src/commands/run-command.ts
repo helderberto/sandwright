@@ -23,6 +23,7 @@ import { batchRecords, readBase } from './batch-records.ts';
 import { checkAdopted } from './check-adopted.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
+import { namedIssues } from './named-issues.ts';
 import { planJobs } from './plan-jobs.ts';
 import { runItems } from './run-items.ts';
 import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
@@ -57,10 +58,12 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       options: { trustedAuthors: config.project.triage.trustedAuthors, dryRun: false, stamp },
     });
   }
+  const named = await namedIssues({ gh: tools.gh, cli });
+  named.skipped.forEach((line) => console.log(line));
   const jobs = cli.watch
     ? []
     : await planJobs({
-        issues: cli.issues,
+        issues: named.numbers,
         pulls: cli.pulls,
         adoptAny: cli.adoptAny,
         plan,
@@ -183,7 +186,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       : runItems({ items, limit: plan.parallel, since: run.now, context })
     ).finally(batch.end),
   );
-  console.log(formatSummary(reports, budget).join('\n'));
+  console.log([...formatSummary(reports, budget), ...named.skipped].join('\n'));
   if (reports.some(({ outcome }) => outcome instanceof Error && isSetupError(outcome.message))) {
     console.log(DOCTOR_HINT);
   }

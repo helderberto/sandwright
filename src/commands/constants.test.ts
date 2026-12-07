@@ -36,4 +36,8 @@ describe('USAGE', () => {
     expect(USAGE).toContain('sandwright run --pr <n...>');
     expect(USAGE).toContain('--adopt-any');
   });
+
+  it('documents running named issues whatever their blockers', () => {
+    expect(USAGE).toContain('--ignore-blockers');
+  });
 });

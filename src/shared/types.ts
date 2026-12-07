@@ -40,6 +40,8 @@ export interface CliArgs {
   readonly pulls: readonly number[] | null;
   // Adopt an open pull request from any branch, not only sandwright/ ones.
   readonly adoptAny: boolean;
+  // Run issues named with --issues even when a blocker is still open.
+  readonly ignoreBlockers: boolean;
 }
 
 export interface RunPlan extends RunDefaults {

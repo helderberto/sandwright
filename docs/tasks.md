@@ -38,10 +38,12 @@ A brief's branch stays on your machine. When it's done, sandwright [merges it](.
 
 ```bash
 sandwright run --issues --parallel 3   # every ready issue
-sandwright run --issues 670 671        # these issues, ready or not
+sandwright run --issues 670 671        # these issues, labelled or not
 ```
 
 An issue is ready when it's open, labelled `agent-ready`, and every issue blocking it (GitHub's "blocked by" links) is closed. A blocker closes when its pull request merges, so a chain of issues moves one step per merge.
+
+Naming issues skips the label check, but not the blockers: a named issue with an open blocker is skipped, with a line such as `skipped #126: blocked by #73 (open)`. Add `--ignore-blockers` to run it anyway.
 
 Each issue gets its own run and branch. The agent reads the issue and, for a sub-issue, its parent spec with the spec's comments.
 

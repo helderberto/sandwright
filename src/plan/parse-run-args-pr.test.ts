@@ -20,6 +20,12 @@ describe('parseRunArgs --pr', () => {
     expect(() => parseRunArgs({ argv, cwd: '/w' })).toThrow('Pass --pr alone');
   });
 
+  it('reads --ignore-blockers, which takes no value', () => {
+    expect(
+      parseRunArgs({ argv: ['--issues', '126', '--ignore-blockers'], cwd: '/w' }),
+    ).toMatchObject({ issues: [126], ignoreBlockers: true });
+  });
+
   it('reads --adopt-any, which takes no value', () => {
     expect(parseRunArgs({ argv: ['--issues', '--adopt-any'], cwd: '/w' })).toMatchObject({
       issues: [],

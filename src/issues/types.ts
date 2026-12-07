@@ -8,6 +8,11 @@ export interface Issue {
   readonly parent: number | null;
 }
 
+export interface OpenBlockers {
+  readonly number: number;
+  readonly blockers: readonly number[];
+}
+
 // A pull request a run can adopt, and the issues it closes.
 export interface OpenPull extends PullRef {
   readonly issues: readonly number[];
