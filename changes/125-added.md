@@ -1,0 +1,1 @@
+Each run records its origin: an issue, a brief, a `--pr` adoption, a watch, a retry, a continue or a resume. The dashboard labels each row with it, filters runs by it, and links a retry or continue to the run it came from. `sandwright runs` and MCP show it too. Runs from before show no origin.
