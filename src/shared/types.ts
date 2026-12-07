@@ -5,6 +5,7 @@ import type { RunWait } from './wait-types.ts';
 import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 import type { ContextLimit, RunPass } from './pass-types.ts';
 import type { Earlier, RunHandoff, RunNote } from './handoff-types.ts';
+import type { RunDiff } from './diff-types.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
@@ -257,6 +258,9 @@ export interface RunRecord {
   // The note a continue gave. The first pass that started after addedAt got it.
   // Null without one, and in records written before notes were.
   readonly note: RunNote | null;
+  // What the branch changed against its base, as of the latest pass's end.
+  // Null before the first pass ends, when git can't tell, and in records written before.
+  readonly diff: RunDiff | null;
 }
 
 // One earlier try at a run's task.

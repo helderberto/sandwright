@@ -82,6 +82,7 @@ describe('queuedRecord', () => {
       failFirst: null,
       handoff: null,
       note: null,
+      diff: null,
     });
   });
 

@@ -21,6 +21,7 @@ import {
 } from '#/shared';
 import { RUN_ID_PATTERN } from './constants.ts';
 import { parseBudget } from './parse-budget.ts';
+import { parseDiff } from './parse-diff.ts';
 import { parseHandoff } from './parse-handoff.ts';
 import { parseNote } from './parse-note.ts';
 import { parseReviews } from './parse-reviews.ts';
@@ -201,6 +202,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     failFirst: parseFailFirst(value.failFirst),
     handoff: parseHandoff(value.handoff),
     note: parseNote(value.note),
+    diff: parseDiff(value.diff),
   };
 };
 

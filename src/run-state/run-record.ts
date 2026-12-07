@@ -98,6 +98,7 @@ export const queuedRecord = ({
   failFirst: null,
   handoff: null,
   note: job.note ?? null,
+  diff: null,
 });
 
 export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord =>

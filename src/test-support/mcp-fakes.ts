@@ -51,6 +51,7 @@ export const fakeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   failFirst: null,
   handoff: null,
   note: null,
+  diff: null,
   ...overrides,
 });
 

@@ -1,6 +1,7 @@
 import type { Notes } from '#/notes';
 import type { PauseGate } from '#/pause';
-import { publishedRecord, type SaveRecord, type TrackedRun } from '#/run-state';
+import { createHostGit } from '#/exec';
+import { publishedRecord, readDiff, type SaveRecord, type TrackedRun } from '#/run-state';
 import type { Job, RunRecord, Runner, Updater } from '#/shared';
 import type { Slots } from '#/slots';
 import type { RunReport } from '#/summary';
@@ -53,6 +54,7 @@ export const runItems = async ({
     control: { dir: controlDir, since },
     slots,
     pause,
+    readDiff: (record) => readDiff({ git: createHostGit(record.repo), run: record }),
   });
   const reports = await publishReports({
     reports: items.map(({ job }, i) => ({ job, outcome: outcomeOf(tracked[i]) })),
