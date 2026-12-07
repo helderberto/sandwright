@@ -3,6 +3,7 @@ import { basename } from 'node:path';
 import { promisify } from 'node:util';
 import { redact } from '#/shared';
 import { MAX_OUTPUT_BYTES } from './constants.ts';
+import { ExecError } from './exec-error.ts';
 import type { Exec } from './types.ts';
 
 const execFileAsync = promisify(execFile);
@@ -18,9 +19,13 @@ export const createExec =
       });
       return stdout;
     } catch (error) {
-      const stderr = (error as { stderr?: string }).stderr?.trim();
+      const failed = error as { stderr?: string; stdout?: string; code?: unknown };
+      const stderr = failed.stderr?.trim();
       const command = [basename(bin), ...args.slice(0, 2)].join(' ');
-      // eslint-disable-next-line preserve-caught-error -- the cause holds the output before redaction
-      throw new Error(redact(`${command} failed: ${stderr || (error as Error).message}`));
+      throw new ExecError({
+        message: redact(`${command} failed: ${stderr || (error as Error).message}`),
+        stdout: redact(failed.stdout ?? ''),
+        exitCode: typeof failed.code === 'number' ? failed.code : null,
+      });
     }
   };
