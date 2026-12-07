@@ -1,3 +1,4 @@
+import type { Exec } from '#/exec';
 import { publishToPull } from './publish-to-pull.ts';
 
 const pull = {
@@ -20,7 +21,7 @@ describe('publishToPull', () => {
 
     const url = await publishToPull({
       tools: { gh, git },
-      run: { pull, issue: { number: 670, title: 'Sort' }, secrets: [] },
+      run: { pull, issue: { number: 670, title: 'Sort' }, secrets: [], reviews: [] },
     });
 
     expect(url).toBe('https://github.com/me/app/pull/686');
@@ -34,6 +35,22 @@ describe('publishToPull', () => {
     ]);
   });
 
+  it('lists each review round in its comment', async () => {
+    const gh = vi.fn<Exec>(async () => '');
+
+    await publishToPull({
+      tools: { gh, git: vi.fn(async () => '') },
+      run: {
+        pull,
+        issue: { number: 670, title: 'Sort' },
+        secrets: [],
+        reviews: [{ verdict: 'approve', findings: [] }],
+      },
+    });
+
+    expect(gh.mock.calls[0]?.[0].at(-1)).toContain('Round 1: approve');
+  });
+
   it('never pushes a branch that changes .github/', async () => {
     const git = vi.fn(async (args: readonly string[]) =>
       args[0] === 'diff' ? '.github/workflows/ci.yml\n' : '',
@@ -43,7 +60,7 @@ describe('publishToPull', () => {
     await expect(
       publishToPull({
         tools: { gh, git },
-        run: { pull, issue: { number: 670, title: 'Sort' }, secrets: [] },
+        run: { pull, issue: { number: 670, title: 'Sort' }, secrets: [], reviews: [] },
       }),
     ).rejects.toThrow(
       'it changes .github/workflows/ci.yml: review the branch, then push it yourself',

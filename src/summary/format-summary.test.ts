@@ -134,4 +134,14 @@ describe('formatSummary', () => {
       'incomplete  a.md  sandwright/a-s1  2 commits, check still failing: npm test',
     );
   });
+
+  it('says when the reviewer never approved', () => {
+    const job = { brief: '/w/a.md', branch: 'sandwright/a-s1', issue: null };
+
+    const [line] = formatSummary([
+      { job, outcome: { commits: 2, completed: false, reviewNotPassed: true } },
+    ]);
+
+    expect(line).toBe('incomplete  a.md  sandwright/a-s1  2 commits, review not passed');
+  });
 });
