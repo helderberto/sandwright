@@ -4,6 +4,7 @@ import {
   classifyFailure,
   fetchHealth,
   fetchLog,
+  fetchMachine,
   fetchRuns,
   fetchWork,
   HttpError,
@@ -48,6 +49,26 @@ describe('fetchHealth', () => {
 
     await expect(fetchHealth(new AbortController().signal)).resolves.toEqual(health);
     expect(fetchMock).toHaveBeenCalledWith('/api/health', expect.anything());
+  });
+});
+
+describe('fetchMachine', () => {
+  it('reads the agent cap and the live watches', async () => {
+    const machine = { maxAgents: 4, watches: [{ batchId: 'b1', nextCheckAt: null }] };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(machine));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(fetchMachine(new AbortController().signal)).resolves.toEqual(machine);
+    expect(fetchMock).toHaveBeenCalledWith('/api/machine', expect.anything());
+  });
+
+  it('reads no cap and no watches from an older server', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ok: true })));
+
+    await expect(fetchMachine(new AbortController().signal)).resolves.toEqual({
+      maxAgents: null,
+      watches: [],
+    });
   });
 });
 

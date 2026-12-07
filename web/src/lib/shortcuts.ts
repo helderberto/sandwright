@@ -13,6 +13,7 @@ export type ShortcutAction =
   | 'cycle-theme'
   | 'toggle-notifications'
   | 'toggle-sound'
+  | 'toggle-rail'
   | 'help'
   | RunShortcut;
 
@@ -50,6 +51,7 @@ const KEYS: Readonly<Record<string, ShortcutAction>> = {
   t: 'cycle-theme',
   n: 'toggle-notifications',
   m: 'toggle-sound',
+  b: 'toggle-rail',
   '?': 'help',
   s: 'stop',
   r: 'retry',
@@ -131,6 +133,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { keys: ['t'], label: 'Cycle appearance: System, Light, Dark' },
       { keys: ['n'], label: 'Notifications on or off' },
       { keys: ['m'], label: 'Sound on or off' },
+      { keys: ['b'], label: 'Collapse or expand the projects rail' },
       { keys: ['?'], label: 'Show these shortcuts' },
     ],
   },

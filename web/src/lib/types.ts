@@ -134,6 +134,17 @@ export interface WorkPayload {
   readonly work: RunWork | null;
 }
 
+export interface MachineWatch {
+  readonly batchId: string;
+  readonly nextCheckAt: string | null;
+}
+
+// Mirrors /api/machine: the agent cap and the live watches.
+export interface MachinePayload {
+  readonly maxAgents: number | null;
+  readonly watches: readonly MachineWatch[];
+}
+
 export interface HealthPayload {
   readonly ok: true;
   readonly version: string;

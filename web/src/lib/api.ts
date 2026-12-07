@@ -1,6 +1,7 @@
 import type {
   HealthPayload,
   LogPayload,
+  MachinePayload,
   RunRecord,
   RunsPayload,
   RunWork,
@@ -10,6 +11,7 @@ import type {
 export const RUNS_URL = '/api/runs';
 export const EVENTS_URL = '/api/events';
 export const HEALTH_URL = '/api/health';
+export const MACHINE_URL = '/api/machine';
 export const LOG_LINES = 400;
 
 export class HttpError extends Error {
@@ -60,3 +62,14 @@ export const fetchWork = async (options: {
 
 export const fetchHealth = (signal: AbortSignal): Promise<HealthPayload> =>
   getJson<HealthPayload>(HEALTH_URL, signal);
+
+export const NO_MACHINE: MachinePayload = { maxAgents: null, watches: [] };
+
+// A server from before the control rail answers without these fields.
+export const fetchMachine = async (signal: AbortSignal): Promise<MachinePayload> => {
+  const body = await getJson<Partial<MachinePayload>>(MACHINE_URL, signal);
+  return {
+    maxAgents: typeof body.maxAgents === 'number' ? body.maxAgents : NO_MACHINE.maxAgents,
+    watches: Array.isArray(body.watches) ? body.watches : NO_MACHINE.watches,
+  };
+};

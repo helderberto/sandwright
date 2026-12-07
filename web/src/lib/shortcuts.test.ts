@@ -32,6 +32,7 @@ describe('actionFor', () => {
     ['t', 'cycle-theme'],
     ['n', 'toggle-notifications'],
     ['m', 'toggle-sound'],
+    ['b', 'toggle-rail'],
     ['?', 'help'],
     ['s', 'stop'],
     ['r', 'retry'],
@@ -102,7 +103,7 @@ describe('SHORTCUT_GROUPS', () => {
     const listed = SHORTCUT_GROUPS.flatMap((group) => group.items.flatMap((item) => item.keys));
 
     expect(listed).toEqual(
-      expect.arrayContaining(['j', 'k', 'g', 'G', 'Enter', '/', '1', '?', 't', 'n', 'm']),
+      expect.arrayContaining(['j', 'k', 'g', 'G', 'Enter', '/', '1', '?', 't', 'n', 'm', 'b']),
     );
   });
 
