@@ -6,6 +6,7 @@ import {
   type RunOutcome,
   type ProjectState,
 } from './project-card';
+import { livePins } from './pins';
 import { listProjects, type Project } from './project-labels';
 
 export { listProjects };
@@ -82,7 +83,9 @@ const activityOf = ({
 export const projectsFrom = (input: RailInput): readonly ProjectActivity[] =>
   listProjects(input.runs).map((project) => activityOf({ project, input }));
 
-export type GroupKey = 'attention' | 'active' | 'idle' | 'quiet';
+type StateGroup = 'attention' | 'active' | 'idle' | 'quiet';
+
+export type GroupKey = 'pinned' | StateGroup;
 
 export interface ProjectGroup {
   readonly key: GroupKey;
@@ -90,9 +93,9 @@ export interface ProjectGroup {
   readonly projects: readonly ProjectActivity[];
 }
 
-const GROUP_KEYS: readonly GroupKey[] = ['attention', 'active', 'idle', 'quiet'];
+const GROUP_KEYS: readonly StateGroup[] = ['attention', 'active', 'idle', 'quiet'];
 
-const GROUP_TITLES: Readonly<Record<GroupKey, string>> = {
+const GROUP_TITLES: Readonly<Record<StateGroup, string>> = {
   attention: 'Needs you',
   active: 'Active',
   idle: 'Idle',
@@ -102,15 +105,16 @@ const GROUP_TITLES: Readonly<Record<GroupKey, string>> = {
 const byLatest = (a: ProjectActivity, b: ProjectActivity) =>
   b.lastActive.localeCompare(a.lastActive);
 
-const GROUP_ORDER: Readonly<Record<GroupKey, (a: ProjectActivity, b: ProjectActivity) => number>> =
-  {
-    attention: (a, b) => b.attention - a.attention,
-    active: () => 0,
-    idle: byLatest,
-    quiet: byLatest,
-  };
+const GROUP_ORDER: Readonly<
+  Record<StateGroup, (a: ProjectActivity, b: ProjectActivity) => number>
+> = {
+  attention: (a, b) => b.attention - a.attention,
+  active: () => 0,
+  idle: byLatest,
+  quiet: byLatest,
+};
 
-const groupOf = (project: ProjectActivity, now: number): GroupKey => {
+const groupOf = (project: ProjectActivity, now: number): StateGroup => {
   if (project.state === 'attention') {
     return 'attention';
   }
@@ -120,21 +124,37 @@ const groupOf = (project: ProjectActivity, now: number): GroupKey => {
   return now - Date.parse(project.lastActive) > QUIET_MS ? 'quiet' : 'idle';
 };
 
-// The rail's groups in order, each only when it has projects.
+// The rail's groups in order, each only when it has projects. Pinned ones come first, as pinned.
 export const groupProjects = ({
   projects,
   now,
+  pins = [],
 }: {
   readonly projects: readonly ProjectActivity[];
   readonly now: number;
-}): readonly ProjectGroup[] =>
-  GROUP_KEYS.map((key) => ({
-    key,
-    title: GROUP_TITLES[key],
-    projects: projects
-      .filter((project) => groupOf(project, now) === key)
-      .toSorted(GROUP_ORDER[key]),
-  })).filter((group) => group.projects.length > 0);
+  readonly pins?: readonly string[];
+}): readonly ProjectGroup[] => {
+  const pinned = livePins({ pins, repos: projects.map((project) => project.repo) }).flatMap(
+    (repo) => projects.filter((project) => project.repo === repo),
+  );
+  const rest = projects.filter((project) => !pins.includes(project.repo));
+  return [
+    { key: 'pinned' as const, title: 'Pinned', projects: pinned },
+    ...GROUP_KEYS.map((key) => ({
+      key,
+      title: GROUP_TITLES[key],
+      projects: rest.filter((project) => groupOf(project, now) === key).toSorted(GROUP_ORDER[key]),
+    })),
+  ].filter((group) => group.projects.length > 0);
+};
+
+// Every repo in the order the rail lists it, for stepping through projects.
+export const railOrder = (
+  input: RailInput & { readonly pins: readonly string[] },
+): readonly string[] =>
+  groupProjects({ projects: projectsFrom(input), now: input.now, pins: input.pins }).flatMap(
+    (group) => group.projects.map((project) => project.repo),
+  );
 
 // All projects' totals: "2 running · 9 need you".
 export const railTotals = (projects: readonly ProjectActivity[]): string => {

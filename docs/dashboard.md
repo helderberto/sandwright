@@ -53,7 +53,8 @@ The rail answers what you open the dashboard to learn: which project needs you, 
 
 - **The machine strip**, at the top, shows the agents running against `maxAgents` as a meter: "2 of 4 running". Without `maxAgents` it shows the running count. While the Claude plan limit pauses runs, it adds "Plan limit · resumes 18:00".
 - **All projects** comes first, with its totals: "2 running · 9 need you".
-- **The groups** follow, each shown only when it has projects:
+- **Pinned** projects follow, in the order you pinned them. The pin button on a card, shown on hover or focus, pins or unpins it. This browser keeps the pins. A pinned project with no runs isn't shown.
+- **The groups** follow, without the pinned projects, each shown only when it has projects:
   1. **Needs you:** projects with runs needing attention, the most first.
   2. **Active:** running, queued, watching or paused.
   3. **Idle:** the rest, the latest active first.
@@ -198,6 +199,8 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 | `n` | notifications on or off |
 | `m` | sound on or off |
 | `b` | collapse or expand the projects rail |
+| `[`, `]` | previous project, next project, in the rail's order |
+| `0` | all projects |
 | `s` | stop the selected run |
 | `r` | retry it |
 | `C` | continue it |

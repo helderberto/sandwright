@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { DEFAULT_VIEW, toQuery } from '@/lib/view-state';
 
 import { OutcomeStrip } from './outcome-strip';
+import { PinButton } from './pin-button';
 import { PulseDot } from './status-badge';
 
 export const RAIL_LINK =
@@ -112,19 +113,23 @@ export const ProjectCard = ({
   project,
   current,
   collapsed,
+  pinned,
   onChange,
   onAttention,
+  onPin,
 }: {
   readonly project: ProjectActivity;
   readonly current: boolean;
   readonly collapsed: boolean;
+  readonly pinned: boolean;
   readonly onChange: (repo: string) => void;
   readonly onAttention: (repo: string) => void;
+  readonly onPin: (repo: string) => void;
 }) => {
   const count = badgeCount(project);
   const needsYou = project.state === 'attention';
   return (
-    <li className="relative shrink-0">
+    <li className="group relative shrink-0">
       <a
         href={projectHref(project.repo)}
         title={project.repo}
@@ -175,6 +180,15 @@ export const ProjectCard = ({
           {PILLS.attention.label}
         </a>
       ) : null}
+      {collapsed ? null : (
+        <PinButton
+          label={project.label}
+          pinned={pinned}
+          onClick={() => {
+            onPin(project.repo);
+          }}
+        />
+      )}
     </li>
   );
 };

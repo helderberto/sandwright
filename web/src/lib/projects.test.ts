@@ -1,7 +1,7 @@
 import { makeRun } from '@/test-support/make-run';
 
 import { badgeColor } from './project-card';
-import { filterByProject, groupProjects, projectsFrom, railTotals } from './projects';
+import { filterByProject, groupProjects, projectsFrom, railOrder, railTotals } from './projects';
 
 const runsIn = (...repos: readonly string[]) =>
   repos.map((repo, index) => makeRun({ id: `run-${index}`, repo }));
@@ -172,6 +172,35 @@ describe('groupProjects', () => {
   it('leaves out a group with no projects', () => {
     const only = projectsFrom({ runs: runs.slice(3, 4), now });
     expect(groupProjects({ projects: only, now }).map(({ key }) => key)).toEqual(['active']);
+  });
+
+  it('puts pinned projects first, in the order pinned, and out of their groups', () => {
+    const pinned = groupProjects({
+      projects: projectsFrom({ runs, now }),
+      now,
+      pins: ['/code/quiet', '/code/gone', '/code/beta'],
+    }).map(({ key, projects }) => [key, projects.map((project) => project.label)]);
+
+    expect(pinned).toEqual([
+      ['pinned', ['quiet', 'beta']],
+      ['attention', ['alpha']],
+      ['active', ['pause', 'run']],
+      ['idle', ['idle-new', 'idle-old']],
+    ]);
+  });
+});
+
+describe('railOrder', () => {
+  it('lists repos as the rail shows them, pinned first', () => {
+    const now = Date.parse('2026-01-10T12:00:00.000Z');
+    const runs = [
+      makeRun({ id: 'a', repo: '/code/a', status: 'running', finishedAt: null }),
+      makeRun({ id: 'b', name: 'b.md', repo: '/code/b', status: 'failed' }),
+      makeRun({ id: 'c', repo: '/code/c' }),
+    ];
+
+    expect(railOrder({ runs, now, pins: [] })).toEqual(['/code/b', '/code/a', '/code/c']);
+    expect(railOrder({ runs, now, pins: ['/code/c'] })).toEqual(['/code/c', '/code/b', '/code/a']);
   });
 });
 

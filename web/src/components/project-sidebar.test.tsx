@@ -47,7 +47,13 @@ const renderSidebar = ({
     ...render(
       <ProjectSidebar
         runs={runs}
-        rail={{ machine: { maxAgents: 4, watches: [] }, collapsed, toggle }}
+        rail={{
+          machine: { maxAgents: 4, watches: [] },
+          collapsed,
+          toggle,
+          pins: [],
+          togglePin: vi.fn(),
+        }}
         value={value}
         now={NOW}
         timeZone="UTC"
