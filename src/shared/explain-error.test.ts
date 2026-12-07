@@ -100,6 +100,16 @@ describe('explainError', () => {
     });
   });
 
+  it('names what kept a pull request from catching up with the default branch', () => {
+    expect(
+      explainError({ error: "Couldn't catch up with main: conflicts in src/a.ts, README.md" }),
+    ).toMatchObject({
+      title: "Couldn't catch up with main",
+      explanation: 'Its pull request still had conflicts in src/a.ts, README.md.',
+      action: 'Fix its branch yourself, or continue it',
+    });
+  });
+
   it('sends setup errors to doctor', () => {
     expect(explainError({ error: 'bwrap: setting up uid map: Permission denied' })).toMatchObject({
       title: 'Setup problem',
