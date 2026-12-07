@@ -1,0 +1,1 @@
+- The dashboard's Appearance menu offers a High contrast palette: black on white in light, white on black in dark, with strong status colours. Body text keeps at least 7:1 contrast.

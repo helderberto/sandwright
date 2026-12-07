@@ -26,5 +26,7 @@ export const runRecord = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   batch: null,
   lineage: null,
   usage: null,
+  currentPass: null,
+  passes: [],
   ...overrides,
 });

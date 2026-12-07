@@ -8,7 +8,7 @@ interface LandingReport extends RunReport {
   readonly job: RunReport['job'] & Pick<Job, 'pull'>;
 }
 
-interface Landing {
+export interface Landing {
   readonly tools: { gh: Exec; git: Exec };
   readonly secrets: readonly string[];
   // Merge what finished: issue runs on GitHub, brief runs into the checked-out branch.

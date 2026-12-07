@@ -30,6 +30,7 @@ Usage:
   sandwright run --pr <n...>       Continue these open pull requests, on their own branches
   sandwright triage                An agent judges open unlabelled issues: agent-ready, hitl or
                                    unclear. Labels only yours and trusted authors' (--dry-run)
+  sandwright run --issues --watch  Keep picking up ready issues until the budget runs out or Ctrl-C
   sandwright dashboard             Watch runs live in the browser (--lan: from your phone too)
   sandwright doctor                Check this machine, and the current repo, are ready to run
   sandwright clean                 Remove worktrees that stopped runs left behind (a plan, until --yes)
@@ -47,6 +48,9 @@ Run options:
   --parallel <n>       Runs at once (default: 2)
   --iterations <n>     Most agent passes per task (default: 10)
   --budget <time>      Stop the whole batch after 2h, 30m, 90s, or none (default: none)
+  --watch              With --issues: keep checking for ready issues, and run each one found
+  --poll <time>        With --watch: how often to check GitHub (default: 5m)
+  --daily-budget <time> With --watch: most agent time per day, then wait for the next day
   --model <id>         Claude model (default: claude-opus-5-5)
   --sandbox <name>     seatbelt or bwrap (default: seatbelt on macOS, bwrap elsewhere)
   --no-keep-awake      Let the machine sleep while the batch runs (default: kept awake)
@@ -86,6 +90,7 @@ Examples:
   sandwright run fix-login.md --parallel 1      One brief, alone
   sandwright run --issues                       Every ready issue
   sandwright run --issues 42 43 --budget 1h     Two issues, an hour at most
+  sandwright run --issues --watch --budget 8h   Keep working through issues as they get ready
   sandwright run --pr 686                       Pick up a stalled pull request where it stopped
   sandwright run --repo ~/code/app --model claude-sonnet-5-5
   sandwright run --issues --no-merge            Every ready issue, as draft pull requests for you
@@ -148,6 +153,9 @@ export const MACHINE_PATHS = {
   // One file per agent running, across every batch, when maxAgents caps them.
   slotsDir: join(home, '.local', 'state', 'sandwright', 'slots'),
 } as const;
+
+// How often --watch checks GitHub for ready issues, without --poll.
+export const DEFAULT_POLL_MS = 5 * 60 * 1000;
 
 // Seatbelt puts each sandbox's temp dir under the host's. macOS caps socket paths at 104 characters,
 // and the default /var/folders path pushes tools like tsx past it.

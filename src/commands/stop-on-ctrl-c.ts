@@ -8,10 +8,15 @@ export const stopOnCtrlC = ({
   records,
 }: {
   controller: AbortController;
-  records: { dir: string; ids: readonly string[] };
+  records: { dir: string; ids: () => readonly string[] };
 }) => {
   process.prependOnceListener('SIGINT', () => {
-    stopRecordsSync({ ...records, reason: CTRL_C_REASON, now: new Date().toISOString() });
+    stopRecordsSync({
+      dir: records.dir,
+      ids: records.ids(),
+      reason: CTRL_C_REASON,
+      now: new Date().toISOString(),
+    });
     controller.abort(new Error(CTRL_C_REASON));
   });
 };

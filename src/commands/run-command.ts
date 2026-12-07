@@ -7,24 +7,17 @@ import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
-import { createSaveRecord, pruneRunRecords, publishedRecord, type TrackedRun } from '#/run-state';
+import { batchRunIdsSync, createSaveRecord, pruneRunRecords } from '#/run-state';
 import { createSandcastleAsker, createSandcastleRunner } from '#/runners';
 import { formatSummary } from '#/summary';
 import { enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
-import { MACHINE_PATHS } from './constants.ts';
+import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { planJobs } from './plan-jobs.ts';
-import { publishReports } from './publish-reports.ts';
-import { runJobs } from './run-jobs.ts';
+import { runItems } from './run-items.ts';
 import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
 import { triagePass } from './triage-pass.ts';
-
-const outcomeOf = (tracked: TrackedRun | Error | undefined) => {
-  if (tracked === undefined) {
-    return new Error('No outcome');
-  }
-  return tracked instanceof Error ? tracked : tracked.outcome;
-};
+import { watchRuns } from './watch-runs.ts';
 
 const notify = (message: string) => {
   execFile(
@@ -62,18 +55,20 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       options: { trustedAuthors: config.project.triage.trustedAuthors, dryRun: false, stamp },
     });
   }
-  const jobs = await planJobs({
-    issues: cli.issues,
-    pulls: cli.pulls,
-    adoptAny: cli.adoptAny,
-    plan,
-    stamp,
-    paths,
-    gh: tools.gh,
-    git: tools.git,
-    branch: cli.branch,
-  });
-  if (jobs.length === 0) {
+  const jobs = cli.watch
+    ? []
+    : await planJobs({
+        issues: cli.issues,
+        pulls: cli.pulls,
+        adoptAny: cli.adoptAny,
+        plan,
+        stamp,
+        paths,
+        gh: tools.gh,
+        git: tools.git,
+        branch: cli.branch,
+      });
+  if (!cli.watch && jobs.length === 0) {
     console.log('No open agent-ready issues with every blocker closed.');
     return 0;
   }
@@ -90,7 +85,12 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
   });
   stopOnCtrlC({
     controller,
-    records: { dir: MACHINE_PATHS.runsDir, ids: items.map(({ record }) => record.id) },
+    records: {
+      dir: MACHINE_PATHS.runsDir,
+      ids: cli.watch
+        ? () => batchRunIdsSync({ dir: MACHINE_PATHS.runsDir, batchId: stamp })
+        : () => items.map(({ record }) => record.id),
+    },
   });
   const signal =
     plan.budgetMs === null
@@ -112,30 +112,35 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     log: console.log,
     warn: (message: string) => console.log(styleText('dim', message)),
   };
-  const tracked = await keepingAwake(awake, () =>
-    runJobs({
-      items,
-      limit: plan.parallel,
-      signal,
-      runner,
-      save,
-      control: { dir: MACHINE_PATHS.controlDir, since: run.now },
-      slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
-    }),
-  );
-  const reports = await publishReports({
-    reports: jobs.map((job, i) => ({ job, outcome: outcomeOf(tracked[i]) })),
-    tools,
-    secrets: Object.values(secrets),
-    merge: plan.merge,
-  });
-  await Promise.all(
-    tracked.map((finished, i) => {
-      const pr = reports[i]?.pr;
-      return finished instanceof Error || pr === undefined
-        ? undefined
-        : save(publishedRecord({ record: finished.record, pr }));
-    }),
+  const context = {
+    runner,
+    signal,
+    save,
+    controlDir: MACHINE_PATHS.controlDir,
+    landing: { tools, secrets: Object.values(secrets), merge: plan.merge },
+    slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
+  };
+  const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
+  if (cli.watch) {
+    console.log(
+      `watch  batch: ${stamp}  checks every ${pollMs / 60_000}m for ready issues, until Ctrl-C or sandwright stop --batch ${stamp}`,
+    );
+  }
+  const reports = await keepingAwake(awake, () =>
+    cli.watch
+      ? watchRuns({
+          watch: {
+            plan,
+            paths,
+            batchId: stamp,
+            pollMs,
+            dailyBudgetMs: cli.dailyBudgetMs,
+            log: console.log,
+            warn: console.warn,
+          },
+          context,
+        })
+      : runItems({ items, limit: plan.parallel, since: run.now, context }),
   );
   console.log(formatSummary(reports).join('\n'));
   if (reports.some(({ outcome }) => outcome instanceof Error && isSetupError(outcome.message))) {

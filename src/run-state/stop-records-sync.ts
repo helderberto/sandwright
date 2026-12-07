@@ -1,4 +1,4 @@
-import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { RunRecord } from '#/shared';
 import { RECORD_EXTENSION } from './constants.ts';
@@ -12,6 +12,22 @@ const readSync = (path: string): RunRecord | null => {
     return null;
   }
 };
+
+const listSync = (dir: string): readonly string[] => {
+  try {
+    return readdirSync(dir);
+  } catch {
+    return [];
+  }
+};
+
+// A watch saves its runs as it finds them, so Ctrl-C looks them up by batch.
+export const batchRunIdsSync = ({ dir, batchId }: { dir: string; batchId: string }) =>
+  listSync(dir)
+    .filter((name) => name.endsWith(RECORD_EXTENSION))
+    .map((name) => readSync(join(dir, name)))
+    .filter((record): record is RunRecord => record?.batchId === batchId)
+    .map(({ id }) => id);
 
 // Sandcastle's SIGINT handler exits the process in the same tick, so nothing async would land.
 export const stopRecordsSync = ({

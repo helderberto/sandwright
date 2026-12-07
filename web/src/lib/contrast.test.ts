@@ -49,3 +49,21 @@ describe.each(MODES)('$name', ({ tokens }) => {
     expect(new Set(colours).size).toBe(STATUSES.length);
   });
 });
+
+const HIGH_CONTRAST_MODES = PALETTES.filter((palette) => palette.id === 'high-contrast').flatMap(
+  (palette) => [
+    { name: 'light', tokens: palette.light },
+    { name: 'dark', tokens: palette.dark },
+  ],
+);
+
+describe('High contrast', () => {
+  it('has a light and a dark mode', () => {
+    expect(HIGH_CONTRAST_MODES).toHaveLength(2);
+  });
+
+  it.each(HIGH_CONTRAST_MODES)('keeps $name body text at 7:1', ({ tokens }) => {
+    expect(contrastRatio(tokens.foreground, tokens.background)).toBeGreaterThanOrEqual(7);
+    expect(contrastRatio(tokens.foreground, tokens.surface)).toBeGreaterThanOrEqual(7);
+  });
+});

@@ -1,3 +1,4 @@
+import { isActive, summarize } from './runs';
 import type { RunRecord } from './types';
 
 export interface Project {
@@ -30,6 +31,68 @@ export const listProjects = (runs: readonly RunRecord[]): readonly Project[] =>
         a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }) ||
         a.repo.localeCompare(b.repo),
     );
+
+export interface BatchProgress {
+  readonly finished: number;
+  readonly size: number;
+}
+
+export interface ProjectActivity extends Project {
+  readonly running: number;
+  readonly queued: number;
+  readonly attention: number;
+  readonly batch: BatchProgress | null;
+  readonly lastActive: string;
+}
+
+const RECENT_MS = 7 * 24 * 60 * 60 * 1000;
+
+const lastTouched = (run: RunRecord): string =>
+  [run.queuedAt, run.startedAt ?? '', run.finishedAt ?? ''].toSorted().at(-1) ?? run.queuedAt;
+
+const latest = (runs: readonly RunRecord[]): string =>
+  runs.map(lastTouched).toSorted().at(-1) ?? '';
+
+// The batch queued last, while any of its runs is still active.
+const currentBatch = (runs: readonly RunRecord[]): BatchProgress | null => {
+  const newest = runs.toSorted((a, b) => b.queuedAt.localeCompare(a.queuedAt))[0];
+  const members = runs.filter((run) => run.batchId === newest?.batchId);
+  const finished = members.filter((run) => !isActive(run.status)).length;
+  return finished === members.length ? null : { finished, size: members.length };
+};
+
+const activityOf = ({
+  project,
+  runs,
+  now,
+}: {
+  readonly project: Project;
+  readonly runs: readonly RunRecord[];
+  readonly now: number;
+}): ProjectActivity => {
+  const summary = summarize(runs);
+  return {
+    ...project,
+    running: summary.running,
+    queued: summary.queued,
+    attention: summary.attention,
+    batch: currentBatch(runs),
+    lastActive: summary.running > 0 ? new Date(now).toISOString() : latest(runs),
+  };
+};
+
+// Repos with runs in the last seven days, with what each is doing.
+export const projectsFrom = (
+  runs: readonly RunRecord[],
+  now: number,
+): readonly ProjectActivity[] => {
+  const recent = runs.filter(
+    (run) => isActive(run.status) || now - Date.parse(lastTouched(run)) <= RECENT_MS,
+  );
+  return listProjects(recent).map((project) =>
+    activityOf({ project, runs: filterByProject(recent, project.repo), now }),
+  );
+};
 
 export const filterByProject = (
   runs: readonly RunRecord[],
