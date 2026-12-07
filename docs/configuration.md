@@ -17,7 +17,7 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 ## What each setting does
 
-`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model` and `merge` (`true` or `false`). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
+`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`) and `reviewModel`, the [reviewer](./check-and-merge.md#review)'s model. `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
 
 `maxAgents` caps how many agents run at once across every `sandwright run` on the machine, such as `"maxAgents": 3`. It must be a whole number of 1 or more, and only the machine file may set it. Left out, nothing caps the total. `sandwright doctor` shows the cap when one is set.
 

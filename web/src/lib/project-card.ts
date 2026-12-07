@@ -34,7 +34,7 @@ export interface Card {
 
 const STRIP_SIZE = 12;
 const MINUTE = 60_000;
-const PHASES: readonly RunPhase[] = ['setup', 'working', 'checking'];
+const PHASES: readonly RunPhase[] = ['setup', 'working', 'checking', 'reviewing'];
 
 const count = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
 

@@ -50,6 +50,7 @@ const landOne = async ({ report, landing }: { report: LandingReport; landing: La
   if (!isFinished(report)) {
     return report;
   }
+  const reviews = report.outcome instanceof Error ? [] : (report.outcome.reviews ?? []);
   if (issue === null) {
     return merge
       ? {
@@ -60,8 +61,8 @@ const landOne = async ({ report, landing }: { report: LandingReport; landing: La
   }
   const pr = await settle(
     pull === null
-      ? publishRun({ tools, run: { branch, issue, secrets, draft: !merge } })
-      : publishToPull({ tools, run: { pull, issue, secrets } }),
+      ? publishRun({ tools, run: { branch, issue, secrets, draft: !merge, reviews } })
+      : publishToPull({ tools, run: { pull, issue, secrets, reviews } }),
   );
   if (pr instanceof Error || !merge) {
     return { ...report, pr };

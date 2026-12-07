@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 const REASON_LABEL: Record<PassReason, string> = {
   first: 'First pass',
   'check-failed': 'A check failed',
+  'review-changes': 'Review asked for changes',
   continue: 'Continued run',
 };
 

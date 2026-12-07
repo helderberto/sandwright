@@ -23,6 +23,8 @@ const job = {
   promptArgs: { ISSUE_NUMBER: '670' },
   issue: { number: 670, title: 'Businesses sort in the API' },
   pull: null,
+  review: false,
+  reviewModel: 'claude-opus-5-5',
 } as const;
 
 const options = toSandcastleOptions(job);

@@ -31,6 +31,8 @@ const job = (name: string): Job => ({
   promptArgs: {},
   issue: null,
   pull: null,
+  review: false,
+  reviewModel: 'claude-opus-5-5',
 });
 
 const dirsIn = (tempDir: string) => ({

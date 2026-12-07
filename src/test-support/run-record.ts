@@ -39,5 +39,6 @@ export const runRecord = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   lastActivityAt: null,
   activity: null,
   waitingFor: null,
+  reviews: [],
   ...overrides,
 });

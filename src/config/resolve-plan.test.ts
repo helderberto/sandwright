@@ -83,6 +83,33 @@ describe('resolvePlan', () => {
     ).toBe(false);
   });
 
+  it("reviews runs on the run's own model unless told otherwise", () => {
+    const project = {
+      setup: [],
+      checks: [],
+      copyToWorktree: [],
+      env: {},
+      defaults: {},
+      triage: { trustedAuthors: [] },
+    };
+    const machine = { defaults: {} };
+
+    expect(resolvePlan({ cli, machine, project })).toMatchObject({
+      review: true,
+      reviewModel: null,
+    });
+    expect(
+      resolvePlan({
+        cli,
+        machine,
+        project: { ...project, defaults: { review: false, reviewModel: 'claude-sonnet-5-5' } },
+      }),
+    ).toMatchObject({ review: false, reviewModel: 'claude-sonnet-5-5' });
+    expect(
+      resolvePlan({ cli: { ...cli, overrides: { review: false } }, machine, project }).review,
+    ).toBe(false);
+  });
+
   it('lets the CLI beat the project, the project beat the machine', () => {
     const plan = resolvePlan({
       cli: { ...cli, overrides: { parallel: 5 } },

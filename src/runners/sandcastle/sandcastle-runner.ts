@@ -6,10 +6,13 @@ import { PASS_REASON, type Job, type Runner, type RunContext, type SandboxKind }
 import { STOP_HOOK_DIR } from '#/stop-hook';
 import { abortable } from './abortable.ts';
 import { checkedAgentOptions } from './checked-agent.ts';
+import { COPY_TIMEOUT_MS, IDLE_TIMEOUT_SECONDS, SETUP_TIMEOUT_MS } from './constants.ts';
 import { asPlanLimit } from './claude-plan-limit.ts';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
+import { runReviewer } from './reviewer.ts';
 import { runWithChecks } from './run-with-checks.ts';
+import { stdout } from './stdout.ts';
 import { streamLogging } from './stream-logging.ts';
 import { sumUsage } from './sum-usage.ts';
 
@@ -18,17 +21,8 @@ export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<
   unknown
 >;
 
-const MINUTE_IN_SECONDS = 60;
-const MINUTE_IN_MS = MINUTE_IN_SECONDS * 1000;
-
 // Lets code and tests tell they run inside a sandwright run, where the sandbox blocks some host access.
 export const SANDBOX_MARKER = 'SANDWRIGHT_SANDBOX';
-
-const SETUP_TIMEOUT_MS = 10 * MINUTE_IN_MS;
-// An agent waiting on a full test suite prints nothing until it ends.
-const IDLE_TIMEOUT_SECONDS = 30 * MINUTE_IN_SECONDS;
-// A monorepo's node_modules can take minutes to copy while other runs work.
-const COPY_TIMEOUT_MS = 10 * MINUTE_IN_MS;
 
 const setupHook = (setup: readonly string[]) => {
   if (setup.length === 0) {
@@ -90,14 +84,6 @@ export const sandboxEnv = ({
 
 // Run in the sandbox, so the diff never leaves it except as a file and line.
 const BRANCH_DIFF = 'git diff --no-ext-diff --no-textconv --no-color --unified=0';
-
-const stdout = async (result: Promise<{ exitCode: number; stdout: string; stderr: string }>) => {
-  const { exitCode, stdout: out, stderr } = await result;
-  if (exitCode !== 0) {
-    throw new Error(stderr.trim());
-  }
-  return out;
-};
 
 // Sandcastle may still run a prompt file's shell blocks, which a host can't know ahead.
 const briefPrompt = async (job: Job) =>
@@ -167,9 +153,19 @@ const runChecked = async ({
         },
         diff: () =>
           abortable({ signal, work: stdout(session.exec(`${BRANCH_DIFF} ${base} HEAD`)) }),
+        review: () =>
+          abortable({
+            signal,
+            work: runReviewer({
+              exec: (command, execOptions) => session.exec(command, execOptions),
+              log: (text) => log({ job, text }),
+              review: { task, base, model: job.reviewModel },
+            }),
+          }),
       },
-      run: { task, checks: job.checks, maxIterations: job.maxIterations, secrets },
+      run: { ...job, task, secrets },
       trackPass,
+      trackReview: context.trackReview,
     });
   } finally {
     await session.close();
@@ -190,7 +186,7 @@ const runJob = async ({
     env: sandboxEnv({ job, secrets, blanked: repoEnvKeys(job.repo) }),
     mounts: options.mounts,
   });
-  if (job.checks.length > 0) {
+  if (job.checks.length > 0 || job.review) {
     return runChecked({ job, sandbox, context, secrets: Object.values(secrets) });
   }
   const prompt = await briefPrompt(job);

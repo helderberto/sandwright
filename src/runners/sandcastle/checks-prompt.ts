@@ -20,10 +20,13 @@ export type Failure = CheckFailure | SecretFound;
 
 const FAKE_SECRET = "`['sk', 'live', 'f'.repeat(24)].join('_')`";
 
-const list = (checks: readonly string[]) => checks.map((command) => `- \`${command}\``).join('\n');
+const list = (checks: readonly string[]) =>
+  checks.length === 0
+    ? '- none: only the secret scan'
+    : checks.map((command) => `- \`${command}\``).join('\n');
 
 // Sandcastle fills {{KEY}} placeholders in a prompt: output from a check must not be filled in.
-const inert = (text: string) => text.replaceAll('{{', '{ {').replaceAll('}}', '} }');
+export const inert = (text: string) => text.replaceAll('{{', '{ {').replaceAll('}}', '} }');
 
 const tail = (output: string) => output.trimEnd().split('\n').slice(-OUTPUT_LINES).join('\n');
 

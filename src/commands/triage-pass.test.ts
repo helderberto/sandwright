@@ -9,6 +9,8 @@ const plan: RunPlan = {
   maxIterations: 10,
   model: 'claude-opus-5-5',
   merge: true,
+  review: false,
+  reviewModel: null,
   briefs: [],
   repo: '/w/repo',
   setup: ['npm ci'],

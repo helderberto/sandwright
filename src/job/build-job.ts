@@ -55,5 +55,7 @@ export const buildJob = (input: {
     promptArgs: input.promptArgs ?? {},
     issue,
     pull: input.pull ?? null,
+    review: input.plan.review,
+    reviewModel: input.plan.reviewModel ?? input.plan.model,
   };
 };

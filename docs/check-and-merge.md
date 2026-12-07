@@ -1,6 +1,6 @@
 # Check and merge
 
-To keep agents working without you, sandwright gives each run a way to prove its work, and lands what passes. Both are on by default, like Sandcastle: your `typecheck` and `test` scripts are the checks, and finished runs merge.
+To keep agents working without you, sandwright gives each run a way to prove its work, has a second agent review it, and lands what passes. All three are on by default: your `typecheck` and `test` scripts are the checks, a reviewer reads each run that passes them, and approved runs merge.
 
 ## Checks
 
@@ -44,6 +44,30 @@ Before it runs anything, the hook drops the variables that point git at another 
 
 The hook needs `node` 22.18 or later in the sandbox, from your toolchain. A run without checks gets no hook.
 
+## Review
+
+Checks prove the code builds and its tests pass. They don't say whether the change does what the task asks. So once the checks pass, a reviewer agent reads the run before it lands.
+
+The reviewer is a separate `claude -p` in the run's sandbox, with no tools: it can't edit, commit or run anything. It gets the task, `git diff` against the default branch, and the repo's `AGENTS.md`, and nothing from the coding agent's session. It checks the acceptance criteria, bugs, scope creep, missing tests and the repo's conventions, and reports only blocking problems. Style is left to lint.
+
+It answers in typed JSON: `{ "verdict": "approve" | "changes", "findings": [{ "file", "line", "problem" }] }`. Output that doesn't parse counts as `changes`, with a finding that says so, so a run never lands by accident.
+
+```mermaid
+flowchart LR
+    a[agent works] --> c{checks pass?}
+    c -- no --> a
+    c -- yes --> r{reviewer}
+    r -- approve --> l[publish and merge]
+    r -- "changes, round 1" --> a
+    r -- "changes, round 2" --> n[incomplete:<br/>Review not passed]
+```
+
+On `changes`, the findings become the brief for the agent's next pass on the same branch, then the checks and the review run again. After 2 rounds without approval, the run ends as `incomplete` and shows in Needs attention as "Review not passed", with its findings. The rounds count against `--iterations` like any pass.
+
+Each round's verdict and findings go in the run's record, its log and its pull request's body. The dashboard shows a **Reviewing** phase while the reviewer works, and each round in the run's drawer. Findings are agent text: the dashboard shows them as untrusted text, and they're masked like the log.
+
+The review is on by default. Pass `--no-review`, or set `"review": false` in a config's `defaults`, to skip it. `"reviewModel"` in `defaults` picks the reviewer's model; left out, it's the run's own. A project with no checks still gets the review, after the secret scan.
+
 ## Merging
 
 Merging is on by default, like Sandcastle's `merge-to-head`: agents never wait for you to land their work. Every run that finishes with commits, and passes its checks, lands:
@@ -59,7 +83,9 @@ flowchart LR
     d -- no, passes left --> a
     d -- signals done --> c{checks pass<br/>in the sandbox?}
     c -- "no: failure goes back" --> a
-    c -- yes --> m{--no-merge?}
+    c -- yes --> r{reviewer approves?}
+    r -- "no: findings go back" --> a
+    r -- yes --> m{--no-merge?}
     m -- no --> l[merged]
     m -- yes --> b[branch or draft PR<br/>for you]
     a -- passes run out --> i[incomplete:<br/>branch kept for you]
