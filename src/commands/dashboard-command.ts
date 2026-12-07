@@ -13,6 +13,7 @@ import {
 } from '#/dashboard';
 import { createExec, createHostGit } from '#/exec';
 import { isProcessAlive } from '#/run-state';
+import { readQueues } from '#/queue';
 import { readUsage } from '#/usage';
 import { machineSecrets } from './agent-secrets.ts';
 import { DASHBOARD_TOKEN_ENV, watchDashboard } from './dashboard-watch.ts';
@@ -29,6 +30,7 @@ const readMachine = async () => {
     batches: await readBatches(MACHINE_PATHS.batchesDir),
     isAlive: isProcessAlive,
     usage: await readUsage(MACHINE_PATHS.usageFile),
+    queues: await readQueues(MACHINE_PATHS.queuesDir),
   });
 };
 

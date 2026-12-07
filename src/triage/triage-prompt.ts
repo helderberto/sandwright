@@ -46,10 +46,12 @@ export const triagePrompt = (issue: TriageIssue) =>
     '- `hitl`: the issue is clear, but a person must do part of it. Say what they must do.',
     '- `unclear`: list what is missing, such as acceptance criteria or a reproduction.',
     '',
+    'You may also suggest a priority: `high` when other ready issues should wait for this one, `low` when it can wait for them. Leave it out when neither fits. A person decides; sandwright never sets it.',
+    '',
     '## Your answer',
     '',
     'End with your decision, as one line of JSON in this tag:',
     '',
-    `<${DECISION_TAG}>{"verdict": "agent-ready" | "hitl" | "unclear", "reason": "..."}</${DECISION_TAG}>`,
+    `<${DECISION_TAG}>{"verdict": "agent-ready" | "hitl" | "unclear", "reason": "...", "priority": "high" | "low"}</${DECISION_TAG}>`,
     '',
   ].join('\n');

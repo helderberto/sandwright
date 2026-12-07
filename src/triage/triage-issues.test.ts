@@ -21,7 +21,7 @@ const reads: Readonly<Record<string, string>> = {
 };
 
 const decision = (verdict: string) =>
-  `<triage-decision>${JSON.stringify({ verdict, reason: `Because ${verdict}` })}</triage-decision>`;
+  `<triage-decision>${JSON.stringify({ verdict, reason: `Because ${verdict}`, priority: 'high' })}</triage-decision>`;
 
 // Issue 1 is ready, 2 is ready but by a stranger, 3 needs a person.
 const ask = vi.fn(async (prompt: string) => {
@@ -50,6 +50,7 @@ describe('triageIssues', () => {
     ]);
     expect(gh).toHaveBeenCalledWith(['issue', 'edit', '1', '--add-label', 'agent-ready']);
     expect(gh).toHaveBeenCalledWith(['issue', 'edit', '3', '--add-label', 'hitl']);
+    expect(gh.mock.calls.flat(2).filter((arg) => arg.includes('priority'))).toEqual([]);
   });
 
   it('with dryRun, decides without touching GitHub', async () => {
@@ -81,5 +82,17 @@ describe('formatResult', () => {
         action: { label: 'hitl', comment: 'c' },
       }),
     ).toBe('#3 Pay (by me): hitl, label hitl and comment. Make the account');
+  });
+
+  it('mentions a suggested priority, which it never sets', () => {
+    expect(
+      formatResult({
+        issue: { number: 4, title: 'Crash', body: '', author: 'me' },
+        decision: { verdict: 'agent-ready', reason: 'Clear', priority: 'high' },
+        action: { label: 'agent-ready', comment: null },
+      }),
+    ).toBe(
+      '#4 Crash (by me): agent-ready, label agent-ready. Clear Suggests priority:high: add the label yourself if you agree.',
+    );
   });
 });

@@ -23,6 +23,18 @@ describe('parseDecision', () => {
     expect(parseDecision(output)).toEqual({ verdict: 'hitl', reason: 'second' });
   });
 
+  it.each(['high', 'low'])('reads a suggested priority %s', (priority) => {
+    expect(
+      parseDecision(tagged(JSON.stringify({ verdict: 'agent-ready', reason: 'Clear', priority }))),
+    ).toEqual({ verdict: 'agent-ready', reason: 'Clear', priority });
+  });
+
+  it.each(['normal', 'urgent', 3])('ignores a priority of %j, keeping the decision', (priority) => {
+    expect(
+      parseDecision(tagged(JSON.stringify({ verdict: 'hitl', reason: 'Account', priority }))),
+    ).toEqual({ verdict: 'hitl', reason: 'Account' });
+  });
+
   it.each([
     ['no decision', 'I think it is fine.'],
     ['invalid JSON', tagged('{verdict: agent-ready}')],

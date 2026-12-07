@@ -2,6 +2,7 @@ import { lineageFromEnv, resumeFromEnv } from '#/actions';
 import { catchingUp, findStalePulls } from '#/catch-up';
 import { batchStamp } from '#/job';
 import { readDefaultHead } from '#/merge';
+import type { ReadyQueue } from '#/issues';
 import type { Job, RunBudget, RunPlan, SetupPaths } from '#/shared';
 import type { RunReport } from '#/summary';
 import { watchIssues, type PickedIssue, type PickedPull, type Sleep } from '#/watch';
@@ -20,6 +21,7 @@ interface WatchInput {
   readonly warn: (message: string) => void;
   readonly sleep?: Sleep;
   readonly onNextCheck?: (at: string) => void;
+  readonly onQueue?: (queue: ReadyQueue) => void;
 }
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -162,6 +164,7 @@ export const watchRuns = async ({
     warn: watch.warn,
     ...(watch.sleep === undefined ? {} : { sleep: watch.sleep }),
     ...(watch.onNextCheck === undefined ? {} : { onNextCheck: watch.onNextCheck }),
+    ...(watch.onQueue === undefined ? {} : { onQueue: watch.onQueue }),
   });
   return results.filter((result): result is RunReport => !(result instanceof Error));
 };

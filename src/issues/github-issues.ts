@@ -1,6 +1,15 @@
-import { AREA_PREFIX, ISSUE_FIELDS, LIST_LIMIT, READY_LABEL, SPEC_FIELDS } from './constants.ts';
+import {
+  AREA_PREFIX,
+  ISSUE_FIELDS,
+  LIST_LIMIT,
+  PRIORITY,
+  PRIORITY_LABELS,
+  PRIORITY_RANK,
+  READY_LABEL,
+  SPEC_FIELDS,
+} from './constants.ts';
 import type { Exec } from '#/exec';
-import type { Issue, OpenBlockers, Spec } from './types.ts';
+import type { Issue, OpenBlockers, Priority, QueuedIssue, ReadyQueue, Spec } from './types.ts';
 
 interface RawIssue {
   readonly number: number;
@@ -29,11 +38,58 @@ const toIssue = (raw: RawIssue): Issue => ({
   ),
 });
 
-const isReady = (raw: RawIssue) =>
-  raw.labels.some(({ name }) => name === READY_LABEL) &&
-  (raw.blockedBy?.nodes ?? []).every(({ state }) => state === 'CLOSED');
+const hasLabel = ({ raw, label }: { raw: RawIssue; label: string }) =>
+  raw.labels.some(({ name }) => name === label);
 
-const byNumber = (a: Issue, b: Issue) => a.number - b.number;
+const priorityOf = (raw: RawIssue): Priority => {
+  if (hasLabel({ raw, label: PRIORITY_LABELS.high })) {
+    return PRIORITY.high;
+  }
+  return hasLabel({ raw, label: PRIORITY_LABELS.low }) ? PRIORITY.low : PRIORITY.normal;
+};
+
+const openBlockers = (raw: RawIssue) =>
+  (raw.blockedBy?.nodes ?? [])
+    .filter(({ state }) => state !== 'CLOSED')
+    .map(({ number }) => number);
+
+const toQueued = (raw: RawIssue): QueuedIssue => ({
+  ...toIssue(raw),
+  priority: priorityOf(raw),
+  blockers: openBlockers(raw),
+});
+
+// High first, then normal, then low. The lower number breaks a tie.
+const inRunOrder = (a: QueuedIssue, b: QueuedIssue) =>
+  PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] || a.number - b.number;
+
+const listQueued = async (gh: Exec): Promise<readonly QueuedIssue[]> => {
+  // A full list, filtered here: gh's --label goes through a search index that can lag.
+  const raws: readonly RawIssue[] = JSON.parse(
+    await gh(['issue', 'list', '--state', 'open', '--limit', LIST_LIMIT, '--json', ISSUE_FIELDS]),
+  );
+  return raws
+    .filter((raw) => hasLabel({ raw, label: READY_LABEL }))
+    .map(toQueued)
+    .toSorted(inRunOrder);
+};
+
+export const fetchQueue = async ({ gh }: { gh: Exec }): Promise<ReadyQueue> => {
+  const queued = await listQueued(gh);
+  return {
+    ready: queued.filter(({ blockers }) => blockers.length === 0),
+    blocked: queued.filter(({ blockers }) => blockers.length > 0),
+  };
+};
+
+const withoutQueue = ({ number, title, body, url, parent, areas }: QueuedIssue): Issue => ({
+  number,
+  title,
+  body,
+  url,
+  parent,
+  areas,
+});
 
 const viewIssue = async ({ gh, number }: { gh: Exec; number: number }): Promise<RawIssue> =>
   JSON.parse(await gh(['issue', 'view', String(number), '--json', ISSUE_FIELDS]));
@@ -47,13 +103,9 @@ export const fetchIssues = async ({
 }): Promise<readonly Issue[]> => {
   if (numbers.length > 0) {
     const raws = await Promise.all(numbers.map((number) => viewIssue({ gh, number })));
-    return raws.map(toIssue).toSorted(byNumber);
+    return raws.map(toQueued).toSorted(inRunOrder).map(withoutQueue);
   }
-  // A full list, filtered here: gh's --label goes through a search index that can lag.
-  const raws: readonly RawIssue[] = JSON.parse(
-    await gh(['issue', 'list', '--state', 'open', '--limit', LIST_LIMIT, '--json', ISSUE_FIELDS]),
-  );
-  return raws.filter(isReady).map(toIssue).toSorted(byNumber);
+  return (await fetchQueue({ gh })).ready.map(withoutQueue);
 };
 
 export const fetchOpenBlockers = async ({
@@ -64,12 +116,7 @@ export const fetchOpenBlockers = async ({
   numbers: readonly number[];
 }): Promise<readonly OpenBlockers[]> => {
   const raws = await Promise.all(numbers.map((number) => viewIssue({ gh, number })));
-  return raws.map((raw) => ({
-    number: raw.number,
-    blockers: (raw.blockedBy?.nodes ?? [])
-      .filter(({ state }) => state !== 'CLOSED')
-      .map(({ number }) => number),
-  }));
+  return raws.map((raw) => ({ number: raw.number, blockers: openBlockers(raw) }));
 };
 
 export const fetchSpec = async ({ gh, number }: { gh: Exec; number: number }): Promise<Spec> => {

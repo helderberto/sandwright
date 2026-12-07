@@ -36,6 +36,7 @@ describe('dashboard machine', () => {
       defaults: {},
       watches: [],
       usage: null,
+      queues: [],
     });
   });
 
@@ -56,6 +57,7 @@ describe('dashboard machine', () => {
         fiveHour: { usedPercentage: 62, resetsAt: '2026-12-07T12:00:00.000Z' },
         sevenDay: null,
       },
+      queues: [],
     };
     const port = await start(tempDir, { readMachine: async () => state });
 

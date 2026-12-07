@@ -181,6 +181,24 @@ export interface PlanUsage {
   readonly sevenDay: UsageWindow | null;
 }
 
+// Mirrors QueueEntry and IssueQueue in src/queue/types.ts: a repo's agent-ready issues when last checked.
+export type Priority = 'high' | 'normal' | 'low';
+
+export interface QueueEntry {
+  readonly number: number;
+  readonly title: string;
+  readonly url: string;
+  readonly priority: Priority;
+  readonly blockers: readonly number[];
+}
+
+export interface IssueQueue {
+  readonly repo: string;
+  readonly checkedAt: string;
+  readonly ready: readonly QueueEntry[];
+  readonly blocked: readonly QueueEntry[];
+}
+
 // Mirrors RunDefaults in src/shared/types.ts: what a config sets for each run.
 export interface RunDefaults {
   readonly parallel: number;
@@ -193,12 +211,13 @@ export interface RunDefaults {
   readonly reviewModel: string | null;
 }
 
-// Mirrors /api/machine: the agent cap, the machine's run defaults, the live watches and plan usage.
+// Mirrors /api/machine: the agent cap, the machine's run defaults, the live watches, plan usage and queues.
 export interface MachinePayload {
   readonly maxAgents: number | null;
   readonly defaults: Partial<RunDefaults>;
   readonly watches: readonly MachineWatch[];
   readonly usage: PlanUsage | null;
+  readonly queues: readonly IssueQueue[];
 }
 
 export interface HealthPayload {

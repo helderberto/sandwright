@@ -1,5 +1,5 @@
 import { setTimeout } from 'node:timers/promises';
-import { fetchIssues, type Issue } from '#/issues';
+import { fetchQueue, type Issue } from '#/issues';
 import { busyIssues } from './busy-issues.ts';
 import { dayKey, msUntilNextDay, usedOn } from './daily-budget.ts';
 import { pickPulls } from './pick-pulls.ts';
@@ -34,13 +34,20 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
       work: () => start(pick),
     });
 
+  // Priorities are read again on each poll, so a relabelled issue moves at the next one.
   const poll = (): Promise<readonly Issue[]> =>
-    fetchIssues({ gh, numbers: [] }).catch((error: unknown) => {
-      warn(
-        `Couldn't check GitHub for ready issues: ${toError(error).message}. Trying again later.`,
-      );
-      return [];
-    });
+    fetchQueue({ gh }).then(
+      (queue) => {
+        options.onQueue?.(queue);
+        return queue.ready;
+      },
+      (error: unknown) => {
+        warn(
+          `Couldn't check GitHub for ready issues: ${toError(error).message}. Trying again later.`,
+        );
+        return [];
+      },
+    );
 
   // The stale pull requests are read again only when the default branch moved.
   const refresh = async (state: WatchState<R>): Promise<WatchState<R>> => {

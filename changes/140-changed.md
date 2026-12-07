@@ -1,1 +1,0 @@
-`sandwright run --issues <n...>` skips a named issue whose blocker is still open, with a line such as `skipped #126: blocked by #73 (open)`, and runs the rest. When every named issue is blocked, it says so and exits non-zero. Naming an issue still skips the `agent-ready` label check. Pass `--ignore-blockers` to run them anyway.

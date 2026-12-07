@@ -79,15 +79,25 @@ describe('parseDiscardArgs', () => {
 
 describe('parseRunsArgs', () => {
   it('reads --json', () => {
-    expect(parseRunsArgs([])).toEqual({ json: false, runId: null });
-    expect(parseRunsArgs(['--json'])).toEqual({ json: true, runId: null });
+    expect(parseRunsArgs([])).toEqual({ json: false, next: false, runId: null });
+    expect(parseRunsArgs(['--json'])).toEqual({ json: true, next: false, runId: null });
+  });
+
+  it('reads --next, with or without --json', () => {
+    expect(parseRunsArgs(['--next'])).toEqual({ json: false, next: true, runId: null });
+    expect(parseRunsArgs(['--json', '--next'])).toEqual({ json: true, next: true, runId: null });
   });
 
   it('reads one run id, to show that run', () => {
-    expect(parseRunsArgs(['hpc5m0'])).toEqual({ json: false, runId: 'hpc5m0' });
+    expect(parseRunsArgs(['hpc5m0'])).toEqual({ json: false, next: false, runId: 'hpc5m0' });
   });
 
-  it.each([[['--all']], [['a', 'b']], [['a', '--json']]])('refuses %j', (argv) => {
-    expect(() => parseRunsArgs(argv)).toThrow('Usage: sandwright runs [<run-id> | --json]');
-  });
+  it.each([[['--all']], [['a', 'b']], [['a', '--json']], [['a', '--next']]])(
+    'refuses %j',
+    (argv) => {
+      expect(() => parseRunsArgs(argv)).toThrow(
+        'Usage: sandwright runs [<run-id> | --json | --next [--json]]',
+      );
+    },
+  );
 });

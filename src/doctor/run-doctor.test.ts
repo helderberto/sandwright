@@ -69,6 +69,7 @@ describe('runDoctor', () => {
       'copy-paths:ok',
       'checks:ok',
       'briefs:ok',
+      'priority-labels:ok',
       'gh:ok',
       'state-dirs:ok',
       'dashboard:ok',
@@ -112,6 +113,7 @@ describe('runDoctor', () => {
 
     expect(results.map(({ id }) => id)).not.toContain('project');
     expect(results.map(({ id }) => id)).not.toContain('leftover-worktrees');
+    expect(results.map(({ id }) => id)).not.toContain('priority-labels');
   });
 
   it("honors the machine config's sandbox choice", async () => {

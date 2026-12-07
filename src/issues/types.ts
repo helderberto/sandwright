@@ -1,3 +1,4 @@
+import type { PRIORITY } from './constants.ts';
 import type { PullRef } from '#/shared';
 
 export interface Issue {
@@ -8,6 +9,20 @@ export interface Issue {
   readonly parent: number | null;
   // From its area:<name> labels. Issues sharing an area never run at the same time.
   readonly areas: readonly string[];
+}
+
+export type Priority = (typeof PRIORITY)[keyof typeof PRIORITY];
+
+// An agent-ready issue, with its priority and the blockers still open.
+export interface QueuedIssue extends Issue {
+  readonly priority: Priority;
+  readonly blockers: readonly number[];
+}
+
+// The agent-ready issues: those that can run, in run order, and those waiting on a blocker.
+export interface ReadyQueue {
+  readonly ready: readonly QueuedIssue[];
+  readonly blocked: readonly QueuedIssue[];
 }
 
 export interface OpenBlockers {

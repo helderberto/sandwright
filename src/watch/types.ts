@@ -1,6 +1,6 @@
 import type { StalePull } from '#/catch-up';
 import type { Exec } from '#/exec';
-import type { Issue } from '#/issues';
+import type { Issue, ReadyQueue } from '#/issues';
 
 export interface PickedIssue {
   readonly issue: Issue;
@@ -55,6 +55,8 @@ export interface WatchOptions<R> {
   readonly catchUp?: CatchUp<R>;
   // Told the time of the next check before each wait, so the dashboard can show it.
   readonly onNextCheck?: (at: string) => void;
+  // Told the agent-ready issues each poll found, in run order, so the dashboard can show Up next.
+  readonly onQueue?: (queue: ReadyQueue) => void;
 }
 
 export type Task =

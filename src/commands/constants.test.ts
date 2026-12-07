@@ -32,11 +32,13 @@ describe('USAGE', () => {
     expect(USAGE).toContain('~/.local/state/sandwright/control/');
     expect(USAGE).toContain('~/.local/state/sandwright/batches/');
     expect(USAGE).toContain('~/.local/state/sandwright/usage.json');
+    expect(USAGE).toContain('~/.local/state/sandwright/queues/');
   });
 
   it('documents adopting open pull requests', () => {
     expect(USAGE).toContain('sandwright run --pr <n...>');
     expect(USAGE).toContain('--adopt-any');
+    expect(USAGE).toContain('sandwright runs --next');
   });
 
   it('documents running named issues whatever their blockers', () => {

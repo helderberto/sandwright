@@ -9,6 +9,7 @@ import { RunSheet } from '@/components/run-sheet';
 import { RunToolbar } from '@/components/run-toolbar';
 import { RunsPanel } from '@/components/runs-panel';
 import { TabBody } from '@/components/tab-body';
+import { UpNext } from '@/components/up-next';
 import { ShortcutsDialog } from '@/components/shortcuts-dialog';
 import { Toasts } from '@/components/toasts';
 import { ErrorState } from '@/components/states';
@@ -136,6 +137,7 @@ export const RunsPage = (props: RunsPageProps) => {
             {blocked ? null : (
               <LimitsLine runs={runs} watches={rail.machine.watches} now={now} onOpen={openRun} />
             )}
+            {blocked ? null : <UpNext queues={rail.machine.queues} project={project} now={now} />}
             <Tabs hidden={blocked} value={tab} onValueChange={changeTab} className="gap-4">
               <RunToolbar
                 query={query}

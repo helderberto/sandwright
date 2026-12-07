@@ -1,0 +1,41 @@
+import { formatQueue } from './format-queue.ts';
+import type { QueueEntry } from './types.ts';
+
+const entry = (overrides: Partial<QueueEntry>): QueueEntry => ({
+  number: 1,
+  title: 'Title',
+  url: '',
+  priority: 'normal',
+  blockers: [],
+  ...overrides,
+});
+
+describe('formatQueue', () => {
+  it('numbers ready issues in run order, then lists what blocked ones wait for', () => {
+    expect(
+      formatQueue({
+        ready: [
+          entry({ number: 12, title: 'Sort the table', priority: 'high' }),
+          entry({ number: 7, title: 'Fix login' }),
+        ],
+        blocked: [entry({ number: 140, title: 'Paging', priority: 'low', blockers: [12, 7] })],
+      }),
+    ).toEqual([
+      'Up next:',
+      '  1. #12  high    Sort the table',
+      '  2. #7   normal  Fix login',
+      '',
+      'Blocked:',
+      '  #140  low  Paging  waits for #12, #7',
+    ]);
+  });
+
+  it('says when nothing is ready', () => {
+    expect(formatQueue({ ready: [], blocked: [] })).toEqual([
+      'No agent-ready issues. Label one agent-ready, or run sandwright triage.',
+    ]);
+    expect(formatQueue({ ready: [], blocked: [entry({ blockers: [3] })] })[0]).toBe(
+      'Up next: nothing ready to run.',
+    );
+  });
+});
