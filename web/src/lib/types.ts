@@ -49,10 +49,19 @@ export interface RunPhaseEntry {
   readonly since: string;
 }
 
-export interface RunWait {
+export interface LimitWait {
   readonly reason: 'parallel' | 'machine';
   readonly limit: number;
 }
+
+// The run on issue holder has the area, so this run waits for it to end.
+export interface AreaWait {
+  readonly reason: 'area';
+  readonly area: string;
+  readonly holder: number;
+}
+
+export type RunWait = LimitWait | AreaWait;
 
 export type PassReason = 'first' | 'check-failed' | 'review-changes' | 'continue';
 

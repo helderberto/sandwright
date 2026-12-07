@@ -52,8 +52,11 @@ export const waitText = (run: RunRecord): string | null => {
   if (run.status !== 'queued' || run.waitingFor === null) {
     return null;
   }
-  const { reason, limit } = run.waitingFor;
-  return reason === 'parallel'
-    ? `waiting for a slot (${limit} of ${limit} running in this batch)`
-    : `waiting for the machine cap (${limit} of ${limit} agents)`;
+  const wait = run.waitingFor;
+  if (wait.reason === 'area') {
+    return `waits for area:${wait.area} (#${wait.holder})`;
+  }
+  return wait.reason === 'parallel'
+    ? `waiting for a slot (${wait.limit} of ${wait.limit} running in this batch)`
+    : `waiting for the machine cap (${wait.limit} of ${wait.limit} agents)`;
 };
