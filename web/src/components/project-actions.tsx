@@ -13,6 +13,7 @@ import type { ActOnRun, ResolveRuns } from '@/lib/run-actions';
 import { runTitle } from '@/lib/runs';
 import type { ReadyIssues, RunRecord } from '@/lib/types';
 
+import { useAnnounce } from './announce-context';
 import { ProjectConfirm, type ConfirmRequest } from './project-confirm';
 
 export interface RailActions {
@@ -69,7 +70,7 @@ export const ProjectActions = ({
   readonly onOpenChange: (open: boolean) => void;
 }) => {
   const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);
-  const [copied, setCopied] = useState(false);
+  const announce = useAnnounce();
   const { onAct, onResolve } = actions;
   const runs = filterByProject(actions.runs, project.repo);
   const batch = liveBatch(runs);
@@ -78,7 +79,7 @@ export const ProjectActions = ({
   const copy = (watch: boolean) => () => {
     navigator.clipboard.writeText(runCommand({ repo: project.repo, watch })).then(
       () => {
-        setCopied(true);
+        announce('Copied');
       },
       () => undefined,
     );
@@ -126,9 +127,6 @@ export const ProjectActions = ({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-      <span role="status" className="sr-only">
-        {copied ? 'Copied' : ''}
-      </span>
       <ProjectConfirm
         request={confirm}
         onClose={() => {

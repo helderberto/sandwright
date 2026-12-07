@@ -1,7 +1,9 @@
+import { AnnounceContext } from '@/components/announce-context';
 import { DisplayContext } from '@/components/display-context';
 import { Header } from '@/components/header';
 import { SettingsView } from '@/components/settings-view';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { useAnnouncement } from '@/hooks/use-announcement';
 import { useAttentionBadge } from '@/hooks/use-attention-badge';
 import { useDisplaySettings } from '@/hooks/use-display-settings';
 import { useHealth } from '@/hooks/use-health';
@@ -9,6 +11,7 @@ import { useLiveRuns } from '@/hooks/use-live-runs';
 import { useNotificationSettings } from '@/hooks/use-notification-settings';
 import { navigate, usePage } from '@/hooks/use-page';
 import { useRail } from '@/hooks/use-rail';
+import { useRunAnnouncements } from '@/hooks/use-run-announcements';
 import { useRunNotifications } from '@/hooks/use-run-notifications';
 import { usePageSize } from '@/hooks/use-run-pages';
 import { useRuns } from '@/hooks/use-runs';
@@ -38,41 +41,48 @@ export const App = () => {
     },
   });
   useAttentionBadge(attentionCount(runs ?? []));
+  const [spoken, announce] = useAnnouncement();
+  useRunAnnouncements({ runs, announce });
 
   return (
-    <TooltipProvider>
-      <DisplayContext value={display.display}>
-        <Header
-          connection={connection}
-          notifications={notifications}
-          theme={theme}
-          pageSize={pageSize}
-        />
-        {page === 'settings' ? (
-          <SettingsView
-            theme={theme}
-            live={live}
+    <AnnounceContext value={announce}>
+      <TooltipProvider>
+        <DisplayContext value={display.display}>
+          <Header
             connection={connection}
-            receivedAt={receivedAt}
             notifications={notifications}
+            theme={theme}
             pageSize={pageSize}
-            display={display}
-            health={health}
-            machine={rail.machine}
-            lan={readCsrfToken() === null}
           />
-        ) : (
-          <RunsPage
-            live={live}
-            connection={connection}
-            health={health}
-            rail={rail}
-            theme={theme}
-            notifications={notifications}
-            pageSize={pageSize.size}
-          />
-        )}
-      </DisplayContext>
-    </TooltipProvider>
+          {page === 'settings' ? (
+            <SettingsView
+              theme={theme}
+              live={live}
+              connection={connection}
+              receivedAt={receivedAt}
+              notifications={notifications}
+              pageSize={pageSize}
+              display={display}
+              health={health}
+              machine={rail.machine}
+              lan={readCsrfToken() === null}
+            />
+          ) : (
+            <RunsPage
+              live={live}
+              connection={connection}
+              health={health}
+              rail={rail}
+              theme={theme}
+              notifications={notifications}
+              pageSize={pageSize.size}
+            />
+          )}
+        </DisplayContext>
+      </TooltipProvider>
+      <p role="status" aria-label="Announcements" className="sr-only">
+        {spoken}
+      </p>
+    </AnnounceContext>
   );
 };
