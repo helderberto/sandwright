@@ -1,6 +1,13 @@
 import { appendFile, readFile } from 'node:fs/promises';
 import { claudeCode, createSandbox, run } from '@ai-hero/sandcastle';
-import { PASS_REASON, type Job, type Runner, type RunContext, type SandboxKind } from '#/shared';
+import {
+  PASS_END,
+  PASS_REASON,
+  type Job,
+  type Runner,
+  type RunContext,
+  type SandboxKind,
+} from '#/shared';
 import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-options.ts';
 import { abortable } from './abortable.ts';
 import { checkedAgentOptions } from './checked-agent.ts';
@@ -10,9 +17,12 @@ import { fillPrompt } from './fill-prompt.ts';
 import { parseProposal } from './parse-proposal.ts';
 import { runReviewer } from './reviewer.ts';
 import { runWithChecks } from './run-with-checks.ts';
+import { readHandoff } from './read-handoff.ts';
 import { stdout } from './stdout.ts';
 import { streamLogging } from './stream-logging.ts';
-import { sumUsage } from './sum-usage.ts';
+import { lastContextSize, sumUsage } from './sum-usage.ts';
+import { limitTokens } from './context-watch.ts';
+import { watchedPass } from './watched-pass.ts';
 import { testsOnBase } from './tests-on-base.ts';
 
 // Run in the sandbox, so the diff never leaves it except as a file and line.
@@ -21,6 +31,9 @@ const BRANCH_DIFF = 'git diff --no-ext-diff --no-textconv --no-color --unified=0
 // Sandcastle may still run a prompt file's shell blocks, which a host can't know ahead.
 export const briefPrompt = async (job: Job) =>
   fillPrompt({ text: await readFile(job.brief, 'utf8'), args: job.promptArgs });
+
+const NO_USAGE_LINE =
+  '\nsandwright: the agent reports no context size, so contextLimit is skipped for this run\n';
 
 const log = ({ job, text }: { job: Job; text: string }) => appendFile(job.logPath, text);
 
@@ -39,6 +52,12 @@ const runChecked = async ({
   const { signal, trackPass } = context;
   const options = toSandcastleOptions(job);
   const task = await briefPrompt(job);
+  const limit =
+    job.contextLimit === undefined
+      ? null
+      : limitTokens({ limit: job.contextLimit, model: job.model });
+  // The limit is skipped for an agent that reports no usage: say so once per run.
+  const skipped = new Set<'logged'>();
   const session = await createSandbox({
     branch: job.branch,
     cwd: job.repo,
@@ -56,23 +75,43 @@ const runChecked = async ({
     return await runWithChecks({
       session: {
         run: async ({ prompt, maxIterations }) => {
-          const result = await session.run({
-            agent,
-            prompt,
-            maxIterations,
-            name: job.name,
-            logging: streamLogging({ job, trackActivity: context.trackActivity }),
-            idleTimeoutSeconds: options.run.idleTimeoutSeconds,
+          const head = (await stdout(session.exec('git rev-parse HEAD'))).trim();
+          const pass = await watchedPass({
+            limit,
             signal,
+            run: async (watched) => {
+              const result = await session.run({
+                agent,
+                prompt,
+                maxIterations,
+                name: job.name,
+                logging: streamLogging({
+                  job,
+                  trackActivity: context.trackActivity,
+                  read: watched.read,
+                }),
+                idleTimeoutSeconds: options.run.idleTimeoutSeconds,
+                signal: watched.signal,
+              });
+              return {
+                iterations: result.iterations.length,
+                commits: result.commits.length,
+                completed: result.completionSignal !== undefined,
+                usage: sumUsage(result.iterations),
+                proposal: parseProposal(result.stdout),
+                contextSize: lastContextSize(result.iterations),
+              };
+            },
+            commits: async () =>
+              Number(await stdout(session.exec(`git rev-list --count ${head}..HEAD`))),
           });
-          return {
-            iterations: result.iterations.length,
-            commits: result.commits.length,
-            completed: result.completionSignal !== undefined,
-            usage: sumUsage(result.iterations),
-            proposal: parseProposal(result.stdout),
-          };
+          if (limit !== null && pass.contextSize === null && !skipped.has('logged')) {
+            skipped.add('logged');
+            await log({ job, text: NO_USAGE_LINE });
+          }
+          return pass;
         },
+        handoff: () => readHandoff({ exec: (command) => session.exec(command), base }),
         exec: async (command) => {
           await context.trackCheck({
             command,
@@ -108,8 +147,15 @@ const runChecked = async ({
                 }),
               }),
       },
-      run: { ...job, task, secrets, failFirst: job.failFirst !== null },
+      run: {
+        ...job,
+        task,
+        secrets,
+        failFirst: job.failFirst !== null,
+        handoff: job.contextLimit !== undefined,
+      },
       trackPass,
+      trackPassEnd: context.trackPassEnd,
       trackReview: context.trackReview,
     });
   } finally {
@@ -131,7 +177,7 @@ const runJob = async ({
     env: sandboxEnv({ job, secrets, blanked: repoEnvKeys(job.repo) }),
     mounts: options.mounts,
   });
-  if (job.checks.length > 0 || job.review) {
+  if (job.checks.length > 0 || job.review || job.contextLimit !== undefined) {
     return runChecked({ job, sandbox, context, secrets: Object.values(secrets) });
   }
   const prompt = await briefPrompt(job);
@@ -144,11 +190,12 @@ const runJob = async ({
       signal: context.signal,
     }),
   );
-  return {
-    commits: result.commits.length,
-    completed: result.completionSignal !== undefined,
-    usage: sumUsage(result.iterations),
-  };
+  const completed = result.completionSignal !== undefined;
+  await context.trackPassEnd({
+    ended: completed ? PASS_END.done : PASS_END.outOfPasses,
+    contextSize: lastContextSize(result.iterations),
+  });
+  return { commits: result.commits.length, completed, usage: sumUsage(result.iterations) };
 };
 
 // An agent stopped at its plan limit throws a PlanLimitError, so its run pauses instead of failing.

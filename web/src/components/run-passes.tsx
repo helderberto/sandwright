@@ -10,6 +10,7 @@ const REASON_LABEL: Record<PassReason, string> = {
   'check-failed': 'A check failed',
   'review-changes': 'Review asked for changes',
   continue: 'Continued run',
+  handoff: 'Context filled up, fresh agent',
 };
 
 // A pass with no end is still working only while its run is.

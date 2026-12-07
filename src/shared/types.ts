@@ -1,9 +1,9 @@
 import type { RUN_ORIGIN, RUN_PHASE, RUN_STATUS, SANDBOX } from './constants.ts';
 import type { Review, ReviewFinding, RunReview } from './review-types.ts';
-import type { PassReason } from './runner-types.ts';
 import type { RunBudget } from './cause-types.ts';
 import type { RunWait } from './wait-types.ts';
 import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
+import type { ContextLimit, RunPass } from './pass-types.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
@@ -20,6 +20,8 @@ export interface RunDefaults {
   readonly review: boolean;
   // The reviewer's model. Null means the run's own model.
   readonly reviewModel: string | null;
+  // A pass whose context grows past this hands off to a fresh agent. Absent means off.
+  readonly contextLimit?: ContextLimit;
 }
 
 export interface CliArgs {
@@ -100,6 +102,7 @@ export interface Job {
   // A continued run's last findings, for its first pass to fix. Absent or empty for any other run.
   readonly findings?: readonly ReviewFinding[];
   readonly failFirst: FailFirst | null;
+  readonly contextLimit?: ContextLimit;
 }
 
 export interface Usage {
@@ -174,15 +177,6 @@ export interface RunResume {
   readonly count: number;
   // From the old process's last word to the resume.
   readonly gapMs: number;
-}
-
-export interface RunPass {
-  // 1-based, in the order the run started them.
-  readonly number: number;
-  readonly reason: PassReason;
-  readonly prompt: string;
-  readonly startedAt: string;
-  readonly endedAt: string | null;
 }
 
 export type RunPhase = (typeof RUN_PHASE)[keyof typeof RUN_PHASE];

@@ -23,6 +23,8 @@ const pass = (number: number, minutesAgo: number): RunPass => ({
   prompt: number === 1 ? 'Work on the issue.' : 'npm test failed. Fix it.',
   startedAt: at(minutesAgo),
   endedAt: null,
+  ended: null,
+  contextSize: null,
 });
 
 const finished = ({ started, took }: { started: number; took: number }) => ({

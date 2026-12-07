@@ -1,0 +1,35 @@
+import type { RunPass } from '#/shared';
+import { runRecord } from '#/test-support';
+import { parseRunRecord } from './parse-run-record.ts';
+
+const pass: RunPass = {
+  number: 1,
+  reason: 'first',
+  prompt: 'Sort the list.',
+  startedAt: '2026-12-05T09:30:02.000Z',
+  endedAt: '2026-12-05T09:45:00.000Z',
+  ended: 'handoff',
+  contextSize: 142_000,
+};
+
+const record = runRecord({ currentPass: 1, passes: [pass] });
+
+describe('parseRunRecord, a pass end', () => {
+  it('keeps why a pass ended and its context size', () => {
+    expect(parseRunRecord(record)?.passes).toEqual([pass]);
+  });
+
+  it('reads a pass from before pass ends as having no end or context size', () => {
+    const old = { ...pass, ended: undefined, contextSize: undefined };
+
+    expect(parseRunRecord({ ...record, passes: [old] })?.passes).toEqual([
+      { ...pass, ended: null, contextSize: null },
+    ]);
+  });
+
+  it('reads an unknown pass end as none', () => {
+    expect(parseRunRecord({ ...record, passes: [{ ...pass, ended: 'bored' }] })?.passes).toEqual([
+      { ...pass, ended: null },
+    ]);
+  });
+});

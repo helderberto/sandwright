@@ -45,6 +45,8 @@ const record: RunRecord = {
       prompt: 'Sort the list.',
       startedAt: '2026-12-05T09:30:02.000Z',
       endedAt: '2026-12-05T09:45:00.000Z',
+      ended: 'handoff',
+      contextSize: 142_000,
     },
     {
       number: 2,
@@ -52,6 +54,8 @@ const record: RunRecord = {
       prompt: 'Sort the list.\n\n## A check failed',
       startedAt: '2026-12-05T09:46:00.000Z',
       endedAt: null,
+      ended: null,
+      contextSize: null,
     },
   ],
   phase: 'checking',

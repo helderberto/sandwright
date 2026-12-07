@@ -1,4 +1,4 @@
-import { addUsage, sumUsage } from './sum-usage.ts';
+import { addUsage, lastContextSize, sumUsage } from './sum-usage.ts';
 
 const iteration = (input: number, output: number) => ({
   usage: {
@@ -33,5 +33,21 @@ describe('addUsage', () => {
     expect(addUsage(undefined, usage)).toEqual(usage);
     expect(addUsage(usage, undefined)).toEqual(usage);
     expect(addUsage(undefined, undefined)).toBeUndefined();
+  });
+});
+
+describe('lastContextSize', () => {
+  it("reads the last iteration's context window, as Sandcastle records it", () => {
+    expect(
+      lastContextSize([
+        { contextWindow: { tokens: 90_000 } },
+        { contextWindow: { tokens: 40_000 } },
+      ]),
+    ).toBe(40_000);
+  });
+
+  it('is null when the agent reports none', () => {
+    expect(lastContextSize([{}])).toBeNull();
+    expect(lastContextSize([])).toBeNull();
   });
 });

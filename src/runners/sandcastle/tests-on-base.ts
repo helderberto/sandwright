@@ -1,5 +1,5 @@
 import type { FailFirst } from '#/shared';
-import type { TestOnBase } from './run-with-checks.ts';
+import type { TestOnBase } from './types.ts';
 
 // Runs a command in the run's worktree, as the sandbox does.
 type Shell = (command: string) => Promise<{ exitCode: number; stdout: string; stderr: string }>;

@@ -63,7 +63,7 @@ export interface AreaWait {
 
 export type RunWait = LimitWait | AreaWait;
 
-export type PassReason = 'first' | 'check-failed' | 'review-changes' | 'continue';
+export type PassReason = 'first' | 'check-failed' | 'review-changes' | 'continue' | 'handoff';
 
 // Agent text: masked by the server, shown as untrusted content.
 export interface ReviewFinding {

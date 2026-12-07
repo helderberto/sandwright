@@ -16,6 +16,8 @@ describe('startedPass', () => {
       prompt: 'Fix the test.',
       startedAt: now,
       endedAt: null,
+      ended: null,
+      contextSize: null,
     });
   });
 
@@ -41,8 +43,24 @@ describe('startedPass', () => {
 describe('withPasses', () => {
   it('sets the passes, and the current pass to the last one started', () => {
     const passes = [
-      { number: 1, reason: 'first', prompt: 'a', startedAt: now, endedAt: now },
-      { number: 2, reason: 'check-failed', prompt: 'b', startedAt: now, endedAt: null },
+      {
+        number: 1,
+        reason: 'first',
+        prompt: 'a',
+        startedAt: now,
+        endedAt: now,
+        ended: 'done',
+        contextSize: null,
+      },
+      {
+        number: 2,
+        reason: 'check-failed',
+        prompt: 'b',
+        startedAt: now,
+        endedAt: null,
+        ended: null,
+        contextSize: null,
+      },
     ] as const;
 
     expect(withPasses({ record: runRecord(), passes })).toEqual({

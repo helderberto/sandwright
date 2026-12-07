@@ -1,4 +1,5 @@
 import {
+  PASS_END,
   PASS_REASON,
   RUN_ORIGINS,
   RUN_PHASE,
@@ -26,6 +27,7 @@ import { parseWait } from './parse-wait.ts';
 const STATUSES: readonly unknown[] = Object.values(RUN_STATUS);
 const SANDBOX_NAMES: readonly unknown[] = SANDBOXES;
 const PASS_REASONS: readonly unknown[] = Object.values(PASS_REASON);
+const PASS_ENDS: readonly unknown[] = Object.values(PASS_END);
 const PHASES: readonly unknown[] = Object.values(RUN_PHASE);
 const ORIGINS: readonly unknown[] = RUN_ORIGINS;
 
@@ -111,6 +113,8 @@ const parsePasses = (value: unknown): readonly RunPass[] =>
         prompt: pass.prompt,
         startedAt: pass.startedAt,
         endedAt: pass.endedAt,
+        ended: PASS_ENDS.includes(pass.ended) ? pass.ended : null,
+        contextSize: isNumber(pass.contextSize) ? pass.contextSize : null,
       }))
     : [];
 

@@ -45,6 +45,7 @@ sandwright statusline [--then "<command>"]        # your Claude Code status line
 | `--poll <10m\|90s>` | `5m` | With `--watch`: how often it checks GitHub |
 | `--daily-budget <4h\|30m>` | none | With `--watch`: most agent time per day, added up across runs. Once spent, no run starts until the next day |
 | `--iterations <n>` | `10` | Most agent passes per task |
+| `--context-limit <200000\|70%>` | off | Hand a pass off to a fresh agent once its context passes this many tokens or this share of the model's window. See [Context handoff](./concepts.md#context-handoff) |
 | `--model <id>` | `claude-opus-5-5` | Claude model |
 | `--sandbox <seatbelt\|bwrap>` | `seatbelt` on macOS, `bwrap` elsewhere | Which [sandbox](./configuration.md#choose-a-sandbox) contains the agents |
 | `--no-keep-awake` | kept awake | Let the machine sleep while the batch runs |

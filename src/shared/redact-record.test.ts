@@ -88,6 +88,8 @@ describe('redactRecord', () => {
       reason: 'check-failed',
       startedAt: '2026-12-05T09:31:00.000Z',
       endedAt: null,
+      ended: null,
+      contextSize: null,
     } as const;
     const fakeToken = ['ghp', 'abcdefghij1234'].join('_');
 

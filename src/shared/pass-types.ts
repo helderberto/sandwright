@@ -1,0 +1,26 @@
+import type { PASS_END } from './constants.ts';
+import type { PassReason } from './runner-types.ts';
+
+// A token count, or a share of the model's context window.
+export type ContextLimit = { readonly tokens: number } | { readonly percent: number };
+
+export type PassEndReason = (typeof PASS_END)[keyof typeof PASS_END];
+
+// How a pass ended. contextSize is the agent's last context in tokens, null when it reports none.
+export interface PassEnd {
+  readonly ended: PassEndReason;
+  readonly contextSize: number | null;
+}
+
+export interface RunPass {
+  // 1-based, in the order the run started them.
+  readonly number: number;
+  readonly reason: PassReason;
+  readonly prompt: string;
+  readonly startedAt: string;
+  readonly endedAt: string | null;
+  // Why it ended, and the agent's last context size in tokens. Null while it runs, when it was
+  // stopped, when the agent reports no usage, and in records written before.
+  readonly ended: PassEndReason | null;
+  readonly contextSize: number | null;
+}

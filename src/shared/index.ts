@@ -1,6 +1,7 @@
 export {
   BRANCH_PREFIX,
   CHECK_SCRIPTS,
+  PASS_END,
   PASS_REASON,
   PROJECT_FILE,
   REVIEW_VERDICT,
@@ -45,7 +46,6 @@ export type {
   RunResume,
   RunTriage,
   Supersession,
-  RunPass,
   RunPhase,
   RunPhaseEntry,
   RunPlan,
@@ -58,6 +58,7 @@ export type {
 } from './types.ts';
 export { FAIL_FIRST_LABEL, failFirstAnswer, failFirstLine } from './fail-first-line.ts';
 export type { FailFirst, FailFirstResult } from './fail-first-types.ts';
+export type { ContextLimit, PassEnd, PassEndReason, RunPass } from './pass-types.ts';
 export type { AreaHolder, AreaWait, HeldArea, LimitWait, RunWait } from './wait-types.ts';
 export type { BudgetSource, ErrorCause, RunBudget } from './cause-types.ts';
 export type {
@@ -77,5 +78,6 @@ export type {
   TrackActivity,
   TrackCheck,
   TrackPass,
+  TrackPassEnd,
   Updater,
 } from './runner-types.ts';

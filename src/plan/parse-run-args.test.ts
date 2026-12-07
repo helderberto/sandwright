@@ -1,17 +1,4 @@
-import { parseDuration, parseRunArgs } from './parse-run-args.ts';
-
-describe('parseDuration', () => {
-  it('reads hours, minutes and seconds', () => {
-    expect(parseDuration('2h')).toBe(2 * 60 * 60 * 1000);
-    expect(parseDuration('30m')).toBe(30 * 60 * 1000);
-    expect(parseDuration('90s')).toBe(90 * 1000);
-  });
-
-  it('rejects anything else', () => {
-    expect(() => parseDuration('2 hours')).toThrow('Invalid duration');
-  });
-});
-
+import { parseRunArgs } from './parse-run-args.ts';
 describe('parseRunArgs', () => {
   it('resolves briefs against the working directory and records no overrides by default', () => {
     expect(parseRunArgs({ argv: ['a.md', 'b.md'], cwd: '/work/repo' })).toEqual({

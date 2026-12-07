@@ -94,6 +94,13 @@ describe('toSandcastleOptions', () => {
     expect(config.permissions).toEqual({ deny: ['Bash(git push:*)'] });
   });
 
+  it("turns Claude Code's own compaction off with a context limit, so a handoff comes first", () => {
+    const config = toSandcastleOptions({ ...job, contextLimit: { percent: 70 } }).agent.config;
+
+    expect(config).toMatchObject({ autoCompactEnabled: false });
+    expect(options.agent.config).not.toHaveProperty('autoCompactEnabled');
+  });
+
   it('mounts the skills, the staged Claude home and the toolchain read-only', () => {
     expect(options.mounts).toEqual([
       { hostPath: job.skillsDir, sandboxPath: job.skillsDir, readonly: true },

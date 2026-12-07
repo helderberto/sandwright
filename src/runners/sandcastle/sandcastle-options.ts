@@ -46,7 +46,12 @@ export const toSandcastleOptions = (job: Job) => ({
   },
   agent: {
     extraArgs: job.skillsDir === null ? [] : ['--plugin-dir', job.skillsDir],
-    config: { permissions: { deny: ['Bash(git push:*)'] }, hooks: agentHooks(job) },
+    config: {
+      permissions: { deny: ['Bash(git push:*)'] },
+      hooks: agentHooks(job),
+      // Past the limit sandwright hands off to a fresh agent: compacting first would hide it.
+      ...(job.contextLimit === undefined ? {} : { autoCompactEnabled: false }),
+    },
   },
   mounts: [
     ...(job.skillsDir === null ? [] : [job.skillsDir]),
