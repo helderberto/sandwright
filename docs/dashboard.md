@@ -20,7 +20,7 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
 - **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues.
 - **The projects sidebar**, or **the Project menu** on a narrow screen, shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path. A link to a repo with no runs says so, with a link to all projects.
 - **A run's drawer** opens on click. It shows what you need to judge the run:
-  - **The error**, with a button that copies all of it.
+  - **The error**, as its cause and one recommended action, from [the table of causes](#what-an-error-means). **Details** opens the raw error, and a button copies all of it.
   - **Next step**, for a run that needs attention: the command to run, with a copy button, and `sandwright discard <id>`. It offers only what the run allows, as `sandwright runs` lists:
 
     | The run | Suggests |
@@ -40,7 +40,7 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
   - **Phases:** each phase the run went through, and how long it took.
 $1 each time the agent was started, with why: the first pass, a check that failed, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output. Prompts are masked like the log.
   - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read. A finished run has no Follow switch, and one with no log says "No log: the run failed before its agent started".
-- **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Retry all**, **Resolve all** and **Discard all** act on every run of the group that allows it, after you confirm the count, as in "Retry 3 runs?". Resolve all takes one optional reason. Discard all deletes without listing the commits first.
+- **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error's cause and action, the raw error behind **Details**. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Retry all**, **Resolve all** and **Discard all** act on every run of the group that allows it, after you confirm the count, as in "Retry 3 runs?". Resolve all takes one optional reason. Discard all deletes without listing the commits first.
 - **Each action shows its result** in a toast at the bottom right. A refusal, such as resolving a run that's already resolved, shows its reason and stays until you dismiss it.
 
 <img alt="A run's drawer beside the list: links, work so far, batch, details, and its log as steps" src="./assets/screenshots/dashboard-drawer-dark.png">
@@ -96,6 +96,23 @@ Pushing, opening the pull request and merging happen after the run ends, so they
 Runs started before this version show no phase.
 
 Failed, incomplete, stopped and interrupted runs count as **needs attention**, until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
+
+### What an error means
+
+The dashboard reads a known error as a plain title, a one-line explanation and one recommended action. The summary `sandwright run` prints and the MCP tools use the same table.
+
+| Raw error | Title | Recommended action |
+|---|---|---|
+| Agent idle for N seconds | The agent went quiet for N min | Retry. If it repeats, check the machine's load |
+| Budget exceeded | The batch's time budget (2h, from the project config) ran out | Continue, to pick up from its branch |
+| Stopped with sandwright stop, or Ctrl-C | You stopped it | Continue, or discard |
+| Not published: it changes `.github/`, or adds what looks like a secret | Held for your review | Read the branch, then push it yourself |
+| It doesn't merge cleanly | Its pull request conflicts with main | `sandwright run --pr <n>` |
+| A sandbox or mount error `sandwright doctor` checks | Setup problem | Run `sandwright doctor` |
+
+The budget is sandwright's own time limit for the batch, not your Claude plan. Its title says how long it was and where it was set: `--budget`, `defaults.budget` in the project config, or in the machine config. A run started before this version says neither.
+
+An error the table doesn't know shows as written, with Retry as its action.
 
 ### Needs attention
 

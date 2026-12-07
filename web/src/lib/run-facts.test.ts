@@ -11,7 +11,13 @@ describe('worktreePath', () => {
 });
 
 describe('budgetLeft', () => {
-  const batch = { position: 1, size: 2, merge: true, budgetEndsAt: '2026-01-10T11:00:00.000Z' };
+  const batch = {
+    position: 1,
+    size: 2,
+    merge: true,
+    budgetEndsAt: '2026-01-10T11:00:00.000Z',
+    budget: null,
+  };
   const now = Date.parse('2026-01-10T10:30:00.000Z');
 
   it('counts down to the end of the budget', () => {

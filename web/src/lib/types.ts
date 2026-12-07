@@ -1,4 +1,4 @@
-import type { RunTriage } from '#/shared';
+import type { RunBudget, RunTriage } from '#/shared';
 
 export type RunStatus =
   'queued' | 'running' | 'paused' | 'done' | 'incomplete' | 'failed' | 'stopped' | 'interrupted';
@@ -23,6 +23,7 @@ export interface RunBatch {
   readonly size: number;
   readonly merge: boolean;
   readonly budgetEndsAt: string | null;
+  readonly budget: RunBudget | null;
 }
 
 export interface RunLineage {

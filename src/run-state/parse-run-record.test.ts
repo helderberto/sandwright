@@ -23,7 +23,13 @@ const record: RunRecord = {
   pid: 4242,
   issueUrl: 'https://github.com/me/app/issues/42',
   base: { branch: 'main', sha: 'abc123' },
-  batch: { position: 2, size: 8, merge: true, budgetEndsAt: '2026-12-05T12:30:00.000Z' },
+  batch: {
+    position: 2,
+    size: 8,
+    merge: true,
+    budgetEndsAt: '2026-12-05T12:30:00.000Z',
+    budget: { ms: 7_200_000, source: 'project' },
+  },
   lineage: { kind: 'retry', runId: 'sandwright-42-sort-20261204-0930' },
   resume: { count: 1, gapMs: 3_600_000 },
   usage: { inputTokens: 1200, outputTokens: 300 },
@@ -142,6 +148,12 @@ describe('parseRunRecord', () => {
     ['a pass with an unknown reason', [{ ...record.passes[0], reason: 'bored' }]],
   ])('reads passes that are %s as none, keeping the record', (_, passes) => {
     expect(parseRunRecord({ ...record, passes })).toEqual({ ...record, passes: [] });
+  });
+
+  it('reads a malformed batch budget as none, keeping the batch', () => {
+    const batch = { ...record.batch, budget: { ms: '2h', source: 'project' } };
+
+    expect(parseRunRecord({ ...record, batch })?.batch).toEqual({ ...record.batch, budget: null });
   });
 
   it('reads a malformed timeline as none, keeping the record', () => {

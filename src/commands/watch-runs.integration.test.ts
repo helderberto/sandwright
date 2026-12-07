@@ -56,6 +56,7 @@ const watchIn = ({ tempDir, gh }: { tempDir: string; gh: ReturnType<typeof fakeE
       batchId: '20261206-1950',
       pollMs: 1000,
       dailyBudgetMs: null,
+      budget: null,
       log: vi.fn(),
       warn,
       sleep,

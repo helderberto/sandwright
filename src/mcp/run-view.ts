@@ -1,7 +1,9 @@
 import { basename, resolve } from 'node:path';
 import {
+  explainError,
   RUN_STATUS,
   statusLabel,
+  type ErrorCause,
   type RunRecord,
   type RunTriage,
   type Supersession,
@@ -30,7 +32,14 @@ export interface RunSummary extends Pick<
 > {
   readonly earlierTries: number;
   readonly supersededBy: Supersession | null;
+  readonly cause: ErrorCause | null;
 }
+
+// The error as a cause and one action, with what the record knows of its budget and pull request.
+export const causeOf = (record: RunRecord): ErrorCause | null =>
+  record.error === null
+    ? null
+    : explainError({ error: record.error, budget: record.batch?.budget, prUrl: record.prUrl });
 
 type Triage = ReadonlyMap<string, RunTriage>;
 
@@ -80,6 +89,7 @@ export const runSummary = (record: RunRecord, triage: RunTriage): RunSummary => 
   finishedAt: record.finishedAt,
   commits: record.commits,
   error: record.error,
+  cause: causeOf(record),
   prUrl: record.prUrl,
   phase: record.phase,
   activity: record.activity,
@@ -108,6 +118,7 @@ export const formatRun = (run: RunSummary) => {
   ];
   return [
     facts.join(' · '),
+    ...(run.cause === null ? [] : [`  cause: ${run.cause.title}. ${run.cause.action}`]),
     ...(run.error === null ? [] : [`  error: ${run.error}`]),
     ...(run.prUrl === null ? [] : [`  pr: ${run.prUrl}`]),
     ...(run.status === RUN_STATUS.running && run.activity !== null

@@ -18,6 +18,7 @@ import {
   type Usage,
 } from '#/shared';
 import { RUN_ID_PATTERN } from './constants.ts';
+import { parseBudget } from './parse-budget.ts';
 
 const STATUSES: readonly unknown[] = Object.values(RUN_STATUS);
 const SANDBOX_NAMES: readonly unknown[] = SANDBOXES;
@@ -64,6 +65,7 @@ const parseBatch = (value: unknown): RunBatch | null =>
         size: value.size,
         merge: value.merge,
         budgetEndsAt: value.budgetEndsAt,
+        budget: parseBudget(value.budget),
       }
     : null;
 

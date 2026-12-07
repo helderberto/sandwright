@@ -1,4 +1,5 @@
 import type { PASS_REASON, RUN_PHASE, RUN_STATUS, SANDBOX, WAIT_REASON } from './constants.ts';
+import type { RunBudget } from './cause-types.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
@@ -160,6 +161,8 @@ export interface RunBatch {
   readonly size: number;
   readonly merge: boolean;
   readonly budgetEndsAt: string | null;
+  // Null without a budget, and in records written before it was kept.
+  readonly budget: RunBudget | null;
 }
 
 export type LineageKind = 'retry' | 'continue';

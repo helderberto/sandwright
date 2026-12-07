@@ -1,0 +1,101 @@
+import { SETUP_ERROR_PATTERN } from './constants.ts';
+import type { BudgetSource, ErrorCause, RunBudget } from './cause-types.ts';
+
+interface ErrorContext {
+  readonly error: string;
+  readonly budget?: RunBudget | null;
+  readonly prUrl?: string | null;
+}
+
+interface Cause {
+  readonly pattern: RegExp;
+  readonly explain: (match: RegExpMatchArray, context: ErrorContext) => ErrorCause;
+}
+
+const SOURCES: Readonly<Record<BudgetSource, string>> = {
+  flag: '--budget',
+  project: 'the project config',
+  machine: 'the machine config',
+};
+
+const MINUTE = 60_000;
+
+const duration = (ms: number) => {
+  const minutes = Math.round(ms / MINUTE);
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) {
+    return `${rest}m`;
+  }
+  return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`;
+};
+
+const budgetText = (budget: RunBudget | null | undefined) =>
+  budget === null || budget === undefined
+    ? ''
+    : ` (${duration(budget.ms)}, from ${SOURCES[budget.source]})`;
+
+const pullNumber = (prUrl: string | null | undefined) =>
+  /\/pull\/(\d+)/.exec(prUrl ?? '')?.[1] ?? '<number>';
+
+const CAUSES: readonly Cause[] = [
+  {
+    pattern: /idle for (\d+) seconds/i,
+    explain: (match) => ({
+      title: `The agent went quiet for ${Math.round(Number(match[1]) / 60)} min`,
+      explanation: 'It printed nothing for that long, so sandwright stopped it.',
+      action: "Retry. If it repeats, check the machine's load",
+    }),
+  },
+  {
+    pattern: /^Budget exceeded/,
+    explain: (_match, { budget }) => ({
+      title: `The batch's time budget${budgetText(budget)} ran out`,
+      explanation:
+        'sandwright stopped the batch at its own time limit, not your Claude plan. Set it with --budget or defaults.budget.',
+      action: 'Continue, to pick up from its branch',
+    }),
+  },
+  {
+    pattern: /^Stopped with /,
+    explain: () => ({
+      title: 'You stopped it',
+      explanation: 'Its branch was kept, with the work so far.',
+      action: 'Continue, or discard',
+    }),
+  },
+  {
+    pattern: /it changes \.github\/|looks like a secret/,
+    explain: () => ({
+      title: 'Held for your review',
+      explanation: 'It changes CI or adds what looks like a secret, so sandwright did not push it.',
+      action: 'Read the branch, then push it yourself',
+    }),
+  },
+  {
+    pattern: /doesn't merge cleanly(?: into (\S+?):)?/,
+    explain: (match, { prUrl }) => ({
+      title: `Its pull request conflicts with ${match[1] ?? 'main'}`,
+      explanation: 'Its branch and the base branch changed the same lines.',
+      action: `sandwright run --pr ${pullNumber(prUrl)}`,
+    }),
+  },
+  {
+    pattern: SETUP_ERROR_PATTERN,
+    explain: () => ({
+      title: 'Setup problem',
+      explanation: 'The sandbox or a mount it needs is broken on this machine.',
+      action: 'Run `sandwright doctor`',
+    }),
+  },
+];
+
+// The first known cause the error matches, or the raw error with a retry.
+export const explainError = (context: ErrorContext): ErrorCause => {
+  const found = CAUSES.map((cause) => ({ cause, match: cause.pattern.exec(context.error) })).find(
+    ({ match }) => match !== null,
+  );
+  return found?.match === null || found === undefined
+    ? { title: context.error, explanation: null, action: 'Retry' }
+    : found.cause.explain(found.match, context);
+};

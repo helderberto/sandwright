@@ -6,9 +6,11 @@ export {
   SANDBOX,
   SANDBOXES,
   SECRET_PATTERN,
+  SETUP_ERROR_PATTERN,
   WAIT_REASON,
 } from './constants.ts';
 export { createRedact } from './create-redact.ts';
+export { explainError } from './explain-error.ts';
 export { findSecret } from './find-secret.ts';
 export { findSecretInDiff } from './find-secret-in-diff.ts';
 export { isSandwrightBranch } from './is-sandwright-branch.ts';
@@ -54,3 +56,4 @@ export type {
   TrackCheck,
   TrackPass,
 } from './types.ts';
+export type { BudgetSource, ErrorCause, RunBudget } from './cause-types.ts';
