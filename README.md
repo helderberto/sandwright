@@ -61,7 +61,7 @@ The goal is a loop where you set the direction and review the results, and the a
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/screenshots/dashboard-desktop-dark.png">
-  <img alt="The dashboard: a summary of running, queued, done and failed runs, then each batch's runs with status, branch, model, time and commits" src="./docs/assets/screenshots/dashboard-desktop-light.png">
+  <img alt="The dashboard: a plan limit banner, the projects rail with each repo's state, the summary of running, queued, done, needs attention and landed rate, then each batch's runs with status, phase, branch, model, time and commits" src="./docs/assets/screenshots/dashboard-desktop-light.png">
 </picture>
 
 ## Who it's for
