@@ -9,13 +9,15 @@ import {
   startDashboard,
 } from '#/dashboard';
 import { machineSecrets } from './agent-secrets.ts';
+import { DASHBOARD_TOKEN_ENV, watchDashboard } from './dashboard-watch.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { packageVersion } from './package-version.ts';
 
-const lanAccess = () => {
+// Under --watch, the supervising process hands down its token, so a restart keeps it.
+const lanAccess = (token = process.env[DASHBOARD_TOKEN_ENV] ?? generateToken()) => {
   const interfaces = networkInterfaces();
   return {
-    token: generateToken(),
+    token,
     name: hostname(),
     addresses: lanAddresses(interfaces),
     hostnames: lanHostnames({ hostname: hostname(), interfaces }),
@@ -40,7 +42,10 @@ const printLan = ({ access, port }: { access: LanAccess; port: number }) => {
 };
 
 export const dashboardCommand = async (argv: string[]) => {
-  const { port, lan } = parseDashboardArgs(argv);
+  const { port, lan, watch } = parseDashboardArgs(argv);
+  if (watch) {
+    return watchDashboard({ port, lan });
+  }
   const access = lan ? lanAccess() : null;
   const dashboard = await startDashboard({
     lan: access === null ? null : { token: access.token, hostnames: access.hostnames },
