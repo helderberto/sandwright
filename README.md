@@ -189,10 +189,11 @@ Read these in order the first time:
 1. [Concepts](./docs/concepts.md): the words sandwright uses, and a run from start to finish.
 2. [Give it tasks](./docs/tasks.md): write briefs, and work through GitHub issues.
 3. [Check and merge](./docs/check-and-merge.md): how runs prove their work and land it, and how to keep a batch for review.
-4. [Commands and runs](./docs/commands-and-runs.md): every command and option, and how to stop, retry, continue, discard or clean up.
-5. [Dashboard](./docs/dashboard.md) and [your coding agent](./docs/mcp.md): watch and triage runs.
-6. [Configuration](./docs/configuration.md) and [Set up a project](./docs/project-setup.md): settings, skills, sandboxes, and recipes for real repos.
-7. [Sandbox and safety](./docs/sandbox-and-safety.md): what an agent can reach, and the limits to know before you start.
+4. [Where you come in](./docs/human-in-the-loop.md): where you plan, gate and review, and how to run several projects at once.
+5. [Commands and runs](./docs/commands-and-runs.md): every command and option, and how to stop, retry, continue, discard or clean up.
+6. [Dashboard](./docs/dashboard.md) and [your coding agent](./docs/mcp.md): watch and triage runs.
+7. [Configuration](./docs/configuration.md) and [Set up a project](./docs/project-setup.md): settings, skills, sandboxes, and recipes for real repos.
+8. [Sandbox and safety](./docs/sandbox-and-safety.md): what an agent can reach, and the limits to know before you start.
 
 Questions people ask first, such as what it costs or whether it runs on a server, are in the [FAQ](./docs/faq.md). Coming from Sandcastle? See [Use sandwright with Sandcastle](./docs/with-sandcastle.md). [The docs index](./docs/index.md) lists every page, with how sandwright is built and why.
 

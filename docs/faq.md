@@ -28,6 +28,12 @@ You control how much work a batch does with `--budget` (time for the whole batch
 
 Not yet. Claude Code is the only agent today, but sandwright is built to add others behind an adapter, as [ADR 0007](./adr/0007-vendor-neutral-agents.md) describes. Codex and other MCP clients can already *read* your runs through [`sandwright mcp`](./mcp.md).
 
+## What happens when my Claude plan hits its usage limit?
+
+Runs that hit the limit pause, and resume on their own when it resets. No queued run starts in the meantime, across every batch on your machine. See [Pause at the plan limit](./commands-and-runs.md#pause-at-the-plan-limit).
+
+A budget is a separate limit, on time. Without `--budget` or a `budget` in your config, a batch runs until its tasks are done or you stop it.
+
 ## Does it work on Windows?
 
 Through WSL2, with Bubblewrap installed (`sudo apt install bubblewrap`). Run `sandwright doctor` inside WSL to check.
