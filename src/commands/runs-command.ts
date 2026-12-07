@@ -1,7 +1,19 @@
 import { expandRunId, formatRun, formatRuns, parseRunsArgs, runsJson } from '#/actions';
+import { createExec } from '#/exec';
+import { writeQueue } from '#/queue';
 import { isProcessAlive, readRunRecords } from '#/run-state';
 import type { RunRecord } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
+import { runsNext } from './runs-next.ts';
+
+const nextIssues = ({ json, repo }: { json: boolean; repo: string }) =>
+  runsNext({
+    tools: {
+      gh: createExec({ bin: 'gh', cwd: repo }),
+      writeQueue: (queue) => writeQueue({ dir: MACHINE_PATHS.queuesDir, queue }),
+    },
+    options: { repo, json, now: new Date() },
+  });
 
 const showRun = async ({ runId, records }: { runId: string; records: readonly RunRecord[] }) => {
   const found = await expandRunId(runId, { readRecords: async () => records });
@@ -15,7 +27,11 @@ const showRun = async ({ runId, records }: { runId: string; records: readonly Ru
 };
 
 export const runsCommand = async (argv: string[]) => {
-  const { json, runId } = parseRunsArgs(argv);
+  const { json, next, runId } = parseRunsArgs(argv);
+  if (next) {
+    console.log(await nextIssues({ json, repo: process.cwd() }));
+    return 0;
+  }
   const records = await readRunRecords({ dir: MACHINE_PATHS.runsDir });
   if (runId !== null) {
     return showRun({ runId, records });

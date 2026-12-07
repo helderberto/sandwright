@@ -42,6 +42,8 @@ Usage:
   sandwright clean                 Remove worktrees that stopped runs left behind (a plan, until --yes)
   sandwright mcp                   Let your coding agent read runs, logs and diffs (MCP, read-only)
   sandwright runs                  List recent runs with their ids, newest first (--json for scripts)
+  sandwright runs --next           Ready issues in the order they'll run (priority:high, then
+                                   unlabelled, then priority:low), and blocked ones (--json)
   sandwright runs <run-id>         Show one run, with any proposal it holds for you to apply
   sandwright status                Watch runs live in this terminal, grouped by batch (--once: print and exit)
   sandwright stop <run-id>         Stop one run, keeping its branch (--batch <batch-id>: a whole batch)
@@ -155,6 +157,7 @@ After a run:
   Ctrl-C stops every run and keeps their branches.
   Batches: ~/.local/state/sandwright/batches/, each batch's plan, for sandwright resume.
   Plan usage: ~/.local/state/sandwright/usage.json, from sandwright statusline. Numbers only.
+  Up next: ~/.local/state/sandwright/queues/, each repo's ready issues as last checked.
   A run's id is its branch with - for /. Nothing sandwright stop, retry, continue, discard
   or resolve does touches a remote branch.
 
@@ -182,6 +185,8 @@ export const MACHINE_PATHS = {
   pausesDir: join(home, '.local', 'state', 'sandwright', 'pauses'),
   // The Claude plan usage sandwright statusline last recorded.
   usageFile: join(home, '.local', 'state', 'sandwright', 'usage.json'),
+  // Each repo's agent-ready issues in run order, as a watch or sandwright runs --next last read them.
+  queuesDir: join(home, '.local', 'state', 'sandwright', 'queues'),
 } as const;
 
 // How often --watch checks GitHub for ready issues, without --poll.
