@@ -4,19 +4,29 @@
 
 - notes: a blocked issue run posts one blocked comment (marker `<!-- sandwright:blocked:<id> -->`) and adds `sandwright-blocked`.
 - notes: `findBlockedReply` finds the first writer reply after the latest blocked comment; skips sandwright-marked comments.
+- RunNote `from`: a reply note is framed as data ("A reply on the issue") in the prompt.
+- commands: `continueBlocked` removes the label, then continues the run with the reply as its note. Returns the issues continued.
+- issues: `fetchQueue` leaves out issues labelled `sandwright-blocked`.
+- Wired: `planBatch` checks replies after planning (run --issues); watch `onCheck` checks at each poll, and counts continued issues as handled.
 
 ## Next
 
-
-2. RunNote `from`: a reply is framed as data in the prompt.
-3. commands: `continueBlocked` — remove label, continue run with reply as note.
-4. Wire into watch checks and `run --issues` start.
-5. docs/tasks.md Mermaid, changes/68-added.md.
+1. docs/tasks.md Mermaid, changes/68-added.md.
 
 ## Decisions
 
 - The blocked comment posts unless notes is `off`: it's a question, not a note.
+- Label goes before the continue: a failed label removal can't continue the same run twice.
+- A run whose record isn't on this machine is left alone, so another machine's watch can't take its reply.
+- Blocked-labelled issues are kept out of the ready queue, so a watch doesn't retry them on a fresh branch while they wait.
+- Replies over the 2000-char note cap are trimmed.
+- run-command.ts hit max-lines: the end-of-batch summary moved to `batch-summary.ts`.
 
 ## Tried and dropped
 
+- Checking replies before planning: the label comes off, so the issue read as ready and got a fresh run beside the continued one.
+
 ## Open questions
+
+- With notes `pr-only`, should the blocked comment still post? It does now.
+- A writer replying several times before the check: only the first reply is used.

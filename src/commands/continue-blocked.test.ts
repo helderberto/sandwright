@@ -41,8 +41,7 @@ describe('continueBlocked', () => {
   it("continues the run with a writer's reply as its note, and removes the label", async () => {
     const { gh, resume, run } = setup({ comments: [ASKED, { login: 'ana', body: 'Use blue.' }] });
 
-    await run();
-
+    expect(await run()).toEqual([7]);
     expect(resume).toHaveBeenCalledWith({ runId: RUN, note: 'Use blue.', from: 'ana' });
     expect(gh).toHaveBeenCalledWith(LABEL_REMOVED);
     expect(gh.mock.invocationCallOrder.at(-1)).toBeLessThan(
@@ -53,8 +52,7 @@ describe('continueBlocked', () => {
   it('leaves the run blocked on a reply from someone without write access', async () => {
     const { gh, resume, run } = setup({ comments: [ASKED, { login: 'bob', body: 'Use red.' }] });
 
-    await run();
-
+    expect(await run()).toEqual([]);
     expect(resume).not.toHaveBeenCalled();
     expect(gh).not.toHaveBeenCalledWith(LABEL_REMOVED);
   });
