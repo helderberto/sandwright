@@ -55,7 +55,28 @@ describe('runSummary', () => {
       finishedAt: '2026-12-05T01:30:00.000Z',
       commits: 2,
       error: null,
+      cause: null,
       prUrl: null,
+    });
+  });
+
+  it("explains the error with the batch's budget", () => {
+    const run = runSummary({
+      ...record,
+      status: 'stopped',
+      error: 'Budget exceeded',
+      batch: {
+        position: 1,
+        size: 1,
+        merge: true,
+        budgetEndsAt: null,
+        budget: { ms: 7_200_000, source: 'machine' },
+      },
+    });
+
+    expect(run.cause).toMatchObject({
+      title: "The batch's time budget (2h, from the machine config) ran out",
+      action: 'Continue, to pick up from its branch',
     });
   });
 });
@@ -75,6 +96,7 @@ describe('formatRun', () => {
     expect(text).toBe(
       [
         '- sandwright-fix-login-s1 [failed] fix-login (issue #42: Sort) · repo app · branch sandwright/fix-login-s1 · claude-opus-5-5 · queued 2026-12-05T01:00:00.000Z · finished 2026-12-05T01:30:00.000Z · 2 commits',
+        "  cause: The batch's time budget ran out. Continue, to pick up from its branch",
         '  error: Budget exceeded',
         '  pr: https://github.com/me/app/pull/9',
       ].join('\n'),

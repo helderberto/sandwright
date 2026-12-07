@@ -1,9 +1,11 @@
 import { basename, resolve } from 'node:path';
-import { RUN_STATUS, type RunRecord } from '#/shared';
+import { explainError, RUN_STATUS, type ErrorCause, type RunRecord } from '#/shared';
 import { ATTENTION_STATUSES, NEEDS_ATTENTION } from './constants.ts';
 import type { RunFilter } from './types.ts';
 
-export type RunSummary = Pick<
+export type RunSummary = RunFields & { readonly cause: ErrorCause | null };
+
+type RunFields = Pick<
   RunRecord,
   | 'id'
   | 'batchId'
@@ -20,6 +22,12 @@ export type RunSummary = Pick<
   | 'error'
   | 'prUrl'
 >;
+
+// The error as a cause and one action, with what the record knows of its budget and pull request.
+export const causeOf = (record: RunRecord): ErrorCause | null =>
+  record.error === null
+    ? null
+    : explainError({ error: record.error, budget: record.batch?.budget, prUrl: record.prUrl });
 
 const needsAttention = (record: RunRecord) =>
   ATTENTION_STATUSES.includes(record.status) ||
@@ -60,6 +68,7 @@ export const runSummary = (record: RunRecord): RunSummary => ({
   finishedAt: record.finishedAt,
   commits: record.commits,
   error: record.error,
+  cause: causeOf(record),
   prUrl: record.prUrl,
 });
 
@@ -78,6 +87,7 @@ export const formatRun = (run: RunSummary) => {
   ];
   return [
     facts.join(' · '),
+    ...(run.cause === null ? [] : [`  cause: ${run.cause.title}. ${run.cause.action}`]),
     ...(run.error === null ? [] : [`  error: ${run.error}`]),
     ...(run.prUrl === null ? [] : [`  pr: ${run.prUrl}`]),
   ].join('\n');
