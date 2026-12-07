@@ -7,7 +7,7 @@
 ## Next
 
 1. Done: `sandwright runs <id>` Cost row, MCP `estimatedCostUsd` on list_runs and get_run.
-2. Web: drawer, batch header, summary, with web-dom tests.
+2. Done: web drawer Cost row, batch header total, summary Cost line for the window.
 3. `docs/dashboard.md`, `changes/151-added.md`.
 
 ## Decisions

@@ -1,6 +1,8 @@
 import { ChevronDownIcon } from 'lucide-react';
 import { useState } from 'react';
 
+import { COST_LABEL, formatCost, totalCost } from '#/shared';
+
 import { Button } from '@/components/ui/button';
 import { batchBudget, batchMode, batchOutcome, batchProgress, watchLine } from '@/lib/batch-header';
 import { formatBatchStart } from '@/lib/batch-start';
@@ -22,12 +24,14 @@ const batchSummary = (runs: readonly RunRecord[]): string => {
   const repos = [...new Set(runs.map((run) => repoName(run.repo)))];
   const running = runs.filter((run) => run.status === 'running').length;
   const waiting = waitingToLand(runs);
+  const cost = totalCost(runs);
   return [
     plural(runs.length, 'run'),
     repos.length === 1 ? repos[0] : plural(repos.length, 'repo'),
     running > 0 ? `${running} running` : null,
     waiting > 0 ? `${waiting} ${waiting === 1 ? 'waits' : 'wait'} to land` : null,
     runs.some((run) => run.resume !== null) ? 'resumed after restart' : null,
+    cost === null ? null : `${formatCost(cost)}, ${COST_LABEL}`,
   ]
     .filter((part) => part !== null)
     .join(' · ');

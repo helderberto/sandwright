@@ -23,6 +23,33 @@ describe('RunDetails', () => {
     expect(screen.queryByText('Tokens')).toBeNull();
   });
 
+  it("shows the run's estimated cost, summed over its passes", () => {
+    const pass = {
+      number: 1,
+      reason: 'first',
+      prompt: 'Fix it.',
+      startedAt: '2026-01-10T10:00:00.000Z',
+      endedAt: null,
+    } as const;
+    const run = makeRun({
+      passes: [
+        { ...pass, costUsd: 0.5 },
+        { ...pass, number: 2, costUsd: 0.25 },
+      ],
+    });
+
+    render(<RunDetails run={run} now={now} />);
+
+    expect(screen.getByText('Cost')).toBeDefined();
+    expect(screen.getByText('$0.75, estimated, at list price')).toBeDefined();
+  });
+
+  it('hides the cost when no pass reported one', () => {
+    render(<RunDetails run={makeRun()} now={now} />);
+
+    expect(screen.queryByText('Cost')).toBeNull();
+  });
+
   it('shows the short id with a copy button', () => {
     render(<RunDetails run={makeRun({ id: 'sandwright-dark-mode-20260110-1000' })} now={now} />);
 

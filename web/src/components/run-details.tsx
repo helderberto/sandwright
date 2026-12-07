@@ -1,4 +1,11 @@
-import { FAIL_FIRST_LABEL, failFirstAnswer, shortRunId } from '#/shared';
+import {
+  COST_LABEL,
+  FAIL_FIRST_LABEL,
+  failFirstAnswer,
+  formatCost,
+  runCost,
+  shortRunId,
+} from '#/shared';
 
 import { formatDuration, runDuration } from '@/lib/format';
 import { formatTokens } from '@/lib/run-facts';
@@ -25,6 +32,7 @@ const When = ({ iso }: { readonly iso: string | null }) =>
 
 export const RunDetails = ({ run, now }: { readonly run: RunRecord; readonly now: number }) => {
   const duration = runDuration(run, now);
+  const cost = runCost(run);
   return (
     <dl className="flex flex-col">
       <Row term="ID">
@@ -58,6 +66,11 @@ export const RunDetails = ({ run, now }: { readonly run: RunRecord; readonly now
               <span className="tabular-nums">
                 {`${formatTokens(run.usage.inputTokens)} in, ${formatTokens(run.usage.outputTokens)} out`}
               </span>
+            </Row>
+          )}
+          {cost === null ? null : (
+            <Row term="Cost">
+              <span className="tabular-nums">{`${formatCost(cost)}, ${COST_LABEL}`}</span>
             </Row>
           )}
           {run.failFirst === null ? null : (
