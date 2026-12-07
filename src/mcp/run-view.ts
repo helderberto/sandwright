@@ -2,6 +2,7 @@ import { basename, resolve } from 'node:path';
 import {
   explainError,
   RUN_STATUS,
+  shortRunId,
   statusLabel,
   type ErrorCause,
   type RunRecord,
@@ -30,6 +31,7 @@ export interface RunSummary extends Pick<
   | 'phase'
   | 'activity'
 > {
+  readonly shortId: string;
   readonly earlierTries: number;
   readonly supersededBy: Supersession | null;
   readonly cause: ErrorCause | null;
@@ -77,6 +79,7 @@ export const filterRuns = ({
 
 export const runSummary = (record: RunRecord, triage: RunTriage): RunSummary => ({
   id: record.id,
+  shortId: shortRunId(record.id),
   batchId: record.batchId,
   name: record.name,
   issue: record.issue,
@@ -107,7 +110,7 @@ const supersededText = ({ runId, url }: Supersession) =>
 export const formatRun = (run: RunSummary) => {
   const issue = run.issue === null ? '' : ` (issue #${run.issue.number}: ${run.issue.title})`;
   const facts = [
-    `- ${run.id} [${statusLabel(run)}] ${run.name}${issue}`,
+    `- ${run.shortId} ${run.id} [${statusLabel(run)}] ${run.name}${issue}`,
     `repo ${basename(run.repo)}`,
     `branch ${run.branch}`,
     run.model,
