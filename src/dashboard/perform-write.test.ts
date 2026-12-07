@@ -1,0 +1,86 @@
+import type { ActionDeps } from '#/actions';
+import type { RunRecord } from '#/shared';
+import { fakeExec, runRecord } from '#/test-support';
+import { performWrite } from './perform-write.ts';
+
+const id = runRecord().id;
+
+const unexpected = () => {
+  throw new Error('not expected in this test');
+};
+
+const fakeDeps = (record: RunRecord, git: Readonly<Record<string, string>> = {}): ActionDeps => ({
+  logsDir: '/home/me/.local/state/sandwright/logs',
+  readRecord: vi.fn(async (wanted: string) => (wanted === record.id ? record : null)),
+  readRecords: vi.fn(async () => [record]),
+  removeRecord: vi.fn(async () => {}),
+  writeRecord: vi.fn(async () => {}),
+  requestStop: vi.fn(async () => {}),
+  inspectProcess: unexpected,
+  git: () => fakeExec(git),
+  spawnRun: unexpected,
+  lockStart: unexpected,
+  unlockStart: unexpected,
+  fileExists: () => true,
+  now: () => new Date('2026-12-05T11:02:03.000Z'),
+});
+
+describe('performWrite', () => {
+  it('stops a running run', async () => {
+    const deps = fakeDeps(runRecord({ status: 'running' }));
+
+    const result = await performWrite({ action: 'stop', id, body: {} }, deps);
+
+    expect(result).toMatchObject({ ok: true });
+    expect(deps.requestStop).toHaveBeenCalledWith(id);
+  });
+
+  it('stops a batch by its id', async () => {
+    const deps = fakeDeps(runRecord({ status: 'failed' }));
+
+    const result = await performWrite({ action: 'stopBatch', id: 'b1', body: {} }, deps);
+
+    expect(result).toEqual({ ok: false, reason: 'No live run in batch b1. Nothing to stop.' });
+  });
+
+  it('retries a run, and returns its refusal', async () => {
+    const deps = fakeDeps(runRecord({ status: 'failed', prUrl: 'https://github.com/o/r/pull/1' }));
+
+    const result = await performWrite({ action: 'retry', id, body: {} }, deps);
+
+    expect(result).toMatchObject({ ok: false, reason: expect.stringContaining('pull request') });
+  });
+
+  it('continues a run with the iterations given', async () => {
+    const deps = fakeDeps(runRecord());
+
+    const result = await performWrite({ action: 'continue', id, body: { iterations: -1 } }, deps);
+
+    expect(result).toMatchObject({ ok: false, reason: expect.stringContaining('got -1') });
+  });
+
+  it('previews a discard, and applies it only when confirmed', async () => {
+    const record = runRecord({ status: 'stopped' });
+    const git = { 'worktree list --porcelain': '' };
+    const deps = fakeDeps(record, git);
+
+    const preview = await performWrite({ action: 'discard', id, body: { confirm: false } }, deps);
+    const applied = await performWrite({ action: 'discard', id, body: { confirm: true } }, deps);
+
+    expect(preview).toMatchObject({ ok: true, applied: false, commits: [] });
+    expect(applied).toMatchObject({ ok: true, applied: true });
+    expect(deps.removeRecord).toHaveBeenCalledTimes(1);
+  });
+
+  it('resolves a run with its reason, and unresolves it', async () => {
+    const deps = fakeDeps(runRecord({ status: 'failed' }));
+
+    await performWrite({ action: 'resolve', id, body: { reason: 'fixed' } }, deps);
+    const undo = await performWrite({ action: 'unresolve', id, body: {} }, deps);
+
+    expect(deps.writeRecord).toHaveBeenCalledWith(
+      expect.objectContaining({ resolvedReason: 'fixed' }),
+    );
+    expect(undo).toEqual({ ok: false, reason: `${id} isn't resolved. Nothing to undo.` });
+  });
+});

@@ -23,6 +23,9 @@ export const WRITE_BODY_MAX_BYTES = 4096;
 
 export const REASON_MAX_LENGTH = 500;
 
+// More passes than this from one click is more likely a typo than a plan.
+export const ITERATIONS_MAX = 100;
+
 export const LOG_LINES = { default: 200, max: 2000 } as const;
 
 // Enough for 2000 long lines, without reading a huge log whole.

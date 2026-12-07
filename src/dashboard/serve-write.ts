@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { resolveRun, unresolveRun } from '#/actions';
-import { readRunRecord, writeRunRecord } from '#/run-state';
+import type { ActionDeps } from '#/actions';
 import { WRITE_BODY_MAX_BYTES } from './constants.ts';
 import { parseWriteBody } from './parse-write-body.ts';
+import { performWrite } from './perform-write.ts';
 import { readBody } from './read-body.ts';
 import { sendJson } from './respond.ts';
 import type { WriteAction } from './route.ts';
@@ -12,30 +12,8 @@ export interface WriteContext {
   readonly port: number;
   readonly csrfToken: string;
   readonly lan: boolean;
-  readonly runsDir: string;
+  readonly deps: ActionDeps;
 }
-
-const act = ({
-  action,
-  runId,
-  body,
-  runsDir,
-}: {
-  action: WriteAction;
-  runId: string;
-  body: { reason?: string | null };
-  runsDir: string;
-}) => {
-  const deps = {
-    readRecord: (id: string) => readRunRecord({ dir: runsDir, id }),
-    writeRecord: (record: Parameters<typeof writeRunRecord>[0]['record']) =>
-      writeRunRecord({ dir: runsDir, record }),
-    now: () => new Date(),
-  };
-  return action === 'resolve'
-    ? resolveRun({ runId, reason: body.reason ?? null }, deps)
-    : unresolveRun({ runId }, deps);
-};
 
 // Guard, then body, then the action. A refusal from the action is a 409 with its reason.
 export const serveWrite = async ({
@@ -61,11 +39,6 @@ export const serveWrite = async ({
   if (body === null) {
     return sendJson({ res, status: 400, body: { error: 'Bad request' } });
   }
-  const result = await act({
-    action: route.action,
-    runId: route.id,
-    body,
-    runsDir: context.runsDir,
-  });
+  const result = await performWrite({ action: route.action, id: route.id, body }, context.deps);
   return sendJson({ res, status: result.ok ? 200 : 409, body: result });
 };

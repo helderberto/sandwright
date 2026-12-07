@@ -13,11 +13,15 @@ export type Route =
   | { readonly kind: 'methodNotAllowed' }
   | { readonly kind: 'action'; readonly action: WriteAction; readonly id: string };
 
-export type WriteAction = 'resolve' | 'unresolve';
+export type WriteAction = (typeof WRITE_ACTIONS)[number] | 'stopBatch';
+
+const WRITE_ACTIONS = ['resolve', 'unresolve', 'stop', 'retry', 'continue', 'discard'] as const;
 
 const RUN_ROUTE = /^\/api\/runs\/([^/]+)\/(log|work)$/;
 
-const ACTION_ROUTE = /^\/api\/runs\/([^/]+)\/(resolve|unresolve)$/;
+const ACTION_ROUTE = /^\/api\/runs\/([^/]+)\/([^/]+)$/;
+
+const BATCH_STOP_ROUTE = /^\/api\/batches\/([^/]+)\/stop$/;
 
 // A page on another site can point a name it controls at 127.0.0.1; its requests carry that name.
 export const isAllowedHost = ({
@@ -67,12 +71,20 @@ const apiRoute = (url: URL): Route => {
 };
 
 const isAction = (resource: string | undefined): resource is WriteAction =>
-  resource === 'resolve' || resource === 'unresolve';
+  WRITE_ACTIONS.some((action) => action === resource);
+
+const matchAction = (pathname: string): { encoded: string; action: WriteAction | null } => {
+  const batch = BATCH_STOP_ROUTE.exec(pathname);
+  if (batch !== null) {
+    return { encoded: batch[1] ?? '', action: 'stopBatch' };
+  }
+  const [, encoded = '', action] = ACTION_ROUTE.exec(pathname) ?? [];
+  return { encoded, action: isAction(action) ? action : null };
+};
 
 const actionRoute = (url: string): Route => {
-  const [, encoded = '', action] =
-    ACTION_ROUTE.exec(new URL(url, 'http://localhost').pathname) ?? [];
-  if (!isAction(action)) {
+  const { encoded, action } = matchAction(new URL(url, 'http://localhost').pathname);
+  if (action === null) {
     return { kind: 'methodNotAllowed' };
   }
   const id = decode(encoded);

@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { allowedActions } from '#/actions';
+import { allowedActions, createActionDeps } from '#/actions';
 import { isProcessAlive, readRunRecords, runsSignature } from '#/run-state';
 import { createRedact, redactRecord } from '#/shared';
 import { authorize, generateToken } from './auth.ts';
@@ -18,6 +18,8 @@ export interface DashboardOptions {
   readonly port: number;
   readonly runsDir: string;
   readonly logsDir: string;
+  // Where stop requests go, for the run process to pick up.
+  readonly controlDir: string;
   readonly distDir: string;
   readonly version: string;
   // The version in the package.json it started from, read again on each health check.
@@ -140,7 +142,9 @@ const handle = async ({
         csrfToken: lan === null ? csrfToken : null,
       });
     case 'action': {
-      const context = { port, csrfToken, lan: lan !== null, runsDir: options.runsDir };
+      const { runsDir, controlDir, logsDir } = options;
+      const deps = createActionDeps({ runsDir, controlDir, logsDir });
+      const context = { port, csrfToken, lan: lan !== null, deps };
       return serveWrite({ req, res, route, context });
     }
     case 'methodNotAllowed':
