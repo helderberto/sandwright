@@ -173,6 +173,21 @@ describe('groupProjects', () => {
     const only = projectsFrom({ runs: runs.slice(3, 4), now });
     expect(groupProjects({ projects: only, now }).map(({ key }) => key)).toEqual(['active']);
   });
+
+  it('puts pinned projects first, in the order pinned, and out of their groups', () => {
+    const pinned = groupProjects({
+      projects: projectsFrom({ runs, now }),
+      now,
+      pins: ['/code/quiet', '/code/gone', '/code/beta'],
+    }).map(({ key, projects }) => [key, projects.map((project) => project.label)]);
+
+    expect(pinned).toEqual([
+      ['pinned', ['quiet', 'beta']],
+      ['attention', ['alpha']],
+      ['active', ['pause', 'run']],
+      ['idle', ['idle-new', 'idle-old']],
+    ]);
+  });
 });
 
 describe('railTotals', () => {
