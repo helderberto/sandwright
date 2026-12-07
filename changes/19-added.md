@@ -1,0 +1,3 @@
+- A failed run in the dashboard is easy to copy and fix. Its drawer copies the error, suggests the next command, such as `sandwright retry <id>` or `sandwright continue <id>`, and copies one block to paste into Claude Code, with the error, the failed check and the last 80 log lines, masked. The dashboard still only reads.
+- Needs attention groups runs that failed the same way, ignoring ids, paths and numbers, and copies one command per run.
+- A finished run with no log says it failed before its agent started, instead of "Nothing logged yet", and hides the Follow switch. Copy buttons announce "Copied" to screen readers.
