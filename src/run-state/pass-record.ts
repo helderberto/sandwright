@@ -1,5 +1,6 @@
 import {
   PASS_REASON,
+  type PassEnd,
   type PassStart,
   type RunLineage,
   type RunPass,
@@ -24,6 +25,8 @@ export const startedPass = ({
   prompt: start.prompt,
   startedAt: run.now,
   endedAt: null,
+  ended: null,
+  contextSize: null,
 });
 
 export const withPasses = ({
@@ -42,3 +45,7 @@ export const endOpenPasses = ({
   now: string;
 }): readonly RunPass[] =>
   passes.map((pass) => (pass.endedAt === null ? { ...pass, endedAt: now } : pass));
+
+// The latest pass, with how it ended. Undefined before the first pass.
+export const withEnd = ({ pass, end }: { pass: RunPass | undefined; end: PassEnd }) =>
+  pass === undefined ? undefined : { ...pass, ...end };

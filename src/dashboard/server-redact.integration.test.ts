@@ -39,6 +39,8 @@ const setup = async (tempDir: string) => {
         prompt: `Use ${SECRET}`,
         startedAt: '2026-12-05T09:30:02.000Z',
         endedAt: null,
+        ended: null,
+        contextSize: null,
       },
     ],
   });

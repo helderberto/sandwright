@@ -46,6 +46,8 @@ describe('getRun', () => {
       reason: 'first',
       startedAt: '2026-12-05T09:30:02.000Z',
       endedAt: null,
+      ended: null,
+      contextSize: null,
     } as const;
     const result = await getRun({
       input: { id: record.id },

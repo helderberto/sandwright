@@ -148,6 +148,8 @@ describe('finishedRecord', () => {
       reason: 'first',
       prompt: 'Fix the login.',
       startedAt: '2026-12-05T09:31:00.000Z',
+      ended: null,
+      contextSize: null,
     } as const;
     const record = { ...running, currentPass: 1, passes: [{ ...pass, endedAt: null }] };
 

@@ -62,6 +62,15 @@ export const PASS_REASON = {
   checkFailed: 'check-failed',
   reviewChanges: 'review-changes',
   continue: 'continue',
+  handoff: 'handoff',
+} as const;
+
+// Why a pass ended: the agent said done, a check failed, its context filled, or its passes ran out.
+export const PASS_END = {
+  done: 'done',
+  checkFailed: 'check-failed',
+  handoff: 'handoff',
+  outOfPasses: 'out-of-passes',
 } as const;
 
 export const REVIEW_VERDICT = { approve: 'approve', changes: 'changes' } as const;
