@@ -3,6 +3,9 @@ import { claudeCode, createSandbox, run } from '@ai-hero/sandcastle';
 import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
 import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
 import { PASS_REASON, type Job, type Runner, type RunContext, type SandboxKind } from '#/shared';
+import { STOP_HOOK_DIR } from '#/stop-hook';
+import { abortable } from './abortable.ts';
+import { checkedAgentOptions } from './checked-agent.ts';
 import { asPlanLimit } from './claude-plan-limit.ts';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
@@ -66,6 +69,7 @@ export const toSandcastleOptions = (job: Job) => ({
     ...(job.skillsDir === null ? [] : [job.skillsDir]),
     job.claudeHome,
     ...job.toolchainMounts,
+    ...(job.checks.length === 0 ? [] : [STOP_HOOK_DIR]),
   ].map(readonlyMount),
 });
 
@@ -83,18 +87,6 @@ export const sandboxEnv = ({
   ...secrets,
   [SANDBOX_MARKER]: '1',
 });
-
-// Rejects as soon as the signal aborts, so sandwright stop and the budget also end a check.
-const abortable = <T>({ signal, work }: { signal: AbortSignal; work: Promise<T> }) =>
-  new Promise<T>((resolve, reject) => {
-    const onAbort = () => reject(signal.reason as Error);
-    if (signal.aborted) {
-      onAbort();
-      return;
-    }
-    signal.addEventListener('abort', onAbort, { once: true });
-    work.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
-  });
 
 // Run in the sandbox, so the diff never leaves it except as a file and line.
 const BRANCH_DIFF = 'git diff --no-ext-diff --no-textconv --no-color --unified=0';
@@ -127,7 +119,6 @@ const runChecked = async ({
 }) => {
   const { signal, trackPass } = context;
   const options = toSandcastleOptions(job);
-  const agent = claudeCode(job.model, options.agent);
   const task = await briefPrompt(job);
   const session = await createSandbox({
     branch: job.branch,
@@ -139,6 +130,10 @@ const runChecked = async ({
   });
   try {
     const base = (await stdout(session.exec('git rev-parse HEAD'))).trim();
+    const agent = claudeCode(
+      job.model,
+      checkedAgentOptions({ agent: options.agent, hook: { checks: job.checks, base } }),
+    );
     return await runWithChecks({
       session: {
         run: async ({ prompt, maxIterations }) => {
