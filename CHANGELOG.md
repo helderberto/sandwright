@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-07
+
+### Changed
+
+- sandwright scans a run's diff for secrets with its checks, before the project's own, so the agent can fix a fake token in a test instead of the run being held back at publish. The agent gets the file and line, never the matched text. See [Check and merge](./docs/check-and-merge.md#checks).
+
 ## [0.20.0] - 2026-12-07
 
 ### Added
@@ -225,7 +231,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.20.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/helderberto/sandwright/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/helderberto/sandwright/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/helderberto/sandwright/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/helderberto/sandwright/compare/v0.17.0...v0.18.0

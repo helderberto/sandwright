@@ -114,6 +114,11 @@ export const RunRow = ({
           </div>
           <Meta run={run} />
           <ResolvedReason run={run} className="mt-1.5" />
+          {run.status === 'running' && run.currentPass !== null ? (
+            <p className="mt-1 text-xs text-status-running tabular-nums">
+              {`pass ${run.currentPass} of ${run.maxIterations}`}
+            </p>
+          ) : null}
           {run.error !== null && run.status !== 'done' ? (
             <p
               className={cn(

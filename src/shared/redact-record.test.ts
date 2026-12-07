@@ -40,6 +40,26 @@ describe('redactRecord', () => {
     expect(redacted.error).toBe('push failed: ***');
   });
 
+  it("masks each pass's prompt, which can hold issue text and check output", () => {
+    const pass = {
+      number: 1,
+      reason: 'check-failed',
+      startedAt: '2026-12-05T09:31:00.000Z',
+      endedAt: null,
+    } as const;
+    const fakeToken = ['ghp', 'abcdefghij1234'].join('_');
+
+    const redacted = redactRecord({
+      record: {
+        ...fakeRun(),
+        passes: [{ ...pass, prompt: `FAIL: token plain-looking-value-123 and ${fakeToken}` }],
+      },
+      redact: createRedact(['plain-looking-value-123']),
+    });
+
+    expect(redacted.passes).toEqual([{ ...pass, prompt: 'FAIL: token *** and ***' }]);
+  });
+
   it('leaves a record without secrets as it was', () => {
     expect(redactRecord({ record: fakeRun() })).toEqual(fakeRun());
   });

@@ -32,7 +32,7 @@ export const PALETTE_TOKENS = [
 
 export type PaletteToken = (typeof PALETTE_TOKENS)[number];
 export type PaletteTokens = Readonly<Record<PaletteToken, string>>;
-export type PaletteId = 'workshop' | 'graphite';
+export type PaletteId = 'workshop' | 'graphite' | 'high-contrast';
 
 export interface Palette {
   readonly id: PaletteId;

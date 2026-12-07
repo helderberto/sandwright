@@ -27,5 +27,8 @@ export const makeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   usage: null,
   resolvedAt: null,
   resolvedReason: null,
+  currentPass: null,
+  passes: [],
+  allowedActions: ['retry', 'discard'],
   ...overrides,
 });

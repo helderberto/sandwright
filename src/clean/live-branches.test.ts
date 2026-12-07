@@ -28,6 +28,8 @@ const record = (overrides: Partial<RunRecord>): RunRecord => ({
   usage: null,
   resolvedAt: null,
   resolvedReason: null,
+  currentPass: null,
+  passes: [],
   ...overrides,
 });
 

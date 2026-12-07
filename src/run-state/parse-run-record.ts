@@ -1,4 +1,5 @@
 import {
+  PASS_REASON,
   RUN_STATUS,
   SANDBOXES,
   type IssueRef,
@@ -6,6 +7,7 @@ import {
   type RunBase,
   type RunBatch,
   type RunLineage,
+  type RunPass,
   type RunRecord,
   type Usage,
 } from '#/shared';
@@ -13,6 +15,7 @@ import { RUN_ID_PATTERN } from './constants.ts';
 
 const STATUSES: readonly unknown[] = Object.values(RUN_STATUS);
 const SANDBOX_NAMES: readonly unknown[] = SANDBOXES;
+const PASS_REASONS: readonly unknown[] = Object.values(PASS_REASON);
 
 type Fields = Readonly<Record<string, unknown>>;
 
@@ -66,6 +69,26 @@ const parseUsage = (value: unknown): Usage | null =>
     ? { inputTokens: value.inputTokens, outputTokens: value.outputTokens }
     : null;
 
+const isPass = (value: unknown): value is RunPass =>
+  isObject(value) &&
+  isNumber(value.number) &&
+  PASS_REASONS.includes(value.reason) &&
+  isString(value.prompt) &&
+  isString(value.startedAt) &&
+  isStringOrNull(value.endedAt);
+
+// All or none: a list with one bad pass can't say which pass is which.
+const parsePasses = (value: unknown): readonly RunPass[] =>
+  Array.isArray(value) && value.every(isPass)
+    ? value.map((pass: RunPass) => ({
+        number: pass.number,
+        reason: pass.reason,
+        prompt: pass.prompt,
+        startedAt: pass.startedAt,
+        endedAt: pass.endedAt,
+      }))
+    : [];
+
 const hasStrings = (fields: Fields) =>
   ['batchId', 'name', 'repo', 'branch', 'brief', 'model', 'queuedAt', 'logPath'].every((key) =>
     isString(fields[key]),
@@ -117,6 +140,8 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     usage: parseUsage(value.usage),
     resolvedAt: isString(value.resolvedAt) ? value.resolvedAt : null,
     resolvedReason: isString(value.resolvedReason) ? value.resolvedReason : null,
+    currentPass: isNumber(value.currentPass) ? value.currentPass : null,
+    passes: parsePasses(value.passes),
   };
 };
 

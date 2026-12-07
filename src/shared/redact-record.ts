@@ -18,4 +18,5 @@ export const redactRecord = ({
   prUrl: record.prUrl === null ? null : redact(record.prUrl),
   issue: record.issue === null ? null : { ...record.issue, title: redact(record.issue.title) },
   resolvedReason: record.resolvedReason === null ? null : redact(record.resolvedReason),
+  passes: record.passes.map((pass) => ({ ...pass, prompt: redact(pass.prompt) })),
 });

@@ -1,32 +1,6 @@
 import { checksPrompt, failedChecksPrompt } from './checks-prompt.ts';
-import { runWithChecks, type CheckSession, type Pass } from './run-with-checks.ts';
-
-const TASK = 'Add a Development section to the README. Print <promise>COMPLETE</promise>.';
-
-// A sandbox that answers each agent pass and each check from a script, in order.
-const scriptedSession = ({
-  passes,
-  checks,
-  diffs = [],
-}: {
-  passes: readonly Pass[];
-  checks: readonly { exitCode: number; output: string }[];
-  diffs?: readonly string[];
-}) => {
-  const run = passes.reduce(
-    (fn, pass) => fn.mockResolvedValueOnce(pass),
-    vi.fn<CheckSession['run']>().mockRejectedValue(new Error('no more passes scripted')),
-  );
-  const exec = checks.reduce(
-    (fn, check) => fn.mockResolvedValueOnce(check),
-    vi.fn<CheckSession['exec']>().mockRejectedValue(new Error('no more checks scripted')),
-  );
-  const diff = diffs.reduce(
-    (fn, text) => fn.mockResolvedValueOnce(text),
-    vi.fn<CheckSession['diff']>().mockResolvedValue(''),
-  );
-  return { run, exec, diff };
-};
+import { runWithChecks } from './run-with-checks.ts';
+import { scriptedSession, TASK, trackPass } from './scripted-session.ts';
 
 const TOKEN = ['sk', 'live', 'f'.repeat(24)].join('_');
 
@@ -46,7 +20,7 @@ describe('runWithChecks, scanning for secrets', () => {
       diffs: [addedLine(`const key = '${TOKEN}';`)],
     });
 
-    const outcome = await runWithChecks({ session, run });
+    const outcome = await runWithChecks({ session, run, trackPass });
 
     expect(outcome).toEqual({ commits: 2, completed: true });
     expect(session.exec).toHaveBeenCalledTimes(1);
@@ -63,7 +37,7 @@ describe('runWithChecks, scanning for secrets', () => {
       diffs: [addedLine("const key = ['sk', 'live', 'f'.repeat(24)].join('_');")],
     });
 
-    await expect(runWithChecks({ session, run })).resolves.toEqual({
+    await expect(runWithChecks({ session, run, trackPass })).resolves.toEqual({
       commits: 1,
       completed: true,
     });
@@ -78,6 +52,7 @@ describe('runWithChecks, scanning for secrets', () => {
 
     const outcome = await runWithChecks({
       session,
+      trackPass,
       run: { ...run, secrets: ['plain-value-123'] },
     });
 
@@ -97,6 +72,7 @@ describe('runWithChecks', () => {
 
     const outcome = await runWithChecks({
       session,
+      trackPass,
       run: { task: TASK, checks: ['npm test', 'npm run lint'], maxIterations: 5, secrets: [] },
     });
 
@@ -127,6 +103,7 @@ describe('runWithChecks', () => {
 
     const outcome = await runWithChecks({
       session,
+      trackPass,
       run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] },
     });
 
@@ -141,6 +118,7 @@ describe('runWithChecks', () => {
 
     const outcome = await runWithChecks({
       session,
+      trackPass,
       run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] },
     });
 
@@ -162,6 +140,7 @@ describe('runWithChecks', () => {
 
     const outcome = await runWithChecks({
       session,
+      trackPass,
       run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] },
     });
 
@@ -184,6 +163,7 @@ describe('runWithChecks', () => {
 
     await runWithChecks({
       session,
+      trackPass,
       run: { task: TASK, checks: ['npm run lint', 'npm test'], maxIterations: 5, secrets: [] },
     });
 
@@ -204,6 +184,7 @@ describe('runWithChecks', () => {
 
     const outcome = await runWithChecks({
       session,
+      trackPass,
       run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] },
     });
 

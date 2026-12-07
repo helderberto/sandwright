@@ -1,0 +1,59 @@
+import { publishedRecord, type SaveRecord, type TrackedRun } from '#/run-state';
+import type { Job, RunRecord, Runner } from '#/shared';
+import type { Slots } from '#/slots';
+import type { RunReport } from '#/summary';
+import { publishReports, type Landing } from './publish-reports.ts';
+import { runJobs } from './run-jobs.ts';
+
+export interface RunContext {
+  readonly runner: Runner;
+  readonly signal: AbortSignal;
+  readonly save: SaveRecord;
+  readonly controlDir: string;
+  readonly landing: Landing;
+  readonly slots: Slots;
+}
+
+const outcomeOf = (tracked: TrackedRun | Error | undefined) => {
+  if (tracked === undefined) {
+    return new Error('No outcome');
+  }
+  return tracked instanceof Error ? tracked : tracked.outcome;
+};
+
+// Runs the items, lands what finished, and records each pull request.
+export const runItems = async ({
+  items,
+  limit,
+  since,
+  context,
+}: {
+  items: readonly { job: Job; record: RunRecord }[];
+  limit: number;
+  since: string;
+  context: RunContext;
+}): Promise<readonly RunReport[]> => {
+  const { runner, signal, save, controlDir, landing, slots } = context;
+  const tracked = await runJobs({
+    items,
+    limit,
+    signal,
+    runner,
+    save,
+    control: { dir: controlDir, since },
+    slots,
+  });
+  const reports = await publishReports({
+    reports: items.map(({ job }, i) => ({ job, outcome: outcomeOf(tracked[i]) })),
+    ...landing,
+  });
+  await Promise.all(
+    tracked.map((finished, i) => {
+      const pr = reports[i]?.pr;
+      return finished instanceof Error || pr === undefined
+        ? undefined
+        : save(publishedRecord({ record: finished.record, pr }));
+    }),
+  );
+  return reports;
+};

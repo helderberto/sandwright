@@ -10,6 +10,6 @@ export {
   writeRunRecord,
 } from './run-store.ts';
 export { createSaveRecord } from './save-record.ts';
-export { stopRecordsSync } from './stop-records-sync.ts';
+export { batchRunIdsSync, stopRecordsSync } from './stop-records-sync.ts';
 export { trackRun } from './track-run.ts';
 export type { SaveRecord, TrackedRun } from './track-run.ts';

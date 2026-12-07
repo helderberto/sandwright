@@ -1,4 +1,11 @@
-export { BRANCH_PREFIX, RUN_STATUS, SANDBOX, SANDBOXES, SECRET_PATTERN } from './constants.ts';
+export {
+  BRANCH_PREFIX,
+  PASS_REASON,
+  RUN_STATUS,
+  SANDBOX,
+  SANDBOXES,
+  SECRET_PATTERN,
+} from './constants.ts';
 export { createRedact } from './create-redact.ts';
 export { findSecret } from './find-secret.ts';
 export { findSecretInDiff } from './find-secret-in-diff.ts';
@@ -12,12 +19,16 @@ export type {
   Job,
   LineageKind,
   Outcome,
+  PassReason,
+  PassStart,
   PullRef,
   Runner,
   RunBase,
   RunBatch,
   RunDefaults,
   RunLineage,
+  RunContext,
+  RunPass,
   RunPlan,
   RunRecord,
   Usage,
@@ -25,4 +36,5 @@ export type {
   SandboxKind,
   SetupPaths,
   ToolchainAccess,
+  TrackPass,
 } from './types.ts';
