@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { get } from 'node:http';
 import { join } from 'node:path';
 import { writeRunRecord } from '#/run-state';
@@ -28,7 +28,7 @@ const repoWith = async ({ dir, remote }: { dir: string; remote: string | null })
 };
 
 describe('dashboard projects', () => {
-  it("links each repo's agent-ready issues from its GitHub remote, and none without", async ({
+  it("links each repo's agent-ready issues from its GitHub remote, and gives its run defaults", async ({
     tempDir,
   }) => {
     const runsDir = join(tempDir, 'runs');
@@ -41,6 +41,13 @@ describe('dashboard projects', () => {
       remote: 'git@gitlab.com:acme/mensa.git',
     });
     const local = await repoWith({ dir: join(tempDir, 'domus'), remote: null });
+    await mkdir(join(github, '.sandwright'));
+    await writeFile(
+      join(github, '.sandwright', 'config.json'),
+      JSON.stringify({ defaults: { parallel: 3, merge: true } }),
+    );
+    await mkdir(join(gitlab, '.sandwright'));
+    await writeFile(join(gitlab, '.sandwright', 'config.json'), '{ not json');
     await Promise.all(
       [github, github, gitlab, local].map((repo, index) =>
         writeRunRecord({ dir: runsDir, record: runRecord({ id: `sandwright-${index}`, repo }) }),
@@ -62,9 +69,10 @@ describe('dashboard projects', () => {
           repo: github,
           readyIssuesUrl:
             'https://github.com/acme/corpore/issues?q=is%3Aissue+is%3Aopen+label%3Aagent-ready',
+          defaults: { parallel: 3, merge: true },
         },
-        { repo: gitlab, readyIssuesUrl: null },
-        { repo: local, readyIssuesUrl: null },
+        { repo: gitlab, readyIssuesUrl: null, defaults: null },
+        { repo: local, readyIssuesUrl: null, defaults: {} },
       ]),
     });
     expect(((await projects(dashboard.port)) as { projects: unknown[] }).projects).toHaveLength(3);

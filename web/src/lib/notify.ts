@@ -97,6 +97,16 @@ export const coalesce = (input: {
   });
 };
 
+type NotificationKind = 'attention' | 'batches';
+
+// A batch summary of runs needing attention counts as both, so either switch shows it.
+export const kindsOf = (notification: RunNotification): readonly NotificationKind[] => {
+  if (notification.runId !== null) {
+    return [notification.attention ? 'attention' : 'batches'];
+  }
+  return notification.attention ? ['attention', 'batches'] : ['batches'];
+};
+
 export const attentionCount = (runs: readonly RunRecord[]): number =>
   runs.filter(needsAttention).length;
 

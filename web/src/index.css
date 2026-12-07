@@ -5,6 +5,7 @@
 @import '@fontsource/ibm-plex-mono/latin-500.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant compact (&:where([data-density='compact'] *));
 
 /*
   Workshop palette (docs/assets/README.md): paper, sand, clay and ink.

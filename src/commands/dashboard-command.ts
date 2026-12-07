@@ -18,13 +18,15 @@ import { MACHINE_PATHS } from './constants.ts';
 import { packageVersion } from './package-version.ts';
 
 // Read on each request, so a changed cap shows without a restart. A broken config shows no cap.
-const readMachine = async () =>
-  machineState({
-    maxAgents:
-      (await loadMachineConfig(MACHINE_PATHS.configFile).catch(() => null))?.maxAgents ?? null,
+const readMachine = async () => {
+  const config = await loadMachineConfig(MACHINE_PATHS.configFile).catch(() => null);
+  return machineState({
+    maxAgents: config?.maxAgents ?? null,
+    defaults: config?.defaults ?? {},
     batches: await readBatches(MACHINE_PATHS.batchesDir),
     isAlive: isProcessAlive,
   });
+};
 
 // Under --watch, the supervising process hands down its token, so a restart keeps it.
 const lanAccess = (token = process.env[DASHBOARD_TOKEN_ENV] ?? generateToken()) => {

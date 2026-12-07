@@ -1,0 +1,51 @@
+import type { Display } from '@/hooks/use-display-settings';
+import type { PageSizeSetting } from '@/hooks/use-run-pages';
+import { PAGE_SIZES, parsePageSize } from '@/lib/page-runs';
+
+import { ChoiceField, SettingsGroup, SwitchField } from './settings-controls';
+
+export const SettingsDisplay = ({
+  display,
+  changeDisplay,
+  pageSize,
+}: Display & { readonly pageSize: PageSizeSetting }) => (
+  <SettingsGroup title="Display">
+    <ChoiceField
+      legend="Density"
+      value={display.density}
+      choices={[
+        { value: 'comfortable', label: 'Comfortable' },
+        { value: 'compact', label: 'Compact' },
+      ]}
+      onChange={(density) => {
+        changeDisplay({ density });
+      }}
+    />
+    <ChoiceField
+      legend="Times"
+      value={display.times}
+      choices={[
+        { value: 'relative', label: 'Relative' },
+        { value: 'absolute', label: 'Absolute' },
+      ]}
+      onChange={(times) => {
+        changeDisplay({ times });
+      }}
+    />
+    <ChoiceField
+      legend="Runs per page"
+      value={String(pageSize.size)}
+      choices={PAGE_SIZES.map((size) => ({ value: String(size), label: size }))}
+      onChange={(value) => {
+        pageSize.setSize(parsePageSize(value));
+      }}
+    />
+    <SwitchField
+      label="Start finished batches collapsed"
+      checked={display.collapseFinished}
+      onChange={(collapseFinished) => {
+        changeDisplay({ collapseFinished });
+      }}
+    />
+  </SettingsGroup>
+);

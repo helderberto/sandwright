@@ -106,7 +106,7 @@ export const RunRow = ({
       <BranchNode status={run.status} last={last} />
       <div
         className={cn(
-          'min-w-0 flex-1 cursor-pointer rounded-lg px-3 py-3 transition-[background-color,box-shadow] duration-150 hover:bg-accent/70',
+          'min-w-0 flex-1 cursor-pointer rounded-lg px-3 py-3 compact:py-1.5 transition-[background-color,box-shadow] duration-150 hover:bg-accent/70',
           selected && 'bg-accent/80 shadow-[inset_0_0_0_1.5px_var(--ring)]',
           ROW_GRID,
         )}

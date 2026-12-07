@@ -40,7 +40,7 @@ beforeEach(() => {
     vi.fn(() => new Promise(() => undefined)),
   );
   visit('');
-  vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live' });
+  vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live', receivedAt: null });
 });
 
 describe('view in the URL', () => {

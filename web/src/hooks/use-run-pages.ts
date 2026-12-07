@@ -15,12 +15,22 @@ export interface RunPages {
   readonly batches: readonly Batch[];
   readonly hidden: number;
   readonly showMore: () => void;
-  readonly setting: PageSizeSetting;
 }
 
-// The finished runs shown, a page at a time, by batch. The page size is kept in the browser.
-export const useRunPages = (runs: readonly RunRecord[]): RunPages => {
+// The page size is kept in the browser. The header menu and the runs page share it.
+export const usePageSize = (): PageSizeSetting => {
   const [size, setSize] = useState(() => readPageSize(storage));
+  return {
+    size,
+    setSize: (next) => {
+      writePageSize(storage, next);
+      setSize(next);
+    },
+  };
+};
+
+// The finished runs shown, a page at a time, by batch.
+export const useRunPages = (runs: readonly RunRecord[], size: PageSize): RunPages => {
   const [more, setMore] = useState(0);
   const { shown, hidden } = pageRuns({ runs, limit: size + more });
   return {
@@ -28,13 +38,6 @@ export const useRunPages = (runs: readonly RunRecord[]): RunPages => {
     hidden,
     showMore: () => {
       setMore((current) => current + size);
-    },
-    setting: {
-      size,
-      setSize: (next) => {
-        writePageSize(storage, next);
-        setSize(next);
-      },
     },
   };
 };
