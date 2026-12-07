@@ -1,5 +1,5 @@
 import type { TrackPass, TrackReview } from '#/shared';
-import type { CheckSession, Pass, TestOnBase } from './run-with-checks.ts';
+import type { CheckSession, Pass, TestOnBase } from './types.ts';
 
 export const TASK = 'Add a Development section to the README. Print <promise>COMPLETE</promise>.';
 

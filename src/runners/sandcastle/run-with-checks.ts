@@ -1,5 +1,4 @@
 import {
-  findSecretInDiff,
   PASS_REASON,
   REVIEW_VERDICT,
   type Outcome,
@@ -9,85 +8,16 @@ import {
   type TrackPass,
   type TrackReview,
   type Usage,
-  type FailFirstResult,
 } from '#/shared';
-import {
-  failedChecksPrompt,
-  checksPrompt,
-  FAIL_FIRST_CHECK,
-  SECRET_CHECK,
-  type CheckFailure,
-  type Failure,
-} from './checks-prompt.ts';
+import { failedChecksPrompt, checksPrompt } from './checks-prompt.ts';
+import { commandFailed, failFirstResult, notFailingFirst, secretFound } from './find-failure.ts';
 import { parseReview } from './parse-review.ts';
 import { reviewChangesPrompt } from './review-prompt.ts';
 import { addUsage } from './sum-usage.ts';
+import type { CheckSession } from './types.ts';
 
 // Review rounds before a run that still has findings goes to you.
 export const REVIEW_ROUNDS = 2;
-
-export interface Pass {
-  readonly iterations: number;
-  readonly commits: number;
-  readonly completed: boolean;
-  readonly usage?: Usage;
-  // A change to a guarded path the agent proposed in its final message.
-  readonly proposal?: string | null;
-}
-
-// The part of a sandbox the loop needs: an agent pass, and a command run in the same sandbox.
-export interface CheckSession {
-  readonly run: (input: { prompt: string; maxIterations: number }) => Promise<Pass>;
-  readonly exec: (command: string) => Promise<{ exitCode: number; output: string }>;
-  // The diff of what the agent committed on its branch.
-  readonly diff: () => Promise<string>;
-  // What a read-only reviewer printed about the branch.
-  readonly review: (proposal: string | null) => Promise<string>;
-  // The run's new and changed test files, each run on the default branch's code.
-  readonly failFirst: () => Promise<readonly TestOnBase[]>;
-}
-
-export interface TestOnBase {
-  readonly file: string;
-  readonly failed: boolean;
-}
-
-const secretFound = async ({
-  session,
-  secrets,
-}: {
-  session: CheckSession;
-  secrets: readonly string[];
-}): Promise<Failure | null> => {
-  const found = findSecretInDiff({ diff: await session.diff(), secrets });
-  return found === null ? null : { command: SECRET_CHECK, ...found };
-};
-
-const commandFailed = ({ session, checks }: { session: CheckSession; checks: readonly string[] }) =>
-  checks.reduce<Promise<CheckFailure | null>>(async (previous, command) => {
-    const found = await previous;
-    if (found !== null) {
-      return found;
-    }
-    const { exitCode, output } = await session.exec(command);
-    return exitCode === 0 ? null : { command, exitCode, output };
-  }, Promise.resolve(null));
-
-const failFirstResult = (tests: readonly TestOnBase[]): FailFirstResult | null =>
-  tests.length === 0
-    ? null
-    : { failed: tests.filter(({ failed }) => failed).length, total: tests.length };
-
-const notFailingFirst = ({
-  tests,
-  result,
-}: {
-  tests: readonly TestOnBase[];
-  result: FailFirstResult | null;
-}): Failure | null =>
-  result?.failed === 0
-    ? { command: FAIL_FIRST_CHECK, passing: tests.map(({ file }) => file) }
-    : null;
 
 export const runWithChecks = ({
   session,
