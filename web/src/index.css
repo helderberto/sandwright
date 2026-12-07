@@ -136,7 +136,7 @@
 
   html {
     -webkit-text-size-adjust: 100%;
-    accent-color: var(--primary);
+    accent-color: var(--foreground);
     caret-color: var(--primary);
     scrollbar-color: var(--input) transparent;
   }

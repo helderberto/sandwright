@@ -14,7 +14,7 @@ interface PillStyle {
 export const PILLS: Readonly<Record<ProjectState, PillStyle>> = {
   running: {
     label: 'Running',
-    className: 'text-status-running bg-status-running/10 border-status-running/25',
+    className: 'text-foreground bg-muted border-border',
     icon: null,
   },
   queued: {

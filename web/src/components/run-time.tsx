@@ -8,10 +8,7 @@ export const RunTime = ({ run, now }: { readonly run: RunRecord; readonly now: n
     return <span className="text-muted-foreground">—</span>;
   }
   return (
-    <time
-      dateTime={`PT${Math.max(0, Math.floor(duration / 1000))}S`}
-      className={run.status === 'running' ? 'text-status-running' : undefined}
-    >
+    <time dateTime={`PT${Math.max(0, Math.floor(duration / 1000))}S`}>
       {formatDuration(duration)}
     </time>
   );

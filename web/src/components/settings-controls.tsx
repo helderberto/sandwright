@@ -48,12 +48,12 @@ export const ChoiceField = <T extends string>({
         {choices.map((choice) => (
           <label
             key={choice.value}
-            className="flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/40"
+            className="flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm has-checked:border-foreground has-checked:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/40"
           >
             <input
               type="radio"
               name={groupId}
-              className="accent-primary"
+              className="accent-foreground"
               checked={choice.value === value}
               onChange={() => {
                 onChange(choice.value);

@@ -61,7 +61,7 @@ export const DropdownMenuRadioItem = ({
     {children}
     <span className="pointer-events-none absolute right-2 flex size-3.5 items-center justify-center">
       <DropdownMenuPrimitive.ItemIndicator>
-        <CheckIcon className="size-4 text-primary" />
+        <CheckIcon className="size-4" />
       </DropdownMenuPrimitive.ItemIndicator>
     </span>
   </DropdownMenuPrimitive.RadioItem>
@@ -83,7 +83,7 @@ export const DropdownMenuCheckboxItem = ({
     {children}
     <span className="pointer-events-none absolute right-2 flex size-3.5 items-center justify-center">
       <DropdownMenuPrimitive.ItemIndicator>
-        <CheckIcon className="size-4 text-primary" />
+        <CheckIcon className="size-4" />
       </DropdownMenuPrimitive.ItemIndicator>
     </span>
   </DropdownMenuPrimitive.CheckboxItem>
