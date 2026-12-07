@@ -53,6 +53,8 @@ describe('explainError', () => {
   it.each([
     'Not published: it changes .github/workflows/ci.yml: review the branch, then push it yourself',
     'Not published: it adds what looks like a secret to src/a.ts: review the branch, then push it yourself',
+    'Not published: it changes vitest.config.ts, which defines the checks: review the branch, then push it yourself',
+    'Not published: it changes the test script, which a check runs: review the branch, then push it yourself',
   ])('holds "%s" for review', (error) => {
     expect(explainError({ error })).toMatchObject({
       title: 'Held for your review',
