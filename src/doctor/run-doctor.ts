@@ -11,6 +11,7 @@ import { checkProject } from './check-project.ts';
 import { checkSandbox } from './check-sandbox.ts';
 import { checkService } from './check-service.ts';
 import { checkStateDirs } from './check-state-dirs.ts';
+import { checkUsage } from './check-usage.ts';
 import { checkUser } from './check-user.ts';
 import { fail, warn } from './result.ts';
 import type { CheckResult, DoctorDeps, DoctorFacts } from './types.ts';
@@ -110,6 +111,12 @@ const specsFor = async ({
       label: 'Login service',
       optional: true,
       run: () => checkService({ ...deps, platform: facts.platform, home }),
+    },
+    {
+      id: 'plan-usage',
+      label: 'Plan usage',
+      optional: true,
+      run: () => checkUsage({ ...deps, path: paths.usageFile, now: facts.now }),
     },
   ];
 };

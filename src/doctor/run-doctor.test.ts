@@ -23,6 +23,11 @@ const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
   checkCopyPaths: async () => {},
   findBriefs: async () => ['/home/me/app/.sandwright/briefs/a.md'],
   countLeftoverWorktrees: async () => 0,
+  readUsage: async () => ({
+    recordedAt: '2026-12-07T14:50:00.000Z',
+    fiveHour: { usedPercentage: 62, resetsAt: '2026-12-07T18:00:00.000Z' },
+    sevenDay: null,
+  }),
   ...overrides,
 });
 
@@ -39,9 +44,11 @@ const facts = (overrides: Partial<DoctorFacts> = {}): DoctorFacts => ({
     runsDir: '/home/me/.local/state/sandwright/runs',
     controlDir: '/home/me/.local/state/sandwright/control',
     distDir: '/opt/sandwright/web/dist',
+    usageFile: '/home/me/.local/state/sandwright/usage.json',
   },
   repo: '/home/me/app',
   timeoutMs: 15_000,
+  now: new Date('2026-12-07T15:00:00.000Z'),
   ...overrides,
 });
 
@@ -66,6 +73,7 @@ describe('runDoctor', () => {
       'state-dirs:ok',
       'dashboard:ok',
       'service:ok',
+      'plan-usage:ok',
     ]);
   });
 

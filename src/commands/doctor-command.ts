@@ -27,6 +27,7 @@ export const machineDoctor = async ({ repo, cwd }: { repo: string | null; cwd: s
       paths: { ...MACHINE_PATHS, distDir: DIST_DIR },
       repo: await resolveRepo({ repo, cwd, exec: deps.exec }),
       timeoutMs: CHECK_TIMEOUT_MS,
+      now: new Date(),
     },
   });
 };
