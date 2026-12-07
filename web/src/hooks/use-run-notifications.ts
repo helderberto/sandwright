@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { playChime } from '@/lib/chime';
 import { faviconHref } from '@/lib/favicon';
-import { coalesce, diffRuns, type RunEvent, type RunNotification } from '@/lib/notify';
+import { coalesce, diffRuns, kindOf, type RunEvent, type RunNotification } from '@/lib/notify';
 import type { RunRecord } from '@/lib/types';
 
 import type { NotificationSettings } from './use-notification-settings';
@@ -55,9 +55,8 @@ export const useRunNotifications = (options: {
     timerRef.current = 0;
     const notifications = coalesce({ events: pendingRef.current, runs: previousRef.current ?? [] });
     pendingRef.current = [];
-    if (settings.notificationsOn) {
-      notifications.forEach(show);
-    }
+    const wanted = { attention: settings.attentionOn, batches: settings.batchesOn };
+    notifications.filter((notification) => wanted[kindOf(notification)]).forEach(show);
     chime(notifications);
   });
 

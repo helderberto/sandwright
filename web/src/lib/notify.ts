@@ -95,6 +95,10 @@ export const coalesce = (input: {
   });
 };
 
+// A run needing attention is its own kind. Finished runs and batch summaries are batches.
+export const kindOf = (notification: RunNotification): 'attention' | 'batches' =>
+  notification.attention && notification.runId !== null ? 'attention' : 'batches';
+
 export const attentionCount = (runs: readonly RunRecord[]): number =>
   runs.filter(needsAttention).length;
 

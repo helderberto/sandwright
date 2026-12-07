@@ -24,6 +24,9 @@ const setup = ({
     notifications: {
       permission: 'default',
       notificationsOn: false,
+      attentionOn: false,
+      batchesOn: false,
+      setKind: vi.fn(),
       soundOn: false,
       promptDismissed: false,
       audio: () => null,

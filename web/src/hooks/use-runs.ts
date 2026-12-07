@@ -11,6 +11,8 @@ const RETRY_MS = 5000;
 export interface RunsState {
   readonly runs: readonly RunRecord[] | null;
   readonly connection: Connection;
+  // When the latest list arrived, in ms since the epoch.
+  readonly receivedAt: number | null;
 }
 
 const connectionOf = (state: {
@@ -31,6 +33,7 @@ const connectionOf = (state: {
 // Without the token (401) it stops asking, and tries again when the window gets focus.
 export const useRuns = (): RunsState => {
   const [runs, setRuns] = useState<readonly RunRecord[] | null>(null);
+  const [receivedAt, setReceivedAt] = useState<number | null>(null);
   const [live, setLive] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -44,6 +47,7 @@ export const useRuns = (): RunsState => {
     const source = new EventSource(EVENTS_URL);
     const onRuns = (event: MessageEvent<string>) => {
       setRuns(parseRunsEvent(event.data));
+      setReceivedAt(Date.now());
       setLive(true);
       setFailure(null);
     };
@@ -91,6 +95,7 @@ export const useRuns = (): RunsState => {
       fetchRuns(controller.signal).then(
         (fresh) => {
           setRuns(fresh);
+          setReceivedAt(Date.now());
           setFailure(null);
         },
         (error: unknown) => {
@@ -123,5 +128,9 @@ export const useRuns = (): RunsState => {
     };
   }, [locked]);
 
-  return { runs, connection: connectionOf({ live, failure, loaded: runs !== null }) };
+  return {
+    runs,
+    connection: connectionOf({ live, failure, loaded: runs !== null }),
+    receivedAt,
+  };
 };

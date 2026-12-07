@@ -20,7 +20,7 @@ const RUNS: readonly RunRecord[] = [
 ];
 
 const showRuns = (runs: readonly RunRecord[]) => {
-  vi.mocked(useRuns).mockReturnValue({ runs, connection: 'live' });
+  vi.mocked(useRuns).mockReturnValue({ runs, connection: 'live', receivedAt: null });
 };
 
 const tab = (name: string) => screen.getByRole('tab', { name: new RegExp(name) });

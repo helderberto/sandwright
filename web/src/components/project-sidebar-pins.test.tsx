@@ -38,7 +38,7 @@ const renderSidebar = (pins: readonly string[]) => {
       <ProjectSidebar
         runs={RUNS}
         rail={{
-          machine: { maxAgents: 4, watches: [] },
+          machine: { maxAgents: 4, defaults: {}, watches: [] },
           readyIssues: {},
           collapsed: false,
           toggle: vi.fn(),
@@ -96,7 +96,7 @@ describe('Pinned projects in the dashboard', () => {
     vi.setSystemTime(NOW);
     window.history.replaceState(null, '', '/');
     window.localStorage.removeItem(PINS_KEY);
-    vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live' });
+    vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live', receivedAt: null });
   });
 
   const project = () => new URLSearchParams(window.location.search).get('project');

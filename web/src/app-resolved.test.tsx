@@ -25,7 +25,7 @@ beforeEach(() => {
     vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
   );
   window.history.replaceState(null, '', '/');
-  vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live' });
+  vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live', receivedAt: null });
 });
 
 describe('resolved runs', () => {

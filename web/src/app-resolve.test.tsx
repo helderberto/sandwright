@@ -48,7 +48,7 @@ beforeEach(() => {
     vi.fn((url: string) => Promise.resolve(answer(url))),
   );
   window.history.replaceState(null, '', '/');
-  vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live' });
+  vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live', receivedAt: null });
 });
 
 describe('resolving from the dashboard', () => {

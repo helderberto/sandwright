@@ -1,4 +1,8 @@
+import { SettingsIcon } from 'lucide-react';
+
 import markDark from '@/assets/mark-dark.svg';
+import { Button } from '@/components/ui/button';
+import { followLink, SETTINGS_PATH } from '@/hooks/use-page';
 import type { NotificationSettings } from '@/hooks/use-notification-settings';
 import type { Connection } from '@/hooks/use-runs';
 import type { ThemePreference } from '@/lib/theme';
@@ -36,6 +40,11 @@ export const Header = ({
         <ConnectionIndicator connection={connection} />
         <NotifyMenu settings={notifications} />
         <ThemeToggle preference={theme.preference} setPreference={theme.setPreference} />
+        <Button variant="shell" size="icon" asChild>
+          <a href={SETTINGS_PATH} aria-label="Settings" onClick={followLink}>
+            <SettingsIcon />
+          </a>
+        </Button>
       </div>
     </div>
   </header>
