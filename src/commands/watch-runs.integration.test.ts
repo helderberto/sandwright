@@ -25,6 +25,7 @@ const plan = (repo: string): RunPlan => ({
   merge: false,
   review: false,
   reviewModel: null,
+  failFirst: null,
   briefs: [],
   repo,
   setup: [],

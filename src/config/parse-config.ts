@@ -57,7 +57,15 @@ export const parseString = ({
   return value;
 };
 
-const parseBoolean = ({ file, path, value }: { file: string; path: string; value: unknown }) => {
+export const parseBoolean = ({
+  file,
+  path,
+  value,
+}: {
+  file: string;
+  path: string;
+  value: unknown;
+}) => {
   if (typeof value !== 'boolean') {
     throw new Error(`${file}: ${path} must be true or false`);
   }

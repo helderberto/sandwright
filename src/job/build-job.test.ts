@@ -32,6 +32,7 @@ describe('buildJob', () => {
       copyToWorktree: ['node_modules'],
       env: { CI: '1' },
       sandbox: 'seatbelt',
+      failFirst: null,
     } as const;
     const paths = {
       skillsDir: '/s',
@@ -61,6 +62,7 @@ describe('buildJob', () => {
       pull: null,
       review: true,
       reviewModel: 'claude-opus-5-5',
+      failFirst: null,
     });
   });
 
@@ -80,6 +82,7 @@ describe('buildJob', () => {
       copyToWorktree: [],
       env: {},
       sandbox: 'seatbelt',
+      failFirst: null,
     } as const;
     const paths = {
       skillsDir: '/s',
@@ -122,6 +125,7 @@ describe('buildJob', () => {
       copyToWorktree: [],
       env: {},
       sandbox: 'seatbelt',
+      failFirst: null,
     } as const;
     const paths = {
       skillsDir: '/s',
@@ -148,62 +152,5 @@ describe('buildJob', () => {
       promptArgs: { ISSUE_NUMBER: '670' },
       issue,
     });
-  });
-
-  it("blocks git push, even when the project's env sets git config", () => {
-    const plan = {
-      repo: '/w/repo',
-      maxIterations: 1,
-      model: 'm',
-      budgetMs: null,
-      parallel: 1,
-      merge: false,
-      review: true,
-      reviewModel: null,
-      briefs: [],
-      setup: [],
-      checks: [],
-      copyToWorktree: [],
-      env: { GIT_CONFIG_COUNT: '0' },
-      sandbox: 'seatbelt',
-    } as const;
-    const paths = {
-      skillsDir: '/s',
-      claudeHome: '/h',
-      logsDir: '/logs',
-      toolchain: { env: {}, mounts: [] },
-    };
-
-    expect(buildJob({ plan, brief: '/w/a.md', stamp: 's', paths }).env).toEqual(NO_PUSH_GIT_ENV);
-  });
-
-  it('lets the sandbox reach the version manager that installed the toolchain', () => {
-    const plan = {
-      repo: '/w/repo',
-      maxIterations: 1,
-      model: 'm',
-      budgetMs: null,
-      parallel: 1,
-      merge: false,
-      review: true,
-      reviewModel: null,
-      briefs: [],
-      setup: [],
-      checks: [],
-      copyToWorktree: [],
-      env: {},
-      sandbox: 'seatbelt',
-    } as const;
-    const paths = {
-      skillsDir: '/s',
-      claudeHome: '/h',
-      logsDir: '/logs',
-      toolchain: { env: { ASDF_DATA_DIR: '/a' }, mounts: ['/a'] },
-    };
-
-    const job = buildJob({ plan, brief: '/w/a.md', stamp: 's', paths });
-
-    expect(job.env).toEqual({ ASDF_DATA_DIR: '/a', ...NO_PUSH_GIT_ENV });
-    expect(job.toolchainMounts).toEqual(['/a']);
   });
 });

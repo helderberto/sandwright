@@ -1,0 +1,39 @@
+import { buildJob } from './build-job.ts';
+
+describe('buildJob, the fail-first step', () => {
+  const failFirst = { testFiles: ['**/*.test.ts'], testCommand: 'npm test -- {files}' };
+  const plan = {
+    repo: '/w/repo',
+    maxIterations: 4,
+    model: 'claude-opus-5-5',
+    budgetMs: null,
+    parallel: 1,
+    merge: false,
+    review: true,
+    reviewModel: null,
+    briefs: [],
+    setup: [],
+    checks: [],
+    copyToWorktree: [],
+    env: {},
+    sandbox: 'seatbelt',
+    failFirst,
+  } as const;
+  const paths = {
+    skillsDir: null,
+    claudeHome: '/h',
+    logsDir: '/logs',
+    toolchain: { env: {}, mounts: [] },
+  };
+  const job = (issue?: { number: number; title: string; refactor?: boolean }) =>
+    buildJob({ plan, brief: '/w/a.md', stamp: 's', paths, ...(issue ? { issue } : {}) });
+
+  it("runs with the plan's test files and command", () => {
+    expect(job().failFirst).toEqual(failFirst);
+    expect(job({ number: 1, title: 'Sort' }).failFirst).toEqual(failFirst);
+  });
+
+  it('is skipped for an issue labelled refactor, which should not change behaviour', () => {
+    expect(job({ number: 1, title: 'Split', refactor: true }).failFirst).toBeNull();
+  });
+});

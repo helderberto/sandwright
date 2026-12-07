@@ -33,6 +33,7 @@ const job = (name: string): Job => ({
   pull: null,
   review: false,
   reviewModel: 'claude-opus-5-5',
+  failFirst: null,
 });
 
 const dirsIn = (tempDir: string) => ({

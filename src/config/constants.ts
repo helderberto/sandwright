@@ -12,6 +12,17 @@ export const BUILT_IN_DEFAULTS: RunDefaults = {
   reviewModel: null,
 };
 
+// Files a run adds or changes that count as its tests, for the fail-first step.
+export const DEFAULT_TEST_FILES: readonly string[] = [
+  '**/*.test.*',
+  '**/*.spec.*',
+  '**/*_test.*',
+  '**/test_*.*',
+];
+
+// Stands for the test files in testCommand, quoted for the shell.
+export const FILES_PLACEHOLDER = '{files}';
+
 export const MACHINE_FILE = 'config.json';
 export const PROJECT_DIR = '.sandwright';
 export const PROJECT_FILE = '.sandwright/config.json';

@@ -2,6 +2,8 @@ import { fileURLToPath } from 'node:url';
 
 export const READY_LABEL = 'agent-ready';
 export const AREA_PREFIX = 'area:';
+// An issue's change shouldn't change behaviour, so its run skips the fail-first step.
+export const REFACTOR_LABEL = 'refactor';
 export const PRIORITY = { high: 'high', normal: 'normal', low: 'low' } as const;
 // Labels that move a ready issue up or down. Unlabelled is normal.
 export const PRIORITY_LABELS = { high: 'priority:high', low: 'priority:low' } as const;

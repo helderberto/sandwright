@@ -29,6 +29,7 @@ const job = ({ number, areas }: { number: number; areas: readonly string[] }) =>
     pull: null,
     review: false,
     reviewModel: 'claude-opus-5-5',
+    failFirst: null,
   }) satisfies Job;
 
 const itemFor = (issue: { number: number; areas: readonly string[] }) => ({

@@ -68,6 +68,19 @@ describe('fetchIssues', () => {
     expect(issue?.areas).toEqual(['dashboard', 'hooks']);
   });
 
+  it('marks an issue labelled refactor', async () => {
+    const gh = vi.fn(async () =>
+      JSON.stringify([
+        raw({ number: 1, labels: [{ name: 'agent-ready' }, { name: 'refactor' }] }),
+        raw({ number: 2, labels: [{ name: 'agent-ready' }] }),
+      ]),
+    );
+
+    const issues = await fetchIssues({ gh, numbers: [] });
+
+    expect(issues.map(({ refactor }) => refactor)).toEqual([true, undefined]);
+  });
+
   it('takes the issues named, whatever their label or blockers', async () => {
     const gh = vi.fn(async (args: readonly string[]) =>
       JSON.stringify(raw({ number: Number(args[2]), labels: [] })),

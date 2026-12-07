@@ -26,6 +26,7 @@ const job = {
   pull: null,
   review: false,
   reviewModel: 'claude-opus-5-5',
+  failFirst: null,
 } as const;
 
 const options = toSandcastleOptions(job);

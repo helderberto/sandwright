@@ -6,6 +6,7 @@ import {
   PRIORITY_LABELS,
   PRIORITY_RANK,
   READY_LABEL,
+  REFACTOR_LABEL,
   SPEC_FIELDS,
 } from './constants.ts';
 import type { Exec } from '#/exec';
@@ -36,6 +37,7 @@ const toIssue = (raw: RawIssue): Issue => ({
   areas: raw.labels.flatMap(({ name }) =>
     name.startsWith(AREA_PREFIX) ? [name.slice(AREA_PREFIX.length)] : [],
   ),
+  ...(raw.labels.some(({ name }) => name === REFACTOR_LABEL) ? { refactor: true } : {}),
 });
 
 const hasLabel = ({ raw, label }: { raw: RawIssue; label: string }) =>
@@ -82,13 +84,22 @@ export const fetchQueue = async ({ gh }: { gh: Exec }): Promise<ReadyQueue> => {
   };
 };
 
-const withoutQueue = ({ number, title, body, url, parent, areas }: QueuedIssue): Issue => ({
+const withoutQueue = ({
   number,
   title,
   body,
   url,
   parent,
   areas,
+  refactor,
+}: QueuedIssue): Issue => ({
+  number,
+  title,
+  body,
+  url,
+  parent,
+  areas,
+  ...(refactor === true ? { refactor } : {}),
 });
 
 const viewIssue = async ({ gh, number }: { gh: Exec; number: number }): Promise<RawIssue> =>

@@ -53,6 +53,7 @@ export type {
   SetupPaths,
   ToolchainAccess,
 } from './types.ts';
+export type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 export type { AreaHolder, AreaWait, HeldArea, LimitWait, RunWait } from './wait-types.ts';
 export type { BudgetSource, ErrorCause, RunBudget } from './cause-types.ts';
 export type {

@@ -31,6 +31,7 @@ const job = ({ name, batch }: { name: string; batch: string }) =>
     pull: null,
     review: false,
     reviewModel: 'claude-opus-5-5',
+    failFirst: null,
   }) satisfies Job;
 
 const itemFor = ({ name, batch }: { name: string; batch: string }) => ({

@@ -12,6 +12,7 @@ const plan = {
   merge: false,
   review: false,
   reviewModel: null,
+  failFirst: null,
   setup: [],
   checks: [],
   copyToWorktree: [],
