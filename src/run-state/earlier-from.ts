@@ -24,6 +24,8 @@ const endOf = (record: RunRecord): EarlierEnd => {
       return incompleteEnd(record);
     case RUN_STATUS.stopped:
       return BUDGET.test(record.error ?? '') ? EARLIER_END.budget : EARLIER_END.stopped;
+    case RUN_STATUS.blocked:
+      return EARLIER_END.blocked;
     case RUN_STATUS.failed:
       return IDLE.test(record.error ?? '') ? EARLIER_END.idle : EARLIER_END.failed;
     default:
@@ -42,6 +44,6 @@ export const earlierFrom = (record: RunRecord | null): Earlier | undefined => {
     note: record.handoff?.note ?? '',
     ended,
     failedCheck: ended === EARLIER_END.checkFailed ? (record.handoff?.failedCheck ?? null) : null,
-    error: ended === EARLIER_END.failed ? record.error : null,
+    error: ended === EARLIER_END.failed || ended === EARLIER_END.blocked ? record.error : null,
   };
 };

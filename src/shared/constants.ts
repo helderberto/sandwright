@@ -92,6 +92,7 @@ export const EARLIER_END = {
   stopped: 'stopped',
   failed: 'failed',
   done: 'done',
+  blocked: 'blocked',
 } as const;
 
 export const REVIEW_VERDICT = { approve: 'approve', changes: 'changes' } as const;
