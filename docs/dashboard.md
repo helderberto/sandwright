@@ -18,7 +18,7 @@ It publishes a run only when you approve it over its reviewer. On this machine o
 - **The summary** counts runs that are running, queued, done, and need attention, and gives the landed rate. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, what the runs needing attention are, and how many merged of how many finished. [The summary window](#the-summary-window) says which runs it counts.
 - **Limits**, under the summary, shows the time limits you set, across every project. [Limits](#limits) explains each line.
 - **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, its pull request's number and [landing state](#landing), and the start of its error when it has one. While a run is running, it also shows its phase and, while the agent works, its latest step, as [Phases](#phases) explains. A queued run says what it waits for.
-- **The batch header** names the batch, when it started, its runs and repo. While the batch runs, it shows its progress, as "2 of 3 done" with a thin bar, the time budget left, such as "1h 12m left", and whether it merges or waits for review. A watch batch says "watching" and when it last checked for issues, even between runs, and never counts as finished. Beside it, **Stop batch** stops the batch after you confirm. Where the dashboard can't write, as on the LAN, a button copies `sandwright stop --batch <id>` instead. A finished batch shows its outcome in one line, such as "3 merged · 1 needs attention".
+- **The batch header** names the batch, when it started, its runs and repo, and its [estimated cost](#estimated-cost), summed over its runs. While the batch runs, it shows its progress, as "2 of 3 done" with a thin bar, the time budget left, such as "1h 12m left", and whether it merges or waits for review. A watch batch says "watching" and when it last checked for issues, even between runs, and never counts as finished. Beside it, **Stop batch** stops the batch after you confirm. Where the dashboard can't write, as on the LAN, a button copies `sandwright stop --batch <id>` instead. A finished batch shows its outcome in one line, such as "3 merged · 1 needs attention".
 - **The origin label** beside a run's title says what started it: **Issue**, **Brief**, **PR** for a `--pr` adoption, **Watch**, **Retry**, **Continue** or **Resume**. A retry, continue or resume wins over what it repeats, so a retry of a watched issue says Retry. Runs from before origins were recorded show no label.
 - **The tabs** filter by All, Running, Finished and Needs attention. **Reviews** lists the runs a reviewer read, as [the Reviews tab](#the-reviews-tab) explains. **The search** matches names, branches, repos and issues, and the start of a run's short id. Each row shows its short id with a copy button, and the copy-command buttons use it.
 - **Long histories come in pages.** The list shows the newest 50 finished runs, and **Show more** adds 50 more. Running, queued and needs-attention runs always show. The tabs and search apply first, so a search finds a run beyond the first page. The tab counts and the summary ignore the page limit. The header's display menu, or the Display group in [Settings](#settings), sets the page size: 50, 100, 200 or 500 runs, kept in the browser.
@@ -44,7 +44,7 @@ It publishes a run only when you approve it over its reviewer. On this machine o
   - **Files changed:** each file the branch changed, with lines added and removed, and the total. sandwright reads it on your machine with git each time a pass ends, and saves it with the run, so it stays after the branch is gone. A list longer than 15 files collapses behind **Show all**. Paths are agent-written: shown as plain text. The link opens the diff on GitHub: the pull request's files once there is one, else the compare view, once the branch is pushed.
   - **Batch:** the run's place in its batch, as in "2 of 8", whether it merges when its checks pass or waits for review, the batch's budget left, and the run it retries or continues, which opens on click.
   - **Handoff note:** the latest [handoff note](./concepts.md#handoff-note) its agents left for the next one. It's agent text: shown as plain, untrusted text, never as HTML, and masked like the log.
-  - **Details:** its branch, repo, brief and log paths, model, times and process, and the tokens its agent used, when the agent reports them.
+  - **Details:** its branch, repo, brief and log paths, model, times and process, the tokens its agent used, when the agent reports them, and its [estimated cost](#estimated-cost), summed over its passes.
   - **Phases:** each phase the run went through, and how long it took.
   - **Passes:** each time the agent was started, with why: the first pass, a check that failed, the reviewer's findings, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output or the findings. Prompts are masked like the log.
   - **Review:** each [review](./check-and-merge.md#review) round in order, with its verdict and its findings grouped by file. Once the run has a pull request, each finding links to its line in the diff. Findings are the reviewer agent's text: shown as plain, untrusted text, never as HTML, and masked like the log.
@@ -84,7 +84,17 @@ The picker over the summary sets the time it covers: **1h**, **24h**, **7d** or 
 - **Running** and **Queued** always show the current number, whatever the window.
 - **Landed** is the share of those runs that merged, out of those that finished. Merged means done in a batch run with [`--merge`](./check-and-merge.md), as the project cards count them. It shows the two counts beside it, as "3 merged of 4 finished", and "–" when nothing finished.
 
+Under the counts, **Cost** sums the [estimated cost](#estimated-cost) of the runs started in the window.
+
 The summary follows the project filter. The choice is kept in the link, as `?window=`, and in this browser, for links without one.
+
+### Estimated cost
+
+Each pass records what Claude Code reports it cost, its `total_cost_usd`, read from the agent's output. A run's cost sums its passes, a batch's sums its runs, and the summary's sums the runs in its window. Each says "estimated, at list price", as in "$1.50, estimated, at list price".
+
+It's what the tokens would cost at API list price, not a bill. On a Claude subscription you pay the same whatever a run uses, but a costly run still eats more of your plan limit, so it tells you which runs used the most.
+
+A run shows no cost when its agent reports none, and runs from before this version have none. The reviewer's cost isn't counted. `sandwright runs <id>` shows it as `Cost`, and MCP's `list_runs` and `get_run` as `estimatedCostUsd`.
 
 ### Limits
 
