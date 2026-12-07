@@ -1,3 +1,5 @@
+import { shortRunId } from '#/shared';
+
 import { makeRun } from '@/test-support/make-run';
 import { render, screen, within } from '@/test-support/render';
 
@@ -43,12 +45,14 @@ describe('RunFailure', () => {
 
     const next = screen.getByRole('region', { name: 'Next step' });
     expect(within(next).getByText('infra: fix the cause, then retry')).toBeDefined();
-    expect(within(next).getByText('sandwright retry r1')).toBeDefined();
-    expect(within(next).getByText('sandwright discard r1')).toBeDefined();
+    expect(within(next).getByText(`sandwright retry ${shortRunId('r1')}`)).toBeDefined();
+    expect(within(next).getByText(`sandwright discard ${shortRunId('r1')}`)).toBeDefined();
 
-    await user.click(within(next).getByRole('button', { name: 'Copy sandwright retry r1' }));
+    await user.click(
+      within(next).getByRole('button', { name: `Copy sandwright retry ${shortRunId('r1')}` }),
+    );
 
-    expect(await navigator.clipboard.readText()).toBe('sandwright retry r1');
+    expect(await navigator.clipboard.readText()).toBe(`sandwright retry ${shortRunId('r1')}`);
   });
 
   it('copies a block for Claude Code with the log', async () => {
@@ -70,7 +74,7 @@ describe('RunFailure', () => {
     );
 
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.getByText('sandwright continue r2')).toBeDefined();
+    expect(screen.getByText(`sandwright continue ${shortRunId('r2')}`)).toBeDefined();
   });
 
   it('shows nothing for a run that is done without an error', () => {

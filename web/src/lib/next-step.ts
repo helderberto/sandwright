@@ -1,3 +1,5 @@
+import { shortRunId } from '#/shared';
+
 import type { RunAction, RunRecord, RunStatus } from './types';
 
 export interface NextStep {
@@ -24,6 +26,6 @@ export const nextStep = (run: RunRecord): NextStep | null => {
   }
   const commands = [plan.action, 'discard' as const]
     .filter((action) => run.allowedActions.includes(action))
-    .map((action) => `sandwright ${action} ${run.id}`);
+    .map((action) => `sandwright ${action} ${shortRunId(run.id)}`);
   return commands.length === 0 ? null : { hint: plan.hint, commands };
 };

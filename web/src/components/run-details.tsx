@@ -1,3 +1,5 @@
+import { shortRunId } from '#/shared';
+
 import { formatDuration, runDuration } from '@/lib/format';
 import { formatTokens } from '@/lib/run-facts';
 import type { RunRecord } from '@/lib/types';
@@ -25,6 +27,9 @@ export const RunDetails = ({ run, now }: { readonly run: RunRecord; readonly now
   const duration = runDuration(run, now);
   return (
     <dl className="flex flex-col">
+      <Row term="ID">
+        <Path value={shortRunId(run.id)} copy="Copy run id" />
+      </Row>
       <Row term="Branch">
         <Path value={run.branch} copy="Copy branch" />
       </Row>
