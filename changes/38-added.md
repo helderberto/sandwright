@@ -1,1 +1,0 @@
-- The dashboard's Appearance menu picks a palette: Workshop, as before, or Graphite, neutral greys with one blue accent. It follows System, Light or Dark, and lasts across reloads.
