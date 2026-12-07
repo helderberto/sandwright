@@ -104,7 +104,23 @@ describe('dashboard server', () => {
 
     const reply = await at(dashboard, '/api/runs');
 
-    expect(JSON.parse(reply.body)).toEqual({ runs: [newer, older] });
+    expect(JSON.parse(reply.body)).toEqual({
+      runs: [
+        { ...newer, allowedActions: ['retry', 'discard'] },
+        { ...older, allowedActions: ['retry', 'discard'] },
+      ],
+    });
+  });
+
+  it('lists what each run allows, as sandwright runs does', async ({ tempDir }) => {
+    const { dashboard, runsDir, logsDir } = await setup(tempDir);
+    await writeRunRecord({ dir: runsDir, record: record({ logsDir, status: 'failed' }) });
+
+    const reply = await at(dashboard, '/api/runs');
+
+    expect(JSON.parse(reply.body)).toMatchObject({
+      runs: [{ allowedActions: ['continue', 'retry', 'discard'] }],
+    });
   });
 
   it('returns the last lines of a run log, masked', async ({ tempDir }) => {
