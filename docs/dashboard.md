@@ -109,7 +109,7 @@ The page's address holds what you're looking at, so a reload keeps it and a link
 | `q` | the search | none |
 | `run` | the id of the run whose drawer is open | closed |
 
-For example, `/?project=%2FUsers%2Fme%2Fcode%2Fcorpore&tab=attention&run=a1b2` opens corpore's runs that need attention, with run `a1b2` open. A value the page doesn't know falls back to its default.
+For example, `/?project=%2FUsers%2Fme%2Fcode%2Fcorpore&tab=attention&run=a1b2` opens corpore's runs that need attention, with run `a1b2` open. A value the page doesn't know falls back to its default. `/settings` opens [Settings](#settings).
 
 Back and Forward move through views. Choosing a project or tab, or opening or closing a run, adds a step. Typing in the search, or moving between runs with the drawer open, updates the current step instead.
 
@@ -187,11 +187,28 @@ flowchart TD
 
 One function decides it: `triageRuns`, in `src/shared/`. The summary, the tab counts, the projects rail, notifications, the tab's title, `sandwright runs` and `sandwright mcp` all use it, so they agree. It reads only what the run records hold, and the dashboard server never asks GitHub about an issue. A run whose fix landed outside sandwright still needs you to resolve it.
 
+### Settings
+
+The gear in the header opens **Settings**, at `/settings`. The browser keeps each setting, and each applies at once. Nothing here writes to sandwright's config or touches a run: the view only sends `GET` requests.
+
+| Group | Holds |
+|---|---|
+| **Appearance** | the mode, System, Light or Dark, and the palette, each with its swatch. The header's Appearance menu is a shortcut to the same settings |
+| **Live updates** | on or paused. Paused keeps the list still, and says "Paused, 3 changes waiting" above it, with **Resume**. The group shows whether the live connection is up, and when the last update came |
+| **Notifications** | when a run needs attention, when runs finish or a batch ends, and the chime. The browser asks for permission when you turn the first one on |
+| **Display** | density, comfortable or compact; times, relative such as "5m ago" or absolute; and whether finished batches start collapsed |
+| **About** | the running and installed versions, whether the dashboard is local or on the LAN, the machine's `maxAgents` and run defaults, and each project's run defaults, with the file to edit for each |
+
+While live updates are paused, notifications and the tab's title still follow the runs as they change.
+
+A collapsed batch opens from the chevron beside its name. The batch of the run you select always shows.
+
 ### Notifications and sound
 
-Turn notifications on from the bell in the header, or from the prompt above the list. The browser asks for permission only then.
+Turn notifications on from the bell in the header, from the prompt above the list, or one kind at a time in [Settings](#settings). The browser asks for permission only then. The bell and the prompt turn both kinds on.
 
-- You get a notification when a run finishes or needs attention, with the error's start or the commit count. When several runs of a batch land together, you get one summary instead.
+- You get a notification when a run needs attention, with the error's start, and when a run finishes, with the commit count. When several runs of a batch land together, you get one summary instead. Settings turns the first kind and the other two on or off separately.
+- With `--lan`, the page is plain HTTP, and most browsers allow notifications only on HTTPS or `localhost`, so they may stay off on your phone.
 - Clicking a notification brings the tab forward and opens that run.
 - A short chime plays for runs that need attention, at most once every five seconds. The bell's menu turns sound off.
 - The tab's title counts runs that need attention, as in `(2) sandwright`, and the icon gets a dot.
@@ -229,7 +246,7 @@ The run action keys act only when the run allows the action, and not in LAN mode
 
 ### Appearance
 
-The header's display menu picks System, Light or Dark. System follows your operating system as it changes, and the page draws in the right theme from the first frame. The choice is kept in the browser.
+The header's display menu, or the Appearance group in [Settings](#settings), picks System, Light or Dark. System follows your operating system as it changes, and the page draws in the right theme from the first frame. The choice is kept in the browser.
 
 The same menu picks a palette. Each shows a swatch of its colours. A palette follows the mode, light or dark, and is kept in the browser too. If the browser blocks storage, the choice lasts until the page closes.
 
@@ -325,8 +342,8 @@ flowchart LR
 | Request | Answer |
 |---|---|
 | `GET /api/health` | `{ "ok": true, "version": "…", "installed": "…", "outdated": false }`: the running version, the installed one, and whether they differ |
-| `GET /api/machine` | `{ "maxAgents": 4, "watches": [{ "batchId", "nextCheckAt" }] }`: the machine's agent cap, or `null`, and each live watch with its next check for ready issues |
-| `GET /api/projects` | `{ "projects": [{ "repo", "readyIssuesUrl" }] }`: each repo with runs, and the link to its open `agent-ready` issues from its `origin` remote, or `null` when `origin` isn't on GitHub |
+| `GET /api/machine` | `{ "maxAgents": 4, "defaults": { … }, "watches": [{ "batchId", "nextCheckAt" }] }`: the machine's agent cap, or `null`, the run `defaults` its config sets, and each live watch with its next check for ready issues |
+| `GET /api/projects` | `{ "projects": [{ "repo", "readyIssuesUrl", "defaults" }] }`: each repo with runs, the link to its open `agent-ready` issues from its `origin` remote, or `null` when `origin` isn't on GitHub, and the run `defaults` its config sets, or `null` when its config can't be read |
 | `GET /api/runs` | `{ "runs": [...] }`, newest first, each with the `allowedActions` it allows now, and its `triage`: whether it needs `attention`, its `earlier` tries, and what it's `supersededBy` |
 | `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |
 | `GET /api/runs/<id>/work` | `{ "work": { "baseBranch", "commits": [{ "sha", "subject" }], "files", "added", "removed" } }`, masked, or `{ "work": null }` when git can't tell |
