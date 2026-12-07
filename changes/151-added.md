@@ -1,1 +1,0 @@
-Each run shows its estimated cost, what Claude Code reports at list price, summed over its passes: in the dashboard drawer, `sandwright runs <id>` and MCP. The batch header shows the batch total, and the summary the total for its window. See [Dashboard](./docs/dashboard.md#estimated-cost).
