@@ -14,6 +14,7 @@ export const OriginFilter = ({
     Origin
     <span className="relative block min-w-0 flex-1 sm:w-36 sm:flex-none">
       <select
+        name="origin"
         value={value ?? ''}
         className="h-9 w-full min-w-0 appearance-none truncate rounded-md border border-input bg-surface py-1 pr-8 pl-3 text-sm font-normal shadow-xs transition-[border-color,box-shadow] duration-150 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 focus-visible:outline-none"
         onChange={(event) => {
