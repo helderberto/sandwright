@@ -49,4 +49,16 @@ describe('cli', () => {
 
     expect(result.stdout).toContain('Usage:');
   });
+
+  it.each([
+    ['status', 'sandwright status --json'],
+    ['runs', 'sandwright runs hpc5m0 --json'],
+    ['stop', 'sandwright stop hpc5m0'],
+  ])('shows an example for %s --help', async (command, example) => {
+    const result = await promisify(execFile)(process.execPath, [cli, command, '--help'], {
+      env: { PATH: process.env.PATH, NODE_OPTIONS: '' },
+    });
+
+    expect(result.stdout).toContain(`Example:\n  ${example}`);
+  });
 });

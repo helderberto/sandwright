@@ -2,7 +2,7 @@ import { loadConfig, resolvePlan } from '#/config';
 import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
 import { createSandcastleAsker } from '#/runners';
-import { parseTriageArgs } from '#/triage';
+import { parseTriageArgs, triageJson } from '#/triage';
 import { enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { triagePass } from './triage-pass.ts';
@@ -35,7 +35,8 @@ export const triageCommand = async (argv: string[]) => {
     tools: {
       gh: createExec({ bin: 'gh', cwd: plan.repo }),
       git: createHostGit(plan.repo),
-      log: console.log,
+      // With --json, the per-issue lines go to stderr, so stdout parses.
+      log: args.json ? console.error : console.log,
     },
     options: {
       trustedAuthors: config.project.triage.trustedAuthors,
@@ -43,6 +44,10 @@ export const triageCommand = async (argv: string[]) => {
       stamp: batchStamp(new Date()),
     },
   });
+  if (args.json) {
+    console.log(triageJson({ results, dryRun: args.dryRun }));
+    return 0;
+  }
   if (results.length === 0) {
     console.log('No open issues waiting for triage.');
   }

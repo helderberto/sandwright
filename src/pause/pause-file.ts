@@ -89,3 +89,12 @@ export const clearPause = async ({ path, startedAt }: { path: string; startedAt:
     ),
   );
 };
+
+// Every pause recorded on this machine, for sandwright status.
+export const readPauses = async (dir: string): Promise<readonly Pause[]> => {
+  const names = await readdir(dir).catch(() => []);
+  const pauses = await Promise.all(
+    names.filter((name) => name.endsWith('.json')).map((name) => readPause(join(dir, name))),
+  );
+  return pauses.filter((pause) => pause !== null);
+};

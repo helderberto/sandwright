@@ -15,12 +15,25 @@ const nextIssues = ({ json, repo }: { json: boolean; repo: string }) =>
     options: { repo, json, now: new Date() },
   });
 
-const showRun = async ({ runId, records }: { runId: string; records: readonly RunRecord[] }) => {
+const showRun = async ({
+  runId,
+  records,
+  json,
+}: {
+  runId: string;
+  records: readonly RunRecord[];
+  json: boolean;
+}) => {
   const found = await expandRunId(runId, { readRecords: async () => records });
   const record = found.ok ? records.find(({ id }) => id === found.runId) : undefined;
   if (!found.ok || record === undefined) {
     console.error(found.ok ? `No run ${runId}` : found.reason);
     return 1;
+  }
+  if (json) {
+    const run = runsJson({ records, isAlive: isProcessAlive }).find(({ id }) => id === record.id);
+    console.log(JSON.stringify(run, null, 2));
+    return 0;
   }
   console.log(formatRun(record).join('\n'));
   return 0;
@@ -34,7 +47,7 @@ export const runsCommand = async (argv: string[]) => {
   }
   const records = await readRunRecords({ dir: MACHINE_PATHS.runsDir });
   if (runId !== null) {
-    return showRun({ runId, records });
+    return showRun({ runId, records, json });
   }
   if (json) {
     console.log(JSON.stringify(runsJson({ records, isAlive: isProcessAlive }), null, 2));
