@@ -18,7 +18,7 @@ It never starts, stops or publishes a run. Its one action is marking runs resolv
 - **The summary** counts runs that are running, queued, done, and need attention. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, and what the runs needing attention are.
 - **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one. While a run is running, it also shows which agent pass it's on, as in "pass 2 of 10", out of its `--iterations`.
 - **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues.
-- **The Project menu** shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path, so a reload or a saved link opens on it.
+- **The projects sidebar**, or **the Project menu** on a narrow screen, shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path. A link to a repo with no runs says so, with a link to all projects.
 - **A run's drawer** opens on click. It shows what you need to judge the run:
   - **The error**, with a button that copies all of it.
   - **Next step**, for a run that needs attention: the command to run, with a copy button, and `sandwright discard <id>`. It offers only what the run allows, as `sandwright runs` lists:
@@ -43,6 +43,21 @@ It never starts, stops or publishes a run. Its one action is marking runs resolv
 <img alt="A run's drawer beside the list: links, work so far, batch, details, and its log as steps" src="./assets/screenshots/dashboard-drawer-dark.png">
 
 Runs started before this version show no batch, work, usage or passes: their records don't hold them.
+
+### View URLs
+
+The page's address holds what you're looking at, so a reload keeps it and a link opens the same view on another machine, or on your phone with `--lan`:
+
+| Parameter | Holds | Default |
+|---|---|---|
+| `project` | the repo's path | all projects |
+| `tab` | `running`, `finished` or `attention` | All |
+| `q` | the search | none |
+| `run` | the id of the run whose drawer is open | closed |
+
+For example, `/?project=%2FUsers%2Fme%2Fcode%2Fcorpore&tab=attention&run=a1b2` opens corpore's runs that need attention, with run `a1b2` open. A value the page doesn't know falls back to its default.
+
+Back and Forward move through views. Choosing a project or tab, or opening or closing a run, adds a step. Typing in the search, or moving between runs with the drawer open, updates the current step instead.
 
 ### What each status means
 
@@ -92,7 +107,30 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 
 The header's display menu picks System, Light or Dark. System follows your operating system as it changes, and the page draws in the right theme from the first frame. The choice is kept in the browser.
 
-The same menu picks a palette: Workshop, the default; Graphite, neutral greys with one blue accent; or High contrast, black on white or white on black, with strong status colours. Each shows a swatch of its colours. A palette follows the mode, light or dark, and is kept in the browser too. If the browser blocks storage, the choice lasts until the page closes.
+The same menu picks a palette. Each shows a swatch of its colours. A palette follows the mode, light or dark, and is kept in the browser too. If the browser blocks storage, the choice lasts until the page closes.
+
+| Palette | Light | Dark |
+|---|---|---|
+| Workshop, the default | paper, sand, clay and ink | the same at night |
+| Graphite | neutral greys, one blue accent | the same at night |
+| High contrast | black on white, strong status colours | white on black |
+| Nord | Snow Storm | Polar Night |
+| Catppuccin | Latte | Mocha |
+| Solarized | Solarized Light | Solarized Dark |
+| Gruvbox | Gruvbox Light | Gruvbox Dark |
+| Rosé Pine | Dawn | Main |
+| Tokyo Night | Day | Night |
+
+Where an original colour falls short of the contrast checks below, the dashboard darkens it in light mode or lightens it in dark mode.
+
+The community palettes are based on these projects, each under the MIT licence:
+
+- [Nord](https://github.com/nordtheme/nord), by Arctic Ice Studio and Sven Greb
+- [Catppuccin](https://github.com/catppuccin/catppuccin), by the Catppuccin Org
+- [Solarized](https://github.com/altercation/solarized), by Ethan Schoonover
+- [Gruvbox](https://github.com/morhetz/gruvbox), by Pavel Pertsev
+- [Rosé Pine](https://github.com/rose-pine/rose-pine-theme), by the Rosé Pine team
+- [Tokyo Night](https://github.com/folke/tokyonight.nvim), by Folke Lemaitre
 
 ### After an update
 

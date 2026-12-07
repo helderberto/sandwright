@@ -1,5 +1,11 @@
+import { CATPPUCCIN } from './palettes/catppuccin';
 import { GRAPHITE } from './palettes/graphite';
+import { GRUVBOX } from './palettes/gruvbox';
 import { HIGH_CONTRAST } from './palettes/high-contrast';
+import { NORD } from './palettes/nord';
+import { ROSE_PINE } from './palettes/rose-pine';
+import { SOLARIZED } from './palettes/solarized';
+import { TOKYO_NIGHT } from './palettes/tokyo-night';
 import { PALETTE_TOKENS } from './palettes/types';
 import type { Palette, PaletteId } from './palettes/types';
 import { WORKSHOP } from './palettes/workshop';
@@ -8,7 +14,17 @@ export type { Palette, PaletteId, PaletteTokens } from './palettes/types';
 
 export const PALETTE_STORAGE_KEY = 'sandwright:palette';
 export const DEFAULT_PALETTE: PaletteId = 'workshop';
-export const PALETTES: readonly Palette[] = [WORKSHOP, GRAPHITE, HIGH_CONTRAST];
+export const PALETTES: readonly Palette[] = [
+  WORKSHOP,
+  GRAPHITE,
+  HIGH_CONTRAST,
+  NORD,
+  CATPPUCCIN,
+  SOLARIZED,
+  GRUVBOX,
+  ROSE_PINE,
+  TOKYO_NIGHT,
+];
 
 const paletteById = (id: PaletteId): Palette =>
   PALETTES.find((palette) => palette.id === id) ?? WORKSHOP;

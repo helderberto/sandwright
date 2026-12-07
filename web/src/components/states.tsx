@@ -45,6 +45,33 @@ export const NoMatches = ({ onReset }: { readonly onReset: () => void }) => (
   </Panel>
 );
 
+export const NoProjectRuns = ({
+  name,
+  allHref,
+  onAll,
+}: {
+  readonly name: string;
+  readonly allHref: string;
+  readonly onAll: () => void;
+}) => (
+  <Panel>
+    <SearchXIcon className="size-8 text-muted-foreground" aria-hidden="true" />
+    <h2 className="mt-4 text-base font-semibold">No runs in {name}</h2>
+    <p className="mt-1.5 text-sm text-muted-foreground">It has no runs from the last seven days.</p>
+    <Button asChild variant="outline" size="sm" className="mt-4">
+      <a
+        href={allHref}
+        onClick={(event) => {
+          event.preventDefault();
+          onAll();
+        }}
+      >
+        All projects
+      </a>
+    </Button>
+  </Panel>
+);
+
 export const ErrorState = ({ unauthorized }: { readonly unauthorized: boolean }) =>
   unauthorized ? (
     <Panel>

@@ -116,13 +116,6 @@ describe('project filter', () => {
       expect(screen.getByRole('combobox', { name: 'Project' })).toHaveValue(WEB);
       expect(shownRuns()).toEqual(['login-page.md', 'footer.md', 'header.md']);
     });
-
-    it('shows every run when the URL names a repo with no runs', () => {
-      window.history.replaceState(null, '', '/?project=%2Fgone');
-      render(<App />);
-      expect(screen.getByRole('combobox', { name: 'Project' })).toHaveValue('');
-      expect(shownRuns()).toHaveLength(7);
-    });
   });
 });
 
