@@ -27,6 +27,14 @@ describe('triagePrompt', () => {
     expect(prompt).toContain('<triage-decision>{"verdict":');
   });
 
+  it('sends an issue that needs a guarded path to a person, or to a split', () => {
+    const prompt = triagePrompt(issue);
+
+    expect(prompt).toContain('- `.github/`');
+    expect(prompt).toContain('need a change there is `hitl`');
+    expect(prompt).toContain('split it into its own issue');
+  });
+
   it('keeps the issue from closing its frame or faking a decision', () => {
     const prompt = triagePrompt({
       ...issue,

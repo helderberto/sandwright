@@ -1,3 +1,4 @@
+import { GUARDED_PATHS } from '#/guards';
 import { DECISION_TAG } from './constants.ts';
 import type { TriageIssue } from './types.ts';
 
@@ -32,6 +33,12 @@ export const triagePrompt = (issue: TriageIssue) =>
     '- All the work is in code, in this repository.',
     '- It needs no credentials, external accounts, or a decision only a person can make.',
     '- It is not a spec parent, a plan that splits into sub-issues.',
+    '',
+    'An agent may not change these paths, so it cannot meet an acceptance criterion that needs them:',
+    '',
+    ...GUARDED_PATHS.map((path) => `- \`${path}\``),
+    '',
+    'An issue whose acceptance criteria need a change there is `hitl`. Say which part, and that a person can split it into its own issue.',
     '',
     'Decide one verdict:',
     '',
