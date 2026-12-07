@@ -8,12 +8,14 @@ import {
   HELP_ARGS,
   initCommand,
   mcpCommand,
+  resolveCommand,
   retryCommand,
   runCommand,
   runsCommand,
   statusCommand,
   stopCommand,
   triageCommand,
+  unresolveCommand,
   USAGE,
 } from '#/commands';
 
@@ -62,6 +64,12 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.discard) {
     return discardCommand(rest);
+  }
+  if (command === COMMAND.resolve) {
+    return resolveCommand(rest);
+  }
+  if (command === COMMAND.unresolve) {
+    return unresolveCommand(rest);
   }
   if (command !== undefined) {
     console.error(`Unknown command: ${command}\n`);

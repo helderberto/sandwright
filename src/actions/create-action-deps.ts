@@ -1,6 +1,12 @@
 import { existsSync } from 'node:fs';
 import { createExec, createHostGit } from '#/exec';
-import { isProcessAlive, readRunRecord, readRunRecords, removeRunRecord } from '#/run-state';
+import {
+  isProcessAlive,
+  readRunRecord,
+  readRunRecords,
+  removeRunRecord,
+  writeRunRecord,
+} from '#/run-state';
 import { writeStopRequest } from './control.ts';
 import { parseProcessStart } from './process-start.ts';
 import { spawnRun } from './spawn-run.ts';
@@ -35,6 +41,7 @@ export const createActionDeps = ({
   readRecord: (id) => readRunRecord({ dir: runsDir, id }),
   readRecords: () => readRunRecords({ dir: runsDir }),
   removeRecord: (id) => removeRunRecord({ dir: runsDir, id }),
+  writeRecord: (record) => writeRunRecord({ dir: runsDir, record }),
   requestStop: (id) => writeStopRequest({ dir: controlDir, runId: id, now: new Date() }),
   inspectProcess,
   git: createHostGit,

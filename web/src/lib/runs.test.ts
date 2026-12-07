@@ -17,14 +17,16 @@ import {
 describe('needsAttention', () => {
   it('flags failed, incomplete, interrupted and stopped runs', () => {
     expect(
-      ['failed', 'incomplete', 'interrupted', 'stopped'].map((s) => needsAttention(s as never)),
+      (['failed', 'incomplete', 'interrupted', 'stopped'] as const).map((status) =>
+        needsAttention(makeRun({ status })),
+      ),
     ).toEqual([true, true, true, true]);
   });
 
   it('leaves queued, running and done runs alone', () => {
-    expect(needsAttention('queued')).toBe(false);
-    expect(needsAttention('running')).toBe(false);
-    expect(needsAttention('done')).toBe(false);
+    expect(needsAttention(makeRun({ status: 'queued' }))).toBe(false);
+    expect(needsAttention(makeRun({ status: 'running' }))).toBe(false);
+    expect(needsAttention(makeRun({ status: 'done' }))).toBe(false);
   });
 });
 
@@ -77,24 +79,24 @@ describe('repoName', () => {
 
 describe('matchesTab', () => {
   it('keeps every run on the all tab', () => {
-    expect(matchesTab('failed', 'all')).toBe(true);
+    expect(matchesTab(makeRun({ status: 'failed' }), 'all')).toBe(true);
   });
 
   it('keeps queued and running runs on the running tab', () => {
-    expect(matchesTab('running', 'running')).toBe(true);
-    expect(matchesTab('queued', 'running')).toBe(true);
-    expect(matchesTab('done', 'running')).toBe(false);
+    expect(matchesTab(makeRun({ status: 'running' }), 'running')).toBe(true);
+    expect(matchesTab(makeRun({ status: 'queued' }), 'running')).toBe(true);
+    expect(matchesTab(makeRun({ status: 'done' }), 'running')).toBe(false);
   });
 
   it('keeps every run that ended on the finished tab', () => {
-    expect(matchesTab('done', 'finished')).toBe(true);
-    expect(matchesTab('failed', 'finished')).toBe(true);
-    expect(matchesTab('running', 'finished')).toBe(false);
+    expect(matchesTab(makeRun({ status: 'done' }), 'finished')).toBe(true);
+    expect(matchesTab(makeRun({ status: 'failed' }), 'finished')).toBe(true);
+    expect(matchesTab(makeRun({ status: 'running' }), 'finished')).toBe(false);
   });
 
   it('keeps runs that need attention on the attention tab', () => {
-    expect(matchesTab('incomplete', 'attention')).toBe(true);
-    expect(matchesTab('done', 'attention')).toBe(false);
+    expect(matchesTab(makeRun({ status: 'incomplete' }), 'attention')).toBe(true);
+    expect(matchesTab(makeRun({ status: 'done' }), 'attention')).toBe(false);
   });
 });
 

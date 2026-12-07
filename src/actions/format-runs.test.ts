@@ -36,6 +36,15 @@ describe('formatRuns', () => {
     expect(line?.endsWith(`  ${age}`)).toBe(true);
   });
 
+  it('shows a resolved run as resolved', () => {
+    const [, line] = formatRuns({
+      records: [runRecord({ status: 'failed', resolvedAt: '2026-12-05T11:00:00.000Z' })],
+      now,
+    });
+
+    expect(line).toContain('  resolved  ');
+  });
+
   it('says when there are no runs', () => {
     expect(formatRuns({ records: [], now })).toEqual([
       'No runs in the last seven days. Start one with sandwright run.',

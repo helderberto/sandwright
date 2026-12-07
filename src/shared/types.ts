@@ -1,4 +1,4 @@
-import type { RUN_STATUS, SANDBOX } from './constants.ts';
+import type { PASS_REASON, RUN_STATUS, SANDBOX } from './constants.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
@@ -94,7 +94,23 @@ export interface Outcome {
   readonly failedCheck?: string;
 }
 
-export type Runner = (job: Job, signal: AbortSignal) => Promise<Outcome>;
+export type PassReason = (typeof PASS_REASON)[keyof typeof PASS_REASON];
+
+// What a runner says as an agent pass starts: why, and the prompt the agent gets.
+export interface PassStart {
+  readonly reason: PassReason;
+  readonly prompt: string;
+}
+
+// Records the pass while the work runs it.
+export type TrackPass = <T>(pass: PassStart, work: () => Promise<T>) => Promise<T>;
+
+export interface RunContext {
+  readonly signal: AbortSignal;
+  readonly trackPass: TrackPass;
+}
+
+export type Runner = (job: Job, context: RunContext) => Promise<Outcome>;
 
 // One agent pass on a prompt, in the job's sandbox. Resolves to what the agent printed.
 export type Asker = (request: { job: Job; prompt: string }, signal: AbortSignal) => Promise<string>;
@@ -134,6 +150,15 @@ export interface RunLineage {
   readonly runId: string;
 }
 
+export interface RunPass {
+  // 1-based, in the order the run started them.
+  readonly number: number;
+  readonly reason: PassReason;
+  readonly prompt: string;
+  readonly startedAt: string;
+  readonly endedAt: string | null;
+}
+
 // The dashboard reads these from disk. Its UI mirrors the fields, so rename none of them.
 export interface RunRecord {
   readonly id: string;
@@ -161,4 +186,10 @@ export interface RunRecord {
   readonly batch: RunBatch | null;
   readonly lineage: RunLineage | null;
   readonly usage: Usage | null;
+  // Set by sandwright resolve: the run was handled, so it no longer needs attention.
+  readonly resolvedAt: string | null;
+  readonly resolvedReason: string | null;
+  // Null and empty before the first pass, and in records written before passes were.
+  readonly currentPass: number | null;
+  readonly passes: readonly RunPass[];
 }

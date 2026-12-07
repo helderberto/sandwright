@@ -39,7 +39,10 @@ export const runJobs = async ({
       const jobSignal = AbortSignal.any([signal, stop.signal]);
       return withSlot(
         { slots, holder: { pid: process.pid, runId: record.id }, signal: jobSignal },
-        () => trackRun({ record, save, signal: jobSignal }, () => runner(job, jobSignal)),
+        () =>
+          trackRun({ record, save, signal: jobSignal }, (trackPass) =>
+            runner(job, { signal: jobSignal, trackPass }),
+          ),
       );
     });
   } finally {

@@ -45,6 +45,7 @@ export interface ActionDeps {
   readonly readRecord: (id: string) => Promise<RunRecord | null>;
   readonly readRecords: () => Promise<readonly RunRecord[]>;
   readonly removeRecord: (id: string) => Promise<void>;
+  readonly writeRecord: (record: RunRecord) => Promise<void>;
   readonly requestStop: (id: string) => Promise<void>;
   readonly inspectProcess: (pid: number) => Promise<ProcessInfo>;
   readonly git: (repo: string) => Exec;
@@ -55,6 +56,9 @@ export interface ActionDeps {
   readonly fileExists: (path: string) => boolean;
   readonly now: () => Date;
 }
+
+// The runs sandwright resolve --batch or --failed-before picks.
+export type ResolveSelection = { readonly batchId: string } | { readonly failedBefore: Date };
 
 export interface ControlRequest {
   readonly action: 'stop';

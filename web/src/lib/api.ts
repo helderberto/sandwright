@@ -1,7 +1,15 @@
-import type { LogPayload, RunRecord, RunsPayload, RunWork, WorkPayload } from './types';
+import type {
+  HealthPayload,
+  LogPayload,
+  RunRecord,
+  RunsPayload,
+  RunWork,
+  WorkPayload,
+} from './types';
 
 export const RUNS_URL = '/api/runs';
 export const EVENTS_URL = '/api/events';
+export const HEALTH_URL = '/api/health';
 export const LOG_LINES = 400;
 
 export class HttpError extends Error {
@@ -49,3 +57,6 @@ export const fetchWork = async (options: {
 }): Promise<RunWork | null> =>
   (await getJson<WorkPayload>(`${RUNS_URL}/${encodeURIComponent(options.id)}/work`, options.signal))
     .work;
+
+export const fetchHealth = (signal: AbortSignal): Promise<HealthPayload> =>
+  getJson<HealthPayload>(HEALTH_URL, signal);

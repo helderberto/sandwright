@@ -23,7 +23,9 @@ export interface Batch {
 const ATTENTION: readonly RunStatus[] = ['failed', 'incomplete', 'interrupted', 'stopped'];
 const ACTIVE: readonly RunStatus[] = ['queued', 'running'];
 
-export const needsAttention = (status: RunStatus): boolean => ATTENTION.includes(status);
+// A resolved run was handled: it ended short, but nobody needs to look at it again.
+export const needsAttention = (run: RunRecord): boolean =>
+  ATTENTION.includes(run.status) && run.resolvedAt === null;
 
 export const isActive = (status: RunStatus): boolean => ACTIVE.includes(status);
 
@@ -31,7 +33,7 @@ export const summarize = (runs: readonly RunRecord[]): RunSummary => ({
   running: runs.filter((run) => run.status === 'running').length,
   queued: runs.filter((run) => run.status === 'queued').length,
   done: runs.filter((run) => run.status === 'done').length,
-  attention: runs.filter((run) => needsAttention(run.status)).length,
+  attention: runs.filter(needsAttention).length,
 });
 
 export const runTitle = (run: RunRecord): string =>
@@ -43,14 +45,14 @@ export const repoName = (path: string): string =>
     .filter((part) => part !== '')
     .at(-1) ?? path;
 
-const TAB_TESTS: Readonly<Record<RunTab, (status: RunStatus) => boolean>> = {
+const TAB_TESTS: Readonly<Record<RunTab, (run: RunRecord) => boolean>> = {
   all: () => true,
-  running: isActive,
-  finished: (status) => !isActive(status),
+  running: (run) => isActive(run.status),
+  finished: (run) => !isActive(run.status),
   attention: needsAttention,
 };
 
-export const matchesTab = (status: RunStatus, tab: RunTab): boolean => TAB_TESTS[tab](status);
+export const matchesTab = (run: RunRecord, tab: RunTab): boolean => TAB_TESTS[tab](run);
 
 const searchText = (run: RunRecord): string =>
   [run.name, run.branch, run.repo, run.issue ? runTitle(run) : ''].join('\n').toLowerCase();
@@ -58,8 +60,7 @@ const searchText = (run: RunRecord): string =>
 export const filterRuns = (runs: readonly RunRecord[], filter: RunFilter): readonly RunRecord[] => {
   const query = filter.query.trim().toLowerCase();
   return runs.filter(
-    (run) =>
-      matchesTab(run.status, filter.tab) && (query === '' || searchText(run).includes(query)),
+    (run) => matchesTab(run, filter.tab) && (query === '' || searchText(run).includes(query)),
   );
 };
 
@@ -76,7 +77,10 @@ export const groupByBatch = (runs: readonly RunRecord[]): readonly Batch[] =>
     .toSorted((a, b) => b.queuedAt.localeCompare(a.queuedAt));
 
 export const attentionBreakdown = (runs: readonly RunRecord[]): string =>
-  ATTENTION.map((status) => ({ status, count: runs.filter((run) => run.status === status).length }))
+  ATTENTION.map((status) => ({
+    status,
+    count: runs.filter((run) => run.status === status && needsAttention(run)).length,
+  }))
     .filter(({ count }) => count > 0)
     .map(({ status, count }) => `${count} ${status}`)
     .join(' · ');
@@ -90,5 +94,5 @@ export const isRunTab = (value: string): value is RunTab => RUN_TABS.some((tab) 
 
 export const tabCounts = (runs: readonly RunRecord[]): Readonly<Record<RunTab, number>> =>
   Object.fromEntries(
-    RUN_TABS.map((tab) => [tab, runs.filter((run) => matchesTab(run.status, tab)).length]),
+    RUN_TABS.map((tab) => [tab, runs.filter((run) => matchesTab(run, tab)).length]),
   ) as Record<RunTab, number>;

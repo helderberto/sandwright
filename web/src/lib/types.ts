@@ -3,6 +3,9 @@ export type RunStatus =
 
 export type Sandbox = 'seatbelt' | 'bwrap';
 
+export type RunAction =
+  'stop' | 'stopBatch' | 'retry' | 'continue' | 'discard' | 'resolve' | 'unresolve';
+
 export interface RunIssue {
   readonly number: number;
   readonly title: string;
@@ -28,6 +31,16 @@ export interface RunLineage {
 export interface Usage {
   readonly inputTokens: number;
   readonly outputTokens: number;
+}
+
+export type PassReason = 'first' | 'check-failed' | 'continue';
+
+export interface RunPass {
+  readonly number: number;
+  readonly reason: PassReason;
+  readonly prompt: string;
+  readonly startedAt: string;
+  readonly endedAt: string | null;
 }
 
 // Mirrors the record `sandwright dashboard` serves; keep it in step with the back end.
@@ -56,6 +69,12 @@ export interface RunRecord {
   readonly batch: RunBatch | null;
   readonly lineage: RunLineage | null;
   readonly usage: Usage | null;
+  readonly resolvedAt: string | null;
+  readonly resolvedReason: string | null;
+  readonly currentPass: number | null;
+  readonly passes: readonly RunPass[];
+  // Served by the dashboard, not stored: what the run allows right now.
+  readonly allowedActions: readonly RunAction[];
 }
 
 export interface RunsPayload {
@@ -86,4 +105,6 @@ export interface WorkPayload {
 export interface HealthPayload {
   readonly ok: true;
   readonly version: string;
+  readonly installed: string;
+  readonly outdated: boolean;
 }

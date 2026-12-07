@@ -1,7 +1,9 @@
+import type { ComponentProps } from 'react';
+
 import type { Batch } from '@/lib/runs';
 
 import { RunList } from './run-list';
-import { EmptyState, NoMatches } from './states';
+import { EmptyState, NoMatches, NoProjectRuns } from './states';
 
 export const RunsPanel = ({
   total,
@@ -10,6 +12,7 @@ export const RunsPanel = ({
   cursorId,
   onOpen,
   onReset,
+  missingProject,
 }: {
   readonly total: number;
   readonly batches: readonly Batch[];
@@ -17,9 +20,13 @@ export const RunsPanel = ({
   readonly cursorId: string | null;
   readonly onOpen: (id: string) => void;
   readonly onReset: () => void;
+  readonly missingProject: ComponentProps<typeof NoProjectRuns> | null;
 }) => {
   if (total === 0) {
     return <EmptyState />;
+  }
+  if (missingProject !== null) {
+    return <NoProjectRuns {...missingProject} />;
   }
   if (batches.length === 0) {
     return <NoMatches onReset={onReset} />;

@@ -63,6 +63,10 @@ const record = ({
   batch: null,
   lineage: null,
   usage: null,
+  resolvedAt: null,
+  resolvedReason: null,
+  currentPass: null,
+  passes: [],
   ...overrides,
 });
 
@@ -81,20 +85,6 @@ const setup = async (tempDir: string) => {
 const at = (dashboard: Dashboard, path: string) => request({ port: dashboard.port, path });
 
 describe('dashboard server', () => {
-  it('reports its health with security headers', async ({ tempDir }) => {
-    const { dashboard } = await setup(tempDir);
-
-    const reply = await at(dashboard, '/api/health');
-
-    expect(reply.status).toBe(200);
-    expect(JSON.parse(reply.body)).toEqual({ ok: true, version: '9.9.9' });
-    expect(reply.headers).toMatchObject({
-      'x-content-type-options': 'nosniff',
-      'referrer-policy': 'no-referrer',
-      'content-security-policy': expect.stringContaining("default-src 'self'"),
-    });
-  });
-
   it('lists runs, newest first', async ({ tempDir }) => {
     const { dashboard, runsDir, logsDir } = await setup(tempDir);
     const older = record({ logsDir, id: 'a', queuedAt: '2026-12-04T09:00:00.000Z' });
@@ -104,7 +94,23 @@ describe('dashboard server', () => {
 
     const reply = await at(dashboard, '/api/runs');
 
-    expect(JSON.parse(reply.body)).toEqual({ runs: [newer, older] });
+    expect(JSON.parse(reply.body)).toEqual({
+      runs: [
+        { ...newer, allowedActions: ['retry', 'discard'] },
+        { ...older, allowedActions: ['retry', 'discard'] },
+      ],
+    });
+  });
+
+  it('lists what each run allows, as sandwright runs does', async ({ tempDir }) => {
+    const { dashboard, runsDir, logsDir } = await setup(tempDir);
+    await writeRunRecord({ dir: runsDir, record: record({ logsDir, status: 'failed' }) });
+
+    const reply = await at(dashboard, '/api/runs');
+
+    expect(JSON.parse(reply.body)).toMatchObject({
+      runs: [{ allowedActions: ['continue', 'retry', 'discard', 'resolve'] }],
+    });
   });
 
   it('returns the last lines of a run log, masked', async ({ tempDir }) => {

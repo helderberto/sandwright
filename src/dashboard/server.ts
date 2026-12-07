@@ -1,7 +1,8 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
-import { readRunRecords, runsSignature } from '#/run-state';
+import { allowedActions } from '#/actions';
+import { isProcessAlive, readRunRecords, runsSignature } from '#/run-state';
 import { createRedact, redactRecord } from '#/shared';
 import { authorize } from './auth.ts';
 import {
@@ -13,6 +14,7 @@ import {
   SECURITY_HEADERS,
 } from './constants.ts';
 import { streamRuns } from './events.ts';
+import { health } from './health.ts';
 import { readRunLog } from './read-run-log.ts';
 import { serveWork } from './serve-work.ts';
 import { isAllowedHost, routeRequest } from './route.ts';
@@ -25,6 +27,8 @@ export interface DashboardOptions {
   readonly logsDir: string;
   readonly distDir: string;
   readonly version: string;
+  // The version in the package.json it started from, read again on each health check.
+  readonly installedVersion?: () => Promise<string>;
   readonly pollMs?: number;
   readonly pingMs?: number;
   // Set by --lan: listen on every interface, and let in only requests with the token.
@@ -40,7 +44,10 @@ const readMaskedRuns = async (options: DashboardOptions) => {
   const records = await readRunRecords({ dir: options.runsDir });
   const readSecrets = options.readSecrets ?? noSecrets;
   const redact = createRedact(readSecrets([...new Set(records.map(({ repo }) => repo))]));
-  return records.map((record) => redactRecord({ record, redact }));
+  return records.map((record) => ({
+    ...redactRecord({ record, redact }),
+    allowedActions: allowedActions(record, isProcessAlive),
+  }));
 };
 
 export interface Dashboard {
@@ -134,7 +141,7 @@ const handle = async ({
   const readRuns = () => readMaskedRuns(options);
   switch (route.kind) {
     case 'health':
-      return sendJson({ res, status: 200, body: { ok: true, version: options.version } });
+      return sendJson({ res, status: 200, body: await health(options) });
     case 'runs':
       return sendJson({ res, status: 200, body: { runs: await readRuns() } });
     case 'log':

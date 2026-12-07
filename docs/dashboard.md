@@ -6,6 +6,7 @@ The dashboard shows every run sandwright started in the last seven days, live, i
 sandwright dashboard              # http://localhost:4477
 sandwright dashboard --port 8080  # another port
 sandwright dashboard --lan        # also open it on your phone, on the same Wi-Fi
+sandwright dashboard --watch      # restart by itself after you update sandwright
 ```
 
 It only reads. It never starts, stops or publishes a run, so you can open it before, during or after a batch, in another terminal. Build its page once with `npm run dashboard:build` in the sandwright folder, and again after each update.
@@ -15,19 +16,46 @@ It only reads. It never starts, stops or publishes a run, so you can open it bef
 ### What's on the page
 
 - **The summary** counts runs that are running, queued, done, and need attention. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, and what the runs needing attention are.
-- **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one.
+- **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one. While a run is running, it also shows which agent pass it's on, as in "pass 2 of 10", out of its `--iterations`.
 - **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues.
-- **The Project menu** shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path, so a reload or a saved link opens on it.
+- **The projects sidebar**, or **the Project menu** on a narrow screen, shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path. A link to a repo with no runs says so, with a link to all projects.
 - **A run's drawer** opens on click. It shows what you need to judge the run, and only reads:
+  - **The error**, with a button that copies all of it.
+  - **Next step**, for a run that needs attention: the command to run, with a copy button, and `sandwright discard <id>`. It offers only what the run allows, as `sandwright runs` lists:
+
+    | The run | Suggests |
+    |---|---|
+    | Failed: the sandbox, copy, setup or prompt broke before its agent started | `sandwright retry <id>`: infra, fix the cause, then retry |
+    | Incomplete: its checks failed, or it ran out of passes | `sandwright continue <id>` |
+    | Stopped or interrupted | `sandwright continue <id>` |
+
+  - **Copy for Claude** copies one block to paste into Claude Code: the run id, the task, the repo, the branch, the error, the failed check if any, the last 80 log lines, the log path and the suggested commands. Secrets are masked as in the logs.
   - **Links:** its issue, its pull request once it exists, and its worktree path with a copy button.
   - **Work so far:** each commit's subject, and the files changed and lines added and removed, against the branch the run started from. It refreshes while the run is running.
   - **Batch:** the run's place in its batch, as in "2 of 8", whether it merges when its checks pass or waits for review, the batch's budget left, and the run it retries or continues.
   - **Details:** its branch, repo, brief and log paths, model, times and process, and the tokens its agent used, when the agent reports them.
-  - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read.
+  - **Passes:** each time the agent was started, with why: the first pass, a check that failed, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output. Prompts are masked like the log.
+  - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read. A finished run has no Follow switch, and one with no log says "No log: the run failed before its agent started".
+- **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`.
 
 <img alt="A run's drawer beside the list: links, work so far, batch, details, and its log as steps" src="./assets/screenshots/dashboard-drawer-dark.png">
 
-Runs started before this version show no batch, work or usage: their records don't hold them.
+Runs started before this version show no batch, work, usage or passes: their records don't hold them.
+
+### View URLs
+
+The page's address holds what you're looking at, so a reload keeps it and a link opens the same view on another machine, or on your phone with `--lan`:
+
+| Parameter | Holds | Default |
+|---|---|---|
+| `project` | the repo's path | all projects |
+| `tab` | `running`, `finished` or `attention` | All |
+| `q` | the search | none |
+| `run` | the id of the run whose drawer is open | closed |
+
+For example, `/?project=%2FUsers%2Fme%2Fcode%2Fcorpore&tab=attention&run=a1b2` opens corpore's runs that need attention, with run `a1b2` open. A value the page doesn't know falls back to its default.
+
+Back and Forward move through views. Choosing a project or tab, or opening or closing a run, adds a step. Typing in the search, or moving between runs with the drawer open, updates the current step instead.
 
 ### What each status means
 
@@ -41,7 +69,7 @@ Runs started before this version show no batch, work or usage: their records don
 | Stopped | Ctrl-C or the budget stopped it, and its branch was kept |
 | Interrupted | its `sandwright run` process died without recording an end, as when the machine sleeps or a terminal closes |
 
-Failed, incomplete, stopped and interrupted runs count as **needs attention**.
+Failed, incomplete, stopped and interrupted runs count as **needs attention**, until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
 
 ### Notifications and sound
 
@@ -77,7 +105,46 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 
 The header's display menu picks System, Light or Dark. System follows your operating system as it changes, and the page draws in the right theme from the first frame. The choice is kept in the browser.
 
-The same menu picks a palette: Workshop, the default, or Graphite, neutral greys with one blue accent. Each shows a swatch of its colours. A palette follows the mode, light or dark, and is kept in the browser too. If the browser blocks storage, the choice lasts until the page closes.
+The same menu picks a palette. Each shows a swatch of its colours. A palette follows the mode, light or dark, and is kept in the browser too. If the browser blocks storage, the choice lasts until the page closes.
+
+| Palette | Light | Dark |
+|---|---|---|
+| Workshop, the default | paper, sand, clay and ink | the same at night |
+| Graphite | neutral greys, one blue accent | the same at night |
+| High contrast | black on white, strong status colours | white on black |
+| Nord | Snow Storm | Polar Night |
+| Catppuccin | Latte | Mocha |
+| Solarized | Solarized Light | Solarized Dark |
+| Gruvbox | Gruvbox Light | Gruvbox Dark |
+| Rosé Pine | Dawn | Main |
+| Tokyo Night | Day | Night |
+
+Where an original colour falls short of the contrast checks below, the dashboard darkens it in light mode or lightens it in dark mode.
+
+The community palettes are based on these projects, each under the MIT licence:
+
+- [Nord](https://github.com/nordtheme/nord), by Arctic Ice Studio and Sven Greb
+- [Catppuccin](https://github.com/catppuccin/catppuccin), by the Catppuccin Org
+- [Solarized](https://github.com/altercation/solarized), by Ethan Schoonover
+- [Gruvbox](https://github.com/morhetz/gruvbox), by Pavel Pertsev
+- [Rosé Pine](https://github.com/rose-pine/rose-pine-theme), by the Rosé Pine team
+- [Tokyo Night](https://github.com/folke/tokyonight.nvim), by Folke Lemaitre
+
+### After an update
+
+A running dashboard keeps serving the code it started with. The page footer shows that version, as in `sandwright v0.12.0`.
+
+Every minute the page asks the server which version is installed, from the `package.json` it started from. When the two differ, a banner says so: "v0.13.0 installed, restart the dashboard to use it."
+
+To update:
+
+1. Pull sandwright and run `npm install`.
+2. Run `npm run dashboard:build`.
+3. Restart the dashboard: Ctrl-C, then `sandwright dashboard` again. With `--lan`, that makes a new token, so reopen the new link on your phone.
+
+With `--watch`, step 3 happens by itself. The dashboard checks every two seconds whether the installed version or `web/dist` changed, and restarts on the same port.
+
+With `--lan` it keeps the same token, so open pages reconnect on their own, your phone's included. Without `--watch`, nothing restarts by itself.
 
 ### On your phone
 
@@ -91,7 +158,7 @@ On your phone (same Wi-Fi): http://my-mac.local:4477/?token=…
 
 Open the `.local` link, or the IP one if your phone doesn't find `.local` names. The layout fits a phone, down to 390 pixels wide: runs stack, and a run opens full width.
 
-Each start makes a new token, so old links stop working. A page opened without a valid link shows "Open the link sandwright printed in the terminal". The first time, macOS may ask whether to allow incoming connections for `node`.
+Each start makes a new token, so old links stop working. A restart by `--watch` keeps it. A page opened without a valid link shows "Open the link sandwright printed in the terminal". The first time, macOS may ask whether to allow incoming connections for `node`.
 
 Anyone on the network with the link can see run names, branches and logs. Use it on a network you trust, and don't share the link. They still can't start, stop or publish a run: the dashboard only reads.
 
@@ -99,6 +166,7 @@ Anyone on the network with the link can see run names, branches and logs. Use it
 
 - **Color is never the only signal.** Each status has its own icon and label as well as its color.
 - **Contrast.** Text meets WCAG AA in every palette, light and dark, and a test checks it. Status dots keep 3:1.
+- **Copy buttons** are reached with Tab and announce "Copied".
 - **Keyboard.** Everything works without a mouse, with a visible focus ring, and the shortcuts above for speed. The drawer and dialogs trap focus and close on `Esc`.
 - **Screen readers.** Controls have labels, shortcuts are announced with `aria-keyshortcuts`, and status changes are announced politely.
 - **Motion.** Pulsing dots and counting numbers stop when your system asks for reduced motion.
@@ -119,7 +187,7 @@ flowchart LR
     server -- "/api/events, live" --> browser
 ```
 
-- **Run state.** Each run's file holds its status, branch, issue, times, commits, pull request and log path. It also holds the commit the run started from, its place in its batch, the run it retries or continues, and the tokens its agent used. The file is replaced whole on each change, so a reader never sees half a file. Files older than seven days are removed when a run starts. A run marked running whose process has died reads as interrupted.
+- **Run state.** Each run's file holds its status, branch, issue, times, commits, pull request and log path. It also holds the commit the run started from, its place in its batch, the run it retries or continues, and the tokens its agent used. It also holds the pass the run is on, and each pass: its number, why it started, when it started and ended, and its prompt. The file is replaced whole on each change, so a reader never sees half a file. Files older than seven days are removed when a run starts. A run marked running whose process has died reads as interrupted.
 - **Live updates.** The server checks the folder every second and pushes the new list over server-sent events. If the stream drops, the page polls every five seconds and reconnects.
 - **The page.** A React app in `web/`, built with Vite, Tailwind CSS and shadcn/ui into `web/dist/`, which the server serves. `npm run dashboard:build` builds it. Fonts and icons are bundled: the page loads nothing from the internet.
 
@@ -127,8 +195,8 @@ flowchart LR
 
 | Request | Answer |
 |---|---|
-| `GET /api/health` | `{ "ok": true, "version": "…" }` |
-| `GET /api/runs` | `{ "runs": [...] }`, newest first |
+| `GET /api/health` | `{ "ok": true, "version": "…", "installed": "…", "outdated": false }`: the running version, the installed one, and whether they differ |
+| `GET /api/runs` | `{ "runs": [...] }`, newest first, each with the `allowedActions` it allows now |
 | `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |
 | `GET /api/runs/<id>/work` | `{ "work": { "baseBranch", "commits": [{ "sha", "subject" }], "files", "added", "removed" } }`, masked, or `{ "work": null }` when git can't tell |
 | `GET /api/events` | server-sent events: `runs` with the full list on connect and on every change |
@@ -140,7 +208,7 @@ Anything but `GET` gets a 405.
 - **Local by default.** The server listens on `127.0.0.1` only, and answers only requests addressed to `localhost` or `127.0.0.1` on its port. A website that points its own name at your machine gets a 403.
 - **Read-only.** It can't start, stop or publish anything. For a run's work, it runs `git log` and `git diff` in the run's repo, with the repo's hooks off.
 - **Strict headers.** A content security policy allows only the dashboard's own scripts, styles and connections, with no framing and no forms.
-- **Masked tokens.** Errors and log lines pass through the same redaction as the rest of sandwright, which masks the agent's tokens and common token shapes. A secret in another shape can still show, so treat logs as sensitive.
+- **Masked tokens.** Errors, log lines and pass prompts pass through the same redaction as the rest of sandwright, which masks the agent's tokens and common token shapes. A secret in another shape can still show, so treat logs as sensitive.
 - **LAN mode is opt-in**, behind a token made on each start:
 
 ```mermaid

@@ -5,4 +5,5 @@ export { readRunLog } from './read-run-log.ts';
 export { parseDashboardArgs } from './parse-dashboard-args.ts';
 export type { DashboardArgs } from './parse-dashboard-args.ts';
 export { startDashboard } from './server.ts';
+export { superviseDashboard } from './supervise-dashboard.ts';
 export type { Dashboard, DashboardOptions } from './server.ts';
