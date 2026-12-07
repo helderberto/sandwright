@@ -3,10 +3,11 @@
 ## Done
 
 - notes: a blocked issue run posts one blocked comment (marker `<!-- sandwright:blocked:<id> -->`) and adds `sandwright-blocked`.
+- notes: `findBlockedReply` finds the first writer reply after the latest blocked comment; skips sandwright-marked comments.
 
 ## Next
 
-1. notes: `findBlockedReply` — first writer reply after the latest blocked comment.
+
 2. RunNote `from`: a reply is framed as data in the prompt.
 3. commands: `continueBlocked` — remove label, continue run with reply as note.
 4. Wire into watch checks and `run --issues` start.
