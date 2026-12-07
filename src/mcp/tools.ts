@@ -24,7 +24,7 @@ export const TOOLS = {
   },
   get_run: {
     title: 'Get a sandwright run',
-    description: `The full record of one run: everything list_runs shows, plus the brief, sandbox, iteration limit, log path and process id. ${UNTRUSTED}`,
+    description: `The full record of one run: everything list_runs shows, plus the brief, sandbox, iteration limit, log path, process id, and each agent pass: its number, why it started (first, check-failed or continue), its times and the prompt it got. ${UNTRUSTED}`,
     inputSchema: RUN_ID_INPUT,
     handler: getRun,
   },
