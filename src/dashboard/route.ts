@@ -10,9 +10,14 @@ export type Route =
   | { readonly kind: 'static'; readonly pathname: string }
   | { readonly kind: 'notFound' }
   | { readonly kind: 'badRequest' }
-  | { readonly kind: 'methodNotAllowed' };
+  | { readonly kind: 'methodNotAllowed' }
+  | { readonly kind: 'action'; readonly action: WriteAction; readonly id: string };
+
+export type WriteAction = 'resolve' | 'unresolve';
 
 const RUN_ROUTE = /^\/api\/runs\/([^/]+)\/(log|work)$/;
+
+const ACTION_ROUTE = /^\/api\/runs\/([^/]+)\/(resolve|unresolve)$/;
 
 // A page on another site can point a name it controls at 127.0.0.1; its requests carry that name.
 export const isAllowedHost = ({
@@ -61,6 +66,21 @@ const apiRoute = (url: URL): Route => {
     : { kind: 'log', id, lines: lineCount(url.searchParams.get('lines')) };
 };
 
+const isAction = (resource: string | undefined): resource is WriteAction =>
+  resource === 'resolve' || resource === 'unresolve';
+
+const actionRoute = (url: string): Route => {
+  const [, encoded = '', action] =
+    ACTION_ROUTE.exec(new URL(url, 'http://localhost').pathname) ?? [];
+  if (!isAction(action)) {
+    return { kind: 'methodNotAllowed' };
+  }
+  const id = decode(encoded);
+  return id === null || !RUN_ID_PATTERN.test(id)
+    ? { kind: 'notFound' }
+    : { kind: 'action', action, id };
+};
+
 export const routeRequest = ({
   method,
   url,
@@ -68,6 +88,9 @@ export const routeRequest = ({
   method: string | undefined;
   url: string | undefined;
 }): Route => {
+  if (method === 'POST' && url?.startsWith('/') === true) {
+    return actionRoute(url);
+  }
   if (method !== 'GET') {
     return { kind: 'methodNotAllowed' };
   }
