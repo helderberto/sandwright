@@ -7,6 +7,7 @@ import { useAnnouncement } from '@/hooks/use-announcement';
 import { useAttentionBadge } from '@/hooks/use-attention-badge';
 import { useDisplaySettings } from '@/hooks/use-display-settings';
 import { useHealth } from '@/hooks/use-health';
+import { useInstallPrompt } from '@/hooks/use-install-prompt';
 import { useLiveRuns } from '@/hooks/use-live-runs';
 import { useNotificationSettings } from '@/hooks/use-notification-settings';
 import { navigate, usePage } from '@/hooks/use-page';
@@ -31,6 +32,7 @@ export const App = () => {
   const notifications = useNotificationSettings();
   const display = useDisplaySettings();
   const pageSize = usePageSize();
+  const install = useInstallPrompt();
 
   // Notifications and the tab's badge follow the runs as they are, even while the list is paused.
   useRunNotifications({
@@ -53,6 +55,7 @@ export const App = () => {
             notifications={notifications}
             theme={theme}
             pageSize={pageSize}
+            install={install}
           />
           {page === 'settings' ? (
             <SettingsView
@@ -66,6 +69,7 @@ export const App = () => {
               health={health}
               machine={rail.machine}
               lan={readCsrfToken() === null}
+              install={install}
             />
           ) : (
             <RunsPage

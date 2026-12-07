@@ -1,6 +1,7 @@
 import { ArrowLeftIcon } from 'lucide-react';
 
 import type { Display } from '@/hooks/use-display-settings';
+import type { InstallPrompt } from '@/hooks/use-install-prompt';
 import type { LiveRuns } from '@/hooks/use-live-runs';
 import type { PageSizeSetting } from '@/hooks/use-run-pages';
 import type { NotificationSettings } from '@/hooks/use-notification-settings';
@@ -12,6 +13,7 @@ import type { HealthPayload, MachinePayload } from '@/lib/types';
 import { SettingsAbout } from './settings-about';
 import { SettingsAppearance } from './settings-appearance';
 import { SettingsDisplay } from './settings-display';
+import { SettingsInstall } from './settings-install';
 import { SettingsLive } from './settings-live';
 import { SettingsNotifications } from './settings-notifications';
 
@@ -29,6 +31,7 @@ export interface SettingsProps {
   readonly health: HealthPayload | null;
   readonly machine: MachinePayload;
   readonly lan: boolean;
+  readonly install: InstallPrompt;
 }
 
 // Every setting lives in this browser and applies at once. Nothing here writes to the server.
@@ -49,6 +52,7 @@ export const SettingsView = (props: SettingsProps) => (
     />
     <SettingsLive live={props.live} connection={props.connection} receivedAt={props.receivedAt} />
     <SettingsNotifications settings={props.notifications} />
+    <SettingsInstall prompt={props.install} />
     <SettingsDisplay {...props.display} pageSize={props.pageSize} />
     <SettingsAbout health={props.health} machine={props.machine} lan={props.lan} />
   </main>

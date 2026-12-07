@@ -19,7 +19,7 @@ describe('registerShellWorker', () => {
   });
 
   it('registers a new worker for a new build', () => {
-    const register = vi.fn(async () => undefined);
+    const register = vi.fn<(url: string) => Promise<undefined>>(async () => undefined);
     const navigator = { serviceWorker: { register } };
 
     registerShellWorker({ navigator, workerUrl: WORKER, build: '/assets/index-1.js' });
