@@ -98,6 +98,32 @@ describe('carriedJobs', () => {
     });
   });
 
+  it("gives a continued run's jobs the note sandwright continue left on its record", async () => {
+    const note = { text: 'The fixture is stale.', addedAt: '2026-12-07T19:30:00.000Z' };
+    const read = reading({ 'sandwright-fix-login-s1': runRecord({ status: 'incomplete', note }) });
+
+    const [carried] = await carriedJobs({
+      jobs: [job],
+      lineage: { kind: 'continue', runId: 'sandwright-fix-login-s1' },
+      read,
+    });
+
+    expect(carried).toMatchObject({ note });
+  });
+
+  it("doesn't give a retry the note, which was for the run's own next pass", async () => {
+    const note = { text: 'The fixture is stale.', addedAt: '2026-12-07T19:30:00.000Z' };
+    const read = reading({ 'sandwright-fix-login-s1': runRecord({ status: 'failed', note }) });
+
+    const [carried] = await carriedJobs({
+      jobs: [job],
+      lineage: { kind: 'retry', runId: 'sandwright-fix-login-s1' },
+      read,
+    });
+
+    expect(carried).not.toHaveProperty('note');
+  });
+
   it('leaves a fresh job as it was, with no findings', async () => {
     await expect(carriedJobs({ jobs: [job], lineage: null, read: reading({}) })).resolves.toEqual([
       { ...job, findings: [] },

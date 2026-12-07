@@ -11,6 +11,7 @@ import {
   type TrackPassEnd,
   type TrackReview,
   type Earlier,
+  type RunNote,
   type Usage,
 } from '#/shared';
 import { checksPrompt, failedCheckLines, failureOutput, type Failure } from './checks-prompt.ts';
@@ -18,6 +19,7 @@ import { earlierLines } from './earlier-lines.ts';
 import { carryOnPrompt, contextLines, HANDOFF_CAP, withNoteAsk } from './handoff-prompt.ts';
 import { commandFailed, failFirstResult, notFailingFirst, secretFound } from './find-failure.ts';
 import { parseReview } from './parse-review.ts';
+import { withPersonNote } from './person-note.ts';
 import { findingsLines } from './review-prompt.ts';
 import { addUsage } from './sum-usage.ts';
 import type { CheckSession } from './types.ts';
@@ -49,12 +51,21 @@ export const runWithChecks = ({
     handoff?: boolean;
     // What the run or attempt before this one left, for the first pass.
     earlier?: Earlier;
+    // The note sandwright continue gave, for the first pass only.
+    note?: RunNote;
   };
 }): Promise<Outcome> => {
   const reviewed = (reviews: readonly Review[]) => (run.review ? { reviews } : {});
   const asked = (prompt: string) => withNoteAsk({ prompt, limit: run.handoff === true });
-  const carryOn = ({ note, from }: { note: string; from: readonly string[] }) =>
-    carryOnPrompt({ task: run.task, checks: run.checks, note, from });
+  const carryOn = ({
+    note,
+    from,
+    task = run.task,
+  }: {
+    note: string;
+    from: readonly string[];
+    task?: string;
+  }) => carryOnPrompt({ task, checks: run.checks, note, from });
   const pass = async ({
     reason,
     prompt: unasked,
@@ -169,6 +180,7 @@ export const runWithChecks = ({
   };
   const findings = run.findings ?? [];
   const { earlier } = run;
+  const task = withPersonNote({ task: run.task, note: run.note });
   const sections = [
     ...(earlier === undefined ? [] : [earlierLines(earlier)]),
     ...(findings.length === 0 ? [] : [findingsLines(findings)]),
@@ -177,8 +189,9 @@ export const runWithChecks = ({
     reason: findings.length === 0 ? PASS_REASON.first : PASS_REASON.reviewChanges,
     prompt:
       sections.length === 0
-        ? checksPrompt({ task: run.task, checks: run.checks })
+        ? checksPrompt({ task, checks: run.checks })
         : carryOn({
+            task,
             note: earlier?.note ?? '',
             from: sections.flatMap((lines, index) => (index === 0 ? lines : ['', ...lines])),
           }),
