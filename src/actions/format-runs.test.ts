@@ -36,6 +36,15 @@ describe('formatRuns', () => {
     expect(line?.endsWith(`  ${age}`)).toBe(true);
   });
 
+  it('shows the phase of a running run', () => {
+    const [, line] = formatRuns({
+      records: [runRecord({ status: 'running', phase: 'checking' })],
+      now,
+    });
+
+    expect(line).toContain('  running (checking)  ');
+  });
+
   it('shows a resolved run as resolved', () => {
     const [, line] = formatRuns({
       records: [runRecord({ status: 'failed', resolvedAt: '2026-12-05T11:00:00.000Z' })],

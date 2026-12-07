@@ -1,5 +1,5 @@
 import { basename, resolve } from 'node:path';
-import { RUN_STATUS, type RunRecord } from '#/shared';
+import { RUN_STATUS, statusLabel, type RunRecord } from '#/shared';
 import { ATTENTION_STATUSES, NEEDS_ATTENTION } from './constants.ts';
 import type { RunFilter } from './types.ts';
 
@@ -19,6 +19,8 @@ export type RunSummary = Pick<
   | 'commits'
   | 'error'
   | 'prUrl'
+  | 'phase'
+  | 'activity'
 >;
 
 const needsAttention = (record: RunRecord) =>
@@ -61,6 +63,8 @@ export const runSummary = (record: RunRecord): RunSummary => ({
   commits: record.commits,
   error: record.error,
   prUrl: record.prUrl,
+  phase: record.phase,
+  activity: record.activity,
 });
 
 const commitsText = (commits: number) => (commits === 1 ? '1 commit' : `${commits} commits`);
@@ -68,7 +72,7 @@ const commitsText = (commits: number) => (commits === 1 ? '1 commit' : `${commit
 export const formatRun = (run: RunSummary) => {
   const issue = run.issue === null ? '' : ` (issue #${run.issue.number}: ${run.issue.title})`;
   const facts = [
-    `- ${run.id} [${run.status}] ${run.name}${issue}`,
+    `- ${run.id} [${statusLabel(run)}] ${run.name}${issue}`,
     `repo ${basename(run.repo)}`,
     `branch ${run.branch}`,
     run.model,
@@ -80,5 +84,8 @@ export const formatRun = (run: RunSummary) => {
     facts.join(' · '),
     ...(run.error === null ? [] : [`  error: ${run.error}`]),
     ...(run.prUrl === null ? [] : [`  pr: ${run.prUrl}`]),
+    ...(run.status === RUN_STATUS.running && run.activity !== null
+      ? [`  now: ${run.activity}`]
+      : []),
   ].join('\n');
 };

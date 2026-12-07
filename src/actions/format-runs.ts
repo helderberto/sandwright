@@ -1,4 +1,4 @@
-import type { RunRecord } from '#/shared';
+import { statusLabel, type RunRecord } from '#/shared';
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -40,7 +40,7 @@ export const formatRuns = ({
     ['ID', 'STATUS', 'TASK', 'BRANCH', 'AGE'],
     ...records.map((record) => [
       record.id,
-      record.resolvedAt === null ? record.status : 'resolved',
+      record.resolvedAt === null ? statusLabel(record) : 'resolved',
       task(record),
       record.branch,
       age({ from: record.queuedAt, now }),

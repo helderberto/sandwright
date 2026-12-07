@@ -15,6 +15,7 @@ export { isSandwrightBranch } from './is-sandwright-branch.ts';
 export { PlanLimitError } from './plan-limit-error.ts';
 export { redact } from './redact.ts';
 export { redactRecord } from './redact-record.ts';
+export { statusLabel } from './status-label.ts';
 export type {
   Asker,
   CheckStart,
