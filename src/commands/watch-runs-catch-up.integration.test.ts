@@ -1,6 +1,8 @@
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ExecError, type Exec } from '#/exec';
 import { triageRuns, type Outcome, type RunPlan, type RunRecord } from '#/shared';
+import type { Slots } from '#/slots';
 import { it } from '#/test-support';
 import { watchRuns } from './watch-runs.ts';
 
@@ -85,10 +87,12 @@ const watchIn = ({
   tempDir,
   outcome,
   waits,
+  slots = { dir: join(tempDir, 'slots'), max: 1 },
 }: {
   tempDir: string;
   outcome: Outcome;
   waits: number;
+  slots?: Slots;
 }) => {
   const controller = new AbortController();
   const saved = new Map<string, RunRecord>();
@@ -127,7 +131,7 @@ const watchIn = ({
       save,
       controlDir: join(tempDir, 'control'),
       landing: { tools: { gh, git }, secrets: [], merge: false },
-      slots: { dir: join(tempDir, 'slots'), max: 1 },
+      slots,
       landed: vi.fn(),
       pause: { path: join(tempDir, 'pauses', 'claude.json') },
     },
@@ -176,5 +180,30 @@ describe('watchRuns catch-up', () => {
       prUrl: null,
     });
     expect(record && triageRuns({ runs: [record] }).get(record.id)?.attention).toBe(true);
+  });
+
+  it('waits for a machine-wide slot under maxAgents', async ({ tempDir }) => {
+    const slots = { dir: join(tempDir, 'slots'), max: 1, intervalMs: 5 };
+    const otherBatch = join(slots.dir, '0.json');
+    await mkdir(slots.dir, { recursive: true });
+    await writeFile(otherBatch, JSON.stringify({ pid: process.pid, runId: 'other' }));
+    const { done, runner, records } = watchIn({
+      tempDir,
+      outcome: { commits: 1, completed: true },
+      waits: 2,
+      slots,
+    });
+
+    await vi.waitFor(() => {
+      expect(records()).toEqual([
+        expect.objectContaining({ waitingFor: { reason: 'machine', limit: 1 } }),
+      ]);
+    });
+    expect(runner).not.toHaveBeenCalled();
+    await rm(otherBatch);
+    await done;
+
+    expect(runner).toHaveBeenCalledTimes(1);
+    expect(records()).toEqual([expect.objectContaining({ origin: 'pr', status: 'done' })]);
   });
 });
