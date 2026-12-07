@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-07
+
+### Added
+
+- The dashboard shows where a done run is in landing: **Lands when the batch ends** while its batch still runs, then its pull request's number with **open**, **merged** or **not merged**, in words and an icon. The batch header counts the runs waiting to land. See [Dashboard](./docs/dashboard.md#landing).
+- The dashboard's batch header shows how far a batch is, as "2 of 3 done" with a thin bar, its time budget left, and whether it merges or waits for review. A watch batch says it is watching and when it last checked for issues. A finished batch shows its outcome in one line, such as "3 merged · 1 needs attention", and starts collapsed a day after it ended. The header can stop a running batch, or copy `sandwright stop --batch <id>` where the dashboard can't write. See [Dashboard](./docs/dashboard.md).
+- A run's drawer links its issue on GitHub from its header, and lists every attempt at the same task under **Attempts**, newest first, with outcome, time, commits and pull request. Each attempt opens its own drawer, by click or keyboard. See [Dashboard](./docs/dashboard.md).
+
+### Fixed
+
+- The dashboard is quieter for screen readers: one hidden live region announces a run finishing or needing attention, once, instead of a live region on every row. Pull request links are named with what they show, such as "PR #84 open", and the page has a meta description. See [Dashboard](./docs/dashboard.md#accessibility).
+
 ## [0.28.0] - 2026-12-07
 
 ### Added
@@ -345,7 +357,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.28.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/helderberto/sandwright/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/helderberto/sandwright/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/helderberto/sandwright/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/helderberto/sandwright/compare/v0.25.0...v0.26.0
