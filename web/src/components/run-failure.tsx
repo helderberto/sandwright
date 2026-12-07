@@ -5,14 +5,15 @@ import { nextStep, type NextStep } from '@/lib/next-step';
 import type { RunRecord } from '@/lib/types';
 
 import { CopyButton } from './copy-button';
+import { RunErrorCause } from './run-error-cause';
 
-const ErrorBox = ({ error }: { readonly error: string }) => (
+const ErrorBox = ({ run, error }: { readonly run: RunRecord; readonly error: string }) => (
   <div
     role="alert"
     className="flex gap-2.5 rounded-lg border border-status-failed/30 bg-status-failed/8 p-3 text-sm text-status-failed"
   >
     <AlertCircleIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-    <pre className="min-w-0 flex-1 font-sans break-words whitespace-pre-wrap">{error}</pre>
+    <RunErrorCause run={run} />
     <CopyButton value={error} label="Copy error" className="-mt-1 -mr-1 shrink-0" />
   </div>
 );
@@ -48,7 +49,7 @@ export const RunFailure = ({
   }
   return (
     <div className="flex flex-col gap-3">
-      {run.error === null ? null : <ErrorBox error={run.error} />}
+      {run.error === null ? null : <ErrorBox run={run} error={run.error} />}
       {step === null ? null : <NextStepView step={step} />}
       {step === null ? null : (
         <CopyButton

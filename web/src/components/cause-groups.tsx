@@ -6,6 +6,7 @@ import type { RunAction, RunRecord } from '@/lib/types';
 import { ConfirmAction } from './confirm-action';
 import { CopyButton } from './copy-button';
 import { ResolveForm } from './resolve-form';
+import { RunErrorCause } from './run-error-cause';
 
 const allowing = (runs: readonly RunRecord[], action: RunAction) =>
   runs.filter((run) => run.allowedActions.includes(action)).map((run) => run.id);
@@ -53,6 +54,7 @@ const Group = ({
   readonly onBulk: ActOnRuns | null;
 }) => {
   const resolvable = allowing(group.runs, 'resolve');
+  const [first] = group.runs;
   const title = `${group.runs.length} runs, same cause`;
   const commands = groupCommands(group);
   const count = commands === '' ? 0 : commands.split('\n').length;
@@ -71,9 +73,11 @@ const Group = ({
           />
         )}
       </div>
-      <pre className="font-sans text-sm break-words whitespace-pre-wrap text-status-failed">
-        {group.error}
-      </pre>
+      {first === undefined ? null : (
+        <div className="text-status-failed">
+          <RunErrorCause run={first} />
+        </div>
+      )}
       <ul className="flex flex-wrap gap-1.5">
         {group.runs.map((run) => (
           <li key={run.id}>

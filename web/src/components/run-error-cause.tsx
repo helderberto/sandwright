@@ -1,0 +1,29 @@
+import { explainError } from '#/shared';
+
+import type { RunRecord } from '@/lib/types';
+
+// A run's error as its cause and one action. The raw error stays behind Details.
+export const RunErrorCause = ({ run }: { readonly run: RunRecord }) => {
+  if (run.error === null) {
+    return null;
+  }
+  const cause = explainError({ error: run.error, budget: run.batch?.budget, prUrl: run.prUrl });
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
+      <p className="font-semibold break-words whitespace-pre-wrap">{cause.title}</p>
+      {cause.explanation === null ? null : (
+        <p className="text-foreground/80">{cause.explanation}</p>
+      )}
+      <p>
+        <span className="font-medium">Next: </span>
+        <span>{cause.action}</span>
+      </p>
+      {cause.explanation === null ? null : (
+        <details className="text-xs">
+          <summary className="cursor-pointer select-none">Details</summary>
+          <pre className="mt-1 font-mono break-words whitespace-pre-wrap">{run.error}</pre>
+        </details>
+      )}
+    </div>
+  );
+};

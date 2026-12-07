@@ -4,7 +4,13 @@ import { render, screen } from '@/test-support/render';
 import { RunBatch } from './run-batch';
 
 const now = Date.parse('2026-01-10T10:15:00.000Z');
-const batch = { position: 2, size: 8, merge: true, budgetEndsAt: '2026-01-10T11:00:00.000Z' };
+const batch = {
+  position: 2,
+  size: 8,
+  merge: true,
+  budgetEndsAt: '2026-01-10T11:00:00.000Z',
+  budget: null,
+};
 
 describe('RunBatch', () => {
   it("shows the run's place in its batch and the budget left", () => {
