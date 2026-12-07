@@ -3,6 +3,7 @@ import { ALLOWED_HOSTNAMES, LOG_LINES } from './constants.ts';
 
 export type Route =
   | { readonly kind: 'health' }
+  | { readonly kind: 'machine' }
   | { readonly kind: 'runs' }
   | { readonly kind: 'events' }
   | { readonly kind: 'log'; readonly id: string; readonly lines: number }
@@ -53,6 +54,9 @@ const decode = (text: string) => {
 const apiRoute = (url: URL): Route => {
   if (url.pathname === '/api/health') {
     return { kind: 'health' };
+  }
+  if (url.pathname === '/api/machine') {
+    return { kind: 'machine' };
   }
   if (url.pathname === '/api/runs') {
     return { kind: 'runs' };

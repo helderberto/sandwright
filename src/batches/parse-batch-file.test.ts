@@ -31,6 +31,12 @@ describe('parseBatchFile', () => {
     expect(parseBatchFile(value)).toBeNull();
   });
 
+  it('keeps the next check of a watch, and reads a batch without one', () => {
+    const checking = { ...batch, nextCheckAt: '2026-12-05T09:35:00.000Z' };
+    expect(parseBatchFile(checking)).toEqual(checking);
+    expect(parseBatchFile({ ...batch, nextCheckAt: undefined })).toEqual(batch);
+  });
+
   it('drops a malformed resume, keeping the batch', () => {
     expect(parseBatchFile({ ...batch, resume: { count: 'x' } })).toEqual({
       ...batch,

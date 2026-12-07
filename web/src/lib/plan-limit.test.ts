@@ -1,6 +1,6 @@
 import { makeRun } from '@/test-support/make-run';
 
-import { pausedText, planLimitNotice } from './plan-limit';
+import { pausedText, planLimitNotice, planStatus } from './plan-limit';
 
 const paused = (resumesAt: string | null) =>
   makeRun({ status: 'paused', finishedAt: null, resumesAt });
@@ -40,5 +40,20 @@ describe('planLimitNotice', () => {
 
   it('says nothing when no run is paused', () => {
     expect(planLimitNotice([makeRun({ status: 'failed' })], 'UTC')).toBeNull();
+  });
+});
+
+describe('planStatus', () => {
+  it('gives the earliest resume time while runs are paused', () => {
+    const runs = [paused('2026-12-07T19:00:00.000Z'), paused('2026-12-07T18:00:00.000Z')];
+    expect(planStatus(runs, 'UTC')).toBe('Plan limit · resumes 18:00');
+  });
+
+  it('says it retries without a resume time', () => {
+    expect(planStatus([paused(null)], 'UTC')).toBe('Plan limit · retrying every 15 minutes');
+  });
+
+  it('gives nothing with no run paused', () => {
+    expect(planStatus([makeRun({ status: 'running' })], 'UTC')).toBeNull();
   });
 });

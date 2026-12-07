@@ -12,4 +12,12 @@ describe('ShortcutsDialog', () => {
       expect(group.getByText(key)).toBeInTheDocument();
     });
   });
+
+  it('lists the key that collapses the projects rail', () => {
+    render(<ShortcutsDialog open onOpenChange={() => undefined} />);
+
+    const group = within(screen.getByRole('region', { name: 'Dashboard' }));
+    expect(group.getByText('Collapse or expand the projects rail')).toBeInTheDocument();
+    expect(group.getByText('b')).toBeInTheDocument();
+  });
 });

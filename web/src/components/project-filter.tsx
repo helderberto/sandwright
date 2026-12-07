@@ -1,6 +1,6 @@
 import { ChevronDownIcon } from 'lucide-react';
 
-import type { Project } from '@/lib/projects';
+import type { Project } from '@/lib/project-labels';
 
 // Hidden with a single repo, since there is nothing to choose between.
 export const ProjectFilter = ({

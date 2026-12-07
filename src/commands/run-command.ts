@@ -171,6 +171,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
             budget,
             log: console.log,
             warn: console.warn,
+            onNextCheck: batch.nextCheck,
           },
           context,
         })

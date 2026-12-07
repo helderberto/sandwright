@@ -21,6 +21,7 @@ export interface DashboardControls {
   readonly openRun: (id: string) => void;
   readonly setTab: (tab: string) => void;
   readonly toggleFollow: () => void;
+  readonly toggleRail: () => void;
   readonly setHelpOpen: (open: boolean) => void;
   readonly announce: (message: string) => void;
   // Null when the page can't write, as in LAN mode.
@@ -72,6 +73,7 @@ const perform = (controls: DashboardControls, action: ShortcutAction): boolean =
       controls.searchRef.current?.focus();
     },
     follow: controls.toggleFollow,
+    'toggle-rail': controls.toggleRail,
     'copy-branch': () => {
       if (cursor !== null) {
         navigator.clipboard.writeText(cursor.branch).then(

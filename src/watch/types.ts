@@ -31,4 +31,6 @@ export interface WatchOptions<R> {
   readonly signal: AbortSignal;
   readonly warn: (message: string) => void;
   readonly sleep?: Sleep;
+  // Told the time of the next check before each wait, so the dashboard can show it.
+  readonly onNextCheck?: (at: string) => void;
 }

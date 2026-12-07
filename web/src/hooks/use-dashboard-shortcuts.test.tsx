@@ -37,6 +37,7 @@ const setup = ({
     openRun: vi.fn(),
     setTab: vi.fn(),
     toggleFollow: vi.fn(),
+    toggleRail: vi.fn(),
     setHelpOpen: vi.fn(),
     announce: vi.fn(),
     act: canWrite ? act : null,
@@ -45,7 +46,7 @@ const setup = ({
   renderHook(() => {
     useDashboardShortcuts(controls);
   });
-  return { user: userEvent.setup(), act, resolve };
+  return { user: userEvent.setup(), act, resolve, toggleRail: controls.toggleRail };
 };
 
 describe('run action shortcuts', () => {
@@ -99,5 +100,15 @@ describe('run action shortcuts', () => {
       expect(act).not.toHaveBeenCalled();
       expect(resolve).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('rail shortcut', () => {
+  it('b collapses or expands the projects rail', async () => {
+    const { user, toggleRail } = setup();
+
+    await user.keyboard('b');
+
+    expect(toggleRail).toHaveBeenCalledTimes(1);
   });
 });

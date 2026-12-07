@@ -18,7 +18,7 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
 - **The summary** counts runs that are running, queued, done, and need attention. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, and what the runs needing attention are.
 - **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one. While a run is running, it also shows its phase and, while the agent works, its latest step, as [Phases](#phases) explains. A queued run says what it waits for.
 - **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues.
-- **The projects sidebar**, or **the Project menu** on a narrow screen, shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path. A link to a repo with no runs says so, with a link to all projects.
+- **The projects rail**, or **the Project menu** on a narrow screen, shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path. A link to a repo with no runs says so, with a link to all projects. [The projects rail](#the-projects-rail) says what else it shows.
 - **A run's drawer** opens on click. It shows what you need to judge the run:
   - **The error**, as its cause and one recommended action, from [the table of causes](#what-an-error-means). **Details** opens the raw error, and a button copies all of it.
   - **Next step**, for a run that needs attention: the command to run, with a copy button, and `sandwright discard <id>`. It offers only what the run allows, as `sandwright runs` lists:
@@ -46,6 +46,39 @@ $1 each time the agent was started, with why: the first pass, a check that faile
 <img alt="A run's drawer beside the list: links, work so far, batch, details, and its log as steps" src="./assets/screenshots/dashboard-drawer-dark.png">
 
 Runs started before this version show no batch, work, usage or passes: their records don't hold them.
+
+### The projects rail
+
+The rail answers what you open the dashboard to learn: which project needs you, what's working, and whether the machine is full.
+
+- **The machine strip**, at the top, shows the agents running against `maxAgents` as a meter: "2 of 4 running". Without `maxAgents` it shows the running count. While the Claude plan limit pauses runs, it adds "Plan limit · resumes 18:00".
+- **All projects** comes first, with its totals: "2 running · 9 need you".
+- **The groups** follow, each shown only when it has projects:
+  1. **Needs you:** projects with runs needing attention, the most first.
+  2. **Active:** running, queued, watching or paused.
+  3. **Idle:** the rest, the latest active first.
+  4. **Quiet:** no activity for 7 days, behind a "Quiet (n)" button.
+
+Each project's card shows:
+
+- **A badge:** two letters, coloured from the palette by the repo's path, so a project keeps its colour everywhere and follows the theme.
+- **Its name and state:** Running, with the live pulse, Queued, Watching, Paused, Needs you, or Idle.
+- **One state line:**
+
+  | State | Line |
+  |---|---|
+  | Running | "2 agents · checking", with the agents' [phases](#phases) |
+  | Queued | "3 queued" |
+  | Watching | "next check in 4m", while `sandwright run --issues --watch` runs for it |
+  | Paused | "until 18:00", when the plan limit resets |
+  | Needs you | "8 runs, 3 causes" |
+  | Idle | "#84 merged · 1h ago", or "no runs yet" |
+
+- **The outcome strip:** its last 12 finished runs, oldest first, as marks: merged, done, needs attention or stopped. Each has its own shape, and the strip reads as text to a screen reader, such as "Last 3 runs: merged, done, stopped".
+
+Clicking **Needs you** opens the project on the Needs attention tab.
+
+The button at the top, or `b`, collapses the rail to its badges, about 4rem wide. Each badge counts its runs needing you, or else its agents running. The browser keeps the choice.
 
 ### View URLs
 
@@ -133,7 +166,7 @@ flowchart TD
     latest -- no --> earlier["An earlier try of the latest"]
 ```
 
-One function decides it: `triageRuns`, in `src/shared/`. The summary, the tab counts, the projects sidebar, notifications, the tab's title, `sandwright runs` and `sandwright mcp` all use it, so they agree. It reads only what the run records hold, and the dashboard server never asks GitHub about an issue. A run whose fix landed outside sandwright still needs you to resolve it.
+One function decides it: `triageRuns`, in `src/shared/`. The summary, the tab counts, the projects rail, notifications, the tab's title, `sandwright runs` and `sandwright mcp` all use it, so they agree. It reads only what the run records hold, and the dashboard server never asks GitHub about an issue. A run whose fix landed outside sandwright still needs you to resolve it.
 
 ### Notifications and sound
 
@@ -164,6 +197,7 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 | `t` | cycle the appearance: System, Light, Dark |
 | `n` | notifications on or off |
 | `m` | sound on or off |
+| `b` | collapse or expand the projects rail |
 | `s` | stop the selected run |
 | `r` | retry it |
 | `C` | continue it |
@@ -269,6 +303,7 @@ flowchart LR
 | Request | Answer |
 |---|---|
 | `GET /api/health` | `{ "ok": true, "version": "…", "installed": "…", "outdated": false }`: the running version, the installed one, and whether they differ |
+| `GET /api/machine` | `{ "maxAgents": 4, "watches": [{ "batchId", "nextCheckAt" }] }`: the machine's agent cap, or `null`, and each live watch with its next check for ready issues |
 | `GET /api/runs` | `{ "runs": [...] }`, newest first, each with the `allowedActions` it allows now, and its `triage`: whether it needs `attention`, its `earlier` tries, and what it's `supersededBy` |
 | `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |
 | `GET /api/runs/<id>/work` | `{ "work": { "baseBranch", "commits": [{ "sha", "subject" }], "files", "added", "removed" } }`, masked, or `{ "work": null }` when git can't tell |

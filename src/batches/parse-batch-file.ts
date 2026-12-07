@@ -71,5 +71,6 @@ export const parseBatchFile = (value: unknown): BatchFile | null => {
     endedAt: batch.endedAt,
     resumedAt: batch.resumedAt,
     resume: parseResume(value.resume),
+    nextCheckAt: isString(value.nextCheckAt) ? value.nextCheckAt : null,
   };
 };

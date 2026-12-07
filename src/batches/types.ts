@@ -35,4 +35,6 @@ export interface BatchFile {
   readonly resumedAt: string | null;
   // Set when sandwright resume started this batch.
   readonly resume: RunResume | null;
+  // A watch's next check for ready issues, while it waits.
+  readonly nextCheckAt: string | null;
 }

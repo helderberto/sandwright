@@ -1,6 +1,6 @@
 import { App } from '@/app';
+import { RAIL_KEY } from '@/hooks/use-rail-collapsed';
 import { useRuns } from '@/hooks/use-runs';
-import { projectsFrom } from '@/lib/projects';
 import type { RunRecord } from '@/lib/types';
 import { makeRun } from '@/test-support/make-run';
 import { render, screen, within } from '@/test-support/render';
@@ -12,19 +12,16 @@ vi.mock('@/hooks/use-runs');
 const NOW = Date.parse('2026-01-10T12:00:00.000Z');
 const CORPORE = '/Users/me/code/corpore';
 const WEB = '/Users/me/code/web';
-const DONE = {
-  queuedAt: '2026-01-10T11:00:00.000Z',
-  startedAt: '2026-01-10T11:00:00.000Z',
-  finishedAt: '2026-01-10T11:55:00.000Z',
-};
+const OLD = '/Users/me/code/old';
+const at = (iso: string) => ({ queuedAt: iso, startedAt: iso, finishedAt: iso });
+const DONE = at('2026-01-10T11:55:00.000Z');
 
 const RUNS: readonly RunRecord[] = [
-  makeRun({ id: 'c1', batchId: 'b1', repo: CORPORE, name: 'login.md', status: 'running' }),
-  makeRun({ id: 'c2', batchId: 'b1', repo: CORPORE, name: 'search.md', ...DONE }),
-  makeRun({ id: 'c3', batchId: 'b1', repo: CORPORE, name: 'billing.md', status: 'failed' }),
-  makeRun({ id: 'c4', batchId: 'b1', repo: CORPORE, name: 'export.md', status: 'queued' }),
-  makeRun({ id: 'w1', batchId: 'b2', repo: WEB, name: 'footer.md', ...DONE }),
-].map((run) => ({ ...run, finishedAt: run.status === 'done' ? run.finishedAt : null }));
+  makeRun({ id: 'c1', repo: CORPORE, name: 'login.md', status: 'running', finishedAt: null }),
+  makeRun({ id: 'c2', repo: CORPORE, name: 'billing.md', status: 'failed', error: 'x', ...DONE }),
+  makeRun({ id: 'w1', repo: WEB, name: 'footer.md', ...DONE }),
+  makeRun({ id: 'o1', repo: OLD, name: 'legacy.md', ...at('2026-01-01T10:00:00.000Z') }),
+];
 
 const showWidth = (wide: boolean) => {
   vi.stubGlobal(
@@ -37,16 +34,24 @@ const showWidth = (wide: boolean) => {
   );
 };
 
-const renderSidebar = (runs: readonly RunRecord[], value: string | null = null) => {
-  const onChange = vi.fn();
+const renderSidebar = ({
+  runs = RUNS,
+  value = null,
+  collapsed = false,
+}: { runs?: readonly RunRecord[]; value?: string | null; collapsed?: boolean } = {}) => {
+  const onView = vi.fn();
+  const toggle = vi.fn();
   return {
-    onChange,
+    onView,
+    toggle,
     ...render(
       <ProjectSidebar
-        projects={projectsFrom(runs, NOW)}
+        runs={runs}
+        rail={{ machine: { maxAgents: 4, watches: [] }, collapsed, toggle }}
         value={value}
         now={NOW}
-        onChange={onChange}
+        timeZone="UTC"
+        onView={onView}
       />,
     ),
   };
@@ -54,7 +59,7 @@ const renderSidebar = (runs: readonly RunRecord[], value: string | null = null) 
 
 const nav = () => screen.getByRole('navigation', { name: 'Projects' });
 
-const project = (name: string) => within(nav()).getByRole('link', { name: new RegExp(name) });
+const project = (name: string) => within(nav()).getByRole('link', { name: new RegExp(`^${name}`) });
 
 beforeEach(() => {
   showWidth(true);
@@ -62,89 +67,123 @@ beforeEach(() => {
 
 describe('ProjectSidebar', () => {
   describe('Rendering', () => {
-    it('lists All projects first, then each project', () => {
-      renderSidebar(RUNS);
+    it('shows the machine strip', () => {
+      renderSidebar();
+      expect(within(nav()).getByText('1 of 4 running')).toBeInTheDocument();
+    });
+
+    it('lists All projects first with its totals, then the groups in order', () => {
+      renderSidebar();
+      expect(project('All projects')).toHaveTextContent('1 running · 1 needs you');
       expect(
         within(nav())
-          .getAllByRole('link')
-          .map((link) => link.textContent),
-      ).toEqual([
-        'All projects',
-        expect.stringContaining('corpore'),
-        expect.stringContaining('web'),
-      ]);
+          .getAllByRole('heading')
+          .map((heading) => heading.textContent),
+      ).toEqual(['Needs you', 'Idle']);
     });
 
-    it('shows counts, batch progress and last activity', () => {
-      renderSidebar(RUNS);
-      const corpore = within(project('corpore'));
-      expect(corpore.getByText('1 running')).toBeInTheDocument();
-      expect(corpore.getByText('1 queued')).toBeInTheDocument();
-      expect(corpore.getByText('1 needs attention')).toBeInTheDocument();
-      expect(corpore.getByText('2 of 4 in batch')).toBeInTheDocument();
-      expect(corpore.getByText('just now')).toBeInTheDocument();
-      expect(within(project('web')).getByText('5m ago')).toBeInTheDocument();
-    });
-
-    it('marks a project with a live dot while anything runs', () => {
-      renderSidebar(RUNS);
-      expect(within(project('corpore')).getByRole('img', { name: 'Live' })).toBeInTheDocument();
-      expect(within(project('web')).queryByRole('img', { name: 'Live' })).not.toBeInTheDocument();
+    it('keeps Quiet projects collapsed behind their count', () => {
+      renderSidebar();
+      expect(within(nav()).getByRole('button', { name: 'Quiet (1)' })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      );
+      expect(within(nav()).queryByRole('link', { name: /^old/ })).not.toBeInTheDocument();
     });
 
     it('marks the chosen project as current', () => {
-      renderSidebar(RUNS, WEB);
+      renderSidebar({ value: WEB });
       expect(project('web')).toHaveAttribute('aria-current', 'page');
       expect(project('All projects')).not.toHaveAttribute('aria-current');
     });
 
     it('marks All projects as current with none chosen', () => {
-      renderSidebar(RUNS);
+      renderSidebar();
       expect(project('All projects')).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('shows badges with their counts when collapsed', () => {
+      renderSidebar({ collapsed: true });
+      expect(project('corpore')).toHaveAccessibleName('corpore, Needs you, 1');
+      expect(within(nav()).getByRole('button', { name: 'Expand projects' })).toBeInTheDocument();
     });
   });
 
   describe('User Interactions', () => {
     it('reports the chosen project', async () => {
-      const { user, onChange } = renderSidebar(RUNS);
+      const { user, onView } = renderSidebar();
       await user.click(project('web'));
-      expect(onChange).toHaveBeenCalledWith(WEB);
+      expect(onView).toHaveBeenCalledWith({ project: WEB });
     });
 
     it('reports All projects as no project', async () => {
-      const { user, onChange } = renderSidebar(RUNS, WEB);
+      const { user, onView } = renderSidebar({ value: WEB });
       await user.click(project('All projects'));
-      expect(onChange).toHaveBeenCalledWith(null);
+      expect(onView).toHaveBeenCalledWith({ project: null });
+    });
+
+    it('opens the Quiet group', async () => {
+      const { user } = renderSidebar();
+      await user.click(within(nav()).getByRole('button', { name: 'Quiet (1)' }));
+      expect(project('old')).toBeInTheDocument();
+    });
+
+    it('collapses from its button', async () => {
+      const { user, toggle } = renderSidebar();
+      await user.click(within(nav()).getByRole('button', { name: 'Collapse projects' }));
+      expect(toggle).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('Edge Cases', () => {
     it('is hidden with a single repo', () => {
-      renderSidebar(RUNS.filter((run) => run.repo === CORPORE));
+      renderSidebar({ runs: RUNS.filter((run) => run.repo === CORPORE) });
       expect(screen.queryByRole('navigation', { name: 'Projects' })).not.toBeInTheDocument();
+    });
+
+    it('shows the Quiet group open when the chosen project is quiet', () => {
+      renderSidebar({ value: OLD });
+      expect(project('old')).toHaveAttribute('aria-current', 'page');
     });
   });
 });
 
 describe('ProjectSidebar in the dashboard', () => {
-  const summary = () => within(screen.getByRole('region', { name: 'Summary' }));
-
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOW);
     window.history.replaceState(null, '', '/');
+    window.localStorage.removeItem(RAIL_KEY);
     vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live' });
   });
 
-  it('filters the list and summary through the project filter', async () => {
+  it('filters the list through the project filter', async () => {
     const { user } = render(<App />);
     await user.click(project('web'));
 
     expect(screen.getByText('footer.md')).toBeInTheDocument();
     expect(screen.queryByText('login.md')).not.toBeInTheDocument();
-    expect(summary().queryByText('1 failed')).not.toBeInTheDocument();
     expect(new URLSearchParams(window.location.search).get('project')).toBe(WEB);
-    expect(project('web')).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('opens a project on Needs attention from its Needs you pill', async () => {
+    const { user } = render(<App />);
+    await user.click(within(nav()).getByRole('link', { name: /^Needs you: open corpore/ }));
+
+    const params = new URLSearchParams(window.location.search);
+    expect(params.get('project')).toBe(CORPORE);
+    expect(params.get('tab')).toBe('attention');
+  });
+
+  it('keeps the rail collapsed across a reload, and b toggles it', async () => {
+    const { user, unmount } = render(<App />);
+    await user.click(within(nav()).getByRole('button', { name: 'Collapse projects' }));
+    unmount();
+
+    const reloaded = render(<App />);
+    expect(within(nav()).getByRole('button', { name: 'Expand projects' })).toBeInTheDocument();
+    await reloaded.user.keyboard('b');
+    expect(within(nav()).getByRole('button', { name: 'Collapse projects' })).toBeInTheDocument();
   });
 
   it("replaces the toolbar's Project menu on wide screens", () => {

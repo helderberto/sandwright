@@ -24,6 +24,7 @@ import { useHealth } from '@/hooks/use-health';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useNotificationSettings } from '@/hooks/use-notification-settings';
 import { useNow } from '@/hooks/use-now';
+import { useRail } from '@/hooks/use-rail';
 import { useRunNotifications } from '@/hooks/use-run-notifications';
 import { useRuns } from '@/hooks/use-runs';
 import { useTheme } from '@/hooks/use-theme';
@@ -31,13 +32,14 @@ import { useToasts } from '@/hooks/use-toasts';
 import { useViewState } from '@/hooks/use-view-state';
 import { attentionCount } from '@/lib/notify';
 import { createAct, createBulk, createResolve, readCsrfToken } from '@/lib/run-actions';
-import { filterByProject, listProjects, projectsFrom } from '@/lib/projects';
+import { filterByProject, listProjects } from '@/lib/projects';
 import { filterRuns, groupByBatch, isRunTab, repoName, RUN_TABS, tabCounts } from '@/lib/runs';
 import { toQuery } from '@/lib/view-state';
 
 export const App = () => {
   const { runs, connection } = useRuns();
   const health = useHealth();
+  const rail = useRail();
   const theme = useTheme();
   const notifications = useNotificationSettings();
   const toaster = useToasts();
@@ -104,6 +106,7 @@ export const App = () => {
     toggleFollow: () => {
       setFollow((on) => !on);
     },
+    toggleRail: rail.toggle,
     setHelpOpen,
     announce,
     act: onAct,
@@ -118,14 +121,13 @@ export const App = () => {
         <PlanLimitBanner runs={runs ?? []} />
         {runs === null ? null : <NotifyPrompt settings={notifications} />}
         <div className="flex flex-col gap-6 md:flex-row md:items-start">
-          {wide ? (
-            <ProjectSidebar
-              projects={projectsFrom(runs ?? [], now)}
-              value={project}
-              now={now}
-              onChange={setProject}
-            />
-          ) : null}
+          <ProjectSidebar
+            runs={runs ?? []}
+            rail={rail}
+            value={project}
+            now={now}
+            onView={changeView}
+          />
           <div className="flex min-w-0 flex-1 flex-col gap-6">
             {blocked ? <ErrorState unauthorized={connection === 'unauthorized'} /> : null}
             {!blocked && runs === null ? <SummarySkeleton /> : null}

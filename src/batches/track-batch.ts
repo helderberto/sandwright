@@ -45,6 +45,7 @@ export const trackBatch = ({
     landed: (runIds: readonly string[]) => update((saved) => withLanded({ batch: saved, runIds })),
     stop: () => update((saved) => ({ ...saved, stopped: true })),
     end: () => update((saved) => ({ ...saved, endedAt: now() })),
+    nextCheck: (at: string) => update((saved) => ({ ...saved, nextCheckAt: at })),
   };
 };
 
