@@ -23,6 +23,7 @@ export const newBatch = ({
   stopped: false,
   endedAt: null,
   resumedAt: null,
+  nextCheckAt: null,
 });
 
 export const taskStatus = (record: RunRecord): TaskStatus => {

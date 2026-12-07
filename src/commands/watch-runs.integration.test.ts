@@ -35,6 +35,7 @@ const watchIn = ({ tempDir, gh }: { tempDir: string; gh: ReturnType<typeof fakeE
   const controller = new AbortController();
   const save = vi.fn<(record: RunRecord) => Promise<void>>(async () => {});
   const warn = vi.fn();
+  const onNextCheck = vi.fn();
   const runner = vi.fn(async () => ({ commits: 0, completed: true }));
   // The first wait lasts until a run finishes. The second stops the watch.
   const sleep = vi.fn(async ({ signal }: { ms: number; signal: AbortSignal }) => {
@@ -60,6 +61,7 @@ const watchIn = ({ tempDir, gh }: { tempDir: string; gh: ReturnType<typeof fakeE
       log: vi.fn(),
       warn,
       sleep,
+      onNextCheck,
     },
     context: {
       runner,
@@ -72,7 +74,7 @@ const watchIn = ({ tempDir, gh }: { tempDir: string; gh: ReturnType<typeof fakeE
       pause: { path: join(tempDir, 'pauses', 'claude.json') },
     },
   });
-  return { done, save, warn, runner };
+  return { done, save, warn, runner, onNextCheck };
 };
 
 describe('watchRuns', () => {
@@ -96,6 +98,19 @@ describe('watchRuns', () => {
         issue: { number: 7, title: 'Add watch' },
       }),
     );
+  });
+
+  it('passes on when it checks next', async ({ tempDir }) => {
+    const gh = fakeExec({
+      [`issue list --state open --limit 300 --json ${FIELDS}`]: JSON.stringify([issue]),
+      [PULLS]: '[]',
+      [`issue view 7 --json ${FIELDS}`]: JSON.stringify(issue),
+    });
+
+    const { done, onNextCheck } = watchIn({ tempDir, gh });
+    await done;
+
+    expect(onNextCheck).toHaveBeenCalledWith(expect.any(String));
   });
 
   it('warns about an issue it could not start, and keeps watching', async ({ tempDir }) => {

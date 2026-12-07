@@ -17,6 +17,7 @@ interface WatchInput {
   readonly log: (message: string) => void;
   readonly warn: (message: string) => void;
   readonly sleep?: Sleep;
+  readonly onNextCheck?: (at: string) => void;
 }
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -99,6 +100,7 @@ export const watchRuns = async ({
     signal: context.signal,
     warn: watch.warn,
     ...(watch.sleep === undefined ? {} : { sleep: watch.sleep }),
+    ...(watch.onNextCheck === undefined ? {} : { onNextCheck: watch.onNextCheck }),
   });
   return results.filter((result): result is RunReport => !(result instanceof Error));
 };

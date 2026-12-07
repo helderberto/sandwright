@@ -50,6 +50,16 @@ describe('trackBatch', () => {
     });
   });
 
+  it('records when a watch checks next', async ({ tempDir }) => {
+    const tracker = trackBatch({ dir: tempDir, batch, warn: vi.fn(), now });
+
+    tracker.nextCheck('2026-12-05T10:05:00.000Z');
+
+    expect(await readBatch({ dir: tempDir, id: batch.id })).toMatchObject({
+      nextCheckAt: '2026-12-05T10:05:00.000Z',
+    });
+  });
+
   it('warns, never throws, when the batch file cannot be written', async ({ tempDir }) => {
     const warn = vi.fn();
     const notAFolder = join(tempDir, 'file');

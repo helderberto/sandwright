@@ -74,7 +74,9 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
       attempts: state.attempts,
     }).slice(0, Math.max(0, limit - state.running.length));
     const running = [...state.running, ...picks.map(launch)];
-    const event = await nextEvent({ ms: paused ? msUntilNextDay(now) : pollMs, running });
+    const ms = paused ? msUntilNextDay(now) : pollMs;
+    options.onNextCheck?.(new Date(now.getTime() + ms).toISOString());
+    const event = await nextEvent({ ms, running });
     if (event === null) {
       return step({ ...state, running });
     }

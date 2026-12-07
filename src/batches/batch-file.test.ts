@@ -22,6 +22,7 @@ describe('newBatch', () => {
       stopped: false,
       endedAt: null,
       resumedAt: null,
+      nextCheckAt: null,
       updatedAt: '2026-12-05T09:30:00.000Z',
     });
   });
