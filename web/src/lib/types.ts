@@ -30,6 +30,16 @@ export interface Usage {
   readonly outputTokens: number;
 }
 
+export type PassReason = 'first' | 'check-failed' | 'continue';
+
+export interface RunPass {
+  readonly number: number;
+  readonly reason: PassReason;
+  readonly prompt: string;
+  readonly startedAt: string;
+  readonly endedAt: string | null;
+}
+
 // Mirrors the record `sandwright dashboard` serves; keep it in step with the back end.
 export interface RunRecord {
   readonly id: string;
@@ -56,6 +66,8 @@ export interface RunRecord {
   readonly batch: RunBatch | null;
   readonly lineage: RunLineage | null;
   readonly usage: Usage | null;
+  readonly currentPass: number | null;
+  readonly passes: readonly RunPass[];
 }
 
 export interface RunsPayload {
