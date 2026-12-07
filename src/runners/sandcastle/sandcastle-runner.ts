@@ -6,6 +6,7 @@ import type { Job, Runner, SandboxKind } from '#/shared';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
 import { runWithChecks } from './run-with-checks.ts';
+import { sumUsage } from './sum-usage.ts';
 
 export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<
   SandboxKind,
@@ -93,6 +94,17 @@ const abortable = <T>({ signal, work }: { signal: AbortSignal; work: Promise<T> 
     work.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
   });
 
+// Run in the sandbox, so the diff never leaves it except as a file and line.
+const BRANCH_DIFF = 'git diff --no-ext-diff --no-textconv --no-color --unified=0';
+
+const stdout = async (result: Promise<{ exitCode: number; stdout: string; stderr: string }>) => {
+  const { exitCode, stdout: out, stderr } = await result;
+  if (exitCode !== 0) {
+    throw new Error(stderr.trim());
+  }
+  return out;
+};
+
 const log = ({ job, text }: { job: Job; text: string }) => appendFile(job.logPath, text);
 
 // With checks, one sandbox lives for the whole run: the agent's passes and the checks share it.
@@ -100,10 +112,12 @@ const runChecked = async ({
   job,
   sandbox,
   signal,
+  secrets,
 }: {
   job: Job;
   sandbox: ReturnType<(typeof SANDBOX_PROVIDERS)[SandboxKind]>;
   signal: AbortSignal;
+  secrets: readonly string[];
 }) => {
   const options = toSandcastleOptions(job);
   const agent = claudeCode(job.model, options.agent);
@@ -117,6 +131,7 @@ const runChecked = async ({
     timeouts: options.run.timeouts,
   });
   try {
+    const base = (await stdout(session.exec('git rev-parse HEAD'))).trim();
     return await runWithChecks({
       session: {
         run: async ({ prompt, maxIterations }) => {
@@ -133,6 +148,7 @@ const runChecked = async ({
             iterations: result.iterations.length,
             commits: result.commits.length,
             completed: result.completionSignal !== undefined,
+            usage: sumUsage(result.iterations),
           };
         },
         exec: async (command) => {
@@ -142,8 +158,10 @@ const runChecked = async ({
           await log({ job, text: `${output}\nsandwright: exit ${result.exitCode}: ${command}\n` });
           return { exitCode: result.exitCode, output };
         },
+        diff: () =>
+          abortable({ signal, work: stdout(session.exec(`${BRANCH_DIFF} ${base} HEAD`)) }),
       },
-      run: { task, checks: job.checks, maxIterations: job.maxIterations },
+      run: { task, checks: job.checks, maxIterations: job.maxIterations, secrets },
     });
   } finally {
     await session.close();
@@ -159,7 +177,7 @@ export const createSandcastleRunner =
       mounts: options.mounts,
     });
     if (job.checks.length > 0) {
-      return runChecked({ job, sandbox, signal });
+      return runChecked({ job, sandbox, signal, secrets: Object.values(secrets) });
     }
     const result = await run({
       ...options.run,
@@ -167,5 +185,9 @@ export const createSandcastleRunner =
       sandbox,
       signal,
     });
-    return { commits: result.commits.length, completed: result.completionSignal !== undefined };
+    return {
+      commits: result.commits.length,
+      completed: result.completionSignal !== undefined,
+      usage: sumUsage(result.iterations),
+    };
   };

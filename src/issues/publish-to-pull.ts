@@ -1,0 +1,33 @@
+import type { Exec } from '#/exec';
+import { checkBranch } from '#/merge';
+import type { IssueRef, PullRef } from '#/shared';
+import { READY_LABEL } from './constants.ts';
+
+// Updates an adopted pull request: a push to its own branch, never a second pull request.
+export const publishToPull = async ({
+  tools,
+  run,
+}: {
+  tools: { gh: Exec; git: Exec };
+  run: { pull: PullRef; issue: IssueRef; secrets: readonly string[] };
+}) => {
+  const { pull, issue } = run;
+  await checkBranch({
+    git: tools.git,
+    branch: pull.branch,
+    secrets: run.secrets,
+    then: 'push it yourself',
+  });
+  const log = await tools.git(['log', '--format=%s', `origin/${pull.branch}..${pull.branch}`]);
+  const subjects = log.split('\n').filter((line) => line !== '');
+  await tools.git(['push', 'origin', pull.branch]);
+  await tools.gh([
+    'pr',
+    'comment',
+    String(pull.number),
+    '--body',
+    `sandwright picked this up again and pushed ${subjects.length} commits:\n\n${subjects.map((subject) => `- ${subject}`).join('\n')}`,
+  ]);
+  await tools.gh(['issue', 'edit', String(issue.number), '--remove-label', READY_LABEL]);
+  return pull.url;
+};

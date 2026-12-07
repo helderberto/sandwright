@@ -1,9 +1,33 @@
 import { fileURLToPath } from 'node:url';
 
 export const READY_LABEL = 'agent-ready';
-export const ISSUE_FIELDS = 'number,title,body,labels,blockedBy,parent';
+export const ISSUE_FIELDS = 'number,title,body,url,labels,blockedBy,parent';
 export const SPEC_FIELDS = 'number,title,body,comments';
 export const LIST_LIMIT = '300';
+export const PULL_FIELDS =
+  'number,url,headRefName,state,isDraft,isCrossRepository,closingIssuesReferences';
+export const CONTEXT_FIELDS = 'baseRefName,mergeable,commits,files,statusCheckRollup,reviews';
+// People with write access to the repo. Anyone else's review text is untrusted input.
+export const TRUSTED_ASSOCIATIONS: readonly string[] = ['OWNER', 'MEMBER', 'COLLABORATOR'];
+export const THREADS_QUERY = `query($owner: String!, $repo: String!, $number: Int!) {
+  repository(owner: $owner, name: $repo) {
+    pullRequest(number: $number) {
+      reviewThreads(first: 100) {
+        nodes { isResolved path line comments(first: 50) { nodes { author { login } authorAssociation body } } }
+      }
+    }
+  }
+}`;
+export const FAILED_CONCLUSIONS: readonly string[] = [
+  'FAILURE',
+  'TIMED_OUT',
+  'CANCELLED',
+  'ACTION_REQUIRED',
+  'STARTUP_FAILURE',
+  'ERROR',
+];
+export const LOG_TAIL_LINES = 50;
 export const NO_SPEC = 'This issue has no parent spec.';
 export const PROJECT_ISSUE_PROMPT = '.sandwright/issue-prompt.md';
 export const BUILT_IN_ISSUE_PROMPT = fileURLToPath(new URL('./issue-prompt.md', import.meta.url));
+export const PULL_PROMPT = fileURLToPath(new URL('./pull-prompt.md', import.meta.url));

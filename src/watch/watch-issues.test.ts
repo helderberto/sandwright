@@ -101,7 +101,7 @@ describe('watchIssues', () => {
       '--limit',
       '300',
       '--json',
-      'number,title,body,labels,blockedBy,parent',
+      'number,title,body,url,labels,blockedBy,parent',
     ]);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('gh: network down'));
     expect(numbersStarted(start)).toEqual([{ number: 1, retry: false }]);

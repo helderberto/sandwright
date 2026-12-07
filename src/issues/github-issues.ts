@@ -6,6 +6,7 @@ interface RawIssue {
   readonly number: number;
   readonly title: string;
   readonly body: string;
+  readonly url: string;
   readonly labels: readonly { readonly name: string }[];
   readonly blockedBy: { readonly nodes: readonly { readonly state: string }[] } | null;
   readonly parent: { readonly number: number } | null;
@@ -19,6 +20,7 @@ const toIssue = (raw: RawIssue): Issue => ({
   number: raw.number,
   title: raw.title,
   body: raw.body,
+  url: raw.url,
   parent: raw.parent?.number ?? null,
 });
 

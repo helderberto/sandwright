@@ -4,6 +4,7 @@ import { readRunLog } from '#/dashboard';
 import { createHostGit } from '#/exec';
 import { parseMcpArgs, serveStdio, type McpDeps } from '#/mcp';
 import { readRunRecords } from '#/run-state';
+import { readSkill } from '#/skill';
 import { machineSecrets } from './agent-secrets.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { machineDoctor } from './doctor-command.ts';
@@ -29,6 +30,10 @@ const machineDeps = (cwd: string): McpDeps => ({
 export const mcpCommand = async (argv: string[]) => {
   parseMcpArgs(argv);
   console.error('sandwright mcp: read-only MCP server on stdio. Close stdin to stop.');
-  await serveStdio({ deps: machineDeps(process.cwd()), version: await packageVersion() });
+  await serveStdio({
+    deps: machineDeps(process.cwd()),
+    version: await packageVersion(),
+    skill: await readSkill(),
+  });
   return 0;
 };

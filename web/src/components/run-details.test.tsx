@@ -1,0 +1,30 @@
+import { makeRun } from '@/test-support/make-run';
+import { render, screen } from '@/test-support/render';
+
+import { RunDetails } from './run-details';
+
+const now = Date.parse('2026-01-10T10:20:00.000Z');
+
+describe('RunDetails', () => {
+  it('shows the tokens in and out when the agent reports them', () => {
+    const run = makeRun({ usage: { inputTokens: 12_345, outputTokens: 2_500 } });
+
+    render(<RunDetails run={run} now={now} />);
+
+    expect(screen.getByText('Tokens')).toBeDefined();
+    expect(screen.getByText('12.3k in, 2.5k out')).toBeDefined();
+  });
+
+  it('hides usage when none is reported', () => {
+    render(<RunDetails run={makeRun()} now={now} />);
+
+    expect(screen.queryByText('Tokens')).toBeNull();
+  });
+
+  it('shows the branch with a copy button', () => {
+    render(<RunDetails run={makeRun()} now={now} />);
+
+    expect(screen.getByText('sandwright/dark-mode-20260110-1000')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Copy branch' })).toBeDefined();
+  });
+});

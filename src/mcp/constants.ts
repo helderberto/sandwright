@@ -45,3 +45,6 @@ export const READ_ONLY = {
 export const USAGE = 'Usage: sandwright mcp';
 
 export const ALLOW_ACTIONS = '--allow-actions';
+
+// The skill's asks that are about one run, so their prompts take it as an argument.
+export const RUN_ASKS: readonly string[] = ['why-failed', 'review'];

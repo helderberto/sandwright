@@ -17,6 +17,7 @@
 - Node runs `src/`, `bin/` and `scripts/` as TypeScript itself, with no loader: relative imports end in `.ts`, and `erasableSyntaxOnly` refuses syntax Node can't strip.
 - Tests with Vitest, test-first. `describe`, `it`, `expect`, `vi` and the hooks are globals: don't import them. Mocks, timers, env and global stubs reset after each test (`vitest.config.ts`, `src/test-support/setup.ts`).
 - Unit tests are `*.test.ts`: no filesystem, git or network.
+- Fake secrets in tests are built from parts, as in `src/shared/find-secret.test.ts`: `['sk', 'live', 'f'.repeat(24)].join('_')`, never written whole. sandwright refuses a branch that adds a token-shaped string.
 - Tests that touch those are `*.integration.test.ts`. Each takes a fresh folder from the `tempDir` fixture: `import { it } from '#/test-support'`, then `it('…', async ({ tempDir }) => …)`.
 - Prefer `vi.spyOn` to replace a dependency. Use `vi.mock` only when a spy can't reach it, such as an ES module's own exports. Spies and mocks reset after each test.
 - No mutation: no `let`, no `push`, no reassigned fields. Build new values with spread, `map`, `filter` or recursion. Types are `readonly`, so the compiler catches a slip. Pure functions are easier to unit test.

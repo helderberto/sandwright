@@ -1,7 +1,12 @@
 import type { Exec } from '#/exec';
-import { mergePullRequest, publishRun } from '#/issues';
+import { mergePullRequest, publishRun, publishToPull } from '#/issues';
 import { mergeIntoHead } from '#/merge';
+import type { Job } from '#/shared';
 import type { RunReport } from '#/summary';
+
+interface LandingReport extends RunReport {
+  readonly job: RunReport['job'] & Pick<Job, 'pull'>;
+}
 
 export interface Landing {
   readonly tools: { gh: Exec; git: Exec };
@@ -20,9 +25,9 @@ const settle = <T>(work: Promise<T>) =>
 const isFinished = ({ outcome }: RunReport) =>
   !(outcome instanceof Error) && outcome.completed && outcome.commits > 0;
 
-const landOne = async ({ report, landing }: { report: RunReport; landing: Landing }) => {
+const landOne = async ({ report, landing }: { report: LandingReport; landing: Landing }) => {
   const { tools, secrets, merge } = landing;
-  const { branch, issue } = report.job;
+  const { branch, issue, pull } = report.job;
   if (!isFinished(report)) {
     return report;
   }
@@ -34,7 +39,11 @@ const landOne = async ({ report, landing }: { report: RunReport; landing: Landin
         }
       : report;
   }
-  const pr = await settle(publishRun({ tools, run: { branch, issue, secrets, draft: !merge } }));
+  const pr = await settle(
+    pull === null
+      ? publishRun({ tools, run: { branch, issue, secrets, draft: !merge } })
+      : publishToPull({ tools, run: { pull, issue, secrets } }),
+  );
   if (pr instanceof Error || !merge) {
     return { ...report, pr };
   }
@@ -45,7 +54,7 @@ const landOne = async ({ report, landing }: { report: RunReport; landing: Landin
 export const publishReports = ({
   reports,
   ...landing
-}: Landing & { reports: readonly RunReport[] }): Promise<readonly RunReport[]> =>
+}: Landing & { reports: readonly LandingReport[] }): Promise<readonly RunReport[]> =>
   reports.reduce<Promise<readonly RunReport[]>>(
     async (previous, report) => [...(await previous), await landOne({ report, landing })],
     Promise.resolve([]),

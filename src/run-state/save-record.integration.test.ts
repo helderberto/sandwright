@@ -25,6 +25,11 @@ const record = {
   prUrl: null,
   logPath: '/home/me/.local/state/sandwright/logs/fix-login-s1.log',
   pid: 4242,
+  issueUrl: null,
+  base: null,
+  batch: null,
+  lineage: null,
+  usage: null,
 } as const satisfies RunRecord;
 
 describe('createSaveRecord', () => {

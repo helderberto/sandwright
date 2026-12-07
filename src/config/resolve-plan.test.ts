@@ -12,6 +12,9 @@ const cli = {
   watch: false,
   pollMs: null,
   dailyBudgetMs: null,
+  triage: false,
+  pulls: null,
+  adoptAny: false,
 };
 
 describe('resolvePlan', () => {
@@ -19,7 +22,14 @@ describe('resolvePlan', () => {
     const plan = resolvePlan({
       cli,
       machine: { defaults: {} },
-      project: { setup: [], checks: [], copyToWorktree: [], env: {}, defaults: {} },
+      project: {
+        setup: [],
+        checks: [],
+        copyToWorktree: [],
+        env: {},
+        defaults: {},
+        triage: { trustedAuthors: [] },
+      },
     });
 
     expect(plan).toEqual({
@@ -37,14 +47,28 @@ describe('resolvePlan', () => {
     const plan = resolvePlan({
       cli,
       machine: { defaults: {} },
-      project: { setup: [], checks: [], copyToWorktree: [], env: {}, defaults: {} },
+      project: {
+        setup: [],
+        checks: [],
+        copyToWorktree: [],
+        env: {},
+        defaults: {},
+        triage: { trustedAuthors: [] },
+      },
     });
 
     expect(plan).toMatchObject({ budgetMs: null, sandbox: sandboxFor(process.platform) });
   });
 
   it('merges finished runs unless told not to, so agents never wait on a person', () => {
-    const project = { setup: [], checks: [], copyToWorktree: [], env: {}, defaults: {} };
+    const project = {
+      setup: [],
+      checks: [],
+      copyToWorktree: [],
+      env: {},
+      defaults: {},
+      triage: { trustedAuthors: [] },
+    };
 
     expect(resolvePlan({ cli, machine: { defaults: {} }, project }).merge).toBe(true);
     expect(resolvePlan({ cli, machine: { defaults: { merge: false } }, project }).merge).toBe(
@@ -69,6 +93,7 @@ describe('resolvePlan', () => {
         copyToWorktree: ['node_modules'],
         env: { CI: '1' },
         defaults: { parallel: 4, model: 'project-model' },
+        triage: { trustedAuthors: [] },
       },
     });
 

@@ -44,7 +44,13 @@ export const startRun = async ({
   }
   const logPath = join(deps.logsDir, `${kind}-${logStamp(deps.now())}-${record.id}.log`);
   try {
-    const pid = await deps.spawnRun({ repo: record.repo, argv, logPath, startLock });
+    const pid = await deps.spawnRun({
+      repo: record.repo,
+      argv,
+      logPath,
+      startLock,
+      lineage: { kind, runId: record.id },
+    });
     return { ok: true, pid, logPath };
   } catch (error) {
     await deps.unlockStart(startLock);

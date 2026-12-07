@@ -8,6 +8,28 @@ export interface RunIssue {
   readonly title: string;
 }
 
+export interface RunBase {
+  readonly branch: string;
+  readonly sha: string;
+}
+
+export interface RunBatch {
+  readonly position: number;
+  readonly size: number;
+  readonly merge: boolean;
+  readonly budgetEndsAt: string | null;
+}
+
+export interface RunLineage {
+  readonly kind: 'retry' | 'continue';
+  readonly runId: string;
+}
+
+export interface Usage {
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+}
+
 // Mirrors the record `sandwright dashboard` serves; keep it in step with the back end.
 export interface RunRecord {
   readonly id: string;
@@ -29,6 +51,11 @@ export interface RunRecord {
   readonly prUrl: string | null;
   readonly logPath: string;
   readonly pid: number;
+  readonly issueUrl: string | null;
+  readonly base: RunBase | null;
+  readonly batch: RunBatch | null;
+  readonly lineage: RunLineage | null;
+  readonly usage: Usage | null;
 }
 
 export interface RunsPayload {
@@ -37,6 +64,23 @@ export interface RunsPayload {
 
 export interface LogPayload {
   readonly lines: readonly string[];
+}
+
+export interface WorkCommit {
+  readonly sha: string;
+  readonly subject: string;
+}
+
+export interface RunWork {
+  readonly baseBranch: string;
+  readonly commits: readonly WorkCommit[];
+  readonly files: number;
+  readonly added: number;
+  readonly removed: number;
+}
+
+export interface WorkPayload {
+  readonly work: RunWork | null;
 }
 
 export interface HealthPayload {

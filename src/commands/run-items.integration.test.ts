@@ -22,6 +22,7 @@ const job = {
   sandbox: 'bwrap',
   promptArgs: {},
   issue: null,
+  pull: null,
 } satisfies Job;
 
 const since = '2026-12-05T09:30:00.000Z';
@@ -29,7 +30,17 @@ const since = '2026-12-05T09:30:00.000Z';
 describe('runItems', () => {
   it('runs each item, then reports its outcome', async ({ tempDir }) => {
     const save = vi.fn<(record: RunRecord) => Promise<void>>(async () => {});
-    const record = queuedRecord({ job, run: { batchId: '20261205-0930', pid: 4242, now: since } });
+    const record = queuedRecord({
+      job,
+      run: {
+        batchId: '20261205-0930',
+        pid: 4242,
+        now: since,
+        base: null,
+        batch: null,
+        lineage: null,
+      },
+    });
 
     const reports = await runItems({
       items: [{ job, record }],

@@ -3,7 +3,8 @@ import type { RunPlan, RunRecord } from '#/shared';
 import { fakeExec, it } from '#/test-support';
 import { watchRuns } from './watch-runs.ts';
 
-const FIELDS = 'number,title,body,labels,blockedBy,parent';
+const FIELDS = 'number,title,body,url,labels,blockedBy,parent';
+const PULLS = `pr list --state open --limit 300 --json number,url,headRefName,state,isDraft,isCrossRepository,closingIssuesReferences`;
 
 const issue = {
   number: 7,
@@ -12,6 +13,7 @@ const issue = {
   labels: [{ name: 'agent-ready' }],
   blockedBy: { nodes: [] },
   parent: null,
+  url: 'https://github.com/o/r/issues/7',
 };
 
 const plan = (repo: string): RunPlan => ({
@@ -74,13 +76,16 @@ describe('watchRuns', () => {
   it('runs each ready issue as part of the one watch batch', async ({ tempDir }) => {
     const gh = fakeExec({
       [`issue list --state open --limit 300 --json ${FIELDS}`]: JSON.stringify([issue]),
+      [PULLS]: '[]',
       [`issue view 7 --json ${FIELDS}`]: JSON.stringify(issue),
     });
 
     const { done, save, runner } = watchIn({ tempDir, gh });
     const reports = await done;
 
-    expect(reports.map(({ job }) => job.issue)).toEqual([{ number: 7, title: 'Add watch' }]);
+    expect(reports.map(({ job }) => job.issue)).toEqual([
+      { number: 7, title: 'Add watch', url: 'https://github.com/o/r/issues/7' },
+    ]);
     expect(runner).toHaveBeenCalledTimes(1);
     expect(save).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -93,6 +98,7 @@ describe('watchRuns', () => {
   it('warns about an issue it could not start, and keeps watching', async ({ tempDir }) => {
     const gh = fakeExec({
       [`issue list --state open --limit 300 --json ${FIELDS}`]: JSON.stringify([issue]),
+      [PULLS]: '[]',
     });
 
     const { done, warn, runner } = watchIn({ tempDir, gh });

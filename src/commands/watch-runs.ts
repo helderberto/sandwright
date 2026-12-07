@@ -1,8 +1,9 @@
+import { lineageFromEnv } from '#/actions';
 import { batchStamp } from '#/job';
-import { queuedRecord } from '#/run-state';
 import type { RunPlan, SetupPaths } from '#/shared';
 import type { RunReport } from '#/summary';
 import { watchIssues, type PickedIssue, type Sleep } from '#/watch';
+import { batchRecords, readBase } from './batch-records.ts';
 import { planJobs } from './plan-jobs.ts';
 import { runItems, type RunContext } from './run-items.ts';
 
@@ -45,12 +46,26 @@ const runIssue = async ({
     stamp,
     paths,
     gh: context.landing.tools.gh,
+    git: context.landing.tools.git,
   });
   if (job === undefined) {
     throw new Error(`No job for #${pick.issue.number}`);
   }
   const run = { batchId: watch.batchId, pid: process.pid, now: now.toISOString() };
-  const record = queuedRecord({ job, run });
+  const [item] = batchRecords({
+    jobs: [job],
+    run: {
+      ...run,
+      base: await readBase(context.landing.tools.git),
+      merge: context.landing.merge,
+      budgetMs: plan.budgetMs,
+      lineage: lineageFromEnv(process.env),
+    },
+  });
+  if (item === undefined) {
+    throw new Error(`No record for #${pick.issue.number}`);
+  }
+  const { record } = item;
   await context.save(record);
   watch.log(`start  ${job.branch}  id: ${record.id}  log: ${job.logPath}`);
   const [report] = await runItems({ items: [{ job, record }], limit: 1, since: run.now, context });

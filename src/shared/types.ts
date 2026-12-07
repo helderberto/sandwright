@@ -27,6 +27,12 @@ export interface CliArgs {
   // Null when the flag isn't given.
   readonly pollMs: number | null;
   readonly dailyBudgetMs: number | null;
+  // With --triage, a triage pass labels issues before the ready ones are read.
+  readonly triage: boolean;
+  // Open pull requests to adopt, with --pr.
+  readonly pulls: readonly number[] | null;
+  // Adopt an open pull request from any branch, not only sandwright/ ones.
+  readonly adoptAny: boolean;
 }
 
 export interface RunPlan extends RunDefaults {
@@ -41,6 +47,14 @@ export interface RunPlan extends RunDefaults {
 export interface IssueRef {
   readonly number: number;
   readonly title: string;
+  readonly url?: string;
+}
+
+// An open pull request a run works on, pushing to its branch instead of opening a new one.
+export interface PullRef {
+  readonly number: number;
+  readonly url: string;
+  readonly branch: string;
 }
 
 export interface Job {
@@ -62,16 +76,28 @@ export interface Job {
   readonly sandbox: SandboxKind;
   readonly promptArgs: Readonly<Record<string, string>>;
   readonly issue: IssueRef | null;
+  // The open pull request it adopted, whose branch it works on, or null for a fresh branch.
+  readonly pull: PullRef | null;
+}
+
+export interface Usage {
+  readonly inputTokens: number;
+  readonly outputTokens: number;
 }
 
 export interface Outcome {
   readonly commits: number;
+  // Tokens the agent reported over its passes, when it reports any.
+  readonly usage?: Usage;
   readonly completed: boolean;
   // The check still failing when an agent that said it was done ran out of passes.
   readonly failedCheck?: string;
 }
 
 export type Runner = (job: Job, signal: AbortSignal) => Promise<Outcome>;
+
+// One agent pass on a prompt, in the job's sandbox. Resolves to what the agent printed.
+export type Asker = (request: { job: Job; prompt: string }, signal: AbortSignal) => Promise<string>;
 
 export interface ToolchainAccess {
   readonly env: Readonly<Record<string, string>>;
@@ -86,6 +112,27 @@ export interface SetupPaths {
 }
 
 export type RunStatus = (typeof RUN_STATUS)[keyof typeof RUN_STATUS];
+
+// The commit a run started from, and the branch the repo had checked out then.
+export interface RunBase {
+  readonly branch: string;
+  readonly sha: string;
+}
+
+export interface RunBatch {
+  // 1-based, in the order the batch queued its runs.
+  readonly position: number;
+  readonly size: number;
+  readonly merge: boolean;
+  readonly budgetEndsAt: string | null;
+}
+
+export type LineageKind = 'retry' | 'continue';
+
+export interface RunLineage {
+  readonly kind: LineageKind;
+  readonly runId: string;
+}
 
 // The dashboard reads these from disk. Its UI mirrors the fields, so rename none of them.
 export interface RunRecord {
@@ -108,4 +155,10 @@ export interface RunRecord {
   readonly prUrl: string | null;
   readonly logPath: string;
   readonly pid: number;
+  // Null in records written before these fields existed.
+  readonly issueUrl: string | null;
+  readonly base: RunBase | null;
+  readonly batch: RunBatch | null;
+  readonly lineage: RunLineage | null;
+  readonly usage: Usage | null;
 }

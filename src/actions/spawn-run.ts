@@ -4,6 +4,7 @@ import { mkdir, open } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { START_LOCK_ENV } from './constants.ts';
+import { lineageEnv } from './lineage.ts';
 import type { SpawnRunInput } from './types.ts';
 
 // The CLI this code ships in, so a new run uses the same sandwright.
@@ -16,6 +17,7 @@ export const spawnRun = async ({
   argv,
   logPath,
   startLock,
+  lineage,
   bin = SANDWRIGHT_BIN,
 }: SpawnRunInput & { bin?: string }): Promise<number> => {
   await mkdir(dirname(logPath), { recursive: true });
@@ -23,7 +25,7 @@ export const spawnRun = async ({
   try {
     const child = spawn(process.execPath, [bin, ...argv], {
       cwd: repo,
-      env: { ...process.env, [START_LOCK_ENV]: startLock },
+      env: { ...process.env, [START_LOCK_ENV]: startLock, ...lineageEnv(lineage) },
       detached: true,
       stdio: ['ignore', log.fd, log.fd],
     });

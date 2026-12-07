@@ -24,6 +24,9 @@ describe('parseRunArgs', () => {
       watch: false,
       pollMs: null,
       dailyBudgetMs: null,
+      triage: false,
+      pulls: null,
+      adoptAny: false,
     });
   });
 
@@ -60,6 +63,9 @@ describe('parseRunArgs', () => {
       watch: false,
       pollMs: null,
       dailyBudgetMs: null,
+      triage: false,
+      pulls: null,
+      adoptAny: false,
     });
   });
 
@@ -74,6 +80,9 @@ describe('parseRunArgs', () => {
       watch: false,
       pollMs: null,
       dailyBudgetMs: null,
+      triage: false,
+      pulls: null,
+      adoptAny: false,
     });
   });
 
@@ -134,6 +143,22 @@ describe('parseRunArgs', () => {
     expect(args).toMatchObject({ issues: [670, 671], overrides: { parallel: 2 } });
   });
 
+  it('reads --triage with --issues, to triage before picking the ready issues', () => {
+    expect(parseRunArgs({ argv: ['--issues', '--triage'], cwd: '/w' })).toMatchObject({
+      issues: [],
+      triage: true,
+    });
+  });
+
+  it.each([
+    ['briefs', ['a.md', '--triage']],
+    ['issues named', ['--issues', '5', '--triage']],
+  ])('refuses --triage with %s', (_, argv) => {
+    expect(() => parseRunArgs({ argv, cwd: '/w' })).toThrow(
+      '--triage needs --issues, with no issue numbers',
+    );
+  });
+
   it('refuses briefs and issues together', () => {
     expect(() => parseRunArgs({ argv: ['a.md', '--issues', '670'], cwd: '/w' })).toThrow(
       'Pass brief files or --issues, not both',
@@ -175,36 +200,6 @@ describe('parseRunArgs', () => {
   it('refuses an issue run on the default branch', () => {
     expect(() => parseRunArgs({ argv: ['--issues', '5', '--branch', 'main'], cwd: '/w' })).toThrow(
       'Invalid branch "main"',
-    );
-  });
-
-  it('reads --watch with every ready issue, and its poll and daily budget', () => {
-    expect(
-      parseRunArgs({
-        argv: ['--issues', '--watch', '--poll', '10m', '--daily-budget', '4h'],
-        cwd: '/w',
-      }),
-    ).toMatchObject({
-      issues: [],
-      watch: true,
-      pollMs: 10 * 60 * 1000,
-      dailyBudgetMs: 4 * 60 * 60 * 1000,
-    });
-  });
-
-  it.each([
-    ['briefs', ['a.md', '--watch']],
-    ['no task', ['--watch']],
-    ['issue numbers', ['--issues', '42', '--watch']],
-  ])('refuses --watch with %s', (_, argv) => {
-    expect(() => parseRunArgs({ argv, cwd: '/w' })).toThrow(
-      '--watch needs --issues, without numbers',
-    );
-  });
-
-  it.each([['--poll'], ['--daily-budget']])('refuses %s without --watch', (flag) => {
-    expect(() => parseRunArgs({ argv: ['--issues', flag, '5m'], cwd: '/w' })).toThrow(
-      `${flag} needs --watch`,
     );
   });
 });

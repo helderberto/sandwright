@@ -12,4 +12,4 @@ export { loadConfig, loadMachineConfig, loadProjectConfig } from './load-config.
 export { readEnvFile } from './read-env-file.ts';
 export { resolvePlan } from './resolve-plan.ts';
 export { sandboxFor } from './sandbox-for.ts';
-export type { LoadedConfig, MachineConfig, ProjectConfig } from './types.ts';
+export type { LoadedConfig, MachineConfig, ProjectConfig, TriageConfig } from './types.ts';

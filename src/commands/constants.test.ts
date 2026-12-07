@@ -15,6 +15,7 @@ describe('COMMAND', () => {
       retry: 'retry',
       continue: 'continue',
       discard: 'discard',
+      triage: 'triage',
     });
   });
 });
@@ -24,5 +25,10 @@ describe('USAGE', () => {
     expect(USAGE).toContain('~/.local/state/sandwright/logs/');
     expect(USAGE).toContain('~/.local/state/sandwright/runs/');
     expect(USAGE).toContain('~/.local/state/sandwright/control/');
+  });
+
+  it('documents adopting open pull requests', () => {
+    expect(USAGE).toContain('sandwright run --pr <n...>');
+    expect(USAGE).toContain('--adopt-any');
   });
 });

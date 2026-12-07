@@ -1,0 +1,82 @@
+import { checksPrompt, failedChecksPrompt } from './checks-prompt.ts';
+
+const TASK = 'Add a Development section to the README. Print <promise>COMPLETE</promise>.';
+
+describe('failedChecksPrompt', () => {
+  const prompt = (output: string) =>
+    failedChecksPrompt({
+      task: TASK,
+      checks: ['npm test'],
+      failure: { command: 'npm test', exitCode: 1, output },
+    });
+
+  it('repeats the task, then names the failed command and the end of its output', () => {
+    const text = prompt('line 1\nFAIL src/a.test.ts');
+
+    expect(text.startsWith(TASK)).toBe(true);
+    expect(text).toContain('`npm test` exited with 1');
+    expect(text).toContain('FAIL src/a.test.ts');
+    expect(text).toContain("Don't skip, weaken or delete");
+  });
+
+  it('asks the agent to rerun the failed check, not every check', () => {
+    const text = prompt('FAIL');
+
+    expect(text).toContain('rerun `npm test`');
+    expect(text).not.toContain('run every check again');
+  });
+
+  it('keeps only the last lines of a long output', () => {
+    const output = Array.from({ length: 300 }, (_, i) => `line ${i}`).join('\n');
+
+    const text = prompt(output);
+
+    expect(text).toContain('line 299');
+    expect(text).not.toContain('line 0\n');
+  });
+
+  it('breaks up placeholders in the output, so they are not filled in', () => {
+    expect(prompt('expected {{NAME}}')).toContain('expected { {NAME} }');
+  });
+});
+
+describe('checksPrompt', () => {
+  const text = checksPrompt({ task: TASK, checks: ['npm run lint', 'npm test'] });
+
+  it('names the checks, and says sandwright runs them', () => {
+    expect(text).toContain('- `npm run lint`\n- `npm test`');
+    expect(text).toContain('sandwright runs these');
+  });
+
+  it('asks for targeted checks, not the full set', () => {
+    expect(text).toContain("don't run the full set yourself");
+    expect(text).toContain('the tests next to the files you touched');
+    expect(text).not.toContain('Run them yourself');
+  });
+
+  it('asks for foreground commands with output, not silent background waits', () => {
+    expect(text).toContain('in the foreground');
+    expect(text).toContain('Never wait on a background command without printing progress');
+  });
+
+  it('says the diff is scanned for secrets, and fakes are built from parts', () => {
+    expect(text).toContain("scans your branch's diff for secrets");
+    expect(text).toContain('Build a fake secret in tests from parts');
+  });
+});
+
+describe('failedChecksPrompt, for a secret', () => {
+  const text = failedChecksPrompt({
+    task: TASK,
+    checks: ['npm test'],
+    failure: { command: 'secret scan', file: 'src/a.test.ts', line: 6 },
+  });
+
+  it('names the file and line, and asks for a fake built from parts', () => {
+    expect(text).toContain('`src/a.test.ts:6` adds what looks like a secret');
+    expect(text).toContain(
+      "build it from parts, such as `['sk', 'live', 'f'.repeat(24)].join('_')`",
+    );
+    expect(text).not.toContain('exited with');
+  });
+});

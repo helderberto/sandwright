@@ -1,6 +1,12 @@
 import { pickReady } from './pick-ready.ts';
 
-const issue = (number: number) => ({ number, title: `Issue ${number}`, body: '', parent: null });
+const issue = (number: number) => ({
+  number,
+  title: `Issue ${number}`,
+  body: '',
+  parent: null,
+  url: `https://github.com/o/r/issues/${number}`,
+});
 
 describe('pickReady', () => {
   it('picks every ready issue', () => {
