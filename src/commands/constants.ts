@@ -93,7 +93,8 @@ Examples:
 Files:
   .sandwright/config.json          Project config: setup, checks, copyToWorktree, env, defaults
   .sandwright/.env                 Project token (keep it out of git)
-  ~/.config/sandwright/config.json Machine config: skillsDir, sandbox, keepAwake, defaults
+  ~/.config/sandwright/config.json Machine config: skillsDir, sandbox, keepAwake, maxAgents,
+                                   defaults
   ~/.config/sandwright/env         Machine token, if the project has none
   Token keys: CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY
   Precedence: flags, then project, then machine, then built-in defaults
@@ -103,6 +104,8 @@ After a run:
   Logs: ~/.local/state/sandwright/logs/ (each run prints its tail -f command)
   Run state: ~/.local/state/sandwright/runs/, read by sandwright dashboard
   Control: ~/.local/state/sandwright/control/, stop requests and start locks for runs
+  Slots: ~/.local/state/sandwright/slots/, one per agent running when maxAgents caps them.
+  A run waits queued until both --parallel and maxAgents allow it.
   Each run's checks, by default the project's typecheck and test scripts, run in its sandbox
   when the agent says it's done, and a failure goes back to the agent for another pass.
   Finished runs are merged: issue runs as pull requests that close their issue, brief runs
@@ -127,6 +130,8 @@ export const MACHINE_PATHS = {
   runsDir: join(home, '.local', 'state', 'sandwright', 'runs'),
   // Requests to a running batch, such as stopping one job, one file per run.
   controlDir: join(home, '.local', 'state', 'sandwright', 'control'),
+  // One file per agent running, across every batch, when maxAgents caps them.
+  slotsDir: join(home, '.local', 'state', 'sandwright', 'slots'),
 } as const;
 
 // Seatbelt puts each sandbox's temp dir under the host's. macOS caps socket paths at 104 characters,

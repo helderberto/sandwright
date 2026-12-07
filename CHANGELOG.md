@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-06
+
 ### Added
 
-- `sandwright status` watches runs live in your terminal, for SSH and terminal-only setups. It shows recent runs grouped by batch, newest first, with status, task, repo, branch, time and commits, and redraws in place as they change. Press `q` or Ctrl-C to quit. Runs that need you are marked `!` and shown in red, and `NO_COLOR` turns colour off. A narrow terminal drops columns rather than wrapping. `sandwright status --once` prints the table as plain text and exits, for scripts.
+- `maxAgents` in `~/.config/sandwright/config.json` caps how many agents run at once across every batch on the machine. A run waits as `queued` until a slot frees up. `sandwright doctor` shows the cap.
 
 ## [0.11.0] - 2026-12-06
 
@@ -165,7 +167,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.11.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/helderberto/sandwright/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/helderberto/sandwright/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/helderberto/sandwright/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/helderberto/sandwright/compare/v0.9.0...v0.10.0

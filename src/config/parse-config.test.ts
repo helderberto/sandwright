@@ -55,6 +55,16 @@ describe('parseMachineConfig', () => {
     );
   });
 
+  it('reads the most agents to run at once on this machine', () => {
+    expect(parseMachineConfig({ maxAgents: 3 })).toEqual({ maxAgents: 3, defaults: {} });
+  });
+
+  it.each([0, -1, 1.5, '2'])('rejects a maxAgents of %s', (maxAgents) => {
+    expect(() => parseMachineConfig({ maxAgents })).toThrow(
+      'config.json: maxAgents must be a whole number of 1 or more',
+    );
+  });
+
   it('rejects unknown keys with the file name', () => {
     expect(() => parseMachineConfig({ paralel: 2 })).toThrow('config.json: unknown key "paralel"');
   });

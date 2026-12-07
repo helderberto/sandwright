@@ -10,7 +10,7 @@ const release = await cutRelease({
 const output = process.env.GITHUB_OUTPUT;
 
 if (release === null) {
-  console.log('Nothing under [Unreleased]: no release.');
+  console.log('No fragment in changes/ and nothing under [Unreleased]: no release.');
 } else {
   const notesFile = join(tmpdir(), `release-notes-${release.version}.md`);
   await writeFile(notesFile, `${release.notes}\n`);

@@ -12,18 +12,20 @@ One failing run doesn't cancel the others, so you see every platform that breaks
 
 ## Releases on a push to main
 
-`release.yml` runs the same checks, all four pairs, then releases what `CHANGELOG.md` lists under `[Unreleased]`:
+Each change adds its changelog entry as a fragment: a file of its own, `changes/<issue or branch>-<section>.md`, such as `changes/41-fixed.md`, holding the entry's text. Runs of one batch each add their own file, so merging one doesn't conflict with the rest, as edits to `CHANGELOG.md` would.
+
+`release.yml` runs the same checks, all four pairs, then releases the fragments together with any entries already under `[Unreleased]` in `CHANGELOG.md`. The release commit writes them into `CHANGELOG.md` and deletes the fragments:
 
 ```mermaid
 flowchart LR
     push[push to main] --> ci[checks]
     ci --> cut["release:cut"]
-    cut -- "[Unreleased] empty" --> stop[no release]
+    cut -- "no fragment, [Unreleased] empty" --> stop[no release]
     cut -- entries --> commit["commit chore(release): vX.Y.Z"]
     commit --> tag[tag vX.Y.Z] --> gh[GitHub Release]
 ```
 
-The sections under `[Unreleased]` pick the [SemVer](https://semver.org/spec/v2.0.0.html) bump:
+The sections of the fragments and of `[Unreleased]` pick the [SemVer](https://semver.org/spec/v2.0.0.html) bump:
 
 | Section | Bump | Before 1.0.0 |
 |---|---|---|

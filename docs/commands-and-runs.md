@@ -28,7 +28,7 @@ sandwright mcp                                    # serve runs to your coding ag
 | Option | Default | Meaning |
 |---|---|---|
 | `--repo <path>` | current folder | The repo the agents work on. `doctor` and `clean` take it too |
-| `--parallel <n>` | `2` | How many runs go at once |
+| `--parallel <n>` | `2` | How many runs go at once in this batch. `maxAgents` also caps the whole machine: see [Cap agents across batches](#cap-agents-across-batches) |
 | `--budget <2h\|30m\|90s\|none>` | none | Time limit for the whole batch. Runs still going are stopped, and their branches kept. Without one, it runs until every task is done |
 | `--iterations <n>` | `10` | Most agent passes per task |
 | `--model <id>` | `claude-opus-5-5` | Claude model |
@@ -41,6 +41,12 @@ Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C ends every run as
 ## Keep the machine awake
 
 While a batch runs, sandwright keeps the machine from sleeping when idle, with `caffeinate` on macOS and `systemd-inhibit` on Linux, and lets it sleep again when the batch ends. Closing a laptop's lid can still put it to sleep on battery, so plug it in for overnight runs. Turn this off with `--no-keep-awake`, or with `"keepAwake": false` in your machine config.
+
+## Cap agents across batches
+
+`--parallel` caps one batch, so two batches with `--parallel 2` run four agents. To cap the total across every batch on the machine, set `maxAgents` in `~/.config/sandwright/config.json`: see [Configuration](./configuration.md#what-each-setting-does).
+
+A run starts only when both `--parallel` and `maxAgents` allow it. Until then it waits with status `queued`. It takes a slot in `~/.local/state/sandwright/slots/` before its sandbox starts, and frees it when it ends: done, failed, stopped or out of budget. A slot whose batch crashed is reclaimed, so it never blocks the machine.
 
 `sandwright --help` prints all of this, with examples and the config files.
 
