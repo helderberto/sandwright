@@ -67,6 +67,7 @@ const watchIn = ({ tempDir, gh }: { tempDir: string; gh: ReturnType<typeof fakeE
     },
     context: {
       runner,
+      updater: vi.fn(async () => {}),
       signal: controller.signal,
       save,
       controlDir: join(tempDir, 'control'),
