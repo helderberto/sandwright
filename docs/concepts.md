@@ -64,12 +64,12 @@ Work passes between agents often: from one pass to the next, on `continue`, `ret
 - Once a run is done, or ends with the review not passed, sandwright commits the note's removal on its branch, so it never reaches your default branch, even if you approve the run over its reviewer. A run that carries on from it gets the note from its record. The reviewer's diff leaves it out.
 - The run record keeps the latest note, masked like the log. The dashboard drawer, `sandwright runs <id>` and MCP's `get_run` show it as untrusted agent text.
 - Two Claude Code hooks, passed with `--settings` in the sandbox, keep the note in reach. Neither blocks.
-  - `SessionStart`: each time a session starts, or resumes after a compaction, it adds the issue and the note as it stands in the worktree. It skips what doesn't exist.
+  - `SessionStart`: each time a session starts, or resumes after a compaction, it adds the issue, the reviewer's findings for this pass as **Notes for the next pass**, and the note as it stands in the worktree. It skips what doesn't exist. Whether main's checks passed joins them once sandwright tracks it (#64).
   - `PreCompact`: before Claude Code compacts the context, it writes an **At the last compaction** section into the note: the commits since the run began and `git status --short`. Each compaction replaces the section, and the next `SessionStart` hands it back.
 
 ```mermaid
 flowchart LR
-    start["Session starts"] --> ctx["SessionStart:<br/>issue + note"]
+    start["Session starts"] --> ctx["SessionStart:<br/>issue + findings + note"]
     ctx --> work["Agent works"]
     work -->|"context compacts"| pre["PreCompact:<br/>git log + git status<br/>into the note"]
     pre --> start
