@@ -1,6 +1,6 @@
 import type { PauseGate } from '#/pause';
 import { publishedRecord, type SaveRecord, type TrackedRun } from '#/run-state';
-import type { Job, RunRecord, Runner } from '#/shared';
+import type { Job, RunRecord, Runner, Updater } from '#/shared';
 import type { Slots } from '#/slots';
 import type { RunReport } from '#/summary';
 import { publishReports, type Landing } from './publish-reports.ts';
@@ -8,6 +8,8 @@ import { runJobs } from './run-jobs.ts';
 
 export interface RunContext {
   readonly runner: Runner;
+  // Brings a finished run's branch up to date with main before its pull request merges.
+  readonly updater: Updater;
   readonly signal: AbortSignal;
   readonly save: SaveRecord;
   readonly controlDir: string;
@@ -51,14 +53,16 @@ export const runItems = async ({
   const reports = await publishReports({
     reports: items.map(({ job }, i) => ({ job, outcome: outcomeOf(tracked[i]) })),
     ...landing,
+    update: (input) => context.updater(input, signal),
   });
   context.landed(items.map(({ record }) => record.id));
   await Promise.all(
     tracked.map((finished, i) => {
-      const pr = reports[i]?.pr;
+      const report = reports[i];
+      const pr = report?.pr;
       return finished instanceof Error || pr === undefined
         ? undefined
-        : save(publishedRecord({ record: finished.record, pr }));
+        : save(publishedRecord({ record: finished.record, pr, merge: report?.merge }));
     }),
   );
   return reports;

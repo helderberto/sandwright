@@ -95,6 +95,7 @@ const killedBatch = async (tempDir: string) => {
     since: now,
     context: {
       runner,
+      updater: vi.fn(async () => {}),
       signal: controller.signal,
       save,
       controlDir: dirs.controlDir,

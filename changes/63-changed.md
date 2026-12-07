@@ -1,0 +1,1 @@
+After a batch, pull requests merge one at a time, each brought up to date with `main` first. When `main` moved, sandwright merges it into the run's branch in a fresh sandbox and reruns the checks. A conflict or a failing check gets one more agent pass; if it still fails, the pull request stays open and the run needs attention, with the reason.
