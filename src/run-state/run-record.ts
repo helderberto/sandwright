@@ -94,6 +94,7 @@ export const queuedRecord = ({
   reviews: [],
   reviewModel: job.review ? job.reviewModel : null,
   proposal: null,
+  failFirst: null,
 });
 
 export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord =>
@@ -141,6 +142,7 @@ export const finishedRecord = ({
   error: outcomeError(outcome),
   usage: outcome instanceof Error ? record.usage : (outcome.usage ?? null),
   proposal: proposalOf(outcome),
+  failFirst: outcome instanceof Error ? null : (outcome.failFirst ?? null),
   waitingFor: null,
   resumesAt: null,
   passes: endOpenPasses({ passes: record.passes, now }),

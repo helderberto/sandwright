@@ -1,7 +1,7 @@
 import { claudeCode, run } from '@ai-hero/sandcastle';
 import type { Asker, Job } from '#/shared';
 import { repoEnvKeys } from './repo-env-keys.ts';
-import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-runner.ts';
+import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-options.ts';
 
 // An inline prompt reaches the agent as it is: Sandcastle fills placeholders only in prompt files.
 export const toAskOptions = ({ job, prompt }: { job: Job; prompt: string }) => {

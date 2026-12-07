@@ -18,6 +18,43 @@ When the agent prints the completion signal, sandwright first scans the branch's
 
 A secret in the diff counts as a failed check. The agent's next pass gets the file and line, never the matched text, and is told to build a fake secret in tests from parts, such as `['sk', 'live', 'f'.repeat(24)].join('_')`. The same scan still guards publishing, as the last check.
 
+### New tests must fail first
+
+A passing suite doesn't prove the change was tested: a test that passes with or without the change checks nothing. So once the checks pass, sandwright takes the test files the run added or changed and runs them on the default branch's code. At least one must fail there.
+
+In the run's sandbox, sandwright:
+
+1. Lists the files matching `testFiles` that the run added or changed since its branch started.
+2. Checks out the commit the branch started from in a fresh git worktree, and puts those files over it. The worktree shares the run's `node_modules`.
+3. Runs each file alone with `testCommand`, and counts the ones that fail.
+4. Removes the worktree.
+
+```mermaid
+flowchart LR
+    c[checks pass] --> t{new or changed<br/>test files?}
+    t -- no --> r[review]
+    t -- yes --> b[run each on the<br/>default branch's code]
+    b -- one fails --> r
+    b -- all pass --> a[next pass: these tests<br/>pass without your change]
+    a --> c
+```
+
+If they all pass, the run gets another pass that says "These tests pass without your change: <files>. Add or fix a test that fails without it." That counts toward `--iterations` like a failed check. A run whose passes run out ends `incomplete`, with "new tests fail without the change" as its failing check.
+
+The result shows as "New tests fail without the change: yes (3 of 4 failed on the default branch)" in the run's drawer, the summary and the pull request's body.
+
+The step is skipped when:
+
+- The run adds or changes no test file. The reviewer judges its tests, as before.
+- The issue is labelled `refactor`: a refactor shouldn't change behaviour.
+- The project sets `"failFirst": false`, or has neither a `testCommand` nor a `test` script.
+
+`testFiles` and `testCommand` in `.sandwright/config.json` choose which files count as tests and how one runs. See [Configuration](./configuration.md#what-each-setting-does).
+
+```json
+{ "testFiles": ["test/**/*.js"], "testCommand": "node --test {files}" }
+```
+
 ### Guarded checks
 
 A run must not pass by weakening what checks it. So the files that define the checks are guarded:

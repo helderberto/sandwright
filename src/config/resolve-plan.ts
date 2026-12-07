@@ -17,4 +17,8 @@ export const resolvePlan = ({
   checks: project.checks ?? [],
   copyToWorktree: project.copyToWorktree,
   env: project.env,
+  failFirst:
+    project.failFirst && project.testCommand !== null
+      ? { testFiles: project.testFiles, testCommand: project.testCommand }
+      : null,
 });

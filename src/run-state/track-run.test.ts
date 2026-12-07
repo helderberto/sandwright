@@ -43,6 +43,7 @@ const record: RunRecord = {
   reviews: [],
   reviewModel: null,
   proposal: null,
+  failFirst: null,
 };
 
 const SETUP = {

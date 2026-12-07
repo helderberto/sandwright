@@ -11,6 +11,7 @@ const plan: RunPlan = {
   merge: true,
   review: false,
   reviewModel: null,
+  failFirst: null,
   briefs: [],
   repo: '/w/repo',
   setup: ['npm ci'],

@@ -2,6 +2,7 @@
 const OUTPUT_LINES = 120;
 
 export const SECRET_CHECK = 'secret scan';
+export const FAIL_FIRST_CHECK = 'new tests fail without the change';
 
 export interface CheckFailure {
   readonly command: string;
@@ -16,7 +17,13 @@ export interface SecretFound {
   readonly line: number;
 }
 
-export type Failure = CheckFailure | SecretFound;
+// Every test file the run added or changed passed on the default branch's code.
+export interface NotFailingFirst {
+  readonly command: typeof FAIL_FIRST_CHECK;
+  readonly passing: readonly string[];
+}
+
+export type Failure = CheckFailure | SecretFound | NotFailingFirst;
 
 const FAKE_SECRET = "`['sk', 'live', 'f'.repeat(24)].join('_')`";
 
@@ -77,6 +84,20 @@ const secretFound = (found: SecretFound) => [
   'Commit, and print the completion signal once no added line looks like a secret.',
 ];
 
+const notFailingFirst = (found: NotFailingFirst) => [
+  "The checks passed, then sandwright ran your new and changed tests on the default branch's code.",
+  `These tests pass without your change: ${inert(found.passing.map((file) => `\`${file}\``).join(', '))}. Add or fix a test that fails without it.`,
+  '',
+  "A test that passes without your change doesn't test it. Commit, and print the completion signal.",
+];
+
+const failureLines = (failure: Failure) => {
+  if ('file' in failure) {
+    return secretFound(failure);
+  }
+  return 'passing' in failure ? notFailingFirst(failure) : commandFailed(failure);
+};
+
 export const failedChecksPrompt = ({
   task,
   checks,
@@ -91,7 +112,7 @@ export const failedChecksPrompt = ({
     '',
     '## A check failed',
     '',
-    ...('file' in failure ? secretFound(failure) : commandFailed(failure)),
+    ...failureLines(failure),
     'sandwright runs every check again after that.',
     '',
   ].join('\n');

@@ -1,6 +1,7 @@
 import { it } from '#/test-support';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { DEFAULT_TEST_FILES } from './constants.ts';
 import { loadConfig, loadMachineConfig, loadProjectConfig } from './load-config.ts';
 
 describe('loadConfig', () => {
@@ -22,6 +23,9 @@ describe('loadConfig', () => {
         env: {},
         defaults: {},
         triage: { trustedAuthors: [] },
+        failFirst: true,
+        testFiles: DEFAULT_TEST_FILES,
+        testCommand: null,
       },
     });
   });
@@ -37,6 +41,9 @@ describe('loadConfig', () => {
         env: {},
         defaults: {},
         triage: { trustedAuthors: [] },
+        failFirst: true,
+        testFiles: DEFAULT_TEST_FILES,
+        testCommand: null,
       },
     });
   });
@@ -52,6 +59,29 @@ describe('loadConfig', () => {
 
     await expect(loadProjectConfig(dir)).resolves.toMatchObject({
       checks: ['pnpm run typecheck', 'pnpm run test'],
+    });
+  });
+
+  it("runs new test files with the project's test script when the config sets no test command", async ({
+    tempDir: dir,
+  }) => {
+    await writeFile(join(dir, 'package.json'), JSON.stringify({ scripts: { test: 'vitest run' } }));
+
+    await expect(loadProjectConfig(dir)).resolves.toMatchObject({
+      testCommand: 'npm run test -- {files}',
+    });
+  });
+
+  it('keeps the test command the config sets', async ({ tempDir: dir }) => {
+    await mkdir(join(dir, '.sandwright'));
+    await writeFile(join(dir, 'package.json'), JSON.stringify({ scripts: { test: 'vitest' } }));
+    await writeFile(
+      join(dir, '.sandwright', 'config.json'),
+      JSON.stringify({ testCommand: 'node --test {files}' }),
+    );
+
+    await expect(loadProjectConfig(dir)).resolves.toMatchObject({
+      testCommand: 'node --test {files}',
     });
   });
 

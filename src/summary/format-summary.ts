@@ -1,5 +1,5 @@
 import { basename } from 'node:path';
-import { explainError, type Job, type Outcome, type RunBudget } from '#/shared';
+import { explainError, failFirstLine, type Job, type Outcome, type RunBudget } from '#/shared';
 
 export interface RunReport {
   readonly job: Pick<Job, 'brief' | 'branch' | 'issue'>;
@@ -36,9 +36,14 @@ const detail = ({ outcome, known }: { outcome: Outcome | Error; known: Known }) 
   if (outcome.reviewNotPassed === true) {
     return `${commits}, review not passed`;
   }
-  return outcome.failedCheck === undefined
-    ? commits
-    : `${commits}, check still failing: ${outcome.failedCheck}`;
+  if (outcome.failedCheck !== undefined) {
+    return `${commits}, check still failing: ${outcome.failedCheck}`;
+  }
+  if (outcome.failFirst === undefined) {
+    return commits;
+  }
+  const line = failFirstLine(outcome.failFirst);
+  return `${commits}, ${line.charAt(0).toLowerCase()}${line.slice(1)}`;
 };
 
 const label = (job: RunReport['job']) =>

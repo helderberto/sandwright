@@ -1,6 +1,6 @@
 import { guardHooks } from '#/guards';
 import { STOP_HOOK_DIR } from '#/stop-hook';
-import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-runner.ts';
+import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-options.ts';
 
 const THIRTY_MINUTES_IN_SECONDS = 30 * 60;
 const TEN_MINUTES_IN_MS = 10 * 60 * 1000;
@@ -26,6 +26,7 @@ const job = {
   pull: null,
   review: false,
   reviewModel: 'claude-opus-5-5',
+  failFirst: null,
 } as const;
 
 const options = toSandcastleOptions(job);

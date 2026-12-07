@@ -3,6 +3,7 @@ import type { Review, ReviewFinding, RunReview } from './review-types.ts';
 import type { PassReason } from './runner-types.ts';
 import type { RunBudget } from './cause-types.ts';
 import type { RunWait } from './wait-types.ts';
+import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
@@ -52,6 +53,8 @@ export interface RunPlan extends RunDefaults {
   readonly checks: readonly string[];
   readonly copyToWorktree: readonly string[];
   readonly env: Readonly<Record<string, string>>;
+  // Null when the project turns the step off, or has no command to run its tests.
+  readonly failFirst: FailFirst | null;
 }
 
 export interface IssueRef {
@@ -60,6 +63,8 @@ export interface IssueRef {
   readonly url?: string;
   // Its area:<name> labels. Absent for a run without an issue, and in records written before areas.
   readonly areas?: readonly string[];
+  // Labelled refactor: its change shouldn't change behaviour, so it skips the fail-first step.
+  readonly refactor?: boolean;
 }
 
 // An open pull request a run works on, pushing to its branch instead of opening a new one.
@@ -94,6 +99,7 @@ export interface Job {
   readonly reviewModel: string;
   // A continued run's last findings, for its first pass to fix. Absent or empty for any other run.
   readonly findings?: readonly ReviewFinding[];
+  readonly failFirst: FailFirst | null;
 }
 
 export interface Usage {
@@ -114,6 +120,8 @@ export interface Outcome {
   readonly reviewNotPassed?: boolean;
   // A change to a guarded path the reviewer approved, for a person to apply. Holds the run unpublished.
   readonly proposal?: string;
+  // The fail-first step's last result. Absent when the step was skipped.
+  readonly failFirst?: FailFirstResult;
 }
 
 // The agent vendor's plan limit stopped a pass. resetAt is null when the agent gave no time.
@@ -240,6 +248,8 @@ export interface RunRecord {
   // A change to a guarded path the reviewer approved, for a person to apply. Agent text: untrusted.
   // Null without one, and in records written before proposals were.
   readonly proposal: string | null;
+  // The fail-first step's last result. Null when it was skipped, and in records written before it.
+  readonly failFirst: FailFirstResult | null;
 }
 
 // One earlier try at a run's task.

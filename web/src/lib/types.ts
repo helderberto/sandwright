@@ -131,6 +131,8 @@ export interface RunRecord {
   readonly reviews: readonly RunReview[];
   readonly reviewModel: string | null;
   readonly proposal: string | null;
+  // How many of its new tests failed on the default branch. Null when that step was skipped.
+  readonly failFirst: { readonly failed: number; readonly total: number } | null;
   // Served by the dashboard, not stored: what the run allows right now.
   readonly allowedActions: readonly RunAction[];
   // Served by the dashboard, not stored: where the run stands among the runs of its task.

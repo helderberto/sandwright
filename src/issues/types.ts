@@ -9,6 +9,8 @@ export interface Issue {
   readonly parent: number | null;
   // From its area:<name> labels. Issues sharing an area never run at the same time.
   readonly areas: readonly string[];
+  // Labelled refactor. Absent otherwise.
+  readonly refactor?: boolean;
 }
 
 export type Priority = (typeof PRIORITY)[keyof typeof PRIORITY];

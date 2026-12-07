@@ -47,6 +47,7 @@ const record = {
   reviews: [],
   reviewModel: null,
   proposal: null,
+  failFirst: null,
 } as const satisfies RunRecord;
 
 describe('createSaveRecord', () => {

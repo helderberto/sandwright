@@ -80,6 +80,7 @@ describe('queuedRecord', () => {
       reviews: [],
       reviewModel: null,
       proposal: null,
+      failFirst: null,
     });
   });
 

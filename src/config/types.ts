@@ -17,6 +17,11 @@ export interface ProjectConfig {
   readonly env: Readonly<Record<string, string>>;
   readonly defaults: Partial<RunDefaults>;
   readonly triage: TriageConfig;
+  // After the checks pass, the run's new tests must fail on the default branch's code.
+  readonly failFirst: boolean;
+  readonly testFiles: readonly string[];
+  // Runs test files given as {files}. Null until loaded, then the project's test script, if any.
+  readonly testCommand: string | null;
 }
 
 export interface TriageConfig {

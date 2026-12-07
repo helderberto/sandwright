@@ -25,6 +25,7 @@ const job = {
   pull: null,
   review: false,
   reviewModel: 'claude-opus-5-5',
+  failFirst: null,
 } satisfies Job;
 
 const since = '2026-12-05T09:30:00.000Z';

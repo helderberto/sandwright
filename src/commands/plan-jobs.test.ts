@@ -10,6 +10,7 @@ const plan = {
   merge: false,
   review: false,
   reviewModel: null,
+  failFirst: null,
   setup: [],
   checks: [],
   copyToWorktree: [],
@@ -74,6 +75,17 @@ describe('planJobs', () => {
       SPEC: '#669 Spec\n\nSpec body',
     });
     expect(gh.mock.calls.filter(([args]) => args[2] === '669')).toHaveLength(1);
+  });
+
+  it('passes on that an issue is labelled refactor', async () => {
+    const labelled = { ...issue(5, null), labels: [{ name: 'agent-ready' }, { name: 'refactor' }] };
+    const gh = vi.fn(async (args: readonly string[]) =>
+      args[0] === 'pr' ? '[]' : JSON.stringify([labelled]),
+    );
+
+    const [job] = await planJobs({ issues: [], plan, stamp: 's1', paths, gh, git: vi.fn() });
+
+    expect(job?.issue).toMatchObject({ number: 5, refactor: true });
   });
 
   it('puts the job on the branch given, to keep working on it', async () => {
