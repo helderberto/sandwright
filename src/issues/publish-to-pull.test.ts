@@ -1,0 +1,53 @@
+import { publishToPull } from './publish-to-pull.ts';
+
+const pull = {
+  number: 686,
+  url: 'https://github.com/me/app/pull/686',
+  branch: 'sandwright/670-sort-s1',
+};
+
+describe('publishToPull', () => {
+  it('pushes to the same branch and comments with what changed, opening no new pull request', async () => {
+    const calls: string[] = [];
+    const git = vi.fn(async (args: readonly string[]) => {
+      calls.push(`git ${args.join(' ')}`);
+      return args[0] === 'log' ? 'fix: sort nulls last (#670)\nMerge origin/main\n' : '';
+    });
+    const gh = vi.fn(async (args: readonly string[]) => {
+      calls.push(`gh ${args.join(' ')}`);
+      return '';
+    });
+
+    const url = await publishToPull({
+      tools: { gh, git },
+      run: { pull, issue: { number: 670, title: 'Sort' }, secrets: [] },
+    });
+
+    expect(url).toBe('https://github.com/me/app/pull/686');
+    expect(calls).toEqual([
+      'git diff --no-ext-diff --no-textconv --name-only HEAD...sandwright/670-sort-s1',
+      'git diff --no-ext-diff --no-textconv --unified=0 HEAD...sandwright/670-sort-s1',
+      'git log --format=%s origin/sandwright/670-sort-s1..sandwright/670-sort-s1',
+      'git push origin sandwright/670-sort-s1',
+      'gh pr comment 686 --body sandwright picked this up again and pushed 2 commits:\n\n- fix: sort nulls last (#670)\n- Merge origin/main',
+      'gh issue edit 670 --remove-label agent-ready',
+    ]);
+  });
+
+  it('never pushes a branch that changes .github/', async () => {
+    const git = vi.fn(async (args: readonly string[]) =>
+      args[0] === 'diff' ? '.github/workflows/ci.yml\n' : '',
+    );
+    const gh = vi.fn(async () => '');
+
+    await expect(
+      publishToPull({
+        tools: { gh, git },
+        run: { pull, issue: { number: 670, title: 'Sort' }, secrets: [] },
+      }),
+    ).rejects.toThrow(
+      'it changes .github/workflows/ci.yml: review the branch, then push it yourself',
+    );
+    expect(gh).not.toHaveBeenCalled();
+  });
+});
