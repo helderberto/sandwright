@@ -61,7 +61,7 @@ export const SettingsAbout = ({
       <dl className="grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-2 text-sm">
         <Fact term="Running">{health === null ? '…' : `v${health.version}`}</Fact>
         <Fact term="Installed">{health === null ? '…' : `v${health.installed}`}</Fact>
-        <Fact term="Dashboard">{lan ? 'On the LAN, read-only' : 'Local, this machine only'}</Fact>
+        <Fact term="Dashboard">{lan ? 'Another device, read-only' : 'This machine'}</Fact>
         <Fact term="Agent cap">{agentCap(machine.maxAgents)}</Fact>
         <Fact term="Machine defaults">
           <Defaults defaults={machine.defaults} />

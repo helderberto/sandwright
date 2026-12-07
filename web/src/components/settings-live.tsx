@@ -11,7 +11,7 @@ const CONNECTION_LABELS: Readonly<Record<Connection, string>> = {
   live: 'Connected',
   reconnecting: 'Reconnecting',
   offline: 'Offline',
-  unauthorized: 'Locked: open the link sandwright printed',
+  unauthorized: 'Locked: pair this device',
 };
 
 export const SettingsLive = ({

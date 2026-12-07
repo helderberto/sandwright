@@ -4,12 +4,12 @@
 
 - `src/devices/`: pairing window (6-digit code, 5 min, 5 wrong tries), device sessions (30 days, hash only), mode-600 store, QR (`uqr`), `awaitPairing`, formatting.
 - Server: loopback (remote address loopback + Host localhost) is "this machine": no session, gets CSRF token, can write behind the write guard. Other devices: static shell open, API needs a session cookie, writes and device routes 403. `POST /api/pair`, `POST /api/pairing`, `GET /api/devices`, `POST /api/devices/<id>/revoke`. Old `?token=` links removed.
+- Web: Pair this device screen replaces the app on a 401 (also after revoke/expiry); Settings Devices group (this machine only) pairs a phone with code + QR and revokes.
 - CLI: `sandwright dashboard pair [--port]`, `dashboard devices [--json]`, `dashboard devices revoke <name|id>`. `--lan` prints plain addresses and points to pairing. `--watch` no longer passes a token.
 
 ## Next
 
-1. Web: Pair this device screen (on 401), Settings Devices group (pair a phone, list, revoke), web-dom tests.
-2. docs/dashboard.md, changes/164-changed.md, commands docs.
+1. docs/dashboard.md, changes/164-changed.md, commands docs.
 
 ## Decisions
 

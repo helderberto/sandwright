@@ -1,0 +1,139 @@
+import { SmartphoneIcon } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { useNow } from '@/hooks/use-now';
+import {
+  fetchDevices,
+  openPairing,
+  revokeDevice,
+  type DevicesPayload,
+  type PairingWindow,
+} from '@/lib/devices';
+import { formatRelative } from '@/lib/format';
+
+import { SettingsGroup } from './settings-controls';
+
+// While a code shows, the list follows, so a phone that pairs appears on its own.
+const REFRESH_MS = 3000;
+
+const qrSource = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+
+const Pairing = ({ window }: { readonly window: PairingWindow }) => (
+  <div className="flex flex-col gap-2 rounded-lg border p-4 sm:flex-row sm:items-center sm:gap-5">
+    {window.qr === null ? null : (
+      <img
+        src={qrSource(window.qr)}
+        alt="QR code to pair a phone"
+        className="size-40 rounded bg-white"
+        width={160}
+        height={160}
+      />
+    )}
+    <div className="flex min-w-0 flex-col gap-1 text-sm">
+      <span className="font-mono text-2xl font-semibold tracking-widest">{window.code}</span>
+      <span className="text-muted-foreground">
+        Scan it with the phone, or open the address below and type the code. It works once, for 5
+        minutes.
+      </span>
+      {window.links.map((link) => (
+        <code key={link} className="truncate font-mono text-xs">
+          {link}
+        </code>
+      ))}
+    </div>
+  </div>
+);
+
+// On this machine only: pairing a phone and revoking one are writes, behind the write token.
+export const SettingsDevices = ({ token }: { readonly token: string }) => {
+  const [payload, setPayload] = useState<DevicesPayload | null>(null);
+  const [pairing, setPairing] = useState<PairingWindow | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const now = useNow(false);
+  const refresh = useCallback(() => {
+    fetchDevices(new AbortController().signal).then(setPayload, () => undefined);
+  }, []);
+
+  useEffect(refresh, [refresh]);
+
+  useEffect(() => {
+    if (pairing === null) {
+      return undefined;
+    }
+    const timer = window.setInterval(refresh, REFRESH_MS);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [pairing, refresh]);
+
+  const pair = async () => {
+    const opened = await openPairing(token);
+    if ('error' in opened) {
+      setProblem(opened.error);
+      return;
+    }
+    setProblem(null);
+    setPairing(opened);
+  };
+
+  const revoke = async (id: string) => {
+    await revokeDevice({ id, token });
+    refresh();
+  };
+
+  if (payload === null) {
+    return null;
+  }
+  return (
+    <SettingsGroup title="Devices">
+      {payload.lan ? (
+        <>
+          <p className="text-sm text-pretty text-muted-foreground">
+            Paired devices read the dashboard over your network. They can’t act on runs.
+          </p>
+          <Button variant="outline" className="w-fit" onClick={() => void pair()}>
+            <SmartphoneIcon />
+            Pair a phone
+          </Button>
+          {problem === null ? null : (
+            <p role="alert" className="text-sm text-status-failed">
+              {problem}
+            </p>
+          )}
+          {pairing === null ? null : <Pairing window={pairing} />}
+        </>
+      ) : (
+        <p className="text-sm text-pretty text-muted-foreground">
+          To pair a phone, start the dashboard on your network:{' '}
+          <code className="font-mono text-xs">sandwright dashboard --lan</code>
+        </p>
+      )}
+      {payload.devices.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No paired devices.</p>
+      ) : (
+        <ul className="flex flex-col divide-y text-sm">
+          {payload.devices.map((device) => (
+            <li key={device.id} className="flex items-center justify-between gap-3 py-2">
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate font-medium">{device.name}</span>
+                <span className="text-xs text-muted-foreground">
+                  Paired {formatRelative(device.pairedAt, now)} · Last seen{' '}
+                  {formatRelative(device.lastSeenAt, now)}
+                </span>
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label={`Revoke ${device.name}`}
+                onClick={() => void revoke(device.id)}
+              >
+                Revoke
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </SettingsGroup>
+  );
+};

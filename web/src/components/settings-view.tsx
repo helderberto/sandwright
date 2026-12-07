@@ -12,6 +12,7 @@ import type { HealthPayload, MachinePayload } from '@/lib/types';
 
 import { SettingsAbout } from './settings-about';
 import { SettingsAppearance } from './settings-appearance';
+import { SettingsDevices } from './settings-devices';
 import { SettingsDisplay } from './settings-display';
 import { SettingsInstall } from './settings-install';
 import { SettingsLive } from './settings-live';
@@ -31,10 +32,12 @@ export interface SettingsProps {
   readonly health: HealthPayload | null;
   readonly machine: MachinePayload;
   readonly lan: boolean;
+  // The page's write token: only this machine's page has one.
+  readonly writeToken: string | null;
   readonly install: InstallPrompt;
 }
 
-// Every setting lives in this browser and applies at once. Nothing here writes to the server.
+// Every setting lives in this browser and applies at once. Only Devices writes to the server.
 export const SettingsView = (props: SettingsProps) => (
   <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16">
     <a
@@ -54,6 +57,7 @@ export const SettingsView = (props: SettingsProps) => (
     <SettingsNotifications settings={props.notifications} />
     <SettingsInstall prompt={props.install} />
     <SettingsDisplay {...props.display} pageSize={props.pageSize} />
+    {props.writeToken === null ? null : <SettingsDevices token={props.writeToken} />}
     <SettingsAbout health={props.health} machine={props.machine} lan={props.lan} />
   </main>
 );
