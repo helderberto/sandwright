@@ -1,3 +1,5 @@
+import { shortRunId } from '#/shared';
+
 import { makeRun } from '@/test-support/make-run';
 
 import {
@@ -136,6 +138,16 @@ describe('filterRuns', () => {
     expect(ids(filterRuns(runs, { tab: 'all', query: 'api' }))).toEqual(['b']);
     expect(ids(filterRuns(runs, { tab: 'all', query: 'businesses' }))).toEqual(['b']);
     expect(ids(filterRuns(runs, { tab: 'all', query: '#670' }))).toEqual(['b']);
+  });
+
+  it('searches the short id by prefix', () => {
+    expect(ids(filterRuns(runs, { tab: 'all', query: shortRunId('b').slice(0, 4) }))).toEqual([
+      'b',
+    ]);
+    expect(ids(filterRuns(runs, { tab: 'all', query: shortRunId('b').toUpperCase() }))).toEqual([
+      'b',
+    ]);
+    expect(ids(filterRuns(runs, { tab: 'all', query: shortRunId('b').slice(1) }))).toEqual([]);
   });
 
   it('ignores surrounding whitespace in the query', () => {

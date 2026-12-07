@@ -1,10 +1,11 @@
+import { shortRunId } from '#/shared';
 import { runRecord } from '#/test-support';
 import { formatRuns, runsJson } from './format-runs.ts';
 
 const now = new Date('2026-12-05T12:00:00.000Z');
 
 describe('formatRuns', () => {
-  it('lists each run on one line: id, status, task, branch and age, in columns', () => {
+  it('lists each run on one line: short id, status, task, branch and age, in columns', () => {
     const lines = formatRuns({
       records: [
         runRecord({
@@ -21,9 +22,9 @@ describe('formatRuns', () => {
     });
 
     expect(lines).toEqual([
-      'ID                                  STATUS      TASK       BRANCH                              AGE',
-      'sandwright-42-sort-20261205-1130    running     #42        sandwright/42-sort-20261205-1130    30m',
-      'sandwright-fix-login-20261205-0930  incomplete  fix-login  sandwright/fix-login-20261205-0930  2d',
+      'ID      STATUS      TASK       BRANCH                              AGE',
+      `${shortRunId('sandwright-42-sort-20261205-1130')}  running     #42        sandwright/42-sort-20261205-1130    30m`,
+      `${shortRunId('sandwright-fix-login-20261205-0930')}  incomplete  fix-login  sandwright/fix-login-20261205-0930  2d`,
     ]);
   });
 
@@ -98,6 +99,7 @@ describe('runsJson', () => {
 
     expect(latest).toMatchObject({
       id: 'b',
+      shortId: shortRunId('b'),
       actions: ['continue', 'retry', 'discard', 'resolve'],
       triage: {
         attention: true,

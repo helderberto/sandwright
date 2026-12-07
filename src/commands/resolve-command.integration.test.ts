@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { shortRunId } from '#/shared';
 import { it, runRecord } from '#/test-support';
 
 const cli = fileURLToPath(new URL('../cli.ts', import.meta.url));
@@ -88,5 +89,33 @@ describe('sandwright resolve', () => {
     const result = await sandwright({ home: tempDir, args: ['unresolve', 'run-a'] });
 
     expect(result).toMatchObject({ code: 1, stderr: "run-a isn't resolved. Nothing to undo.\n" });
+  });
+
+  it('resolves and unresolves a run by its short id', async ({ tempDir }) => {
+    await seed({ home: tempDir, ids: ['run-a', 'run-b'] });
+
+    const resolved = await sandwright({ home: tempDir, args: ['resolve', shortRunId('run-a')] });
+
+    expect(resolved.stdout).toContain('Resolved run-a');
+    expect(await stored({ home: tempDir, id: 'run-a' })).toMatchObject({
+      resolvedAt: expect.any(String),
+    });
+
+    const unresolved = await sandwright({
+      home: tempDir,
+      args: ['unresolve', shortRunId('run-a')],
+    });
+
+    expect(unresolved.stdout).toContain('run-a needs attention again.');
+  });
+
+  it('lists the runs an ambiguous prefix matches, and fails', async ({ tempDir }) => {
+    await seed({ home: tempDir, ids: ['run-a', 'run-b'] });
+
+    const result = await sandwright({ home: tempDir, args: ['resolve', 'run-'] });
+
+    expect(result).toMatchObject({ code: 1, stdout: '' });
+    expect(result.stderr).toContain('"run-" matches 2 runs');
+    expect(result.stderr).toContain(`${shortRunId('run-b')}  run-b`);
   });
 });

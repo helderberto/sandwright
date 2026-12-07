@@ -1,3 +1,5 @@
+import { shortRunId } from '#/shared';
+
 import { makeRun } from '@/test-support/make-run';
 
 import {
@@ -62,7 +64,7 @@ describe('coalesce', () => {
     expect(coalesce({ events: [{ kind: 'attention', run }], runs })).toEqual([
       {
         tag: 'run-r6',
-        title: '#655 CSV export failed',
+        title: `#655 CSV export failed · ${shortRunId('r6')}`,
         body: 'Sandbox exited with code 137',
         runId: 'r6',
         attention: true,
@@ -75,7 +77,7 @@ describe('coalesce', () => {
     const runs = [run, batch({ id: 'r7', status: 'running' })];
 
     expect(coalesce({ events: [{ kind: 'finished', run }], runs })[0]).toMatchObject({
-      title: 'dark-mode.md finished',
+      title: `dark-mode.md finished · ${shortRunId('r5')}`,
       body: '5 commits · pull request opened',
       attention: false,
     });

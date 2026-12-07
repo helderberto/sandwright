@@ -1,3 +1,5 @@
+import { shortRunId } from '#/shared';
+
 import { makeRun } from '@/test-support/make-run';
 
 import { claudeBlock, CLAUDE_LOG_LINES } from './claude-block';
@@ -28,8 +30,8 @@ describe('claudeBlock', () => {
         'Log: /Users/me/.local/state/sandwright/logs/dark-mode-20260110-1000.log',
         '',
         'Suggested commands:',
-        'sandwright continue sandwright-dark-mode-1000',
-        'sandwright discard sandwright-dark-mode-1000',
+        `sandwright continue ${shortRunId('sandwright-dark-mode-1000')}`,
+        `sandwright discard ${shortRunId('sandwright-dark-mode-1000')}`,
         '',
         'Last 3 log lines:',
         '```',

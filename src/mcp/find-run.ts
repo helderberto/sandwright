@@ -1,5 +1,5 @@
 import { RUN_ID_PATTERN } from '#/run-state';
-import type { RunRecord } from '#/shared';
+import { matchRunId, shortRunId, type RunRecord } from '#/shared';
 import { errorResult } from './tool-result.ts';
 import type { McpDeps, ToolResult } from './types.ts';
 
@@ -19,8 +19,16 @@ export const findRun = async ({
       ),
     };
   }
-  const record = (await readRuns()).find((run) => run.id === id);
-  return record === undefined
-    ? { error: errorResult(`No run with id ${id}. Call list_runs to see the run ids.`) }
-    : { record };
+  const matches = matchRunId({ records: await readRuns(), id });
+  const [record] = matches;
+  if (record === undefined) {
+    return { error: errorResult(`No run with id ${id}. Call list_runs to see the run ids.`) };
+  }
+  if (matches.length > 1) {
+    const listed = matches.map((run) => `${shortRunId(run.id)} ${run.id}`).join(', ');
+    return {
+      error: errorResult(`${id} matches ${matches.length} runs: ${listed}. Give more of the id.`),
+    };
+  }
+  return { record };
 };

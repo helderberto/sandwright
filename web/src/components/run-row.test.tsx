@@ -1,3 +1,5 @@
+import { shortRunId } from '#/shared';
+
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { RunRecord } from '@/lib/types';
 import { makeRun } from '@/test-support/make-run';
@@ -17,6 +19,14 @@ const renderRow = (run: RunRecord) =>
   );
 
 describe('RunRow', () => {
+  it('shows the short id with a copy button', () => {
+    renderRow(makeRun({ id: 'sandwright-dark-mode-20260110-1000' }));
+
+    const short = shortRunId('sandwright-dark-mode-20260110-1000');
+    expect(screen.getByText(short)).toBeDefined();
+    expect(screen.getByRole('button', { name: `Copy run id ${short}` })).toBeDefined();
+  });
+
   it('shows the pass a running run is on, of its most', () => {
     renderRow(makeRun({ status: 'running', finishedAt: null, currentPass: 2, maxIterations: 10 }));
 
