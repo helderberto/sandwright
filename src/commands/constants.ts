@@ -19,6 +19,7 @@ export const COMMAND = {
   resume: 'resume',
   service: 'service',
   triage: 'triage',
+  statusline: 'statusline',
 } as const;
 
 export const HELP_ARGS = ['--help', '-h', 'help'] as const;
@@ -53,6 +54,8 @@ Usage:
   sandwright resume                Pick up batches a restart or crash cut short (--yes: don't ask)
   sandwright service install       At each login, resume batches and start the dashboard
                                    (launchd on macOS, systemd on Linux). uninstall removes it
+  sandwright statusline            Your Claude Code status line: records plan usage for the
+                                   dashboard (--then "<command>": show your own line instead)
   sandwright help                  Show this help (also --help, -h)
 
 Run options:
@@ -151,6 +154,7 @@ After a run:
   into the checked-out branch. With --no-merge, they wait on their branch, issue runs as drafts.
   Ctrl-C stops every run and keeps their branches.
   Batches: ~/.local/state/sandwright/batches/, each batch's plan, for sandwright resume.
+  Plan usage: ~/.local/state/sandwright/usage.json, from sandwright statusline. Numbers only.
   A run's id is its branch with - for /. Nothing sandwright stop, retry, continue, discard
   or resolve does touches a remote branch.
 
@@ -176,6 +180,8 @@ export const MACHINE_PATHS = {
   batchesDir: join(home, '.local', 'state', 'sandwright', 'batches'),
   // One file per agent and login while its plan limit pauses runs, across every batch.
   pausesDir: join(home, '.local', 'state', 'sandwright', 'pauses'),
+  // The Claude plan usage sandwright statusline last recorded.
+  usageFile: join(home, '.local', 'state', 'sandwright', 'usage.json'),
 } as const;
 
 // How often --watch checks GitHub for ready issues, without --poll.

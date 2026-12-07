@@ -13,5 +13,6 @@ export { runCommand } from './run-command.ts';
 export { runsCommand } from './runs-command.ts';
 export { serviceCommand } from './service-command.ts';
 export { statusCommand } from './status-command.ts';
+export { statuslineCommand } from './statusline-command.ts';
 export { stopCommand } from './stop-command.ts';
 export { triageCommand } from './triage-command.ts';

@@ -20,6 +20,7 @@ describe('COMMAND', () => {
       resume: 'resume',
       service: 'service',
       triage: 'triage',
+      statusline: 'statusline',
     });
   });
 });
@@ -30,6 +31,7 @@ describe('USAGE', () => {
     expect(USAGE).toContain('~/.local/state/sandwright/runs/');
     expect(USAGE).toContain('~/.local/state/sandwright/control/');
     expect(USAGE).toContain('~/.local/state/sandwright/batches/');
+    expect(USAGE).toContain('~/.local/state/sandwright/usage.json');
   });
 
   it('documents adopting open pull requests', () => {
@@ -39,5 +41,10 @@ describe('USAGE', () => {
 
   it('documents running named issues whatever their blockers', () => {
     expect(USAGE).toContain('--ignore-blockers');
+  });
+
+  it('documents the status line that records plan usage', () => {
+    expect(USAGE).toContain('sandwright statusline');
+    expect(USAGE).toContain('--then');
   });
 });
