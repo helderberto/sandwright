@@ -1,46 +1,34 @@
 import { setTimeout } from 'node:timers/promises';
 import { fetchIssues, type Issue } from '#/issues';
 import { dayKey, msUntilNextDay, usedOn } from './daily-budget.ts';
+import { pickPulls } from './pick-pulls.ts';
 import { pickReady } from './pick-ready.ts';
-import type { Attempt, PickedIssue, Sleep, Usage, WatchOptions } from './types.ts';
-
-interface Settled<R> {
-  readonly issue: number;
-  readonly startedAt: number;
-  readonly result: R | Error;
-}
-
-interface Running<R> {
-  readonly issue: number;
-  readonly settled: Promise<Settled<R>>;
-}
-
-interface WatchState<R> {
-  readonly running: readonly Running<R>[];
-  readonly attempts: readonly Attempt[];
-  readonly usage: readonly Usage[];
-  readonly results: readonly (R | Error)[];
-}
+import type { PickedIssue, Running, Sleep, Task, WatchOptions, WatchState } from './types.ts';
 
 const toError = (error: unknown) => (error instanceof Error ? error : new Error(String(error)));
 
 const realSleep: Sleep = ({ ms, signal }) =>
   setTimeout(ms, undefined, { signal }).catch(() => undefined);
 
+const numbersOf = <R>({ running, kind }: { running: readonly Running<R>[]; kind: Task['kind'] }) =>
+  running.flatMap(({ task }) => (task.kind === kind ? [task.number] : []));
+
 // Checks GitHub for ready issues every pollMs, and after each run, until the signal aborts.
+// With catchUp, it also keeps open pull requests current each time the default branch moves.
 export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly (R | Error)[]> => {
-  const { gh, start, succeeded, limit, pollMs, dailyBudgetMs, signal, warn } = options;
+  const { gh, start, succeeded, limit, pollMs, dailyBudgetMs, signal, warn, catchUp } = options;
   const sleep = options.sleep ?? realSleep;
 
-  const launch = (pick: PickedIssue): Running<R> => {
+  const launch = ({ task, work }: { task: Task; work: () => Promise<R> }): Running<R> => {
     const startedAt = Date.now();
-    const issue = pick.issue.number;
-    const settled = start(pick).then(
-      (result) => ({ issue, startedAt, result }),
-      (error: unknown) => ({ issue, startedAt, result: toError(error) }),
+    const settled = work().then(
+      (result) => ({ task, startedAt, result }),
+      (error: unknown) => ({ task, startedAt, result: toError(error) }),
     );
-    return { issue, settled };
+    return { task, settled };
   };
+  const launchIssue = (pick: PickedIssue) =>
+    launch({ task: { kind: 'issue', number: pick.issue.number }, work: () => start(pick) });
 
   const poll = (): Promise<readonly Issue[]> =>
     fetchIssues({ gh, numbers: [] }).catch((error: unknown) => {
@@ -49,6 +37,20 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
       );
       return [];
     });
+
+  // The stale pull requests are read again only when the default branch moved.
+  const refresh = async (state: WatchState<R>): Promise<WatchState<R>> => {
+    if (catchUp === undefined) {
+      return state;
+    }
+    try {
+      const head = await catchUp.head();
+      return head === state.head ? state : { ...state, head, stale: await catchUp.stale() };
+    } catch (error) {
+      warn(`Couldn't check open pull requests: ${toError(error).message}. Trying again later.`);
+      return state;
+    }
+  };
 
   // A wait ends early when a run finishes. Its timer stops then, so it never holds the process.
   const nextEvent = async ({ ms, running }: { ms: number; running: readonly Running<R>[] }) => {
@@ -59,6 +61,36 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     return event;
   };
 
+  const launchAll = async (state: WatchState<R>): Promise<WatchState<R>> => {
+    const current = await refresh(state);
+    const { head } = current;
+    const pulls =
+      catchUp === undefined || head === null
+        ? []
+        : pickPulls({
+            stale: current.stale,
+            head,
+            running: numbersOf({ running: current.running, kind: 'pull' }),
+            attempts: current.pullAttempts,
+          })
+            .slice(0, Math.max(0, limit - current.running.length))
+            .map((pick) =>
+              launch({
+                task: { kind: 'pull', number: pick.stale.pull, head },
+                work: () => catchUp.start(pick),
+              }),
+            );
+    const running = [...current.running, ...pulls];
+    const issues = pickReady({
+      ready: await poll(),
+      running: numbersOf({ running, kind: 'issue' }),
+      attempts: current.attempts,
+    })
+      .slice(0, Math.max(0, limit - running.length))
+      .map(launchIssue);
+    return { ...current, running: [...running, ...issues] };
+  };
+
   const step = async (state: WatchState<R>): Promise<readonly (R | Error)[]> => {
     if (signal.aborted) {
       const rest = await Promise.all(state.running.map(({ settled }) => settled));
@@ -67,28 +99,39 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     const now = new Date();
     const paused =
       dailyBudgetMs !== null && usedOn({ usage: state.usage, day: dayKey(now) }) >= dailyBudgetMs;
-    const ready = paused ? [] : await poll();
-    const picks = pickReady({
-      ready,
-      running: state.running.map(({ issue }) => issue),
-      attempts: state.attempts,
-    }).slice(0, Math.max(0, limit - state.running.length));
-    const running = [...state.running, ...picks.map(launch)];
+    const launched = paused ? state : await launchAll(state);
     const ms = paused ? msUntilNextDay(now) : pollMs;
     options.onNextCheck?.(new Date(now.getTime() + ms).toISOString());
-    const event = await nextEvent({ ms, running });
+    const event = await nextEvent({ ms, running: launched.running });
     if (event === null) {
-      return step({ ...state, running });
+      return step(launched);
     }
-    const { issue, startedAt, result } = event;
+    const { task, startedAt, result } = event;
+    const ok = !(result instanceof Error) && succeeded(result);
     const finishedAt = Date.now();
     return step({
-      running: running.filter((run) => run.issue !== issue),
-      attempts: [...state.attempts, { issue, ok: !(result instanceof Error) && succeeded(result) }],
-      usage: [...state.usage, { day: dayKey(new Date(finishedAt)), ms: finishedAt - startedAt }],
-      results: [...state.results, result],
+      ...launched,
+      running: launched.running.filter((run) => run.task !== task),
+      attempts:
+        task.kind === 'issue'
+          ? [...launched.attempts, { issue: task.number, ok }]
+          : launched.attempts,
+      pullAttempts:
+        task.kind === 'pull'
+          ? [...launched.pullAttempts, { pull: task.number, head: task.head, ok }]
+          : launched.pullAttempts,
+      usage: [...launched.usage, { day: dayKey(new Date(finishedAt)), ms: finishedAt - startedAt }],
+      results: [...launched.results, result],
     });
   };
 
-  return step({ running: [], attempts: [], usage: [], results: [] });
+  return step({
+    running: [],
+    attempts: [],
+    usage: [],
+    results: [],
+    head: null,
+    stale: [],
+    pullAttempts: [],
+  });
 };
