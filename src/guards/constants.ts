@@ -21,5 +21,9 @@ export const REFUSAL = {
 // The paths the guard refuses an agent's edit to, whatever the task asks.
 export const GUARDED_PATHS = ['.github/', 'CHANGELOG.md', 'eslint-suppressions.json'] as const;
 
+// Worked out per repo by checkGuard in #/shared, so prompts describe them instead of listing them.
+export const GUARDED_CHECKS =
+  'The files that define the checks: `.sandwright/config.json`, the configs of the tools the checks run, such as `vitest.config.*` or `tsconfig*.json`, the `checkGuard` entries in that config, and the `package.json` scripts the checks run. Tests are not guarded.';
+
 // The staged hook's folder in the Claude home.
 export const GUARD_DIR = '.sandwright-guard';

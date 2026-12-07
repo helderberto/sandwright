@@ -1,4 +1,4 @@
-import { GUARDED_PATHS } from '#/guards';
+import { GUARDED_CHECKS, GUARDED_PATHS } from '#/guards';
 import { DECISION_TAG } from './constants.ts';
 import type { TriageIssue } from './types.ts';
 
@@ -37,6 +37,7 @@ export const triagePrompt = (issue: TriageIssue) =>
     'An agent may not change these paths, so it cannot meet an acceptance criterion that needs them:',
     '',
     ...GUARDED_PATHS.map((path) => `- \`${path}\``),
+    `- ${GUARDED_CHECKS}`,
     '',
     'An issue whose acceptance criteria need a change there is `hitl`. Say which part, and that a person can split it into its own issue.',
     '',
