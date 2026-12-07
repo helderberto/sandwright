@@ -1,5 +1,6 @@
 import { styleText } from 'node:util';
 import { newBatch, trackBatch } from '#/batches';
+import { catchingUp, findStalePulls } from '#/catch-up';
 import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
 import { checkCopyPaths, findBriefs, loadConfig, resolveBudget, resolvePlan } from '#/config';
 import { DOCTOR_HINT, isSetupError } from '#/doctor';
@@ -24,6 +25,7 @@ import { checkAdopted } from './check-adopted.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
 import { namedIssues } from './named-issues.ts';
+import { planBatch } from './plan-batch.ts';
 import { planJobs } from './plan-jobs.ts';
 import { runItems } from './run-items.ts';
 import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
@@ -60,19 +62,14 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
   }
   const named = await namedIssues({ gh: tools.gh, cli });
   named.skipped.forEach((line) => console.log(line));
-  const jobs = cli.watch
-    ? []
-    : await planJobs({
-        issues: named.numbers,
-        pulls: cli.pulls,
-        adoptAny: cli.adoptAny,
-        plan,
-        stamp,
-        paths,
-        gh: tools.gh,
-        git: tools.git,
-        branch: cli.branch,
-      });
+  const { jobs, stale } = await planBatch({
+    cli: { ...cli, issues: named.numbers },
+    deps: {
+      planJobs: (input) => planJobs({ ...input, plan, stamp, paths, ...tools }),
+      findStale: () => findStalePulls(tools),
+      warn: console.warn,
+    },
+  });
   if (!cli.watch && jobs.length === 0) {
     console.log('No open agent-ready issues with every blocker closed.');
     return 0;
@@ -146,7 +143,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     warn: (message: string) => console.log(styleText('dim', message)),
   };
   const context = {
-    runner,
+    runner: catchingUp({ runner, stale }),
     signal,
     save,
     controlDir: MACHINE_PATHS.controlDir,
