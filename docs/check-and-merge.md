@@ -156,6 +156,12 @@ To keep a batch for review, pass `--no-merge`, or set `"merge": false` in a conf
 
 A run that [picked up an open pull request](./tasks.md#pick-up-an-open-pull-request) lands the same way, on that pull request. sandwright pushes to its branch instead of opening a new one, comments with the commits it added, then merges it. With `--no-merge`, the pull request stays open for you. sandwright pushes without force, so the agent merges the default branch in rather than rebasing.
 
+### Notes in the pull request
+
+Every pull request a run opens or picks up gets a **Notes** section in its body, from the run's handoff note: the decisions the agents made and why, what they tried and dropped, and each review round's verdict. It sits next to the code it explains, and the pull request links its issue. On a pull request the run [picked up](./tasks.md#pick-up-an-open-pull-request), the section is updated after every pass. Otherwise it's written when the pull request opens.
+
+Agent text is scanned for secrets, and each section is trimmed, as on the [issue](./tasks.md#notes-on-the-issue). `"notes": "off"` in `.sandwright/config.json` turns it off.
+
 ### The order
 
 Merges run one at a time after the batch, in the order the batch queued its runs. Each pull request merged first moves `main`, so the ones after it may no longer merge cleanly. Before each pull request merges, sandwright fetches `main` on your machine. When the run's branch is behind, sandwright opens a fresh sandbox on that branch, merges `origin/main` in, and runs the checks there:
