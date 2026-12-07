@@ -8,9 +8,11 @@
 
 - Drawer: `web/src/components/run-changes.tsx`, under Work so far; collapses after 15; links PR files or compare view.
 
+- Docs: `docs/dashboard.md` (Files changed), `docs/mcp.md` (get_run). `changes/147-added.md`.
+
 ## Next
 
-1. `docs/dashboard.md`, `changes/147-added.md`.
+- Nothing: all acceptance criteria met.
 
 ## Decisions
 
@@ -22,3 +24,6 @@
 ## Tried and dropped
 
 ## Open questions
+
+- Should list_runs (MCP) carry a diff total too? Only get_run has it.
+- A branch pushed outside sandwright gets a compare link only if `refs/remotes/origin/<branch>` exists locally.
