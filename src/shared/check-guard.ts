@@ -22,10 +22,13 @@ const scriptsOf = (manifest: unknown): Scripts =>
     ),
   );
 
-const called = ({ command, scripts }: { command: string; scripts: Scripts }) =>
-  [...command.matchAll(SCRIPT_CALL)]
-    .flatMap(([, name = '']) => [`pre${name}`, name, `post${name}`])
-    .filter((name) => Object.hasOwn(scripts, name));
+// Every pre and post name, present or not: a branch that adds pretest changes what npm test runs.
+const called = (command: string) =>
+  [...command.matchAll(SCRIPT_CALL)].flatMap(([, name = '']) => [
+    `pre${name}`,
+    name,
+    `post${name}`,
+  ]);
 
 const reach = ({
   names,
@@ -34,9 +37,9 @@ const reach = ({
   names: readonly string[];
   scripts: Scripts;
 }): readonly string[] => {
-  const next = [
-    ...new Set(names.flatMap((name) => called({ command: scripts[name] ?? '', scripts }))),
-  ].filter((name) => !names.includes(name));
+  const next = [...new Set(names.flatMap((name) => called(scripts[name] ?? '')))].filter(
+    (name) => !names.includes(name),
+  );
   return next.length === 0 ? names : reach({ names: [...names, ...next], scripts });
 };
 
@@ -48,7 +51,7 @@ export const checkGuard = ({ config, manifest }: { config: unknown; manifest: un
     CHECK_SCRIPTS.map((name) => `npm run ${name}`);
   const scripts = scriptsOf(manifest);
   const reached = reach({
-    names: [...new Set(checks.flatMap((command) => called({ command, scripts })))],
+    names: [...new Set(checks.flatMap(called))],
     scripts,
   });
   const commands = [...checks, ...reached.map((name) => scripts[name])].join('\n');

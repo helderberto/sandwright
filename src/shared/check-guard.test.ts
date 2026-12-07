@@ -46,19 +46,22 @@ describe('checkGuard', () => {
   it('lists the scripts a check runs, directly, through another script or as a pre script', () => {
     const { scripts } = checkGuard({ config: { checks: ['npm test'] }, manifest });
 
-    expect([...scripts].sort()).toEqual(['build', 'pretest', 'test']);
+    expect(scripts).toEqual(expect.arrayContaining(['build', 'pretest', 'test']));
+    expect(scripts).not.toContain('format');
+  });
+
+  it('lists every pre and post script of a reached script, present or not', () => {
+    const { scripts } = checkGuard({ config: { checks: ['npm run lint'] }, manifest });
+
+    expect(scripts).toEqual(expect.arrayContaining(['prelint', 'lint', 'postlint']));
   });
 
   it('reads a check through any package manager', () => {
     const config = { checks: ['pnpm run lint', 'yarn typecheck', 'bun run test --x'] };
 
-    expect([...checkGuard({ config, manifest }).scripts].sort()).toEqual([
-      'build',
-      'lint',
-      'pretest',
-      'test',
-      'typecheck',
-    ]);
+    expect(checkGuard({ config, manifest }).scripts).toEqual(
+      expect.arrayContaining(['build', 'lint', 'pretest', 'test', 'typecheck']),
+    );
   });
 });
 
@@ -96,6 +99,17 @@ describe('changedCheckScript', () => {
     expect(changedCheckScript({ scripts, before: manifest, after: { scripts: rest } })).toBe(
       'test',
     );
+  });
+
+  it('names a pre script the branch adds to a check', () => {
+    const rest = Object.fromEntries(
+      Object.entries(manifest.scripts).filter(([name]) => name !== 'pretest'),
+    );
+    const before = { ...manifest, scripts: rest };
+    const config = { checks: ['npm test'] };
+    const { scripts: guarded } = checkGuard({ config, manifest: before });
+
+    expect(changedCheckScript({ scripts: guarded, before, after: manifest })).toBe('pretest');
   });
 
   it('allows a change to dependencies or to a script no check runs', () => {
