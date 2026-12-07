@@ -29,4 +29,6 @@ export interface Earlier {
 export interface RunNote {
   readonly text: string;
   readonly addedAt: string;
+  // The GitHub login whose reply on the issue this is. Untrusted text then, like the issue's.
+  readonly from?: string;
 }

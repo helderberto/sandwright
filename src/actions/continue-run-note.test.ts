@@ -21,6 +21,18 @@ describe('continueRun with a note', () => {
     expect(result).toMatchObject({ ok: true, message: expect.stringContaining('with your note') });
   });
 
+  it('stores who wrote a note taken from a reply on the issue', async () => {
+    const record = runRecord({ status: 'blocked' });
+    const fakes = deps({ record });
+
+    await continueRun({ runId: id, note: 'Use blue.', from: 'ana' }, fakes);
+
+    expect(fakes.writeRecord).toHaveBeenCalledWith({
+      ...record,
+      note: { text: 'Use blue.', addedAt: '2026-12-05T11:02:03.000Z', from: 'ana' },
+    });
+  });
+
   it('leaves the record as it was without a note', async () => {
     const fakes = deps();
 
