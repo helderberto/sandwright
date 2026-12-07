@@ -156,6 +156,10 @@ describe('runJobs at a plan limit', () => {
     await expect(statuses(batch.done)).resolves.toEqual(['done', 'done', 'done']);
     expect(calls('limited')).toBe(2);
     expect(batch.last('limited')).toMatchObject({ resumesAt: null, passes: [{}, {}] });
+    const limitedJobs = runner.mock.calls
+      .map(([job]) => job)
+      .filter((job) => job.name === 'limited');
+    expect(limitedJobs.map((job) => job.earlier?.ended)).toEqual([undefined, 'plan-limit']);
   });
 
   it('keeps a paused run paused past the idle limit, failing nothing', async ({ tempDir }) => {

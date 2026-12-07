@@ -15,7 +15,7 @@ describe('runPastLimits', () => {
     const path = join(tempDir, 'claude.json');
     const track = tracker();
     const attempt = vi
-      .fn<() => Promise<string>>()
+      .fn<(resumed: boolean) => Promise<string>>()
       .mockRejectedValueOnce(new PlanLimitError({ resetAt: '2026-12-07T18:00:00.000Z' }))
       .mockResolvedValueOnce('done');
 
@@ -29,6 +29,7 @@ describe('runPastLimits', () => {
     await vi.advanceTimersByTimeAsync(3 * 60 * 60 * 1000);
 
     await expect(run).resolves.toBe('done');
+    expect(attempt.mock.calls).toEqual([[false], [true]]);
     expect(track.resumed).toHaveBeenCalledOnce();
     await expect(readPause(path)).resolves.toBeNull();
   });

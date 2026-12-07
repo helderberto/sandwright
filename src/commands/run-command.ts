@@ -10,19 +10,14 @@ import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { pausePath } from '#/pause';
 import { parseRunArgs } from '#/plan';
 import { queueSaver } from '#/queue';
-import {
-  batchRunIdsSync,
-  createSaveRecord,
-  notPassedFindings,
-  pruneRunRecords,
-  readRunRecord,
-} from '#/run-state';
+import { batchRunIdsSync, createSaveRecord, pruneRunRecords, readRunRecord } from '#/run-state';
 import { createSandcastleAsker, createSandcastleRunner, createSandcastleUpdater } from '#/runners';
 import { formatSummary } from '#/summary';
 import { agentLogin } from './agent-env.ts';
 import { enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
 import { checkAdopted } from './check-adopted.ts';
+import { carriedJobs } from './earlier-for.ts';
 import { failedCount } from './failed-count.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
@@ -77,14 +72,14 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     return 0;
   }
   const lineage = lineageFromEnv(process.env);
-  // Read before this run's record replaces it: a continue keeps the branch, so the id too.
-  const findings =
-    lineage?.kind === 'continue'
-      ? notPassedFindings(await readRunRecord({ dir: MACHINE_PATHS.runsDir, id: lineage.runId }))
-      : [];
+  const carried = await carriedJobs({
+    jobs,
+    lineage,
+    read: (id) => readRunRecord({ dir: MACHINE_PATHS.runsDir, id }),
+  });
   const run = { batchId: stamp, pid: process.pid, now: new Date().toISOString() };
   const items = batchRecords({
-    jobs: jobs.map((job) => ({ ...job, findings })),
+    jobs: carried,
     run: {
       ...run,
       base: await readBase(tools.git),
