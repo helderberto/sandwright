@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { fetchMachine, NO_MACHINE } from '@/lib/api';
 import type { MachinePayload } from '@/lib/types';
 
+import { usePins } from './use-pins';
 import { useRailCollapsed } from './use-rail-collapsed';
 
 const CHECK_MS = 30_000;
@@ -31,11 +32,14 @@ export interface Rail {
   readonly machine: MachinePayload;
   readonly collapsed: boolean;
   readonly toggle: () => void;
+  readonly pins: readonly string[];
+  readonly togglePin: (repo: string) => void;
 }
 
-// What the projects rail needs beyond the runs: the machine, and whether it is collapsed.
+// What the projects rail needs beyond the runs: the machine, whether it is collapsed, and pins.
 export const useRail = (): Rail => {
   const machine = useMachine();
   const [collapsed, toggle] = useRailCollapsed();
-  return { machine, collapsed, toggle };
+  const [pins, togglePin] = usePins();
+  return { machine, collapsed, toggle, pins, togglePin };
 };

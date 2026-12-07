@@ -32,9 +32,9 @@ import { useToasts } from '@/hooks/use-toasts';
 import { useViewState } from '@/hooks/use-view-state';
 import { attentionCount } from '@/lib/notify';
 import { createAct, createBulk, createResolve, readCsrfToken } from '@/lib/run-actions';
-import { filterByProject, listProjects } from '@/lib/projects';
-import { filterRuns, groupByBatch, isRunTab, repoName, RUN_TABS, tabCounts } from '@/lib/runs';
-import { toQuery } from '@/lib/view-state';
+import { filterByProject, listProjects, railOrder } from '@/lib/projects';
+import { missingProject } from '@/lib/missing-project';
+import { filterRuns, groupByBatch, isRunTab, RUN_TABS, tabCounts } from '@/lib/runs';
 
 export const App = () => {
   const { runs, connection } = useRuns();
@@ -67,16 +67,13 @@ export const App = () => {
   const setProject = (repo: string | null) => {
     changeView({ project: repo });
   };
-  const missingProject =
-    project !== null && projectRuns?.length === 0
-      ? {
-          name: repoName(project),
-          allHref: `${window.location.pathname}${toQuery({ ...view, project: null })}`,
-          onAll: () => {
-            setProject(null);
-          },
-        }
-      : null;
+  const missing = missingProject({
+    view,
+    runs: projectRuns,
+    onAll: () => {
+      setProject(null);
+    },
+  });
   const blocked = runs === null && (connection === 'offline' || connection === 'unauthorized');
   const changeTab = (value: string) => {
     if (isRunTab(value)) {
@@ -107,6 +104,9 @@ export const App = () => {
       setFollow((on) => !on);
     },
     toggleRail: rail.toggle,
+    projects: railOrder({ runs: runs ?? [], now, watches: rail.machine.watches, pins: rail.pins }),
+    project,
+    setProject,
     setHelpOpen,
     announce,
     act: onAct,
@@ -163,7 +163,7 @@ export const App = () => {
                       batches={batches}
                       now={now}
                       cursorId={cursorOrRun}
-                      missingProject={missingProject}
+                      missingProject={missing}
                       onOpen={openRun}
                       onReset={() => {
                         changeView({ tab: 'all', query: '', project: null });

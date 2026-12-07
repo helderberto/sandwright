@@ -16,15 +16,16 @@ export const WIDE_QUERY = '(min-width: 768px)';
 interface RailHandlers {
   readonly onChange: (repo: string | null) => void;
   readonly onAttention: (repo: string) => void;
+  readonly onPin: (repo: string) => void;
 }
 
-const GroupList = ({
-  group,
-  rail,
-}: {
-  readonly group: ProjectGroup;
-  readonly rail: RailHandlers & { readonly value: string | null; readonly collapsed: boolean };
-}) => (
+interface RailView extends RailHandlers {
+  readonly value: string | null;
+  readonly collapsed: boolean;
+  readonly pins: readonly string[];
+}
+
+const GroupList = ({ group, rail }: { readonly group: ProjectGroup; readonly rail: RailView }) => (
   <ul aria-label={rail.collapsed ? group.title : undefined} className="flex flex-col gap-1">
     {group.projects.map((project) => (
       <ProjectCard
@@ -32,8 +33,10 @@ const GroupList = ({
         project={project}
         current={rail.value === project.repo}
         collapsed={rail.collapsed}
+        pinned={rail.pins.includes(project.repo)}
         onChange={rail.onChange}
         onAttention={rail.onAttention}
+        onPin={rail.onPin}
       />
     ))}
   </ul>
@@ -58,13 +61,7 @@ const Section = ({
   </section>
 );
 
-const QuietGroup = ({
-  group,
-  rail,
-}: {
-  readonly group: ProjectGroup;
-  readonly rail: RailHandlers & { readonly value: string | null; readonly collapsed: boolean };
-}) => {
+const QuietGroup = ({ group, rail }: { readonly group: ProjectGroup; readonly rail: RailView }) => {
   const [open, setOpen] = useState(() =>
     group.projects.some((project) => project.repo === rail.value),
   );
@@ -91,7 +88,7 @@ const QuietGroup = ({
 // Hidden with a single repo, since there is nothing to choose between, and on narrow screens.
 export const ProjectSidebar = ({
   runs,
-  rail: { machine, collapsed, toggle },
+  rail: { machine, collapsed, toggle, pins, togglePin },
   value,
   now,
   timeZone,
@@ -121,8 +118,9 @@ export const ProjectSidebar = ({
     onAttention: (repo) => {
       onView({ project: repo, tab: 'attention' });
     },
+    onPin: togglePin,
   };
-  const rail = { ...handlers, value, collapsed };
+  const rail = { ...handlers, value, collapsed, pins };
   const ToggleIcon = collapsed ? PanelLeftOpenIcon : PanelLeftCloseIcon;
   const totals = railTotals(projects);
   return (
@@ -168,7 +166,7 @@ export const ProjectSidebar = ({
           </>
         )}
       </a>
-      {groupProjects({ projects, now }).map((group) =>
+      {groupProjects({ projects, now, pins }).map((group) =>
         group.key === 'quiet' ? (
           <QuietGroup key={group.key} group={group} rail={rail} />
         ) : (

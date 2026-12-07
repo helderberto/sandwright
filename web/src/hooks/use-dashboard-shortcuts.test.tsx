@@ -11,7 +11,8 @@ const ALL: readonly RunAction[] = ['stop', 'retry', 'continue', 'resolve'];
 const setup = ({
   cursor = makeRun({ id: 'r1', allowedActions: ALL }),
   canWrite = true,
-}: { cursor?: RunRecord | null; canWrite?: boolean } = {}) => {
+  project = null,
+}: { cursor?: RunRecord | null; canWrite?: boolean; project?: string | null } = {}) => {
   const act = vi.fn().mockResolvedValue({ ok: true, message: 'ok' });
   const resolve = vi.fn().mockResolvedValue(undefined);
   const controls: DashboardControls = {
@@ -38,6 +39,9 @@ const setup = ({
     setTab: vi.fn(),
     toggleFollow: vi.fn(),
     toggleRail: vi.fn(),
+    projects: ['/code/a', '/code/b'],
+    project,
+    setProject: vi.fn(),
     setHelpOpen: vi.fn(),
     announce: vi.fn(),
     act: canWrite ? act : null,
@@ -46,7 +50,13 @@ const setup = ({
   renderHook(() => {
     useDashboardShortcuts(controls);
   });
-  return { user: userEvent.setup(), act, resolve, toggleRail: controls.toggleRail };
+  return {
+    user: userEvent.setup(),
+    act,
+    resolve,
+    toggleRail: controls.toggleRail,
+    setProject: controls.setProject,
+  };
 };
 
 describe('run action shortcuts', () => {
@@ -110,5 +120,31 @@ describe('rail shortcut', () => {
     await user.keyboard('b');
 
     expect(toggleRail).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('project shortcuts', () => {
+  it('] selects the next project in the rail', async () => {
+    const { user, setProject } = setup({ project: '/code/a' });
+
+    await user.keyboard(']');
+
+    expect(setProject).toHaveBeenCalledWith('/code/b');
+  });
+
+  it('[ selects the previous project, back to all projects', async () => {
+    const { user, setProject } = setup({ project: '/code/a' });
+
+    await user.keyboard('[[');
+
+    expect(setProject).toHaveBeenCalledWith(null);
+  });
+
+  it('0 selects all projects', async () => {
+    const { user, setProject } = setup({ project: '/code/b' });
+
+    await user.keyboard('0');
+
+    expect(setProject).toHaveBeenCalledWith(null);
   });
 });

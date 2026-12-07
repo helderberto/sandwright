@@ -148,6 +148,14 @@ export const groupProjects = ({
   ].filter((group) => group.projects.length > 0);
 };
 
+// Every repo in the order the rail lists it, for stepping through projects.
+export const railOrder = (
+  input: RailInput & { readonly pins: readonly string[] },
+): readonly string[] =>
+  groupProjects({ projects: projectsFrom(input), now: input.now, pins: input.pins }).flatMap(
+    (group) => group.projects.map((project) => project.repo),
+  );
+
 // All projects' totals: "2 running · 9 need you".
 export const railTotals = (projects: readonly ProjectActivity[]): string => {
   const running = projects.reduce((sum, project) => sum + project.running, 0);

@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 
 import type { ActOnRun, ResolveRuns } from '@/lib/run-actions';
-import { moveCursor, type RunShortcut, type ShortcutAction } from '@/lib/shortcuts';
+import { moveCursor, stepProject, type RunShortcut, type ShortcutAction } from '@/lib/shortcuts';
 import { nextPreference, type ThemePreference } from '@/lib/theme';
 import type { RunRecord } from '@/lib/types';
 
@@ -22,6 +22,10 @@ export interface DashboardControls {
   readonly setTab: (tab: string) => void;
   readonly toggleFollow: () => void;
   readonly toggleRail: () => void;
+  // Repo paths in the rail's order, and the one shown. Null is all projects.
+  readonly projects: readonly string[];
+  readonly project: string | null;
+  readonly setProject: (repo: string | null) => void;
   readonly setHelpOpen: (open: boolean) => void;
   readonly announce: (message: string) => void;
   // Null when the page can't write, as in LAN mode.
@@ -41,6 +45,11 @@ const runShortcut = (controls: DashboardControls, action: RunShortcut) => () => 
   }
   void act?.({ action, id: cursor.id, body: {} });
 };
+
+const projectsOf = ({ projects, project }: DashboardControls) => ({
+  repos: projects,
+  current: project,
+});
 
 // What each key does on the dashboard. Returns false for keys it leaves to the browser.
 const perform = (controls: DashboardControls, action: ShortcutAction): boolean => {
@@ -74,6 +83,15 @@ const perform = (controls: DashboardControls, action: ShortcutAction): boolean =
     },
     follow: controls.toggleFollow,
     'toggle-rail': controls.toggleRail,
+    'previous-project': () => {
+      controls.setProject(stepProject({ ...projectsOf(controls), step: 'previous' }));
+    },
+    'next-project': () => {
+      controls.setProject(stepProject({ ...projectsOf(controls), step: 'next' }));
+    },
+    'all-projects': () => {
+      controls.setProject(null);
+    },
     'copy-branch': () => {
       if (cursor !== null) {
         navigator.clipboard.writeText(cursor.branch).then(

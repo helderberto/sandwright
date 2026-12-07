@@ -32,8 +32,10 @@ const renderCard = (
           project={project}
           current={false}
           collapsed={options.collapsed ?? false}
+          pinned={false}
           onChange={onChange}
           onAttention={onAttention}
+          onPin={vi.fn()}
         />
       </ul>,
     ),
