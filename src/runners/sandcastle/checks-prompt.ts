@@ -1,0 +1,93 @@
+// How much of a failed check's output the agent's next pass gets.
+const OUTPUT_LINES = 120;
+
+export const SECRET_CHECK = 'secret scan';
+
+export interface CheckFailure {
+  readonly command: string;
+  readonly exitCode: number;
+  readonly output: string;
+}
+
+// Where the diff adds what looks like a secret. The text itself never reaches a prompt or log.
+export interface SecretFound {
+  readonly command: typeof SECRET_CHECK;
+  readonly file: string;
+  readonly line: number;
+}
+
+export type Failure = CheckFailure | SecretFound;
+
+const FAKE_SECRET = "`['sk', 'live', 'f'.repeat(24)].join('_')`";
+
+const list = (checks: readonly string[]) => checks.map((command) => `- \`${command}\``).join('\n');
+
+// Sandcastle fills {{KEY}} placeholders in a prompt: output from a check must not be filled in.
+const inert = (text: string) => text.replaceAll('{{', '{ {').replaceAll('}}', '} }');
+
+const tail = (output: string) => output.trimEnd().split('\n').slice(-OUTPUT_LINES).join('\n');
+
+export const checksPrompt = ({ task, checks }: { task: string; checks: readonly string[] }) =>
+  [
+    task.trimEnd(),
+    '',
+    '---',
+    '',
+    '## Checks',
+    '',
+    "When you print the completion signal, sandwright scans your branch's diff for secrets.",
+    'Then sandwright runs these in your sandbox, in order.',
+    'If one fails, you get its output and another pass:',
+    '',
+    list(checks),
+    '',
+    "So don't run the full set yourself. Before you finish, run only what covers your change:",
+    'the tests next to the files you touched, and typecheck or lint for those files',
+    'when the project offers a way to scope them.',
+    '',
+    'Run a long command in the foreground, with its output.',
+    'Never wait on a background command without printing progress.',
+    '',
+    `Build a fake secret in tests from parts, such as ${FAKE_SECRET}. Never write it whole.`,
+    '',
+  ].join('\n');
+
+const commandFailed = (failure: CheckFailure) => [
+  'You printed the completion signal, then sandwright ran the checks in your sandbox.',
+  `\`${failure.command}\` exited with ${failure.exitCode}. The end of its output:`,
+  '',
+  '```text',
+  inert(tail(failure.output)),
+  '```',
+  '',
+  "Fix the cause. Don't skip, weaken or delete tests, rules or checks to make them pass.",
+  `Commit, rerun \`${failure.command}\`, and print the completion signal only when it passes.`,
+];
+
+const secretFound = (found: SecretFound) => [
+  "You printed the completion signal, then sandwright scanned your branch's diff for secrets.",
+  `\`${found.file}:${found.line}\` adds what looks like a secret, and a branch with one is never published.`,
+  '',
+  `If it is a fake for a test, build it from parts, such as ${FAKE_SECRET}.`,
+  'Never write it whole. If it is a real secret, remove it, and keep it out of the history too.',
+  'Commit, and print the completion signal once no added line looks like a secret.',
+];
+
+export const failedChecksPrompt = ({
+  task,
+  checks,
+  failure,
+}: {
+  task: string;
+  checks: readonly string[];
+  failure: Failure;
+}) =>
+  [
+    checksPrompt({ task, checks }).trimEnd(),
+    '',
+    '## A check failed',
+    '',
+    ...('file' in failure ? secretFound(failure) : commandFailed(failure)),
+    'sandwright runs every check again after that.',
+    '',
+  ].join('\n');
