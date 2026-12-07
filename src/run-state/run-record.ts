@@ -93,6 +93,7 @@ export const queuedRecord = ({
   waitingFor: null,
   reviews: [],
   reviewModel: job.review ? job.reviewModel : null,
+  proposal: null,
 });
 
 export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord =>
@@ -108,6 +109,9 @@ const outcomeError = (outcome: Outcome | Error) => {
   }
   return outcome.reviewNotPassed === true ? REVIEW_NOT_PASSED : null;
 };
+
+const proposalOf = (outcome: Outcome | Error) =>
+  outcome instanceof Error || outcome.proposal === undefined ? null : redact(outcome.proposal);
 
 const finishedStatus = ({ outcome, aborted }: { outcome: Outcome | Error; aborted: boolean }) => {
   if (!(outcome instanceof Error) && outcome.completed) {
@@ -136,6 +140,7 @@ export const finishedRecord = ({
   commits: outcome instanceof Error ? null : outcome.commits,
   error: outcomeError(outcome),
   usage: outcome instanceof Error ? record.usage : (outcome.usage ?? null),
+  proposal: proposalOf(outcome),
   waitingFor: null,
   resumesAt: null,
   passes: endOpenPasses({ passes: record.passes, now }),

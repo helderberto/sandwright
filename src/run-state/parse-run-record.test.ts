@@ -67,6 +67,7 @@ const record: RunRecord = {
   waitingFor: { reason: 'machine', limit: 3 },
   reviews: [],
   reviewModel: 'claude-sonnet-5-5',
+  proposal: 'Add `timeout-minutes: 30` to the CI job.',
 };
 
 const NEW_FIELDS = {
@@ -90,6 +91,7 @@ const NEW_FIELDS = {
   activity: undefined,
   waitingFor: undefined,
   reviewModel: undefined,
+  proposal: undefined,
 };
 
 describe('parseRunRecord', () => {
@@ -134,6 +136,7 @@ describe('parseRunRecord', () => {
       activity: null,
       waitingFor: null,
       reviewModel: null,
+      proposal: null,
     });
   });
 
@@ -194,6 +197,7 @@ describe('parseRunRecord', () => {
     ['activity', { activity: [] }],
     ['waitingFor', { waitingFor: { reason: 'lunch', limit: 2 } }],
     ['reviewModel', { reviewModel: 7 }],
+    ['proposal', { proposal: [] }],
   ])('drops a malformed %s, keeping the record', (field, value) => {
     expect(parseRunRecord({ ...record, ...value })).toEqual({ ...record, [field]: null });
   });

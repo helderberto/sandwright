@@ -79,6 +79,7 @@ describe('queuedRecord', () => {
       waitingFor: null,
       reviews: [],
       reviewModel: null,
+      proposal: null,
     });
   });
 

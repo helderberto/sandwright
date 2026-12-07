@@ -52,6 +52,7 @@ const record = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   waitingFor: null,
   reviews: [],
   reviewModel: null,
+  proposal: null,
   ...overrides,
 });
 

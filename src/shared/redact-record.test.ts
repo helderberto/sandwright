@@ -43,6 +43,14 @@ describe('redactRecord', () => {
     });
   });
 
+  it('masks secrets in the proposal for a guarded path', () => {
+    const redacted = redactRecord({
+      record: { ...fakeRun(), proposal: `Set ${['sk', 'ant', 'abcdefghij'].join('-')} in CI` },
+    });
+
+    expect(redacted.proposal).toBe('Set *** in CI');
+  });
+
   it('masks secrets in the reason a run was resolved', () => {
     const redacted = redactRecord({
       record: {

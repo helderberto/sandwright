@@ -70,6 +70,7 @@ export const recordOf = ({ logsDir, sample }: { logsDir: string; sample: Sample 
     waitingFor: null,
     reviews: [],
     reviewModel: null,
+    proposal: null,
     ...sample.run,
   };
 };

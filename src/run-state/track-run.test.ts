@@ -42,6 +42,7 @@ const record: RunRecord = {
   waitingFor: null,
   reviews: [],
   reviewModel: null,
+  proposal: null,
 };
 
 const SETUP = {

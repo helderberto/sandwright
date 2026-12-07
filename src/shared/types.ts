@@ -238,6 +238,9 @@ export interface RunRecord {
   readonly reviews: readonly RunReview[];
   // The reviewer's model. Null when the run has no reviewer, and in records written before it.
   readonly reviewModel: string | null;
+  // A change to a guarded path the reviewer approved, for a person to apply. Agent text: untrusted.
+  // Null without one, and in records written before proposals were.
+  readonly proposal: string | null;
 }
 
 // One earlier try at a run's task.
