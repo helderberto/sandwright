@@ -157,9 +157,21 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
     ],
   },
   {
+    title: 'Triage mode',
+    items: [
+      { keys: ['t'], label: 'Open triage, on Needs attention' },
+      { keys: ['c'], label: 'Continue, with the note if typed' },
+      { keys: ['r'], label: 'Retry' },
+      { keys: ['e'], label: 'Resolve' },
+      { keys: ['x'], label: 'Discard, after you confirm' },
+      { keys: ['n', 'p'], label: 'Skip to the next run, back' },
+      { keys: ['Esc'], label: 'Leave triage' },
+    ],
+  },
+  {
     title: 'Dashboard',
     items: [
-      { keys: ['t'], label: 'Cycle appearance: System, Light, Dark' },
+      { keys: ['t'], label: 'Cycle appearance, outside Needs attention' },
       { keys: ['n'], label: 'Notifications on or off' },
       { keys: ['m'], label: 'Sound on or off' },
       { keys: ['b'], label: 'Collapse or expand the projects rail' },
