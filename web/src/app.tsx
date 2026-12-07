@@ -5,6 +5,7 @@ import { KeyHints } from '@/components/key-hints';
 import { ProjectFilter } from '@/components/project-filter';
 import { ProjectSidebar, WIDE_QUERY } from '@/components/project-sidebar';
 import { NotifyPrompt } from '@/components/notify-prompt';
+import { PlanLimitBanner } from '@/components/plan-limit-banner';
 import { RunSheet } from '@/components/run-sheet';
 import { RunToolbar } from '@/components/run-toolbar';
 import { CauseGroups } from '@/components/cause-groups';
@@ -114,6 +115,7 @@ export const App = () => {
       <Header connection={connection} notifications={notifications} theme={theme} />
       <main className="mx-auto flex max-w-[120rem] flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16">
         <UpdateBanner health={health} />
+        <PlanLimitBanner runs={runs ?? []} />
         {runs === null ? null : <NotifyPrompt settings={notifications} />}
         <div className="flex flex-col gap-6 md:flex-row md:items-start">
           {wide ? (

@@ -94,6 +94,11 @@ export interface Outcome {
   readonly failedCheck?: string;
 }
 
+// The agent vendor's plan limit stopped a pass. resetAt is null when the agent gave no time.
+export interface PlanLimit {
+  readonly resetAt: string | null;
+}
+
 export type PassReason = (typeof PASS_REASON)[keyof typeof PASS_REASON];
 
 // What a runner says as an agent pass starts: why, and the prompt the agent gets.
@@ -189,6 +194,8 @@ export interface RunRecord {
   // Set by sandwright resolve: the run was handled, so it no longer needs attention.
   readonly resolvedAt: string | null;
   readonly resolvedReason: string | null;
+  // When a paused run resumes. Null when not paused, or when the agent gave no reset time.
+  readonly resumesAt: string | null;
   // Null and empty before the first pass, and in records written before passes were.
   readonly currentPass: number | null;
   readonly passes: readonly RunPass[];

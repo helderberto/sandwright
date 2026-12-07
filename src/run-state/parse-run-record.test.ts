@@ -28,6 +28,7 @@ const record: RunRecord = {
   usage: { inputTokens: 1200, outputTokens: 300 },
   resolvedAt: '2026-12-06T09:00:00.000Z',
   resolvedReason: 'fixed in 0.10.1',
+  resumesAt: null,
   currentPass: 2,
   passes: [
     {
@@ -55,6 +56,7 @@ const NEW_FIELDS = {
   usage: undefined,
   resolvedAt: undefined,
   resolvedReason: undefined,
+  resumesAt: undefined,
   currentPass: undefined,
   passes: undefined,
 };
@@ -88,9 +90,16 @@ describe('parseRunRecord', () => {
       usage: null,
       resolvedAt: null,
       resolvedReason: null,
+      resumesAt: null,
       currentPass: null,
       passes: [],
     });
+  });
+
+  it('accepts a paused run with the time it resumes', () => {
+    const paused = { ...record, status: 'paused', resumesAt: '2026-12-05T18:00:00.000Z' };
+
+    expect(parseRunRecord(paused)).toEqual(paused);
   });
 
   it('accepts a record with no passes yet', () => {
@@ -122,6 +131,7 @@ describe('parseRunRecord', () => {
     ['issueUrl', { issueUrl: 42 }],
     ['resolvedAt', { resolvedAt: 1 }],
     ['resolvedReason', { resolvedReason: false }],
+    ['resumesAt', { resumesAt: 18 }],
   ])('drops a malformed %s, keeping the record', (field, value) => {
     expect(parseRunRecord({ ...record, ...value })).toEqual({ ...record, [field]: null });
   });

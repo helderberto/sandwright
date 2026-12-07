@@ -3,6 +3,7 @@ import { claudeCode, createSandbox, run } from '@ai-hero/sandcastle';
 import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
 import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
 import { PASS_REASON, type Job, type Runner, type RunContext, type SandboxKind } from '#/shared';
+import { asPlanLimit } from './claude-plan-limit.ts';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
 import { runWithChecks } from './run-with-checks.ts';
@@ -174,29 +175,43 @@ const runChecked = async ({
   }
 };
 
+const runJob = async ({
+  job,
+  context,
+  secrets,
+}: {
+  job: Job;
+  context: RunContext;
+  secrets: Readonly<Record<string, string>>;
+}) => {
+  const options = toSandcastleOptions(job);
+  const sandbox = SANDBOX_PROVIDERS[job.sandbox]({
+    env: sandboxEnv({ job, secrets, blanked: repoEnvKeys(job.repo) }),
+    mounts: options.mounts,
+  });
+  if (job.checks.length > 0) {
+    return runChecked({ job, sandbox, context, secrets: Object.values(secrets) });
+  }
+  const prompt = await briefPrompt(job);
+  const result = await context.trackPass({ reason: PASS_REASON.first, prompt }, () =>
+    run({
+      ...options.run,
+      agent: claudeCode(job.model, options.agent),
+      sandbox,
+      signal: context.signal,
+    }),
+  );
+  return {
+    commits: result.commits.length,
+    completed: result.completionSignal !== undefined,
+    usage: sumUsage(result.iterations),
+  };
+};
+
+// An agent stopped at its plan limit throws a PlanLimitError, so its run pauses instead of failing.
 export const createSandcastleRunner =
   (secrets: Readonly<Record<string, string>>): Runner =>
-  async (job, context) => {
-    const options = toSandcastleOptions(job);
-    const sandbox = SANDBOX_PROVIDERS[job.sandbox]({
-      env: sandboxEnv({ job, secrets, blanked: repoEnvKeys(job.repo) }),
-      mounts: options.mounts,
+  (job, context) =>
+    runJob({ job, context, secrets }).catch((error: unknown) => {
+      throw asPlanLimit({ error, now: new Date() });
     });
-    if (job.checks.length > 0) {
-      return runChecked({ job, sandbox, context, secrets: Object.values(secrets) });
-    }
-    const prompt = await briefPrompt(job);
-    const result = await context.trackPass({ reason: PASS_REASON.first, prompt }, () =>
-      run({
-        ...options.run,
-        agent: claudeCode(job.model, options.agent),
-        sandbox,
-        signal: context.signal,
-      }),
-    );
-    return {
-      commits: result.commits.length,
-      completed: result.completionSignal !== undefined,
-      usage: sumUsage(result.iterations),
-    };
-  };

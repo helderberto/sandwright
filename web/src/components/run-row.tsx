@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { errorExcerpt } from '@/lib/format';
+import { pausedText } from '@/lib/plan-limit';
 import { repoName, runTitle } from '@/lib/runs';
 import type { RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -118,6 +119,9 @@ export const RunRow = ({
             <p className="mt-1 text-xs text-status-running tabular-nums">
               {`pass ${run.currentPass} of ${run.maxIterations}`}
             </p>
+          ) : null}
+          {run.status === 'paused' ? (
+            <p className="mt-1 text-xs text-status-queued tabular-nums">{pausedText(run)}</p>
           ) : null}
           {run.error !== null && run.status !== 'done' ? (
             <p

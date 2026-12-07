@@ -28,6 +28,7 @@ const record: RunRecord = {
   usage: null,
   resolvedAt: null,
   resolvedReason: null,
+  resumesAt: null,
   currentPass: null,
   passes: [],
 };

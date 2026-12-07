@@ -19,6 +19,15 @@ describe('stopRun', () => {
     });
   });
 
+  it('asks a paused job to stop', async () => {
+    const fakes = deps(runRecord({ status: 'paused' }));
+
+    const result = await stopRun({ runId: runRecord().id }, fakes);
+
+    expect(fakes.requestStop).toHaveBeenCalledWith(runRecord().id);
+    expect(result).toMatchObject({ ok: true });
+  });
+
   it('asks a queued job to be skipped when its turn comes', async () => {
     const fakes = deps(runRecord({ status: 'queued' }));
 

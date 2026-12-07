@@ -3,6 +3,7 @@ import {
   CircleDashedIcon,
   ClockIcon,
   OctagonXIcon,
+  PauseIcon,
   SquareIcon,
   UnplugIcon,
   type LucideIcon,
@@ -30,6 +31,13 @@ export const STATUS_STYLES: Readonly<Record<RunStatus, StatusStyle>> = {
   queued: {
     label: 'Queued',
     icon: ClockIcon,
+    text: 'text-status-queued',
+    dot: 'bg-status-queued',
+    tint: 'bg-status-queued/10 border-status-queued/25',
+  },
+  paused: {
+    label: 'Paused',
+    icon: PauseIcon,
     text: 'text-status-queued',
     dot: 'bg-status-queued',
     tint: 'bg-status-queued/10 border-status-queued/25',
