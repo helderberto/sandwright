@@ -66,7 +66,7 @@ The summary follows the project filter. The choice is kept in the link, as `?win
 
 The rail answers what you open the dashboard to learn: which project needs you, what's working, and whether the machine is full.
 
-- **The machine strip**, at the top, shows the agents running against `maxAgents` as a meter: "2 of 4 running". Without `maxAgents` it shows the running count. While the Claude plan limit pauses runs, it adds "Plan limit · resumes 18:00".
+- **The machine strip**, at the top, shows how full the machine is: the agents active against `maxAgents`, as a meter, and the runs queued, as in "2 of 4 agents active · 3 queued". Without `maxAgents` it reads "2 agents active · 3 queued", with no meter. It counts every project on the machine, whichever one you filter, and says "Across all projects". When the machine is full, or a queued run waits for the machine cap, it adds "Full · queued runs wait for a free agent". While the Claude plan limit pauses runs, it adds "Plan limit · resumes 18:00".
 - **All projects** comes first, with its totals: "2 running · 9 need you".
 - **Pinned** projects follow, in the order you pinned them. The pin button on a card, shown on hover or focus, pins or unpins it. This browser keeps the pins. A pinned project with no runs isn't shown.
 - **The groups** follow, without the pinned projects, each shown only when it has projects:
