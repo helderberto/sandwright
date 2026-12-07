@@ -46,6 +46,7 @@ const baseRun = (overrides: Partial<RunRecord>): Omit<RunRecord, 'triage'> => ({
   proposal: null,
   failFirst: null,
   handoff: null,
+  note: null,
   allowedActions: ['retry', 'discard'],
   ...overrides,
 });

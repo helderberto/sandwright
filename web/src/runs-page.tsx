@@ -187,6 +187,7 @@ export const RunsPage = (props: RunsPageProps) => {
       <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
       <RunSheet
         run={cursor}
+        runs={runs ?? []}
         open={sheetOpen}
         now={now}
         follow={follow}

@@ -1,6 +1,6 @@
 import type { ActionDeps } from '#/actions';
 import type { RunRecord } from '#/shared';
-import { fakeExec, runRecord } from '#/test-support';
+import { continueDeps, fakeExec, runRecord } from '#/test-support';
 import { performWrite } from './perform-write.ts';
 
 const id = runRecord().id;
@@ -58,6 +58,24 @@ describe('performWrite', () => {
     const result = await performWrite({ action: 'continue', id, body: { iterations: -1 } }, deps);
 
     expect(result).toMatchObject({ ok: false, reason: expect.stringContaining('got -1') });
+  });
+
+  it('continues a run with the note given, for its next pass', async () => {
+    const fakes = continueDeps();
+    const deps = { ...fakeDeps(runRecord()), ...fakes };
+
+    const result = await performWrite(
+      { action: 'continue', id, body: { note: ' Use the v2 API ' } },
+      deps,
+    );
+
+    expect(result).toMatchObject({ ok: true, message: expect.stringContaining('with your note') });
+    expect(fakes.writeRecord).toHaveBeenCalledWith(
+      expect.objectContaining({
+        note: { text: 'Use the v2 API', addedAt: '2026-12-05T11:02:03.000Z' },
+      }),
+    );
+    expect(fakes.spawnRun).toHaveBeenCalledTimes(1);
   });
 
   it('previews a discard, and applies it only when confirmed', async () => {

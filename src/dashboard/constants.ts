@@ -18,8 +18,8 @@ export const CSRF_HEADER = 'x-sandwright-csrf';
 // The server puts the token in index.html, in a meta tag of this name.
 export const CSRF_META = 'sandwright-csrf';
 
-// A write body holds a run's options and nothing else: a few hundred bytes at most.
-export const WRITE_BODY_MAX_BYTES = 4096;
+// A write body holds a run's options, and at most a continue note: 2000 characters, up to 3 bytes each.
+export const WRITE_BODY_MAX_BYTES = 16 * 1024;
 
 export const REASON_MAX_LENGTH = 500;
 

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-07
+
+### Added
+
+- `sandwright continue <run-id> --note "…"` tells the next pass what you learned, such as "the test fails because the fixture is stale". The note goes after the task in that pass's prompt, under **A note from the person running sandwright**, and only that pass gets it. It can't be empty or longer than 2000 characters. The run's record keeps it with the time you gave it, so its passes show which one got it. Without `--note`, `continue` works as before.
+- An agent that can't finish for a reason it can't fix, such as a check that fails the same way on `main`, an unclear issue, or a decision only you can make, now prints `<blocked>` with what it needs and stops. The run ends as **blocked**, with that reason, keeps its branch and isn't published. `sandwright runs`, the dashboard and `sandwright mcp` list it under Needs attention, and `sandwright continue <id>` resumes it. See [Concepts](./docs/concepts.md).
+- sandwright posts notes for each run on GitHub: one running comment on the issue, edited as the run moves; a Notes section in the pull request with the decisions and what was dropped; and a new evidence comment when a run can't go on, with why, the evidence, what was tried and how to continue. Agent text that looks like a secret is withheld. Set `notes` in `.sandwright/config.json` to `pr-only` or `off` to post less.
+
 ## [0.26.0] - 2026-12-07
 
 ### Added
@@ -330,7 +338,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.26.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/helderberto/sandwright/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/helderberto/sandwright/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/helderberto/sandwright/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/helderberto/sandwright/compare/v0.23.0...v0.24.0
