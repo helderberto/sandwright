@@ -21,7 +21,8 @@ import { RunActionBar } from './run-action-bar';
 import { RunBatch } from './run-batch';
 import { RunDetails } from './run-details';
 import { RunFailure } from './run-failure';
-import { RunLinks } from './run-links';
+import { RunAttempts } from './run-attempts';
+import { RunLinks, RunSubject } from './run-links';
 import { RunHandoff } from './run-handoff';
 import { RunNextNote } from './run-next-note';
 import { RunPasses } from './run-passes';
@@ -40,6 +41,7 @@ const RunWorkSection = ({ run }: { readonly run: RunRecord }) => {
 
 const RunBody = ({
   run,
+  runs,
   notes,
   now,
   follow,
@@ -49,6 +51,7 @@ const RunBody = ({
   onOpen,
 }: {
   readonly run: RunRecord;
+  readonly runs: readonly RunRecord[];
   readonly notes: readonly RunNote[];
   readonly now: number;
   readonly follow: boolean;
@@ -65,7 +68,8 @@ const RunBody = ({
       <RunFailure run={run} lines={log.lines ?? []} />
       <RunResolve run={run} onResolve={onResolve} />
       <ResolvedReason run={run} className="text-sm" />
-      <RunTries run={run} now={now} onOpen={onOpen} />
+      <RunTries run={run} onOpen={onOpen} />
+      <RunAttempts run={run} runs={runs} now={now} onOpen={onOpen} />
       <RunLinks run={run} />
       <RunProposal run={run} />
       <RunHandoff run={run} />
@@ -136,11 +140,12 @@ export const RunSheet = ({
           </div>
           <SheetTitle className="mt-1">{runTitle(run)}</SheetTitle>
           <SheetDescription>
-            {repoName(run.repo)} · {run.issue === null ? 'brief' : `issue #${run.issue.number}`}
+            {repoName(run.repo)} · <RunSubject run={run} />
           </SheetDescription>
         </SheetHeader>
         <RunBody
           run={run}
+          runs={runs}
           notes={sentNotes({ run, runs })}
           now={now}
           follow={follow}
