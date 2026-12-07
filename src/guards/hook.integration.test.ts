@@ -1,5 +1,7 @@
 import { it } from '#/test-support';
 import { spawnSync } from 'node:child_process';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HOOK = fileURLToPath(new URL('hook.ts', import.meta.url));
@@ -66,5 +68,43 @@ describe('the PreToolUse guard hook', () => {
 
     expect(result.status).toBe(0);
     expect(result.stderr).toBe('');
+  });
+
+  describe('in a repo whose checks run vitest', () => {
+    const inRepo = async (tempDir: string) => {
+      await mkdir(join(tempDir, '.sandwright'));
+      await writeFile(
+        join(tempDir, '.sandwright', 'config.json'),
+        JSON.stringify({ checks: ['npm test'], checkGuard: ['scripts/check/**'] }),
+      );
+      await writeFile(
+        join(tempDir, 'package.json'),
+        JSON.stringify({ scripts: { test: 'vitest run' } }),
+      );
+      return (file: string) =>
+        runHook({
+          tool_name: 'Edit',
+          cwd: tempDir,
+          tool_input: { file_path: join(tempDir, file), old_string: 'a', new_string: 'b' },
+        });
+    };
+
+    it.for(['.sandwright/config.json', 'vitest.config.ts', 'scripts/check/run.sh'])(
+      'refuses an edit to the check file %s, with the reason',
+      async (file, { tempDir }) => {
+        const result = (await inRepo(tempDir))(file);
+
+        expect(result.status).toBe(2);
+        expect(result.stderr).toContain('defines the checks');
+        expect(result.stderr).toContain('<proposal>');
+      },
+    );
+
+    it.for(['src/a.test.ts', 'eslint.config.js', 'package.json'])(
+      'allows an edit to %s',
+      async (file, { tempDir }) => {
+        expect((await inRepo(tempDir))(file).status).toBe(0);
+      },
+    );
   });
 });

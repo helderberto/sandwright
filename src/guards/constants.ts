@@ -9,6 +9,8 @@ export const REFUSAL = {
     '`CHANGELOG.md` is written at release. Write `changes/<issue>-<section>.md` with the entry instead.',
   github:
     '`.github/` changes are refused at publish. Leave CI as it is. End your final message with the exact change in a `<proposal>` block, for a person to apply.',
+  checks:
+    'This file defines the checks your work must pass, so a change to it is refused at publish. Leave it as it is. If the task needs it changed, end your final message with the exact change in a `<proposal>` block, for a person to apply.',
   suppressions:
     '`eslint-suppressions.json` holds old violations only. Fix what ESLint reports instead.',
   eslintDisable: '`eslint-disable` is not allowed. Fix what ESLint reports instead.',

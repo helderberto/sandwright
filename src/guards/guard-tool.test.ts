@@ -17,6 +17,15 @@ describe('guardTool', () => {
     ).toContain('CHANGELOG.md');
   });
 
+  it('refuses a shell write to a check file', () => {
+    expect(
+      guardTool(
+        { tool_name: 'Bash', cwd: '/w', tool_input: { command: 'echo {} > vitest.config.ts' } },
+        ['**/vitest.config.*'],
+      ),
+    ).toContain('defines the checks');
+  });
+
   it('lets other tools through', () => {
     expect(guardTool({ tool_name: 'Read', cwd: '/w', tool_input: {} })).toBeNull();
   });
