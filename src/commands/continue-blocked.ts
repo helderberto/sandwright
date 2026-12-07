@@ -10,8 +10,8 @@ export interface ReplyNote {
 }
 
 interface BlockedRuns {
-  // The run's record is on this machine: another machine's run is left to it.
-  readonly known: (runId: string) => Promise<boolean>;
+  // The issue of the run's record on this machine, or null: another machine's run is left to it.
+  readonly issueOf: (runId: string) => Promise<number | null>;
   readonly resume: (reply: ReplyNote) => Promise<ActionResult<StartedRun>>;
 }
 
@@ -39,7 +39,7 @@ export const continueBlocked = async ({
 }): Promise<readonly number[]> => {
   const continueIssue = async (issue: number): Promise<readonly number[]> => {
     const found = await findBlockedReply({ gh, issue });
-    if (found === null || !(await runs.known(found.runId))) {
+    if (found === null || (await runs.issueOf(found.runId)) !== issue) {
       return [];
     }
     await gh(['issue', 'edit', String(issue), '--remove-label', BLOCKED_LABEL]);

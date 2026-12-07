@@ -18,7 +18,8 @@ Nothing: all acceptance criteria met.
 
 - The blocked comment posts unless notes is `off`: it's a question, not a note.
 - Label goes before the continue: a failed label removal can't continue the same run twice.
-- A run whose record isn't on this machine is left alone, so another machine's watch can't take its reply.
+- A run whose record isn't on this machine, or whose record names another issue, is left alone: another machine's run, or a forged marker, can't take the reply.
+- Only a blocked marker posted by a writer counts, and its id must match `RUN_ID_PATTERN`. A non-writer's marker is skipped, so it can't hide the real one.
 - Blocked-labelled issues are kept out of the ready queue, so a watch doesn't retry them on a fresh branch while they wait.
 - Replies over the 2000-char note cap are trimmed.
 - run-command.ts hit max-lines: the end-of-batch summary moved to `batch-summary.ts`.

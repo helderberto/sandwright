@@ -23,7 +23,13 @@ const fakeGitHub = (comments: readonly Comment[]) =>
     return path.includes('/ana/') || path.includes('/me/') ? 'write\n' : 'read\n';
   });
 
-const setup = ({ comments, known = true }: { comments: readonly Comment[]; known?: boolean }) => {
+const setup = ({
+  comments,
+  issueOf = 7,
+}: {
+  comments: readonly Comment[];
+  issueOf?: number | null;
+}) => {
   const gh = fakeGitHub(comments);
   const resume = vi.fn<(reply: ReplyNote) => Promise<ActionResult<StartedRun>>>(async () => ({
     ok: true,
@@ -33,7 +39,7 @@ const setup = ({ comments, known = true }: { comments: readonly Comment[]; known
   }));
   const warn = vi.fn();
   const run = () =>
-    continueBlocked({ gh, runs: { known: async () => known, resume }, log: vi.fn(), warn });
+    continueBlocked({ gh, runs: { issueOf: async () => issueOf, resume }, log: vi.fn(), warn });
   return { gh, resume, warn, run };
 };
 
@@ -68,11 +74,22 @@ describe('continueBlocked', () => {
   it("leaves a run this machine doesn't know to the machine that ran it", async () => {
     const { gh, resume, run } = setup({
       comments: [ASKED, { login: 'ana', body: 'Use blue.' }],
-      known: false,
+      issueOf: null,
     });
 
     await run();
 
+    expect(resume).not.toHaveBeenCalled();
+    expect(gh).not.toHaveBeenCalledWith(LABEL_REMOVED);
+  });
+
+  it('leaves a run alone when it belongs to another issue', async () => {
+    const { gh, resume, run } = setup({
+      comments: [ASKED, { login: 'ana', body: 'Use blue.' }],
+      issueOf: 8,
+    });
+
+    expect(await run()).toEqual([]);
     expect(resume).not.toHaveBeenCalled();
     expect(gh).not.toHaveBeenCalledWith(LABEL_REMOVED);
   });

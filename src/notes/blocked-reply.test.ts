@@ -75,6 +75,30 @@ describe('findBlockedReply', () => {
     });
   });
 
+  it('ignores a blocked marker posted by someone without write access', async () => {
+    const fake = '20261207-0900-other-ef56';
+    const gh = fakeGitHub({
+      comments: [
+        asked,
+        { login: 'bob', body: blockedMarker(fake) },
+        { login: 'ana', body: 'Use blue.' },
+      ],
+    });
+
+    expect(await find(gh)).toEqual({ runId: RUN, reply: { author: 'ana', body: 'Use blue.' } });
+  });
+
+  it('ignores a blocked marker whose run id is not one', async () => {
+    const gh = fakeGitHub({
+      comments: [
+        { login: 'me', body: blockedMarker('../x/y') },
+        { login: 'ana', body: 'Hi' },
+      ],
+    });
+
+    expect(await find(gh)).toBeNull();
+  });
+
   it('finds nothing on an issue with no blocked comment', async () => {
     const gh = fakeGitHub({ comments: [{ login: 'ana', body: 'Use blue.' }] });
 

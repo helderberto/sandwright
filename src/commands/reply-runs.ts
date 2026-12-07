@@ -9,7 +9,7 @@ export const checkReplies = (gh: Exec) => () => {
   return continueBlocked({
     gh,
     runs: {
-      known: async (runId) => (await deps.readRecord(runId)) !== null,
+      issueOf: async (runId) => (await deps.readRecord(runId))?.issue?.number ?? null,
       resume: (reply) => continueRun(reply, deps),
     },
     log: console.log,
