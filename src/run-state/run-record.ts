@@ -10,6 +10,7 @@ import {
   type RunRecord,
   type RunResume,
 } from '#/shared';
+import { REVIEW_NOT_PASSED } from './constants.ts';
 import { endOpenPasses } from './pass-record.ts';
 import { enteredPhase } from './phase-record.ts';
 
@@ -86,8 +87,6 @@ export const startedRecord = ({ record, now }: { record: RunRecord; now: string 
     entry: { phase: RUN_PHASE.setup, detail: null },
     now,
   });
-
-const REVIEW_NOT_PASSED = 'Review not passed';
 
 const outcomeError = (outcome: Outcome | Error) => {
   if (outcome instanceof Error) {

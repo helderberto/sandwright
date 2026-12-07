@@ -5,6 +5,7 @@ import {
   type Outcome,
   type PassReason,
   type Review,
+  type ReviewFinding,
   type TrackPass,
   type TrackReview,
   type Usage,
@@ -76,6 +77,7 @@ export const runWithChecks = ({
     maxIterations: number;
     secrets: readonly string[];
     review: boolean;
+    findings?: readonly ReviewFinding[];
   };
 }): Promise<Outcome> => {
   const reviewed = (reviews: readonly Review[]) => (run.review ? { reviews } : {});
@@ -144,9 +146,14 @@ export const runWithChecks = ({
       reviews: rounds,
     });
   };
+  const findings = run.findings ?? [];
   return pass({
-    reason: PASS_REASON.first,
-    prompt: checksPrompt({ task: run.task, checks: run.checks }),
+    ...(findings.length === 0
+      ? { reason: PASS_REASON.first, prompt: checksPrompt({ task: run.task, checks: run.checks }) }
+      : {
+          reason: PASS_REASON.reviewChanges,
+          prompt: reviewChangesPrompt({ task: run.task, checks: run.checks, findings }),
+        }),
     left: run.maxIterations,
     commits: 0,
     usage: undefined,
