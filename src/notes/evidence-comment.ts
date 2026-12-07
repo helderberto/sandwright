@@ -70,12 +70,12 @@ const tried = ({ record, secrets }: { record: RunRecord; secrets: readonly strin
   ];
 };
 
-const where = ({ record, commits }: { record: RunRecord; commits: readonly string[] }) => {
+const where = ({ record, work }: { record: RunRecord; work: Work }) => {
   const repoUrl = record.issueUrl?.replace(/\/issues\/\d+$/, '') ?? null;
   return [
     `Branch \`${record.branch}\`${repoUrl === null ? '' : `: ${repoUrl}/compare/${record.branch}`}`,
     '',
-    ...fenced(tail(commits.join('\n'))),
+    ...fenced(safeText({ text: tail(work.commits.join('\n')), secrets: work.secrets })),
   ];
 };
 
@@ -106,7 +106,7 @@ export const evidenceComment = ({ record, work }: { record: RunRecord; work: Wor
     ...section({ title: 'Why it stopped', lines: whyItStopped(record) }),
     ...section({ title: 'Evidence', lines: evidence({ record, secrets: work.secrets }) }),
     ...section({ title: 'What was tried', lines: tried({ record, secrets: work.secrets }) }),
-    ...section({ title: 'Where the work is', lines: where({ record, commits: work.commits }) }),
+    ...section({ title: 'Where the work is', lines: where({ record, work }) }),
     ...section({ title: "What's needed", lines: needed({ record, secrets: work.secrets }) }),
     ...section({
       title: 'How to continue',

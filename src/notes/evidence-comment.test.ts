@@ -112,6 +112,18 @@ describe('evidenceComment', () => {
     expect(body).not.toContain(token);
   });
 
+  it('withholds a commit subject that looks like a secret, and swaps its backticks', () => {
+    const token = ['ghp', 'a'.repeat(36)].join('_');
+    const body = evidenceComment({
+      record: stuck,
+      work: { commits: [`abc1234 feat: add ${token}`, 'def5678 fix: ``` end'], secrets: [] },
+    });
+
+    expect(body).toContain(WITHHELD);
+    expect(body).not.toContain(token);
+    expect(body).not.toContain('fix: ```');
+  });
+
   it('trims each section', () => {
     const output = 'x'.repeat(SECTION_LIMIT * 3);
     const body = comment({ ...stuck, handoff: { note, failedCheck: { command: 't', output } } });

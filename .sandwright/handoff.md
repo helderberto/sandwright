@@ -18,6 +18,7 @@
 - Hooked by wrapping `save`: every record change (start, pass, phase, handoff) moves the notes. Final state via `finish` after landing, which knows whether it merged (`merge === 'merged'`).
 - PR Notes written after the PR opens (`gh pr view` + `gh pr edit`), not in `publishRun`: one code path for new and adopted PRs. Adopted PRs update on each pass.
 - "Can't go on": failed, incomplete, or done with an error (held / not published / not merged). Stopped by you: no evidence.
+- Commit subjects in the evidence comment go through `safeText` too (reviewer finding): secrets withheld, backticks swapped.
 - Secrets: per line; a flagged line becomes "(withheld: looked like a secret)". Backticks swapped so agent text can't close a code block. Sections trimmed to 1500 chars; check output keeps its tail.
 - gh failures only warn: notes never stop a run.
 
