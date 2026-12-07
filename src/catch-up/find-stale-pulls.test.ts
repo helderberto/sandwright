@@ -76,6 +76,24 @@ describe('findStalePulls', () => {
     expect(stale).toEqual([{ pull: 21, base: 'main', reason: 'failing check test' }]);
   });
 
+  it('fetches the default branch once, and runs one git command at a time', async () => {
+    const inner = gitWith({});
+    const event = vi.fn<(name: string) => void>();
+    const git = vi.fn<Exec>(async (args) => {
+      event('start');
+      await new Promise((resolve) => setImmediate(resolve));
+      event('end');
+      return inner(args);
+    });
+
+    await findStalePulls({ gh: ghWith({ 21: [], 22: [] }), git });
+
+    const fetchedMain = git.mock.calls.filter(([args]) => args.join(' ').includes('heads/main:'));
+    expect(fetchedMain).toHaveLength(1);
+    const events = event.mock.calls.map(([name]) => name);
+    expect(events.every((name, index) => name === (index % 2 === 0 ? 'start' : 'end'))).toBe(true);
+  });
+
   it('finds none when each merges cleanly and passes', async () => {
     await expect(
       findStalePulls({ gh: ghWith({ 21: [], 22: [] }), git: gitWith({}) }),
