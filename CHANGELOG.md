@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-07
+
+### Changed
+
+- The dashboard, the `sandwright run` summary and the MCP tools read a known error as its cause and one recommended action, instead of the raw text. "Budget exceeded" now says it was sandwright's time budget for the batch, how long it was and where it was set, so it doesn't read as your Claude plan running out. The raw error stays behind **Details**. See [What an error means](./docs/dashboard.md#what-an-error-means).
+- The projects sidebar is now a control rail. A machine strip shows the agents running against `maxAgents` and the Claude plan limit while it pauses runs. Projects are grouped by what needs you: Needs you, Active, Idle, and Quiet for those idle for 7 days. Each card has a coloured badge, its state, one line on what it's doing, such as "2 agents · checking" or "next check in 4m", and its last 12 outcomes. Its Needs you pill opens the project on Needs attention. `b` or the rail's button collapses it to badges, and the browser keeps the choice. See [The projects rail](./docs/dashboard.md#the-projects-rail).
+
 ## [0.23.0] - 2026-12-07
 
 ### Added
@@ -265,7 +272,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.23.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/helderberto/sandwright/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/helderberto/sandwright/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/helderberto/sandwright/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/helderberto/sandwright/compare/v0.20.0...v0.21.0
