@@ -1,6 +1,6 @@
 # Commands and runs
 
-What each command does, the options of `sandwright run`, and how to stop, retry, continue, resolve, discard or clean up after a run.
+What each command does, the options of `sandwright run`, how to stop, retry, continue, resolve, discard or clean up after a run, and how sandwright picks up after a restart.
 
 ## Every command
 
@@ -24,6 +24,9 @@ sandwright resolve --batch <batch-id>             # every run of a batch that ne
 sandwright resolve --failed-before <time>         # every failed run that ended before then
 sandwright unresolve <run-id>                     # the run needs attention again
 sandwright clean [--branches] [--force] [--yes]   # remove what stopped runs left behind
+sandwright resume [--yes]                         # pick up batches a restart or crash cut short
+sandwright service install                        # at each login: resume, then the dashboard
+sandwright service uninstall                      # remove the login service
 sandwright mcp                                    # serve runs to your coding agent, read-only
 ```
 
@@ -51,6 +54,46 @@ Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C ends every run as
 ## Keep the machine awake
 
 While a batch runs, sandwright keeps the machine from sleeping when idle, with `caffeinate` on macOS and `systemd-inhibit` on Linux, and lets it sleep again when the batch ends. Closing a laptop's lid can still put it to sleep on battery, so plug it in for overnight runs. Turn this off with `--no-keep-awake`, or with `"keepAwake": false` in your machine config.
+
+Keeping awake doesn't survive a restart, a crash or a closed lid. For those, see [Pick up after a restart](#pick-up-after-a-restart).
+
+## Pick up after a restart
+
+Each batch saves its plan to `~/.local/state/sandwright/batches/<batch-id>.json` as it goes: its tasks, its options, which runs are queued, running, done or landed, and whether you stopped it. Each write replaces the file in one rename, so a crash mid-write leaves the last whole plan.
+
+When a restart or crash ends `sandwright run`, `sandwright resume` finds the batches whose process is gone, though nobody stopped them and they never finished:
+
+```bash
+sandwright resume         # print what it would do, then ask
+sandwright resume --yes   # do it without asking
+```
+
+For each batch it:
+
+- continues the runs that were working, on their own branches, like `sandwright continue`;
+- publishes or merges the runs that finished but didn't land;
+- starts the runs that were still queued, like `sandwright retry`;
+- restarts a `--watch` with the arguments it had.
+
+```mermaid
+flowchart LR
+  B[batch file] --> Q{process gone,<br/>not stopped,<br/>not ended?}
+  Q -- no --> L[left alone]
+  Q -- yes --> R[sandwright resume]
+  R --> C[running: continue]
+  R --> P[done: publish once]
+  R --> S[queued: start]
+  R --> W[watch: restart]
+```
+
+- Running it twice does nothing the second time. Each batch is resumed under a lock, and marked resumed before anything starts. Publishing looks for the branch's pull request first, so it never opens a second one.
+- A run is resumed at most twice in a row, then left for you.
+- What you stopped stays stopped: a batch you stopped with Ctrl-C, a batch that ended, and runs you stopped, discarded or resolved are never resumed. Once a batch's budget has run out, resume only publishes what finished.
+- The dashboard shows a resumed run as "Resumed after restart", with how long the gap was, and the batch header says it was resumed after a restart.
+
+### Resume at login
+
+`sandwright service install` adds a login service: a launchd agent on macOS, in `~/Library/LaunchAgents/dev.sandwright.agent.plist`, or a systemd user unit on Linux, in `~/.config/systemd/user/sandwright.service`. At each login it runs `sandwright resume --yes`, then starts the dashboard. It keeps the `PATH` you installed it with, and writes its output to `~/.local/state/sandwright/logs/service.log`. `sandwright service uninstall` removes it, and `sandwright doctor` shows whether it's installed.
 
 ## Cap agents across batches
 
