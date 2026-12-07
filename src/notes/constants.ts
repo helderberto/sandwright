@@ -14,3 +14,7 @@ export const runMarker = (runId: string) => `<!-- sandwright:run:${runId} -->`;
 export const evidenceMarker = (runId: string) => `<!-- sandwright:evidence:${runId} -->`;
 export const NOTES_START = '<!-- sandwright:notes -->';
 export const NOTES_END = '<!-- /sandwright:notes -->';
+export const blockedMarker = (runId: string) => `<!-- sandwright:blocked:${runId} -->`;
+export const BLOCKED_MARKER_PATTERN = /<!-- sandwright:blocked:(\S+) -->/;
+// Each comment sandwright posts holds one of its markers: none of them is a reply.
+export const OWN_MARKER = '<!-- sandwright:';

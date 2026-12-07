@@ -7,5 +7,9 @@ const isObject = (value: unknown): value is Fields =>
 
 export const parseNote = (value: unknown): RunNote | null =>
   isObject(value) && typeof value.text === 'string' && typeof value.addedAt === 'string'
-    ? { text: value.text, addedAt: value.addedAt }
+    ? {
+        text: value.text,
+        addedAt: value.addedAt,
+        ...(typeof value.from === 'string' ? { from: value.from } : {}),
+      }
     : null;

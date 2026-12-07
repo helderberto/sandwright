@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { startsCollapsed } from '@/lib/batch-header';
+import { landingState } from '@/lib/landing';
 import type { ActOnRun } from '@/lib/run-actions';
 import type { Batch } from '@/lib/runs';
 import type { IssueQueue, MachineWatch } from '@/lib/types';
@@ -80,6 +81,7 @@ const BatchGroup = ({
             <RunRow
               key={run.id}
               run={run}
+              landing={landingState({ run, batchRuns: batch.runs })}
               now={now}
               last={index === batch.runs.length - 1}
               selected={run.id === cursorId}

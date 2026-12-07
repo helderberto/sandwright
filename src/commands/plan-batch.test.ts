@@ -5,6 +5,7 @@ import { planBatch, type BatchCli, type BatchDeps } from './plan-batch.ts';
 const job = ({ branch, pull }: { branch: string; pull: number | null }) =>
   ({
     branch,
+    issue: { number: Number(/\/(\d+)-/.exec(branch)?.[1] ?? 0), title: '' },
     pull: pull === null ? null : { number: pull, url: '', branch },
   }) as Job;
 
@@ -29,6 +30,7 @@ const deps = (
 ): BatchDeps & {
   planJobs: ReturnType<typeof vi.fn<BatchDeps['planJobs']>>;
   findStale: ReturnType<typeof vi.fn<BatchDeps['findStale']>>;
+  checkReplies: ReturnType<typeof vi.fn<BatchDeps['checkReplies']>>;
 } => ({
   planJobs: vi.fn<BatchDeps['planJobs']>(async ({ pulls }) =>
     pulls === null
@@ -41,6 +43,7 @@ const deps = (
     }
     return found;
   }),
+  checkReplies: vi.fn<BatchDeps['checkReplies']>(async () => []),
   warn: vi.fn(),
 });
 
@@ -60,6 +63,16 @@ describe('planBatch', () => {
       expect.objectContaining({ issues: null, pulls: [21] }),
     );
     expect(found).toEqual([stale(21)]);
+  });
+
+  it('continues the blocked runs a writer answered, and plans no fresh run beside them', async () => {
+    const fake = deps([]);
+    fake.checkReplies.mockResolvedValue([7]);
+
+    const { jobs } = await planBatch({ cli: cli(), deps: fake });
+
+    expect(fake.checkReplies).toHaveBeenCalledTimes(1);
+    expect(jobs.map(({ branch }) => branch)).toEqual(['sandwright/8-b']);
   });
 
   it('adds no catch-up for a pull request the batch already works on', async () => {
@@ -100,6 +113,7 @@ describe('planBatch', () => {
     await planBatch({ cli: args, deps: fake });
 
     expect(fake.findStale).not.toHaveBeenCalled();
+    expect(fake.checkReplies).not.toHaveBeenCalled();
   });
 
   it('plans nothing up front for a watch', async () => {

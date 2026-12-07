@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-07
+
+### Added
+
+- A blocked issue run now asks on its issue: sandwright posts the agent's reason as a comment and adds the `sandwright-blocked` label. Reply on the issue to answer. When someone with write access replies, a watch, or the next `sandwright run --issues`, removes the label and continues the run with the reply as its note. Replies from anyone else are ignored, and the agent reads the reply as data, like the issue text. See [Answer a blocked run on its issue](./docs/tasks.md#answer-a-blocked-run-on-its-issue).
+- The dashboard's run drawer has a **For the next pass** box for a run you can continue. Sending a note does what `sandwright continue <id> --note "…"` does, without a terminal. The drawer lists the notes already sent to the run and its earlier tries. See [Dashboard](./docs/dashboard.md).
+
 ## [0.27.0] - 2026-12-07
 
 ### Added
@@ -338,7 +345,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.27.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/helderberto/sandwright/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/helderberto/sandwright/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/helderberto/sandwright/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/helderberto/sandwright/compare/v0.24.0...v0.25.0

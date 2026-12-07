@@ -55,6 +55,9 @@ export interface WatchOptions<R> {
   readonly catchUp?: CatchUp<R>;
   // Told the time of the next check before each wait, so the dashboard can show it.
   readonly onNextCheck?: (at: string) => void;
+  // Runs at each check, before the ready issues are read. It warns of its own failures.
+  // The issues it returns run elsewhere, such as a continued blocked run: none starts here.
+  readonly onCheck?: () => Promise<readonly number[]>;
   // Told the agent-ready issues each poll found, in run order, so the dashboard can show Up next.
   readonly onQueue?: (queue: ReadyQueue) => void;
 }

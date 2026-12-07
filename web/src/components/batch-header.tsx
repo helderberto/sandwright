@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { batchBudget, batchMode, batchOutcome, batchProgress, watchLine } from '@/lib/batch-header';
 import { formatBatchStart } from '@/lib/batch-start';
 import { formatTime } from '@/lib/display';
+import { waitingToLand } from '@/lib/landing';
 import type { ActOnRun } from '@/lib/run-actions';
 import { isActive, repoName, type Batch } from '@/lib/runs';
 import type { IssueQueue, MachineWatch, RunRecord } from '@/lib/types';
@@ -20,10 +21,12 @@ const plural = (count: number, word: string): string => `${count} ${word}${count
 const batchSummary = (runs: readonly RunRecord[]): string => {
   const repos = [...new Set(runs.map((run) => repoName(run.repo)))];
   const running = runs.filter((run) => run.status === 'running').length;
+  const waiting = waitingToLand(runs);
   return [
     plural(runs.length, 'run'),
     repos.length === 1 ? repos[0] : plural(repos.length, 'repo'),
     running > 0 ? `${running} running` : null,
+    waiting > 0 ? `${waiting} ${waiting === 1 ? 'waits' : 'wait'} to land` : null,
     runs.some((run) => run.resume !== null) ? 'resumed after restart' : null,
   ]
     .filter((part) => part !== null)

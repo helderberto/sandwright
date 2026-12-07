@@ -38,7 +38,8 @@ export const continueRun = async (
     runId,
     iterations = DEFAULT_EXTRA_ITERATIONS,
     note,
-  }: { runId: string; iterations?: number; note?: string },
+    from,
+  }: { runId: string; iterations?: number; note?: string; from?: string },
   deps: ContinueDeps,
 ): Promise<ActionResult<StartedRun>> => {
   if (!Number.isInteger(iterations) || iterations < 1) {
@@ -89,7 +90,11 @@ export const continueRun = async (
   if (note !== undefined) {
     await deps.writeRecord({
       ...record,
-      note: { text: note.trim(), addedAt: deps.now().toISOString() },
+      note: {
+        text: note.trim(),
+        addedAt: deps.now().toISOString(),
+        ...(from === undefined ? {} : { from }),
+      },
     });
   }
   const argv = runArgv({ record, branch: record.branch, iterations });

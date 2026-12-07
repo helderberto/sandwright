@@ -1,6 +1,8 @@
+import { BLOCKED_LABEL } from '#/issues';
 import { RUN_STATUS, type RunRecord } from '#/shared';
 import { cantGoOn } from './cant-go-on.ts';
-import { evidenceMarker, NOTES_MODE, runMarker } from './constants.ts';
+import { blockedComment } from './blocked-comment.ts';
+import { blockedMarker, evidenceMarker, NOTES_MODE, runMarker } from './constants.ts';
 import { evidenceComment } from './evidence-comment.ts';
 import { editComment, findComment, postComment, updatePullNotes } from './github-notes.ts';
 import { pullNotes } from './pull-notes.ts';
@@ -102,6 +104,30 @@ export const createNotes = (setup: NotesSetup) => {
     await postComment({ gh: tools.gh, at: { issue, body } });
   };
 
+  // A question for a person, not a note: only off keeps it from the issue.
+  const askBlocked = async (record: RunRecord) => {
+    const issue = record.issue?.number;
+    if (mode === NOTES_MODE.off || issue === undefined || record.status !== RUN_STATUS.blocked) {
+      return;
+    }
+    const marker = blockedMarker(record.id);
+    if ((await findComment({ gh: tools.gh, at: { issue, marker } })) === null) {
+      await postComment({ gh: tools.gh, at: { issue, body: blockedComment({ record, secrets }) } });
+    }
+    // gh refuses a label the repo doesn't have. --force rewrites an existing one with the same values.
+    await tools.gh([
+      'label',
+      'create',
+      BLOCKED_LABEL,
+      '--force',
+      '--color',
+      'D93F0B',
+      '--description',
+      'A sandwright run waits for a reply',
+    ]);
+    await tools.gh(['issue', 'edit', String(issue), '--add-label', BLOCKED_LABEL]);
+  };
+
   return {
     // Wraps a run's save: each saved record moves its notes along.
     track:
@@ -116,6 +142,7 @@ export const createNotes = (setup: NotesSetup) => {
       await quietly(() => syncRunning({ record, merged }));
       await quietly(() => syncPull({ record, url: record.prUrl }));
       await quietly(() => postEvidence(record));
+      await quietly(() => askBlocked(record));
     },
   };
 };

@@ -3,7 +3,6 @@ import { newBatch, trackBatch } from '#/batches';
 import { catchingUp, findStalePulls } from '#/catch-up';
 import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
 import { checkCopyPaths, findBriefs, loadConfig, resolveBudget, resolvePlan } from '#/config';
-import { DOCTOR_HINT, isSetupError } from '#/doctor';
 import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
 import { createNotes } from '#/notes';
@@ -13,10 +12,10 @@ import { parseRunArgs } from '#/plan';
 import { queueSaver } from '#/queue';
 import { batchRunIdsSync, createSaveRecord, pruneRunRecords, readRunRecord } from '#/run-state';
 import { createSandcastleAsker, createSandcastleRunner, createSandcastleUpdater } from '#/runners';
-import { formatSummary } from '#/summary';
 import { agentLogin } from './agent-env.ts';
 import { enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
+import { batchSummary } from './batch-summary.ts';
 import { checkAdopted } from './check-adopted.ts';
 import { carriedJobs } from './earlier-for.ts';
 import { failedCount } from './failed-count.ts';
@@ -25,6 +24,7 @@ import { notify } from './notify.ts';
 import { namedIssues } from './named-issues.ts';
 import { planBatch } from './plan-batch.ts';
 import { planJobs } from './plan-jobs.ts';
+import { checkReplies } from './reply-runs.ts';
 import { runItems } from './run-items.ts';
 import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
 import { triagePass } from './triage-pass.ts';
@@ -65,6 +65,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     deps: {
       planJobs: (input) => planJobs({ ...input, plan, stamp, paths, ...tools }),
       findStale: () => findStalePulls(tools),
+      checkReplies: checkReplies(tools.gh),
       warn: console.warn,
     },
   });
@@ -183,16 +184,14 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
             warn: console.warn,
             onNextCheck: batch.nextCheck,
             onQueue: queueSaver({ dir: MACHINE_PATHS.queuesDir, repo: plan.repo }),
+            onCheck: checkReplies(tools.gh),
           },
           context,
         })
       : runItems({ items, limit: plan.parallel, since: run.now, context })
     ).finally(batch.end),
   );
-  console.log([...formatSummary(reports, budget), ...named.skipped].join('\n'));
-  if (reports.some(({ outcome }) => outcome instanceof Error && isSetupError(outcome.message))) {
-    console.log(DOCTOR_HINT);
-  }
+  console.log(batchSummary({ reports, budget, skipped: named.skipped }));
 
   const failed = failedCount(reports);
   notify(`${reports.length - failed} of ${reports.length} runs finished`);

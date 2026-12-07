@@ -17,7 +17,7 @@ It publishes a run only when you approve it over its reviewer. On this machine o
 
 - **The summary** counts runs that are running, queued, done, and need attention, and gives the landed rate. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, what the runs needing attention are, and how many merged of how many finished. [The summary window](#the-summary-window) says which runs it counts.
 - **Limits**, under the summary, shows the time limits you set, across every project. [Limits](#limits) explains each line.
-- **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one. While a run is running, it also shows its phase and, while the agent works, its latest step, as [Phases](#phases) explains. A queued run says what it waits for.
+- **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, its pull request's number and [landing state](#landing), and the start of its error when it has one. While a run is running, it also shows its phase and, while the agent works, its latest step, as [Phases](#phases) explains. A queued run says what it waits for.
 - **The batch header** names the batch, when it started, its runs and repo. While the batch runs, it shows its progress, as "2 of 3 done" with a thin bar, the time budget left, such as "1h 12m left", and whether it merges or waits for review. A watch batch says "watching" and when it last checked for issues, even between runs, and never counts as finished. Beside it, **Stop batch** stops the batch after you confirm. Where the dashboard can't write, as on the LAN, a button copies `sandwright stop --batch <id>` instead. A finished batch shows its outcome in one line, such as "3 merged · 1 needs attention".
 - **The origin label** beside a run's title says what started it: **Issue**, **Brief**, **PR** for a `--pr` adoption, **Watch**, **Retry**, **Continue** or **Resume**. A retry, continue or resume wins over what it repeats, so a retry of a watched issue says Retry. Runs from before origins were recorded show no label.
 - **The tabs** filter by All, Running, Finished and Needs attention. **Reviews** lists the runs a reviewer read, as [the Reviews tab](#the-reviews-tab) explains. **The search** matches names, branches, repos and issues, and the start of a run's short id. Each row shows its short id with a copy button, and the copy-command buttons use it.
@@ -210,9 +210,32 @@ When the agent has printed nothing for 5 minutes, the row says "quiet for 7m". P
 
 `sandwright runs` and `sandwright status` show the phase as `running (checking)`, and the MCP server's run lists add the agent's latest step.
 
-Pushing, opening the pull request and merging happen after the run ends, so they have no phase.
+Pushing, opening the pull request and merging happen after the run ends, so they have no phase. [Landing](#landing) shows them instead.
 
 Runs started before this version show no phase.
+
+### Landing
+
+A batch publishes and merges its runs once all of them end. Until then, a done run shows where it stands in landing, read from its record:
+
+| State | Shown as | When |
+|---|---|---|
+| Waits for the batch | "Lands when the batch ends", under the run's title | done, with no pull request yet, while other runs of its batch still go |
+| Pull request open | "#84 open" in the PR column | its batch doesn't merge, as with `--no-merge` |
+| Merged | "#84 merged" in the PR column | its batch merges, and the run is done |
+| Not merged | "#84 not merged" in the PR column, with the reason in its title | the merge failed, such as on a conflict. The run then needs attention |
+
+Each state has its own icon and its own words, so it reads without colour. The batch header counts the runs that wait, as in "2 wait to land". A brief run its batch doesn't merge never lands, so it never waits.
+
+```mermaid
+flowchart LR
+  done[Done] -->|batch still going| waits[Lands when the batch ends]
+  waits -->|batch ends| pr{Merge?}
+  pr -->|no| open["#84 open"]
+  pr -->|yes| merge{Merges cleanly?}
+  merge -->|yes| merged["#84 merged"]
+  merge -->|no| failed["#84 not merged"]
+```
 
 Failed, incomplete, blocked, stopped and interrupted runs count as **needs attention**, until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
 
