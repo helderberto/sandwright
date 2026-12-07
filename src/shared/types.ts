@@ -1,4 +1,4 @@
-import type { RUN_PHASE, RUN_STATUS, SANDBOX, WAIT_REASON } from './constants.ts';
+import type { RUN_ORIGIN, RUN_PHASE, RUN_STATUS, SANDBOX, WAIT_REASON } from './constants.ts';
 import type { Review, ReviewFinding, RunReview } from './review-types.ts';
 import type { PassReason } from './runner-types.ts';
 import type { RunBudget } from './cause-types.ts';
@@ -144,6 +144,8 @@ export interface RunBatch {
   readonly budget: RunBudget | null;
 }
 
+export type RunOrigin = (typeof RUN_ORIGIN)[keyof typeof RUN_ORIGIN];
+
 export type LineageKind = 'retry' | 'continue';
 
 export interface RunLineage {
@@ -208,6 +210,8 @@ export interface RunRecord {
   readonly batch: RunBatch | null;
   readonly lineage: RunLineage | null;
   readonly resume: RunResume | null;
+  // Null in records written before origins were.
+  readonly origin: RunOrigin | null;
   readonly usage: Usage | null;
   // Set by sandwright resolve: the run was handled, so it no longer needs attention.
   readonly resolvedAt: string | null;

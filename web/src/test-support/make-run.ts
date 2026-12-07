@@ -27,6 +27,7 @@ const baseRun = (overrides: Partial<RunRecord>): Omit<RunRecord, 'triage'> => ({
   batch: null,
   lineage: null,
   resume: null,
+  origin: null,
   usage: null,
   resolvedAt: null,
   resolvedReason: null,

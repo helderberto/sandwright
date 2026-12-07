@@ -61,7 +61,7 @@ const RunBody = ({
       <RunTries run={run} now={now} onOpen={onOpen} />
       <RunLinks run={run} />
       <RunWorkSection run={run} />
-      <RunBatch run={run} now={now} />
+      <RunBatch run={run} now={now} onOpen={onOpen} />
       <RunDetails run={run} now={now} />
       <RunTimeline run={run} now={now} />
       <RunPasses run={run} now={now} />

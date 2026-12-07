@@ -13,6 +13,7 @@ describe('run records, with reviews', () => {
         batch: null,
         lineage: null,
         resume: null,
+        origin: 'brief',
       },
     });
 
@@ -33,6 +34,7 @@ describe('run records, with reviews', () => {
         batch: null,
         lineage: null,
         resume: null,
+        origin: 'brief',
       },
     });
 

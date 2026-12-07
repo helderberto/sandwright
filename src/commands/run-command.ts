@@ -1,4 +1,3 @@
-import { execFile } from 'node:child_process';
 import { styleText } from 'node:util';
 import { newBatch, trackBatch } from '#/batches';
 import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
@@ -23,19 +22,12 @@ import { enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
 import { checkAdopted } from './check-adopted.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
+import { notify } from './notify.ts';
 import { planJobs } from './plan-jobs.ts';
 import { runItems } from './run-items.ts';
 import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
 import { triagePass } from './triage-pass.ts';
 import { watchRuns } from './watch-runs.ts';
-
-const notify = (message: string) => {
-  execFile(
-    'osascript',
-    ['-e', `display notification "${message}" with title "sandwright"`],
-    () => {},
-  );
-};
 
 // queued: called once this run's records are written, so a retry or continue may start again.
 const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promise<void> }) => {
@@ -96,6 +88,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       base: await readBase(tools.git),
       merge: plan.merge,
       budget,
+      watch: false,
       lineage,
       resume: resumeFromEnv(process.env),
     },

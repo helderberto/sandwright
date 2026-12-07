@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
 
 import { KeyHints } from '@/components/key-hints';
-import { ProjectFilter } from '@/components/project-filter';
-import { ProjectSidebar, WIDE_QUERY } from '@/components/project-sidebar';
+import { ProjectSidebar } from '@/components/project-sidebar';
 import { PageNotices } from '@/components/page-notices';
+import { RunFilters } from '@/components/run-filters';
 import { RunSheet } from '@/components/run-sheet';
 import { RunToolbar } from '@/components/run-toolbar';
 import { RunsPanel } from '@/components/runs-panel';
@@ -17,7 +17,6 @@ import { VersionFooter } from '@/components/version-notice';
 import { useAnnouncement } from '@/hooks/use-announcement';
 import { useDashboardShortcuts } from '@/hooks/use-dashboard-shortcuts';
 import type { LiveRuns } from '@/hooks/use-live-runs';
-import { useMediaQuery } from '@/hooks/use-media-query';
 import type { NotificationSettings } from '@/hooks/use-notification-settings';
 import { useNow } from '@/hooks/use-now';
 import type { Rail } from '@/hooks/use-rail';
@@ -28,6 +27,7 @@ import { useViewState } from '@/hooks/use-view-state';
 import { createAct, createBulk, createResolve, readCsrfToken } from '@/lib/run-actions';
 import { filterByProject, listProjects, railOrder } from '@/lib/projects';
 import { missingProject } from '@/lib/missing-project';
+import { filterByOrigin } from '@/lib/origins';
 import type { PageSize } from '@/lib/page-runs';
 import { filterRuns, isRunTab, RUN_TABS, tabCounts } from '@/lib/runs';
 import type { ThemePreference } from '@/lib/theme';
@@ -55,8 +55,7 @@ export const RunsPage = (props: RunsPageProps) => {
   const onAct = createAct(writer);
   const onBulk = createBulk(writer);
   const [view, changeView, summaryWindow] = useViewState();
-  const { tab, query, project } = view;
-  const wide = useMediaQuery(WIDE_QUERY);
+  const { tab, query, project, origin } = view;
   const [cursorId, setCursorId] = useState<string | null>(view.run);
   const sheetOpen = view.run !== null;
   const [follow, setFollow] = useState(true);
@@ -65,8 +64,7 @@ export const RunsPage = (props: RunsPageProps) => {
   const searchRef = useRef<HTMLInputElement>(null);
   const now = useNow(runs?.some((run) => run.status === 'running') ?? false);
   const projects = listProjects(runs ?? []);
-  const knownProject = projects.some((option) => option.repo === project) ? project : null;
-  const projectRuns = runs === null ? null : filterByProject(runs, project);
+  const projectRuns = runs === null ? null : filterByOrigin(filterByProject(runs, project), origin);
   const pages = useRunPages(filterRuns(projectRuns ?? [], { tab, query }), pageSize);
   const ids = pages.batches.flatMap((batch) => batch.runs.map((run) => run.id));
   const cursorOrRun = view.run ?? cursorId;
@@ -143,9 +141,7 @@ export const RunsPage = (props: RunsPageProps) => {
                 }}
                 searchRef={searchRef}
               >
-                {wide ? null : (
-                  <ProjectFilter projects={projects} value={knownProject} onChange={setProject} />
-                )}
+                <RunFilters projects={projects} view={view} onView={changeView} />
               </RunToolbar>
               {RUN_TABS.map((value) => (
                 <TabsContent key={value} value={value} className="flex flex-col gap-4 outline-none">
@@ -165,7 +161,7 @@ export const RunsPage = (props: RunsPageProps) => {
                       missingProject={missing}
                       onOpen={openRun}
                       onReset={() => {
-                        changeView({ tab: 'all', query: '', project: null });
+                        changeView({ tab: 'all', query: '', project: null, origin: null });
                       }}
                     />
                   </TabBody>

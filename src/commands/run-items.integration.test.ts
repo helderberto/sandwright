@@ -43,6 +43,7 @@ describe('runItems', () => {
         batch: null,
         lineage: null,
         resume: null,
+        origin: 'brief',
       },
     });
 

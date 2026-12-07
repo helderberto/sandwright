@@ -59,6 +59,7 @@ const killedBatch = async (tempDir: string) => {
         batch: null,
         lineage: null,
         resume: null,
+        origin: 'brief',
       },
     }),
   }));
