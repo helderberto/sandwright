@@ -2,10 +2,10 @@
 
 ## Done
 - `sandwright status`: summary (running+phase, needs you+cause, queue, limits, usage, dashboard URL), `--json`. Live table moved to `--watch`; `--once` hidden alias.
+- `runs <id> --json` (one object, same shape as an entry of `runs --json`). `triage --json`: `{ dryRun, results: [{issue{number,title,author}, decision, action}] }`, per-issue lines to stderr.
 - `useColor` (TTY + NO_COLOR) in status and doctor.
 
 ## Next
-- `--json` on `runs <id>` and `triage`.
 - `sandwright completion <zsh|bash|fish>` + run-id lister.
 - Per-command `--help` with example.
 - Flag audit in docs/commands-and-runs.md, USAGE text, changes/154-changed.md.

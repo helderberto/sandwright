@@ -5,7 +5,7 @@ const USAGE = {
   retry: 'Usage: sandwright retry <run-id>',
   continue: 'Usage: sandwright continue <run-id> [--iterations <n>] [--note <text>]',
   discard: 'Usage: sandwright discard <run-id> [--yes]',
-  runs: 'Usage: sandwright runs [<run-id> | --json | --next [--json]]',
+  runs: 'Usage: sandwright runs [<run-id>] [--json] | --next [--json]',
 } as const;
 
 export const isId = (arg: string | undefined): arg is string =>
@@ -79,7 +79,7 @@ export const parseRunsArgs = (argv: readonly string[]) => {
   if (rest.length === 0) {
     return { json, next, runId: null };
   }
-  if (json || next) {
+  if (next) {
     throw new Error(USAGE.runs);
   }
   return { json, next, runId: onlyId({ argv: rest, usage: USAGE.runs }) };

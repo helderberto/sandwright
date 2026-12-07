@@ -120,12 +120,17 @@ describe('parseRunsArgs', () => {
     expect(parseRunsArgs(['hpc5m0'])).toEqual({ json: false, next: false, runId: 'hpc5m0' });
   });
 
-  it.each([[['--all']], [['a', 'b']], [['a', '--json']], [['a', '--next']]])(
-    'refuses %j',
-    (argv) => {
-      expect(() => parseRunsArgs(argv)).toThrow(
-        'Usage: sandwright runs [<run-id> | --json | --next [--json]]',
-      );
-    },
-  );
+  it('reads one run id with --json', () => {
+    expect(parseRunsArgs(['hpc5m0', '--json'])).toEqual({
+      json: true,
+      next: false,
+      runId: 'hpc5m0',
+    });
+  });
+
+  it.each([[['--all']], [['a', 'b']], [['a', '--next']]])('refuses %j', (argv) => {
+    expect(() => parseRunsArgs(argv)).toThrow(
+      'Usage: sandwright runs [<run-id>] [--json] | --next [--json]',
+    );
+  });
 });
