@@ -1,6 +1,6 @@
 export { allowedActions } from './allowed-actions.ts';
 export { approveRun } from './approve-run.ts';
-export { ACTION, DEFAULT_EXTRA_ITERATIONS, STOP_REASON } from './constants.ts';
+export { ACTION, DEFAULT_EXTRA_ITERATIONS, NOTE_CAP, STOP_REASON } from './constants.ts';
 export { continueRun } from './continue-run.ts';
 export { takeStopRequests, watchControl, writeStopRequest } from './control.ts';
 export { createActionDeps } from './create-action-deps.ts';
