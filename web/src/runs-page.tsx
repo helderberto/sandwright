@@ -6,8 +6,8 @@ import { ProjectSidebar, WIDE_QUERY } from '@/components/project-sidebar';
 import { PageNotices } from '@/components/page-notices';
 import { RunSheet } from '@/components/run-sheet';
 import { RunToolbar } from '@/components/run-toolbar';
-import { CauseGroups } from '@/components/cause-groups';
 import { RunsPanel } from '@/components/runs-panel';
+import { TabBody } from '@/components/tab-body';
 import { ShortcutsDialog } from '@/components/shortcuts-dialog';
 import { Toasts } from '@/components/toasts';
 import { ErrorState } from '@/components/states';
@@ -149,25 +149,26 @@ export const RunsPage = (props: RunsPageProps) => {
               </RunToolbar>
               {RUN_TABS.map((value) => (
                 <TabsContent key={value} value={value} className="flex flex-col gap-4 outline-none">
-                  {value === 'attention' ? (
-                    <CauseGroups
-                      runs={filterRuns(projectRuns ?? [], { tab: value, query })}
-                      onOpen={openRun}
-                      onResolve={onResolve}
-                      onBulk={onBulk}
-                    />
-                  ) : null}
-                  <RunsPanel
-                    runs={runs}
-                    pages={pages}
+                  <TabBody
+                    tab={value}
+                    runs={filterRuns(projectRuns ?? [], { tab: value, query })}
                     now={now}
-                    cursorId={cursorOrRun}
-                    missingProject={missing}
                     onOpen={openRun}
-                    onReset={() => {
-                      changeView({ tab: 'all', query: '', project: null });
-                    }}
-                  />
+                    onResolve={onResolve}
+                    onBulk={onBulk}
+                  >
+                    <RunsPanel
+                      runs={runs}
+                      pages={pages}
+                      now={now}
+                      cursorId={cursorOrRun}
+                      missingProject={missing}
+                      onOpen={openRun}
+                      onReset={() => {
+                        changeView({ tab: 'all', query: '', project: null });
+                      }}
+                    />
+                  </TabBody>
                 </TabsContent>
               ))}
             </Tabs>

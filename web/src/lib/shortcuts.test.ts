@@ -26,6 +26,7 @@ describe('actionFor', () => {
     ['2', 'tab:running'],
     ['3', 'tab:finished'],
     ['4', 'tab:attention'],
+    ['5', 'tab:reviews'],
     ['f', 'follow'],
     ['c', 'copy-branch'],
     ['p', 'open-pr'],
@@ -47,7 +48,7 @@ describe('actionFor', () => {
 
   it('ignores keys it does not know', () => {
     expect(press('z')).toBeNull();
-    expect(press('5')).toBeNull();
+    expect(press('6')).toBeNull();
   });
 
   it('ignores every key while typing', () => {
