@@ -15,7 +15,7 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
 
 ### What's on the page
 
-- **The summary** counts runs that are running, queued, done, and need attention. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, and what the runs needing attention are.
+- **The summary** counts runs that are running, queued, done, and need attention, and gives the landed rate. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, what the runs needing attention are, and how many merged of how many finished. [The summary window](#the-summary-window) says which runs it counts.
 - **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one. While a run is running, it also shows its phase and, while the agent works, its latest step, as [Phases](#phases) explains. A queued run says what it waits for.
 - **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues.
 - **The projects rail**, or **the Project menu** on a narrow screen, shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path. A link to a repo with no runs says so, with a link to all projects. [The projects rail](#the-projects-rail) says what else it shows.
@@ -47,6 +47,16 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
 <img alt="A run's drawer beside the list: links, work so far, batch, details, and its log as steps" src="./assets/screenshots/dashboard-drawer-dark.png">
 
 Runs started before this version show no batch, work, usage or passes: their records don't hold them.
+
+### The summary window
+
+The picker over the summary sets the time it covers: **1h**, **24h**, **7d** or **All**. 24h is the default, so the numbers say how today is going.
+
+- **Done** and **Needs attention** count only runs started in the window. A run that never started counts from when it was queued.
+- **Running** and **Queued** always show the current number, whatever the window.
+- **Landed** is the share of those runs that merged, out of those that finished. Merged means done in a batch run with [`--merge`](./check-and-merge.md), as the project cards count them. It shows the two counts beside it, as "3 merged of 4 finished", and "–" when nothing finished.
+
+The summary follows the project filter. The choice is kept in the link, as `?window=`, and in this browser, for links without one.
 
 ### The projects rail
 
@@ -108,10 +118,11 @@ The page's address holds what you're looking at, so a reload keeps it and a link
 | `tab` | `running`, `finished` or `attention` | All |
 | `q` | the search | none |
 | `run` | the id of the run whose drawer is open | closed |
+| `window` | the summary window: `1h`, `24h`, `7d` or `all` | the last one picked in this browser, else `24h` |
 
 For example, `/?project=%2FUsers%2Fme%2Fcode%2Fcorpore&tab=attention&run=a1b2` opens corpore's runs that need attention, with run `a1b2` open. A value the page doesn't know falls back to its default.
 
-Back and Forward move through views. Choosing a project or tab, or opening or closing a run, adds a step. Typing in the search, or moving between runs with the drawer open, updates the current step instead.
+Back and Forward move through views. Choosing a project, tab or summary window, or opening or closing a run, adds a step. Typing in the search, or moving between runs with the drawer open, updates the current step instead.
 
 ### What each status means
 
