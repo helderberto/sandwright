@@ -62,6 +62,13 @@ describe('checksPrompt', () => {
     expect(text).toContain("scans your branch's diff for secrets");
     expect(text).toContain('Build a fake secret in tests from parts');
   });
+
+  it('says when to print <blocked>, with what it needs, and when not to', () => {
+    expect(text).toContain('## If you are blocked');
+    expect(text).toContain('print `<blocked>` followed by one or two sentences');
+    expect(text).toContain('fails the same way on the default branch');
+    expect(text).toContain('Never use it to skip work you can do');
+  });
 });
 
 describe('failedCheckLines, for a secret', () => {
