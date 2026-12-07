@@ -45,6 +45,7 @@ const CAUSES: readonly Cause[] = [
       title: `The agent went quiet for ${Math.round(Number(match[1]) / 60)} minutes`,
       explanation: 'It printed nothing for that long, so sandwright stopped it.',
       action: 'Retry it; if the task needs long silent steps, raise idleTimeoutSeconds',
+      step: 'retry',
     }),
   },
   {
@@ -54,6 +55,7 @@ const CAUSES: readonly Cause[] = [
       explanation:
         'sandwright stopped the batch at its own time limit, not your Claude plan. Set it with --budget or defaults.budget.',
       action: 'Continue, to pick up from its branch',
+      step: 'continue',
     }),
   },
   {
@@ -62,6 +64,7 @@ const CAUSES: readonly Cause[] = [
       title: 'You stopped it',
       explanation: 'Its branch was kept, with the work so far.',
       action: 'Continue, or discard',
+      step: 'continue',
     }),
   },
   {
@@ -71,6 +74,7 @@ const CAUSES: readonly Cause[] = [
       explanation:
         'Its reviewer approved a change it proposes to a path agents may not edit, such as .github/.',
       action: 'Apply its proposal to the branch, then push it yourself',
+      step: 'resolve',
     }),
   },
   {
@@ -80,6 +84,7 @@ const CAUSES: readonly Cause[] = [
       explanation:
         'It changes CI or the checks, or adds what looks like a secret, so sandwright did not push it.',
       action: 'Read the branch, then push it yourself',
+      step: 'resolve',
     }),
   },
   {
@@ -88,6 +93,7 @@ const CAUSES: readonly Cause[] = [
       title: 'Review not passed',
       explanation: 'The reviewer still found blocking problems when its rounds ran out.',
       action: 'Read its findings, then continue or discard it',
+      step: 'continue',
     }),
   },
   {
@@ -96,6 +102,7 @@ const CAUSES: readonly Cause[] = [
       title: `Its pull request conflicts with ${match[1] ?? 'main'}`,
       explanation: 'Its branch and the base branch changed the same lines.',
       action: `sandwright run --pr ${pullNumber(prUrl)}`,
+      step: 'resolve',
     }),
   },
   {
@@ -104,6 +111,7 @@ const CAUSES: readonly Cause[] = [
       title: `Couldn't catch up with ${match[1] ?? 'main'}`,
       explanation: `Its pull request still had ${match[2] ?? 'conflicts'}.`,
       action: 'Fix its branch yourself, or continue it',
+      step: 'continue',
     }),
   },
   {
@@ -112,6 +120,7 @@ const CAUSES: readonly Cause[] = [
       title: 'Setup problem',
       explanation: 'The sandbox or a mount it needs is broken on this machine.',
       action: 'Run `sandwright doctor`',
+      step: 'retry',
     }),
   },
 ];
@@ -122,6 +131,6 @@ export const explainError = (context: ErrorContext): ErrorCause => {
     ({ match }) => match !== null,
   );
   return found?.match === null || found === undefined
-    ? { title: context.error, explanation: null, action: 'Retry' }
+    ? { title: context.error, explanation: null, action: 'Retry', step: 'retry' }
     : found.cause.explain(found.match, context);
 };

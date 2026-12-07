@@ -20,23 +20,19 @@ import { useAnnouncement } from '@/hooks/use-announcement';
 import { useDashboardShortcuts } from '@/hooks/use-dashboard-shortcuts';
 import { useNow } from '@/hooks/use-now';
 import { useRunPages } from '@/hooks/use-run-pages';
-import { useToasts } from '@/hooks/use-toasts';
+import { usePageWriters } from '@/hooks/use-page-writers';
 import { useViewState } from '@/hooks/use-view-state';
-import { createAct, createBulk, createResolve, readCsrfToken } from '@/lib/run-actions';
 import { filterByProject, listProjects, railOrder } from '@/lib/projects';
 import { missingProject } from '@/lib/missing-project';
 import { filterByOrigin } from '@/lib/origins';
-import { filterRuns, isRunTab, RUN_TABS, tabCounts } from '@/lib/runs';
+import { shownOnTab } from '@/lib/quick-actions';
+import { filterRuns, isRunTab, RUN_TABS, tabCounts, type RunTab } from '@/lib/runs';
 import type { RunsPageProps } from '@/runs-page-props';
 
 export const RunsPage = (props: RunsPageProps) => {
   const { live, connection, health, rail, theme, notifications, pageSize } = props;
   const { runs } = live;
-  const toaster = useToasts();
-  const writer = { token: readCsrfToken(), show: toaster.show };
-  const onResolve = createResolve(writer);
-  const onAct = createAct(writer);
-  const onBulk = createBulk(writer);
+  const { toaster, onResolve, onAct, onBulk, quick } = usePageWriters(runs ?? []);
   const [view, changeView, summaryWindow] = useViewState();
   const { tab, query, project, origin } = view;
   const [cursorId, setCursorId] = useState<string | null>(view.run);
@@ -48,7 +44,13 @@ export const RunsPage = (props: RunsPageProps) => {
   const now = useNow(runs?.some((run) => run.status === 'running') ?? false);
   const projects = listProjects(runs ?? []);
   const projectRuns = runs === null ? null : filterByOrigin(filterByProject(runs, project), origin);
-  const pages = useRunPages(filterRuns(projectRuns ?? [], { tab, query }), pageSize);
+  const tabRuns = (value: RunTab) =>
+    shownOnTab({
+      tab: value,
+      runs: filterRuns(projectRuns ?? [], { tab: value, query }),
+      hidden: quick?.hidden ?? new Set(),
+    });
+  const pages = useRunPages(tabRuns(tab), pageSize);
   const ids = pages.batches.flatMap((batch) => batch.runs.map((run) => run.id));
   const cursorOrRun = view.run ?? cursorId;
   const cursor = runs?.find((run) => run.id === cursorOrRun) ?? null;
@@ -134,7 +136,7 @@ export const RunsPage = (props: RunsPageProps) => {
                 <TabsContent key={value} value={value} className="flex flex-col gap-4 outline-none">
                   <TabBody
                     tab={value}
-                    runs={filterRuns(projectRuns ?? [], { tab: value, query })}
+                    runs={tabRuns(value)}
                     now={now}
                     onOpen={openRun}
                     onResolve={onResolve}
@@ -146,7 +148,11 @@ export const RunsPage = (props: RunsPageProps) => {
                       now={now}
                       cursorId={cursorOrRun}
                       missingProject={missing}
-                      batchContext={{ ...rail.machine, onAct }}
+                      batchContext={{
+                        ...rail.machine,
+                        onAct,
+                        quick: value === 'attention' ? quick : null,
+                      }}
                       onOpen={openRun}
                       onReset={() => {
                         changeView({ tab: 'all', query: '', project: null, origin: null });

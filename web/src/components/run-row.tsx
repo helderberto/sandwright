@@ -4,9 +4,10 @@ import { useEffect, useRef } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { errorExcerpt } from '@/lib/format';
+import type { QuickActs } from '@/hooks/use-quick-acts';
 import type { Landing } from '@/lib/landing';
 import { pausedText } from '@/lib/plan-limit';
-import { repoName, runTitle } from '@/lib/runs';
+import { needsAttention, repoName, runTitle } from '@/lib/runs';
 import type { RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -16,6 +17,7 @@ import { OriginLabel } from './origin-label';
 import { LandingNote, PrLanding } from './pr-landing';
 import { ResolvedBadge, ResolvedReason } from './resolved-badge';
 import { RunProgress } from './run-progress';
+import { RunQuickActions } from './run-quick-actions';
 import { RunTime } from './run-time';
 import { EarlierTries, SupersededBadge } from './run-tries';
 import { STATUS_STYLES } from './status';
@@ -76,6 +78,7 @@ export const RunRow = ({
   selected,
   showModel,
   onOpen,
+  quick = null,
 }: {
   readonly run: RunRecord;
   readonly landing: Landing | null;
@@ -84,6 +87,7 @@ export const RunRow = ({
   readonly selected: boolean;
   readonly showModel: boolean;
   readonly onOpen: (id: string) => void;
+  readonly quick?: QuickActs | null;
 }) => {
   const rowRef = useRef<HTMLLIElement>(null);
 
@@ -152,6 +156,9 @@ export const RunRow = ({
               </span>
             </p>
           ) : null}
+          {quick === null || !needsAttention(run) ? null : (
+            <RunQuickActions run={run} quick={quick} />
+          )}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums lg:hidden">
             <span>{run.model}</span>
             <RunTime run={run} now={now} />
