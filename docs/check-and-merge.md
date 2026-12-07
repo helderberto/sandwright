@@ -14,7 +14,9 @@ Checks are commands a run must pass before it counts as done. By default, like S
 
 The brief lists them for the agent, and says sandwright runs them, so the agent doesn't run the full set itself. Before it finishes, it runs only what covers its change: the tests next to the files it touched, and typecheck or lint for those files when the project can scope them. It runs long commands in the foreground, with their output, so it never sits silent until the idle limit stops it.
 
-When the agent prints the completion signal, sandwright runs every check itself, in the run's sandbox, in order. If one fails, the run doesn't stop: the agent's next pass gets the task, the command that failed and the end of its output. It fixes the cause, reruns that one check, and signals again, and sandwright runs them all again. That repeats within `--iterations`. A run that still fails when its passes run out ends as `incomplete`, keeps its branch, and the rest of the batch carries on. The summary names the check that failed.
+When the agent prints the completion signal, sandwright first scans the branch's diff for what looks like a secret: token shapes such as `sk-ant-` or `ghp_`, and the values of the secrets the run was given. Then it runs every check itself, in the run's sandbox, in order. If one fails, the run doesn't stop: the agent's next pass gets the task, the command that failed and the end of its output. It fixes the cause, reruns that one check, and signals again, and sandwright runs them all again. That repeats within `--iterations`. A run that still fails when its passes run out ends as `incomplete`, keeps its branch, and the rest of the batch carries on. The summary names the check that failed.
+
+A secret in the diff counts as a failed check. The agent's next pass gets the file and line, never the matched text, and is told to build a fake secret in tests from parts, such as `['sk', 'live', 'f'.repeat(24)].join('_')`. The same scan still guards publishing, as the last check.
 
 ## Merging
 

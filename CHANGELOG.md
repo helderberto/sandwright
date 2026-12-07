@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- sandwright scans a run's diff for secrets with its checks, before the project's own, so the agent can fix a fake token in a test instead of the run being held back at publish. The agent gets the file and line, never the matched text. See [Check and merge](./docs/check-and-merge.md#checks).
+
 ## [0.12.0] - 2026-12-06
 
 ### Added
