@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-07
+
+### Added
+
+- Needs attention rows act in one click: the recommended step, **Continue**, **Retry** or **Resolve**, is a button, with the run's other actions in a menu beside it. Discard asks first, and a Resolve offers **Undo**. Cause groups get **Continue all** or **Retry all**, matching their error, with a confirm that lists the runs. See [Dashboard](./docs/dashboard.md).
+- A run's drawer lists the files the run changed, each with lines added and removed, and the total, with a link to the diff on GitHub: the pull request's files, or the compare view for a pushed branch. Long lists collapse after 15 files. sandwright records the list as each pass ends. `sandwright runs <id>` and MCP's `get_run` show it too. See [Dashboard](./docs/dashboard.md).
+- Needs attention has a triage mode: press `t` or **Triage** to step through the runs one at a time, each with why it stopped, the review, the last log lines, the files changed and a note box. `c`, `r`, `e` and `x` continue, retry, resolve or discard, and the next run opens. See [Dashboard](./docs/dashboard.md).
+- Each run shows its estimated cost, what Claude Code reports at list price, summed over its passes: in the dashboard drawer, `sandwright runs <id>` and MCP. The batch header shows the batch total, and the summary the total for its window. See [Dashboard](./docs/dashboard.md#estimated-cost).
+- The dashboard installs as an app, on desktop and phone: **Install app** in the header menu and Settings when the browser offers it, and a hint on iOS. A service worker caches only the app shell, so the app opens at once, and a new build replaces it on the next load. Run data always comes from the network. Offline, the app says how to start the dashboard. See [Dashboard](./docs/dashboard.md#install-it-as-an-app).
+
+### Changed
+
+- `sandwright status` now prints one screen of how things stand: what's running and in which phase, what needs you and why, the queue and its blocked issues, the agent cap, any plan-limit pause, plan usage and the dashboard's address. `--json` prints the same for scripts. The live table it showed before is `sandwright status --watch`; `--once` still works, as a hidden alias. `sandwright runs <id>` and `sandwright triage` take `--json` too, so every command that reads does. `sandwright completion bash|zsh|fish` completes commands, flags and run ids. `sandwright <command> --help` shows that command with an example. Colour shows only on a terminal: `NO_COLOR` or a pipe gives plain text. See [Commands and runs](./docs/commands-and-runs.md#flags) for the flag audit.
+
 ## [0.29.0] - 2026-12-07
 
 ### Added
@@ -357,7 +371,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.29.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/helderberto/sandwright/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/helderberto/sandwright/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/helderberto/sandwright/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/helderberto/sandwright/compare/v0.26.0...v0.27.0

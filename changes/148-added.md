@@ -1,1 +1,0 @@
-Needs attention has a triage mode: press `t` or **Triage** to step through the runs one at a time, each with why it stopped, the review, the last log lines, the files changed and a note box. `c`, `r`, `e` and `x` continue, retry, resolve or discard, and the next run opens. See [Dashboard](./docs/dashboard.md).
