@@ -3,7 +3,10 @@ import { claudeCode, createSandbox, run } from '@ai-hero/sandcastle';
 import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
 import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
 import { PASS_REASON, type Job, type Runner, type RunContext, type SandboxKind } from '#/shared';
+import { STOP_HOOK_DIR } from '#/stop-hook';
 import { abortable } from './abortable.ts';
+import { checkedAgentOptions } from './checked-agent.ts';
+import { COPY_TIMEOUT_MS, IDLE_TIMEOUT_SECONDS, SETUP_TIMEOUT_MS } from './constants.ts';
 import { asPlanLimit } from './claude-plan-limit.ts';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
@@ -18,17 +21,8 @@ export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<
   unknown
 >;
 
-const MINUTE_IN_SECONDS = 60;
-const MINUTE_IN_MS = MINUTE_IN_SECONDS * 1000;
-
 // Lets code and tests tell they run inside a sandwright run, where the sandbox blocks some host access.
 export const SANDBOX_MARKER = 'SANDWRIGHT_SANDBOX';
-
-const SETUP_TIMEOUT_MS = 10 * MINUTE_IN_MS;
-// An agent waiting on a full test suite prints nothing until it ends.
-const IDLE_TIMEOUT_SECONDS = 30 * MINUTE_IN_SECONDS;
-// A monorepo's node_modules can take minutes to copy while other runs work.
-const COPY_TIMEOUT_MS = 10 * MINUTE_IN_MS;
 
 const setupHook = (setup: readonly string[]) => {
   if (setup.length === 0) {
@@ -69,6 +63,7 @@ export const toSandcastleOptions = (job: Job) => ({
     ...(job.skillsDir === null ? [] : [job.skillsDir]),
     job.claudeHome,
     ...job.toolchainMounts,
+    ...(job.checks.length === 0 ? [] : [STOP_HOOK_DIR]),
   ].map(readonlyMount),
 });
 
@@ -110,7 +105,6 @@ const runChecked = async ({
 }) => {
   const { signal, trackPass } = context;
   const options = toSandcastleOptions(job);
-  const agent = claudeCode(job.model, options.agent);
   const task = await briefPrompt(job);
   const session = await createSandbox({
     branch: job.branch,
@@ -122,6 +116,10 @@ const runChecked = async ({
   });
   try {
     const base = (await stdout(session.exec('git rev-parse HEAD'))).trim();
+    const agent = claudeCode(
+      job.model,
+      checkedAgentOptions({ agent: options.agent, hook: { checks: job.checks, base } }),
+    );
     return await runWithChecks({
       session: {
         run: async ({ prompt, maxIterations }) => {

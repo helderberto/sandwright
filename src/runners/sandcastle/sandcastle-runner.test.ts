@@ -1,3 +1,4 @@
+import { STOP_HOOK_DIR } from '#/stop-hook';
 import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-runner.ts';
 
 const THIRTY_MINUTES_IN_SECONDS = 30 * 60;
@@ -87,6 +88,17 @@ describe('toSandcastleOptions', () => {
       { hostPath: job.claudeHome, sandboxPath: job.claudeHome, readonly: true },
       { hostPath: '/home/me/.asdf', sandboxPath: '/home/me/.asdf', readonly: true },
     ]);
+  });
+
+  it('mounts the stop hook read-only when the run has checks', () => {
+    const checked = toSandcastleOptions({ ...job, checks: ['npm test'] });
+
+    expect(checked.mounts).toContainEqual({
+      hostPath: STOP_HOOK_DIR,
+      sandboxPath: STOP_HOOK_DIR,
+      readonly: true,
+    });
+    expect(options.mounts.map(({ hostPath }) => hostPath)).not.toContain(STOP_HOOK_DIR);
   });
 
   it('runs without skills when no skills folder is set', () => {

@@ -18,6 +18,32 @@ When the agent prints the completion signal, sandwright first scans the branch's
 
 A secret in the diff counts as a failed check. The agent's next pass gets the file and line, never the matched text, and is told to build a fake secret in tests from parts, such as `['sk', 'live', 'f'.repeat(24)].join('_')`. The same scan still guards publishing, as the last check.
 
+### Stop hook
+
+A failed check costs the agent a whole pass. To catch most failures sooner, sandwright gives Claude Code a `Stop` hook, and the same hook on `SubagentStop`. It's passed with `--settings` in the sandbox, so your project commits nothing for it.
+
+Each time Claude is about to stop, the hook looks at the files changed since the run's branch started. With none, it does nothing. Otherwise it runs your checks in the sandbox, stopping at the first that fails:
+
+1. The test check, such as `npm test`. When the project's `test` script runs Vitest or Jest, the hook runs only the tests related to the changed files: `vitest related` or `jest --findRelatedTests`. Otherwise it runs the check whole.
+2. The other checks, such as lint and typecheck, in the order you listed them.
+
+```mermaid
+flowchart LR
+    s[Claude stops] --> f{files changed?}
+    f -- no --> ok[exit 0: stop]
+    f -- yes --> t[related tests, then the other checks]
+    t -- pass --> ok
+    t -- fail --> r{same failure again,<br/>after the hook sent it back?}
+    r -- yes --> ok
+    r -- no --> b[exit 2: output on stderr,<br/>Claude keeps working]
+```
+
+When a check fails, the hook prints its command and the end of its output on stderr, and exits 2: Claude reads it and keeps working, within the same pass. If Claude stops again with the same failure after the hook already sent it back, the hook exits 0 and lets it stop. sandwright's own checks then run as usual, and mark the run.
+
+Before it runs anything, the hook drops the variables that point git at another repo, such as `GIT_DIR` and `GIT_WORK_TREE`. It keeps sandwright's no-push config.
+
+The hook needs `node` 22.18 or later in the sandbox, from your toolchain. A run without checks gets no hook.
+
 ## Review
 
 Checks prove the code builds and its tests pass. They don't say whether the change does what the task asks. So once the checks pass, a reviewer agent reads the run before it lands.
@@ -77,4 +103,4 @@ Your checks run the agent's version of your tests and scripts, so an agent can w
 
 ---
 
-Previous: [Give it tasks](./tasks.md) · Next: [Commands and runs](./commands-and-runs.md)
+Previous: [Give it tasks](./tasks.md) · Next: [Where you come in](./human-in-the-loop.md)

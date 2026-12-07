@@ -1,26 +1,24 @@
 import { abortable } from './abortable.ts';
 
 describe('abortable', () => {
-  it('resolves with the work when nothing aborts', async () => {
-    const signal = new AbortController().signal;
-
-    await expect(abortable({ signal, work: Promise.resolve('ok') })).resolves.toBe('ok');
+  it('settles with the work when the signal stays quiet', async () => {
+    await expect(
+      abortable({ signal: new AbortController().signal, work: Promise.resolve('done') }),
+    ).resolves.toBe('done');
   });
 
-  it('rejects with the reason as soon as the signal aborts', async () => {
+  it('rejects as soon as the signal aborts, without waiting for the work', async () => {
     const controller = new AbortController();
-    const work = abortable({ signal: controller.signal, work: new Promise(() => {}) });
+    const result = abortable({ signal: controller.signal, work: new Promise<never>(() => {}) });
 
-    controller.abort(new Error('Stopped with sandwright stop'));
+    controller.abort(new Error('stopped'));
 
-    await expect(work).rejects.toThrow('Stopped with sandwright stop');
+    await expect(result).rejects.toThrow('stopped');
   });
 
-  it('rejects at once on a signal already aborted', async () => {
-    const signal = AbortSignal.abort(new Error('Budget exceeded'));
-
-    await expect(abortable({ signal, work: Promise.resolve('ok') })).rejects.toThrow(
-      'Budget exceeded',
-    );
+  it('rejects at once when the signal already aborted', async () => {
+    await expect(
+      abortable({ signal: AbortSignal.abort(new Error('gone')), work: Promise.resolve(1) }),
+    ).rejects.toThrow('gone');
   });
 });

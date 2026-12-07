@@ -25,7 +25,7 @@ flowchart TD
 | **Checks** | Commands, such as `npm run test`, that sandwright runs in the sandbox after the completion signal: the project's `typecheck` and `test` scripts by default, or `checks` in `.sandwright/config.json`. If one fails, the agent gets its output and another pass. A run is `done` only when they pass. |
 | **Review** | After the checks pass, a separate, read-only agent reads the diff against the task and `AGENTS.md`. It approves, or its findings start another pass. After 2 rounds without approval the run ends as `incomplete`, with "Review not passed". On by default; `--no-review` turns it off. |
 | **Merge** | A run that's done with commits lands: an issue run's pull request is merged, a brief run's branch is merged into your checked-out branch. On by default; `--no-merge` turns it off. |
-| **Budget** | A time limit for the whole batch, such as `--budget 2h`. Runs still going are stopped, and their branches kept. |
+| **Budget** | An optional time limit for the whole batch, such as `--budget 2h`. Runs still going are stopped as "Budget exceeded", and their branches kept. Without one, a batch runs until its tasks are done or you stop it. |
 | **Status** | Where a run stands: queued, running, done, incomplete, failed, stopped or interrupted. [Dashboard](./dashboard.md#what-each-status-means) explains each one. |
 | **Run record** | A small JSON file per run in `~/.local/state/sandwright/runs/`, which the dashboard, `sandwright runs` and `sandwright mcp` read. |
 | **Skills and rules** | Your `~/AGENTS.md`, Claude Code rules, and a skills folder if you set `skillsDir`. They shape *how* the agent works. sandwright decides *where and when*. |
