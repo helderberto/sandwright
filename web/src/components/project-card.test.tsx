@@ -33,8 +33,10 @@ const renderCard = (
           current={false}
           collapsed={options.collapsed ?? false}
           actions={{ runs, now: NOW, readyIssues: {}, onAct: null, onResolve: null }}
+          pinned={false}
           onChange={onChange}
           onAttention={onAttention}
+          onPin={vi.fn()}
         />
       </ul>,
     ),

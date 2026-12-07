@@ -21,6 +21,17 @@ describe('ShortcutsDialog', () => {
     expect(group.getByText('.')).toBeInTheDocument();
   });
 
+  it('lists the keys that step through projects', () => {
+    render(<ShortcutsDialog open onOpenChange={() => undefined} />);
+
+    const group = within(screen.getByRole('region', { name: 'Projects' }));
+    expect(group.getByText('Previous project, next project')).toBeInTheDocument();
+    expect(group.getByText('All projects')).toBeInTheDocument();
+    ['[', ']', '0'].forEach((key) => {
+      expect(group.getByText(key)).toBeInTheDocument();
+    });
+  });
+
   it('lists the key that collapses the projects rail', () => {
     render(<ShortcutsDialog open onOpenChange={() => undefined} />);
 

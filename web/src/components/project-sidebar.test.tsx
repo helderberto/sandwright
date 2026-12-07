@@ -47,7 +47,14 @@ const renderSidebar = ({
     ...render(
       <ProjectSidebar
         runs={runs}
-        rail={{ machine: { maxAgents: 4, watches: [] }, readyIssues: {}, collapsed, toggle }}
+        rail={{
+          machine: { maxAgents: 4, watches: [] },
+          readyIssues: {},
+          collapsed,
+          toggle,
+          pins: [],
+          togglePin: vi.fn(),
+        }}
         writers={{ onAct: null, onResolve: null }}
         value={value}
         now={NOW}

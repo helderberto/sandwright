@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { DEFAULT_VIEW, toQuery } from '@/lib/view-state';
 
 import { OutcomeStrip } from './outcome-strip';
+import { PinButton } from './pin-button';
 import { ProjectActions, type RailActions } from './project-actions';
 import { Pill, PILL, PILLS } from './project-pill';
 
@@ -59,15 +60,19 @@ export const ProjectCard = ({
   current,
   collapsed,
   actions,
+  pinned,
   onChange,
   onAttention,
+  onPin,
 }: {
   readonly project: ProjectActivity;
   readonly current: boolean;
   readonly collapsed: boolean;
   readonly actions: RailActions;
+  readonly pinned: boolean;
   readonly onChange: (repo: string) => void;
   readonly onAttention: (repo: string) => void;
+  readonly onPin: (repo: string) => void;
 }) => {
   const count = badgeCount(project);
   const needsYou = project.state === 'attention';
@@ -136,14 +141,23 @@ export const ProjectCard = ({
         </a>
       ) : null}
       {collapsed ? null : (
-        <span className="absolute right-2 bottom-2">
-          <ProjectActions
-            project={project}
-            actions={actions}
-            open={menuOpen}
-            onOpenChange={setMenuOpen}
+        <>
+          <span className="absolute right-9 bottom-2">
+            <ProjectActions
+              project={project}
+              actions={actions}
+              open={menuOpen}
+              onOpenChange={setMenuOpen}
+            />
+          </span>
+          <PinButton
+            label={project.label}
+            pinned={pinned}
+            onClick={() => {
+              onPin(project.repo);
+            }}
           />
-        </span>
+        </>
       )}
     </li>
   );

@@ -14,6 +14,9 @@ export type ShortcutAction =
   | 'toggle-notifications'
   | 'toggle-sound'
   | 'toggle-rail'
+  | 'previous-project'
+  | 'next-project'
+  | 'all-projects'
   | 'help'
   | RunShortcut;
 
@@ -52,6 +55,9 @@ const KEYS: Readonly<Record<string, ShortcutAction>> = {
   n: 'toggle-notifications',
   m: 'toggle-sound',
   b: 'toggle-rail',
+  '[': 'previous-project',
+  ']': 'next-project',
+  '0': 'all-projects',
   '?': 'help',
   s: 'stop',
   r: 'retry',
@@ -86,6 +92,18 @@ export const moveCursor = (move: {
   return ids[Math.min(ids.length - 1, Math.max(0, index + step))] ?? null;
 };
 
+// Steps through all projects, then each project in the rail's order. Null is all projects.
+export const stepProject = (move: {
+  readonly repos: readonly string[];
+  readonly current: string | null;
+  readonly step: 'next' | 'previous';
+}): string | null => {
+  const stops = [null, ...move.repos];
+  const index = Math.max(0, stops.indexOf(move.current));
+  const offset = move.step === 'next' ? 1 : -1;
+  return stops[Math.min(stops.length - 1, Math.max(0, index + offset))] ?? null;
+};
+
 export interface ShortcutGroup {
   readonly title: string;
   readonly items: readonly { readonly keys: readonly string[]; readonly label: string }[];
@@ -100,6 +118,13 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { keys: ['g', 'G'], label: 'First run, last run' },
       { keys: ['Enter', 'o'], label: 'Open the selected run' },
       { keys: ['Esc'], label: 'Close the run, or clear the search' },
+    ],
+  },
+  {
+    title: 'Projects',
+    items: [
+      { keys: ['[', ']'], label: 'Previous project, next project' },
+      { keys: ['0'], label: 'All projects' },
     ],
   },
   {

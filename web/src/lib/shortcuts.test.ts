@@ -1,4 +1,4 @@
-import { actionFor, moveCursor, SHORTCUT_GROUPS } from './shortcuts';
+import { actionFor, moveCursor, SHORTCUT_GROUPS, stepProject } from './shortcuts';
 
 const press = (key: string, extra: Partial<Parameters<typeof actionFor>[0]> = {}) =>
   actionFor({
@@ -38,6 +38,9 @@ describe('actionFor', () => {
     ['r', 'retry'],
     ['C', 'continue'],
     ['x', 'resolve'],
+    ['[', 'previous-project'],
+    [']', 'next-project'],
+    ['0', 'all-projects'],
   ])('maps %s to %s', (key, action) => {
     expect(press(key)).toBe(action);
   });
@@ -98,6 +101,30 @@ describe('moveCursor', () => {
   });
 });
 
+describe('stepProject', () => {
+  const repos = ['/code/a', '/code/b', '/code/c'];
+
+  it('steps from all projects to the first, and back', () => {
+    expect(stepProject({ repos, current: null, step: 'next' })).toBe('/code/a');
+    expect(stepProject({ repos, current: '/code/a', step: 'previous' })).toBeNull();
+  });
+
+  it('steps to the next and the previous project, stopping at the ends', () => {
+    expect(stepProject({ repos, current: '/code/a', step: 'next' })).toBe('/code/b');
+    expect(stepProject({ repos, current: '/code/c', step: 'next' })).toBe('/code/c');
+    expect(stepProject({ repos, current: '/code/c', step: 'previous' })).toBe('/code/b');
+    expect(stepProject({ repos, current: null, step: 'previous' })).toBeNull();
+  });
+
+  it('starts from all projects when the current one is not listed', () => {
+    expect(stepProject({ repos, current: '/code/gone', step: 'next' })).toBe('/code/a');
+  });
+
+  it('stays on all projects with none listed', () => {
+    expect(stepProject({ repos: [], current: null, step: 'next' })).toBeNull();
+  });
+});
+
 describe('SHORTCUT_GROUPS', () => {
   it('lists every key it maps', () => {
     const listed = SHORTCUT_GROUPS.flatMap((group) => group.items.flatMap((item) => item.keys));
@@ -105,6 +132,15 @@ describe('SHORTCUT_GROUPS', () => {
     expect(listed).toEqual(
       expect.arrayContaining(['j', 'k', 'g', 'G', 'Enter', '/', '1', '?', 't', 'n', 'm', 'b']),
     );
+  });
+
+  it('lists the project keys', () => {
+    const group = SHORTCUT_GROUPS.find(({ title }) => title === 'Projects');
+
+    expect(group?.items.map((item) => [item.keys, item.label])).toEqual([
+      [['[', ']'], 'Previous project, next project'],
+      [['0'], 'All projects'],
+    ]);
   });
 
   it('lists the run action keys', () => {
