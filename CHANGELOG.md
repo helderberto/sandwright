@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-07
+
+### Added
+
+- `sandwright run --issues --watch` keeps going until its budget runs out or you stop it. It checks GitHub for ready issues every 5 minutes (`--poll`), runs each one it finds, and retries a failed one once. Issues a merge unblocks start at the next check. `--daily-budget` caps each day's agent time.
+
 ## [0.21.0] - 2026-12-07
 
 ### Changed
@@ -231,7 +237,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.21.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/helderberto/sandwright/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/helderberto/sandwright/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/helderberto/sandwright/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/helderberto/sandwright/compare/v0.18.0...v0.19.0
