@@ -1,0 +1,68 @@
+import type { Exec } from '#/exec';
+import { runRecord } from '#/test-support';
+import { BLOCKED_LABEL, blockedMarker } from './constants.ts';
+import { createNotes } from './create-notes.ts';
+
+const REASON = 'npm test fails the same way on main.';
+
+const blocked = runRecord({
+  status: 'blocked',
+  issue: { number: 7, title: 'Fix login' },
+  issueUrl: 'https://github.com/o/r/issues/7',
+  error: REASON,
+});
+
+const fakeGitHub = (found = '') =>
+  vi.fn<Exec>(async (args) => {
+    if (args.includes('--paginate')) {
+      return found;
+    }
+    return args.includes('.id') ? '42\n' : '';
+  });
+
+const finish = async ({ gh, record = blocked }: { gh: Exec; record?: typeof blocked }) => {
+  const notes = createNotes({
+    mode: 'issue-and-pr',
+    tools: { gh, git: vi.fn<Exec>(async () => '') },
+    secrets: [],
+    warn: vi.fn(),
+  });
+  await notes.finish({ record, merged: false });
+};
+
+const bodies = (gh: ReturnType<typeof fakeGitHub>) =>
+  gh.mock.calls
+    .map(([args]) => args.find((arg) => arg.startsWith('body=')) ?? '')
+    .filter((body) => body.includes(blockedMarker(blocked.id)));
+
+describe('createNotes: a blocked run', () => {
+  it('posts one comment with the reason and how to answer, and adds the label', async () => {
+    const gh = fakeGitHub();
+
+    await finish({ gh });
+
+    const posted = bodies(gh);
+    expect(posted).toHaveLength(1);
+    expect(posted[0]).toContain(REASON);
+    expect(posted[0]).toContain(blockedMarker(blocked.id));
+    expect(posted[0]).toContain('Reply on this issue');
+    expect(gh).toHaveBeenCalledWith(['issue', 'edit', '7', '--add-label', BLOCKED_LABEL]);
+  });
+
+  it('posts no second comment when an earlier process already did', async () => {
+    const gh = fakeGitHub('99\n');
+
+    await finish({ gh });
+
+    expect(bodies(gh)).toHaveLength(0);
+    expect(gh).toHaveBeenCalledWith(['issue', 'edit', '7', '--add-label', BLOCKED_LABEL]);
+  });
+
+  it('asks nothing for a run that is not blocked', async () => {
+    const gh = fakeGitHub();
+
+    await finish({ gh, record: { ...blocked, status: 'incomplete', error: null } });
+
+    expect(gh).not.toHaveBeenCalledWith(['issue', 'edit', '7', '--add-label', BLOCKED_LABEL]);
+  });
+});
