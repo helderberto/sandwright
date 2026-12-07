@@ -1,20 +1,35 @@
 import type { ReactNode } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
+import type { SummaryWindowChoice } from '@/hooks/use-summary-window';
 import { formatDuration, runDuration } from '@/lib/format';
-import { attentionBreakdown, summarize, totalCommits } from '@/lib/runs';
+import { attentionBreakdown, totalCommits } from '@/lib/runs';
+import {
+  formatRate,
+  runsInWindow,
+  summarizeWindow,
+  type SummaryWindow,
+} from '@/lib/summary-window';
 import type { RunRecord, RunStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { AnimatedCount } from './animated-count';
 import { StatusMark } from './status-badge';
 import { STATUS_STYLES } from './status';
+import { SummaryWindowPicker } from './summary-window-picker';
 
 interface Cell {
   readonly label: string;
   readonly status: RunStatus;
-  readonly value: number;
+  readonly value: number | string;
+  readonly quiet: boolean;
   readonly detail: string;
+}
+
+interface WindowedRuns {
+  readonly runs: readonly RunRecord[];
+  readonly window: SummaryWindow;
+  readonly now: number;
 }
 
 const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -27,32 +42,45 @@ const longestRunning = (runs: readonly RunRecord[], now: number): string => {
   return longest > 0 ? `longest ${formatDuration(longest)}` : 'nothing in flight';
 };
 
-const cellsFor = (runs: readonly RunRecord[], now: number): readonly Cell[] => {
-  const summary = summarize(runs);
+const cellsFor = ({ runs, window, now }: WindowedRuns): readonly Cell[] => {
+  const summary = summarizeWindow({ runs, window, now });
+  const inWindow = runsInWindow({ runs, window, now });
+  const { landed } = summary;
   return [
     {
       label: 'Running',
       status: 'running',
       value: summary.running,
+      quiet: summary.running === 0,
       detail: longestRunning(runs, now),
     },
     {
       label: 'Queued',
       status: 'queued',
       value: summary.queued,
+      quiet: summary.queued === 0,
       detail: summary.queued > 0 ? 'waiting for a slot' : 'queue is empty',
     },
     {
       label: 'Done',
       status: 'done',
       value: summary.done,
-      detail: plural(totalCommits(runs.filter((run) => run.status === 'done')), 'commit'),
+      quiet: summary.done === 0,
+      detail: plural(totalCommits(inWindow.filter((run) => run.status === 'done')), 'commit'),
     },
     {
       label: 'Needs attention',
       status: 'failed',
       value: summary.attention,
-      detail: attentionBreakdown(runs) || 'all clear',
+      quiet: summary.attention === 0,
+      detail: attentionBreakdown(inWindow) || 'all clear',
+    },
+    {
+      label: 'Landed',
+      status: 'done',
+      value: formatRate(landed),
+      quiet: landed.finished === 0,
+      detail: `${landed.merged} merged of ${landed.finished} finished`,
     },
   ];
 };
@@ -60,29 +88,27 @@ const cellsFor = (runs: readonly RunRecord[], now: number): readonly Cell[] => {
 const Frame = ({ children }: { readonly children: ReactNode }) => (
   <section
     aria-label="Summary"
-    className="grid grid-cols-2 overflow-hidden rounded-xl border bg-surface shadow-[0_1px_2px_rgb(30_26_23/0.04)] lg:grid-cols-4"
+    className="grid grid-cols-2 overflow-hidden rounded-xl border bg-surface shadow-[0_1px_2px_rgb(30_26_23/0.04)] lg:grid-cols-5"
   >
     {children}
   </section>
 );
 
-const CELL =
-  'flex flex-col gap-1 border-border p-4 sm:p-5 [&:nth-child(odd)]:border-r lg:border-r lg:last:border-r-0 [&:nth-child(-n+2)]:border-b lg:[&:nth-child(-n+2)]:border-b-0';
+const VALUE = 'text-3xl leading-tight font-semibold tracking-tight';
 
-export const SummaryStrip = ({
-  runs,
-  now,
-}: {
-  readonly runs: readonly RunRecord[];
-  readonly now: number;
-}) => (
+const CELL =
+  'flex flex-col gap-1 border-border p-4 sm:p-5 [&:nth-child(odd)]:border-r last:col-span-2 last:border-r-0 [&:nth-child(-n+4)]:border-b lg:border-r lg:last:col-span-1 lg:last:border-r-0 lg:[&:nth-child(-n+4)]:border-b-0';
+
+const Counts = ({ runs, window, now }: WindowedRuns) => (
   <Frame>
-    {cellsFor(runs, now).map((cell) => {
+    {cellsFor({ runs, window, now }).map((cell) => {
       const style = STATUS_STYLES[cell.status];
-      const quiet = cell.value === 0;
+      const { quiet } = cell;
       return (
         <div
           key={cell.label}
+          role="group"
+          aria-label={cell.label}
           className={cn(CELL, cell.status === 'failed' && !quiet && 'bg-status-failed/[0.06]')}
         >
           <span
@@ -95,13 +121,16 @@ export const SummaryStrip = ({
             <StatusMark status={cell.status} still={quiet} />
             {cell.label}
           </span>
-          <AnimatedCount
-            value={cell.value}
-            className={cn(
-              'text-3xl leading-tight font-semibold tracking-tight',
-              quiet && 'text-muted-foreground',
-            )}
-          />
+          {typeof cell.value === 'number' ? (
+            <AnimatedCount
+              value={cell.value}
+              className={cn(VALUE, quiet && 'text-muted-foreground')}
+            />
+          ) : (
+            <span className={cn(VALUE, 'tabular-nums', quiet && 'text-muted-foreground')}>
+              {cell.value}
+            </span>
+          )}
           <span className="text-xs text-pretty text-muted-foreground">{cell.detail}</span>
         </div>
       );
@@ -109,9 +138,9 @@ export const SummaryStrip = ({
   </Frame>
 );
 
-export const SummarySkeleton = () => (
+const SummarySkeleton = () => (
   <Frame>
-    {['a', 'b', 'c', 'd'].map((key) => (
+    {['a', 'b', 'c', 'd', 'e'].map((key) => (
       <div key={key} className={CELL}>
         <Skeleton className="h-4 w-20" />
         <Skeleton className="mt-1 h-8 w-10" />
@@ -119,4 +148,19 @@ export const SummarySkeleton = () => (
       </div>
     ))}
   </Frame>
+);
+
+export const SummaryStrip = ({
+  runs,
+  now,
+  choice,
+}: {
+  readonly runs: readonly RunRecord[] | null;
+  readonly now: number;
+  readonly choice: SummaryWindowChoice;
+}) => (
+  <div className="flex flex-col gap-2">
+    <SummaryWindowPicker value={choice.value} onChange={choice.change} />
+    {runs === null ? <SummarySkeleton /> : <Counts runs={runs} window={choice.value} now={now} />}
+  </div>
 );

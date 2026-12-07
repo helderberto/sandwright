@@ -48,6 +48,7 @@ beforeEach(() => {
 describe('needs attention, one entry per task', () => {
   describe('Rendering', () => {
     it('counts each task once in the tab, the summary and the title', () => {
+      window.history.replaceState(null, '', '/?window=all');
       render(<App />);
 
       expect(tab('Attention')).toHaveTextContent('1');

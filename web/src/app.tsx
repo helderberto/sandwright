@@ -12,8 +12,8 @@ import { CauseGroups } from '@/components/cause-groups';
 import { RunsPanel } from '@/components/runs-panel';
 import { ShortcutsDialog } from '@/components/shortcuts-dialog';
 import { Toasts } from '@/components/toasts';
-import { ErrorState, ListSkeleton } from '@/components/states';
-import { SummarySkeleton, SummaryStrip } from '@/components/summary-strip';
+import { ErrorState } from '@/components/states';
+import { SummaryStrip } from '@/components/summary-strip';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { UpdateBanner, VersionFooter } from '@/components/version-notice';
@@ -26,6 +26,7 @@ import { useNotificationSettings } from '@/hooks/use-notification-settings';
 import { useNow } from '@/hooks/use-now';
 import { useRail } from '@/hooks/use-rail';
 import { useRunNotifications } from '@/hooks/use-run-notifications';
+import { useRunPages } from '@/hooks/use-run-pages';
 import { useRuns } from '@/hooks/use-runs';
 import { useTheme } from '@/hooks/use-theme';
 import { useToasts } from '@/hooks/use-toasts';
@@ -34,7 +35,7 @@ import { attentionCount } from '@/lib/notify';
 import { createAct, createBulk, createResolve, readCsrfToken } from '@/lib/run-actions';
 import { filterByProject, listProjects, railOrder } from '@/lib/projects';
 import { missingProject } from '@/lib/missing-project';
-import { filterRuns, groupByBatch, isRunTab, RUN_TABS, tabCounts } from '@/lib/runs';
+import { filterRuns, isRunTab, RUN_TABS, tabCounts } from '@/lib/runs';
 
 export const App = () => {
   const { runs, connection } = useRuns();
@@ -47,7 +48,7 @@ export const App = () => {
   const onResolve = createResolve(writer);
   const onAct = createAct(writer);
   const onBulk = createBulk(writer);
-  const [view, changeView] = useViewState();
+  const [view, changeView, summaryWindow] = useViewState();
   const { tab, query, project } = view;
   const wide = useMediaQuery(WIDE_QUERY);
   const [cursorId, setCursorId] = useState<string | null>(view.run);
@@ -60,8 +61,8 @@ export const App = () => {
   const projects = listProjects(runs ?? []);
   const knownProject = projects.some((option) => option.repo === project) ? project : null;
   const projectRuns = runs === null ? null : filterByProject(runs, project);
-  const batches = groupByBatch(filterRuns(projectRuns ?? [], { tab, query }));
-  const ids = batches.flatMap((batch) => batch.runs.map((run) => run.id));
+  const pages = useRunPages(filterRuns(projectRuns ?? [], { tab, query }));
+  const ids = pages.batches.flatMap((batch) => batch.runs.map((run) => run.id));
   const cursorOrRun = view.run ?? cursorId;
   const cursor = runs?.find((run) => run.id === cursorOrRun) ?? null;
   const setProject = (repo: string | null) => {
@@ -115,7 +116,7 @@ export const App = () => {
 
   return (
     <TooltipProvider>
-      <Header connection={connection} notifications={notifications} theme={theme} />
+      <Header connection={connection} notifications={notifications} theme={theme} pages={pages} />
       <main className="mx-auto flex max-w-[120rem] flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16">
         <UpdateBanner health={health} />
         <PlanLimitBanner runs={runs ?? []} />
@@ -131,8 +132,7 @@ export const App = () => {
           />
           <div className="flex min-w-0 flex-1 flex-col gap-6">
             {blocked ? <ErrorState unauthorized={connection === 'unauthorized'} /> : null}
-            {!blocked && runs === null ? <SummarySkeleton /> : null}
-            {runs === null ? null : <SummaryStrip runs={projectRuns ?? runs} now={now} />}
+            {blocked ? null : <SummaryStrip runs={projectRuns} now={now} choice={summaryWindow} />}
             <Tabs hidden={blocked} value={tab} onValueChange={changeTab} className="gap-4">
               <RunToolbar
                 query={query}
@@ -156,21 +156,17 @@ export const App = () => {
                       onBulk={onBulk}
                     />
                   ) : null}
-                  {runs === null ? (
-                    <ListSkeleton />
-                  ) : (
-                    <RunsPanel
-                      total={runs.length}
-                      batches={batches}
-                      now={now}
-                      cursorId={cursorOrRun}
-                      missingProject={missing}
-                      onOpen={openRun}
-                      onReset={() => {
-                        changeView({ tab: 'all', query: '', project: null });
-                      }}
-                    />
-                  )}
+                  <RunsPanel
+                    runs={runs}
+                    pages={pages}
+                    now={now}
+                    cursorId={cursorOrRun}
+                    missingProject={missing}
+                    onOpen={openRun}
+                    onReset={() => {
+                      changeView({ tab: 'all', query: '', project: null });
+                    }}
+                  />
                 </TabsContent>
               ))}
             </Tabs>
