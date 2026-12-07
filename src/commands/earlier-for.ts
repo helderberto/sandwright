@@ -1,4 +1,4 @@
-import { earlierFrom, notPassedFindings, runId } from '#/run-state';
+import { earlierFrom, notPassedFindings, pendingNote, runId } from '#/run-state';
 import { EARLIER_END, type Earlier, type Job, type RunLineage, type RunRecord } from '#/shared';
 
 // The run a job carries on from: the one a continue, retry or resume started from, or the run
@@ -29,11 +29,18 @@ export const carriedJobs = async <J extends Pick<Job, 'branch' | 'pull'>>({
   lineage: RunLineage | null;
   read: (id: string) => Promise<RunRecord | null>;
 }) => {
-  const findings = lineage?.kind === 'continue' ? notPassedFindings(await read(lineage.runId)) : [];
+  const continued = lineage?.kind === 'continue' ? await read(lineage.runId) : null;
+  const findings = notPassedFindings(continued);
+  const note = pendingNote(continued);
   return Promise.all(
     jobs.map(async (job) => {
       const earlier = await earlierFor({ job, lineage, read });
-      return { ...job, findings, ...(earlier === undefined ? {} : { earlier }) };
+      return {
+        ...job,
+        findings,
+        ...(earlier === undefined ? {} : { earlier }),
+        ...(note === undefined ? {} : { note }),
+      };
     }),
   );
 };

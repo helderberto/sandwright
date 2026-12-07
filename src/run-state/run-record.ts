@@ -28,6 +28,7 @@ type RecordedJob = Pick<
   | 'logPath'
   | 'review'
   | 'reviewModel'
+  | 'note'
 >;
 
 export const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running, RUN_STATUS.paused];
@@ -96,6 +97,7 @@ export const queuedRecord = ({
   proposal: null,
   failFirst: null,
   handoff: null,
+  note: job.note ?? null,
 });
 
 export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord =>

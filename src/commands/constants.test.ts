@@ -35,6 +35,10 @@ describe('USAGE', () => {
     expect(USAGE).toContain('~/.local/state/sandwright/queues/');
   });
 
+  it('documents the note continue takes', () => {
+    expect(USAGE).toContain('--note "<text>"');
+  });
+
   it('documents adopting open pull requests', () => {
     expect(USAGE).toContain('sandwright run --pr <n...>');
     expect(USAGE).toContain('--adopt-any');

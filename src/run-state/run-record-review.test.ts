@@ -4,7 +4,13 @@ import { finishedRecord, queuedRecord } from './run-record.ts';
 describe('run records, with reviews', () => {
   it('starts with no review rounds', () => {
     const { reviews } = queuedRecord({
-      job: { ...runRecord(), issue: null, review: false, reviewModel: 'claude-sonnet-5-5' },
+      job: {
+        ...runRecord(),
+        note: undefined,
+        issue: null,
+        review: false,
+        reviewModel: 'claude-sonnet-5-5',
+      },
       run: {
         batchId: 's1',
         pid: 1,
@@ -25,7 +31,13 @@ describe('run records, with reviews', () => {
     [false, null],
   ])('records the reviewer model when review is %s', (review, reviewModel) => {
     const record = queuedRecord({
-      job: { ...runRecord(), issue: null, review, reviewModel: 'claude-sonnet-5-5' },
+      job: {
+        ...runRecord(),
+        note: undefined,
+        issue: null,
+        review,
+        reviewModel: 'claude-sonnet-5-5',
+      },
       run: {
         batchId: 's1',
         pid: 1,

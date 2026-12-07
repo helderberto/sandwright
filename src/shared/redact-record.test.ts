@@ -81,6 +81,18 @@ describe('redactRecord', () => {
     expect(redacted.resolvedReason).toBe('rotated ***');
   });
 
+  it('masks secrets in the note a continue gave', () => {
+    const text = `Use ${['sk', 'ant', 'abcdefghij'].join('-')} for the fixture`;
+    const redacted = redactRecord({
+      record: { ...fakeRun(), note: { text, addedAt: '2026-12-05T09:29:00.000Z' } },
+    });
+
+    expect(redacted.note).toEqual({
+      text: 'Use *** for the fixture',
+      addedAt: '2026-12-05T09:29:00.000Z',
+    });
+  });
+
   it("masks secrets in the agent's activity", () => {
     const redacted = redactRecord({
       record: {

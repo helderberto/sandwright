@@ -48,6 +48,34 @@ describe('parseContinueArgs', () => {
     });
   });
 
+  it('reads --note as given, quotes and newlines included', () => {
+    const note = 'The "fixture" is stale.\nIt\'s in `test/fixtures`.';
+
+    expect(parseContinueArgs(['run-a', '--note', note, '--iterations', '3'])).toEqual({
+      runId: 'run-a',
+      iterations: 3,
+      note,
+    });
+  });
+
+  it('reads a note that looks like a flag, before the id', () => {
+    expect(parseContinueArgs(['--note', '--iterations', 'run-a'])).toEqual({
+      runId: 'run-a',
+      iterations: 10,
+      note: '--iterations',
+    });
+  });
+
+  it('passes an empty note on, for the action to refuse', () => {
+    expect(parseContinueArgs(['run-a', '--note', ''])).toMatchObject({ note: '' });
+  });
+
+  it('refuses --note without a value', () => {
+    expect(() => parseContinueArgs(['run-a', '--note'])).toThrow(
+      'Usage: sandwright continue <run-id> [--iterations <n>] [--note <text>]',
+    );
+  });
+
   it.each([
     [['run-a', '--iterations', '0']],
     [['run-a', '--iterations', 'x']],
@@ -58,7 +86,7 @@ describe('parseContinueArgs', () => {
 
   it.each([[[]], [['a', 'b']], [['run-a', '--yes']]])('refuses %j', (argv) => {
     expect(() => parseContinueArgs(argv)).toThrow(
-      'Usage: sandwright continue <run-id> [--iterations <n>]',
+      'Usage: sandwright continue <run-id> [--iterations <n>] [--note <text>]',
     );
   });
 });

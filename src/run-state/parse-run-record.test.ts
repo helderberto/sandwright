@@ -74,6 +74,7 @@ const record: RunRecord = {
   proposal: 'Add `timeout-minutes: 30` to the CI job.',
   failFirst: null,
   handoff: null,
+  note: { text: 'The fixture is stale.', addedAt: '2026-12-05T09:29:00.000Z' },
 };
 
 const NEW_FIELDS = {
@@ -98,6 +99,7 @@ const NEW_FIELDS = {
   waitingFor: undefined,
   reviewModel: undefined,
   proposal: undefined,
+  note: undefined,
 };
 
 describe('parseRunRecord', () => {
@@ -143,7 +145,12 @@ describe('parseRunRecord', () => {
       waitingFor: null,
       reviewModel: null,
       proposal: null,
+      note: null,
     });
+  });
+
+  it('reads a malformed note as none', () => {
+    expect(parseRunRecord({ ...record, note: { text: 3 } })).toEqual({ ...record, note: null });
   });
 
   it('accepts a paused run with the time it resumes', () => {
