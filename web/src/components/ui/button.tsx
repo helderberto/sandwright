@@ -5,15 +5,17 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow] duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 outline-none focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90',
-        outline: 'border bg-surface shadow-xs hover:bg-accent hover:text-accent-foreground',
-        ghost: 'hover:bg-accent hover:text-accent-foreground',
+        default:
+          'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 active:bg-primary/80',
+        outline:
+          'border bg-surface shadow-xs hover:bg-accent hover:text-accent-foreground active:bg-muted',
+        ghost: 'hover:bg-accent hover:text-accent-foreground active:bg-muted',
         shell:
-          'text-shell-foreground hover:bg-white/10 focus-visible:ring-shell-foreground/40 aria-expanded:bg-white/10',
+          'text-shell-foreground hover:bg-white/10 active:bg-white/20 focus-visible:ring-shell-foreground/40 aria-expanded:bg-white/10',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
