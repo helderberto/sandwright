@@ -9,6 +9,7 @@ export const COMMAND = {
   clean: 'clean',
   mcp: 'mcp',
   runs: 'runs',
+  status: 'status',
   stop: 'stop',
   retry: 'retry',
   continue: 'continue',
@@ -23,12 +24,15 @@ Usage:
   sandwright init                  Create .sandwright/ (config and briefs folder) in the current repo
   sandwright run [brief.md...]     Run briefs. With none given, every .sandwright/briefs/*.md
   sandwright run --issues [n...]   Run GitHub issues: the numbers given (ready or not), or every
-                                   open agent-ready issue whose blockers are closed
+                                   open agent-ready issue whose blockers are closed. An issue
+                                   with an open pull request from a sandwright/ branch continues it
+  sandwright run --pr <n...>       Continue these open pull requests, on their own branches
   sandwright dashboard             Watch runs live in the browser (--lan: from your phone too)
   sandwright doctor                Check this machine, and the current repo, are ready to run
   sandwright clean                 Remove worktrees that stopped runs left behind (a plan, until --yes)
   sandwright mcp                   Let your coding agent read runs, logs and diffs (MCP, read-only)
   sandwright runs                  List recent runs with their ids, newest first (--json for scripts)
+  sandwright status                Watch runs live in this terminal, grouped by batch (--once: print and exit)
   sandwright stop <run-id>         Stop one run, keeping its branch (--batch <batch-id>: a whole batch)
   sandwright retry <run-id>        Run the same task again, on a fresh branch
   sandwright continue <run-id>     Run the task again on the same branch, where the agent stopped
@@ -46,6 +50,8 @@ Run options:
   --merge              Merge runs that finish and pass their checks: issue runs on GitHub,
                        brief runs into the branch the repo has checked out (default: on)
   --no-merge           Leave every run on its branch, for you to review
+  --adopt-any          --issues: continue an issue's open pull request from any branch,
+                       not only a sandwright/ one
 
 Dashboard options:
   --port <n>           Port (default: 4477)
@@ -72,6 +78,7 @@ Examples:
   sandwright run fix-login.md --parallel 1      One brief, alone
   sandwright run --issues                       Every ready issue
   sandwright run --issues 42 43 --budget 1h     Two issues, an hour at most
+  sandwright run --pr 686                       Pick up a stalled pull request where it stopped
   sandwright run --repo ~/code/app --model claude-sonnet-5-5
   sandwright run --issues --no-merge            Every ready issue, as draft pull requests for you
   sandwright dashboard                          Open http://localhost:4477 to watch runs
@@ -80,6 +87,7 @@ Examples:
   sandwright clean                              See what clean would remove, changing nothing
   sandwright clean --branches --yes             Remove leftover worktrees and merged branches
   sandwright runs                               Find a run's id, like sandwright-fix-login-20261205-0930
+  sandwright status                             Watch runs refresh in place, q to quit
   sandwright stop <run-id>                      Stop that run, keep its branch
   sandwright stop --batch 20261205-0930         Stop every run of that batch, like Ctrl-C
   sandwright retry <run-id>                     Try a failed run again from scratch

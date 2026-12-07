@@ -111,6 +111,9 @@ const parseTokens = ({
       cwd,
     });
   }
+  if (arg === '--adopt-any') {
+    return parseTokens({ tokens: rest, args: { ...args, adoptAny: true }, cwd });
+  }
   if (arg === '--no-keep-awake') {
     return parseTokens({ tokens: rest, args: { ...args, keepAwake: false }, cwd });
   }
@@ -125,6 +128,13 @@ const parseTokens = ({
     const { numbers, rest: after } = leadingNumbers(rest);
     return parseTokens({ tokens: after, args: { ...args, issues: numbers }, cwd });
   }
+  if (arg === '--pr') {
+    const { numbers, rest: after } = leadingNumbers(rest);
+    if (numbers.length === 0) {
+      throw new Error('--pr needs a number');
+    }
+    return parseTokens({ tokens: after, args: { ...args, pulls: numbers }, cwd });
+  }
   if (!isFlag(arg)) {
     throw new Error(`Unknown flag ${arg}`);
   }
@@ -138,11 +148,26 @@ const parseTokens = ({
 export const parseRunArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: string }): CliArgs => {
   const args = parseTokens({
     tokens: argv,
-    args: { briefs: [], repo: cwd, overrides: {}, issues: null, keepAwake: null, branch: null },
+    args: {
+      briefs: [],
+      repo: cwd,
+      overrides: {},
+      issues: null,
+      keepAwake: null,
+      branch: null,
+      pulls: null,
+      adoptAny: false,
+    },
     cwd,
   });
   if (args.briefs.length > 0 && args.issues !== null) {
     throw new Error('Pass brief files or --issues, not both');
+  }
+  if (
+    args.pulls !== null &&
+    (args.briefs.length > 0 || args.issues !== null || args.branch !== null)
+  ) {
+    throw new Error('Pass --pr alone, without briefs, --issues or --branch');
   }
   const tasks = args.issues === null ? args.briefs.length : args.issues.length;
   if (args.branch !== null && tasks !== 1) {

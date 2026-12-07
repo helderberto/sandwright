@@ -1,5 +1,12 @@
 import { basename, extname, join } from 'node:path';
-import { BRANCH_PREFIX, type IssueRef, type Job, type RunPlan, type SetupPaths } from '#/shared';
+import {
+  BRANCH_PREFIX,
+  type IssueRef,
+  type Job,
+  type PullRef,
+  type RunPlan,
+  type SetupPaths,
+} from '#/shared';
 import { NO_PUSH_GIT_ENV } from './constants.ts';
 
 const slug = (text: string) =>
@@ -24,6 +31,7 @@ export const buildJob = (input: {
   stamp: string;
   paths: SetupPaths;
   issue?: IssueRef;
+  pull?: PullRef;
   promptArgs?: Readonly<Record<string, string>>;
 }): Job => {
   const issue = input.issue ?? null;
@@ -32,7 +40,7 @@ export const buildJob = (input: {
     name,
     repo: input.plan.repo,
     brief: input.brief,
-    branch: branchFor({ name, stamp: input.stamp }),
+    branch: input.pull?.branch ?? branchFor({ name, stamp: input.stamp }),
     model: input.plan.model,
     maxIterations: input.plan.maxIterations,
     logPath: join(input.paths.logsDir, `${name}-${input.stamp}.log`),
@@ -46,5 +54,6 @@ export const buildJob = (input: {
     sandbox: input.plan.sandbox,
     promptArgs: input.promptArgs ?? {},
     issue,
+    pull: input.pull ?? null,
   };
 };

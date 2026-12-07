@@ -10,6 +10,7 @@ export type {
   IssueRef,
   Job,
   Outcome,
+  PullRef,
   Runner,
   RunDefaults,
   RunPlan,
