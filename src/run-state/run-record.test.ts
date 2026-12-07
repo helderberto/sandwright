@@ -83,6 +83,7 @@ describe('queuedRecord', () => {
       lastActivityAt: null,
       activity: null,
       waitingFor: null,
+      reviews: [],
     });
   });
 
