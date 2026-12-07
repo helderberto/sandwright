@@ -1,4 +1,4 @@
-import { ISSUE_FIELDS, LIST_LIMIT, READY_LABEL, SPEC_FIELDS } from './constants.ts';
+import { AREA_PREFIX, ISSUE_FIELDS, LIST_LIMIT, READY_LABEL, SPEC_FIELDS } from './constants.ts';
 import type { Exec } from '#/exec';
 import type { Issue, OpenBlockers, Spec } from './types.ts';
 
@@ -24,6 +24,9 @@ const toIssue = (raw: RawIssue): Issue => ({
   body: raw.body,
   url: raw.url,
   parent: raw.parent?.number ?? null,
+  areas: raw.labels.flatMap(({ name }) =>
+    name.startsWith(AREA_PREFIX) ? [name.slice(AREA_PREFIX.length)] : [],
+  ),
 });
 
 const isReady = (raw: RawIssue) =>

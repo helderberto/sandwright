@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 
 export const READY_LABEL = 'agent-ready';
+export const AREA_PREFIX = 'area:';
 export const ISSUE_FIELDS = 'number,title,body,url,labels,blockedBy,parent';
 export const SPEC_FIELDS = 'number,title,body,comments';
 export const LIST_LIMIT = '300';

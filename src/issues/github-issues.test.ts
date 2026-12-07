@@ -31,6 +31,7 @@ describe('fetchIssues', () => {
         body: 'Body',
         url: 'https://github.com/me/app/issues/1',
         parent: null,
+        areas: [],
       },
       {
         number: 671,
@@ -38,6 +39,7 @@ describe('fetchIssues', () => {
         body: 'Body',
         url: 'https://github.com/me/app/issues/1',
         parent: 669,
+        areas: [],
       },
     ]);
     expect(gh).toHaveBeenCalledWith([
@@ -50,6 +52,20 @@ describe('fetchIssues', () => {
       '--json',
       'number,title,body,url,labels,blockedBy,parent',
     ]);
+  });
+
+  it('reads areas from area: labels', async () => {
+    const gh = vi.fn(async () =>
+      JSON.stringify([
+        raw({
+          labels: [{ name: 'agent-ready' }, { name: 'area:dashboard' }, { name: 'area:hooks' }],
+        }),
+      ]),
+    );
+
+    const [issue] = await fetchIssues({ gh, numbers: [] });
+
+    expect(issue?.areas).toEqual(['dashboard', 'hooks']);
   });
 
   it('takes the issues named, whatever their label or blockers', async () => {

@@ -5,6 +5,7 @@ const issue = (number: number) => ({
   title: `Issue ${number}`,
   body: '',
   parent: null,
+  areas: [],
   url: `https://github.com/o/r/issues/${number}`,
 });
 

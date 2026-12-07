@@ -6,6 +6,8 @@ export interface Issue {
   readonly body: string;
   readonly url: string;
   readonly parent: number | null;
+  // From its area:<name> labels. Issues sharing an area never run at the same time.
+  readonly areas: readonly string[];
 }
 
 export interface OpenBlockers {
