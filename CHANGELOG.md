@@ -7,9 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-07
+
+### Changed
+
+- Changelog entries go in their own files, `changes/<issue or branch>-<section>.md`, so runs of one batch no longer conflict over `CHANGELOG.md` once one merges. The release moves them into `CHANGELOG.md`. See [CI and releases](./docs/ci.md#releases-on-a-push-to-main).
+
+## [0.12.0] - 2026-12-06
+
 ### Added
 
-- `sandwright run --issues --watch` keeps going until its budget runs out or you stop it. It checks GitHub for ready issues every 5 minutes (`--poll`), runs each one it finds, and retries a failed one once. Issues a merge unblocks start at the next check. `--daily-budget` caps each day's agent time.
+- `maxAgents` in `~/.config/sandwright/config.json` caps how many agents run at once across every batch on the machine. A run waits as `queued` until a slot frees up. `sandwright doctor` shows the cap.
 
 ## [0.11.0] - 2026-12-06
 
@@ -165,7 +173,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.11.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/helderberto/sandwright/compare/v0.12.0...v0.13.0
+[0.12.0]: https://github.com/helderberto/sandwright/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/helderberto/sandwright/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/helderberto/sandwright/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/helderberto/sandwright/compare/v0.9.0...v0.10.0

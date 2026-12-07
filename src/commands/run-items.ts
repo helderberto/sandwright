@@ -1,5 +1,6 @@
 import { publishedRecord, type SaveRecord, type TrackedRun } from '#/run-state';
 import type { Job, RunRecord, Runner } from '#/shared';
+import type { Slots } from '#/slots';
 import type { RunReport } from '#/summary';
 import { publishReports, type Landing } from './publish-reports.ts';
 import { runJobs } from './run-jobs.ts';
@@ -10,6 +11,7 @@ export interface RunContext {
   readonly save: SaveRecord;
   readonly controlDir: string;
   readonly landing: Landing;
+  readonly slots: Slots;
 }
 
 const outcomeOf = (tracked: TrackedRun | Error | undefined) => {
@@ -31,7 +33,7 @@ export const runItems = async ({
   since: string;
   context: RunContext;
 }): Promise<readonly RunReport[]> => {
-  const { runner, signal, save, controlDir, landing } = context;
+  const { runner, signal, save, controlDir, landing, slots } = context;
   const tracked = await runJobs({
     items,
     limit,
@@ -39,6 +41,7 @@ export const runItems = async ({
     runner,
     save,
     control: { dir: controlDir, since },
+    slots,
   });
   const reports = await publishReports({
     reports: items.map(({ job }, i) => ({ job, outcome: outcomeOf(tracked[i]) })),

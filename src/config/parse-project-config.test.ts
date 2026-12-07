@@ -98,4 +98,10 @@ describe('parseProjectConfig', () => {
       '.sandwright/config.json: unknown key "skillsDir"',
     );
   });
+
+  it('does not let a project raise the machine-wide agent cap', () => {
+    expect(() => parseProjectConfig({ maxAgents: 8 })).toThrow(
+      '.sandwright/config.json: unknown key "maxAgents"',
+    );
+  });
 });

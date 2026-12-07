@@ -105,7 +105,7 @@ export const parseDefaults = ({
   };
 };
 
-const MACHINE_KEYS = ['skillsDir', 'sandbox', 'keepAwake', 'defaults'] as const;
+const MACHINE_KEYS = ['skillsDir', 'sandbox', 'keepAwake', 'maxAgents', 'defaults'] as const;
 
 export const parseMachineConfig = (value: unknown): MachineConfig => {
   const raw = asRecord({ file: MACHINE_FILE, path: '', value });
@@ -120,6 +120,11 @@ export const parseMachineConfig = (value: unknown): MachineConfig => {
       ? {}
       : {
           keepAwake: parseBoolean({ file: MACHINE_FILE, path: 'keepAwake', value: raw.keepAwake }),
+        }),
+    ...(raw.maxAgents === undefined
+      ? {}
+      : {
+          maxAgents: parseCount({ file: MACHINE_FILE, path: 'maxAgents', value: raw.maxAgents }),
         }),
     defaults: {
       ...parseDefaults({ file: MACHINE_FILE, value: raw.defaults }),

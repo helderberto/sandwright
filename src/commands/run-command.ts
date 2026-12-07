@@ -145,6 +145,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     save,
     controlDir: MACHINE_PATHS.controlDir,
     landing: { tools, secrets: Object.values(secrets), merge: plan.merge },
+    slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
   };
   const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
   if (cli.watch) {
