@@ -24,6 +24,9 @@ const SECRET_SHAPES = [
 
 export const SECRET_PATTERN = new RegExp(SECRET_SHAPES.join('|'));
 
+// Errors from a broken sandbox or a missing mount, which doctor can explain.
+export const SETUP_ERROR_PATTERN = /bwrap|bubblewrap|sandbox-exec|user namespace|hostPath/i;
+
 // Shorter values would match ordinary text by chance.
 export const MIN_SECRET_LENGTH = 8;
 

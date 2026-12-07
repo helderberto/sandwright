@@ -36,7 +36,4 @@ export const LINKS = {
 
 export const DOCTOR_HINT = 'Run `sandwright doctor` to check your setup.';
 
-// Errors from a broken sandbox or a missing mount, which doctor can explain.
-export const SETUP_ERROR_PATTERN = /bwrap|bubblewrap|sandbox-exec|user namespace|hostPath/i;
-
 export const DASHBOARD_INDEX = 'index.html';
