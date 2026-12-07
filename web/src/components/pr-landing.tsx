@@ -33,7 +33,7 @@ export const PrLanding = ({
         text,
         className,
       )}
-      aria-label={`Pull request ${label}`}
+      aria-label={landing.number === null ? label : `PR ${label}`}
       title={landing.kind === 'notMerged' ? `Not merged: ${landing.reason}` : undefined}
       onClick={(event) => {
         event.stopPropagation();
