@@ -5,3 +5,23 @@ export interface BaseState {
   readonly behind: number;
   readonly conflicts: readonly string[];
 }
+
+// Merging the default branch into a run's branch conflicted in these files.
+export interface Conflict {
+  readonly conflicts: readonly string[];
+}
+
+export interface FailedCommand {
+  readonly command: string;
+  readonly exitCode: number;
+  readonly output: string;
+}
+
+// What broke once the default branch moved: a conflict, or a command that failed after the merge.
+export type MainMoved = Conflict | FailedCommand;
+
+// A sandbox on the run's branch: commands, and one agent pass to fix what merging broke.
+export interface UpdateSession {
+  readonly exec: (command: string) => Promise<{ exitCode: number; output: string }>;
+  readonly fix: (failure: MainMoved) => Promise<void>;
+}

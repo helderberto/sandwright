@@ -16,12 +16,13 @@ import {
   pruneRunRecords,
   readRunRecord,
 } from '#/run-state';
-import { createSandcastleAsker, createSandcastleRunner } from '#/runners';
+import { createSandcastleAsker, createSandcastleRunner, createSandcastleUpdater } from '#/runners';
 import { formatSummary } from '#/summary';
 import { agentLogin } from './agent-env.ts';
 import { enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
 import { checkAdopted } from './check-adopted.ts';
+import { failedCount } from './failed-count.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
 import { namedIssues } from './named-issues.ts';
@@ -144,6 +145,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
   };
   const context = {
     runner: catchingUp({ runner, stale }),
+    updater: createSandcastleUpdater(secrets),
     signal,
     save,
     controlDir: MACHINE_PATHS.controlDir,
@@ -188,9 +190,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     console.log(DOCTOR_HINT);
   }
 
-  const failed = reports.filter(
-    ({ outcome, pr }) => outcome instanceof Error || pr instanceof Error,
-  ).length;
+  const failed = failedCount(reports);
   notify(`${reports.length - failed} of ${reports.length} runs finished`);
   return failed > 0 ? 1 : 0;
 };

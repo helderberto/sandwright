@@ -37,3 +37,7 @@ export type Runner = (job: Job, context: RunContext) => Promise<Outcome>;
 
 // One agent pass on a prompt, in the job's sandbox. Resolves to what the agent printed.
 export type Asker = (request: { job: Job; prompt: string }, signal: AbortSignal) => Promise<string>;
+
+// Merges base, such as origin/main, into a finished job's branch in a fresh sandbox, and runs its
+// checks. A conflict or a failed check gets one agent pass. Throws the reason when it still fails.
+export type Updater = (input: { job: Job; base: string }, signal: AbortSignal) => Promise<void>;

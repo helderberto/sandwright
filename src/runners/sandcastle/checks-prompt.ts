@@ -28,7 +28,8 @@ const list = (checks: readonly string[]) =>
 // Sandcastle fills {{KEY}} placeholders in a prompt: output from a check must not be filled in.
 export const inert = (text: string) => text.replaceAll('{{', '{ {').replaceAll('}}', '} }');
 
-const tail = (output: string) => output.trimEnd().split('\n').slice(-OUTPUT_LINES).join('\n');
+export const tail = (output: string) =>
+  output.trimEnd().split('\n').slice(-OUTPUT_LINES).join('\n');
 
 export const checksPrompt = ({ task, checks }: { task: string; checks: readonly string[] }) =>
   [

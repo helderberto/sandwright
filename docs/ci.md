@@ -18,7 +18,7 @@ One failing run doesn't cancel the others, so you see every platform that breaks
 
 Each change adds its changelog entry as a fragment: a file of its own, `changes/<issue or branch>-<section>.md`, such as `changes/41-fixed.md`, holding the entry's text. Runs of one batch each add their own file, so merging one doesn't conflict with the rest, as edits to `CHANGELOG.md` would.
 
-`release.yml` runs the same checks, all three, then releases the fragments together with any entries already under `[Unreleased]` in `CHANGELOG.md`. The release commit writes them into `CHANGELOG.md` and deletes the fragments:
+`release.yml` runs the same checks, all three, then releases the fragments together with any entries already under `[Unreleased]` in `CHANGELOG.md`. The release step checks out the latest main, not the commit that started the run: merges keep landing while the checks run, and a release commit on an older main couldn't be pushed. Only one release runs at a time, and a waiting run gives way to a newer one, which releases everything listed. The release commit writes them into `CHANGELOG.md` and deletes the fragments:
 
 ```mermaid
 flowchart LR

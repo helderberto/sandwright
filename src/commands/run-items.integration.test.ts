@@ -52,6 +52,7 @@ describe('runItems', () => {
       limit: 1,
       since,
       context: {
+        updater: vi.fn(async () => {}),
         runner: async () => ({ commits: 0, completed: false }),
         signal: new AbortController().signal,
         save,
@@ -97,6 +98,7 @@ describe('runItems', () => {
       limit: 1,
       since,
       context: {
+        updater: vi.fn(async () => {}),
         runner: async () => ({
           commits: 2,
           completed: true,

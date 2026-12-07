@@ -106,7 +106,33 @@ To keep a batch for review, pass `--no-merge`, or set `"merge": false` in a conf
 
 A run that [picked up an open pull request](./tasks.md#pick-up-an-open-pull-request) lands the same way, on that pull request. sandwright pushes to its branch instead of opening a new one, comments with the commits it added, then merges it. With `--no-merge`, the pull request stays open for you. sandwright pushes without force, so the agent merges the default branch in rather than rebasing.
 
-Merges run one at a time after the batch. A run that doesn't merge, because it conflicts with an earlier merge, changes `.github/` or [proposes a change there](#proposals-for-guarded-paths), adds what looks like a secret, or finds no branch checked out, keeps its branch and the summary says why. `sandwright continue <run-id>` gives it another pass.
+### The order
+
+Merges run one at a time after the batch, in the order the batch queued its runs. Each pull request merged first moves `main`, so the ones after it may no longer merge cleanly. Before each pull request merges, sandwright fetches `main` on your machine. When the run's branch is behind, sandwright opens a fresh sandbox on that branch, merges `origin/main` in, and runs the checks there:
+
+- A clean merge with passing checks: sandwright pushes the branch and merges the pull request, then moves to the next one.
+- A conflict or a failing check: the run gets one more pass with the agent. Its prompt says `main` moved, and names the conflicting files or the failed check with the end of its output. Then sandwright merges and runs the checks again.
+- Still failing: the pull request stays open, and the run needs attention, with the reason, such as "Not merged: origin/main moved, and the branch conflicts with it in src/sort.ts".
+
+```mermaid
+flowchart LR
+    n[next pull request] --> b{behind main?}
+    b -- no --> m[push and merge]
+    b -- yes --> u[fresh sandbox:<br/>merge main, run checks]
+    u -- pass --> m
+    u -- "conflict or failed check" --> a[one agent pass:<br/>main moved]
+    a --> u2[merge main, run checks]
+    u2 -- pass --> m
+    u2 -- fail --> o[pull request stays open:<br/>needs attention]
+    m --> n
+    o --> n
+```
+
+That pass gets the run's `--iterations` again, as its own limit. A brief run merges into your checked-out branch as before, with no update.
+
+A run that doesn't merge, because it conflicts with an earlier merge, changes `.github/` or [proposes a change there](#proposals-for-guarded-paths), adds what looks like a secret, or finds no branch checked out, keeps its branch and the summary says why. `sandwright continue <run-id>` gives it another pass.
+
+With `--no-merge`, nothing changes: no update, no merge.
 
 ## Keep pull requests current
 
