@@ -21,6 +21,7 @@ describe('COMMAND', () => {
       service: 'service',
       triage: 'triage',
       statusline: 'statusline',
+      completion: 'completion',
     });
   });
 });
