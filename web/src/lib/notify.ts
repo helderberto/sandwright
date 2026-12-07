@@ -1,3 +1,5 @@
+import { shortRunId } from '#/shared';
+
 import { errorExcerpt } from './format';
 import { isActive, needsAttention, runTitle } from './runs';
 import type { RunRecord } from './types';
@@ -53,7 +55,7 @@ const runNotification = (event: RunEvent): RunNotification => {
   const attention = event.kind === 'attention';
   return {
     tag: `run-${run.id}`,
-    title: `${runTitle(run)} ${attention ? run.status : 'finished'}`,
+    title: `${runTitle(run)} ${attention ? run.status : 'finished'} · ${shortRunId(run.id)}`,
     body: attention
       ? run.error === null
         ? `The run ${run.status}.`

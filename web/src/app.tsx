@@ -10,6 +10,7 @@ import { useNotificationSettings } from '@/hooks/use-notification-settings';
 import { navigate, usePage } from '@/hooks/use-page';
 import { useRail } from '@/hooks/use-rail';
 import { useRunNotifications } from '@/hooks/use-run-notifications';
+import { usePageSize } from '@/hooks/use-run-pages';
 import { useRuns } from '@/hooks/use-runs';
 import { useTheme } from '@/hooks/use-theme';
 import { attentionCount } from '@/lib/notify';
@@ -26,6 +27,7 @@ export const App = () => {
   const theme = useTheme();
   const notifications = useNotificationSettings();
   const display = useDisplaySettings();
+  const pageSize = usePageSize();
 
   // Notifications and the tab's badge follow the runs as they are, even while the list is paused.
   useRunNotifications({
@@ -40,7 +42,12 @@ export const App = () => {
   return (
     <TooltipProvider>
       <DisplayContext value={display.display}>
-        <Header connection={connection} notifications={notifications} theme={theme} />
+        <Header
+          connection={connection}
+          notifications={notifications}
+          theme={theme}
+          pageSize={pageSize}
+        />
         {page === 'settings' ? (
           <SettingsView
             theme={theme}
@@ -61,6 +68,7 @@ export const App = () => {
             rail={rail}
             theme={theme}
             notifications={notifications}
+            pageSize={pageSize.size}
           />
         )}
       </DisplayContext>

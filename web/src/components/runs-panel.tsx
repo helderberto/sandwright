@@ -1,35 +1,50 @@
 import type { ComponentProps } from 'react';
 
-import type { Batch } from '@/lib/runs';
+import { Button } from '@/components/ui/button';
+import type { RunPages } from '@/hooks/use-run-pages';
+import type { RunRecord } from '@/lib/types';
 
 import { RunList } from './run-list';
-import { EmptyState, NoMatches, NoProjectRuns } from './states';
+import { EmptyState, ListSkeleton, NoMatches, NoProjectRuns } from './states';
 
 export const RunsPanel = ({
-  total,
-  batches,
+  runs,
+  pages,
   now,
   cursorId,
   onOpen,
   onReset,
   missingProject,
 }: {
-  readonly total: number;
-  readonly batches: readonly Batch[];
+  readonly runs: readonly RunRecord[] | null;
+  readonly pages: Pick<RunPages, 'batches' | 'hidden' | 'showMore'>;
   readonly now: number;
   readonly cursorId: string | null;
   readonly onOpen: (id: string) => void;
   readonly onReset: () => void;
   readonly missingProject: ComponentProps<typeof NoProjectRuns> | null;
 }) => {
-  if (total === 0) {
+  if (runs === null) {
+    return <ListSkeleton />;
+  }
+  if (runs.length === 0) {
     return <EmptyState />;
   }
   if (missingProject !== null) {
     return <NoProjectRuns {...missingProject} />;
   }
-  if (batches.length === 0) {
+  if (pages.batches.length === 0) {
     return <NoMatches onReset={onReset} />;
   }
-  return <RunList batches={batches} now={now} cursorId={cursorId} onOpen={onOpen} />;
+  return (
+    <>
+      <RunList batches={pages.batches} now={now} cursorId={cursorId} onOpen={onOpen} />
+      {pages.hidden === 0 ? null : (
+        <Button variant="outline" className="self-center" onClick={pages.showMore}>
+          Show more
+          <span className="text-muted-foreground">{pages.hidden} older</span>
+        </Button>
+      )}
+    </>
+  );
 };

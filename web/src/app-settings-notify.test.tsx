@@ -1,3 +1,5 @@
+import { shortRunId } from '#/shared';
+
 import { App } from '@/app';
 import { useRuns } from '@/hooks/use-runs';
 import type { RunRecord } from '@/lib/types';
@@ -99,7 +101,7 @@ describe('notification settings', () => {
         },
         { timeout: 3000 },
       );
-      expect(shown).toHaveBeenCalledWith('login.md failed');
+      expect(shown).toHaveBeenCalledWith(`login.md failed · ${shortRunId('a')}`);
     });
 
     it('fires the batch summary when runs of a batch need attention together', async () => {

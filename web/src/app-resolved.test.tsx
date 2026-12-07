@@ -31,6 +31,7 @@ beforeEach(() => {
 describe('resolved runs', () => {
   describe('Rendering', () => {
     it('leave Needs attention and its counts', () => {
+      window.history.replaceState(null, '', '/?window=all');
       render(<App />);
 
       expect(tab('Attention')).toHaveTextContent('1');

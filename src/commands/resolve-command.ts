@@ -7,6 +7,7 @@ import {
 } from '#/actions';
 import { actionDeps } from './action-deps.ts';
 import { reportAction } from './report-action.ts';
+import { withRunId } from './with-run-id.ts';
 
 const resolveEach = async ({
   runIds,
@@ -19,7 +20,9 @@ const resolveEach = async ({
   const codes = await runIds.reduce<Promise<readonly number[]>>(
     async (done, runId) => [
       ...(await done),
-      reportAction(await resolveRun({ runId, reason }, deps)),
+      await withRunId({ runId }, async (args) =>
+        reportAction(await resolveRun({ ...args, reason }, deps)),
+      ),
     ],
     Promise.resolve([]),
   );
@@ -40,4 +43,6 @@ export const resolveCommand = async (argv: string[]) => {
 };
 
 export const unresolveCommand = async (argv: string[]) =>
-  reportAction(await unresolveRun(parseUnresolveArgs(argv), actionDeps()));
+  withRunId(parseUnresolveArgs(argv), async (args) =>
+    reportAction(await unresolveRun(args, actionDeps())),
+  );

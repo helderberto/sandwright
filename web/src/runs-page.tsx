@@ -10,8 +10,8 @@ import { CauseGroups } from '@/components/cause-groups';
 import { RunsPanel } from '@/components/runs-panel';
 import { ShortcutsDialog } from '@/components/shortcuts-dialog';
 import { Toasts } from '@/components/toasts';
-import { ErrorState, ListSkeleton } from '@/components/states';
-import { SummarySkeleton, SummaryStrip } from '@/components/summary-strip';
+import { ErrorState } from '@/components/states';
+import { SummaryStrip } from '@/components/summary-strip';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { VersionFooter } from '@/components/version-notice';
 import { useAnnouncement } from '@/hooks/use-announcement';
@@ -21,13 +21,15 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 import type { NotificationSettings } from '@/hooks/use-notification-settings';
 import { useNow } from '@/hooks/use-now';
 import type { Rail } from '@/hooks/use-rail';
+import { useRunPages } from '@/hooks/use-run-pages';
 import type { Connection } from '@/hooks/use-runs';
 import { useToasts } from '@/hooks/use-toasts';
 import { useViewState } from '@/hooks/use-view-state';
 import { createAct, createBulk, createResolve, readCsrfToken } from '@/lib/run-actions';
 import { filterByProject, listProjects, railOrder } from '@/lib/projects';
 import { missingProject } from '@/lib/missing-project';
-import { filterRuns, groupByBatch, isRunTab, RUN_TABS, tabCounts } from '@/lib/runs';
+import type { PageSize } from '@/lib/page-runs';
+import { filterRuns, isRunTab, RUN_TABS, tabCounts } from '@/lib/runs';
 import type { ThemePreference } from '@/lib/theme';
 import type { HealthPayload } from '@/lib/types';
 
@@ -41,17 +43,18 @@ export interface RunsPageProps {
     readonly setPreference: (preference: ThemePreference) => void;
   };
   readonly notifications: NotificationSettings;
+  readonly pageSize: PageSize;
 }
 
 export const RunsPage = (props: RunsPageProps) => {
-  const { live, connection, health, rail, theme, notifications } = props;
+  const { live, connection, health, rail, theme, notifications, pageSize } = props;
   const { runs } = live;
   const toaster = useToasts();
   const writer = { token: readCsrfToken(), show: toaster.show };
   const onResolve = createResolve(writer);
   const onAct = createAct(writer);
   const onBulk = createBulk(writer);
-  const [view, changeView] = useViewState();
+  const [view, changeView, summaryWindow] = useViewState();
   const { tab, query, project } = view;
   const wide = useMediaQuery(WIDE_QUERY);
   const [cursorId, setCursorId] = useState<string | null>(view.run);
@@ -64,8 +67,8 @@ export const RunsPage = (props: RunsPageProps) => {
   const projects = listProjects(runs ?? []);
   const knownProject = projects.some((option) => option.repo === project) ? project : null;
   const projectRuns = runs === null ? null : filterByProject(runs, project);
-  const batches = groupByBatch(filterRuns(projectRuns ?? [], { tab, query }));
-  const ids = batches.flatMap((batch) => batch.runs.map((run) => run.id));
+  const pages = useRunPages(filterRuns(projectRuns ?? [], { tab, query }), pageSize);
+  const ids = pages.batches.flatMap((batch) => batch.runs.map((run) => run.id));
   const cursorOrRun = view.run ?? cursorId;
   const cursor = runs?.find((run) => run.id === cursorOrRun) ?? null;
   const setProject = (repo: string | null) => {
@@ -130,8 +133,7 @@ export const RunsPage = (props: RunsPageProps) => {
           />
           <div className="flex min-w-0 flex-1 flex-col gap-6">
             {blocked ? <ErrorState unauthorized={connection === 'unauthorized'} /> : null}
-            {!blocked && runs === null ? <SummarySkeleton /> : null}
-            {runs === null ? null : <SummaryStrip runs={projectRuns ?? runs} now={now} />}
+            {blocked ? null : <SummaryStrip runs={projectRuns} now={now} choice={summaryWindow} />}
             <Tabs hidden={blocked} value={tab} onValueChange={changeTab} className="gap-4">
               <RunToolbar
                 query={query}
@@ -155,21 +157,17 @@ export const RunsPage = (props: RunsPageProps) => {
                       onBulk={onBulk}
                     />
                   ) : null}
-                  {runs === null ? (
-                    <ListSkeleton />
-                  ) : (
-                    <RunsPanel
-                      total={runs.length}
-                      batches={batches}
-                      now={now}
-                      cursorId={cursorOrRun}
-                      missingProject={missing}
-                      onOpen={openRun}
-                      onReset={() => {
-                        changeView({ tab: 'all', query: '', project: null });
-                      }}
-                    />
-                  )}
+                  <RunsPanel
+                    runs={runs}
+                    pages={pages}
+                    now={now}
+                    cursorId={cursorOrRun}
+                    missingProject={missing}
+                    onOpen={openRun}
+                    onReset={() => {
+                      changeView({ tab: 'all', query: '', project: null });
+                    }}
+                  />
                 </TabsContent>
               ))}
             </Tabs>

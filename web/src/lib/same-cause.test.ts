@@ -1,3 +1,5 @@
+import { shortRunId } from '#/shared';
+
 import { makeRun } from '@/test-support/make-run';
 
 import { causeKey, groupCommands, sameCauseGroups } from './same-cause';
@@ -65,7 +67,7 @@ describe('groupCommands', () => {
     const [group] = sameCauseGroups([failed('a', 'Timed out'), failed('b', 'Timed out')]);
 
     expect(group === undefined ? '' : groupCommands(group)).toBe(
-      'sandwright retry a\nsandwright retry b',
+      `sandwright retry ${shortRunId('a')}\nsandwright retry ${shortRunId('b')}`,
     );
   });
 });

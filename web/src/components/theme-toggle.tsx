@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { MonitorIcon, MoonIcon, SunIcon, type LucideIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -26,9 +26,11 @@ const OPTIONS: Readonly<
 export const ThemeToggle = ({
   preference,
   setPreference,
+  children,
 }: {
   readonly preference: ThemePreference;
   readonly setPreference: (preference: ThemePreference) => void;
+  readonly children?: ReactNode;
 }) => {
   const Current = OPTIONS[preference].icon;
   const { palette, setPalette } = usePalette();
@@ -87,6 +89,12 @@ export const ThemeToggle = ({
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
+        {children === undefined ? null : (
+          <>
+            <DropdownMenuSeparator />
+            {children}
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -15,7 +15,7 @@ const runId = z
   .min(1)
   .max(MAX_ID_LENGTH)
   .regex(RUN_ID_PATTERN, 'A run id: letters, digits, dots, dashes and underscores')
-  .describe('The run id, as list_runs returns it.');
+  .describe('The run id or short id, as list_runs returns them, or a prefix that matches one run.');
 
 const repo = z.string().min(1).max(MAX_PATH_LENGTH);
 

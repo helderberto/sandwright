@@ -1,3 +1,4 @@
+import { shortRunId } from '#/shared';
 import { AlertCircleIcon, GitPullRequestIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
@@ -40,8 +41,23 @@ const PrLink = ({ url, className }: { readonly url: string; readonly className?:
   </a>
 );
 
+const ShortId = ({ id }: { readonly id: string }) => {
+  const short = shortRunId(id);
+  return (
+    <span className="flex shrink-0 items-center">
+      <span className="font-mono text-[0.75rem] text-foreground/80">{short}</span>
+      <CopyButton
+        value={short}
+        label={`Copy run id ${short}`}
+        className="-my-1 size-6 opacity-60 group-hover:opacity-100 focus-visible:opacity-100"
+      />
+    </span>
+  );
+};
+
 const Meta = ({ run }: { readonly run: RunRecord }) => (
   <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+    <ShortId id={run.id} />
     <Tooltip>
       <TooltipTrigger asChild>
         <span className="shrink-0 rounded-sm" tabIndex={0}>

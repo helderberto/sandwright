@@ -15,9 +15,10 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
 
 ### What's on the page
 
-- **The summary** counts runs that are running, queued, done, and need attention. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, and what the runs needing attention are.
+- **The summary** counts runs that are running, queued, done, and need attention, and gives the landed rate. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, what the runs needing attention are, and how many merged of how many finished. [The summary window](#the-summary-window) says which runs it counts.
 - **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one. While a run is running, it also shows its phase and, while the agent works, its latest step, as [Phases](#phases) explains. A queued run says what it waits for.
-- **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues.
+- **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues, and the start of a run's short id. Each row shows its short id with a copy button, and the copy-command buttons use it.
+- **Long histories come in pages.** The list shows the newest 50 finished runs, and **Show more** adds 50 more. Running, queued and needs-attention runs always show. The tabs and search apply first, so a search finds a run beyond the first page. The tab counts and the summary ignore the page limit. The header's display menu sets the page size: 50, 100, 200 or 500 runs, kept in the browser.
 - **The projects rail**, or **the Project menu** on a narrow screen, shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path. A link to a repo with no runs says so, with a link to all projects. [The projects rail](#the-projects-rail) says what else it shows.
 - **A run's drawer** opens on click. It shows what you need to judge the run:
   - **The error**, as its cause and one recommended action, from [the table of causes](#what-an-error-means). **Details** opens the raw error, and a button copies all of it.
@@ -44,9 +45,22 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
 - **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error's cause and action, the raw error behind **Details**. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Retry all**, **Resolve all** and **Discard all** act on every run of the group that allows it, after you confirm the count, as in "Retry 3 runs?". Resolve all takes one optional reason. Discard all deletes without listing the commits first.
 - **Each action shows its result** in a toast at the bottom right. A refusal, such as resolving a run that's already resolved, shows its reason and stays until you dismiss it.
 
-<img alt="A run's drawer beside the list: links, work so far, batch, details, and its log as steps" src="./assets/screenshots/dashboard-drawer-dark.png">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/screenshots/dashboard-drawer-dark.png">
+  <img alt="A running run's drawer beside the list: Stop and Stop batch, its issue and worktree, its batch and details, its phases, and its log as steps" src="./assets/screenshots/dashboard-drawer-light.png">
+</picture>
 
 Runs started before this version show no batch, work, usage or passes: their records don't hold them.
+
+### The summary window
+
+The picker over the summary sets the time it covers: **1h**, **24h**, **7d** or **All**. 24h is the default, so the numbers say how today is going.
+
+- **Done** and **Needs attention** count only runs started in the window. A run that never started counts from when it was queued.
+- **Running** and **Queued** always show the current number, whatever the window.
+- **Landed** is the share of those runs that merged, out of those that finished. Merged means done in a batch run with [`--merge`](./check-and-merge.md), as the project cards count them. It shows the two counts beside it, as "3 merged of 4 finished", and "–" when nothing finished.
+
+The summary follows the project filter. The choice is kept in the link, as `?window=`, and in this browser, for links without one.
 
 ### The projects rail
 
@@ -60,6 +74,11 @@ The rail answers what you open the dashboard to learn: which project needs you, 
   2. **Active:** running, queued, watching or paused.
   3. **Idle:** the rest, the latest active first.
   4. **Quiet:** no activity for 7 days, behind a "Quiet (n)" button.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/screenshots/dashboard-rail-dark.png">
+  <img alt="The projects rail: the machine strip at 2 of 4 running and paused at the plan limit, All projects with its totals, two projects needing you with their outcome strips, and Add a project" src="./assets/screenshots/dashboard-rail-light.png">
+</picture>
 
 Each project's card shows:
 
@@ -108,10 +127,11 @@ The page's address holds what you're looking at, so a reload keeps it and a link
 | `tab` | `running`, `finished` or `attention` | All |
 | `q` | the search | none |
 | `run` | the id of the run whose drawer is open | closed |
+| `window` | the summary window: `1h`, `24h`, `7d` or `all` | the last one picked in this browser, else `24h` |
 
 For example, `/?project=%2FUsers%2Fme%2Fcode%2Fcorpore&tab=attention&run=a1b2` opens corpore's runs that need attention, with run `a1b2` open. A value the page doesn't know falls back to its default. `/settings` opens [Settings](#settings).
 
-Back and Forward move through views. Choosing a project or tab, or opening or closing a run, adds a step. Typing in the search, or moving between runs with the drawer open, updates the current step instead.
+Back and Forward move through views. Choosing a project, tab or summary window, or opening or closing a run, adds a step. Typing in the search, or moving between runs with the drawer open, updates the current step instead.
 
 ### What each status means
 
@@ -250,6 +270,8 @@ The header's display menu, or the Appearance group in [Settings](#settings), pic
 
 The same menu picks a palette. Each shows a swatch of its colours. A palette follows the mode, light or dark, and is kept in the browser too. If the browser blocks storage, the choice lasts until the page closes.
 
+It also sets how many finished runs a page shows, as [What's on the page](#whats-on-the-page) says.
+
 | Palette | Light | Dark |
 |---|---|---|
 | Workshop, the default | paper, sand, clay and ink | the same at night |
@@ -300,6 +322,11 @@ On your phone (same Wi-Fi): http://my-mac.local:4477/?token=…
 ```
 
 Open the `.local` link, or the IP one if your phone doesn't find `.local` names. The layout fits a phone, down to 390 pixels wide: runs stack, and a run opens full width.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/screenshots/dashboard-phone-dark.png">
+  <img alt="The dashboard on a phone: the plan limit banner, the summary in two columns, the tabs, the Project menu and search, then the first batch's runs" src="./assets/screenshots/dashboard-phone-light.png" width="390">
+</picture>
 
 Each start makes a new token, so old links stop working. A restart by `--watch` keeps it. A page opened without a valid link shows "Open the link sandwright printed in the terminal". The first time, macOS may ask whether to allow incoming connections for `node`.
 
@@ -393,9 +420,12 @@ The link is plain HTTP, so someone reading traffic on the same network could see
 sandwright dashboard       # the API, on port 4477
 npm run dashboard:dev      # the page with hot reload, proxying /api to port 4477
 npm run dashboard:build    # build web/dist/ for sandwright dashboard to serve
+npm run docs:screenshots   # retake the screenshots in docs/assets/screenshots/
 ```
 
 The page's logic, such as grouping, filters, durations, notifications and shortcuts, lives in pure functions in `web/src/lib/`, with a test beside each. Components have tests beside them too, run in jsdom with Testing Library. `npm test` runs them with the rest. The run record's type is in `src/shared/types.ts`, and `web/src/lib/types.ts` mirrors it.
+
+When a change shows on the page, rerun `npm run docs:screenshots` and commit the images it changed. It takes each screenshot from sample runs in `scripts/screenshots/`, never your own runs, at a fixed clock, so an image changes only when the page does.
 
 ---
 
