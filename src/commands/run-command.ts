@@ -111,6 +111,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       runner,
       save,
       control: { dir: MACHINE_PATHS.controlDir, since: run.now },
+      slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
     }),
   );
   const reports = await publishReports({

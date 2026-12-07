@@ -30,9 +30,9 @@
 ## Commits and releases
 
 - Conventional commits. No hook checks them.
-- A change people notice gets an entry under `## [Unreleased]` in `CHANGELOG.md`, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) sections, written for its user.
-- Each push to main releases what `[Unreleased]` lists. An empty `[Unreleased]` releases nothing.
-- Its sections pick the [SemVer](https://semver.org/spec/v2.0.0.html) bump: `Removed` is major, `Added`, `Changed` and `Deprecated` are minor, `Fixed` and `Security` are patch. Before 1.0.0, major counts as minor.
+- A change people notice gets an entry in its own file, `changes/<issue or branch>-<section>.md`, such as `changes/41-fixed.md`. The file holds the entry's text, written for its user. The section is a [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) one, in lowercase. Don't edit `CHANGELOG.md`: parallel changes would conflict there.
+- Each push to main releases what `changes/` and `[Unreleased]` in `CHANGELOG.md` list, then deletes the files. With neither, nothing is released.
+- The sections pick the [SemVer](https://semver.org/spec/v2.0.0.html) bump: `Removed` is major, `Added`, `Changed` and `Deprecated` are minor, `Fixed` and `Security` are patch. Before 1.0.0, major counts as minor.
 
 ## Docs
 

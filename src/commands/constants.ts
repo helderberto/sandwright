@@ -9,6 +9,7 @@ export const COMMAND = {
   clean: 'clean',
   mcp: 'mcp',
   runs: 'runs',
+  status: 'status',
   stop: 'stop',
   retry: 'retry',
   continue: 'continue',
@@ -32,6 +33,7 @@ Usage:
   sandwright clean                 Remove worktrees that stopped runs left behind (a plan, until --yes)
   sandwright mcp                   Let your coding agent read runs, logs and diffs (MCP, read-only)
   sandwright runs                  List recent runs with their ids, newest first (--json for scripts)
+  sandwright status                Watch runs live in this terminal, grouped by batch (--once: print and exit)
   sandwright stop <run-id>         Stop one run, keeping its branch (--batch <batch-id>: a whole batch)
   sandwright retry <run-id>        Run the same task again, on a fresh branch
   sandwright continue <run-id>     Run the task again on the same branch, where the agent stopped
@@ -90,6 +92,7 @@ Examples:
   sandwright clean                              See what clean would remove, changing nothing
   sandwright clean --branches --yes             Remove leftover worktrees and merged branches
   sandwright runs                               Find a run's id, like sandwright-fix-login-20261205-0930
+  sandwright status                             Watch runs refresh in place, q to quit
   sandwright stop <run-id>                      Stop that run, keep its branch
   sandwright stop --batch 20261205-0930         Stop every run of that batch, like Ctrl-C
   sandwright retry <run-id>                     Try a failed run again from scratch
@@ -100,7 +103,8 @@ Examples:
 Files:
   .sandwright/config.json          Project config: setup, checks, copyToWorktree, env, defaults
   .sandwright/.env                 Project token (keep it out of git)
-  ~/.config/sandwright/config.json Machine config: skillsDir, sandbox, keepAwake, defaults
+  ~/.config/sandwright/config.json Machine config: skillsDir, sandbox, keepAwake, maxAgents,
+                                   defaults
   ~/.config/sandwright/env         Machine token, if the project has none
   Token keys: CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY
   Precedence: flags, then project, then machine, then built-in defaults
@@ -110,6 +114,8 @@ After a run:
   Logs: ~/.local/state/sandwright/logs/ (each run prints its tail -f command)
   Run state: ~/.local/state/sandwright/runs/, read by sandwright dashboard
   Control: ~/.local/state/sandwright/control/, stop requests and start locks for runs
+  Slots: ~/.local/state/sandwright/slots/, one per agent running when maxAgents caps them.
+  A run waits queued until both --parallel and maxAgents allow it.
   Each run's checks, by default the project's typecheck and test scripts, run in its sandbox
   when the agent says it's done, and a failure goes back to the agent for another pass.
   Finished runs are merged: issue runs as pull requests that close their issue, brief runs
@@ -134,6 +140,8 @@ export const MACHINE_PATHS = {
   runsDir: join(home, '.local', 'state', 'sandwright', 'runs'),
   // Requests to a running batch, such as stopping one job, one file per run.
   controlDir: join(home, '.local', 'state', 'sandwright', 'control'),
+  // One file per agent running, across every batch, when maxAgents caps them.
+  slotsDir: join(home, '.local', 'state', 'sandwright', 'slots'),
 } as const;
 
 // Seatbelt puts each sandbox's temp dir under the host's. macOS caps socket paths at 104 characters,

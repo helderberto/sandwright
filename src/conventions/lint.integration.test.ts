@@ -2,6 +2,11 @@ import { ESLint } from 'eslint';
 import { check, resolveConfig } from 'prettier';
 
 const eslint = new ESLint({ cwd: process.cwd() });
+// The first lint loads the presets and the import resolver, which takes seconds under load.
+// Collection has no timeout, so pay that cost here.
+await eslint.lintText("import { runPool } from '#/pool';\nexport const run = runPool;\n", {
+  filePath: 'src/job/example.ts',
+});
 
 const ruleIds = async ({ code, filePath }: { code: string; filePath: string }) => {
   const [result] = await eslint.lintText(code, { filePath });

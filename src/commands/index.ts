@@ -9,5 +9,6 @@ export { mcpCommand } from './mcp-command.ts';
 export { retryCommand } from './retry-command.ts';
 export { runCommand } from './run-command.ts';
 export { runsCommand } from './runs-command.ts';
+export { statusCommand } from './status-command.ts';
 export { stopCommand } from './stop-command.ts';
 export { triageCommand } from './triage-command.ts';
