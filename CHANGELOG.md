@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-07
+
+### Added
+
+- Stop, retry, continue and discard runs from the dashboard. A run's drawer offers the actions it allows: Stop, Stop batch, Retry, Continue and Discard. Discard first lists the commits that would be lost, and deletes only once you confirm. A group in Needs attention has Retry all, Resolve all and Discard all, each confirmed with a count. Keys `s`, `r`, `C` and `x` stop, retry, continue and resolve the selected run. With `--lan` the dashboard still only reads. See [Dashboard](./docs/dashboard.md).
+- A running run shows its phase: Setting up, Working with its pass, or Checking with the check running. While the agent works, the dashboard row shows its latest step, such as "Editing src/x.ts", and says "quiet for 7m" when it has printed nothing for 5 minutes, in the warning colour past half the idle limit. A queued run says what it waits for: "waiting for a slot (2 of 2 running in this batch)" or "waiting for the machine cap (3 of 3 agents)". The drawer lists each phase and how long it took, and `sandwright runs`, `sandwright status` and the MCP server show the phase. See [Phases](./docs/dashboard.md#phases).
+- Runs pause at Claude's plan limit instead of failing, and resume on their branches when it resets. The pause holds for every batch on the machine that uses the same login, so no queued run starts until then. Without a reset time, one run tries again every 15 minutes. The dashboard shows paused runs and a banner: "Claude plan limit reached. 6 runs paused, resuming at 18:00". See [Pause at the plan limit](./docs/commands-and-runs.md#pause-at-the-plan-limit).
+- sandwright picks up where it left off after a restart or crash. Each batch saves its plan to `~/.local/state/sandwright/batches/` as it goes, and `sandwright resume` continues the runs that were working, starts the queued ones, publishes the ones that finished but never landed, and restarts a `--watch`. It asks first, unless you add `--yes`. Running it twice does nothing the second time, a run is resumed at most twice, and what you stopped, discarded or resolved stays that way. `sandwright service install` runs `sandwright resume --yes` and starts the dashboard at each login, with a launchd agent on macOS or a systemd user unit on Linux, and `sandwright doctor` shows whether it's installed. The dashboard shows a resumed run as "Resumed after restart", with the gap. See [Pick up after a restart](./docs/commands-and-runs.md#pick-up-after-a-restart).
+
+### Changed
+
+- Needs attention shows each task once. For runs of the same issue, or the same brief in a repo, it lists only the latest, with "3 earlier tries" on its row and each try in its drawer. A run whose task a later run finished is marked Superseded, and leaves Needs attention on its own. The summary, tab counts, projects sidebar, notifications, `sandwright runs` and `sandwright mcp` follow the same rule. MCP's `needs_attention` now matches the dashboard: it includes stopped runs, and no longer done runs with an error. See [Needs attention](./docs/dashboard.md#needs-attention).
+
 ## [0.22.0] - 2026-12-07
 
 ### Added
@@ -252,7 +265,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.22.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/helderberto/sandwright/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/helderberto/sandwright/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/helderberto/sandwright/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/helderberto/sandwright/compare/v0.19.0...v0.20.0
