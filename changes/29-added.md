@@ -1,6 +1,0 @@
-- A run's drawer in the dashboard shows what you need to judge it without leaving it:
-  - links to its issue and, once it exists, its pull request, and its worktree path with a copy button
-  - its commits and how many files and lines they change, against the branch it started from
-  - its place in its batch, as in "2 of 8", whether it merges or waits for review, the batch's budget left, and the run it retries or continues
-  - the tokens its agent used, when the agent reports them
-- The drawer's log reads as steps: agent messages, tool calls and check results each look different, long tool calls fold to one line and open on click, and the worktree path shows as `<worktree>`. The Raw button shows the log as written.
