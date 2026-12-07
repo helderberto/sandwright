@@ -19,6 +19,8 @@ export type ActOnRuns = (request: BulkRequest) => Promise<void>;
 export interface ToastInput {
   readonly kind: 'success' | 'error';
   readonly text: string;
+  // Offered as a button while the toast shows.
+  readonly undo?: () => void;
 }
 
 type Show = (toasts: readonly ToastInput[]) => void;
