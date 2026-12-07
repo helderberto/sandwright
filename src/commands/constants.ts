@@ -20,6 +20,7 @@ export const COMMAND = {
   service: 'service',
   triage: 'triage',
   statusline: 'statusline',
+  completion: 'completion',
 } as const;
 
 export const HELP_ARGS = ['--help', '-h', 'help'] as const;
