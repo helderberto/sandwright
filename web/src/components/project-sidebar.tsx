@@ -1,119 +1,182 @@
-import type { ReactNode } from 'react';
+import { LayersIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 
-import { formatRelative } from '@/lib/format';
-import type { ProjectActivity } from '@/lib/projects';
+import { groupProjects, projectsFrom, railTotals, type ProjectGroup } from '@/lib/projects';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import type { Rail } from '@/hooks/use-rail';
+import type { RunRecord } from '@/lib/types';
+import type { ViewState } from '@/lib/view-state';
 import { cn } from '@/lib/utils';
 
-import { PulseDot } from './status-badge';
+import { MachineStrip } from './machine-strip';
+import { ProjectCard, RAIL_LINK } from './project-card';
 
 export const WIDE_QUERY = '(min-width: 768px)';
 
-const LINK =
-  'flex min-w-0 rounded-md text-sm transition-colors duration-150 hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground';
+interface RailHandlers {
+  readonly onChange: (repo: string | null) => void;
+  readonly onAttention: (repo: string) => void;
+}
 
-const hrefFor = (repo: string | null): string =>
-  repo === null ? '?' : `?project=${encodeURIComponent(repo)}`;
-
-const LiveDot = () => (
-  <span role="img" aria-label="Live" className="inline-flex shrink-0">
-    <PulseDot />
-  </span>
+const GroupList = ({
+  group,
+  rail,
+}: {
+  readonly group: ProjectGroup;
+  readonly rail: RailHandlers & { readonly value: string | null; readonly collapsed: boolean };
+}) => (
+  <ul aria-label={rail.collapsed ? group.title : undefined} className="flex flex-col gap-1">
+    {group.projects.map((project) => (
+      <ProjectCard
+        key={project.repo}
+        project={project}
+        current={rail.value === project.repo}
+        collapsed={rail.collapsed}
+        onChange={rail.onChange}
+        onAttention={rail.onAttention}
+      />
+    ))}
+  </ul>
 );
 
-const countsOf = (project: ProjectActivity): readonly string[] =>
-  [
-    { count: project.running, word: 'running' },
-    { count: project.queued, word: 'queued' },
-    { count: project.attention, word: 'needs attention' },
-  ]
-    .filter(({ count }) => count > 0)
-    .map(({ count, word }) => `${count} ${word}`);
-
-const ProjectLink = ({
-  link,
+const Section = ({
+  title,
+  collapsed,
   children,
 }: {
-  readonly link: {
-    readonly repo: string | null;
-    readonly current: boolean;
-    readonly className: string;
-    readonly onChange: (repo: string | null) => void;
-  };
+  readonly title: ReactNode;
+  readonly collapsed: boolean;
   readonly children: ReactNode;
 }) => (
-  <a
-    href={hrefFor(link.repo)}
-    title={link.repo ?? undefined}
-    aria-current={link.current ? 'page' : undefined}
-    className={cn(LINK, link.className)}
-    onClick={(event) => {
-      event.preventDefault();
-      link.onChange(link.repo);
-    }}
-  >
+  <section className="flex flex-col gap-1">
+    {collapsed ? null : (
+      <h2 className="px-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        {title}
+      </h2>
+    )}
     {children}
-  </a>
+  </section>
 );
 
-const Details = ({ project, now }: { readonly project: ProjectActivity; readonly now: number }) => (
-  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-    <span className="flex items-center gap-2">
-      {project.running > 0 ? <LiveDot /> : null}
-      <span className="truncate font-medium">{project.label}</span>
-      <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-        {formatRelative(project.lastActive, now)}
-      </span>
-    </span>
-    <span className="flex flex-wrap gap-x-2 text-xs text-muted-foreground tabular-nums">
-      {countsOf(project).map((count) => (
-        <span key={count}>{count}</span>
-      ))}
-      {project.batch === null ? null : (
-        <span>{`${project.batch.finished} of ${project.batch.size} in batch`}</span>
-      )}
-    </span>
-  </span>
-);
+const QuietGroup = ({
+  group,
+  rail,
+}: {
+  readonly group: ProjectGroup;
+  readonly rail: RailHandlers & { readonly value: string | null; readonly collapsed: boolean };
+}) => {
+  const [open, setOpen] = useState(() =>
+    group.projects.some((project) => project.repo === rail.value),
+  );
+  const label = `${group.title} (${group.projects.length})`;
+  return (
+    <section className="flex flex-col gap-1">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label={label}
+        className="rounded-md px-2 py-1 text-left text-xs text-muted-foreground hover:bg-muted"
+        onClick={() => {
+          setOpen((current) => !current);
+        }}
+      >
+        {rail.collapsed ? `+${group.projects.length}` : label}
+      </button>
+      {open ? <GroupList group={group} rail={rail} /> : null}
+    </section>
+  );
+};
 
-// Hidden with a single repo, since there is nothing to choose between.
+// The control rail: the machine, then every project grouped by what needs you.
+// Hidden with a single repo, since there is nothing to choose between, and on narrow screens.
 export const ProjectSidebar = ({
-  projects,
+  runs,
+  rail: { machine, collapsed, toggle },
   value,
   now,
-  onChange,
+  timeZone,
+  onView,
 }: {
-  readonly projects: readonly ProjectActivity[];
+  readonly runs: readonly RunRecord[];
+  readonly rail: Rail;
   readonly value: string | null;
   readonly now: number;
-  readonly onChange: (repo: string | null) => void;
+  readonly timeZone?: string;
+  readonly onView: (change: Partial<ViewState>) => void;
 }) => {
-  if (projects.length < 2) {
+  const projects = projectsFrom({
+    runs,
+    now,
+    watches: machine.watches,
+    ...(timeZone === undefined ? {} : { timeZone }),
+  });
+  const wide = useMediaQuery(WIDE_QUERY);
+  if (!wide || projects.length < 2) {
     return null;
   }
-  const item = 'flex-col px-3 py-2';
+  const handlers: RailHandlers = {
+    onChange: (repo) => {
+      onView({ project: repo });
+    },
+    onAttention: (repo) => {
+      onView({ project: repo, tab: 'attention' });
+    },
+  };
+  const rail = { ...handlers, value, collapsed };
+  const ToggleIcon = collapsed ? PanelLeftOpenIcon : PanelLeftCloseIcon;
+  const totals = railTotals(projects);
   return (
-    <nav aria-label="Projects" className="w-60 shrink-0">
-      <ul className="flex flex-col gap-1">
-        <li className="shrink-0">
-          <ProjectLink link={{ repo: null, current: value === null, className: item, onChange }}>
-            All projects
-          </ProjectLink>
-        </li>
-        {projects.map((project) => (
-          <li key={project.repo} className="shrink-0">
-            <ProjectLink
-              link={{
-                repo: project.repo,
-                current: value === project.repo,
-                className: item,
-                onChange,
-              }}
-            >
-              <Details project={project} now={now} />
-            </ProjectLink>
-          </li>
-        ))}
-      </ul>
+    <nav
+      aria-label="Projects"
+      className={cn('flex shrink-0 flex-col gap-4', collapsed ? 'w-16' : 'w-72')}
+    >
+      <div className={cn('flex items-start gap-2', collapsed ? 'flex-col items-center' : '')}>
+        {collapsed ? null : (
+          <div className="min-w-0 flex-1">
+            <MachineStrip runs={runs} maxAgents={machine.maxAgents} timeZone={timeZone} />
+          </div>
+        )}
+        <button
+          type="button"
+          aria-label={collapsed ? 'Expand projects' : 'Collapse projects'}
+          aria-keyshortcuts="b"
+          title={`${collapsed ? 'Expand' : 'Collapse'} projects (b)`}
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
+          onClick={toggle}
+        >
+          <ToggleIcon className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+      <a
+        href="?"
+        aria-current={value === null ? 'page' : undefined}
+        aria-label={collapsed ? 'All projects' : undefined}
+        className={cn(RAIL_LINK, collapsed ? 'justify-center p-2' : 'flex-col px-3 py-2')}
+        onClick={(event) => {
+          event.preventDefault();
+          handlers.onChange(null);
+        }}
+      >
+        {collapsed ? (
+          <LayersIcon className="size-5" aria-hidden="true" />
+        ) : (
+          <>
+            <span className="font-medium">All projects</span>
+            {totals === '' ? null : (
+              <span className="text-xs text-muted-foreground tabular-nums">{totals}</span>
+            )}
+          </>
+        )}
+      </a>
+      {groupProjects({ projects, now }).map((group) =>
+        group.key === 'quiet' ? (
+          <QuietGroup key={group.key} group={group} rail={rail} />
+        ) : (
+          <Section key={group.key} title={group.title} collapsed={collapsed}>
+            <GroupList group={group} rail={rail} />
+          </Section>
+        ),
+      )}
     </nav>
   );
 };

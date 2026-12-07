@@ -1,0 +1,28 @@
+import { CheckIcon, GitMergeIcon, OctagonXIcon, SquareIcon, type LucideIcon } from 'lucide-react';
+
+import { OUTCOME_LABELS, type Outcome, type RunOutcome } from '@/lib/project-card';
+
+// A shape per outcome besides its colour, so colour is never the only cue.
+const MARKS: Readonly<Record<Outcome, { readonly icon: LucideIcon; readonly color: string }>> = {
+  merged: { icon: GitMergeIcon, color: 'text-status-done' },
+  done: { icon: CheckIcon, color: 'text-status-done' },
+  attention: { icon: OctagonXIcon, color: 'text-status-failed' },
+  stopped: { icon: SquareIcon, color: 'text-status-stopped' },
+};
+
+export const outcomeText = (outcomes: readonly RunOutcome[]): string =>
+  `Last ${outcomes.length} ${outcomes.length === 1 ? 'run' : 'runs'}: ${outcomes
+    .map(({ outcome }) => OUTCOME_LABELS[outcome])
+    .join(', ')}`;
+
+export const OutcomeStrip = ({ outcomes }: { readonly outcomes: readonly RunOutcome[] }) =>
+  outcomes.length === 0 ? null : (
+    <span role="img" aria-label={outcomeText(outcomes)} className="flex gap-0.5">
+      {outcomes.map(({ runId, outcome }) => {
+        const { icon: Icon, color } = MARKS[outcome];
+        return (
+          <Icon key={runId} className={`size-3 ${color}`} strokeWidth={2.5} aria-hidden="true" />
+        );
+      })}
+    </span>
+  );
