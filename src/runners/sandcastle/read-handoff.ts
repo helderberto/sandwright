@@ -1,4 +1,4 @@
-import { HANDOFF_NOTE } from './handoff-prompt.ts';
+import { HANDOFF_NOTE } from '#/shared';
 import { stdout } from './stdout.ts';
 import type { HandoffState } from './types.ts';
 

@@ -1,8 +1,9 @@
 import { appendFile, readFile } from 'node:fs/promises';
-import { claudeCode, createSandbox, run } from '@ai-hero/sandcastle';
+import { claudeCode, createSandbox } from '@ai-hero/sandcastle';
 import {
-  PASS_END,
-  PASS_REASON,
+  createRedact,
+  HANDOFF_NOTE,
+  redactHandoff,
   type Job,
   type Runner,
   type RunContext,
@@ -18,6 +19,8 @@ import { parseProposal } from './parse-proposal.ts';
 import { runReviewer } from './reviewer.ts';
 import { runWithChecks } from './run-with-checks.ts';
 import { readHandoff } from './read-handoff.ts';
+import { carriedEarlier } from './carried-earlier.ts';
+import { DROP_NOTE_COMMAND } from './drop-note.ts';
 import { stdout } from './stdout.ts';
 import { streamLogging } from './stream-logging.ts';
 import { lastContextSize, sumUsage } from './sum-usage.ts';
@@ -37,7 +40,7 @@ const NO_USAGE_LINE =
 
 const log = ({ job, text }: { job: Job; text: string }) => appendFile(job.logPath, text);
 
-// With checks, one sandbox lives for the whole run: the agent's passes and the checks share it.
+// One sandbox lives for the whole run: the agent's passes and the checks share it.
 const runChecked = async ({
   job,
   sandbox,
@@ -68,6 +71,9 @@ const runChecked = async ({
   });
   try {
     const base = (await stdout(session.exec('git rev-parse HEAD'))).trim();
+    const note = await stdout(session.exec(`cat '${HANDOFF_NOTE}' 2>/dev/null || true`));
+    const earlier = carriedEarlier({ earlier: job.earlier, note });
+    const masked = createRedact(secrets);
     const agent = claudeCode(
       job.model,
       checkedAgentOptions({ agent: options.agent, hook: { checks: job.checks, base } }),
@@ -112,6 +118,12 @@ const runChecked = async ({
           return pass;
         },
         handoff: () => readHandoff({ exec: (command) => session.exec(command), base }),
+        dropNote: async () => {
+          const result = await session.exec(DROP_NOTE_COMMAND);
+          if (result.exitCode !== 0) {
+            throw new Error(`Could not drop the handoff note: ${result.stderr.trim()}`);
+          }
+        },
         exec: async (command) => {
           await context.trackCheck({
             command,
@@ -153,9 +165,15 @@ const runChecked = async ({
         secrets,
         failFirst: job.failFirst !== null,
         handoff: job.contextLimit !== undefined,
+        ...(earlier === undefined ? {} : { earlier }),
       },
       trackPass,
-      trackPassEnd: context.trackPassEnd,
+      trackPassEnd: (end) =>
+        context.trackPassEnd(
+          end.handoff === undefined
+            ? end
+            : { ...end, handoff: redactHandoff({ handoff: end.handoff, redact: masked }) },
+        ),
       trackReview: context.trackReview,
     });
   } finally {
@@ -177,25 +195,7 @@ const runJob = async ({
     env: sandboxEnv({ job, secrets, blanked: repoEnvKeys(job.repo) }),
     mounts: options.mounts,
   });
-  if (job.checks.length > 0 || job.review || job.contextLimit !== undefined) {
-    return runChecked({ job, sandbox, context, secrets: Object.values(secrets) });
-  }
-  const prompt = await briefPrompt(job);
-  const result = await context.trackPass({ reason: PASS_REASON.first, prompt }, () =>
-    run({
-      ...options.run,
-      agent: claudeCode(job.model, options.agent),
-      logging: streamLogging({ job, trackActivity: context.trackActivity }),
-      sandbox,
-      signal: context.signal,
-    }),
-  );
-  const completed = result.completionSignal !== undefined;
-  await context.trackPassEnd({
-    ended: completed ? PASS_END.done : PASS_END.outOfPasses,
-    contextSize: lastContextSize(result.iterations),
-  });
-  return { commits: result.commits.length, completed, usage: sumUsage(result.iterations) };
+  return runChecked({ job, sandbox, context, secrets: Object.values(secrets) });
 };
 
 // An agent stopped at its plan limit throws a PlanLimitError, so its run pauses instead of failing.
