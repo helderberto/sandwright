@@ -1,6 +1,6 @@
 import { FAIL_FIRST_CHECK } from './checks-prompt.ts';
 import { runWithChecks } from './run-with-checks.ts';
-import { scriptedSession, TASK, trackPass, trackReview } from './scripted-session.ts';
+import { scriptedSession, TASK, trackPass, trackPassEnd, trackReview } from './scripted-session.ts';
 
 const run = {
   task: TASK,
@@ -26,7 +26,7 @@ describe('runWithChecks, the fail-first step', () => {
       ],
     });
 
-    const outcome = await runWithChecks({ session, run, trackPass, trackReview });
+    const outcome = await runWithChecks({ session, run, trackPass, trackReview, trackPassEnd });
 
     expect(outcome).toEqual({ commits: 1, completed: true, failFirst: { failed: 1, total: 2 } });
   });
@@ -44,7 +44,7 @@ describe('runWithChecks, the fail-first step', () => {
       ],
     });
 
-    const outcome = await runWithChecks({ session, run, trackPass, trackReview });
+    const outcome = await runWithChecks({ session, run, trackPass, trackReview, trackPassEnd });
 
     expect(outcome).toEqual({ commits: 2, completed: true, failFirst: { failed: 1, total: 1 } });
     expect(session.run.mock.calls[1]?.[0]).toMatchObject({ maxIterations: 4 });
@@ -60,7 +60,7 @@ describe('runWithChecks, the fail-first step', () => {
       failFirsts: [[{ file: 'src/a.test.ts', failed: false }]],
     });
 
-    const outcome = await runWithChecks({ session, run, trackPass, trackReview });
+    const outcome = await runWithChecks({ session, run, trackPass, trackReview, trackPassEnd });
 
     expect(outcome).toEqual({
       commits: 1,
@@ -73,7 +73,7 @@ describe('runWithChecks, the fail-first step', () => {
   it('skips the step for a run that adds no tests', async () => {
     const session = scriptedSession({ passes: [done], checks: [ok], failFirsts: [[]] });
 
-    const outcome = await runWithChecks({ session, run, trackPass, trackReview });
+    const outcome = await runWithChecks({ session, run, trackPass, trackReview, trackPassEnd });
 
     expect(outcome).toEqual({ commits: 1, completed: true });
   });
@@ -86,6 +86,7 @@ describe('runWithChecks, the fail-first step', () => {
       run: { ...run, failFirst: false },
       trackPass,
       trackReview,
+      trackPassEnd,
     });
 
     expect(outcome).toEqual({ commits: 1, completed: true });
@@ -98,7 +99,7 @@ describe('runWithChecks, the fail-first step', () => {
       checks: [{ exitCode: 1, output: 'FAIL' }],
     });
 
-    await runWithChecks({ session, run, trackPass, trackReview });
+    await runWithChecks({ session, run, trackPass, trackReview, trackPassEnd });
 
     expect(session.failFirst).not.toHaveBeenCalled();
   });

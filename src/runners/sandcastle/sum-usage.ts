@@ -30,3 +30,8 @@ export const sumUsage = (
     (total, { usage }) => addUsage(total, usage === undefined ? undefined : toUsage(usage)),
     undefined,
   );
+
+// The pass's final context size: Sandcastle records each iteration's last model call.
+export const lastContextSize = (
+  iterations: readonly { readonly contextWindow?: { readonly tokens: number } }[],
+): number | null => iterations.at(-1)?.contextWindow?.tokens ?? null;

@@ -25,4 +25,13 @@ describe('streamLogging', () => {
 
     expect(trackActivity.mock.calls).toEqual([['Running npm test'], [null]]);
   });
+
+  it('hands each event to a reader, such as the context watch', () => {
+    const read = vi.fn();
+    const event = { type: 'text' as const, message: 'Hi', iteration: 1, timestamp };
+
+    streamLogging({ job, trackActivity: vi.fn(), read }).onAgentStreamEvent(event);
+
+    expect(read).toHaveBeenCalledWith(event);
+  });
 });

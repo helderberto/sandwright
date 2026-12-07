@@ -7,6 +7,17 @@ export interface Pass {
   readonly usage?: Usage;
   // A change to a guarded path the agent proposed in its final message.
   readonly proposal?: string | null;
+  // The agent's context grew past the limit, so the pass ended for a fresh agent to carry on.
+  readonly handoff?: boolean;
+  // The agent's last context size in tokens. Absent or null when it reports none.
+  readonly contextSize?: number | null;
+}
+
+// What a fresh agent gets from the one it replaces: its note, the run's commits, and git status.
+export interface HandoffState {
+  readonly note: string;
+  readonly log: string;
+  readonly status: string;
 }
 
 // The part of a sandbox the loop needs: an agent pass, and a command run in the same sandbox.
@@ -19,6 +30,7 @@ export interface CheckSession {
   readonly review: (proposal: string | null) => Promise<string>;
   // The run's new and changed test files, each run on the default branch's code.
   readonly failFirst: () => Promise<readonly TestOnBase[]>;
+  readonly handoff: () => Promise<HandoffState>;
 }
 
 export interface TestOnBase {

@@ -1,15 +1,19 @@
 import {
+  PASS_END,
   PASS_REASON,
   REVIEW_VERDICT,
   type Outcome,
   type PassReason,
   type Review,
   type ReviewFinding,
+  type PassEndReason,
   type TrackPass,
+  type TrackPassEnd,
   type TrackReview,
   type Usage,
 } from '#/shared';
 import { failedChecksPrompt, checksPrompt } from './checks-prompt.ts';
+import { HANDOFF_CAP, handoffPrompt, withNoteAsk } from './handoff-prompt.ts';
 import { commandFailed, failFirstResult, notFailingFirst, secretFound } from './find-failure.ts';
 import { parseReview } from './parse-review.ts';
 import { reviewChangesPrompt } from './review-prompt.ts';
@@ -23,10 +27,12 @@ export const runWithChecks = ({
   session,
   run,
   trackPass,
+  trackPassEnd,
   trackReview,
 }: {
   session: CheckSession;
   trackPass: TrackPass;
+  trackPassEnd: TrackPassEnd;
   trackReview: TrackReview;
   run: {
     task: string;
@@ -37,13 +43,17 @@ export const runWithChecks = ({
     // Absent means off.
     failFirst?: boolean;
     findings?: readonly ReviewFinding[];
+    // A context limit is set: a pass past it hands off to a fresh agent.
+    handoff?: boolean;
   };
 }): Promise<Outcome> => {
   const reviewed = (reviews: readonly Review[]) => (run.review ? { reviews } : {});
+  const asked = (prompt: string) => (run.handoff === true ? withNoteAsk(prompt) : prompt);
   const pass = async ({
     reason,
-    prompt,
+    prompt: unasked,
     left,
+    handoffs,
     commits,
     usage,
     reviews,
@@ -52,21 +62,42 @@ export const runWithChecks = ({
     reason: PassReason;
     prompt: string;
     left: number;
+    handoffs: number;
     commits: number;
     usage: Usage | undefined;
     reviews: readonly Review[];
     proposal: string | null;
   }): Promise<Outcome> => {
+    const prompt = asked(unasked);
     const result = await trackPass({ reason, prompt }, () =>
       session.run({ prompt, maxIterations: left }),
     );
+    const end = (ended: PassEndReason) =>
+      trackPassEnd({ ended, contextSize: result.contextSize ?? null });
     const counted = {
       commits: commits + result.commits,
       usage: addUsage(usage, result.usage),
       ...reviewed(reviews),
     };
     const latest = result.proposal ?? proposal;
+    const remaining = left - result.iterations;
+    if (result.handoff === true) {
+      await end(PASS_END.handoff);
+      if (handoffs >= HANDOFF_CAP || remaining < 1) {
+        return { ...counted, completed: false };
+      }
+      return pass({
+        reason: PASS_REASON.handoff,
+        prompt: handoffPrompt({ ...run, state: await session.handoff() }),
+        left: remaining,
+        handoffs: handoffs + 1,
+        ...counted,
+        reviews,
+        proposal: latest,
+      });
+    }
     if (!result.completed) {
+      await end(PASS_END.outOfPasses);
       return { ...counted, completed: false };
     }
     const checkFailure =
@@ -76,7 +107,7 @@ export const runWithChecks = ({
     const tested = failFirstResult(tests);
     const total = { ...counted, ...(tested === null ? {} : { failFirst: tested }) };
     const failure = checkFailure ?? notFailingFirst({ tests, result: tested });
-    const remaining = left - result.iterations;
+    await end(failure === null ? PASS_END.done : PASS_END.checkFailed);
     if (failure !== null) {
       if (remaining < 1) {
         return { ...total, completed: false, failedCheck: failure.command };
@@ -85,6 +116,7 @@ export const runWithChecks = ({
         reason: PASS_REASON.checkFailed,
         prompt: failedChecksPrompt({ task: run.task, checks: run.checks, failure }),
         left: remaining,
+        handoffs,
         ...counted,
         reviews,
         proposal: latest,
@@ -114,6 +146,7 @@ export const runWithChecks = ({
         findings: review.findings,
       }),
       left: remaining,
+      handoffs,
       ...counted,
       reviews: rounds,
       proposal: latest,
@@ -128,6 +161,7 @@ export const runWithChecks = ({
           prompt: reviewChangesPrompt({ task: run.task, checks: run.checks, findings }),
         }),
     left: run.maxIterations,
+    handoffs: 0,
     commits: 0,
     usage: undefined,
     reviews: [],

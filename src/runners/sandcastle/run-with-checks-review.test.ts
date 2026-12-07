@@ -1,7 +1,7 @@
 import type { PassStart, Review, TrackPass, TrackReview } from '#/shared';
 import { MALFORMED_REVIEW } from './parse-review.ts';
 import { runWithChecks } from './run-with-checks.ts';
-import { scriptedSession, TASK, trackPass, trackReview } from './scripted-session.ts';
+import { scriptedSession, TASK, trackPass, trackPassEnd, trackReview } from './scripted-session.ts';
 
 const APPROVE: Review = { verdict: 'approve', findings: [] };
 const CHANGES: Review = {
@@ -20,7 +20,7 @@ describe('runWithChecks, with a reviewer', () => {
   it('finishes once the reviewer approves', async () => {
     const session = scriptedSession({ passes: [done], checks: [ok], reviews: [said(APPROVE)] });
 
-    const outcome = await runWithChecks({ session, run, trackPass, trackReview });
+    const outcome = await runWithChecks({ session, run, trackPass, trackReview, trackPassEnd });
 
     expect(outcome).toEqual({ commits: 1, completed: true, reviews: [APPROVE] });
   });
@@ -33,7 +33,7 @@ describe('runWithChecks, with a reviewer', () => {
       reviews: [said(CHANGES), said(APPROVE)],
     });
 
-    const outcome = await runWithChecks({ session, run, trackPass, trackReview });
+    const outcome = await runWithChecks({ session, run, trackPass, trackReview, trackPassEnd });
 
     expect(session.review.mock.calls).toEqual([[proposal], [proposal]]);
     expect(outcome).toEqual({ commits: 2, completed: true, reviews: [CHANGES, APPROVE], proposal });
@@ -46,7 +46,7 @@ describe('runWithChecks, with a reviewer', () => {
       reviews: [said(CHANGES), said(CHANGES)],
     });
 
-    const outcome = await runWithChecks({ session, run, trackPass, trackReview });
+    const outcome = await runWithChecks({ session, run, trackPass, trackReview, trackPassEnd });
 
     expect(outcome.proposal).toBeUndefined();
   });
@@ -58,7 +58,7 @@ describe('runWithChecks, with a reviewer', () => {
       reviews: [said(APPROVE)],
     });
 
-    await runWithChecks({ session, run, trackPass, trackReview });
+    await runWithChecks({ session, run, trackPass, trackReview, trackPassEnd });
 
     expect(session.review).toHaveBeenCalledTimes(1);
     expect(session.exec).toHaveBeenCalledTimes(2);
@@ -76,7 +76,13 @@ describe('runWithChecks, with a reviewer', () => {
       reviews: [said(CHANGES), said(APPROVE)],
     });
 
-    const outcome = await runWithChecks({ session, run, trackPass: recording, trackReview });
+    const outcome = await runWithChecks({
+      session,
+      run,
+      trackPass: recording,
+      trackReview,
+      trackPassEnd,
+    });
 
     expect(outcome).toEqual({ commits: 2, completed: true, reviews: [CHANGES, APPROVE] });
     expect(tracked.mock.calls.map(([pass]) => pass.reason)).toEqual(['first', 'review-changes']);
@@ -98,6 +104,7 @@ describe('runWithChecks, with a reviewer', () => {
       run: { ...run, findings: CHANGES.findings },
       trackPass: recording,
       trackReview,
+      trackPassEnd,
     });
 
     expect(tracked.mock.calls.map(([pass]) => pass.reason)).toEqual(['review-changes']);
@@ -112,7 +119,7 @@ describe('runWithChecks, with a reviewer', () => {
       reviews: [said(CHANGES), said(CHANGES), said(APPROVE)],
     });
 
-    const outcome = await runWithChecks({ session, run, trackPass, trackReview });
+    const outcome = await runWithChecks({ session, run, trackPass, trackReview, trackPassEnd });
 
     expect(outcome).toEqual({
       commits: 2,
@@ -136,6 +143,7 @@ describe('runWithChecks, with a reviewer', () => {
       run: { ...run, maxIterations: 3 },
       trackPass,
       trackReview,
+      trackPassEnd,
     });
 
     expect(outcome).toEqual({
@@ -153,7 +161,7 @@ describe('runWithChecks, with a reviewer', () => {
       reviews: ['Looks fine to me!', said(APPROVE)],
     });
 
-    const outcome = await runWithChecks({ session, run, trackPass, trackReview });
+    const outcome = await runWithChecks({ session, run, trackPass, trackReview, trackPassEnd });
 
     expect(outcome.reviews).toEqual([MALFORMED_REVIEW, APPROVE]);
     expect(session.run.mock.calls[1]?.[0].prompt).toContain("The reviewer's output was not");
@@ -169,7 +177,7 @@ describe('runWithChecks, with a reviewer', () => {
     };
     const session = scriptedSession({ passes: [done], checks: [ok], reviews: [said(APPROVE)] });
 
-    await runWithChecks({ session, run, trackPass, trackReview: recording });
+    await runWithChecks({ session, run, trackPass, trackReview: recording, trackPassEnd });
 
     expect(order.mock.calls.flat()).toEqual(['review starts', 'review: approve']);
   });
@@ -182,6 +190,7 @@ describe('runWithChecks, with a reviewer', () => {
       run: { ...run, review: false },
       trackPass,
       trackReview,
+      trackPassEnd,
     });
 
     expect(outcome).toEqual({ commits: 1, completed: true });
