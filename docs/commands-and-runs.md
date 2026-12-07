@@ -46,6 +46,7 @@ sandwright mcp                                    # serve runs to your coding ag
 | `--model <id>` | `claude-opus-5-5` | Claude model |
 | `--sandbox <seatbelt\|bwrap>` | `seatbelt` on macOS, `bwrap` elsewhere | Which [sandbox](./configuration.md#choose-a-sandbox) contains the agents |
 | `--no-keep-awake` | kept awake | Let the machine sleep while the batch runs |
+| `--ignore-blockers` | off | With `--issues` and numbers: run the issues named even when a blocker is still open. Without it, a named issue with an open blocker is skipped, with a line such as `skipped #126: blocked by #73 (open)`, and the rest run. When every one is blocked, the command says so and exits non-zero |
 | `--triage` | off | With `--issues` and no numbers: [triage](./tasks.md#let-an-agent-triage) open issues first, then pick the ready ones |
 | `--review`, `--no-review` | review | Have a [reviewer agent](./check-and-merge.md#review) approve each run after its checks pass, or skip it |
 | `--merge`, `--no-merge` | merge | [Merge runs](./check-and-merge.md) that finish and pass their checks, or leave every run on its branch for you |

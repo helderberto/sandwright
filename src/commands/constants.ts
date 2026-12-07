@@ -28,9 +28,10 @@ export const USAGE = `sandwright: run Claude Code agents in parallel sandboxes, 
 Usage:
   sandwright init                  Create .sandwright/ (config and briefs folder) in the current repo
   sandwright run [brief.md...]     Run briefs. With none given, every .sandwright/briefs/*.md
-  sandwright run --issues [n...]   Run GitHub issues: the numbers given (ready or not), or every
-                                   open agent-ready issue whose blockers are closed. An issue
-                                   with an open pull request from a sandwright/ branch continues it
+  sandwright run --issues [n...]   Run GitHub issues: the numbers given (labelled or not, skipping
+                                   any with an open blocker), or every open agent-ready issue
+                                   whose blockers are closed. An issue with an open pull request
+                                   from a sandwright/ branch continues it
   sandwright run --pr <n...>       Continue these open pull requests, on their own branches
   sandwright triage                An agent judges open unlabelled issues: agent-ready, hitl or
                                    unclear. Labels only yours and trusted authors' (--dry-run)
@@ -71,6 +72,7 @@ Run options:
   --triage             With --issues: run a triage pass first, then pick the ready issues
   --adopt-any          --issues: continue an issue's open pull request from any branch,
                        not only a sandwright/ one
+  --ignore-blockers    --issues <n...>: run the issues named even when a blocker is open
 
 Dashboard options:
   --port <n>           Port (default: 4477)
