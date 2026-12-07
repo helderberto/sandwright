@@ -65,11 +65,14 @@ Back and Forward move through views. Choosing a project or tab, or opening or cl
 |---|---|
 | Queued | waiting for a free slot under `--parallel` |
 | Running | an agent is working in its sandbox |
+| Paused | the agent's plan limit stopped it. It resumes on its branch when the limit resets, as [Pause at the plan limit](./commands-and-runs.md#pause-at-the-plan-limit) explains |
 | Done | the agent printed the completion signal |
 | Incomplete | it reached `--iterations` before finishing |
 | Failed | the run hit an error, such as the sandbox failing to start |
 | Stopped | Ctrl-C or the budget stopped it, and its branch was kept |
 | Interrupted | its `sandwright run` process died without recording an end, as when the machine sleeps or a terminal closes |
+
+While the plan limit pauses runs, a banner over the list says how many and when they resume: "Claude plan limit reached. 6 runs paused, resuming at 18:00". Paused runs show under Running, and never count as needing attention.
 
 Failed, incomplete, stopped and interrupted runs count as **needs attention**, until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
 
