@@ -21,6 +21,11 @@ const record = (overrides: Partial<RunRecord>): RunRecord => ({
   prUrl: null,
   logPath: '/home/me/.local/state/sandwright/logs/a.log',
   pid: 42,
+  issueUrl: null,
+  base: null,
+  batch: null,
+  lineage: null,
+  usage: null,
   ...overrides,
 });
 

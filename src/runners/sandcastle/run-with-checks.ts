@@ -1,4 +1,4 @@
-import { findSecretInDiff, type Outcome } from '#/shared';
+import { findSecretInDiff, type Outcome, type Usage } from '#/shared';
 import {
   failedChecksPrompt,
   checksPrompt,
@@ -6,11 +6,13 @@ import {
   type CheckFailure,
   type Failure,
 } from './checks-prompt.ts';
+import { addUsage } from './sum-usage.ts';
 
 export interface Pass {
   readonly iterations: number;
   readonly commits: number;
   readonly completed: boolean;
+  readonly usage?: Usage;
 }
 
 // The part of a sandbox the loop needs: an agent pass, and a command run in the same sandbox.
@@ -58,35 +60,38 @@ export const runWithChecks = ({
     prompt,
     left,
     commits,
+    usage,
   }: {
     prompt: string;
     left: number;
     commits: number;
+    usage: Usage | undefined;
   }): Promise<Outcome> => {
     const result = await session.run({ prompt, maxIterations: left });
-    const total = commits + result.commits;
+    const total = { commits: commits + result.commits, usage: addUsage(usage, result.usage) };
     if (!result.completed) {
-      return { commits: total, completed: false };
+      return { ...total, completed: false };
     }
     const failure =
       (await secretFound({ session, secrets: run.secrets })) ??
       (await commandFailed({ session, checks: run.checks }));
     if (failure === null) {
-      return { commits: total, completed: true };
+      return { ...total, completed: true };
     }
     const remaining = left - result.iterations;
     if (remaining < 1) {
-      return { commits: total, completed: false, failedCheck: failure.command };
+      return { ...total, completed: false, failedCheck: failure.command };
     }
     return pass({
       prompt: failedChecksPrompt({ task: run.task, checks: run.checks, failure }),
       left: remaining,
-      commits: total,
+      ...total,
     });
   };
   return pass({
     prompt: checksPrompt({ task: run.task, checks: run.checks }),
     left: run.maxIterations,
     commits: 0,
+    usage: undefined,
   });
 };

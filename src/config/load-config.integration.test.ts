@@ -15,7 +15,14 @@ describe('loadConfig', () => {
 
     await expect(loadConfig({ machinePath, repo: dir })).resolves.toEqual({
       machine: { skillsDir: '/s', defaults: {} },
-      project: { setup: ['npm ci'], checks: [], copyToWorktree: [], env: {}, defaults: {} },
+      project: {
+        setup: ['npm ci'],
+        checks: [],
+        copyToWorktree: [],
+        env: {},
+        defaults: {},
+        triage: { trustedAuthors: [] },
+      },
     });
   });
 
@@ -23,7 +30,14 @@ describe('loadConfig', () => {
     await mkdir(join(dir, '.sandwright'));
     await expect(loadConfig({ machinePath: join(dir, 'none.json'), repo: dir })).resolves.toEqual({
       machine: { defaults: {} },
-      project: { setup: [], checks: [], copyToWorktree: [], env: {}, defaults: {} },
+      project: {
+        setup: [],
+        checks: [],
+        copyToWorktree: [],
+        env: {},
+        defaults: {},
+        triage: { trustedAuthors: [] },
+      },
     });
   });
 

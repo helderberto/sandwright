@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-07
+
+### Added
+
+- The dashboard filters runs by project. With runs from more than one repo, a Project menu beside the tabs picks one, by folder name, and the runs, summary and tab counts show only that repo. Status tabs and search still apply. The choice is kept in the link as `?project=`, so a reload or a saved link keeps it.
+
+### Fixed
+
+- `stop --batch` no longer lets a queued run start when its stop request arrives just as the run before it ends.
+
+## [0.18.0] - 2026-12-07
+
+### Added
+
+- `sandwright triage` labels the issues an agent can finish, so you no longer read and label each one. For every open issue without `agent-ready` or `hitl`, an agent in the sandbox judges it against the rules in the docs, and sandwright labels it `agent-ready` or `hitl`, or comments on what's missing. Only your issues, and those by logins in `triage.trustedAuthors` in `.sandwright/config.json`, get a label: anyone else's get a comment suggesting one. `--dry-run` prints the decisions without touching GitHub, and `sandwright run --issues --triage` triages before picking the ready issues.
+
+## [0.17.0] - 2026-12-07
+
+### Added
+
+- A `sandwright` skill answers common questions about your runs in one ask: `status`, what needs me, why a run or issue failed, review a run against its issue, and triage issues into `agent-ready` or `hitl`. Agents that load Agent Skills read it from `skills/sandwright/`. `sandwright mcp` serves the same asks as MCP prompts, so any MCP client gets them with nothing to install. [docs/mcp.md](./docs/mcp.md) shows how each agent gets them.
+
 ## [0.16.0] - 2026-12-07
 
 ### Added
@@ -192,7 +214,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.16.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/helderberto/sandwright/compare/v0.18.0...v0.19.0
+[0.18.0]: https://github.com/helderberto/sandwright/compare/v0.17.0...v0.18.0
+[0.17.0]: https://github.com/helderberto/sandwright/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/helderberto/sandwright/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/helderberto/sandwright/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/helderberto/sandwright/compare/v0.13.0...v0.14.0

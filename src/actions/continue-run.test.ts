@@ -59,6 +59,7 @@ describe('continueRun', () => {
       ],
       logPath,
       startLock: `/control/${id}.starting`,
+      lineage: { kind: 'continue', runId: id },
     });
     expect(result).toEqual({
       ok: true,

@@ -8,12 +8,21 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
+import { useRunWork } from '@/hooks/use-run-work';
 import { repoName, runTitle } from '@/lib/runs';
 import type { RunRecord } from '@/lib/types';
 
 import { LogViewer } from './log-viewer';
+import { RunBatch } from './run-batch';
 import { RunDetails } from './run-details';
+import { RunLinks } from './run-links';
+import { RunWork } from './run-work';
 import { StatusBadge } from './status-badge';
+
+const RunWorkSection = ({ run }: { readonly run: RunRecord }) => {
+  const work = useRunWork({ id: run.id, live: run.status === 'running' });
+  return <RunWork work={work} />;
+};
 
 export const RunSheet = ({
   run,
@@ -73,6 +82,9 @@ export const RunSheet = ({
               <pre className="font-sans break-words whitespace-pre-wrap">{run.error}</pre>
             </div>
           )}
+          <RunLinks run={run} />
+          <RunWorkSection run={run} />
+          <RunBatch run={run} now={now} />
           <RunDetails run={run} now={now} />
           <LogViewer run={run} follow={follow} onFollowChange={onFollowChange} />
         </div>

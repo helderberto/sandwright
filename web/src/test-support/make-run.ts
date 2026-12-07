@@ -20,5 +20,10 @@ export const makeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   prUrl: null,
   logPath: '/Users/me/.local/state/sandwright/logs/dark-mode-20260110-1000.log',
   pid: 4242,
+  issueUrl: null,
+  base: null,
+  batch: null,
+  lineage: null,
+  usage: null,
   ...overrides,
 });

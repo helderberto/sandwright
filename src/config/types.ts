@@ -16,6 +16,12 @@ export interface ProjectConfig {
   readonly copyToWorktree: readonly string[];
   readonly env: Readonly<Record<string, string>>;
   readonly defaults: Partial<RunDefaults>;
+  readonly triage: TriageConfig;
+}
+
+export interface TriageConfig {
+  // Besides the repo owner, the logins whose issues triage may label.
+  readonly trustedAuthors: readonly string[];
 }
 
 export interface LoadedConfig {

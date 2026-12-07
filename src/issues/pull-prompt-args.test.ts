@@ -1,6 +1,12 @@
 import { pullPromptArgs } from './pull-prompt-args.ts';
 
-const issue = { number: 670, title: 'Sort', body: 'Do it', parent: null };
+const issue = {
+  number: 670,
+  title: 'Sort',
+  body: 'Do it',
+  parent: null,
+  url: 'https://github.com/o/r/issues/670',
+};
 const context = {
   number: 686,
   branch: 'sandwright/670-sort-s1',

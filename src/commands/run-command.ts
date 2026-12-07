@@ -1,60 +1,23 @@
 import { execFile } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { styleText } from 'node:util';
-import { holdStartLock, startLockFromEnv } from '#/actions';
-import {
-  checkCopyPaths,
-  expandHome,
-  findBriefs,
-  loadConfig,
-  PROJECT_ENV_FILE,
-  readEnvFile,
-  resolvePlan,
-} from '#/config';
-import { DOCTOR_HINT, isSetupError, withDoctorHint } from '#/doctor';
-import { prepareHost, sandboxPath, versionManagerAccess } from '#/host-setup';
+import { holdStartLock, lineageFromEnv, startLockFromEnv } from '#/actions';
+import { checkCopyPaths, findBriefs, loadConfig, resolvePlan } from '#/config';
+import { DOCTOR_HINT, isSetupError } from '#/doctor';
 import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
-import {
-  createSaveRecord,
-  pruneRunRecords,
-  publishedRecord,
-  queuedRecord,
-  type TrackedRun,
-} from '#/run-state';
-import { SANDBOX } from '#/shared';
-import { createSandcastleRunner } from '#/runners';
+import { createSaveRecord, pruneRunRecords, publishedRecord, type TrackedRun } from '#/run-state';
+import { createSandcastleAsker, createSandcastleRunner } from '#/runners';
 import { formatSummary } from '#/summary';
-import { agentEnv } from './agent-env.ts';
-import { MACHINE_PATHS, SEATBELT_TMPDIR } from './constants.ts';
+import { enterSandboxEnv, prepareAgents } from './agent-setup.ts';
+import { batchRecords, readBase } from './batch-records.ts';
+import { MACHINE_PATHS } from './constants.ts';
 import { planJobs } from './plan-jobs.ts';
 import { publishReports } from './publish-reports.ts';
 import { runJobs } from './run-jobs.ts';
 import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
-
-// Setup problems doctor checks end with a pointer to it.
-const hinted = <T>(make: () => T): T => {
-  try {
-    return make();
-  } catch (error) {
-    throw new Error(withDoctorHint(error instanceof Error ? error.message : String(error)), {
-      cause: error,
-    });
-  }
-};
-
-const checkSkillsDir = (skillsDir: string | null) => {
-  if (skillsDir !== null && !existsSync(skillsDir)) {
-    throw new Error(
-      withDoctorHint(
-        `skillsDir ${skillsDir} not found. Clone your skills there, or fix skillsDir in ~/.config/sandwright/config.json`,
-      ),
-    );
-  }
-};
+import { triagePass } from './triage-pass.ts';
 
 const outcomeOf = (tracked: TrackedRun | Error | undefined) => {
   if (tracked === undefined) {
@@ -81,36 +44,24 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       : await findBriefs(cli.repo);
   const plan = resolvePlan({ cli: { ...cli, briefs }, ...config });
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
-  const secrets = hinted(() =>
-    agentEnv({
-      project: readEnvFile(join(plan.repo, PROJECT_ENV_FILE)),
-      machine: readEnvFile(MACHINE_PATHS.envFile),
-      host: process.env,
-    }),
-  );
+  const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
   const runner = createSandcastleRunner(secrets);
-  const paths = {
-    skillsDir:
-      config.machine.skillsDir === undefined
-        ? null
-        : expandHome({ path: config.machine.skillsDir, home: MACHINE_PATHS.home }),
-    claudeHome: MACHINE_PATHS.claudeHome,
-    logsDir: MACHINE_PATHS.logsDir,
-    toolchain: versionManagerAccess({ env: process.env, home: MACHINE_PATHS.home }),
-  };
-  checkSkillsDir(paths.skillsDir);
-  await prepareHost({
-    home: MACHINE_PATHS.home,
-    repo: plan.repo,
-    claudeHome: paths.claudeHome,
-    logsDir: paths.logsDir,
-  });
 
   const tools = {
     gh: createExec({ bin: 'gh', cwd: plan.repo }),
     git: createHostGit(plan.repo),
   };
   const stamp = batchStamp(new Date());
+  enterSandboxEnv(plan);
+  const controller = new AbortController();
+  process.once('SIGINT', () => controller.abort(new Error('Stopped with Ctrl-C')));
+  if (cli.triage) {
+    await triagePass({
+      setup: { plan, paths, asker: createSandcastleAsker(secrets), signal: controller.signal },
+      tools: { ...tools, log: console.log },
+      options: { trustedAuthors: config.project.triage.trustedAuthors, dryRun: false, stamp },
+    });
+  }
   const jobs = await planJobs({
     issues: cli.issues,
     pulls: cli.pulls,
@@ -126,13 +77,17 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     console.log('No open agent-ready issues with every blocker closed.');
     return 0;
   }
-  if (plan.sandbox === SANDBOX.seatbelt) {
-    process.env.TMPDIR = SEATBELT_TMPDIR;
-  }
-  process.env.PATH = sandboxPath({ env: process.env, home: MACHINE_PATHS.home });
   const run = { batchId: stamp, pid: process.pid, now: new Date().toISOString() };
-  const items = jobs.map((job) => ({ job, record: queuedRecord({ job, run }) }));
-  const controller = new AbortController();
+  const items = batchRecords({
+    jobs,
+    run: {
+      ...run,
+      base: await readBase(tools.git),
+      merge: plan.merge,
+      budgetMs: plan.budgetMs,
+      lineage: lineageFromEnv(process.env),
+    },
+  });
   stopOnCtrlC({
     controller,
     records: { dir: MACHINE_PATHS.runsDir, ids: items.map(({ record }) => record.id) },

@@ -1,0 +1,47 @@
+import { makeRun } from '@/test-support/make-run';
+import { render, screen } from '@/test-support/render';
+
+import { RunLinks } from './run-links';
+
+const issueRun = makeRun({
+  issue: { number: 29, title: 'The run drawer' },
+  issueUrl: 'https://github.com/me/my-app/issues/29',
+});
+
+describe('RunLinks', () => {
+  it('links the issue', () => {
+    render(<RunLinks run={issueRun} />);
+
+    expect(screen.getByRole('link', { name: /issue #29/i })).toHaveProperty(
+      'href',
+      'https://github.com/me/my-app/issues/29',
+    );
+  });
+
+  it('links the pull request once it exists', () => {
+    render(<RunLinks run={{ ...issueRun, prUrl: 'https://github.com/me/my-app/pull/30' }} />);
+
+    expect(screen.getByRole('link', { name: /pull request/i })).toHaveProperty(
+      'href',
+      'https://github.com/me/my-app/pull/30',
+    );
+  });
+
+  it('shows no pull request link before one exists', () => {
+    render(<RunLinks run={issueRun} />);
+
+    expect(screen.queryByRole('link', { name: /pull request/i })).toBeNull();
+  });
+
+  it('shows the worktree path with a copy button', () => {
+    render(<RunLinks run={makeRun()} />);
+
+    expect(
+      screen.getByText(
+        '/Users/me/code/my-app/.sandcastle/worktrees/sandwright-dark-mode-20260110-1000',
+      ),
+    ).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Copy worktree path' })).toBeDefined();
+    expect(screen.queryByRole('link', { name: /issue/i })).toBeNull();
+  });
+});

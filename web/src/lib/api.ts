@@ -1,4 +1,4 @@
-import type { LogPayload, RunRecord, RunsPayload } from './types';
+import type { LogPayload, RunRecord, RunsPayload, RunWork, WorkPayload } from './types';
 
 export const RUNS_URL = '/api/runs';
 export const EVENTS_URL = '/api/events';
@@ -42,3 +42,10 @@ export const fetchLog = async (options: {
   readonly signal: AbortSignal;
 }): Promise<readonly string[]> =>
   (await getJson<LogPayload>(logUrl({ id: options.id, lines: LOG_LINES }), options.signal)).lines;
+
+export const fetchWork = async (options: {
+  readonly id: string;
+  readonly signal: AbortSignal;
+}): Promise<RunWork | null> =>
+  (await getJson<WorkPayload>(`${RUNS_URL}/${encodeURIComponent(options.id)}/work`, options.signal))
+    .work;

@@ -18,6 +18,7 @@ const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
     copyToWorktree: [],
     env: {},
     defaults: {},
+    triage: { trustedAuthors: [] },
   }),
   checkCopyPaths: async () => {},
   findBriefs: async () => ['/home/me/app/.sandwright/briefs/a.md'],

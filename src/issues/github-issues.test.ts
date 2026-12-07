@@ -4,6 +4,7 @@ const raw = (overrides: Record<string, unknown>) => ({
   number: 1,
   title: 'Title',
   body: 'Body',
+  url: 'https://github.com/me/app/issues/1',
   labels: [{ name: 'agent-ready' }],
   blockedBy: { nodes: [] },
   parent: null,
@@ -24,8 +25,20 @@ describe('fetchIssues', () => {
     const issues = await fetchIssues({ gh, numbers: [] });
 
     expect(issues).toEqual([
-      { number: 670, title: 'Title', body: 'Body', parent: null },
-      { number: 671, title: 'Title', body: 'Body', parent: 669 },
+      {
+        number: 670,
+        title: 'Title',
+        body: 'Body',
+        url: 'https://github.com/me/app/issues/1',
+        parent: null,
+      },
+      {
+        number: 671,
+        title: 'Title',
+        body: 'Body',
+        url: 'https://github.com/me/app/issues/1',
+        parent: 669,
+      },
     ]);
     expect(gh).toHaveBeenCalledWith([
       'issue',
@@ -35,7 +48,7 @@ describe('fetchIssues', () => {
       '--limit',
       '300',
       '--json',
-      'number,title,body,labels,blockedBy,parent',
+      'number,title,body,url,labels,blockedBy,parent',
     ]);
   });
 
@@ -52,7 +65,7 @@ describe('fetchIssues', () => {
       'view',
       '12',
       '--json',
-      'number,title,body,labels,blockedBy,parent',
+      'number,title,body,url,labels,blockedBy,parent',
     ]);
   });
 });
