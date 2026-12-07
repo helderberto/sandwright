@@ -31,6 +31,7 @@ const queued = queuedRecord({
     base: { branch: 'main', sha: 'abc123' },
     batch: { position: 2, size: 8, merge: false, budgetEndsAt: null },
     lineage: null,
+    resume: null,
   },
 });
 const running = startedRecord({ record: queued, now: '2026-12-05T09:31:00.000Z' });
@@ -68,6 +69,7 @@ describe('queuedRecord', () => {
       base: { branch: 'main', sha: 'abc123' },
       batch: { position: 2, size: 8, merge: false, budgetEndsAt: null },
       lineage: null,
+      resume: null,
       usage: null,
       resolvedAt: null,
       resolvedReason: null,
@@ -90,6 +92,7 @@ describe('queuedRecord', () => {
         base: null,
         batch: null,
         lineage: { kind: 'retry', runId: 'sandwright-42-sort-20261204-0930' },
+        resume: { count: 1, gapMs: 60_000 },
       },
     });
 
@@ -98,6 +101,7 @@ describe('queuedRecord', () => {
       issue: { number: 42, title: 'Sort' },
       issueUrl: 'https://github.com/me/app/issues/42',
       lineage: { kind: 'retry', runId: 'sandwright-42-sort-20261204-0930' },
+      resume: { count: 1, gapMs: 60_000 },
     });
   });
 });

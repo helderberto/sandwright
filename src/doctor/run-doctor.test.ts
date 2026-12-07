@@ -65,6 +65,7 @@ describe('runDoctor', () => {
       'gh:ok',
       'state-dirs:ok',
       'dashboard:ok',
+      'service:ok',
     ]);
   });
 

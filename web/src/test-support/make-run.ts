@@ -24,6 +24,7 @@ export const makeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   base: null,
   batch: null,
   lineage: null,
+  resume: null,
   usage: null,
   resolvedAt: null,
   resolvedReason: null,

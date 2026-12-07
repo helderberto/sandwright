@@ -29,7 +29,10 @@ export interface SpawnRunInput {
   readonly logPath: string;
   // The start lock the new run releases once it has queued its record.
   readonly startLock: string;
-  readonly lineage: RunLineage;
+  // Null for a run that comes from no other run, such as a restarted watch.
+  readonly lineage: RunLineage | null;
+  // More variables for the new run, such as how sandwright resume started it.
+  readonly env?: Readonly<Record<string, string>>;
 }
 
 // What ps says of a pid. Unverifiable: ps is missing, or failed while the process is alive.

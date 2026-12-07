@@ -28,6 +28,12 @@ export interface RunLineage {
   readonly runId: string;
 }
 
+// A run sandwright resume started after a restart or crash ended its batch's process.
+export interface RunResume {
+  readonly count: number;
+  readonly gapMs: number;
+}
+
 export interface Usage {
   readonly inputTokens: number;
   readonly outputTokens: number;
@@ -68,6 +74,7 @@ export interface RunRecord {
   readonly base: RunBase | null;
   readonly batch: RunBatch | null;
   readonly lineage: RunLineage | null;
+  readonly resume: RunResume | null;
   readonly usage: Usage | null;
   readonly resolvedAt: string | null;
   readonly resolvedReason: string | null;

@@ -1,0 +1,33 @@
+import { createInterface } from 'node:readline/promises';
+import { createExec, createHostGit } from '#/exec';
+import { parseResumeArgs, resumeBatches } from '#/resume';
+import { createSaveRecord } from '#/run-state';
+import { actionDeps } from './action-deps.ts';
+import { machineSecrets } from './agent-secrets.ts';
+import { MACHINE_PATHS } from './constants.ts';
+import { publishDone } from './publish-done.ts';
+
+const confirm = async () => {
+  const prompt = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    return /^y(es)?$/i.test((await prompt.question('Resume these? [y/N] ')).trim());
+  } finally {
+    prompt.close();
+  }
+};
+
+export const resumeCommand = (argv: string[]) =>
+  resumeBatches({
+    ...parseResumeArgs(argv),
+    confirm: process.stdin.isTTY ? confirm : null,
+    batchesDir: MACHINE_PATHS.batchesDir,
+    actions: actionDeps(),
+    publish: (input) =>
+      publishDone(input, {
+        gh: createExec({ bin: 'gh', cwd: input.record.repo }),
+        git: createHostGit(input.record.repo),
+        secrets: machineSecrets([input.record.repo]),
+        save: createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn }),
+      }),
+    log: console.log,
+  });

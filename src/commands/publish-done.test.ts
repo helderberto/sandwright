@@ -1,0 +1,95 @@
+import { runRecord } from '#/test-support';
+import { publishDone } from './publish-done.ts';
+
+const branch = 'sandwright/42-sort-20261205-0930';
+const done = runRecord({
+  id: 'sandwright-42-sort-20261205-0930',
+  branch,
+  brief: '',
+  issue: { number: 42, title: 'Sort' },
+  status: 'done',
+  commits: 2,
+});
+const url = 'https://github.com/me/app/pull/9';
+const list = ['pr', 'list', '--head', branch, '--state', 'all', '--json', 'number,url,state'];
+
+const tools = (pulls: readonly object[]) => ({
+  gh: vi.fn(async (args: readonly string[]) => {
+    if (args[1] === 'list') {
+      return JSON.stringify(pulls);
+    }
+    return args[1] === 'create' ? `${url}\n` : '';
+  }),
+  git: vi.fn(async (args: readonly string[]) => (args[0] === 'log' ? 'fix: sort\n' : '')),
+});
+
+describe('publishDone', () => {
+  it('opens the pull request a crash kept it from opening, and records it', async () => {
+    const fakes = tools([]);
+    const save = vi.fn(async () => {});
+
+    const message = await publishDone(
+      { record: done, merge: false },
+      { ...fakes, secrets: [], save },
+    );
+
+    expect(fakes.gh).toHaveBeenCalledWith(list);
+    expect(fakes.gh.mock.calls.map(([args]) => args.slice(0, 2).join(' '))).toContain('pr create');
+    expect(save).toHaveBeenCalledWith({ ...done, prUrl: url });
+    expect(message).toBe(`published: ${url}`);
+  });
+
+  it('pushes to the pull request it already has, opening no second one', async () => {
+    const fakes = tools([{ number: 9, url, state: 'OPEN' }]);
+
+    await publishDone({ record: done, merge: false }, { ...fakes, secrets: [], save: vi.fn() });
+
+    expect(fakes.git).toHaveBeenCalledWith(['push', 'origin', branch]);
+    expect(fakes.gh.mock.calls.map(([args]) => args[1])).not.toContain('create');
+  });
+
+  it('only records a pull request that was merged or closed meanwhile', async () => {
+    const fakes = tools([{ number: 9, url, state: 'MERGED' }]);
+    const save = vi.fn(async () => {});
+
+    const message = await publishDone(
+      { record: done, merge: true },
+      { ...fakes, secrets: [], save },
+    );
+
+    expect(fakes.git).not.toHaveBeenCalled();
+    expect(save).toHaveBeenCalledWith({ ...done, prUrl: url });
+    expect(message).toBe(`already has ${url}`);
+  });
+
+  it('records why publishing failed, and fails', async () => {
+    const fakes = {
+      ...tools([]),
+      git: vi.fn(async () => {
+        throw new Error('push denied');
+      }),
+    };
+    const save = vi.fn(async () => {});
+
+    await expect(
+      publishDone({ record: done, merge: false }, { ...fakes, secrets: [], save }),
+    ).rejects.toThrow('push denied');
+    expect(save).toHaveBeenCalledWith({ ...done, error: 'Not published: push denied' });
+  });
+
+  it('merges a brief run into the checked-out branch when asked', async () => {
+    const brief = runRecord({ status: 'done', commits: 1 });
+    const fakes = {
+      gh: vi.fn(),
+      git: vi.fn(async (args: readonly string[]) => (args[0] === 'symbolic-ref' ? 'main\n' : '')),
+    };
+
+    const message = await publishDone(
+      { record: brief, merge: true },
+      { ...fakes, secrets: [], save: vi.fn() },
+    );
+
+    expect(fakes.gh).not.toHaveBeenCalled();
+    expect(message).toBe('merged into main');
+  });
+});

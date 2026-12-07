@@ -1,0 +1,67 @@
+import { join } from 'node:path';
+import { LAUNCHD_LABEL, SYSTEMD_UNIT } from './constants.ts';
+import type { ServiceLaunch } from './types.ts';
+
+export const servicePath = ({ platform, home }: { platform: NodeJS.Platform; home: string }) => {
+  if (platform === 'darwin') {
+    return join(home, 'Library', 'LaunchAgents', `${LAUNCHD_LABEL}.plist`);
+  }
+  if (platform === 'linux') {
+    return join(home, '.config', 'systemd', 'user', SYSTEMD_UNIT);
+  }
+  return null;
+};
+
+const shellQuote = (text: string) => `'${text.replaceAll("'", "'\\''")}'`;
+
+const xml = (text: string) =>
+  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+// launchd runs one program: a shell runs resume, then becomes the dashboard.
+export const launchdPlist = ({ node, bin, path, logPath }: ServiceLaunch) => {
+  const sandwright = `${shellQuote(node)} ${shellQuote(bin)}`;
+  const script = `${sandwright} resume --yes; exec ${sandwright} dashboard`;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>${LAUNCHD_LABEL}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>-c</string>
+    <string>${xml(script)}</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>${xml(path)}</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>${xml(logPath)}</string>
+  <key>StandardErrorPath</key>
+  <string>${xml(logPath)}</string>
+</dict>
+</plist>
+`;
+};
+
+// The leading - on ExecStartPre: a resume that fails still lets the dashboard start.
+export const systemdUnit = ({ node, bin, path }: ServiceLaunch) => {
+  const sandwright = `"${node}" "${bin}"`;
+  return `[Unit]
+Description=sandwright: resume batches a restart cut short, then serve the dashboard
+
+[Service]
+Environment="PATH=${path}"
+ExecStartPre=-${sandwright} resume --yes
+ExecStart=${sandwright} dashboard
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+`;
+};

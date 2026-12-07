@@ -17,6 +17,8 @@ New here? Install sandwright and run your first task with the [Quick start](../R
 | 9 | [Use sandwright with Sandcastle](./with-sandcastle.md) | move a `.sandcastle/main.ts` over, or run both |
 | 10 | [Sandbox and safety](./sandbox-and-safety.md) | know what an agent can reach, and where the walls stop |
 
+[Human in the loop](./human-in-the-loop.md) lists what sandwright leaves for you to decide, and what it picks up on its own after a restart.
+
 Stuck, or wondering about cost, servers or Windows? Start with the [FAQ](./faq.md), then `sandwright doctor`.
 
 ## How it's built

@@ -8,6 +8,7 @@ import {
   type RunBatch,
   type RunLineage,
   type RunPass,
+  type RunResume,
   type RunRecord,
   type Usage,
 } from '#/shared';
@@ -62,6 +63,11 @@ const parseBatch = (value: unknown): RunBatch | null =>
 const parseLineage = (value: unknown): RunLineage | null =>
   isObject(value) && isLineageKind(value.kind) && isString(value.runId)
     ? { kind: value.kind, runId: value.runId }
+    : null;
+
+const parseResume = (value: unknown): RunResume | null =>
+  isObject(value) && isNumber(value.count) && isNumber(value.gapMs)
+    ? { count: value.count, gapMs: value.gapMs }
     : null;
 
 const parseUsage = (value: unknown): Usage | null =>
@@ -137,6 +143,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     base: parseBase(value.base),
     batch: parseBatch(value.batch),
     lineage: parseLineage(value.lineage),
+    resume: parseResume(value.resume),
     usage: parseUsage(value.usage),
     resolvedAt: isString(value.resolvedAt) ? value.resolvedAt : null,
     resolvedReason: isString(value.resolvedReason) ? value.resolvedReason : null,

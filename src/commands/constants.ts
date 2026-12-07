@@ -16,6 +16,8 @@ export const COMMAND = {
   discard: 'discard',
   resolve: 'resolve',
   unresolve: 'unresolve',
+  resume: 'resume',
+  service: 'service',
   triage: 'triage',
 } as const;
 
@@ -46,6 +48,9 @@ Usage:
   sandwright resolve <run-id...>   Mark runs handled: they leave Needs attention, keeping everything
                                    (--batch <batch-id>, --failed-before <time>, --reason "<text>")
   sandwright unresolve <run-id>    Undo resolve: the run needs attention again
+  sandwright resume                Pick up batches a restart or crash cut short (--yes: don't ask)
+  sandwright service install       At each login, resume batches and start the dashboard
+                                   (launchd on macOS, systemd on Linux). uninstall removes it
   sandwright help                  Show this help (also --help, -h)
 
 Run options:
@@ -142,6 +147,7 @@ After a run:
   Finished runs are merged: issue runs as pull requests that close their issue, brief runs
   into the checked-out branch. With --no-merge, they wait on their branch, issue runs as drafts.
   Ctrl-C stops every run and keeps their branches.
+  Batches: ~/.local/state/sandwright/batches/, each batch's plan, for sandwright resume.
   A run's id is its branch with - for /. Nothing sandwright stop, retry, continue, discard
   or resolve does touches a remote branch.
 
@@ -163,6 +169,8 @@ export const MACHINE_PATHS = {
   controlDir: join(home, '.local', 'state', 'sandwright', 'control'),
   // One file per agent running, across every batch, when maxAgents caps them.
   slotsDir: join(home, '.local', 'state', 'sandwright', 'slots'),
+  // Each batch's plan, saved as it goes, for sandwright resume.
+  batchesDir: join(home, '.local', 'state', 'sandwright', 'batches'),
   // One file per agent and login while its plan limit pauses runs, across every batch.
   pausesDir: join(home, '.local', 'state', 'sandwright', 'pauses'),
 } as const;

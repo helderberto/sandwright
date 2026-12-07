@@ -7,6 +7,7 @@ import {
   type RunBatch,
   type RunLineage,
   type RunRecord,
+  type RunResume,
 } from '#/shared';
 import { endOpenPasses } from './pass-record.ts';
 
@@ -34,6 +35,7 @@ export const queuedRecord = ({
     base: RunBase | null;
     batch: RunBatch | null;
     lineage: RunLineage | null;
+    resume: RunResume | null;
   };
 }): RunRecord => ({
   id: runId(job.branch),
@@ -59,6 +61,7 @@ export const queuedRecord = ({
   base: run.base,
   batch: run.batch,
   lineage: run.lineage,
+  resume: run.resume,
   usage: null,
   resolvedAt: null,
   resolvedReason: null,
