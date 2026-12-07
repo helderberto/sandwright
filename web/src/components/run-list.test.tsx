@@ -53,4 +53,20 @@ describe('RunList', () => {
     expect(start).toHaveTextContent(/\d{2}:\d{2}$/);
     expect(screen.queryByText('batch-1')).toBeNull();
   });
+
+  it('says in the batch header how many runs wait to land', () => {
+    const issue = { number: 25, title: 'Sort' };
+    render(
+      listOf([
+        makeRun({ id: 'a', issue }),
+        makeRun({ id: 'b', issue }),
+        makeRun({ id: 'c', status: 'running' }),
+      ]),
+    );
+
+    expect(screen.getByRole('region', { name: 'Batch batch-1' }).textContent).toContain(
+      '2 wait to land',
+    );
+    expect(screen.getAllByText('Lands when the batch ends')).toHaveLength(2);
+  });
 });
