@@ -112,6 +112,14 @@ describe('evidenceComment', () => {
     expect(body).not.toContain(token);
   });
 
+  it('withholds an error that looks like a secret, in why it stopped too', () => {
+    const token = ['ghp', 'a'.repeat(36)].join('_');
+    const body = comment({ ...stuck, status: 'failed', error: `push refused ${token}` });
+
+    expect(body).toContain(`### Why it stopped\n\n${WITHHELD}`);
+    expect(body).not.toContain(token);
+  });
+
   it('withholds a commit subject that looks like a secret, and swaps its backticks', () => {
     const token = ['ghp', 'a'.repeat(36)].join('_');
     const body = evidenceComment({

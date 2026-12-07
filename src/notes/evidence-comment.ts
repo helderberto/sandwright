@@ -19,7 +19,7 @@ const tail = (text: string) =>
 
 const fenced = (text: string) => ['```text', text === '' ? '(none)' : text, '```'];
 
-const whyItStopped = (record: RunRecord) => {
+const whyItStopped = ({ record, secrets }: { record: RunRecord; secrets: readonly string[] }) => {
   const cause = explainError({
     error: record.error ?? `Out of passes: all ${record.maxIterations} used`,
     budget: record.batch?.budget ?? null,
@@ -27,7 +27,7 @@ const whyItStopped = (record: RunRecord) => {
   });
   const explained =
     cause.explanation === null ? cause.title : `${cause.title}. ${cause.explanation}`;
-  return [explained, '', `Next: ${cause.action}`];
+  return [safeText({ text: explained, secrets }), '', `Next: ${cause.action}`];
 };
 
 const evidence = ({ record, secrets }: { record: RunRecord; secrets: readonly string[] }) => {
@@ -103,7 +103,7 @@ export const evidenceComment = ({ record, work }: { record: RunRecord; work: Wor
     evidenceMarker(record.id),
     `sandwright run \`${shortRunId(record.id)}\` can't go on.`,
     '',
-    ...section({ title: 'Why it stopped', lines: whyItStopped(record) }),
+    ...section({ title: 'Why it stopped', lines: whyItStopped({ record, secrets: work.secrets }) }),
     ...section({ title: 'Evidence', lines: evidence({ record, secrets: work.secrets }) }),
     ...section({ title: 'What was tried', lines: tried({ record, secrets: work.secrets }) }),
     ...section({ title: 'Where the work is', lines: where({ record, work }) }),
