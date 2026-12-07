@@ -9,10 +9,12 @@ import {
   type TrackPass,
   type TrackReview,
   type Usage,
+  type FailFirstResult,
 } from '#/shared';
 import {
   failedChecksPrompt,
   checksPrompt,
+  FAIL_FIRST_CHECK,
   SECRET_CHECK,
   type CheckFailure,
   type Failure,
@@ -41,6 +43,13 @@ export interface CheckSession {
   readonly diff: () => Promise<string>;
   // What a read-only reviewer printed about the branch.
   readonly review: (proposal: string | null) => Promise<string>;
+  // The run's new and changed test files, each run on the default branch's code.
+  readonly failFirst: () => Promise<readonly TestOnBase[]>;
+}
+
+export interface TestOnBase {
+  readonly file: string;
+  readonly failed: boolean;
 }
 
 const secretFound = async ({
@@ -64,6 +73,22 @@ const commandFailed = ({ session, checks }: { session: CheckSession; checks: rea
     return exitCode === 0 ? null : { command, exitCode, output };
   }, Promise.resolve(null));
 
+const failFirstResult = (tests: readonly TestOnBase[]): FailFirstResult | null =>
+  tests.length === 0
+    ? null
+    : { failed: tests.filter(({ failed }) => failed).length, total: tests.length };
+
+const notFailingFirst = ({
+  tests,
+  result,
+}: {
+  tests: readonly TestOnBase[];
+  result: FailFirstResult | null;
+}): Failure | null =>
+  result?.failed === 0
+    ? { command: FAIL_FIRST_CHECK, passing: tests.map(({ file }) => file) }
+    : null;
+
 export const runWithChecks = ({
   session,
   run,
@@ -79,6 +104,8 @@ export const runWithChecks = ({
     maxIterations: number;
     secrets: readonly string[];
     review: boolean;
+    // Absent means off.
+    failFirst?: boolean;
     findings?: readonly ReviewFinding[];
   };
 }): Promise<Outcome> => {
@@ -103,18 +130,22 @@ export const runWithChecks = ({
     const result = await trackPass({ reason, prompt }, () =>
       session.run({ prompt, maxIterations: left }),
     );
-    const total = {
+    const counted = {
       commits: commits + result.commits,
       usage: addUsage(usage, result.usage),
       ...reviewed(reviews),
     };
     const latest = result.proposal ?? proposal;
     if (!result.completed) {
-      return { ...total, completed: false };
+      return { ...counted, completed: false };
     }
-    const failure =
+    const checkFailure =
       (await secretFound({ session, secrets: run.secrets })) ??
       (await commandFailed({ session, checks: run.checks }));
+    const tests = checkFailure === null && run.failFirst === true ? await session.failFirst() : [];
+    const tested = failFirstResult(tests);
+    const total = { ...counted, ...(tested === null ? {} : { failFirst: tested }) };
+    const failure = checkFailure ?? notFailingFirst({ tests, result: tested });
     const remaining = left - result.iterations;
     if (failure !== null) {
       if (remaining < 1) {
@@ -124,7 +155,7 @@ export const runWithChecks = ({
         reason: PASS_REASON.checkFailed,
         prompt: failedChecksPrompt({ task: run.task, checks: run.checks, failure }),
         left: remaining,
-        ...total,
+        ...counted,
         reviews,
         proposal: latest,
       });
@@ -153,7 +184,7 @@ export const runWithChecks = ({
         findings: review.findings,
       }),
       left: remaining,
-      ...total,
+      ...counted,
       reviews: rounds,
       proposal: latest,
     });

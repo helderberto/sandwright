@@ -1,5 +1,5 @@
 import type { TrackPass, TrackReview } from '#/shared';
-import type { CheckSession, Pass } from './run-with-checks.ts';
+import type { CheckSession, Pass, TestOnBase } from './run-with-checks.ts';
 
 export const TASK = 'Add a Development section to the README. Print <promise>COMPLETE</promise>.';
 
@@ -14,11 +14,13 @@ export const scriptedSession = ({
   checks,
   diffs = [],
   reviews = [],
+  failFirsts = [],
 }: {
   passes: readonly Pass[];
   checks: readonly { exitCode: number; output: string }[];
   diffs?: readonly string[];
   reviews?: readonly string[];
+  failFirsts?: readonly (readonly TestOnBase[])[];
 }) => {
   const run = passes.reduce(
     (fn, pass) => fn.mockResolvedValueOnce(pass),
@@ -36,5 +38,9 @@ export const scriptedSession = ({
     (fn, text) => fn.mockResolvedValueOnce(text),
     vi.fn<CheckSession['review']>().mockRejectedValue(new Error('no more reviews scripted')),
   );
-  return { run, exec, diff, review };
+  const failFirst = failFirsts.reduce(
+    (fn, tests) => fn.mockResolvedValueOnce(tests),
+    vi.fn<CheckSession['failFirst']>().mockResolvedValue([]),
+  );
+  return { run, exec, diff, review, failFirst };
 };

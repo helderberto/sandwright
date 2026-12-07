@@ -5,12 +5,8 @@ import type { Updater } from '#/shared';
 import { abortable } from './abortable.ts';
 import { checkedAgentOptions } from './checked-agent.ts';
 import { repoEnvKeys } from './repo-env-keys.ts';
-import {
-  briefPrompt,
-  SANDBOX_PROVIDERS,
-  sandboxEnv,
-  toSandcastleOptions,
-} from './sandcastle-runner.ts';
+import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-options.ts';
+import { briefPrompt } from './sandcastle-runner.ts';
 import { stdout } from './stdout.ts';
 import { streamLogging } from './stream-logging.ts';
 import { updateSession } from './update-session.ts';
