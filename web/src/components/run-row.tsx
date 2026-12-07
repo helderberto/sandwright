@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { BranchNode } from './branch-graph';
 import { CopyButton } from './copy-button';
 import { ResolvedBadge, ResolvedReason } from './resolved-badge';
+import { RunProgress } from './run-progress';
 import { RunTime } from './run-time';
 import { STATUS_STYLES } from './status';
 import { StatusBadge } from './status-badge';
@@ -115,11 +116,7 @@ export const RunRow = ({
           </div>
           <Meta run={run} />
           <ResolvedReason run={run} className="mt-1.5" />
-          {run.status === 'running' && run.currentPass !== null ? (
-            <p className="mt-1 text-xs text-status-running tabular-nums">
-              {`pass ${run.currentPass} of ${run.maxIterations}`}
-            </p>
-          ) : null}
+          <RunProgress run={run} now={now} />
           {run.status === 'paused' ? (
             <p className="mt-1 text-xs text-status-queued tabular-nums">{pausedText(run)}</p>
           ) : null}

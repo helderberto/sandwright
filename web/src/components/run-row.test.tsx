@@ -35,6 +35,64 @@ describe('RunRow', () => {
     expect(screen.queryByText(/^pass \d/)).toBeNull();
   });
 
+  it('shows the phase of a running run, and what its agent is doing now', () => {
+    renderRow(
+      makeRun({
+        status: 'running',
+        finishedAt: null,
+        phase: 'working',
+        currentPass: 2,
+        lastActivityAt: '2026-01-10T10:14:00.000Z',
+        activity: 'Editing src/x.ts',
+      }),
+    );
+
+    expect(screen.getByText('Working')).toBeDefined();
+    expect(screen.getByText('pass 2 of 10')).toBeDefined();
+    expect(screen.getByText('Editing src/x.ts')).toBeDefined();
+    expect(screen.queryByText(/^quiet for/)).toBeNull();
+  });
+
+  it('shows the check a checking run is on', () => {
+    renderRow(
+      makeRun({
+        status: 'running',
+        finishedAt: null,
+        phase: 'checking',
+        phaseDetail: 'npm test, 2 of 3',
+      }),
+    );
+
+    expect(screen.getByText('Checking')).toBeDefined();
+    expect(screen.getByText('npm test, 2 of 3')).toBeDefined();
+  });
+
+  it('says how long the agent has been quiet past 5 minutes', () => {
+    renderRow(
+      makeRun({
+        status: 'running',
+        finishedAt: null,
+        phase: 'working',
+        lastActivityAt: '2026-01-10T10:08:00.000Z',
+      }),
+    );
+
+    expect(screen.getByText('quiet for 7m')).toBeDefined();
+  });
+
+  it('says why a queued run waits', () => {
+    renderRow(
+      makeRun({
+        status: 'queued',
+        startedAt: null,
+        finishedAt: null,
+        waitingFor: { reason: 'machine', limit: 3 },
+      }),
+    );
+
+    expect(screen.getByText('waiting for the machine cap (3 of 3 agents)')).toBeDefined();
+  });
+
   it('says when a paused run resumes', () => {
     renderRow(makeRun({ status: 'paused', finishedAt: null, resumesAt: null }));
 

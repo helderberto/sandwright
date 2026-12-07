@@ -1,0 +1,87 @@
+import { makeRun } from '@/test-support/make-run';
+
+import { phaseDetail, PHASE_LABELS, quietFor, waitText } from './run-progress';
+
+const now = Date.parse('2026-01-10T10:30:00.000Z');
+const minutesAgo = (minutes: number) => new Date(now - minutes * 60_000).toISOString();
+
+const working = makeRun({ status: 'running', finishedAt: null, phase: 'working' });
+
+describe('phaseDetail', () => {
+  it('gives the pass a working run is on', () => {
+    expect(phaseDetail({ ...working, currentPass: 2, maxIterations: 10 })).toBe('pass 2 of 10');
+  });
+
+  it('gives the check a checking run is on', () => {
+    expect(phaseDetail({ ...working, phase: 'checking', phaseDetail: 'npm test, 2 of 3' })).toBe(
+      'npm test, 2 of 3',
+    );
+  });
+
+  it('gives nothing while setting up', () => {
+    expect(phaseDetail({ ...working, phase: 'setup', currentPass: null })).toBeNull();
+  });
+
+  it('gives the pass of a running run recorded before phases were', () => {
+    expect(phaseDetail({ ...working, phase: null, currentPass: 1, maxIterations: 5 })).toBe(
+      'pass 1 of 5',
+    );
+  });
+});
+
+describe('PHASE_LABELS', () => {
+  it('names each phase', () => {
+    expect(PHASE_LABELS).toEqual({ setup: 'Setting up', working: 'Working', checking: 'Checking' });
+  });
+});
+
+describe('quietFor', () => {
+  it('says nothing while the agent printed in the last 5 minutes', () => {
+    expect(quietFor({ run: { ...working, lastActivityAt: minutesAgo(4) }, now })).toBeNull();
+  });
+
+  it('says how long the agent has been quiet past 5 minutes', () => {
+    expect(quietFor({ run: { ...working, lastActivityAt: minutesAgo(7) }, now })).toEqual({
+      text: 'quiet for 7m',
+      warning: false,
+    });
+  });
+
+  it('warns past half the idle limit', () => {
+    expect(quietFor({ run: { ...working, lastActivityAt: minutesAgo(16) }, now })).toEqual({
+      text: 'quiet for 16m, fails at 30m',
+      warning: true,
+    });
+  });
+
+  it.each([
+    ['checking', { phase: 'checking' as const }],
+    ['done', { status: 'done' as const }],
+    ['with no activity recorded', { lastActivityAt: null }],
+  ])('says nothing for a run %s', (_, change) => {
+    expect(
+      quietFor({ run: { ...working, lastActivityAt: minutesAgo(20), ...change }, now }),
+    ).toBeNull();
+  });
+});
+
+describe('waitText', () => {
+  it('says a run waits for a slot in its batch', () => {
+    expect(
+      waitText(makeRun({ status: 'queued', waitingFor: { reason: 'parallel', limit: 2 } })),
+    ).toBe('waiting for a slot (2 of 2 running in this batch)');
+  });
+
+  it('says a run waits for the machine cap', () => {
+    expect(
+      waitText(makeRun({ status: 'queued', waitingFor: { reason: 'machine', limit: 3 } })),
+    ).toBe('waiting for the machine cap (3 of 3 agents)');
+  });
+
+  it('says nothing for a run that waits for nothing, or has started', () => {
+    expect(waitText(makeRun({ status: 'queued', waitingFor: null }))).toBeNull();
+    expect(
+      waitText(makeRun({ status: 'running', waitingFor: { reason: 'machine', limit: 3 } })),
+    ).toBeNull();
+  });
+});
