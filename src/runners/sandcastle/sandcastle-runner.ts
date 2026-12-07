@@ -6,6 +6,7 @@ import { PASS_REASON, type Job, type Runner, type RunContext, type SandboxKind }
 import { asPlanLimit } from './claude-plan-limit.ts';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
+import { lintHookSettings } from './lint-hook.ts';
 import { runWithChecks } from './run-with-checks.ts';
 import { streamLogging } from './stream-logging.ts';
 import { sumUsage } from './sum-usage.ts';
@@ -60,7 +61,7 @@ export const toSandcastleOptions = (job: Job) => ({
   },
   agent: {
     extraArgs: job.skillsDir === null ? [] : ['--plugin-dir', job.skillsDir],
-    config: { permissions: { deny: ['Bash(git push:*)'] } },
+    config: { permissions: { deny: ['Bash(git push:*)'] }, ...lintHookSettings(job.checks) },
   },
   mounts: [
     ...(job.skillsDir === null ? [] : [job.skillsDir]),
