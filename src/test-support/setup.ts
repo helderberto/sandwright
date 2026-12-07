@@ -1,3 +1,9 @@
+import { checkNoTimersLeft } from './no-timers-left.ts';
+
 afterEach(() => {
-  vi.useRealTimers();
+  try {
+    checkNoTimersLeft();
+  } finally {
+    vi.useRealTimers();
+  }
 });

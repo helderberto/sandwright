@@ -59,7 +59,9 @@ describe('waitForResume', () => {
     await expect(readPause(path)).resolves.toMatchObject({ until: expect.any(String) });
     // The other waiter must stop before the fixture removes its folder.
     stop.abort(new Error('Test over'));
-    await Promise.allSettled(promises);
+    const outcomes = await Promise.allSettled(promises);
+    expect(outcomes.map(({ status }) => status).toSorted()).toEqual(['fulfilled', 'rejected']);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('stops waiting when the signal aborts', async ({ tempDir }) => {

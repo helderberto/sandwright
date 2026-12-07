@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 
 import { parseView, toQuery, type ViewState } from '@/lib/view-state';
 
+import { useSummaryWindow } from './use-summary-window';
+
 export type HistoryMode = 'push' | 'replace';
 
 const readView = (): ViewState => parseView(window.location.search);
@@ -34,5 +36,5 @@ export const useViewState = () => {
     setView(next);
   };
 
-  return [view, changeView] as const;
+  return [view, changeView, useSummaryWindow(view, changeView)] as const;
 };
