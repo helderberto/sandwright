@@ -1,0 +1,21 @@
+import { sessionSections } from './session-sections.ts';
+
+const issue = { number: 7, title: 'Add a flag' };
+
+describe('sessionSections', () => {
+  it('gives the issue, with its body, when the run works on one', () => {
+    expect(sessionSections({ issue, promptArgs: { ISSUE_BODY: 'It needs a flag.' } })).toEqual([
+      { title: 'The issue', text: '#7 Add a flag\n\nIt needs a flag.' },
+    ]);
+  });
+
+  it('gives the title alone when the body is missing', () => {
+    expect(sessionSections({ issue, promptArgs: {} })).toEqual([
+      { title: 'The issue', text: '#7 Add a flag' },
+    ]);
+  });
+
+  it('gives nothing for a run without an issue', () => {
+    expect(sessionSections({ issue: null, promptArgs: { ISSUE_BODY: 'x' } })).toEqual([]);
+  });
+});

@@ -1,4 +1,5 @@
 import { guardHooks } from '#/guards';
+import { SESSION_HOOK_DIR } from '#/session-hook';
 import { STOP_HOOK_DIR } from '#/stop-hook';
 import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-options.ts';
 
@@ -101,11 +102,12 @@ describe('toSandcastleOptions', () => {
     expect(options.agent.config).not.toHaveProperty('autoCompactEnabled');
   });
 
-  it('mounts the skills, the staged Claude home and the toolchain read-only', () => {
+  it('mounts the skills, the staged Claude home, the toolchain and the session hook read-only', () => {
     expect(options.mounts).toEqual([
       { hostPath: job.skillsDir, sandboxPath: job.skillsDir, readonly: true },
       { hostPath: job.claudeHome, sandboxPath: job.claudeHome, readonly: true },
       { hostPath: '/home/me/.asdf', sandboxPath: '/home/me/.asdf', readonly: true },
+      { hostPath: SESSION_HOOK_DIR, sandboxPath: SESSION_HOOK_DIR, readonly: true },
     ]);
   });
 
@@ -124,7 +126,11 @@ describe('toSandcastleOptions', () => {
     const bare = toSandcastleOptions({ ...job, skillsDir: null });
 
     expect(bare.agent.extraArgs).toEqual([]);
-    expect(bare.mounts.map(({ hostPath }) => hostPath)).toEqual([job.claudeHome, '/home/me/.asdf']);
+    expect(bare.mounts.map(({ hostPath }) => hostPath)).toEqual([
+      job.claudeHome,
+      '/home/me/.asdf',
+      SESSION_HOOK_DIR,
+    ]);
   });
 
   it("gives the sandbox the project's env, with the machine's secrets taking precedence", () => {
