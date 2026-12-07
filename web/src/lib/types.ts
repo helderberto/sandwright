@@ -1,6 +1,6 @@
-import type { RunBudget, RunOrigin, RunStatus, RunTriage } from '#/shared';
+import type { RunBudget, RunNote, RunOrigin, RunStatus, RunTriage } from '#/shared';
 
-export type { RunStatus };
+export type { RunNote, RunStatus };
 
 export type Sandbox = 'seatbelt' | 'bwrap';
 
@@ -132,6 +132,8 @@ export interface RunRecord {
   readonly proposal: string | null;
   // How many of its new tests failed on the default branch. Null when that step was skipped.
   readonly failFirst: { readonly failed: number; readonly total: number } | null;
+  // The note a continue gave, for the next pass. Null without one.
+  readonly note: RunNote | null;
   // The latest handoff note, and the check that failed the latest pass. Agent text: untrusted.
   readonly handoff: {
     readonly note: string;
