@@ -1,0 +1,1 @@
+Every dashboard view has an address: the project, tab, search and open run live in the URL. A reload keeps the view, Back and Forward move through it, and a link opens the same view elsewhere, your phone included. A link to a project with no runs says so, with a link to all projects.
