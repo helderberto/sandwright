@@ -34,4 +34,11 @@ describe('RunRow', () => {
 
     expect(screen.queryByText(/^pass \d/)).toBeNull();
   });
+
+  it('says when a paused run resumes', () => {
+    renderRow(makeRun({ status: 'paused', finishedAt: null, resumesAt: null }));
+
+    expect(screen.getByText('Plan limit reached, tries again every 15 minutes')).toBeDefined();
+    expect(screen.getAllByText('Paused').length).toBeGreaterThan(0);
+  });
 });
