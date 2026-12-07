@@ -22,6 +22,12 @@ export interface CliArgs {
   readonly keepAwake: false | null;
   // An existing branch to work on instead of a new one, for a single task.
   readonly branch: string | null;
+  // With --triage, a triage pass labels issues before the ready ones are read.
+  readonly triage: boolean;
+  // Open pull requests to adopt, with --pr.
+  readonly pulls: readonly number[] | null;
+  // Adopt an open pull request from any branch, not only sandwright/ ones.
+  readonly adoptAny: boolean;
 }
 
 export interface RunPlan extends RunDefaults {
@@ -37,6 +43,13 @@ export interface IssueRef {
   readonly number: number;
   readonly title: string;
   readonly url?: string;
+}
+
+// An open pull request a run works on, pushing to its branch instead of opening a new one.
+export interface PullRef {
+  readonly number: number;
+  readonly url: string;
+  readonly branch: string;
 }
 
 export interface Job {
@@ -58,6 +71,8 @@ export interface Job {
   readonly sandbox: SandboxKind;
   readonly promptArgs: Readonly<Record<string, string>>;
   readonly issue: IssueRef | null;
+  // The open pull request it adopted, whose branch it works on, or null for a fresh branch.
+  readonly pull: PullRef | null;
 }
 
 export interface Usage {
@@ -75,6 +90,9 @@ export interface Outcome {
 }
 
 export type Runner = (job: Job, signal: AbortSignal) => Promise<Outcome>;
+
+// One agent pass on a prompt, in the job's sandbox. Resolves to what the agent printed.
+export type Asker = (request: { job: Job; prompt: string }, signal: AbortSignal) => Promise<string>;
 
 export interface ToolchainAccess {
   readonly env: Readonly<Record<string, string>>;

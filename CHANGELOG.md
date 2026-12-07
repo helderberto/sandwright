@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-07
+
+### Added
+
+- `sandwright triage` labels the issues an agent can finish, so you no longer read and label each one. For every open issue without `agent-ready` or `hitl`, an agent in the sandbox judges it against the rules in the docs, and sandwright labels it `agent-ready` or `hitl`, or comments on what's missing. Only your issues, and those by logins in `triage.trustedAuthors` in `.sandwright/config.json`, get a label: anyone else's get a comment suggesting one. `--dry-run` prints the decisions without touching GitHub, and `sandwright run --issues --triage` triages before picking the ready issues.
+
+## [0.17.0] - 2026-12-07
+
+### Added
+
+- A `sandwright` skill answers common questions about your runs in one ask: `status`, what needs me, why a run or issue failed, review a run against its issue, and triage issues into `agent-ready` or `hitl`. Agents that load Agent Skills read it from `skills/sandwright/`. `sandwright mcp` serves the same asks as MCP prompts, so any MCP client gets them with nothing to install. [docs/mcp.md](./docs/mcp.md) shows how each agent gets them.
+
+## [0.16.0] - 2026-12-07
+
+### Added
+
+- The dashboard's Appearance menu picks a palette: Workshop, as before, or Graphite, neutral greys with one blue accent. It follows System, Light or Dark, and lasts across reloads.
+
+## [0.15.0] - 2026-12-07
+
+### Added
+
+- Issue runs pick up a stalled pull request instead of starting over. Before starting an issue, sandwright looks for an open pull request that closes it, from a `sandwright/` branch, or any branch with `--adopt-any`. The run works on that branch, and its prompt holds the pull request's commits, a diff summary, failing checks with the end of their logs, conflicts with the default branch, and unresolved review comments. Comments from people without write access are framed as untrusted. When the run finishes, sandwright pushes to the same branch, comments with what changed, and merges under the usual rules. No second pull request is opened for the issue.
+- `sandwright run --pr 686 687` picks up the pull requests you name, whether or not their issues are labelled. It refuses one that doesn't exist, is closed, comes from a fork or closes no issue, and says why.
+
+## [0.14.0] - 2026-12-07
+
+### Added
+
+- `sandwright status` watches runs live in your terminal, for SSH and terminal-only setups. It shows recent runs grouped by batch, newest first, with status, task, repo, branch, time and commits, and redraws in place as they change. Press `q` or Ctrl-C to quit. Runs that need you are marked `!` and shown in red, and `NO_COLOR` turns colour off. A narrow terminal drops columns rather than wrapping. `sandwright status --once` prints the table as plain text and exits, for scripts.
+
 ## [0.13.0] - 2026-12-07
 
 ### Changed
@@ -173,7 +204,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.13.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/helderberto/sandwright/compare/v0.17.0...v0.18.0
+[0.17.0]: https://github.com/helderberto/sandwright/compare/v0.16.0...v0.17.0
+[0.16.0]: https://github.com/helderberto/sandwright/compare/v0.15.0...v0.16.0
+[0.15.0]: https://github.com/helderberto/sandwright/compare/v0.14.0...v0.15.0
+[0.14.0]: https://github.com/helderberto/sandwright/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/helderberto/sandwright/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/helderberto/sandwright/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/helderberto/sandwright/compare/v0.10.1...v0.11.0

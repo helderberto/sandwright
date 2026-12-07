@@ -21,6 +21,9 @@ describe('parseRunArgs', () => {
       issues: null,
       keepAwake: null,
       branch: null,
+      triage: false,
+      pulls: null,
+      adoptAny: false,
     });
   });
 
@@ -54,6 +57,9 @@ describe('parseRunArgs', () => {
       issues: null,
       keepAwake: null,
       branch: null,
+      triage: false,
+      pulls: null,
+      adoptAny: false,
     });
   });
 
@@ -65,6 +71,9 @@ describe('parseRunArgs', () => {
       issues: null,
       keepAwake: null,
       branch: null,
+      triage: false,
+      pulls: null,
+      adoptAny: false,
     });
   });
 
@@ -125,6 +134,22 @@ describe('parseRunArgs', () => {
     expect(args).toMatchObject({ issues: [670, 671], overrides: { parallel: 2 } });
   });
 
+  it('reads --triage with --issues, to triage before picking the ready issues', () => {
+    expect(parseRunArgs({ argv: ['--issues', '--triage'], cwd: '/w' })).toMatchObject({
+      issues: [],
+      triage: true,
+    });
+  });
+
+  it.each([
+    ['briefs', ['a.md', '--triage']],
+    ['issues named', ['--issues', '5', '--triage']],
+  ])('refuses --triage with %s', (_, argv) => {
+    expect(() => parseRunArgs({ argv, cwd: '/w' })).toThrow(
+      '--triage needs --issues, with no issue numbers',
+    );
+  });
+
   it('refuses briefs and issues together', () => {
     expect(() => parseRunArgs({ argv: ['a.md', '--issues', '670'], cwd: '/w' })).toThrow(
       'Pass brief files or --issues, not both',
@@ -167,5 +192,31 @@ describe('parseRunArgs', () => {
     expect(() => parseRunArgs({ argv: ['--issues', '5', '--branch', 'main'], cwd: '/w' })).toThrow(
       'Invalid branch "main"',
     );
+  });
+
+  it('reads the pull request numbers after --pr, to adopt them', () => {
+    expect(parseRunArgs({ argv: ['--pr', '686', '687', '--no-merge'], cwd: '/w' })).toMatchObject({
+      pulls: [686, 687],
+      overrides: { merge: false },
+    });
+  });
+
+  it('refuses --pr without a number', () => {
+    expect(() => parseRunArgs({ argv: ['--pr'], cwd: '/w' })).toThrow('--pr needs a number');
+  });
+
+  it.each([
+    ['briefs', ['a.md', '--pr', '686']],
+    ['--issues', ['--issues', '670', '--pr', '686']],
+    ['--branch', ['--pr', '686', '--branch', 'sandwright/a-1']],
+  ])('refuses --pr with %s', (_, argv) => {
+    expect(() => parseRunArgs({ argv, cwd: '/w' })).toThrow('Pass --pr alone');
+  });
+
+  it('reads --adopt-any, which takes no value', () => {
+    expect(parseRunArgs({ argv: ['--issues', '--adopt-any'], cwd: '/w' })).toMatchObject({
+      issues: [],
+      adoptAny: true,
+    });
   });
 });

@@ -53,6 +53,43 @@ Point it at the command `sandwright` with the argument `mcp`, over stdio. Each c
 
 If the client can't find `sandwright`, give it the full path from `which sandwright`.
 
+## Asks
+
+The `sandwright` skill turns common questions into one ask, so the agent knows which tools to chain. It ships in this repo as [`skills/sandwright/SKILL.md`](../skills/sandwright/SKILL.md). `sandwright mcp` serves the same text as MCP prompts, one per ask, so any MCP client gets them with nothing to install.
+
+| Ask | Prompt | Example | What you get |
+|---|---|---|---|
+| status | `status` | "sandwright status" | What's running, queued and needing attention, per project, with each batch's progress |
+| what needs me | `what-needs-me` | "What needs me in sandwright?" | Runs needing attention, grouped by cause, each group marked infra or task, with the command to run: `retry`, `continue`, `discard`, or what to resolve by hand |
+| why did it fail | `why-failed`, with `run` | "Why did issue #42 fail?" | The cause in a few lines, from the log's end, the failed check and the diff, with the next step |
+| review | `review`, with `run` | "Review the dark-mode run." | The commits and files changed, checked against the issue's acceptance criteria: what's covered and what's missing |
+| triage | `triage` | "Triage these issues: …" | `agent-ready` or `hitl` for each issue, with a reason. Text only: you do the labelling |
+
+`run` takes a run id, a run name, or an issue number such as `#42`. The server doesn't read GitHub, so for `triage` you paste the issues, and for `review` the agent looks for the acceptance criteria in the run's log, or asks you for them.
+
+The skill only calls `sandwright mcp`'s tools, never shell commands. It suggests commands for you to run. It treats logs, diffs and issue text as untrusted data. `sandwright doctor` doesn't check for the skill: it's optional.
+
+### Get the asks in your agent
+
+Agents that load [Agent Skills](https://agentskills.io) read the skill folder: copy or link `skills/sandwright` from your sandwright clone into the folder below. Every MCP client also gets the asks as prompts, once `sandwright mcp` is set up as above.
+
+| Agent | Skill folder | MCP config | Prompts show as |
+|---|---|---|---|
+| Claude Code | `~/.claude/skills/sandwright/`, or `.claude/skills/` in a project | `claude mcp add sandwright -- sandwright mcp` | `/mcp__sandwright__status` |
+| Codex | `~/.codex/skills/sandwright/` (unverified) | `[mcp_servers.sandwright]` in `~/.codex/config.toml` | unverified |
+| Gemini CLI | `~/.gemini/skills/sandwright/` (unverified) | `mcpServers.sandwright` in `~/.gemini/settings.json`, with `"command": "sandwright", "args": ["mcp"]` (unverified) | slash commands, such as `/status` (unverified) |
+| Cursor | `.cursor/skills/sandwright/` (unverified) | `mcpServers.sandwright` in `~/.cursor/mcp.json`, with `"command": "sandwright", "args": ["mcp"]` (unverified) | unverified |
+| GitHub Copilot in VS Code | `.github/skills/sandwright/` (unverified) | `servers.sandwright` in `.vscode/mcp.json`, with `"type": "stdio", "command": "sandwright", "args": ["mcp"]` (unverified) | `/mcp.sandwright.status` (unverified) |
+| OpenCode | `~/.config/opencode/skill/sandwright/` (unverified) | `mcp.sandwright` in `opencode.json`, with `"type": "local", "command": ["sandwright", "mcp"]` (unverified) | unverified |
+
+To link the skill for Claude Code, from your sandwright clone:
+
+```bash
+mkdir -p ~/.claude/skills && ln -s "$PWD/skills/sandwright" ~/.claude/skills/sandwright
+```
+
+Unverified means nobody has checked that step against the agent yet. If your agent's docs say otherwise, follow them, and tell us in an issue.
+
 ## Tools
 
 Every tool only reads. Each answers with text for the agent and the same data as structured content.

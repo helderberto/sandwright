@@ -1,6 +1,6 @@
 {
   "name": "sandwright",
-  "version": "0.13.0",
+  "version": "0.18.0",
   "private": true,
   "description": "Run coding agents on your tasks in parallel, each in its own sandbox, worktree and branch",
   "keywords": [
@@ -43,7 +43,7 @@
     "hooks:install": "lefthook install",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:web": "vitest run --project web --project web-components",
+    "test:web": "vitest run --project web --project web-dom",
     "dashboard:dev": "vite web",
     "dashboard:build": "vite build web"
   },
@@ -60,6 +60,7 @@
     "@helderberto/vitest-config": "0.1.0",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.14",
     "@types/node": "26.6.11",
@@ -72,7 +73,7 @@
     "clsx": "2.1.1",
     "eslint": "10.16.0",
     "eslint-import-resolver-typescript": "4.4.5",
-    "happy-dom": "21.0.4",
+    "jsdom": "31.0.1",
     "lefthook": "2.2.4",
     "lucide-react": "1.88.0",
     "prettier": "3.10.2",

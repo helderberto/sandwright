@@ -78,13 +78,21 @@ const parseEnv = (value: unknown): Readonly<Record<string, string>> =>
     }),
   );
 
+const parseTriage = (value: unknown) => {
+  const raw = asRecord({ file: PROJECT_FILE, path: 'triage', value });
+  rejectUnknownKeys({ file: PROJECT_FILE, raw, allowed: ['trustedAuthors'] });
+  return {
+    trustedAuthors: parseList({ path: 'triage.trustedAuthors', value: raw.trustedAuthors }),
+  };
+};
+
 export const parseProjectConfig = (value: unknown): ProjectConfig => {
   rejectAccessWidening(value);
   const raw = asRecord({ file: PROJECT_FILE, path: '', value });
   rejectUnknownKeys({
     file: PROJECT_FILE,
     raw,
-    allowed: ['setup', 'checks', 'copyToWorktree', 'env', 'defaults'],
+    allowed: ['setup', 'checks', 'copyToWorktree', 'env', 'defaults', 'triage'],
   });
   return {
     setup: parseList({ path: 'setup', value: raw.setup }),
@@ -93,5 +101,6 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
     copyToWorktree: parseRepoPaths(raw.copyToWorktree),
     env: parseEnv(raw.env),
     defaults: parseDefaults({ file: PROJECT_FILE, value: raw.defaults }),
+    triage: parseTriage(raw.triage),
   };
 };

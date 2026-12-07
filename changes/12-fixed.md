@@ -1,0 +1,1 @@
+- `stop --batch` no longer lets a queued run start when its stop request arrives just as the run before it ends.

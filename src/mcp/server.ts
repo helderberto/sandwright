@@ -2,7 +2,9 @@ import type { Readable, Writable } from 'node:stream';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import type { Skill } from '#/skill';
 import { READ_ONLY, SERVER_INSTRUCTIONS, SERVER_NAME } from './constants.ts';
+import { skillPrompts } from './prompts.ts';
 import { TOOLS } from './tools.ts';
 import type { McpDeps, ToolResult } from './types.ts';
 
@@ -14,7 +16,13 @@ const toCallResult = (result: ToolResult): CallToolResult => ({
     : { structuredContent: { ...result.structuredContent } }),
 });
 
-export const createMcpServer = ({ deps, version }: { deps: McpDeps; version: string }) => {
+interface ServerOptions {
+  readonly deps: McpDeps;
+  readonly version: string;
+  readonly skill: Skill;
+}
+
+export const createMcpServer = ({ deps, version, skill }: ServerOptions) => {
   const server = new McpServer(
     { name: SERVER_NAME, version },
     { instructions: SERVER_INSTRUCTIONS },
@@ -34,6 +42,11 @@ export const createMcpServer = ({ deps, version }: { deps: McpDeps; version: str
   server.registerTool('doctor', { ...TOOLS.doctor, annotations: READ_ONLY }, async (input) =>
     toCallResult(await TOOLS.doctor.handler({ input, deps })),
   );
+  skillPrompts(skill).forEach(({ name, title, description, argsSchema, text }) => {
+    server.registerPrompt(name, { title, description, argsSchema }, (args) => ({
+      messages: [{ role: 'user', content: { type: 'text', text: text(args) } }],
+    }));
+  });
   return server;
 };
 
@@ -42,15 +55,17 @@ export const createMcpServer = ({ deps, version }: { deps: McpDeps; version: str
 export const serveStdio = async ({
   deps,
   version,
+  skill,
   stdin = process.stdin,
   stdout = process.stdout,
 }: {
   deps: McpDeps;
   version: string;
+  skill: Skill;
   stdin?: Readable;
   stdout?: Writable;
 }) => {
-  const server = createMcpServer({ deps, version });
+  const server = createMcpServer({ deps, version, skill });
   const drained = new Promise<void>((resolve) => {
     process.once('beforeExit', () => resolve());
   });

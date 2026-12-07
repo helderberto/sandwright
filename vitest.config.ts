@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 
 import { nodeApp } from '@helderberto/vitest-config/node-app';
+import { reactApp } from '@helderberto/vitest-config/react-app';
 import { defineConfig, mergeConfig } from 'vitest/config';
 
 export default mergeConfig(
@@ -35,9 +36,10 @@ export default mergeConfig(
           extends: true,
           resolve: { alias: { '@': fileURLToPath(new URL('./web/src', import.meta.url)) } },
           test: {
-            name: 'web-components',
+            name: 'web-dom',
             include: ['web/src/**/*.test.tsx'],
-            environment: 'happy-dom',
+            environment: reactApp.test?.environment,
+            setupFiles: reactApp.test?.setupFiles,
           },
         },
       ],

@@ -5,11 +5,13 @@ export { isSandwrightBranch } from './is-sandwright-branch.ts';
 export { redact } from './redact.ts';
 export { redactRecord } from './redact-record.ts';
 export type {
+  Asker,
   CliArgs,
   IssueRef,
   Job,
   LineageKind,
   Outcome,
+  PullRef,
   Runner,
   RunBase,
   RunBatch,

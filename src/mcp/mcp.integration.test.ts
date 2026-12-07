@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { writeRunRecord } from '#/run-state';
+import { readSkill } from '#/skill';
 import { fakeRun, it } from '#/test-support';
 import { UNTRUSTED_NOTICE } from './constants.ts';
 
@@ -130,6 +131,30 @@ describe('sandwright mcp', () => {
         truncated: false,
       });
       expect(missing.isError).toBe(true);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('serves one prompt per ask, built from the shipped skill', async ({ tempDir }) => {
+    const skill = await readSkill();
+    const client = await connect(tempDir);
+
+    try {
+      const { prompts } = await client.listPrompts();
+      const answers = await Promise.all(
+        skill.asks.map(({ name }) => client.getPrompt({ name, arguments: { run: '#42' } })),
+      );
+
+      expect(prompts.map(({ name }) => name)).toEqual(skill.asks.map(({ name }) => name));
+      answers.forEach(({ messages }, index) => {
+        expect(messages[0]?.content).toMatchObject({
+          text: expect.stringContaining(skill.preamble),
+        });
+        expect(messages[0]?.content).toMatchObject({
+          text: expect.stringContaining(skill.asks[index]?.body ?? 'missing ask'),
+        });
+      });
     } finally {
       await client.close();
     }

@@ -1,0 +1,48 @@
+import { DEFAULT_PALETTE, PALETTES, paletteCss, paletteSwatch, parsePalette } from './palettes';
+
+const workshop = PALETTES.find((palette) => palette.id === 'workshop');
+const tokens = Object.keys(workshop?.light ?? {}).toSorted();
+
+describe('PALETTES', () => {
+  it('starts with Workshop, then Graphite', () => {
+    expect(PALETTES.map((palette) => palette.name)).toEqual(['Workshop', 'Graphite']);
+  });
+
+  it('defines the Workshop tokens', () => {
+    expect(tokens).toContain('background');
+    expect(tokens).toContain('status-failed');
+  });
+
+  it.each(PALETTES)('$name defines every Workshop token in light and dark', (palette) => {
+    expect(Object.keys(palette.light).toSorted()).toEqual(tokens);
+    expect(Object.keys(palette.dark).toSorted()).toEqual(tokens);
+  });
+});
+
+describe('parsePalette', () => {
+  it('reads a known palette', () => {
+    expect(parsePalette('graphite')).toBe('graphite');
+    expect(parsePalette('workshop')).toBe('workshop');
+  });
+
+  it('falls back to Workshop for unknown, empty or missing values', () => {
+    expect(DEFAULT_PALETTE).toBe('workshop');
+    expect(parsePalette('sepia')).toBe('workshop');
+    expect(parsePalette('')).toBe('workshop');
+    expect(parsePalette(null)).toBe('workshop');
+  });
+});
+
+describe('paletteSwatch', () => {
+  it('shows a palette by its ground, surface, accent and text', () => {
+    expect(paletteSwatch('workshop')).toEqual(['#f4eee6', '#fbf8f3', '#a84f2b', '#1e1a17']);
+  });
+});
+
+describe('paletteCss', () => {
+  it('selects each palette by the root attribute, with light and dark values', () => {
+    const css = paletteCss();
+    expect(css).toContain(':root[data-palette="graphite"]');
+    expect(css).toContain('--background: light-dark(#f4eee6, #1e1a17);');
+  });
+});
