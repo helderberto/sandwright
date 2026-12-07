@@ -6,10 +6,12 @@ import { DOCTOR_HINT, isSetupError } from '#/doctor';
 import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
+import { pausePath } from '#/pause';
 import { parseRunArgs } from '#/plan';
 import { batchRunIdsSync, createSaveRecord, pruneRunRecords } from '#/run-state';
 import { createSandcastleAsker, createSandcastleRunner } from '#/runners';
 import { formatSummary } from '#/summary';
+import { agentLogin } from './agent-env.ts';
 import { enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
@@ -119,6 +121,13 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     controlDir: MACHINE_PATHS.controlDir,
     landing: { tools, secrets: Object.values(secrets), merge: plan.merge },
     slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
+    pause: {
+      path: pausePath({
+        dir: MACHINE_PATHS.pausesDir,
+        agent: 'claude',
+        login: agentLogin(secrets),
+      }),
+    },
   };
   const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
   if (cli.watch) {

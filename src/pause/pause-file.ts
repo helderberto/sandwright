@@ -77,7 +77,7 @@ export const claimProbe = async ({
 // A run that started after the pause began got through, so the limit has reset.
 export const clearPause = async ({ path, startedAt }: { path: string; startedAt: Date }) => {
   const pause = await readPause(path);
-  if (pause === null || Date.parse(pause.since) > startedAt.getTime()) {
+  if (pause === null || Date.parse(pause.since) >= startedAt.getTime()) {
     return;
   }
   const markers = (await readdir(dirname(path))).filter((name) =>

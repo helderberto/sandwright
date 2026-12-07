@@ -53,6 +53,7 @@ describe('runItems', () => {
         controlDir: join(tempDir, 'control'),
         landing: { tools: { gh: fakeExec({}), git: fakeExec({}) }, secrets: [], merge: false },
         slots: { dir: join(tempDir, 'slots'), max: null },
+        pause: { path: join(tempDir, 'pauses', 'claude.json') },
       },
     });
 

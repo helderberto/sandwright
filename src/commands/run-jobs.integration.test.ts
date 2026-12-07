@@ -82,6 +82,7 @@ const runIn = async ({
     save,
     control: { dir, since, intervalMs },
     slots,
+    pause: { path: join(dir, 'pauses', 'claude.json') },
   });
   return { tracked, saved: save.mock.calls.map(([record]) => record) };
 };

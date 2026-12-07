@@ -135,6 +135,7 @@ After a run:
   Run state: ~/.local/state/sandwright/runs/, read by sandwright dashboard
   Control: ~/.local/state/sandwright/control/, stop requests and start locks for runs
   Slots: ~/.local/state/sandwright/slots/, one per agent running when maxAgents caps them.
+  Pauses: ~/.local/state/sandwright/pauses/, the agent's plan limit and when it resets.
   A run waits queued until both --parallel and maxAgents allow it.
   Each run's checks, by default the project's typecheck and test scripts, run in its sandbox
   when the agent says it's done, and a failure goes back to the agent for another pass.
@@ -162,6 +163,8 @@ export const MACHINE_PATHS = {
   controlDir: join(home, '.local', 'state', 'sandwright', 'control'),
   // One file per agent running, across every batch, when maxAgents caps them.
   slotsDir: join(home, '.local', 'state', 'sandwright', 'slots'),
+  // One file per agent and login while its plan limit pauses runs, across every batch.
+  pausesDir: join(home, '.local', 'state', 'sandwright', 'pauses'),
 } as const;
 
 // How often --watch checks GitHub for ready issues, without --poll.
