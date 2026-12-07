@@ -1,19 +1,14 @@
-import { checksPrompt, failedChecksPrompt } from './checks-prompt.ts';
+import { checksPrompt, failedCheckLines, failureOutput } from './checks-prompt.ts';
 
 const TASK = 'Add a Development section to the README. Print <promise>COMPLETE</promise>.';
 
-describe('failedChecksPrompt', () => {
+describe('failedCheckLines', () => {
   const prompt = (output: string) =>
-    failedChecksPrompt({
-      task: TASK,
-      checks: ['npm test'],
-      failure: { command: 'npm test', exitCode: 1, output },
-    });
+    failedCheckLines({ command: 'npm test', exitCode: 1, output }).join('\n');
 
-  it('repeats the task, then names the failed command and the end of its output', () => {
+  it('names the failed command and the end of its output', () => {
     const text = prompt('line 1\nFAIL src/a.test.ts');
 
-    expect(text.startsWith(TASK)).toBe(true);
     expect(text).toContain('`npm test` exited with 1');
     expect(text).toContain('FAIL src/a.test.ts');
     expect(text).toContain("Don't skip, weaken or delete");
@@ -69,12 +64,10 @@ describe('checksPrompt', () => {
   });
 });
 
-describe('failedChecksPrompt, for a secret', () => {
-  const text = failedChecksPrompt({
-    task: TASK,
-    checks: ['npm test'],
-    failure: { command: 'secret scan', file: 'src/a.test.ts', line: 6 },
-  });
+describe('failedCheckLines, for a secret', () => {
+  const text = failedCheckLines({ command: 'secret scan', file: 'src/a.test.ts', line: 6 }).join(
+    '\n',
+  );
 
   it('names the file and line, and asks for a fake built from parts', () => {
     expect(text).toContain('`src/a.test.ts:6` adds what looks like a secret');
@@ -82,5 +75,25 @@ describe('failedChecksPrompt, for a secret', () => {
       "build it from parts, such as `['sk', 'live', 'f'.repeat(24)].join('_')`",
     );
     expect(text).not.toContain('exited with');
+  });
+});
+
+describe('failureOutput', () => {
+  it("keeps the end of a command's output", () => {
+    const output = Array.from({ length: 300 }, (_, i) => `line ${i}`).join('\n');
+
+    expect(failureOutput({ command: 'npm test', exitCode: 1, output })).toMatch(/^line 180\n/);
+  });
+
+  it('says where a secret was found, never the secret', () => {
+    expect(failureOutput({ command: 'secret scan', file: 'src/a.ts', line: 6 })).toBe(
+      'src/a.ts:6 adds what looks like a secret',
+    );
+  });
+
+  it('names the tests that pass without the change', () => {
+    expect(
+      failureOutput({ command: 'new tests fail without the change', passing: ['a.test.ts'] }),
+    ).toBe('These tests pass without the change: a.test.ts');
   });
 });

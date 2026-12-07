@@ -1,4 +1,5 @@
 import { STOP_REASON, takeStopRequests, watchControl } from '#/actions';
+import { afterPlanLimit } from './earlier-for.ts';
 import { runPastLimits, waitForResume, type PauseGate } from '#/pause';
 import { runPool } from '#/pool';
 import { trackRun, type SaveRecord, type TrackedRun } from '#/run-state';
@@ -75,8 +76,8 @@ export const runJobs = async ({
           },
           () =>
             trackRun({ record, save, signal: jobSignal }, (trackers, track) =>
-              runPastLimits({ gate: pause, signal: jobSignal, track }, () =>
-                runner(job, { signal: jobSignal, ...trackers }),
+              runPastLimits({ gate: pause, signal: jobSignal, track }, (resumed) =>
+                runner(resumed ? afterPlanLimit(job) : job, { signal: jobSignal, ...trackers }),
               ),
             ),
         );

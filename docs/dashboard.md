@@ -40,6 +40,7 @@ It publishes a run only when you approve it over its reviewer. On this machine o
   - **Links:** its issue, its pull request once it exists, and its worktree path with a copy button.
   - **Work so far:** each commit's subject, and the files changed and lines added and removed, against the branch the run started from. It refreshes while the run is running.
   - **Batch:** the run's place in its batch, as in "2 of 8", whether it merges when its checks pass or waits for review, the batch's budget left, and the run it retries or continues, which opens on click.
+  - **Handoff note:** the latest [handoff note](./concepts.md#handoff-note) its agents left for the next one. It's agent text: shown as plain, untrusted text, never as HTML, and masked like the log.
   - **Details:** its branch, repo, brief and log paths, model, times and process, and the tokens its agent used, when the agent reports them.
   - **Phases:** each phase the run went through, and how long it took.
   - **Passes:** each time the agent was started, with why: the first pass, a check that failed, the reviewer's findings, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output or the findings. Prompts are masked like the log.

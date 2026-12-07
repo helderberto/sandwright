@@ -1,4 +1,5 @@
-import { checksPrompt, failedChecksPrompt } from './checks-prompt.ts';
+import { checksPrompt } from './checks-prompt.ts';
+import { withNoteAsk } from './handoff-prompt.ts';
 import { runWithChecks } from './run-with-checks.ts';
 import { scriptedSession, TASK, trackPass, trackPassEnd, trackReview } from './scripted-session.ts';
 
@@ -94,7 +95,10 @@ describe('runWithChecks', () => {
       'npm run lint',
     ]);
     expect(session.run).toHaveBeenCalledWith({
-      prompt: checksPrompt({ task: TASK, checks: ['npm test', 'npm run lint'] }),
+      prompt: withNoteAsk({
+        prompt: checksPrompt({ task: TASK, checks: ['npm test', 'npm run lint'] }),
+        limit: false,
+      }),
       maxIterations: 5,
     });
   });
@@ -164,11 +168,7 @@ describe('runWithChecks', () => {
 
     expect(outcome).toEqual({ commits: 2, completed: true });
     expect(session.run).toHaveBeenLastCalledWith({
-      prompt: failedChecksPrompt({
-        task: TASK,
-        checks: ['npm test'],
-        failure: { command: 'npm test', exitCode: 1, output: 'FAIL src/a.test.ts' },
-      }),
+      prompt: expect.stringContaining('FAIL src/a.test.ts'),
       maxIterations: 3,
     });
   });

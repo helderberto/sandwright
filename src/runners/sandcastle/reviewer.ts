@@ -1,4 +1,4 @@
-import type { Review } from '#/shared';
+import { HANDOFF_NOTE, type Review } from '#/shared';
 import { parseReview } from './parse-review.ts';
 import { reviewerPrompt } from './review-prompt.ts';
 
@@ -19,6 +19,7 @@ export const reviewDiffCommand = (base: string) =>
     'git diff --no-ext-diff --no-textconv --no-color',
     `"$(git merge-base HEAD "$(git symbolic-ref --quiet refs/remotes/origin/HEAD || echo main)" 2>/dev/null || echo ${base})"`,
     'HEAD',
+    `-- . ':(exclude)${HANDOFF_NOTE}'`,
   ].join(' ');
 
 const AGENTS_COMMAND = 'cat AGENTS.md 2>/dev/null || true';

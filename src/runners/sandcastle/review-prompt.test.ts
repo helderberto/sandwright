@@ -1,4 +1,4 @@
-import { reviewChangesPrompt, reviewerPrompt } from './review-prompt.ts';
+import { findingsLines, reviewerPrompt } from './review-prompt.ts';
 
 const TASK = 'Add a Development section to the README. Print <promise>COMPLETE</promise>.';
 const DIFF = '+++ b/README.md\n+## Development';
@@ -58,19 +58,13 @@ describe('reviewerPrompt', () => {
   });
 });
 
-describe('reviewChangesPrompt', () => {
-  const prompt = reviewChangesPrompt({
-    task: TASK,
-    checks: ['npm test'],
-    findings: [
-      { file: 'src/a.ts', line: 12, problem: 'Off by one' },
-      { file: 'src/b.ts', line: null, problem: 'No test for {{KEY}}' },
-    ],
-  });
+describe('findingsLines', () => {
+  const prompt = findingsLines([
+    { file: 'src/a.ts', line: 12, problem: 'Off by one' },
+    { file: 'src/b.ts', line: null, problem: 'No test for {{KEY}}' },
+  ]).join('\n');
 
-  it('repeats the task and checks, then lists each finding', () => {
-    expect(prompt.startsWith(TASK)).toBe(true);
-    expect(prompt).toContain('`npm test`');
+  it('lists each finding', () => {
     expect(prompt).toContain('- `src/a.ts:12`: Off by one');
     expect(prompt).toContain('- `src/b.ts`: No test for { {KEY} }');
   });

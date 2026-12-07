@@ -95,6 +95,7 @@ export const queuedRecord = ({
   reviewModel: job.review ? job.reviewModel : null,
   proposal: null,
   failFirst: null,
+  handoff: null,
 });
 
 export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord =>

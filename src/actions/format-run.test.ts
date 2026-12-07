@@ -36,4 +36,34 @@ describe('formatRun', () => {
       '  timeout-minutes: 30',
     ]);
   });
+
+  it("shows the latest handoff note as the agent's, masked", () => {
+    const token = ['sk', 'live', 'f'.repeat(24)].join('_');
+    const lines = formatRun({
+      ...record,
+      handoff: { note: `## Next\n\nRotate ${token}`, failedCheck: null },
+    });
+
+    expect(lines.slice(-5)).toEqual([
+      '',
+      'Handoff note, written by the agent, not checked:',
+      '## Next',
+      '',
+      'Rotate ***',
+    ]);
+  });
+
+  it('shows the note before the proposal', () => {
+    const lines = formatRun({
+      ...record,
+      handoff: { note: 'Next.', failedCheck: null },
+      proposal: 'Set it.',
+    });
+
+    expect(lines.indexOf('Next.')).toBeLessThan(lines.indexOf('Set it.'));
+  });
+
+  it('shows no note section for a run without one', () => {
+    expect(formatRun({ ...record, handoff: { note: '', failedCheck: null } })).toHaveLength(5);
+  });
 });

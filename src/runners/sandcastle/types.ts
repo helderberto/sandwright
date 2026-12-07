@@ -31,6 +31,8 @@ export interface CheckSession {
   // The run's new and changed test files, each run on the default branch's code.
   readonly failFirst: () => Promise<readonly TestOnBase[]>;
   readonly handoff: () => Promise<HandoffState>;
+  // Removes the handoff note from the branch, so it never merges.
+  readonly dropNote: () => Promise<void>;
 }
 
 export interface TestOnBase {

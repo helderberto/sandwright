@@ -4,6 +4,7 @@ import type { RunBudget } from './cause-types.ts';
 import type { RunWait } from './wait-types.ts';
 import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 import type { ContextLimit, RunPass } from './pass-types.ts';
+import type { Earlier, RunHandoff } from './handoff-types.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
@@ -103,6 +104,8 @@ export interface Job {
   readonly findings?: readonly ReviewFinding[];
   readonly failFirst: FailFirst | null;
   readonly contextLimit?: ContextLimit;
+  // What the run or attempt before this one left. Absent for a task's first run.
+  readonly earlier?: Earlier;
 }
 
 export interface Usage {
@@ -244,6 +247,9 @@ export interface RunRecord {
   readonly proposal: string | null;
   // The fail-first step's last result. Null when it was skipped, and in records written before it.
   readonly failFirst: FailFirstResult | null;
+  // The latest handoff note, and the check that failed the latest pass. Agent text: untrusted.
+  // Null before the first pass ends, and in records written before handoff notes were.
+  readonly handoff: RunHandoff | null;
 }
 
 // One earlier try at a run's task.

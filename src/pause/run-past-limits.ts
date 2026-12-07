@@ -8,15 +8,26 @@ export interface PauseTracker {
   readonly resumed: () => Promise<void>;
 }
 
-// Runs the attempt again each time the agent stops at its plan limit, once the limit resets.
-// The pause is shared through the gate's file, so every batch on the machine waits too.
-export const runPastLimits = async <T>(
-  { gate, signal, track }: { gate: PauseGate; signal: AbortSignal; track: PauseTracker },
-  attempt: () => Promise<T>,
-): Promise<T> => {
+interface PastLimits {
+  readonly gate: PauseGate;
+  readonly signal: AbortSignal;
+  readonly track: PauseTracker;
+}
+
+// resumed: the attempt before this one stopped at the plan limit.
+const attemptPastLimits = async <T>({
+  limits,
+  attempt,
+  resumed,
+}: {
+  limits: PastLimits;
+  attempt: (resumed: boolean) => Promise<T>;
+  resumed: boolean;
+}): Promise<T> => {
+  const { gate, signal, track } = limits;
   const startedAt = new Date();
   try {
-    const result = await attempt();
+    const result = await attempt(resumed);
     await clearPause({ path: gate.path, startedAt }).catch(() => {});
     return result;
   } catch (error) {
@@ -27,6 +38,13 @@ export const runPastLimits = async <T>(
     await track.paused(error.resetAt);
     await waitForResume({ gate, signal });
     await track.resumed();
-    return runPastLimits({ gate, signal, track }, attempt);
+    return attemptPastLimits({ limits, attempt, resumed: true });
   }
 };
+
+// Runs the attempt again each time the agent stops at its plan limit, once the limit resets.
+// The pause is shared through the gate's file, so every batch on the machine waits too.
+export const runPastLimits = <T>(
+  limits: PastLimits,
+  attempt: (resumed: boolean) => Promise<T>,
+): Promise<T> => attemptPastLimits({ limits, attempt, resumed: false });

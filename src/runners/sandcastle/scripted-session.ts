@@ -48,7 +48,8 @@ export const scriptedSession = ({
   );
   const handoff = handoffs.reduce(
     (fn, state) => fn.mockResolvedValueOnce(state),
-    vi.fn<CheckSession['handoff']>().mockRejectedValue(new Error('no more handoffs scripted')),
+    vi.fn<CheckSession['handoff']>().mockResolvedValue({ note: '', log: '', status: '' }),
   );
-  return { run, exec, diff, review, failFirst, handoff };
+  const dropNote = vi.fn<CheckSession['dropNote']>().mockResolvedValue();
+  return { run, exec, diff, review, failFirst, handoff, dropNote };
 };

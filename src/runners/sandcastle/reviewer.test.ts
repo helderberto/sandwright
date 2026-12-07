@@ -20,6 +20,12 @@ describe('reviewDiffCommand', () => {
     expect(command).toContain('refs/remotes/origin/HEAD');
     expect(command).toContain('|| echo abc123');
   });
+
+  it('leaves out the handoff note, which never merges', () => {
+    expect(
+      reviewDiffCommand('abc123').endsWith("HEAD -- . ':(exclude).sandwright/handoff.md'"),
+    ).toBe(true);
+  });
 });
 
 describe('reviewLog', () => {

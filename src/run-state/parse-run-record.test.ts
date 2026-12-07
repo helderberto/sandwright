@@ -73,6 +73,7 @@ const record: RunRecord = {
   reviewModel: 'claude-sonnet-5-5',
   proposal: 'Add `timeout-minutes: 30` to the CI job.',
   failFirst: null,
+  handoff: null,
 };
 
 const NEW_FIELDS = {
