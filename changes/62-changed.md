@@ -1,1 +1,0 @@
-Changelog entries go in their own files, `changes/<issue or branch>-<section>.md`, so runs of one batch no longer conflict over `CHANGELOG.md` once one merges. The release moves them into `CHANGELOG.md`. See [CI and releases](./docs/ci.md#releases-on-a-push-to-main).
