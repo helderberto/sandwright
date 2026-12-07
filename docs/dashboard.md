@@ -41,7 +41,7 @@ Runs started before this version show no batch, work or usage: their records don
 | Stopped | Ctrl-C or the budget stopped it, and its branch was kept |
 | Interrupted | its `sandwright run` process died without recording an end, as when the machine sleeps or a terminal closes |
 
-Failed, incomplete, stopped and interrupted runs count as **needs attention**.
+Failed, incomplete, stopped and interrupted runs count as **needs attention**, until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
 
 ### Notifications and sound
 
