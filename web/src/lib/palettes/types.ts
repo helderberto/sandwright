@@ -49,3 +49,8 @@ export interface Palette {
   readonly light: PaletteTokens;
   readonly dark: PaletteTokens;
 }
+
+export interface Swatch {
+  readonly role: PaletteToken;
+  readonly colour: string;
+}

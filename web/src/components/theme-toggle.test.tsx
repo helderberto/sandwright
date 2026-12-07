@@ -41,6 +41,14 @@ describe('ThemeToggle', () => {
       });
     });
 
+    it('renders every palette swatch without a console error', async () => {
+      const error = vi.spyOn(console, 'error');
+      await openMenu();
+
+      expect(screen.getAllByTestId('swatch')).toHaveLength(9);
+      expect(error).not.toHaveBeenCalled();
+    });
+
     it('marks the current palette', async () => {
       window.localStorage.setItem(PALETTE_STORAGE_KEY, 'graphite');
       await openMenu();

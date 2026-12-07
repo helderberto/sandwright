@@ -52,7 +52,12 @@ describe('parsePalette', () => {
 
 describe('paletteSwatch', () => {
   it('shows a palette by its ground, surface, accent and text', () => {
-    expect(paletteSwatch('workshop')).toEqual(['#f4eee6', '#fbf8f3', '#a84f2b', '#1e1a17']);
+    expect(paletteSwatch('workshop')).toEqual([
+      { role: 'background', colour: '#f4eee6' },
+      { role: 'surface', colour: '#fbf8f3' },
+      { role: 'primary', colour: '#a84f2b' },
+      { role: 'foreground', colour: '#1e1a17' },
+    ]);
   });
 });
 

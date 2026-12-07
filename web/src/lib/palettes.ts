@@ -7,10 +7,12 @@ import { ROSE_PINE } from './palettes/rose-pine';
 import { SOLARIZED } from './palettes/solarized';
 import { TOKYO_NIGHT } from './palettes/tokyo-night';
 import { PALETTE_TOKENS } from './palettes/types';
-import type { Palette, PaletteId } from './palettes/types';
+import type { Palette, PaletteId, PaletteToken, Swatch } from './palettes/types';
 import { WORKSHOP } from './palettes/workshop';
 
-export type { Palette, PaletteId, PaletteTokens } from './palettes/types';
+export type { Palette, PaletteId, PaletteTokens, Swatch } from './palettes/types';
+
+const SWATCH_ROLES: readonly PaletteToken[] = ['background', 'surface', 'primary', 'foreground'];
 
 export const PALETTE_STORAGE_KEY = 'sandwright:palette';
 export const DEFAULT_PALETTE: PaletteId = 'workshop';
@@ -32,9 +34,9 @@ const paletteById = (id: PaletteId): Palette =>
 export const parsePalette = (value: string | null): PaletteId =>
   PALETTES.find((palette) => palette.id === value)?.id ?? DEFAULT_PALETTE;
 
-export const paletteSwatch = (id: PaletteId): readonly string[] => {
+export const paletteSwatch = (id: PaletteId): readonly Swatch[] => {
   const { light } = paletteById(id);
-  return [light.background, light.surface, light.primary, light.foreground];
+  return SWATCH_ROLES.map((role) => ({ role, colour: light[role] }));
 };
 
 const paletteRule = (palette: Palette): string => {
