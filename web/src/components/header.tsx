@@ -1,16 +1,19 @@
 import markDark from '@/assets/mark-dark.svg';
 import type { NotificationSettings } from '@/hooks/use-notification-settings';
+import type { RunPages } from '@/hooks/use-run-pages';
 import type { Connection } from '@/hooks/use-runs';
 import type { ThemePreference } from '@/lib/theme';
 
 import { ConnectionIndicator } from './connection-indicator';
 import { NotifyMenu } from './notify-menu';
+import { PageSizeItems } from './page-size-items';
 import { ThemeToggle } from './theme-toggle';
 
 export const Header = ({
   connection,
   notifications,
   theme,
+  pages,
 }: {
   readonly connection: Connection;
   readonly notifications: NotificationSettings;
@@ -18,6 +21,7 @@ export const Header = ({
     readonly preference: ThemePreference;
     readonly setPreference: (preference: ThemePreference) => void;
   };
+  readonly pages: Pick<RunPages, 'setting'>;
 }) => (
   <header className="sticky top-0 z-40 bg-shell text-shell-foreground">
     <div className="mx-auto flex h-14 max-w-[120rem] items-center gap-3 px-4 sm:px-6">
@@ -35,7 +39,9 @@ export const Header = ({
       <div className="ml-auto flex items-center gap-1.5">
         <ConnectionIndicator connection={connection} />
         <NotifyMenu settings={notifications} />
-        <ThemeToggle preference={theme.preference} setPreference={theme.setPreference} />
+        <ThemeToggle preference={theme.preference} setPreference={theme.setPreference}>
+          <PageSizeItems setting={pages.setting} />
+        </ThemeToggle>
       </div>
     </div>
   </header>
