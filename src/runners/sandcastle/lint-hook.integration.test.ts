@@ -22,6 +22,8 @@ const runHook = ({ dir, file }: { dir: string; file: string }) =>
     const chunks: Buffer[] = [];
     child.stderr.on('data', (chunk: Buffer) => chunks.push(chunk));
     child.on('close', (code) => resolve({ code, stderr: Buffer.concat(chunks).toString() }));
+    // The hook may exit before it reads stdin. The broken pipe is not what these tests check.
+    child.stdin.on('error', () => undefined);
     child.stdin.end(JSON.stringify({ tool_name: 'Edit', tool_input: { file_path: file } }));
   });
 
