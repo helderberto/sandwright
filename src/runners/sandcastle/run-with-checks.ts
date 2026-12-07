@@ -1,4 +1,11 @@
-import { findSecretInDiff, type Outcome, type Usage } from '#/shared';
+import {
+  findSecretInDiff,
+  PASS_REASON,
+  type Outcome,
+  type PassReason,
+  type TrackPass,
+  type Usage,
+} from '#/shared';
 import {
   failedChecksPrompt,
   checksPrompt,
@@ -47,8 +54,10 @@ const commandFailed = ({ session, checks }: { session: CheckSession; checks: rea
 export const runWithChecks = ({
   session,
   run,
+  trackPass,
 }: {
   session: CheckSession;
+  trackPass: TrackPass;
   run: {
     task: string;
     checks: readonly string[];
@@ -57,17 +66,21 @@ export const runWithChecks = ({
   };
 }): Promise<Outcome> => {
   const pass = async ({
+    reason,
     prompt,
     left,
     commits,
     usage,
   }: {
+    reason: PassReason;
     prompt: string;
     left: number;
     commits: number;
     usage: Usage | undefined;
   }): Promise<Outcome> => {
-    const result = await session.run({ prompt, maxIterations: left });
+    const result = await trackPass({ reason, prompt }, () =>
+      session.run({ prompt, maxIterations: left }),
+    );
     const total = { commits: commits + result.commits, usage: addUsage(usage, result.usage) };
     if (!result.completed) {
       return { ...total, completed: false };
@@ -83,12 +96,14 @@ export const runWithChecks = ({
       return { ...total, completed: false, failedCheck: failure.command };
     }
     return pass({
+      reason: PASS_REASON.checkFailed,
       prompt: failedChecksPrompt({ task: run.task, checks: run.checks, failure }),
       left: remaining,
       ...total,
     });
   };
   return pass({
+    reason: PASS_REASON.first,
     prompt: checksPrompt({ task: run.task, checks: run.checks }),
     left: run.maxIterations,
     commits: 0,

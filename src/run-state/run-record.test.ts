@@ -70,6 +70,8 @@ describe('queuedRecord', () => {
       batch: { position: 2, size: 8, merge: false, budgetEndsAt: null },
       lineage: null,
       usage: null,
+      currentPass: null,
+      passes: [],
     });
   });
 
@@ -125,6 +127,20 @@ describe('finishedRecord', () => {
 
   it('keeps no usage when the agent reported none', () => {
     expect(finish({ commits: 1, completed: true })).toMatchObject({ usage: null });
+  });
+
+  it('ends a pass still open, as the run ends', () => {
+    const pass = {
+      number: 1,
+      reason: 'first',
+      prompt: 'Fix the login.',
+      startedAt: '2026-12-05T09:31:00.000Z',
+    } as const;
+    const record = { ...running, currentPass: 1, passes: [{ ...pass, endedAt: null }] };
+
+    expect(
+      finishedRecord({ record, outcome: new Error('Stopped'), aborted: true, now: finishedAt }),
+    ).toMatchObject({ currentPass: 1, passes: [{ ...pass, endedAt: finishedAt }] });
   });
 
   it('is incomplete when the agent ran out of iterations', () => {

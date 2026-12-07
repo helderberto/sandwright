@@ -8,6 +8,7 @@ import {
   type RunLineage,
   type RunRecord,
 } from '#/shared';
+import { endOpenPasses } from './pass-record.ts';
 
 type RecordedJob = Pick<
   Job,
@@ -59,6 +60,8 @@ export const queuedRecord = ({
   batch: run.batch,
   lineage: run.lineage,
   usage: null,
+  currentPass: null,
+  passes: [],
 });
 
 export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord => ({
@@ -94,6 +97,7 @@ export const finishedRecord = ({
   commits: outcome instanceof Error ? null : outcome.commits,
   error: outcome instanceof Error ? errorText(outcome) : null,
   usage: outcome instanceof Error ? record.usage : (outcome.usage ?? null),
+  passes: endOpenPasses({ passes: record.passes, now }),
 });
 
 export const publishedRecord = ({

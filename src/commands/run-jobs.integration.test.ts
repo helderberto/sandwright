@@ -2,7 +2,7 @@ import { readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { writeStopRequest } from '#/actions';
 import { queuedRecord } from '#/run-state';
-import type { Job, RunRecord } from '#/shared';
+import type { Job, RunContext, RunRecord } from '#/shared';
 import type { Slots } from '#/slots';
 import { it } from '#/test-support';
 import { runJobs } from './run-jobs.ts';
@@ -71,7 +71,7 @@ const runIn = async ({
   limit: number;
   intervalMs?: number;
   slots?: Slots;
-  runner: (job: Job, signal: AbortSignal) => Promise<{ commits: number; completed: boolean }>;
+  runner: (job: Job, context: RunContext) => Promise<{ commits: number; completed: boolean }>;
 }) => {
   const save = vi.fn<(record: RunRecord) => Promise<void>>(async () => {});
   const tracked = await runJobs({
@@ -91,7 +91,7 @@ describe('runJobs', () => {
     tempDir,
   }) => {
     const control = join(tempDir, 'control');
-    const runner = vi.fn(async (job: Job, signal: AbortSignal) => {
+    const runner = vi.fn(async (job: Job, { signal }: RunContext) => {
       if (job.name === 'stuck') {
         await writeStopRequest({
           dir: control,
@@ -116,7 +116,7 @@ describe('runJobs', () => {
 
   it('skips a queued job stopped before its turn, never starting it', async ({ tempDir }) => {
     const control = join(tempDir, 'control');
-    const runner = vi.fn(async (job: Job, signal: AbortSignal) => {
+    const runner = vi.fn(async (job: Job, { signal }: RunContext) => {
       await writeStopRequest({
         dir: control,
         runId: 'sandwright-later-20261205-0930',
@@ -143,7 +143,7 @@ describe('runJobs', () => {
     tempDir,
   }) => {
     const control = join(tempDir, 'control');
-    const runner = vi.fn(async (job: Job, signal: AbortSignal) => {
+    const runner = vi.fn(async (job: Job, { signal }: RunContext) => {
       await Promise.all(
         ['sandwright-first-20261205-0930', 'sandwright-later-20261205-0930'].map((runId) =>
           writeStopRequest({ dir: control, runId, now: new Date('2026-12-05T09:40:00.000Z') }),
