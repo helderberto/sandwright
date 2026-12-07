@@ -90,7 +90,30 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 
 The header's display menu picks System, Light or Dark. System follows your operating system as it changes, and the page draws in the right theme from the first frame. The choice is kept in the browser.
 
-The same menu picks a palette: Workshop, the default; Graphite, neutral greys with one blue accent; or High contrast, black on white or white on black, with strong status colours. Each shows a swatch of its colours. A palette follows the mode, light or dark, and is kept in the browser too. If the browser blocks storage, the choice lasts until the page closes.
+The same menu picks a palette. Each shows a swatch of its colours. A palette follows the mode, light or dark, and is kept in the browser too. If the browser blocks storage, the choice lasts until the page closes.
+
+| Palette | Light | Dark |
+|---|---|---|
+| Workshop, the default | paper, sand, clay and ink | the same at night |
+| Graphite | neutral greys, one blue accent | the same at night |
+| High contrast | black on white, strong status colours | white on black |
+| Nord | Snow Storm | Polar Night |
+| Catppuccin | Latte | Mocha |
+| Solarized | Solarized Light | Solarized Dark |
+| Gruvbox | Gruvbox Light | Gruvbox Dark |
+| Rosé Pine | Dawn | Main |
+| Tokyo Night | Day | Night |
+
+Where an original colour falls short of the contrast checks below, the dashboard darkens it in light mode or lightens it in dark mode.
+
+The community palettes are based on these projects, each under the MIT licence:
+
+- [Nord](https://github.com/nordtheme/nord), by Arctic Ice Studio and Sven Greb
+- [Catppuccin](https://github.com/catppuccin/catppuccin), by the Catppuccin Org
+- [Solarized](https://github.com/altercation/solarized), by Ethan Schoonover
+- [Gruvbox](https://github.com/morhetz/gruvbox), by Pavel Pertsev
+- [Rosé Pine](https://github.com/rose-pine/rose-pine-theme), by the Rosé Pine team
+- [Tokyo Night](https://github.com/folke/tokyonight.nvim), by Folke Lemaitre
 
 ### After an update
 

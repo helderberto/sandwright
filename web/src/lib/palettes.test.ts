@@ -4,11 +4,17 @@ const workshop = PALETTES.find((palette) => palette.id === 'workshop');
 const tokens = Object.keys(workshop?.light ?? {}).toSorted();
 
 describe('PALETTES', () => {
-  it('starts with Workshop, then Graphite, then High contrast', () => {
+  it('lists Workshop, Graphite, High contrast, then the community palettes', () => {
     expect(PALETTES.map((palette) => palette.name)).toEqual([
       'Workshop',
       'Graphite',
       'High contrast',
+      'Nord',
+      'Catppuccin',
+      'Solarized',
+      'Gruvbox',
+      'Rosé Pine',
+      'Tokyo Night',
     ]);
   });
 
@@ -28,6 +34,12 @@ describe('parsePalette', () => {
     expect(parsePalette('graphite')).toBe('graphite');
     expect(parsePalette('workshop')).toBe('workshop');
     expect(parsePalette('high-contrast')).toBe('high-contrast');
+    expect(parsePalette('nord')).toBe('nord');
+    expect(parsePalette('catppuccin')).toBe('catppuccin');
+    expect(parsePalette('solarized')).toBe('solarized');
+    expect(parsePalette('gruvbox')).toBe('gruvbox');
+    expect(parsePalette('rose-pine')).toBe('rose-pine');
+    expect(parsePalette('tokyo-night')).toBe('tokyo-night');
   });
 
   it('falls back to Workshop for unknown, empty or missing values', () => {
