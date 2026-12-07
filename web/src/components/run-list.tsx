@@ -1,33 +1,25 @@
-import { ChevronDownIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { formatBatchStart } from '@/lib/batch-start';
-import { formatTime } from '@/lib/display';
-import { landingState, waitingToLand } from '@/lib/landing';
-import { isActive, repoName, type Batch } from '@/lib/runs';
-import type { RunRecord } from '@/lib/types';
+import { startsCollapsed } from '@/lib/batch-header';
+import { landingState } from '@/lib/landing';
+import type { ActOnRun } from '@/lib/run-actions';
+import type { Batch } from '@/lib/runs';
+import type { IssueQueue, MachineWatch } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-import { BatchNode } from './branch-graph';
+import { BatchHeader } from './batch-header';
 import { useDisplay } from './display-context';
 import { rowGrid, RunRow } from './run-row';
 
-const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
+// What batch headers need beyond the runs: the live watches, their queues, and the writer.
+export interface BatchContext {
+  readonly watches: readonly MachineWatch[];
+  readonly queues: readonly IssueQueue[];
+  // Null when the dashboard can't write, as in LAN mode.
+  readonly onAct: ActOnRun | null;
+}
 
-const batchSummary = (runs: readonly RunRecord[]): string => {
-  const repos = [...new Set(runs.map((run) => repoName(run.repo)))];
-  const running = runs.filter((run) => run.status === 'running').length;
-  const waiting = waitingToLand(runs);
-  return [
-    plural(runs.length, 'run'),
-    repos.length === 1 ? repos[0] : plural(repos.length, 'repo'),
-    running > 0 ? `${running} running` : null,
-    waiting > 0 ? `${waiting} ${waiting === 1 ? 'waits' : 'wait'} to land` : null,
-    runs.some((run) => run.resume !== null) ? 'resumed after restart' : null,
-  ]
-    .filter((part) => part !== null)
-    .join(' · ');
-};
+const NO_BATCH_CONTEXT: BatchContext = { watches: [], queues: [], onAct: null };
 
 const ColumnHeads = ({ showModel }: { readonly showModel: boolean }) => (
   <div
@@ -53,50 +45,36 @@ const BatchGroup = ({
   cursorId,
   showModel,
   onOpen,
+  batchContext,
 }: {
   readonly batch: Batch;
   readonly now: number;
   readonly cursorId: string | null;
   readonly showModel: boolean;
   readonly onOpen: (id: string) => void;
+  readonly batchContext: BatchContext;
 }) => {
-  const { times, collapseFinished } = useDisplay();
-  const finished = batch.runs.every((run) => !isActive(run.status));
-  const [collapsed, setCollapsed] = useState(collapseFinished && finished);
+  const { collapseFinished } = useDisplay();
+  const watch =
+    batchContext.watches.find((candidate) => candidate.batchId === batch.batchId) ?? null;
+  const [collapsed, setCollapsed] = useState(() =>
+    startsCollapsed({ runs: batch.runs, now, collapseFinished, watching: watch !== null }),
+  );
   // The selected run's batch always shows, so the keyboard never lands on a hidden row.
   const open = !collapsed || batch.runs.some((run) => run.id === cursorId);
   return (
     <section aria-label={`Batch ${batch.batchId}`} className="animate-in fade-in-0 duration-300">
-      <h2 className="flex min-h-9 items-center text-sm">
-        <BatchNode />
-        <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5 gap-y-0.5 py-1.5 pl-1">
-          <span className="font-semibold">Batch</span>
-          <span className="text-xs text-muted-foreground" title={batch.batchId}>
-            {formatBatchStart({ iso: batch.queuedAt, now })}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            <time dateTime={batch.queuedAt} title={new Date(batch.queuedAt).toLocaleString()}>
-              {formatTime({ iso: batch.queuedAt, now, times })}
-            </time>
-            {' · '}
-            {batchSummary(batch.runs)}
-          </span>
-        </span>
-        <button
-          type="button"
-          className="rounded-md p-1 text-muted-foreground hover:bg-accent"
-          aria-expanded={open}
-          aria-label={`${open ? 'Collapse' : 'Expand'} batch ${batch.batchId}`}
-          onClick={() => {
-            setCollapsed(open);
-          }}
-        >
-          <ChevronDownIcon
-            className={cn('size-4 transition-transform', open ? null : '-rotate-90')}
-            aria-hidden="true"
-          />
-        </button>
-      </h2>
+      <BatchHeader
+        batch={batch}
+        now={now}
+        open={open}
+        onToggle={() => {
+          setCollapsed(open);
+        }}
+        watch={watch}
+        queues={batchContext.queues}
+        onAct={batchContext.onAct}
+      />
       {open ? (
         <ul>
           {batch.runs.map((run, index) => (
@@ -122,11 +100,13 @@ export const RunList = ({
   now,
   cursorId,
   onOpen,
+  batchContext = NO_BATCH_CONTEXT,
 }: {
   readonly batches: readonly Batch[];
   readonly now: number;
   readonly cursorId: string | null;
   readonly onOpen: (id: string) => void;
+  readonly batchContext?: BatchContext;
 }) => {
   const showModel =
     new Set(batches.flatMap((batch) => batch.runs.map((run) => run.model))).size > 1;
@@ -142,6 +122,7 @@ export const RunList = ({
             cursorId={cursorId}
             showModel={showModel}
             onOpen={onOpen}
+            batchContext={batchContext}
           />
         ))}
       </div>

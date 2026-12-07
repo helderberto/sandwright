@@ -46,6 +46,30 @@ describe('RunList', () => {
     expect(screen.getByText('Model')).toBeDefined();
   });
 
+  it('starts a batch that finished over a day ago collapsed, keeping its outcome', () => {
+    render(listOf([makeRun({ status: 'done', finishedAt: '2026-01-09T09:00:00.000Z' })]));
+
+    expect(screen.getByRole('button', { name: 'Expand batch batch-1' })).toBeDefined();
+    expect(screen.getByText('1 done')).toBeDefined();
+    expect(screen.queryByRole('listitem')).toBeNull();
+  });
+
+  it('keeps a batch that finished today open', () => {
+    render(listOf([makeRun()]));
+
+    expect(screen.getByRole('button', { name: 'Collapse batch batch-1' })).toBeDefined();
+  });
+
+  it('collapses and expands a batch from its chevron', async () => {
+    const { user } = render(listOf([makeRun()]));
+
+    await user.click(screen.getByRole('button', { name: 'Collapse batch batch-1' }));
+    expect(screen.queryByRole('listitem')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Expand batch batch-1' }));
+    expect(screen.getAllByRole('listitem').length).toBeGreaterThan(0);
+  });
+
   it('shows the batch start as a friendly time, with the raw id in its title', () => {
     render(listOf([makeRun()]));
 
