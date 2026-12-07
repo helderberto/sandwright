@@ -1,3 +1,4 @@
+import { formatBatchStart } from '@/lib/batch-start';
 import { formatRelative } from '@/lib/format';
 import { repoName, type Batch } from '@/lib/runs';
 import type { RunRecord } from '@/lib/types';
@@ -57,7 +58,9 @@ const BatchGroup = ({
       <BatchNode />
       <span className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5 py-1.5 pl-1">
         <span className="font-semibold">Batch</span>
-        <span className="font-mono text-xs text-muted-foreground">{batch.batchId}</span>
+        <span className="text-xs text-muted-foreground" title={batch.batchId}>
+          {formatBatchStart({ iso: batch.queuedAt, now })}
+        </span>
         <span className="text-xs text-muted-foreground">
           <time dateTime={batch.queuedAt} title={new Date(batch.queuedAt).toLocaleString()}>
             {formatRelative(batch.queuedAt, now)}

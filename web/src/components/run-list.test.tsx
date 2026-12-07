@@ -45,4 +45,12 @@ describe('RunList', () => {
 
     expect(screen.getByText('Model')).toBeDefined();
   });
+
+  it('shows the batch start as a friendly time, with the raw id in its title', () => {
+    render(listOf([makeRun()]));
+
+    const start = screen.getByTitle('batch-1');
+    expect(start).toHaveTextContent(/\d{2}:\d{2}$/);
+    expect(screen.queryByText('batch-1')).toBeNull();
+  });
 });
