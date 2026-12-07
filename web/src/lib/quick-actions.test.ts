@@ -1,6 +1,6 @@
 import { makeRun } from '@/test-support/make-run';
 
-import { quickActions, recommendedStep } from './quick-actions';
+import { quickActions, recommendedStep, shownOnTab } from './quick-actions';
 
 const ALL = ['continue', 'retry', 'discard', 'resolve'] as const;
 
@@ -18,6 +18,19 @@ describe('recommendedStep', () => {
     ['blocked', 'continue'],
   ] as const)('falls back to the status of a %s run without an error', (status, step) => {
     expect(recommendedStep(makeRun({ status, error: null }))).toBe(step);
+  });
+});
+
+describe('shownOnTab', () => {
+  const runs = [makeRun({ id: 'a' }), makeRun({ id: 'b' })];
+  const hidden = new Set(['a']);
+
+  it('leaves out of Needs attention the runs whose action started', () => {
+    expect(shownOnTab({ tab: 'attention', runs, hidden }).map((run) => run.id)).toEqual(['b']);
+  });
+
+  it('keeps them on the other tabs', () => {
+    expect(shownOnTab({ tab: 'all', runs, hidden })).toEqual(runs);
   });
 });
 

@@ -4,6 +4,7 @@ import { startsCollapsed } from '@/lib/batch-header';
 import { landingState } from '@/lib/landing';
 import type { ActOnRun } from '@/lib/run-actions';
 import type { Batch } from '@/lib/runs';
+import type { QuickActs } from '@/hooks/use-quick-acts';
 import type { IssueQueue, MachineWatch } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -11,12 +12,14 @@ import { BatchHeader } from './batch-header';
 import { useDisplay } from './display-context';
 import { rowGrid, RunRow } from './run-row';
 
-// What batch headers need beyond the runs: the live watches, their queues, and the writer.
+// What batch headers and rows need beyond the runs: the live watches, their queues, the writers.
 export interface BatchContext {
   readonly watches: readonly MachineWatch[];
   readonly queues: readonly IssueQueue[];
   // Null when the dashboard can't write, as in LAN mode.
   readonly onAct: ActOnRun | null;
+  // One-click actions for runs that need attention, on that tab only. Null elsewhere.
+  readonly quick?: QuickActs | null;
 }
 
 const NO_BATCH_CONTEXT: BatchContext = { watches: [], queues: [], onAct: null };
@@ -87,6 +90,7 @@ const BatchGroup = ({
               selected={run.id === cursorId}
               showModel={showModel}
               onOpen={onOpen}
+              quick={batchContext.quick ?? null}
             />
           ))}
         </ul>

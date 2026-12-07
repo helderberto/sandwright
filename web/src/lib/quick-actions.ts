@@ -1,5 +1,6 @@
 import { explainError, type CauseStep } from '#/shared';
 
+import type { RunTab } from './runs';
 import type { RunRecord } from './types';
 
 export type QuickAction = CauseStep | 'discard';
@@ -19,6 +20,18 @@ export const recommendedStep = (run: RunRecord): CauseStep => {
   }
   return run.status === 'failed' ? 'retry' : 'continue';
 };
+
+// A run leaves Needs attention as soon as its one-click action starts.
+export const shownOnTab = ({
+  tab,
+  runs,
+  hidden,
+}: {
+  readonly tab: RunTab;
+  readonly runs: readonly RunRecord[];
+  readonly hidden: ReadonlySet<string>;
+}): readonly RunRecord[] =>
+  tab === 'attention' ? runs.filter((run) => !hidden.has(run.id)) : runs;
 
 export const quickActions = (run: RunRecord): QuickActions => {
   const allowed = (action: QuickAction) => run.allowedActions.includes(action);
