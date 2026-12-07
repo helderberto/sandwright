@@ -162,7 +162,7 @@ sandwright run --pr 686 687
 The agent gets a prompt with the issue and its spec, plus what's open on the pull request:
 
 - its commits and a diff summary
-- the failing checks, each with the end of its log
+- the failing checks, each with the end of its log. A GitHub Actions job cancelled before it ran a step never got a runner, so it isn't a failure: sandwright reruns it once and leaves it out. If its rerun is cancelled the same way, it counts as failing
 - whether it conflicts with the default branch
 - unresolved review comments, and reviews that ask for changes
 

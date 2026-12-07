@@ -6,7 +6,11 @@ Every pull request is checked, and every push to main can cut a release. Both wo
 
 `ci.yml` installs with `npm ci`, then runs typecheck, lint, the Prettier check and every test, then builds the dashboard page, so a broken build fails the pull request instead of the release.
 
-It runs them four times: on `macos-latest`, the main platform, and on `ubuntu-latest`, each with two Node versions: `24.14`, the floor in `engines`, and the version `.tool-versions` pins, the same as on your machine.
+It runs them three times. `ubuntu-latest` runs two Node versions: `24.14`, the floor in `engines`, and the version `.tool-versions` pins, the same as on your machine. `macos-latest`, the main platform, runs only the `.tool-versions` one: the account has few macOS runners, and a batch of pull requests used to queue more macOS jobs than they could take. Each job has `timeout-minutes`, so a hung test ends in minutes, not hours.
+
+A pull request that changes only `docs/**`, `changes/**` or Markdown files at the repo root skips the checks. A first `changes` job diffs the pull request against its base, and the `check` jobs run only when it finds another file. A push to main always runs them. The last job, `ci`, runs either way and passes when the checks passed or were skipped, so require `ci` in branch protection, not the jobs of the matrix: a skipped matrix job reports no check, and a required check that never reports leaves the pull request waiting.
+
+A job cancelled before it ran a step waited for a runner and never got one, often on macOS. When `sandwright run --pr` picks up the pull request, it reruns such a job once instead of handing it to the agent as a failure. See [Pick up an open pull request](./tasks.md#pick-up-an-open-pull-request).
 
 One failing run doesn't cancel the others, so you see every platform that breaks. No test starts a real sandbox: tests that mention `bwrap` or `seatbelt` only pass the name around, so both runners need nothing beyond Node.
 
@@ -14,7 +18,7 @@ One failing run doesn't cancel the others, so you see every platform that breaks
 
 Each change adds its changelog entry as a fragment: a file of its own, `changes/<issue or branch>-<section>.md`, such as `changes/41-fixed.md`, holding the entry's text. Runs of one batch each add their own file, so merging one doesn't conflict with the rest, as edits to `CHANGELOG.md` would.
 
-`release.yml` runs the same checks, all four pairs, then releases the fragments together with any entries already under `[Unreleased]` in `CHANGELOG.md`. The release commit writes them into `CHANGELOG.md` and deletes the fragments:
+`release.yml` runs the same checks, all three, then releases the fragments together with any entries already under `[Unreleased]` in `CHANGELOG.md`. The release commit writes them into `CHANGELOG.md` and deletes the fragments:
 
 ```mermaid
 flowchart LR
