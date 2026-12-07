@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-07
+
+### Added
+
+- Every run keeps a handoff note in `.sandwright/handoff.md`, which each agent updates and commits with its work, and which the next agent reads first: on the next pass, on `continue`, `retry` and `resume`, when `run --pr` adopts a pull request, and after a plan limit. Its sections are Done, Next, Decisions, Tried and dropped, and Open questions. Under **From sandwright**, the next agent also learns why the last pass ended, with a failed check's output. Once a run is done, sandwright removes the note from its branch, so it never reaches your default branch. The dashboard drawer, `sandwright runs <id>` and MCP's `get_run` show the latest note, masked like the log. See [Handoff note](./docs/concepts.md#handoff-note).
+- Each agent session now starts with the run's context: a `SessionStart` hook adds the issue, the reviewer's findings to fix, and the handoff note, skipping what doesn't exist. Before Claude Code compacts the context, a `PreCompact` hook writes the run's commits and `git status` into the handoff note, so the agent picks up where it was. See [Handoff note](./docs/concepts.md#handoff-note).
+
+### Fixed
+
+- `sandwright statusline --then` no longer crashes when your own status line command exits without reading its input.
+
 ## [0.25.0] - 2026-12-07
 
 ### Added
@@ -319,7 +330,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.25.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.26.0...HEAD
+[0.26.0]: https://github.com/helderberto/sandwright/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/helderberto/sandwright/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/helderberto/sandwright/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/helderberto/sandwright/compare/v0.22.0...v0.23.0
