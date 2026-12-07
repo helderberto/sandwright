@@ -4,6 +4,7 @@ import { updateWithMain } from '#/merge';
 import type { Updater } from '#/shared';
 import { abortable } from './abortable.ts';
 import { checkedAgentOptions } from './checked-agent.ts';
+import { sessionSections } from './session-sections.ts';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-options.ts';
 import { briefPrompt } from './sandcastle-runner.ts';
@@ -31,7 +32,10 @@ export const createSandcastleUpdater =
       const head = (await stdout(session.exec('git rev-parse HEAD'))).trim();
       const agent = claudeCode(
         job.model,
-        checkedAgentOptions({ agent: options.agent, hook: { checks: job.checks, base: head } }),
+        checkedAgentOptions({
+          agent: options.agent,
+          hook: { checks: job.checks, base: head, sections: sessionSections(job) },
+        }),
       );
       await updateWithMain({
         session: updateSession({

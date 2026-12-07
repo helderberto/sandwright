@@ -12,6 +12,7 @@ import {
 import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-options.ts';
 import { abortable } from './abortable.ts';
 import { checkedAgentOptions } from './checked-agent.ts';
+import { sessionSections } from './session-sections.ts';
 import { asPlanLimit } from './claude-plan-limit.ts';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
@@ -76,7 +77,10 @@ const runChecked = async ({
     const masked = createRedact(secrets);
     const agent = claudeCode(
       job.model,
-      checkedAgentOptions({ agent: options.agent, hook: { checks: job.checks, base } }),
+      checkedAgentOptions({
+        agent: options.agent,
+        hook: { checks: job.checks, base, sections: sessionSections(job) },
+      }),
     );
     return await runWithChecks({
       session: {
