@@ -16,7 +16,7 @@ const getJson = ({ port, path }: { port: number; path: string }) =>
     }).on('error', reject);
   });
 
-// A dashboard that knows one secret value, with one run whose error and title hold secrets.
+// A dashboard that knows one secret value, with one run whose error, title and prompt hold secrets.
 const setup = async (tempDir: string) => {
   const dirs = {
     runsDir: join(tempDir, 'runs'),
@@ -31,6 +31,15 @@ const setup = async (tempDir: string) => {
     logPath: join(dirs.logsDir, 'run.log'),
     error: `push failed: ${SECRET} and ghp_abcdefghij1234`,
     issue: { number: 7, title: 'Rotate AKIAABCDEFGHIJKLMNOP' },
+    passes: [
+      {
+        number: 1,
+        reason: 'first',
+        prompt: `Use ${SECRET}`,
+        startedAt: '2026-12-05T09:30:02.000Z',
+        endedAt: null,
+      },
+    ],
   });
   await writeRunRecord({ dir: dirs.runsDir, record: run });
   await writeFile(run.logPath, `push with ${SECRET}\n`);
@@ -42,7 +51,13 @@ describe('dashboard server masking', () => {
     const { port, run, readSecrets } = await setup(tempDir);
 
     expect(await getJson({ port, path: '/api/runs' })).toMatchObject({
-      runs: [{ error: 'push failed: *** and ***', issue: { number: 7, title: 'Rotate ***' } }],
+      runs: [
+        {
+          error: 'push failed: *** and ***',
+          issue: { number: 7, title: 'Rotate ***' },
+          passes: [{ prompt: 'Use ***' }],
+        },
+      ],
     });
     expect(readSecrets).toHaveBeenCalledWith([run.repo]);
   });

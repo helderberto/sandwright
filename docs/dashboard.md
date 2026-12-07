@@ -15,7 +15,7 @@ It only reads. It never starts, stops or publishes a run, so you can open it bef
 ### What's on the page
 
 - **The summary** counts runs that are running, queued, done, and need attention. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, and what the runs needing attention are.
-- **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one.
+- **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one. While a run is running, it also shows which agent pass it's on, as in "pass 2 of 10", out of its `--iterations`.
 - **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues.
 - **The Project menu** shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path, so a reload or a saved link opens on it.
 - **A run's drawer** opens on click. It shows what you need to judge the run, and only reads:
@@ -23,11 +23,12 @@ It only reads. It never starts, stops or publishes a run, so you can open it bef
   - **Work so far:** each commit's subject, and the files changed and lines added and removed, against the branch the run started from. It refreshes while the run is running.
   - **Batch:** the run's place in its batch, as in "2 of 8", whether it merges when its checks pass or waits for review, the batch's budget left, and the run it retries or continues.
   - **Details:** its branch, repo, brief and log paths, model, times and process, and the tokens its agent used, when the agent reports them.
+  - **Passes:** each time the agent was started, with why: the first pass, a check that failed, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output. Prompts are masked like the log.
   - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read.
 
 <img alt="A run's drawer beside the list: links, work so far, batch, details, and its log as steps" src="./assets/screenshots/dashboard-drawer-dark.png">
 
-Runs started before this version show no batch, work or usage: their records don't hold them.
+Runs started before this version show no batch, work, usage or passes: their records don't hold them.
 
 ### What each status means
 
@@ -119,7 +120,7 @@ flowchart LR
     server -- "/api/events, live" --> browser
 ```
 
-- **Run state.** Each run's file holds its status, branch, issue, times, commits, pull request and log path. It also holds the commit the run started from, its place in its batch, the run it retries or continues, and the tokens its agent used. The file is replaced whole on each change, so a reader never sees half a file. Files older than seven days are removed when a run starts. A run marked running whose process has died reads as interrupted.
+- **Run state.** Each run's file holds its status, branch, issue, times, commits, pull request and log path. It also holds the commit the run started from, its place in its batch, the run it retries or continues, and the tokens its agent used. It also holds the pass the run is on, and each pass: its number, why it started, when it started and ended, and its prompt. The file is replaced whole on each change, so a reader never sees half a file. Files older than seven days are removed when a run starts. A run marked running whose process has died reads as interrupted.
 - **Live updates.** The server checks the folder every second and pushes the new list over server-sent events. If the stream drops, the page polls every five seconds and reconnects.
 - **The page.** A React app in `web/`, built with Vite, Tailwind CSS and shadcn/ui into `web/dist/`, which the server serves. `npm run dashboard:build` builds it. Fonts and icons are bundled: the page loads nothing from the internet.
 
@@ -140,7 +141,7 @@ Anything but `GET` gets a 405.
 - **Local by default.** The server listens on `127.0.0.1` only, and answers only requests addressed to `localhost` or `127.0.0.1` on its port. A website that points its own name at your machine gets a 403.
 - **Read-only.** It can't start, stop or publish anything. For a run's work, it runs `git log` and `git diff` in the run's repo, with the repo's hooks off.
 - **Strict headers.** A content security policy allows only the dashboard's own scripts, styles and connections, with no framing and no forms.
-- **Masked tokens.** Errors and log lines pass through the same redaction as the rest of sandwright, which masks the agent's tokens and common token shapes. A secret in another shape can still show, so treat logs as sensitive.
+- **Masked tokens.** Errors, log lines and pass prompts pass through the same redaction as the rest of sandwright, which masks the agent's tokens and common token shapes. A secret in another shape can still show, so treat logs as sensitive.
 - **LAN mode is opt-in**, behind a token made on each start:
 
 ```mermaid

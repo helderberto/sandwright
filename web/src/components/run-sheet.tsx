@@ -15,6 +15,7 @@ import type { RunRecord } from '@/lib/types';
 import { LogViewer } from './log-viewer';
 import { RunBatch } from './run-batch';
 import { RunDetails } from './run-details';
+import { RunPasses } from './run-passes';
 import { RunLinks } from './run-links';
 import { RunWork } from './run-work';
 import { StatusBadge } from './status-badge';
@@ -86,6 +87,7 @@ export const RunSheet = ({
           <RunWorkSection run={run} />
           <RunBatch run={run} now={now} />
           <RunDetails run={run} now={now} />
+          <RunPasses run={run} now={now} />
           <LogViewer run={run} follow={follow} onFollowChange={onFollowChange} />
         </div>
       </SheetContent>

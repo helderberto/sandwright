@@ -109,6 +109,11 @@ export const RunRow = ({
             <StatusBadge status={run.status} className="lg:hidden" />
           </div>
           <Meta run={run} />
+          {run.status === 'running' && run.currentPass !== null ? (
+            <p className="mt-1 text-xs text-status-running tabular-nums">
+              {`pass ${run.currentPass} of ${run.maxIterations}`}
+            </p>
+          ) : null}
           {run.error !== null && run.status !== 'done' ? (
             <p
               className={cn(

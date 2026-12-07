@@ -36,3 +36,10 @@ export const RUN_STATUS = {
   stopped: 'stopped',
   interrupted: 'interrupted',
 } as const;
+
+// Why an agent pass started: the run's first, a check that failed, or a continued run's first.
+export const PASS_REASON = {
+  first: 'first',
+  checkFailed: 'check-failed',
+  continue: 'continue',
+} as const;
