@@ -9,7 +9,7 @@ sandwright dashboard --lan        # also open it on your phone, on the same Wi-F
 sandwright dashboard --watch      # restart by itself after you update sandwright
 ```
 
-It never starts, stops or publishes a run. Its one action is marking runs resolved, on this machine only. You can open it before, during or after a batch, in another terminal. Build its page once with `npm run dashboard:build` in the sandwright folder, and again after each update.
+It never publishes a run. On this machine only, it can stop, retry, continue, discard and resolve runs, through the same code as the commands. You can open it before, during or after a batch, in another terminal. Build its page once with `npm run dashboard:build` in the sandwright folder, and again after each update.
 
 ## Use it
 
@@ -29,6 +29,7 @@ It never starts, stops or publishes a run. Its one action is marking runs resolv
     | Incomplete: its checks failed, or it ran out of passes | `sandwright continue <id>` |
     | Stopped or interrupted | `sandwright continue <id>` |
 
+  - **Actions**, the ones the run allows now, as `allowedActions` lists: **Stop** and **Stop batch** for a queued or running run, **Retry**, **Continue** with 10 more passes, and **Discard**. Discard takes two steps: the first lists the commits that would be lost and deletes nothing, and **Discard for good** deletes the branch, any leftover worktree and the run record. Remote branches and pull requests are never touched.
   - **Resolve**, for a run that needs attention, with an optional reason, such as `fixed in 0.10.1`. The run leaves Needs attention and keeps its branch, as with `sandwright resolve`.
   - **Copy for Claude** copies one block to paste into Claude Code: the run id, the task, the repo, the branch, the error, the failed check if any, the last 80 log lines, the log path and the suggested commands. Secrets are masked as in the logs.
   - **Links:** its issue, its pull request once it exists, and its worktree path with a copy button.
@@ -37,7 +38,7 @@ It never starts, stops or publishes a run. Its one action is marking runs resolv
   - **Details:** its branch, repo, brief and log paths, model, times and process, and the tokens its agent used, when the agent reports them.
   - **Passes:** each time the agent was started, with why: the first pass, a check that failed, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output. Prompts are masked like the log.
   - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read. A finished run has no Follow switch, and one with no log says "No log: the run failed before its agent started".
-- **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Resolve all** resolves every run of the group, with one optional reason.
+- **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Retry all**, **Resolve all** and **Discard all** act on every run of the group that allows it, after you confirm the count, as in "Retry 3 runs?". Resolve all takes one optional reason. Discard all deletes without listing the commits first.
 - **Each action shows its result** in a toast at the bottom right. A refusal, such as resolving a run that's already resolved, shows its reason and stays until you dismiss it.
 
 <img alt="A run's drawer beside the list: links, work so far, batch, details, and its log as steps" src="./assets/screenshots/dashboard-drawer-dark.png">
@@ -102,6 +103,12 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 | `t` | cycle the appearance: System, Light, Dark |
 | `n` | notifications on or off |
 | `m` | sound on or off |
+| `s` | stop the selected run |
+| `r` | retry it |
+| `C` | continue it |
+| `x` | resolve it, with no reason |
+
+The run action keys act only when the run allows the action, and not in LAN mode. They don't ask first. Discard has no key: it takes the drawer's two steps.
 
 ### Appearance
 
@@ -186,6 +193,9 @@ flowchart LR
     logs --> server
     repo["the run's repo"] -- "git log, git diff" --> server
     server -- "/api/runs, /api/runs/:id/log, /api/runs/:id/work" --> browser[Browser]
+    browser -- "POST stop, retry, continue, discard, resolve" --> server
+    server -- "stop requests" --> control["~/.local/state/sandwright/control/"]
+    server -- "retry, continue: a new sandwright run" --> run
     server -- "/api/events, live" --> browser
 ```
 
@@ -204,14 +214,19 @@ flowchart LR
 | `GET /api/events` | server-sent events: `runs` with the full list on connect and on every change |
 | `POST /api/runs/<id>/resolve` | body `{ "reason": "…" }` or `{}`: `{ "ok": true, "message" }`, or a 409 with `{ "ok": false, "reason" }` |
 | `POST /api/runs/<id>/unresolve` | body `{}`: the same answers |
+| `POST /api/runs/<id>/stop` | body `{}`: the same answers |
+| `POST /api/batches/<batch id>/stop` | body `{}`: stops every live run of the batch |
+| `POST /api/runs/<id>/retry` | body `{}`: the same answers, with the new run's `pid` and `logPath` |
+| `POST /api/runs/<id>/continue` | body `{ "iterations": 10 }` or `{}`, up to 100: the same answers as retry |
+| `POST /api/runs/<id>/discard` | body `{ "confirm": true }` deletes. Without it, a preview: `{ "ok": true, "applied": false, "commits": ["a1b2c3d Add login"], "message" }` |
 
 A `POST` must pass the write guard below. Any other method gets a 405.
 
 ### Security
 
 - **Local by default.** The server listens on `127.0.0.1` only, and answers only requests addressed to `localhost` or `127.0.0.1` on its port. A website that points its own name at your machine gets a 403.
-- **Writes behind a guard.** It can't start, stop or publish anything. It can resolve and unresolve runs, through the same code as `sandwright resolve`, and only when each request passes every check:
-  - It's a `POST`, and the dashboard isn't in LAN mode. With `--lan`, every write answers 403, so the phone page has no Resolve buttons.
+- **Writes behind a guard.** It can't publish anything. It can stop, retry, continue, discard, resolve and unresolve runs, through the same code as the commands, and only when each request passes every check:
+  - It's a `POST`, and the dashboard isn't in LAN mode. With `--lan`, every write answers 403, so the phone page has no action buttons.
   - Its `Origin` is exactly `http://localhost:<port>` or `http://127.0.0.1:<port>`.
   - It carries the token made on each start, in the `X-Sandwright-CSRF` header. The server puts the token in the page it sends, so only the dashboard's own page knows it. After a restart, reload the page.
   - Its body is JSON, at most 4 KiB, with only the keys the action takes.
