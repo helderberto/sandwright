@@ -114,6 +114,17 @@ export const createNotes = (setup: NotesSetup) => {
     if ((await findComment({ gh: tools.gh, at: { issue, marker } })) === null) {
       await postComment({ gh: tools.gh, at: { issue, body: blockedComment({ record, secrets }) } });
     }
+    // gh refuses a label the repo doesn't have. --force rewrites an existing one with the same values.
+    await tools.gh([
+      'label',
+      'create',
+      BLOCKED_LABEL,
+      '--force',
+      '--color',
+      'D93F0B',
+      '--description',
+      'A sandwright run waits for a reply',
+    ]);
     await tools.gh(['issue', 'edit', String(issue), '--add-label', BLOCKED_LABEL]);
   };
 

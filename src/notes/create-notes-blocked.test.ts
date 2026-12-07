@@ -50,6 +50,19 @@ describe('createNotes: a blocked run', () => {
     expect(gh).toHaveBeenCalledWith(['issue', 'edit', '7', '--add-label', BLOCKED_LABEL]);
   });
 
+  it('creates the label before adding it, so a repo without it still gets it', async () => {
+    const gh = fakeGitHub();
+
+    await finish({ gh });
+
+    const calls = gh.mock.calls.map(([args]) => args);
+    const create = calls.findIndex((args) => args[0] === 'label' && args[1] === 'create');
+    const add = calls.findIndex((args) => args.includes('--add-label'));
+    expect(create).toBeGreaterThanOrEqual(0);
+    expect(calls[create]).toEqual(expect.arrayContaining([BLOCKED_LABEL, '--force']));
+    expect(create).toBeLessThan(add);
+  });
+
   it('posts no second comment when an earlier process already did', async () => {
     const gh = fakeGitHub('99\n');
 
