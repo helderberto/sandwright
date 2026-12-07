@@ -1,4 +1,4 @@
-import { statusLabel, triageRuns, type RunRecord, type RunTriage } from '#/shared';
+import { shortRunId, statusLabel, triageRuns, type RunRecord, type RunTriage } from '#/shared';
 import { allowedActions } from './allowed-actions.ts';
 
 const MINUTE = 60 * 1000;
@@ -60,7 +60,7 @@ export const formatRuns = ({
   return table([
     ['ID', 'STATUS', 'TASK', 'BRANCH', 'AGE'],
     ...records.map((record) => [
-      record.id,
+      shortRunId(record.id),
       statusText({ record, triage: triage.get(record.id) }),
       taskText({ record, triage: triage.get(record.id) }),
       record.branch,
@@ -80,6 +80,7 @@ export const runsJson = ({
   const triage = triageRuns({ runs: records });
   return records.map((record) => ({
     ...record,
+    shortId: shortRunId(record.id),
     actions: allowedActions(record, isAlive),
     triage: triage.get(record.id),
   }));
