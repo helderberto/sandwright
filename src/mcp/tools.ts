@@ -18,7 +18,7 @@ const UNTRUSTED =
 export const TOOLS = {
   list_runs: {
     title: 'List sandwright runs',
-    description: `List coding agent runs on this machine, newest first: id, status, name, issue, repo, branch, model, times, commits, error and pull request. Filter by status (needs_attention for runs that failed, stopped short, were interrupted, or finished with an error) and by repo. Start here to triage, then pass an id to get_run, read_log or get_diff. ${UNTRUSTED}`,
+    description: `List coding agent runs on this machine, newest first: id, status, name, issue, repo, branch, model, times, commits, error and pull request. Filter by status (needs_attention for the latest run of each task that ended short and still needs a person) and by repo. Start here to triage, then pass an id to get_run, read_log or get_diff. ${UNTRUSTED}`,
     inputSchema: LIST_RUNS_INPUT,
     handler: listRuns,
   },

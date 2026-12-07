@@ -31,6 +31,17 @@ describe('redactRecord', () => {
     expect(redacted.resolvedReason).toBe('rotated ***');
   });
 
+  it("masks secrets in the agent's activity", () => {
+    const redacted = redactRecord({
+      record: {
+        ...fakeRun(),
+        activity: `Running curl -H ${['sk', 'ant', 'abcdefghij'].join('-')}`,
+      },
+    });
+
+    expect(redacted.activity).toBe('Running curl -H ***');
+  });
+
   it('masks with the redact given, such as one that knows secret values', () => {
     const redacted = redactRecord({
       record: { ...fakeRun(), error: 'push failed: plain-looking-value-123' },

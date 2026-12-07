@@ -1,5 +1,6 @@
 import {
   redact,
+  RUN_PHASE,
   RUN_STATUS,
   type Job,
   type Outcome,
@@ -10,6 +11,7 @@ import {
   type RunResume,
 } from '#/shared';
 import { endOpenPasses } from './pass-record.ts';
+import { enteredPhase } from './phase-record.ts';
 
 type RecordedJob = Pick<
   Job,
@@ -68,13 +70,21 @@ export const queuedRecord = ({
   resumesAt: null,
   currentPass: null,
   passes: [],
+  phase: null,
+  phaseSince: null,
+  phaseDetail: null,
+  timeline: [],
+  lastActivityAt: null,
+  activity: null,
+  waitingFor: null,
 });
 
-export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord => ({
-  ...record,
-  status: RUN_STATUS.running,
-  startedAt: now,
-});
+export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord =>
+  enteredPhase({
+    record: { ...record, status: RUN_STATUS.running, startedAt: now, waitingFor: null },
+    entry: { phase: RUN_PHASE.setup, detail: null },
+    now,
+  });
 
 const finishedStatus = ({ outcome, aborted }: { outcome: Outcome | Error; aborted: boolean }) => {
   if (!(outcome instanceof Error) && outcome.completed) {
@@ -103,6 +113,7 @@ export const finishedRecord = ({
   commits: outcome instanceof Error ? null : outcome.commits,
   error: outcome instanceof Error ? errorText(outcome) : null,
   usage: outcome instanceof Error ? record.usage : (outcome.usage ?? null),
+  waitingFor: null,
   resumesAt: null,
   passes: endOpenPasses({ passes: record.passes, now }),
 });

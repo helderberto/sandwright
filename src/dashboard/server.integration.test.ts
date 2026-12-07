@@ -69,6 +69,13 @@ const record = ({
   resumesAt: null,
   currentPass: null,
   passes: [],
+  phase: null,
+  phaseSince: null,
+  phaseDetail: null,
+  timeline: [],
+  lastActivityAt: null,
+  activity: null,
+  waitingFor: null,
   ...overrides,
 });
 
@@ -99,8 +106,8 @@ describe('dashboard server', () => {
 
     expect(JSON.parse(reply.body)).toEqual({
       runs: [
-        { ...newer, allowedActions: ['retry', 'discard'] },
-        { ...older, allowedActions: ['retry', 'discard'] },
+        { ...newer, allowedActions: ['retry', 'discard'], triage: expect.any(Object) },
+        { ...older, allowedActions: ['retry', 'discard'], triage: expect.any(Object) },
       ],
     });
   });

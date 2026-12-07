@@ -37,6 +37,13 @@ export const fakeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   resumesAt: null,
   currentPass: null,
   passes: [],
+  phase: null,
+  phaseSince: null,
+  phaseDetail: null,
+  timeline: [],
+  lastActivityAt: null,
+  activity: null,
+  waitingFor: null,
   ...overrides,
 });
 

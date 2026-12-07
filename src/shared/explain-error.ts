@@ -1,5 +1,5 @@
 import { SETUP_ERROR_PATTERN } from './constants.ts';
-import type { BudgetSource, ErrorCause, RunBudget } from './types.ts';
+import type { BudgetSource, ErrorCause, RunBudget } from './cause-types.ts';
 
 interface ErrorContext {
   readonly error: string;

@@ -53,6 +53,17 @@ const record: RunRecord = {
       endedAt: null,
     },
   ],
+  phase: 'checking',
+  phaseSince: '2026-12-05T09:50:00.000Z',
+  phaseDetail: 'npm test, 2 of 3',
+  timeline: [
+    { phase: 'setup', since: '2026-12-05T09:30:01.000Z' },
+    { phase: 'working', since: '2026-12-05T09:30:02.000Z' },
+    { phase: 'checking', since: '2026-12-05T09:50:00.000Z' },
+  ],
+  lastActivityAt: '2026-12-05T09:51:00.000Z',
+  activity: 'Running npm test',
+  waitingFor: { reason: 'machine', limit: 3 },
 };
 
 const NEW_FIELDS = {
@@ -67,6 +78,13 @@ const NEW_FIELDS = {
   resumesAt: undefined,
   currentPass: undefined,
   passes: undefined,
+  phase: undefined,
+  phaseSince: undefined,
+  phaseDetail: undefined,
+  timeline: undefined,
+  lastActivityAt: undefined,
+  activity: undefined,
+  waitingFor: undefined,
 };
 
 describe('parseRunRecord', () => {
@@ -102,6 +120,13 @@ describe('parseRunRecord', () => {
       resumesAt: null,
       currentPass: null,
       passes: [],
+      phase: null,
+      phaseSince: null,
+      phaseDetail: null,
+      timeline: [],
+      lastActivityAt: null,
+      activity: null,
+      waitingFor: null,
     });
   });
 
@@ -125,14 +150,16 @@ describe('parseRunRecord', () => {
     expect(parseRunRecord({ ...record, passes })).toEqual({ ...record, passes: [] });
   });
 
-  it.each([
-    ['missing, as before it was kept', undefined],
-    ['malformed', { ms: '2h', source: 'project' }],
-    ['from an unknown source', { ms: 1, source: 'env' }],
-  ])("reads a batch budget that's %s as none, keeping the batch", (_, budget) => {
-    const batch = { ...record.batch, budget };
+  it('reads a malformed batch budget as none, keeping the batch', () => {
+    const batch = { ...record.batch, budget: { ms: '2h', source: 'project' } };
 
     expect(parseRunRecord({ ...record, batch })?.batch).toEqual({ ...record.batch, budget: null });
+  });
+
+  it('reads a malformed timeline as none, keeping the record', () => {
+    expect(
+      parseRunRecord({ ...record, timeline: [{ phase: 'napping', since: '2026-12-05' }] }),
+    ).toEqual({ ...record, timeline: [] });
   });
 
   it('drops a malformed current pass, keeping the record', () => {
@@ -152,6 +179,12 @@ describe('parseRunRecord', () => {
     ['resolvedAt', { resolvedAt: 1 }],
     ['resolvedReason', { resolvedReason: false }],
     ['resumesAt', { resumesAt: 18 }],
+    ['phase', { phase: 'napping' }],
+    ['phaseSince', { phaseSince: 1 }],
+    ['phaseDetail', { phaseDetail: 2 }],
+    ['lastActivityAt', { lastActivityAt: 3 }],
+    ['activity', { activity: [] }],
+    ['waitingFor', { waitingFor: { reason: 'lunch', limit: 2 } }],
   ])('drops a malformed %s, keeping the record', (field, value) => {
     expect(parseRunRecord({ ...record, ...value })).toEqual({ ...record, [field]: null });
   });

@@ -16,7 +16,7 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
 ### What's on the page
 
 - **The summary** counts runs that are running, queued, done, and need attention. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, and what the runs needing attention are.
-- **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one. While a run is running, it also shows which agent pass it's on, as in "pass 2 of 10", out of its `--iterations`.
+- **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one. While a run is running, it also shows its phase and, while the agent works, its latest step, as [Phases](#phases) explains. A queued run says what it waits for.
 - **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues.
 - **The projects sidebar**, or **the Project menu** on a narrow screen, shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path. A link to a repo with no runs says so, with a link to all projects.
 - **A run's drawer** opens on click. It shows what you need to judge the run:
@@ -32,11 +32,13 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
   - **Actions**, the ones the run allows now, as `allowedActions` lists: **Stop** and **Stop batch** for a queued or running run, **Retry**, **Continue** with 10 more passes, and **Discard**. Discard takes two steps: the first lists the commits that would be lost and deletes nothing, and **Discard for good** deletes the branch, any leftover worktree and the run record. Remote branches and pull requests are never touched.
   - **Resolve**, for a run that needs attention, with an optional reason, such as `fixed in 0.10.1`. The run leaves Needs attention and keeps its branch, as with `sandwright resolve`.
   - **Copy for Claude** copies one block to paste into Claude Code: the run id, the task, the repo, the branch, the error, the failed check if any, the last 80 log lines, the log path and the suggested commands. Secrets are masked as in the logs.
+  - **Earlier tries** of its task, each with its outcome and time, and for a superseded run, what replaced it. [Needs attention](#needs-attention) explains both.
   - **Links:** its issue, its pull request once it exists, and its worktree path with a copy button.
   - **Work so far:** each commit's subject, and the files changed and lines added and removed, against the branch the run started from. It refreshes while the run is running.
   - **Batch:** the run's place in its batch, as in "2 of 8", whether it merges when its checks pass or waits for review, the batch's budget left, and the run it retries or continues.
   - **Details:** its branch, repo, brief and log paths, model, times and process, and the tokens its agent used, when the agent reports them.
-  - **Passes:** each time the agent was started, with why: the first pass, a check that failed, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output. Prompts are masked like the log.
+  - **Phases:** each phase the run went through, and how long it took.
+$1 each time the agent was started, with why: the first pass, a check that failed, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output. Prompts are masked like the log.
   - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read. A finished run has no Follow switch, and one with no log says "No log: the run failed before its agent started".
 - **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error's cause and action, the raw error behind **Details**. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Retry all**, **Resolve all** and **Discard all** act on every run of the group that allows it, after you confirm the count, as in "Retry 3 runs?". Resolve all takes one optional reason. Discard all deletes without listing the commits first.
 - **Each action shows its result** in a toast at the bottom right. A refusal, such as resolving a run that's already resolved, shows its reason and stays until you dismiss it.
@@ -64,7 +66,7 @@ Back and Forward move through views. Choosing a project or tab, or opening or cl
 
 | Status | Means |
 |---|---|
-| Queued | waiting for a free slot under `--parallel` |
+| Queued | waiting for a free slot: "waiting for a slot (2 of 2 running in this batch)" under `--parallel`, or "waiting for the machine cap (3 of 3 agents)" under `maxAgents` |
 | Running | an agent is working in its sandbox |
 | Paused | the agent's plan limit stopped it. It resumes on its branch when the limit resets, as [Pause at the plan limit](./commands-and-runs.md#pause-at-the-plan-limit) explains |
 | Done | the agent printed the completion signal |
@@ -74,6 +76,24 @@ Back and Forward move through views. Choosing a project or tab, or opening or cl
 | Interrupted | its `sandwright run` process died without recording an end, as when the machine sleeps or a terminal closes |
 
 While the plan limit pauses runs, a banner over the list says how many and when they resume: "Claude plan limit reached. 6 runs paused, resuming at 18:00". Paused runs show under Running, and never count as needing attention.
+
+### Phases
+
+A running run shows its phase next to Running. Phases are part of Running, not statuses, so the tabs and counts don't change.
+
+| Phase | Shows |
+|---|---|
+| Setting up | creating the worktree, copying files such as `node_modules`, and running the setup commands |
+| Working | the agent's pass, as in "pass 2 of 10", and its latest step, such as "Editing src/x.ts" or "Running pnpm test" |
+| Checking | the check running, as in "npm test, 2 of 3" |
+
+When the agent has printed nothing for 5 minutes, the row says "quiet for 7m". Past half the idle limit of 30 minutes, it turns to the warning colour and says when the run fails: "quiet for 16m, fails at 30m".
+
+`sandwright runs` and `sandwright status` show the phase as `running (checking)`, and the MCP server's run lists add the agent's latest step.
+
+Pushing, opening the pull request and merging happen after the run ends, so they have no phase.
+
+Runs started before this version show no phase.
 
 Failed, incomplete, stopped and interrupted runs count as **needs attention**, until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
 
@@ -93,6 +113,27 @@ The dashboard reads a known error as a plain title, a one-line explanation and o
 The budget is sandwright's own time limit for the batch, not your Claude plan. Its title says how long it was and where it was set: `--budget`, `defaults.budget` in the project config, or in the machine config. A run started before this version says neither.
 
 An error the table doesn't know shows as written, with Retry as its action.
+
+### Needs attention
+
+Needs attention shows each task once, so it lists only what needs you. A task is an issue, or a brief, in one repo. A retry, a continue or a resume is another try at the same task.
+
+- **Only the latest try.** A task's latest run needs attention when it failed, was incomplete, stopped or was interrupted, and isn't resolved. Its row says how many tries came before, as in "3 earlier tries". Its drawer lists them under **Earlier tries**, each with its outcome and time, and opens one on click.
+- **Superseded runs leave on their own.** A run is superseded once a later run of its task is done, or once its issue is known to be closed. It no longer needs attention, and shows in All and Finished with a **Superseded** badge. Its drawer links what replaced it: that run, and its pull request when it has one.
+- **A task with a run still going** has nothing in Needs attention. Its earlier tries wait for that run to end.
+
+```mermaid
+flowchart TD
+    run["A run that failed, was incomplete, stopped or interrupted"] --> resolved{Resolved?}
+    resolved -- yes --> out[Not in Needs attention]
+    resolved -- no --> done{"A later run of its task is done,<br/>or its issue is closed?"}
+    done -- yes --> superseded["Superseded: in All and Finished, marked"]
+    done -- no --> latest{"The latest run of its task?"}
+    latest -- yes --> attention["Needs attention, with its earlier tries"]
+    latest -- no --> earlier["An earlier try of the latest"]
+```
+
+One function decides it: `triageRuns`, in `src/shared/`. The summary, the tab counts, the projects sidebar, notifications, the tab's title, `sandwright runs` and `sandwright mcp` all use it, so they agree. It reads only what the run records hold, and the dashboard server never asks GitHub about an issue. A run whose fix landed outside sandwright still needs you to resolve it.
 
 ### Notifications and sound
 
@@ -228,7 +269,7 @@ flowchart LR
 | Request | Answer |
 |---|---|
 | `GET /api/health` | `{ "ok": true, "version": "…", "installed": "…", "outdated": false }`: the running version, the installed one, and whether they differ |
-| `GET /api/runs` | `{ "runs": [...] }`, newest first, each with the `allowedActions` it allows now |
+| `GET /api/runs` | `{ "runs": [...] }`, newest first, each with the `allowedActions` it allows now, and its `triage`: whether it needs `attention`, its `earlier` tries, and what it's `supersededBy` |
 | `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |
 | `GET /api/runs/<id>/work` | `{ "work": { "baseBranch", "commits": [{ "sha", "subject" }], "files", "added", "removed" } }`, masked, or `{ "work": null }` when git can't tell |
 | `GET /api/events` | server-sent events: `runs` with the full list on connect and on every change |

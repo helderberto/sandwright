@@ -1,6 +1,8 @@
+import { triageRuns } from '#/shared';
+
 import type { RunRecord } from '@/lib/types';
 
-export const makeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
+const baseRun = (overrides: Partial<RunRecord>): Omit<RunRecord, 'triage'> => ({
   id: 'run-1',
   batchId: 'batch-1',
   name: 'dark-mode.md',
@@ -31,6 +33,24 @@ export const makeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   resumesAt: null,
   currentPass: null,
   passes: [],
+  phase: null,
+  phaseSince: null,
+  phaseDetail: null,
+  timeline: [],
+  lastActivityAt: null,
+  activity: null,
+  waitingFor: null,
   allowedActions: ['retry', 'discard'],
   ...overrides,
 });
+
+const ALONE = { attention: false, earlier: [], supersededBy: null };
+
+// A run alone in its task, unless the test gives its triage.
+export const makeRun = (overrides: Partial<RunRecord> = {}): RunRecord => {
+  const run = baseRun(overrides);
+  return {
+    ...run,
+    triage: overrides.triage ?? triageRuns({ runs: [run] }).get(run.id) ?? ALONE,
+  };
+};

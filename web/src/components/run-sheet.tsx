@@ -23,6 +23,8 @@ import { RunFailure } from './run-failure';
 import { RunLinks } from './run-links';
 import { RunPasses } from './run-passes';
 import { RunResolve } from './run-resolve';
+import { RunTimeline } from './run-timeline';
+import { RunTries, SupersededBadge } from './run-tries';
 import { RunWork } from './run-work';
 import { StatusBadge } from './status-badge';
 
@@ -38,6 +40,7 @@ const RunBody = ({
   onFollowChange,
   onResolve,
   onAct,
+  onOpen,
 }: {
   readonly run: RunRecord;
   readonly now: number;
@@ -45,6 +48,7 @@ const RunBody = ({
   readonly onFollowChange: (follow: boolean) => void;
   readonly onResolve: ResolveRuns | null;
   readonly onAct: ActOnRun | null;
+  readonly onOpen: (id: string) => void;
 }) => {
   const log = useRunLog({ id: run.id, live: run.status === 'running' });
   return (
@@ -53,10 +57,12 @@ const RunBody = ({
       <RunFailure run={run} lines={log.lines ?? []} />
       <RunResolve run={run} onResolve={onResolve} />
       <ResolvedReason run={run} className="text-sm" />
+      <RunTries run={run} now={now} onOpen={onOpen} />
       <RunLinks run={run} />
       <RunWorkSection run={run} />
       <RunBatch run={run} now={now} />
       <RunDetails run={run} now={now} />
+      <RunTimeline run={run} now={now} />
       <RunPasses run={run} now={now} />
       <LogViewer run={run} log={log} follow={follow} onFollowChange={onFollowChange} />
     </div>
@@ -72,6 +78,7 @@ export const RunSheet = ({
   onClose,
   onResolve = null,
   onAct = null,
+  onOpen,
 }: {
   readonly run: RunRecord | null;
   readonly open: boolean;
@@ -81,6 +88,7 @@ export const RunSheet = ({
   readonly onClose: () => void;
   readonly onResolve?: ResolveRuns | null;
   readonly onAct?: ActOnRun | null;
+  readonly onOpen: (id: string) => void;
 }) => (
   <Sheet
     open={open && run !== null}
@@ -97,6 +105,7 @@ export const RunSheet = ({
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={run.status} />
             <ResolvedBadge run={run} />
+            <SupersededBadge run={run} />
             {run.prUrl === null ? null : (
               <Button
                 asChild
@@ -123,6 +132,7 @@ export const RunSheet = ({
           onFollowChange={onFollowChange}
           onResolve={onResolve}
           onAct={onAct}
+          onOpen={onOpen}
         />
       </SheetContent>
     )}

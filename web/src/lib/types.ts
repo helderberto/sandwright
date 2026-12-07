@@ -1,4 +1,4 @@
-import type { RunBudget } from '#/shared';
+import type { RunBudget, RunTriage } from '#/shared';
 
 export type RunStatus =
   'queued' | 'running' | 'paused' | 'done' | 'incomplete' | 'failed' | 'stopped' | 'interrupted';
@@ -40,6 +40,18 @@ export interface RunResume {
 export interface Usage {
   readonly inputTokens: number;
   readonly outputTokens: number;
+}
+
+export type RunPhase = 'setup' | 'working' | 'checking';
+
+export interface RunPhaseEntry {
+  readonly phase: RunPhase;
+  readonly since: string;
+}
+
+export interface RunWait {
+  readonly reason: 'parallel' | 'machine';
+  readonly limit: number;
 }
 
 export type PassReason = 'first' | 'check-failed' | 'continue';
@@ -84,8 +96,17 @@ export interface RunRecord {
   readonly resumesAt: string | null;
   readonly currentPass: number | null;
   readonly passes: readonly RunPass[];
+  readonly phase: RunPhase | null;
+  readonly phaseSince: string | null;
+  readonly phaseDetail: string | null;
+  readonly timeline: readonly RunPhaseEntry[];
+  readonly lastActivityAt: string | null;
+  readonly activity: string | null;
+  readonly waitingFor: RunWait | null;
   // Served by the dashboard, not stored: what the run allows right now.
   readonly allowedActions: readonly RunAction[];
+  // Served by the dashboard, not stored: where the run stands among the runs of its task.
+  readonly triage: RunTriage;
 }
 
 export interface RunsPayload {

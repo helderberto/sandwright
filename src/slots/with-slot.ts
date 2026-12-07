@@ -54,21 +54,33 @@ const takeSlot = async ({
 
 // Runs the work once a machine-wide slot is free, and frees it when the work ends.
 // Stopped while waiting, the work runs without a slot, so it can record the stop.
+// onWait runs once, when no slot is free at first.
 export const withSlot = async <T>(
-  { slots, holder, signal }: { slots: Slots; holder: SlotHolder; signal: AbortSignal },
+  {
+    slots,
+    holder,
+    signal,
+    onWait,
+  }: { slots: Slots; holder: SlotHolder; signal: AbortSignal; onWait?: () => Promise<void> },
   work: () => Promise<T>,
 ): Promise<T> => {
   if (slots.max === null) {
     return work();
   }
   await mkdir(slots.dir, { recursive: true });
-  const path = await takeSlot({
-    dir: slots.dir,
-    max: slots.max,
-    holder,
-    signal,
-    intervalMs: slots.intervalMs ?? SLOT_POLL_MS,
-  });
+  const free = await takeFree({ dir: slots.dir, max: slots.max, holder });
+  if (free === null) {
+    await onWait?.();
+  }
+  const path =
+    free ??
+    (await takeSlot({
+      dir: slots.dir,
+      max: slots.max,
+      holder,
+      signal,
+      intervalMs: slots.intervalMs ?? SLOT_POLL_MS,
+    }));
   try {
     return await work();
   } finally {
