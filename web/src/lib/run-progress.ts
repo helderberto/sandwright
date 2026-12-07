@@ -9,15 +9,19 @@ export const PHASE_LABELS: Readonly<Record<RunPhase, string>> = {
   setup: 'Setting up',
   working: 'Working',
   checking: 'Checking',
+  reviewing: 'Reviewing',
 };
 
 const passText = (run: RunRecord) =>
   run.currentPass === null ? null : `pass ${run.currentPass} of ${run.maxIterations}`;
 
-// What the phase is on: the pass while working, the check while checking.
+// What the phase is on: the pass while working, the check while checking, the round while reviewing.
 export const phaseDetail = (run: RunRecord): string | null => {
   if (run.phase === 'checking') {
     return run.phaseDetail;
+  }
+  if (run.phase === 'reviewing') {
+    return `round ${run.reviews.length + 1}`;
   }
   return run.phase === 'setup' ? null : passText(run);
 };

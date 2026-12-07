@@ -1,4 +1,6 @@
-import type { PASS_REASON, RUN_PHASE, RUN_STATUS, SANDBOX, WAIT_REASON } from './constants.ts';
+import type { RUN_PHASE, RUN_STATUS, SANDBOX, WAIT_REASON } from './constants.ts';
+import type { Review, RunReview } from './review-types.ts';
+import type { PassReason } from './runner-types.ts';
 import type { RunBudget } from './cause-types.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
@@ -12,6 +14,10 @@ export interface RunDefaults {
   // Merge runs that finish with commits and pass their checks: issue runs on GitHub, brief runs
   // into the branch the repo has checked out.
   readonly merge: boolean;
+  // A reviewer agent reads each run that passes its checks, before it lands.
+  readonly review: boolean;
+  // The reviewer's model. Null means the run's own model.
+  readonly reviewModel: string | null;
 }
 
 export interface CliArgs {
@@ -79,6 +85,8 @@ export interface Job {
   readonly issue: IssueRef | null;
   // The open pull request it adopted, whose branch it works on, or null for a fresh branch.
   readonly pull: PullRef | null;
+  readonly review: boolean;
+  readonly reviewModel: string;
 }
 
 export interface Usage {
@@ -93,47 +101,16 @@ export interface Outcome {
   readonly completed: boolean;
   // The check still failing when an agent that said it was done ran out of passes.
   readonly failedCheck?: string;
+  // Each review round, in order, when the run was reviewed.
+  readonly reviews?: readonly Review[];
+  // The reviewer still asked for changes when its rounds or the passes ran out.
+  readonly reviewNotPassed?: boolean;
 }
 
 // The agent vendor's plan limit stopped a pass. resetAt is null when the agent gave no time.
 export interface PlanLimit {
   readonly resetAt: string | null;
 }
-
-export type PassReason = (typeof PASS_REASON)[keyof typeof PASS_REASON];
-
-// What a runner says as an agent pass starts: why, and the prompt the agent gets.
-export interface PassStart {
-  readonly reason: PassReason;
-  readonly prompt: string;
-}
-
-// Records the pass while the work runs it.
-export type TrackPass = <T>(pass: PassStart, work: () => Promise<T>) => Promise<T>;
-
-// A check the run starts: its command, and its 1-based place among the run's checks.
-export interface CheckStart {
-  readonly command: string;
-  readonly number: number;
-  readonly total: number;
-}
-
-export type TrackCheck = (check: CheckStart) => Promise<void>;
-
-// The agent printed a line. text is its latest step, or null when the line names none.
-export type TrackActivity = (text: string | null) => void;
-
-export interface RunContext {
-  readonly signal: AbortSignal;
-  readonly trackPass: TrackPass;
-  readonly trackCheck: TrackCheck;
-  readonly trackActivity: TrackActivity;
-}
-
-export type Runner = (job: Job, context: RunContext) => Promise<Outcome>;
-
-// One agent pass on a prompt, in the job's sandbox. Resolves to what the agent printed.
-export type Asker = (request: { job: Job; prompt: string }, signal: AbortSignal) => Promise<string>;
 
 export interface ToolchainAccess {
   readonly env: Readonly<Record<string, string>>;
@@ -249,6 +226,8 @@ export interface RunRecord {
   readonly activity: string | null;
   // Why a queued run waits. Null once it starts, or when nothing holds it.
   readonly waitingFor: RunWait | null;
+  // Each review round, in order. Empty before the first, and in records written before reviews.
+  readonly reviews: readonly RunReview[];
 }
 
 // One earlier try at a run's task.

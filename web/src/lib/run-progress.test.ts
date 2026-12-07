@@ -18,6 +18,17 @@ describe('phaseDetail', () => {
     );
   });
 
+  it('gives the review round a reviewing run is on', () => {
+    const changes = {
+      round: 1,
+      at: minutesAgo(5),
+      verdict: 'changes' as const,
+      findings: [{ file: 'a.ts', line: 1, problem: 'Off by one' }],
+    };
+
+    expect(phaseDetail({ ...working, phase: 'reviewing', reviews: [changes] })).toBe('round 2');
+  });
+
   it('gives nothing while setting up', () => {
     expect(phaseDetail({ ...working, phase: 'setup', currentPass: null })).toBeNull();
   });
@@ -31,7 +42,12 @@ describe('phaseDetail', () => {
 
 describe('PHASE_LABELS', () => {
   it('names each phase', () => {
-    expect(PHASE_LABELS).toEqual({ setup: 'Setting up', working: 'Working', checking: 'Checking' });
+    expect(PHASE_LABELS).toEqual({
+      setup: 'Setting up',
+      working: 'Working',
+      checking: 'Checking',
+      reviewing: 'Reviewing',
+    });
   });
 });
 

@@ -17,6 +17,19 @@ The agent sees only what sandwright hands it:
 
 Nothing else gets in: not your home folder, SSH keys, other repos, or the variables in your shell. Your rules, and your skills if you set `skillsDir`, shape *how* the work is done. sandwright decides *where and when*: sandboxed, in parallel, while you're away.
 
+## Guards
+
+Before Claude Code runs a tool, a `PreToolUse` hook checks it. sandwright passes the hook with `--settings`, from a copy in the staged Claude home, which the sandbox mounts read-only. A refused call exits 2 and tells the agent the rule and what to do instead, so it takes another route rather than failing at publish.
+
+| Tool | Refused |
+|---|---|
+| `Bash` | `--no-verify`, `git push`, `gh`, and `rm -rf` on a path outside the worktree |
+| `Edit`, `Write`, `MultiEdit` | writes to `CHANGELOG.md`, `.github/` or `eslint-suppressions.json`, an added `eslint-disable`, and a token-shaped string |
+
+The hooks are guardrails, not walls: an agent can write a script that does what a refused call would. The checks at publish stay the final gate. The hook needs `node` in the sandbox. Without it, the hook can't run, and only the publish checks remain.
+
+A repo's own `.claude/settings.json` hooks also run in the sandbox, without a trust prompt, since `claude -p` asks none. A repo you run sandwright on can run commands that way, so treat its committed settings as code that runs.
+
 ## Know the limits
 
 The walls are real, but they aren't complete:

@@ -60,6 +60,13 @@ describe('explainError', () => {
     });
   });
 
+  it('sends a run the reviewer never approved to its findings', () => {
+    expect(explainError({ error: 'Review not passed' })).toMatchObject({
+      title: 'Review not passed',
+      action: 'Read its findings, then continue or discard it',
+    });
+  });
+
   it('suggests adopting a conflicting pull request', () => {
     expect(
       explainError({

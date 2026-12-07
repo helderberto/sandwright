@@ -55,6 +55,24 @@ describe('parseMachineConfig', () => {
     );
   });
 
+  it("reads whether to review runs, and the reviewer's model", () => {
+    expect(
+      parseMachineConfig({ defaults: { review: false, reviewModel: 'claude-sonnet-5-5' } }),
+    ).toMatchObject({ defaults: { review: false, reviewModel: 'claude-sonnet-5-5' } });
+  });
+
+  it('rejects a review that is not true or false', () => {
+    expect(() => parseMachineConfig({ defaults: { review: 'yes' } })).toThrow(
+      'config.json: defaults.review must be true or false',
+    );
+  });
+
+  it('rejects an empty reviewModel', () => {
+    expect(() => parseMachineConfig({ defaults: { reviewModel: '' } })).toThrow(
+      'config.json: defaults.reviewModel must be a non-empty string',
+    );
+  });
+
   it('reads the most agents to run at once on this machine', () => {
     expect(parseMachineConfig({ maxAgents: 3 })).toEqual({ maxAgents: 3, defaults: {} });
   });

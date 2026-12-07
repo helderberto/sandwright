@@ -21,6 +21,12 @@ describe('parseProjectConfig', () => {
     expect(parseProjectConfig(raw)).toEqual({ ...EMPTY, ...raw });
   });
 
+  it("reads whether to review runs, and the reviewer's model", () => {
+    expect(
+      parseProjectConfig({ defaults: { review: false, reviewModel: 'claude-sonnet-5-5' } }),
+    ).toEqual({ ...EMPTY, defaults: { review: false, reviewModel: 'claude-sonnet-5-5' } });
+  });
+
   it('reads the checks a finished run must pass', () => {
     expect(parseProjectConfig({ checks: ['npm test', 'npm run lint'] })).toEqual({
       ...EMPTY,

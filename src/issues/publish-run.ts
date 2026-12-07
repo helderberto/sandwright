@@ -1,7 +1,8 @@
 import type { Exec } from '#/exec';
 import { checkBranch } from '#/merge';
-import type { IssueRef } from '#/shared';
+import type { IssueRef, Review } from '#/shared';
 import { READY_LABEL } from './constants.ts';
+import { reviewSection } from './review-section.ts';
 
 export const publishRun = async ({
   tools,
@@ -9,7 +10,13 @@ export const publishRun = async ({
 }: {
   tools: { gh: Exec; git: Exec };
   // draft: false opens it ready for review, so it can be merged.
-  run: { branch: string; issue: IssueRef; secrets: readonly string[]; draft: boolean };
+  run: {
+    branch: string;
+    issue: IssueRef;
+    secrets: readonly string[];
+    draft: boolean;
+    reviews: readonly Review[];
+  };
 }) => {
   const { branch, issue } = run;
   await checkBranch({ git: tools.git, branch, secrets: run.secrets, then: 'push it yourself' });
@@ -23,7 +30,10 @@ export const publishRun = async ({
     '--title',
     `${issue.title} (#${issue.number})`,
     '--body',
-    `Closes #${issue.number}\n\nBuilt by sandwright.`,
+    [`Closes #${issue.number}`, reviewSection({ reviews: run.reviews, secrets: run.secrets })]
+      .filter((part) => part !== '')
+      .concat('Built by sandwright.')
+      .join('\n\n'),
   ]);
   await tools.gh(['issue', 'edit', String(issue.number), '--remove-label', READY_LABEL]);
   return url.trim();

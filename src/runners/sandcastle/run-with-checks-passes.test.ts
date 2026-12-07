@@ -1,6 +1,6 @@
 import type { PassStart, TrackPass } from '#/shared';
 import { runWithChecks } from './run-with-checks.ts';
-import { scriptedSession, TASK } from './scripted-session.ts';
+import { scriptedSession, TASK, trackReview } from './scripted-session.ts';
 
 describe('runWithChecks, tracking passes', () => {
   it('tracks each pass with its reason and the exact prompt the agent got', async () => {
@@ -22,8 +22,9 @@ describe('runWithChecks, tracking passes', () => {
 
     await runWithChecks({
       session,
-      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] },
+      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [], review: false },
       trackPass: recording,
+      trackReview,
     });
 
     expect(tracked.mock.calls.map(([pass]) => pass.reason)).toEqual(['first', 'check-failed']);
@@ -45,7 +46,8 @@ describe('runWithChecks, tracking passes', () => {
 
     await runWithChecks({
       session,
-      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] },
+      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [], review: false },
+      trackReview,
       trackPass: async (_, work) => {
         order('pass starts');
         const result = await work();

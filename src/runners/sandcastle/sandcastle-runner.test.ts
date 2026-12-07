@@ -1,3 +1,5 @@
+import { guardHooks } from '#/guards';
+import { STOP_HOOK_DIR } from '#/stop-hook';
 import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-runner.ts';
 
 const THIRTY_MINUTES_IN_SECONDS = 30 * 60;
@@ -22,6 +24,8 @@ const job = {
   promptArgs: { ISSUE_NUMBER: '670' },
   issue: { number: 670, title: 'Businesses sort in the API' },
   pull: null,
+  review: false,
+  reviewModel: 'claude-opus-5-5',
 } as const;
 
 const options = toSandcastleOptions(job);
@@ -72,19 +76,20 @@ describe('toSandcastleOptions', () => {
     expect(hooks).toEqual([{ command: `cp -R '${job.claudeHome}/.' "$HOME/"` }]);
   });
 
-  it('loads the skills as a plugin and denies pushing', () => {
+  it('loads the skills as a plugin, denies pushing and guards risky tools', () => {
     expect(options.agent).toEqual({
       extraArgs: ['--plugin-dir', job.skillsDir],
-      config: { permissions: { deny: ['Bash(git push:*)'] } },
+      config: { permissions: { deny: ['Bash(git push:*)'] }, hooks: guardHooks(job.claudeHome) },
     });
   });
 
   it('passes a PostToolUse hook that lints each edited file, when a check lints', () => {
     const config = toSandcastleOptions({ ...job, checks: ['npm run lint'] }).agent.config;
 
-    expect(config.hooks?.PostToolUse).toEqual([
-      expect.objectContaining({ matcher: 'Edit|Write|MultiEdit' }),
-    ]);
+    expect(config.hooks).toEqual({
+      ...guardHooks(job.claudeHome),
+      PostToolUse: [expect.objectContaining({ matcher: 'Edit|Write|MultiEdit' })],
+    });
     expect(config.permissions).toEqual({ deny: ['Bash(git push:*)'] });
   });
 
@@ -94,6 +99,17 @@ describe('toSandcastleOptions', () => {
       { hostPath: job.claudeHome, sandboxPath: job.claudeHome, readonly: true },
       { hostPath: '/home/me/.asdf', sandboxPath: '/home/me/.asdf', readonly: true },
     ]);
+  });
+
+  it('mounts the stop hook read-only when the run has checks', () => {
+    const checked = toSandcastleOptions({ ...job, checks: ['npm test'] });
+
+    expect(checked.mounts).toContainEqual({
+      hostPath: STOP_HOOK_DIR,
+      sandboxPath: STOP_HOOK_DIR,
+      readonly: true,
+    });
+    expect(options.mounts.map(({ hostPath }) => hostPath)).not.toContain(STOP_HOOK_DIR);
   });
 
   it('runs without skills when no skills folder is set', () => {

@@ -73,6 +73,14 @@ const CAUSES: readonly Cause[] = [
     }),
   },
   {
+    pattern: /^Review not passed/,
+    explain: () => ({
+      title: 'Review not passed',
+      explanation: 'The reviewer still found blocking problems when its rounds ran out.',
+      action: 'Read its findings, then continue or discard it',
+    }),
+  },
+  {
     pattern: /doesn't merge cleanly(?: into (\S+?):)?/,
     explain: (match, { prUrl }) => ({
       title: `Its pull request conflicts with ${match[1] ?? 'main'}`,

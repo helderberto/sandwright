@@ -59,6 +59,10 @@ describe('checksPrompt', () => {
     expect(text).toContain('Never wait on a background command without printing progress');
   });
 
+  it('says so when the project has no checks, as a reviewed run may', () => {
+    expect(checksPrompt({ task: TASK, checks: [] })).toContain('- none: only the secret scan');
+  });
+
   it('says the diff is scanned for secrets, and fakes are built from parts', () => {
     expect(text).toContain("scans your branch's diff for secrets");
     expect(text).toContain('Build a fake secret in tests from parts');

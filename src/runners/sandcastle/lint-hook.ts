@@ -14,18 +14,23 @@ export const LINT_HOOK_COMMAND = [
 ].join('\n');
 
 // Lints each file the agent edits, so errors surface at once instead of at the checks.
-export const lintHookSettings = (checks: readonly string[]) => {
+interface HookMatcher {
+  readonly matcher: string;
+  readonly hooks: readonly { readonly type: 'command'; readonly command: string }[];
+}
+
+export const lintHooks = (
+  checks: readonly string[],
+): Readonly<Record<string, readonly HookMatcher[]>> => {
   if (!checks.some((check) => LINT_CHECK.test(check))) {
     return {};
   }
   return {
-    hooks: {
-      PostToolUse: [
-        {
-          matcher: 'Edit|Write|MultiEdit',
-          hooks: [{ type: 'command' as const, command: LINT_HOOK_COMMAND }],
-        },
-      ],
-    },
+    PostToolUse: [
+      {
+        matcher: 'Edit|Write|MultiEdit',
+        hooks: [{ type: 'command', command: LINT_HOOK_COMMAND }],
+      },
+    ],
   };
 };

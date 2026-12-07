@@ -36,6 +36,27 @@ describe('publishReports', () => {
     ]);
   });
 
+  it("lists the run's review rounds in the pull request it opens", async () => {
+    const gh = vi.fn(async (args: readonly string[]) =>
+      args[1] === 'create' ? 'https://github.com/me/app/pull/9\n' : '',
+    );
+
+    await publishReports({
+      reports: [
+        {
+          job: job(sort),
+          outcome: { commits: 1, completed: true, reviews: [{ verdict: 'approve', findings: [] }] },
+        },
+      ],
+      tools: { gh, git: vi.fn(async () => '') },
+      secrets: [],
+      merge: false,
+    });
+
+    const create = gh.mock.calls.find(([args]) => args[1] === 'create');
+    expect(create?.[0].at(-1)).toContain('Round 1: approve');
+  });
+
   it("checks a pull request's branch against the fetched default branch before merging it", async () => {
     const git = vi.fn(async (args: readonly string[]) => {
       if (args[0] === 'merge-tree') {

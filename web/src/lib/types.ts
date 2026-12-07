@@ -42,7 +42,7 @@ export interface Usage {
   readonly outputTokens: number;
 }
 
-export type RunPhase = 'setup' | 'working' | 'checking';
+export type RunPhase = 'setup' | 'working' | 'checking' | 'reviewing';
 
 export interface RunPhaseEntry {
   readonly phase: RunPhase;
@@ -54,7 +54,21 @@ export interface RunWait {
   readonly limit: number;
 }
 
-export type PassReason = 'first' | 'check-failed' | 'continue';
+export type PassReason = 'first' | 'check-failed' | 'review-changes' | 'continue';
+
+// Agent text: masked by the server, shown as untrusted content.
+export interface ReviewFinding {
+  readonly file: string;
+  readonly line: number | null;
+  readonly problem: string;
+}
+
+export interface RunReview {
+  readonly round: number;
+  readonly at: string;
+  readonly verdict: 'approve' | 'changes';
+  readonly findings: readonly ReviewFinding[];
+}
 
 export interface RunPass {
   readonly number: number;
@@ -103,6 +117,7 @@ export interface RunRecord {
   readonly lastActivityAt: string | null;
   readonly activity: string | null;
   readonly waitingFor: RunWait | null;
+  readonly reviews: readonly RunReview[];
   // Served by the dashboard, not stored: what the run allows right now.
   readonly allowedActions: readonly RunAction[];
   // Served by the dashboard, not stored: where the run stands among the runs of its task.

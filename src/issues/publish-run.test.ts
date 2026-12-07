@@ -20,6 +20,7 @@ describe('publishRun', () => {
         issue: { number: 670, title: 'Sort' },
         secrets: ['tok-123456789'],
         draft: true,
+        reviews: [],
       },
     });
 
@@ -38,7 +39,13 @@ describe('publishRun', () => {
 
     await publishRun({
       tools: { gh, git: vi.fn(async () => '') },
-      run: { branch: 'b', issue: { number: 1, title: 'T' }, secrets: [], draft: false },
+      run: {
+        branch: 'b',
+        issue: { number: 1, title: 'T' },
+        secrets: [],
+        draft: false,
+        reviews: [],
+      },
     });
 
     expect(gh.mock.calls[0]?.[0]).toEqual([
@@ -51,6 +58,30 @@ describe('publishRun', () => {
       '--body',
       'Closes #1\n\nBuilt by sandwright.',
     ]);
+  });
+
+  it("lists each review round in the pull request's body", async () => {
+    const gh = vi.fn<Exec>(async () => 'https://github.com/me/app/pull/9');
+
+    await publishRun({
+      tools: { gh, git: vi.fn(async () => '') },
+      run: {
+        branch: 'b',
+        issue: { number: 1, title: 'T' },
+        secrets: [],
+        draft: false,
+        reviews: [
+          { verdict: 'changes', findings: [{ file: 'a.ts', line: 2, problem: 'Off by one' }] },
+          { verdict: 'approve', findings: [] },
+        ],
+      },
+    });
+
+    const body = gh.mock.calls[0]?.[0].at(-1) ?? '';
+    expect(body).toContain('Round 1: changes');
+    expect(body).toContain('a.ts:2: Off by one');
+    expect(body).toContain('Round 2: approve');
+    expect(body.endsWith('Built by sandwright.')).toBe(true);
   });
 
   it.each(['.github/workflows/ci.yml', '.github/actions/setup/action.yml'])(
@@ -69,6 +100,7 @@ describe('publishRun', () => {
             issue: { number: 670, title: 'Sort' },
             secrets: ['tok-123456789'],
             draft: true,
+            reviews: [],
           },
         }),
       ).rejects.toThrow(`it changes ${file}: review the branch, then push it yourself`);
@@ -96,6 +128,7 @@ describe('publishRun', () => {
         issue: { number: 670, title: 'Sort' },
         secrets: ['tok-123456789'],
         draft: true,
+        reviews: [],
       },
     });
 
@@ -116,7 +149,13 @@ describe('publishRun', () => {
     await expect(
       publishRun({
         tools: { gh, git },
-        run: { branch: 'b', issue: { number: 1, title: 'T' }, secrets: [], draft: true },
+        run: {
+          branch: 'b',
+          issue: { number: 1, title: 'T' },
+          secrets: [],
+          draft: true,
+          reviews: [],
+        },
       }),
     ).resolves.toBe('https://github.com/me/app/pull/9');
   });

@@ -32,6 +32,8 @@ const job = (name: string) =>
     promptArgs: {},
     issue: null,
     pull: null,
+    review: false,
+    reviewModel: 'claude-opus-5-5',
   }) satisfies Job;
 
 const itemFor = (name: string) => ({

@@ -33,6 +33,9 @@ const detail = ({ outcome, known }: { outcome: Outcome | Error; known: Known }) 
     return explained({ error: outcome, known });
   }
   const commits = `${outcome.commits} ${outcome.commits === 1 ? 'commit' : 'commits'}`;
+  if (outcome.reviewNotPassed === true) {
+    return `${commits}, review not passed`;
+  }
   return outcome.failedCheck === undefined
     ? commits
     : `${commits}, check still failing: ${outcome.failedCheck}`;

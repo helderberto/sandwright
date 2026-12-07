@@ -127,6 +127,16 @@ describe('parseRunArgs', () => {
     });
   });
 
+  it.each([
+    ['--review', true],
+    ['--no-review', false],
+  ])('reads %s, which takes no value', (flag, review) => {
+    expect(parseRunArgs({ argv: [flag, 'a.md'], cwd: '/w' })).toMatchObject({
+      briefs: ['/w/a.md'],
+      overrides: { review },
+    });
+  });
+
   it('rejects an unknown flag', () => {
     expect(() => parseRunArgs({ argv: ['--fast', 'a.md'], cwd: '/w' })).toThrow(
       'Unknown flag --fast',
