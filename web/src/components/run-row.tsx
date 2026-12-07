@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 
 import { BranchNode } from './branch-graph';
 import { CopyButton } from './copy-button';
+import { ResolvedBadge, ResolvedReason } from './resolved-badge';
 import { RunTime } from './run-time';
 import { STATUS_STYLES } from './status';
 import { StatusBadge } from './status-badge';
@@ -106,9 +107,13 @@ export const RunRow = ({
             >
               {runTitle(run)}
             </button>
-            <StatusBadge status={run.status} className="lg:hidden" />
+            <div className="flex shrink-0 flex-col items-end gap-1 lg:hidden">
+              <StatusBadge status={run.status} />
+              <ResolvedBadge run={run} />
+            </div>
           </div>
           <Meta run={run} />
+          <ResolvedReason run={run} className="mt-1.5" />
           {run.error !== null && run.status !== 'done' ? (
             <p
               className={cn(
@@ -127,7 +132,10 @@ export const RunRow = ({
             {run.prUrl === null ? null : <PrLink url={run.prUrl} />}
           </div>
         </div>
-        <StatusBadge status={run.status} className="hidden lg:inline-flex lg:justify-self-start" />
+        <div className="hidden flex-col items-start gap-1 lg:flex">
+          <StatusBadge status={run.status} />
+          <ResolvedBadge run={run} />
+        </div>
         <span className="hidden truncate pt-0.5 text-sm text-muted-foreground lg:block">
           {run.model}
         </span>
