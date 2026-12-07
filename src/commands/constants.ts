@@ -36,7 +36,8 @@ Usage:
                                    from a sandwright/ branch continues it
   sandwright run --pr <n...>       Continue these open pull requests, on their own branches
   sandwright triage                An agent judges open unlabelled issues: agent-ready, hitl or
-                                   unclear. Labels only yours and trusted authors' (--dry-run)
+                                   unclear. Labels only yours and trusted authors' (--dry-run,
+                                   --json)
   sandwright run --issues --watch  Keep picking up ready issues until the budget runs out or Ctrl-C
   sandwright dashboard             Watch runs live in the browser (--lan: from your phone too)
   sandwright doctor                Check this machine, and the current repo, are ready to run
@@ -45,8 +46,9 @@ Usage:
   sandwright runs                  List recent runs with their ids, newest first (--json for scripts)
   sandwright runs --next           Ready issues in the order they'll run (priority:high, then
                                    unlabelled, then priority:low), and blocked ones (--json)
-  sandwright runs <run-id>         Show one run, with any proposal it holds for you to apply
-  sandwright status                Watch runs live in this terminal, grouped by batch (--once: print and exit)
+  sandwright runs <run-id>         Show one run, with any proposal it holds for you to apply (--json)
+  sandwright status                What runs, what needs you, the queue, limits and the dashboard
+                                   (--json for scripts, --watch: a live table of runs by batch)
   sandwright stop <run-id>         Stop one run, keeping its branch (--batch <batch-id>: a whole batch)
   sandwright retry <run-id>        Run the same task again, on a fresh branch
   sandwright continue <run-id>     Run the task again on the same branch, where the agent stopped
@@ -59,7 +61,9 @@ Usage:
                                    (launchd on macOS, systemd on Linux). uninstall removes it
   sandwright statusline            Your Claude Code status line: records plan usage for the
                                    dashboard (--then "<command>": show your own line instead)
-  sandwright help                  Show this help (also --help, -h)
+  sandwright completion <shell>    Shell completions for bash, zsh or fish: commands, flags, run ids
+  sandwright help                  Show this help (also --help, -h). sandwright <command> --help:
+                                   that command, with an example
 
 Run options:
   --repo <path>        Repo to run in (default: current folder)
@@ -99,6 +103,7 @@ Clean options:
 Triage options:
   --repo <path>        Repo to triage (default: current folder)
   --dry-run            Print each decision, changing nothing on GitHub
+  --json               Print the decisions as JSON
 
 Run actions:
   --iterations <n>     continue: most agent passes for the new run (default: 10)
@@ -126,7 +131,9 @@ Examples:
   sandwright clean                              See what clean would remove, changing nothing
   sandwright clean --branches --yes             Remove leftover worktrees and merged branches
   sandwright runs                               Find a run's id, like sandwright-fix-login-20261205-0930
-  sandwright status                             Watch runs refresh in place, q to quit
+  sandwright status                             What runs and what needs you, on one screen
+  sandwright status --watch                     Watch runs refresh in place, q to quit
+  source <(sandwright completion zsh)           Tab-complete commands, flags and run ids
   sandwright stop <run-id>                      Stop that run, keep its branch
   sandwright stop --batch 20261205-0930         Stop every run of that batch, like Ctrl-C
   sandwright retry <run-id>                     Try a failed run again from scratch
@@ -165,6 +172,8 @@ After a run:
   Up next: ~/.local/state/sandwright/queues/, each repo's ready issues as last checked.
   A run's id is its branch with - for /. Nothing sandwright stop, retry, continue, discard
   or resolve does touches a remote branch.
+
+Colour and symbols show only on a terminal. NO_COLOR or a pipe gives plain text.
 
 Docs: https://github.com/helderberto/sandwright#readme`;
 
