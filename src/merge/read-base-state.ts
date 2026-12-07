@@ -1,6 +1,6 @@
-import { defaultBranch } from '#/clean';
 import { ExecError, type Exec } from '#/exec';
 import { MERGE_TREE_CONFLICTS } from './constants.ts';
+import { fetchDefault } from './fetch-default.ts';
 import type { BaseState } from './types.ts';
 
 const conflictingFiles = async ({
@@ -35,10 +35,7 @@ export const readBaseState = async ({
   git: Exec;
   branch: string;
 }): Promise<BaseState> => {
-  // origin/HEAD names it origin/main; the fallback, main.
-  const name = (await defaultBranch(git)).name.replace(/^origin\//, '');
-  const base = `refs/remotes/origin/${name}`;
-  await git(['fetch', 'origin', `+refs/heads/${name}:${base}`]);
+  const { name, ref: base } = await fetchDefault(git);
   const behind = await git(['rev-list', '--count', `${branch}..${base}`]);
   return {
     base: name,
