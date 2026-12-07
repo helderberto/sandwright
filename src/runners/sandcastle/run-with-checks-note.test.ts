@@ -142,6 +142,19 @@ describe('runWithChecks, keeping the note off the default branch', () => {
     );
   });
 
+  it('drops the note when the review is not passed, since you can still approve and publish it', async () => {
+    const session = scriptedSession({
+      passes: [done, done],
+      checks: [ok, ok],
+      reviews: [said(CHANGES), said(CHANGES)],
+    });
+
+    const outcome = await runWithChecks({ session, run: { ...run, review: true }, ...track });
+
+    expect(outcome).toMatchObject({ completed: false, reviewNotPassed: true });
+    expect(session.dropNote).toHaveBeenCalledOnce();
+  });
+
   it('keeps the note on a run that is not done, for the next agent', async () => {
     const session = scriptedSession({ passes: [done], checks: [fail] });
 

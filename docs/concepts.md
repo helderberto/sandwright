@@ -61,7 +61,7 @@ Work passes between agents often: from one pass to the next, on `continue`, `ret
 - Every prompt asks the agent to update it each time it commits, and before it stops for any reason.
 - Every pass after the first gets the note after the task, then a **From sandwright** section: why the last pass ended, with a failed check's output, the reviewer's findings, or the run's commits after a full context.
 - A run that carries on from another gets the same. The note comes from the branch, or from the earlier run's record after a `retry`, which starts on a fresh branch. **From sandwright** says how that run ended: a failed check, the reviewer, its passes running out, idle, the budget, a stop, a plan limit, a restart, an error, or a pull request already open.
-- Once a run is done, sandwright commits the note's removal on its branch, so it never reaches your default branch. The reviewer's diff leaves it out.
+- Once a run is done, or ends with the review not passed, sandwright commits the note's removal on its branch, so it never reaches your default branch, even if you approve the run over its reviewer. A run that carries on from it gets the note from its record. The reviewer's diff leaves it out.
 - The run record keeps the latest note, masked like the log. The dashboard drawer, `sandwright runs <id>` and MCP's `get_run` show it as untrusted agent text.
 
 ```mermaid

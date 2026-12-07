@@ -153,6 +153,8 @@ export const runWithChecks = ({
       };
     }
     if (rounds.length >= REVIEW_ROUNDS || remaining < 1) {
+      // You can approve it over the reviewer and publish it. A continue reads the note from the run's record.
+      await session.dropNote();
       return { ...total, completed: false, reviews: rounds, reviewNotPassed: true };
     }
     return pass({
