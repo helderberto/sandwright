@@ -27,6 +27,7 @@ describe('parseRunArgs', () => {
       triage: false,
       pulls: null,
       adoptAny: false,
+      ignoreBlockers: false,
     });
   });
 
@@ -66,6 +67,7 @@ describe('parseRunArgs', () => {
       triage: false,
       pulls: null,
       adoptAny: false,
+      ignoreBlockers: false,
     });
   });
 
@@ -83,6 +85,7 @@ describe('parseRunArgs', () => {
       triage: false,
       pulls: null,
       adoptAny: false,
+      ignoreBlockers: false,
     });
   });
 

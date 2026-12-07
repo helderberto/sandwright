@@ -15,6 +15,7 @@ const cli = {
   triage: false,
   pulls: null,
   adoptAny: false,
+  ignoreBlockers: false,
 };
 
 describe('resolvePlan', () => {

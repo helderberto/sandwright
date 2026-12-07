@@ -100,6 +100,17 @@ const checkWatch = (args: CliArgs) => {
   }
 };
 
+// Flags that take no value.
+const SWITCHES = {
+  '--triage': { triage: true },
+  '--adopt-any': { adoptAny: true },
+  '--ignore-blockers': { ignoreBlockers: true },
+  '--no-keep-awake': { keepAwake: false },
+  '--watch': { watch: true },
+} as const satisfies Record<string, Partial<CliArgs>>;
+
+const isSwitch = (arg: string): arg is keyof typeof SWITCHES => Object.hasOwn(SWITCHES, arg);
+
 const isFlag = (arg: string): arg is keyof typeof FLAGS => Object.hasOwn(FLAGS, arg);
 
 const leadingNumbers = (tokens: readonly string[]) => {
@@ -128,17 +139,8 @@ const parseTokens = ({
       cwd,
     });
   }
-  if (arg === '--triage') {
-    return parseTokens({ tokens: rest, args: { ...args, triage: true }, cwd });
-  }
-  if (arg === '--adopt-any') {
-    return parseTokens({ tokens: rest, args: { ...args, adoptAny: true }, cwd });
-  }
-  if (arg === '--no-keep-awake') {
-    return parseTokens({ tokens: rest, args: { ...args, keepAwake: false }, cwd });
-  }
-  if (arg === '--watch') {
-    return parseTokens({ tokens: rest, args: { ...args, watch: true }, cwd });
+  if (isSwitch(arg)) {
+    return parseTokens({ tokens: rest, args: { ...args, ...SWITCHES[arg] }, cwd });
   }
   if (arg === '--merge' || arg === '--no-merge') {
     return parseTokens({
@@ -191,6 +193,7 @@ export const parseRunArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: stri
       triage: false,
       pulls: null,
       adoptAny: false,
+      ignoreBlockers: false,
     },
     cwd,
   });
