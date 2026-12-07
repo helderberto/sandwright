@@ -1,4 +1,4 @@
-import { contentTypeFor, isAppRoute, isInside, staticPath } from './static-file.ts';
+import { contentTypeFor, isAppRoute, isInside, isWorkerScript, staticPath } from './static-file.ts';
 
 const root = '/home/me/sandwright/web/dist';
 
@@ -38,9 +38,23 @@ describe('contentTypeFor', () => {
     ['app.css', 'text/css; charset=utf-8'],
     ['logo.svg', 'image/svg+xml'],
     ['font.woff2', 'font/woff2'],
+    ['manifest.webmanifest', 'application/manifest+json'],
+    ['app-icon-192.png', 'image/png'],
     ['blob.bin', 'application/octet-stream'],
   ])('types %s as %s', (path, type) => {
     expect(contentTypeFor(path)).toBe(type);
+  });
+});
+
+describe('isWorkerScript', () => {
+  it('is true only for a script the browser loads as a service worker', () => {
+    expect(isWorkerScript({ serviceWorker: 'script', pathname: '/assets/shell-worker-a.js' })).toBe(
+      true,
+    );
+    expect(isWorkerScript({ serviceWorker: undefined, pathname: '/assets/index-a.js' })).toBe(
+      false,
+    );
+    expect(isWorkerScript({ serviceWorker: 'script', pathname: '/assets/data.json' })).toBe(false);
   });
 });
 

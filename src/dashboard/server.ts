@@ -15,6 +15,7 @@ import { serveWork } from './serve-work.ts';
 import { serveWrite } from './serve-write.ts';
 import { isAllowedHost, routeRequest } from './route.ts';
 import { sendAuth, sendError, sendJson } from './respond.ts';
+import { isWorkerScript } from './static-file.ts';
 
 export interface DashboardOptions {
   readonly port: number;
@@ -151,6 +152,12 @@ const handle = async ({
       return streamRuns({ res, sources, signal: AbortSignal.any([closed.signal, signal]) });
     }
     case 'static':
+      // The worker's script lives in /assets/, yet it serves the whole dashboard.
+      if (
+        isWorkerScript({ serviceWorker: req.headers['service-worker'], pathname: route.pathname })
+      ) {
+        res.setHeader('Service-Worker-Allowed', '/');
+      }
       return serveStatic({
         res,
         distDir: options.distDir,

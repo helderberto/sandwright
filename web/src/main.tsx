@@ -4,6 +4,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { App } from '@/app';
+import { registerShellWorker } from '@/lib/register-shell-worker';
+import shellWorkerUrl from '@/sw/shell-worker?worker&url';
 import { resolveTheme } from '@/lib/theme';
 import {
   applyTheme,
@@ -19,6 +21,11 @@ prepareStoredPalette();
 const root = document.getElementById('root');
 if (root === null) {
   throw new Error('The page has no #root element.');
+}
+
+// Vite's dev server rebuilds on every change, so only a build caches its shell.
+if (import.meta.env.PROD) {
+  registerShellWorker({ navigator, workerUrl: shellWorkerUrl, build: import.meta.url });
 }
 
 createRoot(root).render(
