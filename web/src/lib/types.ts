@@ -1,3 +1,5 @@
+import type { RunTriage } from '#/shared';
+
 export type RunStatus =
   'queued' | 'running' | 'paused' | 'done' | 'incomplete' | 'failed' | 'stopped' | 'interrupted';
 
@@ -83,6 +85,8 @@ export interface RunRecord {
   readonly passes: readonly RunPass[];
   // Served by the dashboard, not stored: what the run allows right now.
   readonly allowedActions: readonly RunAction[];
+  // Served by the dashboard, not stored: where the run stands among the runs of its task.
+  readonly triage: RunTriage;
 }
 
 export interface RunsPayload {
