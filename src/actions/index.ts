@@ -5,6 +5,7 @@ export { takeStopRequests, watchControl, writeStopRequest } from './control.ts';
 export { createActionDeps } from './create-action-deps.ts';
 export { discardRun } from './discard-run.ts';
 export { formatRuns } from './format-runs.ts';
+export { isSandwrightRun } from './is-sandwright-run.ts';
 export { lineageFromEnv } from './lineage.ts';
 export { resumeEnv, resumeFromEnv } from './resume-env.ts';
 export {
@@ -27,6 +28,8 @@ export type {
   ActionResult,
   ControlRequest,
   Discarded,
+  ProcessInfo,
+  SpawnRunInput,
   ResolveSelection,
   StartedRun,
 } from './types.ts';

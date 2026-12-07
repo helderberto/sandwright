@@ -16,6 +16,7 @@ export const COMMAND = {
   discard: 'discard',
   resolve: 'resolve',
   unresolve: 'unresolve',
+  resume: 'resume',
   triage: 'triage',
 } as const;
 
@@ -46,6 +47,7 @@ Usage:
   sandwright resolve <run-id...>   Mark runs handled: they leave Needs attention, keeping everything
                                    (--batch <batch-id>, --failed-before <time>, --reason "<text>")
   sandwright unresolve <run-id>    Undo resolve: the run needs attention again
+  sandwright resume                Pick up batches a restart or crash cut short (--yes: don't ask)
   sandwright help                  Show this help (also --help, -h)
 
 Run options:
@@ -141,6 +143,7 @@ After a run:
   Finished runs are merged: issue runs as pull requests that close their issue, brief runs
   into the checked-out branch. With --no-merge, they wait on their branch, issue runs as drafts.
   Ctrl-C stops every run and keeps their branches.
+  Batches: ~/.local/state/sandwright/batches/, each batch's plan, for sandwright resume.
   A run's id is its branch with - for /. Nothing sandwright stop, retry, continue, discard
   or resolve does touches a remote branch.
 

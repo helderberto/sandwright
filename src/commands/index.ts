@@ -7,6 +7,7 @@ export { doctorCommand } from './doctor-command.ts';
 export { initCommand } from './init-command.ts';
 export { mcpCommand } from './mcp-command.ts';
 export { resolveCommand, unresolveCommand } from './resolve-command.ts';
+export { resumeCommand } from './resume-command.ts';
 export { retryCommand } from './retry-command.ts';
 export { runCommand } from './run-command.ts';
 export { runsCommand } from './runs-command.ts';

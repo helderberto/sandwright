@@ -17,6 +17,7 @@ describe('COMMAND', () => {
       discard: 'discard',
       resolve: 'resolve',
       unresolve: 'unresolve',
+      resume: 'resume',
       triage: 'triage',
     });
   });
@@ -27,6 +28,7 @@ describe('USAGE', () => {
     expect(USAGE).toContain('~/.local/state/sandwright/logs/');
     expect(USAGE).toContain('~/.local/state/sandwright/runs/');
     expect(USAGE).toContain('~/.local/state/sandwright/control/');
+    expect(USAGE).toContain('~/.local/state/sandwright/batches/');
   });
 
   it('documents adopting open pull requests', () => {

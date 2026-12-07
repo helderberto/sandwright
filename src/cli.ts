@@ -9,6 +9,7 @@ import {
   initCommand,
   mcpCommand,
   resolveCommand,
+  resumeCommand,
   retryCommand,
   runCommand,
   runsCommand,
@@ -67,6 +68,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.resolve) {
     return resolveCommand(rest);
+  }
+  if (command === COMMAND.resume) {
+    return resumeCommand(rest);
   }
   if (command === COMMAND.unresolve) {
     return unresolveCommand(rest);
