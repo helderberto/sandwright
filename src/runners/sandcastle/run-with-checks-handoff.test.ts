@@ -133,6 +133,23 @@ describe('runWithChecks, recording why each pass ended', () => {
     ]);
   });
 
+  it("records each pass's cost, and none for a pass that reports none", async () => {
+    const track = tracking();
+    const session = scriptedSession({
+      passes: [{ ...done, costUsd: 0.4 }, done],
+      checks: [
+        { exitCode: 1, output: 'FAIL' },
+        { exitCode: 0, output: 'ok' },
+      ],
+    });
+
+    await runWithChecks({ session, run, ...track });
+
+    const ends = track.trackPassEnd.mock.calls.map(([end]) => end);
+    expect(ends[0]).toMatchObject({ costUsd: 0.4 });
+    expect(ends[1]).not.toHaveProperty('costUsd');
+  });
+
   it('records a pass that ran out of iterations', async () => {
     const track = tracking();
     const session = scriptedSession({

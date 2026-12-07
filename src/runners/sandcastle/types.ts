@@ -13,6 +13,8 @@ export interface Pass {
   readonly handoff?: boolean;
   // The agent's last context size in tokens. Absent or null when it reports none.
   readonly contextSize?: number | null;
+  // What the pass cost in US dollars at list price. Absent when the agent reports none.
+  readonly costUsd?: number;
 }
 
 // What a fresh agent gets from the one it replaces: its note, the run's commits, and git status.

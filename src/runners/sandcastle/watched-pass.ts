@@ -1,5 +1,6 @@
 import type { AgentStreamEvent } from '@ai-hero/sandcastle';
 import { contextWatch } from './context-watch.ts';
+import { costWatch } from './cost-of.ts';
 import type { Pass } from './types.ts';
 
 interface WatchedPassInput {
@@ -23,9 +24,18 @@ export const watchedPass = async ({
   commits,
 }: WatchedPassInput): Promise<Pass> => {
   const watch = contextWatch(limit);
+  const cost = costWatch();
+  const read = (event: AgentStreamEvent) => {
+    watch.read(event);
+    cost.read(event);
+  };
+  const costUsd = () => {
+    const total = cost.total();
+    return total === null ? {} : { costUsd: total };
+  };
   try {
-    const pass = await run({ signal: AbortSignal.any([signal, watch.signal]), read: watch.read });
-    return { ...pass, contextSize: pass.contextSize ?? watch.size() };
+    const pass = await run({ signal: AbortSignal.any([signal, watch.signal]), read });
+    return { ...pass, contextSize: pass.contextSize ?? watch.size(), ...costUsd() };
   } catch (error) {
     const crossed = watch.crossed();
     if (crossed === null || signal.aborted) {
@@ -37,6 +47,7 @@ export const watchedPass = async ({
       completed: false,
       handoff: true,
       contextSize: crossed.size,
+      ...costUsd(),
     };
   }
 };
