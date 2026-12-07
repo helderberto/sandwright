@@ -66,7 +66,7 @@ flowchart LR
     r -- "changes, round 2" --> n[incomplete:<br/>Review not passed]
 ```
 
-On `changes`, the findings become the brief for the agent's next pass on the same branch, then the checks and the review run again. After 2 rounds without approval, the run ends as `incomplete` and shows in Needs attention as "Review not passed", with its findings. The rounds count against `--iterations` like any pass.
+On `changes`, the findings become the brief for the agent's next pass on the same branch, then the checks and the review run again. After 2 rounds without approval, the run ends as `incomplete` and shows in Needs attention as "Review not passed", with its findings. The dashboard's [Reviews tab](./dashboard.md#the-reviews-tab) lists it too, and can continue it with those findings, approve it anyway, or discard it. The rounds count against `--iterations` like any pass.
 
 Each round's verdict and findings go in the run's record, its log and its pull request's body. The dashboard shows a **Reviewing** phase while the reviewer works, and each round in the run's drawer. Findings are agent text: the dashboard shows them as untrusted text, and they're masked like the log.
 
