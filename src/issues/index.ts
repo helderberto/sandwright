@@ -1,4 +1,4 @@
-export { PRIORITY, PRIORITY_LABELS, PULL_PROMPT, READY_LABEL } from './constants.ts';
+export { BLOCKED_LABEL, PRIORITY, PRIORITY_LABELS, PULL_PROMPT, READY_LABEL } from './constants.ts';
 export { fetchFailedCheckNames } from './failed-check-names.ts';
 export { fetchOpenPulls, fetchPull } from './open-pulls.ts';
 export { fetchPullContext } from './pull-context.ts';

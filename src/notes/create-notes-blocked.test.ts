@@ -1,6 +1,7 @@
+import { BLOCKED_LABEL } from '#/issues';
 import type { Exec } from '#/exec';
 import { runRecord } from '#/test-support';
-import { BLOCKED_LABEL, blockedMarker } from './constants.ts';
+import { blockedMarker } from './constants.ts';
 import { createNotes } from './create-notes.ts';
 
 const REASON = 'npm test fails the same way on main.';

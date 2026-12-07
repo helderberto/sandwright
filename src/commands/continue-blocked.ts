@@ -1,6 +1,7 @@
 import { NOTE_CAP, type ActionResult, type StartedRun } from '#/actions';
 import type { Exec } from '#/exec';
-import { BLOCKED_LABEL, findBlockedReply } from '#/notes';
+import { BLOCKED_LABEL } from '#/issues';
+import { findBlockedReply } from '#/notes';
 
 export interface ReplyNote {
   readonly runId: string;
@@ -14,6 +15,7 @@ interface BlockedRuns {
   readonly resume: (reply: ReplyNote) => Promise<ActionResult<StartedRun>>;
 }
 
+const LIST_LIMIT = '300';
 const TRIMMED = '… (trimmed)';
 
 const capped = (text: string) =>
@@ -23,6 +25,7 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 
 // Each issue labelled blocked whose question a writer answered: its run continues with the reply.
 // The label goes first, so a later check can't continue the same run twice.
+// The issues continued come back: a run started for one would race the continued one.
 export const continueBlocked = async ({
   gh,
   runs,
@@ -33,11 +36,11 @@ export const continueBlocked = async ({
   runs: BlockedRuns;
   log: (message: string) => void;
   warn: (message: string) => void;
-}) => {
-  const continueIssue = async (issue: number) => {
+}): Promise<readonly number[]> => {
+  const continueIssue = async (issue: number): Promise<readonly number[]> => {
     const found = await findBlockedReply({ gh, issue });
     if (found === null || !(await runs.known(found.runId))) {
-      return;
+      return [];
     }
     await gh(['issue', 'edit', String(issue), '--remove-label', BLOCKED_LABEL]);
     const result = await runs.resume({
@@ -47,34 +50,41 @@ export const continueBlocked = async ({
     });
     if (result.ok) {
       log(`#${issue}: @${found.reply.author} replied. ${result.message}`);
-      return;
+      return [issue];
     }
     warn(`Couldn't continue #${issue} after @${found.reply.author}'s reply: ${result.reason}`);
+    return [];
   };
 
   try {
+    // A full list, filtered here: gh's --label goes through a search index that can lag.
     const listed = await gh([
       'issue',
       'list',
-      '--label',
-      BLOCKED_LABEL,
       '--state',
       'open',
+      '--limit',
+      LIST_LIMIT,
       '--json',
-      'number',
+      'number,labels',
       '--jq',
-      '.[].number',
+      `.[] | select(any(.labels[]; .name == "${BLOCKED_LABEL}")) | .number`,
     ]);
     const issues = listed
       .split('\n')
       .filter((line) => line.trim() !== '')
       .map(Number);
-    for (const issue of issues) {
-      await continueIssue(issue).catch((error: unknown) => {
-        warn(`Couldn't check #${issue} for a reply: ${message(error)}`);
-      });
-    }
+    const continued = await Promise.all(
+      issues.map((issue) =>
+        continueIssue(issue).catch((error: unknown) => {
+          warn(`Couldn't check #${issue} for a reply: ${message(error)}`);
+          return [];
+        }),
+      ),
+    );
+    return continued.flat();
   } catch (error) {
     warn(`Couldn't check blocked issues for replies: ${message(error)}`);
+    return [];
   }
 };

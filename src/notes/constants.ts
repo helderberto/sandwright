@@ -18,6 +18,3 @@ export const blockedMarker = (runId: string) => `<!-- sandwright:blocked:${runId
 export const BLOCKED_MARKER_PATTERN = /<!-- sandwright:blocked:(\S+) -->/;
 // Each comment sandwright posts holds one of its markers: none of them is a reply.
 export const OWN_MARKER = '<!-- sandwright:';
-
-// The label on an issue whose run stopped as blocked, until a writer replies.
-export const BLOCKED_LABEL = 'sandwright-blocked';

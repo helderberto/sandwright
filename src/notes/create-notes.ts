@@ -1,13 +1,8 @@
+import { BLOCKED_LABEL } from '#/issues';
 import { RUN_STATUS, type RunRecord } from '#/shared';
 import { cantGoOn } from './cant-go-on.ts';
 import { blockedComment } from './blocked-comment.ts';
-import {
-  BLOCKED_LABEL,
-  blockedMarker,
-  evidenceMarker,
-  NOTES_MODE,
-  runMarker,
-} from './constants.ts';
+import { blockedMarker, evidenceMarker, NOTES_MODE, runMarker } from './constants.ts';
 import { evidenceComment } from './evidence-comment.ts';
 import { editComment, findComment, postComment, updatePullNotes } from './github-notes.ts';
 import { pullNotes } from './pull-notes.ts';
