@@ -1,6 +1,6 @@
 # Commands and runs
 
-What each command does, the options of `sandwright run`, how to stop, retry, continue, resolve, discard or clean up after a run, and how sandwright picks up after a restart.
+What each command does, the options of `sandwright run`, the JSON each read command prints, shell completions, how to stop, retry, continue, resolve, discard or clean up after a run, and how sandwright picks up after a restart.
 
 ## Every command
 
@@ -9,16 +9,16 @@ sandwright init                                   # create .sandwright/ in the c
 sandwright run [brief.md...] [options]            # no files: every brief in .sandwright/briefs/
 sandwright run --issues [n...] [options]          # GitHub issues instead of briefs
 sandwright run --issues --watch [options]         # keep picking up ready issues until stopped
-sandwright triage [--repo <path>] [--dry-run]     # an agent labels issues it can finish
+sandwright triage [--repo <path>] [--dry-run] [--json]  # an agent labels issues it can finish
 sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
 sandwright dashboard [--port <n>] [--lan] [--watch] # watch runs in the browser, or on your phone
-sandwright runs [<run-id> | --json]               # list recent runs and their ids, or show one
+sandwright runs [<run-id>] [--json]               # list recent runs and their ids, or show one
 sandwright runs --next [--json]                   # ready issues in the order they'll run, and blocked ones
-sandwright status [--once]                        # watch runs live in this terminal
+sandwright status [--json | --watch]              # what runs, what needs you, queue, limits, dashboard
 sandwright stop <run-id>                          # stop one run, keep its branch
 sandwright stop --batch <batch-id>                # stop a whole batch
 sandwright retry <run-id>                         # the same task again, on a fresh branch
-sandwright continue <run-id> [--iterations <n>]   # more passes on the same branch
+sandwright continue <run-id> [--iterations <n>] [--note "<text>"]   # more passes on the same branch
 sandwright discard <run-id> [--yes]               # delete a run's local branch and record
 sandwright resolve <run-id...> [--reason "<text>"]  # mark runs handled, keeping everything
 sandwright resolve --batch <batch-id>             # every run of a batch that needs attention
@@ -30,7 +30,12 @@ sandwright service install                        # at each login: resume, then 
 sandwright service uninstall                      # remove the login service
 sandwright mcp                                    # serve runs to your coding agent, read-only
 sandwright statusline [--then "<command>"]        # your Claude Code status line: records plan usage
+sandwright completion <bash|zsh|fish>             # tab-complete commands, flags and run ids
 ```
+
+`sandwright <command> --help` prints that command's usage and an example. `sandwright help` prints every command and option.
+
+Colour and symbols show only on a terminal. With `NO_COLOR` set, or output piped to a file or another command, every command prints plain text.
 
 ## Run options
 
@@ -151,6 +156,7 @@ sandwright stop hpc5m0                       # stop one run, keep its branch
 sandwright stop --batch 20261205-0930        # stop every run of a batch, keep their branches
 sandwright retry hpc5m0                      # same task from scratch, on a fresh branch
 sandwright continue hpc                      # 10 more passes on the same branch, by a prefix
+sandwright continue hpc --note "The fixture is stale"  # tell its next pass what you learned
 sandwright discard sandwright-fix-login-20261205-0930  # the full id works too
 sandwright resolve hpc5m0 --reason "fixed in 0.10.1"
 sandwright resolve --failed-before 2h --reason "fixed in 0.10.1"  # failures from before the fix
@@ -158,25 +164,83 @@ sandwright resolve --failed-before 2h --reason "fixed in 0.10.1"  # failures fro
 
 - `stop` works from any terminal. The batch's other runs go on, and a run still queued is skipped.
 - `stop --batch` asks each live run of the batch to stop, the same way. Each ends as stopped within a few seconds, and the batch still publishes what finished and prints its summary.
-- `retry` and `continue` start a new `sandwright run` in the background, with the run's repo, model and sandbox, and print where its output goes. `continue` takes `--iterations <n>`, and refuses a run that's done: use `retry` for that.
+- `retry` and `continue` start a new `sandwright run` in the background, with the run's repo, model and sandbox, and print where its output goes. `continue` takes `--iterations <n>`, and refuses a run that's done: use `retry` for that. Continuing a blocked run tells its agent what it said it needed, so give it that first. `sandwright runs <id>` shows the reason as `Blocked`.
+- `continue --note "<text>"` gives the next pass your guidance, such as what you learned from its log. The note goes after the task in that pass's prompt, in a section from the person running sandwright, and only that pass gets it: an agent can't receive anything mid-pass. It's refused when empty or over 2000 characters. The run's record keeps it with the time you gave it, so the first pass that started after that time is the one that got it.
 - `discard` deletes the run's local branch, even unmerged, and its record, but only with `--yes`. Without it, it lists the commits you'd lose.
-- `resolve` marks runs as handled, such as failures a released fix already covers. A resolved run keeps its branch, log and record, gets `resolvedAt` and the `--reason` you give, and leaves Needs attention. `sandwright runs` shows it as `resolved`, and a run that a later run of its task replaced as `superseded`, as [Needs attention](./dashboard.md#needs-attention) explains. Its task column counts earlier tries, and `--json` adds each run's `triage`. Give run ids, `--batch <batch-id>` for every run of a batch that needs attention, or `--failed-before <time>` for every failed run that ended longer ago than `2h`, `30m` or `90s`. Only failed, incomplete, stopped and interrupted runs can be resolved. `unresolve <run-id>` undoes it.
+- `resolve` marks runs as handled, such as failures a released fix already covers. A resolved run keeps its branch, log and record, gets `resolvedAt` and the `--reason` you give, and leaves Needs attention. `sandwright runs` shows it as `resolved`, and a run that a later run of its task replaced as `superseded`, as [Needs attention](./dashboard.md#needs-attention) explains. Its task column counts earlier tries, and `--json` adds each run's `triage`. Give run ids, `--batch <batch-id>` for every run of a batch that needs attention, or `--failed-before <time>` for every failed run that ended longer ago than `2h`, `30m` or `90s`. Only failed, incomplete, blocked, stopped and interrupted runs can be resolved. `unresolve <run-id>` undoes it.
 - None of them touches a remote branch or a pull request. Each refuses a run in the wrong state, such as stopping one that already ended, and says why.
 - `sandwright runs --json` prints the records, with each run's `shortId` and the actions it allows, for scripts.
 
-## Watch runs in the terminal
+## How things stand
 
-`sandwright status` is the [dashboard](./dashboard.md) for a terminal, over SSH too. It reads the same run state, and never changes it.
+`sandwright status` prints one screen: what's running and in which phase, what needs you and why, each repo's queue with its blocked issues, the agent cap and any plan-limit pause, your plan usage when [`sandwright statusline`](./configuration.md#show-your-claude-plan-usage) recorded it, and the dashboard's address when it's up. It reads the same run state as the [dashboard](./dashboard.md), and never changes it.
 
 ```bash
-sandwright status          # a live table, redrawn in place as runs change. q or Ctrl-C quits
-sandwright status --once   # print the table and exit, for scripts
+sandwright status          # one screen, then exit
+sandwright status --json   # the same, for scripts
+sandwright status --watch  # a live table of runs by batch, redrawn in place. q or Ctrl-C quits
 ```
 
-- Runs are grouped by batch, newest first, with each run's status, task, repo, branch, time and commits. Time is how long the run has worked so far, or worked in all once it ended.
-- A run that needs you, failed, incomplete, interrupted or stopped, starts with `!` and shows in red. Set `NO_COLOR` to turn colour off: the `!` stays.
-- A narrow terminal drops columns, branch first, then repo, commits and time, so a run never wraps onto two lines.
-- `--once` prints plain text with no colour, and so does a pipe. Piped output keeps every column.
+- The queue is what a watch or `sandwright runs --next` last read from GitHub. `status` doesn't call GitHub.
+- The dashboard counts as up when it answers on its default port, 4477.
+- In `--watch`, runs are grouped by batch, newest first, with each run's status, task, repo, branch, time and commits. A run that needs you starts with `!`, in red on a terminal. A narrow terminal drops columns, branch first, then repo, commits and time, so a run never wraps. A pipe gets the table once, with every column.
+- `--once`, which printed the table and exited, still works as a hidden alias. It now prints the one screen.
+
+## JSON for scripts
+
+Every command that reads takes `--json`, and prints one shape:
+
+| Command | Shape |
+|---|---|
+| `runs --json` | An array of run records, each with `shortId`, `actions` it allows now and `triage` |
+| `runs <run-id> --json` | One of those records, as an object |
+| `runs --next --json` | `{ "repo", "checkedAt", "ready": [issue], "blocked": [issue] }`, each issue `{ "number", "title", "url", "priority", "blockers" }` |
+| `status --json` | `{ "running", "needsYou", "queues", "limits", "usage", "dashboardUrl" }`, below |
+| `doctor --json` | `{ "ok", "checks": [{ "id", "label", "status", "detail", "fix" }] }` |
+| `triage --json` | `{ "dryRun", "results": [{ "issue": { "number", "title", "author" }, "decision": { "verdict", "reason", "priority"? }, "action": { "label", "comment" } }] }` |
+
+`status --json`:
+
+- `running`: `[{ "id", "shortId", "task", "repo", "phase", "phaseDetail", "startedAt" }]`. `phase` is `setup`, `working`, `checking` or `reviewing`, or `null` before the first.
+- `needsYou`: `[{ "id", "shortId", "task", "repo", "status", "cause" }]`, the runs [Needs attention](./dashboard.md#needs-attention) holds. `cause` is the error explained in a few words, or the status when there's no error.
+- `queues`: as `runs --next --json`, one per repo.
+- `limits`: `{ "maxAgents", "running", "pausedUntil" }`. `maxAgents` and `pausedUntil` are `null` without a cap or a pause.
+- `usage`: `{ "recordedAt", "fiveHour", "sevenDay" }`, or `null`.
+- `dashboardUrl`: a string, or `null` when the dashboard isn't up.
+
+`triage --json` prints the per-issue lines to stderr, so stdout parses.
+
+## Shell completions
+
+`sandwright completion <shell>` prints a script that completes commands, their flags and run ids. Run ids are short ids, read from the state folder each time you press Tab, so a new run completes without reloading the shell.
+
+```bash
+source <(sandwright completion zsh)                          # zsh, in ~/.zshrc
+source <(sandwright completion bash)                         # bash, in ~/.bashrc
+sandwright completion fish > ~/.config/fish/completions/sandwright.fish   # fish
+```
+
+zsh needs `compinit` loaded first.
+
+## Flags
+
+The same flag means the same thing in every command. This table is the result of the audit for [#154](https://github.com/helderberto/sandwright/issues/154):
+
+| Flag | Commands | Meaning |
+|---|---|---|
+| `--repo <path>` | `run`, `triage`, `doctor`, `clean` | The repo to work on. Default: the current folder |
+| `--json` | `runs`, `runs <run-id>`, `runs --next`, `status`, `doctor`, `triage` | Print JSON instead of text, as [JSON for scripts](#json-for-scripts) lists |
+| `--yes` | `clean`, `discard`, `resume` | Do it. Without it, print what it would do and change nothing |
+| `--dry-run` | `triage` | Print each decision, changing nothing on GitHub. `triage` acts by default, so it takes `--dry-run` rather than `--yes` |
+| `--watch` | `run`, `status`, `dashboard` | Keep going until stopped: `run` keeps checking for ready issues, `status` redraws, `dashboard` restarts on an upgrade |
+| `--batch <batch-id>` | `stop`, `resolve` | Every run of that batch |
+| `--iterations <n>` | `run`, `continue` | Most agent passes |
+
+Renamed, with the old spelling kept as a hidden alias:
+
+| Old | New |
+|---|---|
+| `status --once` | `status`: printing once is now the default |
 
 ## Clean up
 

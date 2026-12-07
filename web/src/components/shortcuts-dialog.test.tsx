@@ -39,4 +39,14 @@ describe('ShortcutsDialog', () => {
     expect(group.getByText('Collapse or expand the projects rail')).toBeInTheDocument();
     expect(group.getByText('b')).toBeInTheDocument();
   });
+
+  it('lists triage mode and its keys', () => {
+    render(<ShortcutsDialog open onOpenChange={() => undefined} />);
+
+    const group = within(screen.getByRole('region', { name: 'Triage mode' }));
+    expect(group.getByText('Open triage, on Needs attention')).toBeInTheDocument();
+    ['t', 'c', 'r', 'e', 'x', 'n', 'p', 'Esc'].forEach((key) => {
+      expect(group.getByText(key)).toBeInTheDocument();
+    });
+  });
 });

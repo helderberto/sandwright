@@ -2,7 +2,7 @@ import { STOP_REASON, takeStopRequests, watchControl } from '#/actions';
 import { afterPlanLimit } from './earlier-for.ts';
 import { runPastLimits, waitForResume, type PauseGate } from '#/pause';
 import { runPool } from '#/pool';
-import { trackRun, type SaveRecord, type TrackedRun } from '#/run-state';
+import { trackRun, type ReadDiff, type SaveRecord, type TrackedRun } from '#/run-state';
 import { withSlot, type Slots } from '#/slots';
 import { WAIT_REASON, type Job, type RunRecord, type Runner } from '#/shared';
 import { areaHold } from './area-hold.ts';
@@ -20,6 +20,7 @@ export const runJobs = async ({
   control,
   slots,
   pause,
+  readDiff,
 }: {
   items: readonly { job: Job; record: RunRecord }[];
   limit: number;
@@ -29,6 +30,7 @@ export const runJobs = async ({
   control: { dir: string; since: string; intervalMs?: number };
   slots: Slots;
   pause: PauseGate;
+  readDiff?: ReadDiff;
 }): Promise<readonly (TrackedRun | Error)[]> => {
   const entries = items.map((item) => ({ ...item, stop: new AbortController() }));
   const stopRun = (runId: string) =>
@@ -75,7 +77,7 @@ export const runJobs = async ({
               }),
           },
           () =>
-            trackRun({ record, save, signal: jobSignal }, (trackers, track) =>
+            trackRun({ record, save, signal: jobSignal, readDiff }, (trackers, track) =>
               runPastLimits({ gate: pause, signal: jobSignal, track }, (resumed) =>
                 runner(resumed ? afterPlanLimit(job) : job, { signal: jobSignal, ...trackers }),
               ),

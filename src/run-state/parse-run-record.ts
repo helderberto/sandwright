@@ -21,7 +21,9 @@ import {
 } from '#/shared';
 import { RUN_ID_PATTERN } from './constants.ts';
 import { parseBudget } from './parse-budget.ts';
+import { parseDiff } from './parse-diff.ts';
 import { parseHandoff } from './parse-handoff.ts';
+import { parseNote } from './parse-note.ts';
 import { parseReviews } from './parse-reviews.ts';
 import { parseWait } from './parse-wait.ts';
 
@@ -116,6 +118,7 @@ const parsePasses = (value: unknown): readonly RunPass[] =>
         endedAt: pass.endedAt,
         ended: PASS_ENDS.includes(pass.ended) ? pass.ended : null,
         contextSize: isNumber(pass.contextSize) ? pass.contextSize : null,
+        ...(isNumber(pass.costUsd) ? { costUsd: pass.costUsd } : {}),
       }))
     : [];
 
@@ -199,6 +202,8 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     proposal: stringOrNull(value.proposal),
     failFirst: parseFailFirst(value.failFirst),
     handoff: parseHandoff(value.handoff),
+    note: parseNote(value.note),
+    diff: parseDiff(value.diff),
   };
 };
 

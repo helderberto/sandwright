@@ -28,6 +28,7 @@ type RecordedJob = Pick<
   | 'logPath'
   | 'review'
   | 'reviewModel'
+  | 'note'
 >;
 
 export const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running, RUN_STATUS.paused];
@@ -96,6 +97,8 @@ export const queuedRecord = ({
   proposal: null,
   failFirst: null,
   handoff: null,
+  note: job.note ?? null,
+  diff: null,
 });
 
 export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord =>
@@ -108,6 +111,9 @@ export const startedRecord = ({ record, now }: { record: RunRecord; now: string 
 const outcomeError = (outcome: Outcome | Error) => {
   if (outcome instanceof Error) {
     return errorText(outcome);
+  }
+  if (outcome.blocked !== undefined) {
+    return redact(outcome.blocked);
   }
   return outcome.reviewNotPassed === true ? REVIEW_NOT_PASSED : null;
 };
@@ -122,7 +128,10 @@ const finishedStatus = ({ outcome, aborted }: { outcome: Outcome | Error; aborte
   if (aborted) {
     return RUN_STATUS.stopped;
   }
-  return outcome instanceof Error ? RUN_STATUS.failed : RUN_STATUS.incomplete;
+  if (outcome instanceof Error) {
+    return RUN_STATUS.failed;
+  }
+  return outcome.blocked === undefined ? RUN_STATUS.incomplete : RUN_STATUS.blocked;
 };
 
 export const finishedRecord = ({

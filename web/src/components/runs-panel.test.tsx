@@ -15,6 +15,7 @@ const panel = (view: { tab: 'all' | 'attention'; query: string }) => (
     missingProject={null}
     onOpen={vi.fn()}
     onReset={vi.fn()}
+    batchContext={{ watches: [], queues: [], onAct: null }}
   />
 );
 

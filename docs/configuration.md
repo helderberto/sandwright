@@ -27,6 +27,8 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 `checkGuard` lists more paths or globs that define the checks, such as `["scripts/check/**"]`. Agents may not change them, like the check config and the tool configs sandwright finds itself: see [Guarded checks](./check-and-merge.md#guarded-checks).
 
+`notes` sets where sandwright posts a run's [notes](./tasks.md#notes-on-the-issue): `"issue-and-pr"` (the default) on the issue and the pull request, `"pr-only"`, or `"off"`.
+
 `copyToWorktree` lists files from your checkout that a run needs but can't make itself, such as `node_modules`. `env` sets plain variables in the sandbox.
 
 `triage.trustedAuthors` lists the GitHub logins, besides the repo owner, whose issues [`sandwright triage`](./tasks.md#let-an-agent-triage) may label. Anyone else's issues get a comment, never a label:

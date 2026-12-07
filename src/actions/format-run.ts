@@ -1,4 +1,14 @@
-import { redact, shortRunId, statusLabel, type RunRecord } from '#/shared';
+import {
+  COST_LABEL,
+  diffUrl,
+  formatCost,
+  redact,
+  runCost,
+  RUN_STATUS,
+  shortRunId,
+  statusLabel,
+  type RunRecord,
+} from '#/shared';
 
 const row = ({ term, value }: { term: string; value: string | number | null }) =>
   value === null ? [] : [`${term.padEnd(8)} ${value}`];
@@ -15,16 +25,33 @@ const note = (record: RunRecord) =>
         ...redact(record.handoff.note.trimEnd()).split('\n'),
       ];
 
-// sandwright runs <id>: one run, its latest handoff note, then the proposal its reviewer
-// approved, if any.
+const cost = (record: RunRecord) => {
+  const usd = runCost(record);
+  return usd === null ? null : `${formatCost(usd)}, ${COST_LABEL}`;
+};
+
+const files = ({ diff }: RunRecord) =>
+  diff === null
+    ? []
+    : [
+        '',
+        `Files changed, ${diff.files.length}: +${diff.added} -${diff.removed}`,
+        ...diff.files.map(({ path, added, removed }) => `  +${added} -${removed}  ${redact(path)}`),
+      ];
+
+// sandwright runs <id>: one run, the files it changed, its latest handoff note, then the proposal
+// its reviewer approved, if any.
 export const formatRun = (record: RunRecord): readonly string[] => [
   ...row({ term: 'ID', value: `${shortRunId(record.id)}  ${record.id}` }),
   ...row({ term: 'Status', value: statusLabel(record) }),
   ...row({ term: 'Task', value: task(record) }),
   ...row({ term: 'Branch', value: record.branch }),
   ...row({ term: 'Commits', value: record.commits }),
+  ...row({ term: 'Cost', value: cost(record) }),
   ...row({ term: 'PR', value: record.prUrl }),
-  ...row({ term: 'Error', value: record.error }),
+  ...row({ term: 'Diff', value: diffUrl(record) }),
+  ...row({ term: record.status === RUN_STATUS.blocked ? 'Blocked' : 'Error', value: record.error }),
+  ...files(record),
   ...note(record),
   ...(record.proposal === null
     ? []

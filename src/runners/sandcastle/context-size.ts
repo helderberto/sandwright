@@ -1,11 +1,11 @@
 type Fields = Readonly<Record<string, unknown>>;
 
-const isObject = (value: unknown): value is Fields =>
+export const isObject = (value: unknown): value is Fields =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const count = (value: unknown) => (typeof value === 'number' ? value : 0);
 
-const parse = (line: string): unknown => {
+export const parseLine = (line: string): unknown => {
   try {
     return JSON.parse(line);
   } catch {
@@ -16,7 +16,7 @@ const parse = (line: string): unknown => {
 // The agent's context after one message: its input tokens, cached and uncached, from a line of
 // Claude Code's stream-json. Null for any other line, and for a subagent's, which has its own.
 export const contextSizeOf = (line: string): number | null => {
-  const event = parse(line);
+  const event = parseLine(line);
   if (
     !isObject(event) ||
     event.type !== 'assistant' ||

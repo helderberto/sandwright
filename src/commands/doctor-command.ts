@@ -11,6 +11,7 @@ import {
   runDoctor,
 } from '#/doctor';
 import { MACHINE_PATHS } from './constants.ts';
+import { useColor } from './use-color.ts';
 
 const PACKAGE_JSON = fileURLToPath(new URL('../../package.json', import.meta.url));
 
@@ -36,7 +37,7 @@ export const doctorCommand = async (argv: string[]) => {
   const cwd = process.cwd();
   const args = parseDoctorArgs({ argv, cwd });
   const results = await machineDoctor({ repo: args.repo, cwd });
-  const color = process.stdout.isTTY === true && process.env.NO_COLOR === undefined;
+  const color = useColor({ isTTY: process.stdout.isTTY, env: process.env });
   console.log(args.json ? formatJson(results) : formatReport({ results, color }));
   return exitCode(results);
 };

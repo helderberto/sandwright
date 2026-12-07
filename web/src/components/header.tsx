@@ -2,6 +2,7 @@ import { SettingsIcon } from 'lucide-react';
 
 import markDark from '@/assets/mark-dark.svg';
 import { Button } from '@/components/ui/button';
+import type { InstallPrompt } from '@/hooks/use-install-prompt';
 import { followLink, SETTINGS_PATH } from '@/hooks/use-page';
 import type { NotificationSettings } from '@/hooks/use-notification-settings';
 import type { PageSizeSetting } from '@/hooks/use-run-pages';
@@ -9,6 +10,7 @@ import type { Connection } from '@/hooks/use-runs';
 import type { ThemePreference } from '@/lib/theme';
 
 import { ConnectionIndicator } from './connection-indicator';
+import { InstallItems } from './install-items';
 import { NotifyMenu } from './notify-menu';
 import { PageSizeItems } from './page-size-items';
 import { ThemeToggle } from './theme-toggle';
@@ -18,6 +20,7 @@ export const Header = ({
   notifications,
   theme,
   pageSize,
+  install,
 }: {
   readonly connection: Connection;
   readonly notifications: NotificationSettings;
@@ -26,6 +29,7 @@ export const Header = ({
     readonly setPreference: (preference: ThemePreference) => void;
   };
   readonly pageSize: PageSizeSetting;
+  readonly install: InstallPrompt;
 }) => (
   <header className="sticky top-0 z-40 bg-shell text-shell-foreground">
     <div className="mx-auto flex h-14 max-w-[120rem] items-center gap-3 px-4 sm:px-6">
@@ -45,6 +49,7 @@ export const Header = ({
         <NotifyMenu settings={notifications} />
         <ThemeToggle preference={theme.preference} setPreference={theme.setPreference}>
           <PageSizeItems setting={pageSize} />
+          <InstallItems prompt={install} />
         </ThemeToggle>
         <Button variant="shell" size="icon" asChild>
           <a href={SETTINGS_PATH} aria-label="Settings" onClick={followLink}>

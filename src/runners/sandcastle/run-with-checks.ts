@@ -5,25 +5,22 @@ import {
   type Outcome,
   type PassReason,
   type Review,
-  type ReviewFinding,
   type PassEndReason,
   type TrackPass,
   type TrackPassEnd,
   type TrackReview,
-  type Earlier,
   type Usage,
 } from '#/shared';
 import { checksPrompt, failedCheckLines, failureOutput, type Failure } from './checks-prompt.ts';
 import { earlierLines } from './earlier-lines.ts';
 import { carryOnPrompt, contextLines, HANDOFF_CAP, withNoteAsk } from './handoff-prompt.ts';
+import { REVIEW_ROUNDS } from './constants.ts';
 import { commandFailed, failFirstResult, notFailingFirst, secretFound } from './find-failure.ts';
 import { parseReview } from './parse-review.ts';
+import { withPersonNote } from './person-note.ts';
 import { findingsLines } from './review-prompt.ts';
 import { addUsage } from './sum-usage.ts';
-import type { CheckSession } from './types.ts';
-
-// Review rounds before a run that still has findings goes to you.
-export const REVIEW_ROUNDS = 2;
+import type { CheckSession, ChecksRun } from './types.ts';
 
 export const runWithChecks = ({
   session,
@@ -36,25 +33,19 @@ export const runWithChecks = ({
   trackPass: TrackPass;
   trackPassEnd: TrackPassEnd;
   trackReview: TrackReview;
-  run: {
-    task: string;
-    checks: readonly string[];
-    maxIterations: number;
-    secrets: readonly string[];
-    review: boolean;
-    // Absent means off.
-    failFirst?: boolean;
-    findings?: readonly ReviewFinding[];
-    // A context limit is set: a pass past it hands off to a fresh agent.
-    handoff?: boolean;
-    // What the run or attempt before this one left, for the first pass.
-    earlier?: Earlier;
-  };
+  run: ChecksRun;
 }): Promise<Outcome> => {
   const reviewed = (reviews: readonly Review[]) => (run.review ? { reviews } : {});
   const asked = (prompt: string) => withNoteAsk({ prompt, limit: run.handoff === true });
-  const carryOn = ({ note, from }: { note: string; from: readonly string[] }) =>
-    carryOnPrompt({ task: run.task, checks: run.checks, note, from });
+  const carryOn = ({
+    note,
+    from,
+    task = run.task,
+  }: {
+    note: string;
+    from: readonly string[];
+    task?: string;
+  }) => carryOnPrompt({ task, checks: run.checks, note, from });
   const pass = async ({
     reason,
     prompt: unasked,
@@ -83,6 +74,7 @@ export const runWithChecks = ({
       trackPassEnd({
         ended,
         contextSize: result.contextSize ?? null,
+        ...(result.costUsd === undefined ? {} : { costUsd: result.costUsd }),
         handoff: {
           note: state.note,
           failedCheck:
@@ -96,6 +88,10 @@ export const runWithChecks = ({
     };
     const latest = result.proposal ?? proposal;
     const remaining = left - result.iterations;
+    if (typeof result.blocked === 'string') {
+      await end({ ended: PASS_END.blocked });
+      return { ...counted, completed: false, blocked: result.blocked };
+    }
     if (result.handoff === true) {
       await end({ ended: PASS_END.handoff });
       if (handoffs >= HANDOFF_CAP || remaining < 1) {
@@ -169,6 +165,7 @@ export const runWithChecks = ({
   };
   const findings = run.findings ?? [];
   const { earlier } = run;
+  const task = withPersonNote({ task: run.task, note: run.note });
   const sections = [
     ...(earlier === undefined ? [] : [earlierLines(earlier)]),
     ...(findings.length === 0 ? [] : [findingsLines(findings)]),
@@ -177,8 +174,9 @@ export const runWithChecks = ({
     reason: findings.length === 0 ? PASS_REASON.first : PASS_REASON.reviewChanges,
     prompt:
       sections.length === 0
-        ? checksPrompt({ task: run.task, checks: run.checks })
+        ? checksPrompt({ task, checks: run.checks })
         : carryOn({
+            task,
             note: earlier?.note ?? '',
             from: sections.flatMap((lines, index) => (index === 0 ? lines : ['', ...lines])),
           }),

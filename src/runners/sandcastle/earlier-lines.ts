@@ -1,4 +1,4 @@
-import type { Earlier, EarlierEnd } from '#/shared';
+import { EARLIER_END, type Earlier, type EarlierEnd } from '#/shared';
 import { tail } from './checks-prompt.ts';
 import { block } from './handoff-prompt.ts';
 
@@ -15,6 +15,8 @@ const ENDED: Readonly<Record<EarlierEnd, string>> = {
   stopped: 'Someone stopped the last run.',
   failed: 'The last run failed with an error.',
   done: 'The last run finished, and its pull request is open. This run works on it again.',
+  blocked:
+    "The last run's agent said it was blocked. A person continued it: check that what it needed is there now.",
 };
 
 // What sandwright knows of the run or attempt before this one.
@@ -28,7 +30,14 @@ export const earlierLines = ({ ended, failedCheck, error }: Earlier) => [
         '',
         ...block(tail(failedCheck.output)),
       ]),
-  ...(error === null ? [] : ['', 'Its error:', '', ...block(error)]),
+  ...(error === null
+    ? []
+    : [
+        '',
+        ended === EARLIER_END.blocked ? 'What it said it needs:' : 'Its error:',
+        '',
+        ...block(error),
+      ]),
   '',
   'Start with `git status` and `git log`: finish and commit any work left uncommitted.',
 ];

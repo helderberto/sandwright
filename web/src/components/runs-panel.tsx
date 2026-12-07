@@ -5,7 +5,7 @@ import type { RunPages } from '@/hooks/use-run-pages';
 import type { RunRecord } from '@/lib/types';
 import type { ViewState } from '@/lib/view-state';
 
-import { RunList } from './run-list';
+import { RunList, type BatchContext } from './run-list';
 import { EmptyState, ListSkeleton, NoMatches, NoProjectRuns, NothingNeedsYou } from './states';
 
 export const RunsPanel = ({
@@ -17,6 +17,7 @@ export const RunsPanel = ({
   onOpen,
   onReset,
   missingProject,
+  batchContext,
 }: {
   readonly runs: readonly RunRecord[] | null;
   readonly view: Pick<ViewState, 'tab' | 'query'>;
@@ -26,6 +27,7 @@ export const RunsPanel = ({
   readonly onOpen: (id: string) => void;
   readonly onReset: () => void;
   readonly missingProject: ComponentProps<typeof NoProjectRuns> | null;
+  readonly batchContext: BatchContext;
 }) => {
   if (runs === null) {
     return <ListSkeleton />;
@@ -44,7 +46,13 @@ export const RunsPanel = ({
   }
   return (
     <>
-      <RunList batches={pages.batches} now={now} cursorId={cursorId} onOpen={onOpen} />
+      <RunList
+        batches={pages.batches}
+        now={now}
+        cursorId={cursorId}
+        onOpen={onOpen}
+        batchContext={batchContext}
+      />
       {pages.hidden === 0 ? null : (
         <Button variant="outline" className="self-center" onClick={pages.showMore}>
           Show more

@@ -1,7 +1,6 @@
-import type { RunBudget, RunOrigin, RunTriage } from '#/shared';
+import type { RunBudget, RunDiff, RunNote, RunOrigin, RunStatus, RunTriage } from '#/shared';
 
-export type RunStatus =
-  'queued' | 'running' | 'paused' | 'done' | 'incomplete' | 'failed' | 'stopped' | 'interrupted';
+export type { RunDiff, RunNote, RunStatus };
 
 export type Sandbox = 'seatbelt' | 'bwrap';
 
@@ -85,6 +84,8 @@ export interface RunPass {
   readonly prompt: string;
   readonly startedAt: string;
   readonly endedAt: string | null;
+  // In US dollars at list price. Absent when the agent reported none.
+  readonly costUsd?: number;
 }
 
 // Mirrors the record `sandwright dashboard` serves; keep it in step with the back end.
@@ -133,11 +134,15 @@ export interface RunRecord {
   readonly proposal: string | null;
   // How many of its new tests failed on the default branch. Null when that step was skipped.
   readonly failFirst: { readonly failed: number; readonly total: number } | null;
+  // The note a continue gave, for the next pass. Null without one.
+  readonly note: RunNote | null;
   // The latest handoff note, and the check that failed the latest pass. Agent text: untrusted.
   readonly handoff: {
     readonly note: string;
     readonly failedCheck: { readonly command: string; readonly output: string } | null;
   } | null;
+  // The files the branch changed against its base, as of the latest pass. Paths are agent text.
+  readonly diff: RunDiff | null;
   // Served by the dashboard, not stored: what the run allows right now.
   readonly allowedActions: readonly RunAction[];
   // Served by the dashboard, not stored: where the run stands among the runs of its task.

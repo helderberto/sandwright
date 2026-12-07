@@ -12,13 +12,15 @@ export interface BatchCli {
 export interface BatchDeps {
   readonly planJobs: (input: Omit<BatchCli, 'watch'>) => Promise<readonly Job[]>;
   readonly findStale: () => Promise<readonly StalePull[]>;
+  // Continues blocked runs a writer answered: the issues it continued.
+  readonly checkReplies: () => Promise<readonly number[]>;
   readonly warn: (message: string) => void;
 }
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 // An issue batch first catches up the open pull requests the default branch left behind.
-// A watch does that on each poll instead.
+// It also continues blocked runs a person answered. A watch does both on each poll instead.
 export const planBatch = async ({
   cli,
   deps,
@@ -30,10 +32,13 @@ export const planBatch = async ({
     return { jobs: [], stale: [] };
   }
   const { issues, pulls, adoptAny, branch } = cli;
-  const jobs = await deps.planJobs({ issues, pulls, adoptAny, branch });
+  const planned = await deps.planJobs({ issues, pulls, adoptAny, branch });
   if (issues === null || branch !== null) {
-    return { jobs, stale: [] };
+    return { jobs: planned, stale: [] };
   }
+  // After planning, so an issue still labelled blocked wasn't read as ready.
+  const continued = await deps.checkReplies();
+  const jobs = planned.filter((job) => !continued.includes(job.issue?.number ?? -1));
   const found = await deps.findStale().catch((error: unknown) => {
     deps.warn(`Couldn't check open pull requests: ${message(error)}`);
     return [];

@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { playChime } from '@/lib/chime';
-import { faviconHref } from '@/lib/favicon';
 import { coalesce, diffRuns, kindsOf, type RunEvent, type RunNotification } from '@/lib/notify';
+import { showNotification } from '@/lib/show-notification';
 import type { RunRecord } from '@/lib/types';
 
 import type { NotificationSettings } from './use-notification-settings';
@@ -23,18 +23,7 @@ export const useRunNotifications = (options: {
   const chimedAtRef = useRef(0);
 
   const show = useEffectEvent((notification: RunNotification) => {
-    const shown = new Notification(notification.title, {
-      body: notification.body,
-      tag: notification.tag,
-      icon: faviconHref(false),
-    });
-    shown.addEventListener('click', () => {
-      window.focus();
-      if (notification.runId !== null) {
-        onOpen(notification.runId);
-      }
-      shown.close();
-    });
+    showNotification({ notification, onOpen });
   });
 
   const chime = useEffectEvent((notifications: readonly RunNotification[]) => {

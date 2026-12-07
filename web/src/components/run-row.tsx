@@ -1,19 +1,23 @@
 import { explainError, shortRunId } from '#/shared';
-import { AlertCircleIcon, GitPullRequestIcon } from 'lucide-react';
+import { AlertCircleIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { errorExcerpt } from '@/lib/format';
+import type { QuickActs } from '@/hooks/use-quick-acts';
+import type { Landing } from '@/lib/landing';
 import { pausedText } from '@/lib/plan-limit';
-import { repoName, runTitle } from '@/lib/runs';
+import { needsAttention, repoName, runTitle } from '@/lib/runs';
 import type { RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { BranchNode } from './branch-graph';
 import { CopyButton } from './copy-button';
 import { OriginLabel } from './origin-label';
+import { LandingNote, PrLanding } from './pr-landing';
 import { ResolvedBadge, ResolvedReason } from './resolved-badge';
 import { RunProgress } from './run-progress';
+import { RunQuickActions } from './run-quick-actions';
 import { RunTime } from './run-time';
 import { EarlierTries, SupersededBadge } from './run-tries';
 import { STATUS_STYLES } from './status';
@@ -24,28 +28,12 @@ export const rowGrid = (showModel: boolean): string =>
   cn(
     'lg:grid lg:items-start lg:gap-x-4',
     showModel
-      ? 'lg:grid-cols-[minmax(0,1fr)_8rem_9.5rem_5.5rem_4.5rem_2.5rem_2rem]'
-      : 'lg:grid-cols-[minmax(0,1fr)_8rem_5.5rem_4.5rem_2.5rem_2rem]',
+      ? 'lg:grid-cols-[minmax(0,1fr)_8rem_9.5rem_5.5rem_4.5rem_7.5rem_2rem]'
+      : 'lg:grid-cols-[minmax(0,1fr)_8rem_5.5rem_4.5rem_7.5rem_2rem]',
   );
 
-const PrLink = ({ url, className }: { readonly url: string; readonly className?: string }) => (
-  <a
-    href={url}
-    target="_blank"
-    rel="noreferrer"
-    className={cn(
-      'inline-flex items-center gap-1 rounded-sm text-primary hover:underline',
-      className,
-    )}
-    aria-label="Open pull request"
-    onClick={(event) => {
-      event.stopPropagation();
-    }}
-  >
-    <GitPullRequestIcon className="size-3.5" aria-hidden="true" />
-    <span className="lg:sr-only">PR</span>
-  </a>
-);
+const PrColumn = ({ landing }: { readonly landing: Landing | null }) =>
+  landing === null || landing.kind === 'waiting' ? null : <PrLanding landing={landing} />;
 
 const ShortId = ({ id }: { readonly id: string }) => {
   const short = shortRunId(id);
@@ -84,18 +72,22 @@ const Meta = ({ run }: { readonly run: RunRecord }) => (
 
 export const RunRow = ({
   run,
+  landing,
   now,
   last,
   selected,
   showModel,
   onOpen,
+  quick = null,
 }: {
   readonly run: RunRecord;
+  readonly landing: Landing | null;
   readonly now: number;
   readonly last: boolean;
   readonly selected: boolean;
   readonly showModel: boolean;
   readonly onOpen: (id: string) => void;
+  readonly quick?: QuickActs | null;
 }) => {
   const rowRef = useRef<HTMLLIElement>(null);
 
@@ -147,6 +139,7 @@ export const RunRow = ({
           <ResolvedReason run={run} className="mt-1.5" />
           <EarlierTries run={run} className="mt-1" />
           <RunProgress run={run} now={now} />
+          <LandingNote landing={landing} className="mt-1" />
           {run.status === 'paused' ? (
             <p className="mt-1 text-xs text-status-queued tabular-nums">{pausedText(run)}</p>
           ) : null}
@@ -163,11 +156,14 @@ export const RunRow = ({
               </span>
             </p>
           ) : null}
+          {quick === null || !needsAttention(run) ? null : (
+            <RunQuickActions run={run} quick={quick} />
+          )}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums lg:hidden">
             <span>{run.model}</span>
             <RunTime run={run} now={now} />
             {run.commits === null ? null : <span>{run.commits} commits</span>}
-            {run.prUrl === null ? null : <PrLink url={run.prUrl} />}
+            <PrColumn landing={landing} />
           </div>
         </div>
         <div className="hidden flex-col items-start gap-1 lg:flex">
@@ -186,8 +182,8 @@ export const RunRow = ({
         <span className="hidden pt-0.5 text-right text-sm tabular-nums lg:block">
           {run.commits ?? <span className="text-muted-foreground">—</span>}
         </span>
-        <span className="hidden justify-center pt-1 lg:flex">
-          {run.prUrl === null ? null : <PrLink url={run.prUrl} />}
+        <span className="hidden pt-0.5 text-sm lg:flex">
+          <PrColumn landing={landing} />
         </span>
         <span className="hidden lg:block" />
       </div>

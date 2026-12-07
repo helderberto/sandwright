@@ -1,6 +1,7 @@
 import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
 import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
 import type { Job, SandboxKind } from '#/shared';
+import { SESSION_HOOK_DIR } from '#/session-hook';
 import { STOP_HOOK_DIR } from '#/stop-hook';
 import { agentHooks } from './agent-hooks.ts';
 import { COPY_TIMEOUT_MS, IDLE_TIMEOUT_SECONDS, SETUP_TIMEOUT_MS } from './constants.ts';
@@ -57,6 +58,7 @@ export const toSandcastleOptions = (job: Job) => ({
     ...(job.skillsDir === null ? [] : [job.skillsDir]),
     job.claudeHome,
     ...job.toolchainMounts,
+    SESSION_HOOK_DIR,
     ...(job.checks.length === 0 ? [] : [STOP_HOOK_DIR]),
   ].map(readonlyMount),
 });

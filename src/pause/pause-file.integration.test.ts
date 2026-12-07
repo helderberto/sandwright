@@ -1,7 +1,7 @@
 import { readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { it } from '#/test-support';
-import { claimProbe, clearPause, readPause, recordPause } from './pause-file.ts';
+import { claimProbe, clearPause, readPause, readPauses, recordPause } from './pause-file.ts';
 
 const now = new Date('2026-12-07T15:00:00.000Z');
 
@@ -83,5 +83,20 @@ describe('clearPause', () => {
     await expect(
       clearPause({ path: join(tempDir, 'claude.json'), startedAt: now }),
     ).resolves.toBeUndefined();
+  });
+});
+
+describe('readPauses', () => {
+  it('reads every pause in the folder, skipping other files', async ({ tempDir }) => {
+    await recordPause({ path: join(tempDir, 'claude-a.json'), resetAt: null, now });
+    await writeFile(join(tempDir, 'claude-a.json.probe-1'), '');
+
+    await expect(readPauses(tempDir)).resolves.toEqual([
+      expect.objectContaining({ since: '2026-12-07T15:00:00.000Z' }),
+    ]);
+  });
+
+  it('is empty without the folder', async ({ tempDir }) => {
+    await expect(readPauses(join(tempDir, 'none'))).resolves.toEqual([]);
   });
 });

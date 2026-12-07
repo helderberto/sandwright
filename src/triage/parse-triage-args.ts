@@ -3,9 +3,10 @@ import { resolve } from 'node:path';
 interface TriageArgs {
   readonly repo: string;
   readonly dryRun: boolean;
+  readonly json: boolean;
 }
 
-const USAGE = 'Usage: sandwright triage [--repo <path>] [--dry-run]';
+const USAGE = 'Usage: sandwright triage [--repo <path>] [--dry-run] [--json]';
 
 const parse = ({
   argv,
@@ -23,6 +24,9 @@ const parse = ({
   if (flag === '--dry-run') {
     return parse({ argv: rest, cwd, parsed: { ...parsed, dryRun: true } });
   }
+  if (flag === '--json') {
+    return parse({ argv: rest, cwd, parsed: { ...parsed, json: true } });
+  }
   if (flag === '--repo') {
     const [value, ...after] = rest;
     if (value === undefined || value.startsWith('--')) {
@@ -34,4 +38,4 @@ const parse = ({
 };
 
 export const parseTriageArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: string }) =>
-  parse({ argv, cwd, parsed: { repo: cwd, dryRun: false } });
+  parse({ argv, cwd, parsed: { repo: cwd, dryRun: false, json: false } });

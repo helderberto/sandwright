@@ -17,13 +17,14 @@ It publishes a run only when you approve it over its reviewer. On this machine o
 
 - **The summary** counts runs that are running, queued, done, and need attention, and gives the landed rate. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, what the runs needing attention are, and how many merged of how many finished. [The summary window](#the-summary-window) says which runs it counts.
 - **Limits**, under the summary, shows the time limits you set, across every project. [Limits](#limits) explains each line.
-- **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one. While a run is running, it also shows its phase and, while the agent works, its latest step, as [Phases](#phases) explains. A queued run says what it waits for.
+- **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, its pull request's number and [landing state](#landing), and the start of its error when it has one. While a run is running, it also shows its phase and, while the agent works, its latest step, as [Phases](#phases) explains. A queued run says what it waits for.
+- **The batch header** names the batch, when it started, its runs and repo, and its [estimated cost](#estimated-cost), summed over its runs. While the batch runs, it shows its progress, as "2 of 3 done" with a thin bar, the time budget left, such as "1h 12m left", and whether it merges or waits for review. A watch batch says "watching" and when it last checked for issues, even between runs, and never counts as finished. Beside it, **Stop batch** stops the batch after you confirm. Where the dashboard can't write, as on the LAN, a button copies `sandwright stop --batch <id>` instead. A finished batch shows its outcome in one line, such as "3 merged · 1 needs attention".
 - **The origin label** beside a run's title says what started it: **Issue**, **Brief**, **PR** for a `--pr` adoption, **Watch**, **Retry**, **Continue** or **Resume**. A retry, continue or resume wins over what it repeats, so a retry of a watched issue says Retry. Runs from before origins were recorded show no label.
 - **The tabs** filter by All, Running, Finished and Needs attention. **Reviews** lists the runs a reviewer read, as [the Reviews tab](#the-reviews-tab) explains. **The search** matches names, branches, repos and issues, and the start of a run's short id. Each row shows its short id with a copy button, and the copy-command buttons use it.
 - **Long histories come in pages.** The list shows the newest 50 finished runs, and **Show more** adds 50 more. Running, queued and needs-attention runs always show. The tabs and search apply first, so a search finds a run beyond the first page. The tab counts and the summary ignore the page limit. The header's display menu, or the Display group in [Settings](#settings), sets the page size: 50, 100, 200 or 500 runs, kept in the browser.
 - **The projects rail**, or **the Project menu** on a narrow screen, shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path. A link to a repo with no runs says so, with a link to all projects. [The projects rail](#the-projects-rail) says what else it shows.
 - **The Origin menu** shows the runs of one origin. Like the project, it narrows the runs, the summary and the tab counts, and is kept in the link, as `?origin=retry`. Runs without an origin show only under All origins.
-- **A run's drawer** opens on click. It shows what you need to judge the run:
+- **A run's drawer** opens on click. Its header links the run's issue on GitHub. It shows what you need to judge the run:
   - **The error**, as its cause and one recommended action, from [the table of causes](#what-an-error-means). **Details** opens the raw error, and a button copies all of it.
   - **Next step**, for a run that needs attention: the command to run, with a copy button, and `sandwright discard <id>`. It offers only what the run allows, as `sandwright runs` lists:
 
@@ -34,20 +35,25 @@ It publishes a run only when you approve it over its reviewer. On this machine o
     | Stopped or interrupted | `sandwright continue <id>` |
 
   - **Actions**, the ones the run allows now, as `allowedActions` lists: **Stop** and **Stop batch** for a queued or running run, **Retry**, **Continue** with 10 more passes, **Discard**, and **Approve anyway** for an issue run whose review did not pass. Discard takes two steps: the first lists the commits that would be lost and deletes nothing, and **Discard for good** deletes the branch, any leftover worktree and the run record. Remote branches and pull requests are never touched.
+  - **For the next pass**, for a run that **Continue** allows: a note box. **Continue with note** does what `sandwright continue <id> --note "…"` does: it continues the run with 10 more passes, and the next pass reads the note once. It's not a chat. The note can't be empty or longer than 2000 characters. Below the heading are the notes already sent to the run and its earlier tries, oldest first. The box goes through the write guard, so LAN mode hides it.
   - **Resolve**, for a run that needs attention, with an optional reason, such as `fixed in 0.10.1`. The run leaves Needs attention and keeps its branch, as with `sandwright resolve`.
   - **Copy for Claude** copies one block to paste into Claude Code: the run id, the task, the repo, the branch, the error, the failed check if any, the last 80 log lines, the log path and the suggested commands. Secrets are masked as in the logs.
-  - **Earlier tries** of its task, each with its outcome and time, and for a superseded run, what replaced it. [Needs attention](#needs-attention) explains both.
+  - **Attempts**: every run of its task, newest first, each with its outcome, time, commits and pull request. A click opens that run's drawer. For a superseded run, what replaced it. [Needs attention](#needs-attention) explains both.
   - **Links:** its issue, its pull request once it exists, and its worktree path with a copy button.
   - **Work so far:** each commit's subject, and the files changed and lines added and removed, against the branch the run started from. It refreshes while the run is running.
+  - **Files changed:** each file the branch changed, with lines added and removed, and the total. sandwright reads it on your machine with git each time a pass ends, and saves it with the run, so it stays after the branch is gone. A list longer than 15 files collapses behind **Show all**. Paths are agent-written: shown as plain text. The link opens the diff on GitHub: the pull request's files once there is one, else the compare view, once the branch is pushed.
   - **Batch:** the run's place in its batch, as in "2 of 8", whether it merges when its checks pass or waits for review, the batch's budget left, and the run it retries or continues, which opens on click.
   - **Handoff note:** the latest [handoff note](./concepts.md#handoff-note) its agents left for the next one. It's agent text: shown as plain, untrusted text, never as HTML, and masked like the log.
-  - **Details:** its branch, repo, brief and log paths, model, times and process, and the tokens its agent used, when the agent reports them.
+  - **Details:** its branch, repo, brief and log paths, model, times and process, the tokens its agent used, when the agent reports them, and its [estimated cost](#estimated-cost), summed over its passes.
   - **Phases:** each phase the run went through, and how long it took.
   - **Passes:** each time the agent was started, with why: the first pass, a check that failed, the reviewer's findings, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output or the findings. Prompts are masked like the log.
   - **Review:** each [review](./check-and-merge.md#review) round in order, with its verdict and its findings grouped by file. Once the run has a pull request, each finding links to its line in the diff. Findings are the reviewer agent's text: shown as plain, untrusted text, never as HTML, and masked like the log.
   - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read. A finished run has no Follow switch, and one with no log says "No log: the run failed before its agent started".
-- **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error's cause and action, the raw error behind **Details**. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Retry all**, **Resolve all** and **Discard all** act on every run of the group that allows it, after you confirm the count, as in "Retry 3 runs?". Resolve all takes one optional reason. Discard all deletes without listing the commits first.
-- **Each action shows its result** in a toast at the bottom right. A refusal, such as resolving a run that's already resolved, shows its reason and stays until you dismiss it.
+- **Needs attention rows act in one click.** Each row's recommended step is a button: **Continue**, **Retry** or **Resolve**, whichever [its error's action](#what-an-error-means) leads to. A run with no error retries if it failed, and continues otherwise. The **⋯** menu beside it holds the run's other allowed actions. Continue, Retry and Resolve act at once. **Discard** asks to confirm, then deletes without listing the commits first. The run leaves the list as soon as its action starts. If the action fails, the run comes back with the reason under its button.
+- **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error's cause and action, the raw error behind **Details**. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Continue all** or **Retry all**, whichever the group's error recommends, **Resolve all** and **Discard all** act on every run of the group that allows it, after you confirm the count, as in "Retry 3 runs?". Continue all and Retry all list the runs in their confirm. Resolve all takes one optional reason. Discard all deletes without listing the commits first.
+- **Triage mode steps through Needs attention one run at a time.** Press `t` on Needs attention, or **Triage** above its list. Each run shows on one screen: why it stopped and the recommended step, the reviewer's findings, the last 20 log lines, the files changed, and a note for the next pass. `c` continues, with the note if you typed one, `r` retries, `e` resolves, and `x` discards after you confirm. `n` skips to the next run, and `p` goes back. Buttons do the same, and on a phone triage fills the screen. After each action the next run opens, with a counter such as "3 of 10". When none are left, it says so and offers to go back. `Esc` leaves. Without the write guard, as on the LAN, triage shows the runs but no actions.
+- **Each action shows its result** in a toast at the bottom right. A refusal, such as resolving a run that's already resolved, shows its reason and stays until you dismiss it. A Resolve from a row's button offers **Undo** while its toast shows, for 5 seconds.
+- **All of these go through the write guard**, as the drawer's actions do, so LAN mode hides them.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/screenshots/dashboard-drawer-dark.png">
@@ -78,7 +84,17 @@ The picker over the summary sets the time it covers: **1h**, **24h**, **7d** or 
 - **Running** and **Queued** always show the current number, whatever the window.
 - **Landed** is the share of those runs that merged, out of those that finished. Merged means done in a batch run with [`--merge`](./check-and-merge.md), as the project cards count them. It shows the two counts beside it, as "3 merged of 4 finished", and "–" when nothing finished.
 
+Under the counts, **Cost** sums the [estimated cost](#estimated-cost) of the runs started in the window.
+
 The summary follows the project filter. The choice is kept in the link, as `?window=`, and in this browser, for links without one.
+
+### Estimated cost
+
+Each pass records what Claude Code reports it cost, its `total_cost_usd`, read from the agent's output. A run's cost sums its passes, a batch's sums its runs, and the summary's sums the runs in its window. Each says "estimated, at list price", as in "$1.50, estimated, at list price".
+
+It's what the tokens would cost at API list price, not a bill. On a Claude subscription you pay the same whatever a run uses, but a costly run still eats more of your plan limit, so it tells you which runs used the most.
+
+A run shows no cost when its agent reports none, and runs from before this version have none. The reviewer's cost isn't counted. `sandwright runs <id>` shows it as `Cost`, and MCP's `list_runs` and `get_run` as `estimatedCostUsd`.
 
 ### Limits
 
@@ -186,6 +202,7 @@ Back and Forward move through views. Choosing a project, tab or summary window, 
 | Paused | the agent's plan limit stopped it. It resumes on its branch when the limit resets, as [Pause at the plan limit](./commands-and-runs.md#pause-at-the-plan-limit) explains |
 | Done | the agent printed the completion signal |
 | Incomplete | it reached `--iterations` before finishing |
+| Blocked | the agent printed `<blocked>`: it can't finish without a person. The row shows its reason, such as "npm test fails the same way on main". Give it what it asks for, then continue it |
 | Failed | the run hit an error, such as the sandbox failing to start |
 | Stopped | Ctrl-C, `sandwright stop`, or the batch's time budget stopped it ("Budget exceeded"), and its branch was kept |
 | Interrupted | its `sandwright run` process died without recording an end, as when the machine sleeps or a terminal closes |
@@ -207,11 +224,34 @@ When the agent has printed nothing for 5 minutes, the row says "quiet for 7m". P
 
 `sandwright runs` and `sandwright status` show the phase as `running (checking)`, and the MCP server's run lists add the agent's latest step.
 
-Pushing, opening the pull request and merging happen after the run ends, so they have no phase.
+Pushing, opening the pull request and merging happen after the run ends, so they have no phase. [Landing](#landing) shows them instead.
 
 Runs started before this version show no phase.
 
-Failed, incomplete, stopped and interrupted runs count as **needs attention**, until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
+### Landing
+
+A batch publishes and merges its runs once all of them end. Until then, a done run shows where it stands in landing, read from its record:
+
+| State | Shown as | When |
+|---|---|---|
+| Waits for the batch | "Lands when the batch ends", under the run's title | done, with no pull request yet, while other runs of its batch still go |
+| Pull request open | "#84 open" in the PR column | its batch doesn't merge, as with `--no-merge` |
+| Merged | "#84 merged" in the PR column | its batch merges, and the run is done |
+| Not merged | "#84 not merged" in the PR column, with the reason in its title | the merge failed, such as on a conflict. The run then needs attention |
+
+Each state has its own icon and its own words, so it reads without colour. The batch header counts the runs that wait, as in "2 wait to land". A brief run its batch doesn't merge never lands, so it never waits.
+
+```mermaid
+flowchart LR
+  done[Done] -->|batch still going| waits[Lands when the batch ends]
+  waits -->|batch ends| pr{Merge?}
+  pr -->|no| open["#84 open"]
+  pr -->|yes| merge{Merges cleanly?}
+  merge -->|yes| merged["#84 merged"]
+  merge -->|no| failed["#84 not merged"]
+```
+
+Failed, incomplete, blocked, stopped and interrupted runs count as **needs attention**, until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
 
 ### What an error means
 
@@ -234,13 +274,13 @@ An error the table doesn't know shows as written, with Retry as its action.
 
 Needs attention shows each task once, so it lists only what needs you. A task is an issue, or a brief, in one repo. A retry, a continue or a resume is another try at the same task.
 
-- **Only the latest try.** A task's latest run needs attention when it failed, was incomplete, stopped or was interrupted, and isn't resolved. Its row says how many tries came before, as in "3 earlier tries". Its drawer lists them under **Earlier tries**, each with its outcome and time, and opens one on click.
+- **Only the latest try.** A task's latest run needs attention when it failed, was incomplete or blocked, stopped or was interrupted, and isn't resolved. Its row says how many tries came before, as in "3 earlier tries". Its drawer lists them with the run itself under **Attempts**, each with its outcome, time, commits and pull request, and opens one on click.
 - **Superseded runs leave on their own.** A run is superseded once a later run of its task is done, or once its issue is known to be closed. It no longer needs attention, and shows in All and Finished with a **Superseded** badge. Its drawer links what replaced it: that run, and its pull request when it has one.
 - **A task with a run still going** has nothing in Needs attention. Its earlier tries wait for that run to end.
 
 ```mermaid
 flowchart TD
-    run["A run that failed, was incomplete, stopped or interrupted"] --> resolved{Resolved?}
+    run["A run that failed, was incomplete or blocked, stopped or interrupted"] --> resolved{Resolved?}
     resolved -- yes --> out[Not in Needs attention]
     resolved -- no --> done{"A later run of its task is done,<br/>or its issue is closed?"}
     done -- yes --> superseded["Superseded: in All and Finished, marked"]
@@ -261,11 +301,12 @@ The gear in the header opens **Settings**, at `/settings`. The browser keeps eac
 | **Live updates** | on or paused. Paused keeps the list still, and says "Paused, 3 changes waiting" above it, with **Resume**. The group shows whether the live connection is up, and when the last update came |
 | **Notifications** | when a run needs attention, when runs finish or a batch ends, and the chime. The browser asks for permission when you turn the first one on |
 | **Display** | density, comfortable or compact; times, relative such as "5m ago" or absolute; runs per page; and whether finished batches start collapsed |
+| **Install** | **Install app**, when the browser offers it, or on iOS how to add it to the Home Screen. See [Install it as an app](#install-it-as-an-app) |
 | **About** | the running and installed versions, whether the dashboard is local or on the LAN, the machine's `maxAgents` and run defaults, and each project's run defaults, with the file to edit for each |
 
 While live updates are paused, notifications and the tab's title still follow the runs as they change.
 
-A collapsed batch opens from the chevron beside its name. The batch of the run you select always shows.
+Each batch collapses from the chevron beside its name, keeping its header. A finished batch starts collapsed a day after its last run ended, or at once with the Display setting. A collapsed batch opens from the same chevron. The batch of the run you select always shows.
 
 ### Notifications and sound
 
@@ -294,7 +335,7 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 | `f` | follow the log on or off |
 | `c` | copy the selected run's branch |
 | `p` | open its pull request |
-| `t` | cycle the appearance: System, Light, Dark |
+| `t` | cycle the appearance: System, Light, Dark. On Needs attention, open triage mode |
 | `n` | notifications on or off |
 | `m` | sound on or off |
 | `b` | collapse or expand the projects rail |
@@ -307,6 +348,8 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 | `x` | resolve it, with no reason |
 
 The run action keys act only when the run allows the action, and not in LAN mode. They don't ask first. Discard has no key: it takes the drawer's two steps.
+
+In triage mode, the keys are its own: `c` continue, `r` retry, `e` resolve, `x` discard, `n` next run, `p` previous run, `Esc` leave. The other shortcuts wait until you leave.
 
 ### Appearance
 
@@ -376,13 +419,45 @@ Each start makes a new token, so old links stop working. A restart by `--watch` 
 
 Anyone on the network with the link can see run names, branches and logs. Use it on a network you trust, and don't share the link. They still can't start, stop, publish or resolve a run: in LAN mode the dashboard only reads.
 
+### Install it as an app
+
+The dashboard installs as its own app, with its own window and icon, apart from your browser tabs.
+
+- **Desktop**, in Chrome or Edge: open the dashboard at `http://localhost:4477`, then pick **Install app** from the header's Appearance menu or from [Settings](#settings). The browser's own install button in the address bar does the same.
+- **Android**, in Chrome: open the menu, then **Install app** or **Add to Home screen**. The dashboard's **Install app** entry shows there too, when Chrome offers it.
+- **iPhone and iPad**, in Safari: tap **Share**, then **Add to Home Screen**. iOS offers no install button to a page, so the header menu and Settings show that hint instead.
+
+The **Install app** entry shows only when the browser offers an install. It's gone once the app is installed.
+
+The installed app opens at once: a service worker keeps the app shell, its scripts, styles, fonts and icons, in a cache. Run data never comes from that cache. The page itself, the API and the live connection always go to the network, so what you see is always current. When the dashboard isn't running, the app says "Can't reach sandwright on this machine", with the command to start it.
+
+After `npm run dashboard:build`, the next load gets the new build and drops the old shell. A stale shell never shows new data in an old UI.
+
+Notifications work from the installed app as from a tab. On Android, where an installed app can't show one itself, they go through the service worker, and a click opens the run.
+
+#### With `--lan`
+
+Browsers run a service worker only on HTTPS or on `localhost`. `--lan` serves plain HTTP, so on your phone:
+
+- Chrome on Android adds the dashboard to the Home screen as a shortcut. It opens in its own window, without the cached shell or the offline page.
+- Safari on iOS adds it to the Home Screen the same way, with the same limits.
+- Notifications may stay off, as in a tab.
+
+Each `--lan` start makes a new token, so after a restart reopen the new link before adding the app again. A restart by `--watch` keeps the token, and the app keeps working.
+
 ## Accessibility
 
 - **Color is never the only signal.** Each status has its own icon and label as well as its color.
 - **Contrast.** Text meets WCAG AA in every palette, light and dark, and a test checks it. Status dots keep 3:1.
 - **Copy buttons** are reached with Tab and announce "Copied".
 - **Keyboard.** Everything works without a mouse, with a visible focus ring, and the shortcuts above for speed. The drawer and dialogs trap focus and close on `Esc`.
-- **Screen readers.** Controls have labels, shortcuts are announced with `aria-keyshortcuts`, and status changes are announced politely.
+- **Screen readers.** Controls have labels, shortcuts are announced with `aria-keyshortcuts`, and status changes are announced politely. One hidden live region speaks what matters, such as a run finishing or needing attention, once. Rows have no live region of their own, so a busy list stays quiet. A pull request link is named with what it shows, such as "PR #84 open".
+
+Check it with Lighthouse, in its default mobile mode, against a running dashboard:
+
+```bash
+npx lighthouse http://localhost:4477 --only-audits=label-content-name-mismatch,meta-description --view
+```
 - **Motion.** Pulsing dots and counting numbers stop when your system asks for reduced motion.
 - **Small screens.** It works down to 390 pixels wide, and the key hints only show on desktops with a keyboard.
 
@@ -440,6 +515,7 @@ A `POST` must pass the write guard below. Any other method gets a 405.
   - Its body is JSON, at most 4 KiB, with only the keys the action takes.
 - **Run work through git.** For a run's work, it runs `git log` and `git diff` in the run's repo, with the repo's hooks off.
 - **Strict headers.** A content security policy allows only the dashboard's own scripts, styles and connections, with no framing and no forms.
+- **The service worker** is one of the dashboard's own scripts, under `/assets/`. When the browser loads it as a worker, the server adds `Service-Worker-Allowed: /`, so it covers the whole dashboard. It changes no other header. It caches only the shell, never the page, which carries the write token, nor the API.
 - **Masked tokens.** Errors, log lines and pass prompts pass through the same redaction as the rest of sandwright, which masks the agent's tokens and common token shapes. A secret in another shape can still show, so treat logs as sensitive.
 - **LAN mode is opt-in**, behind a token made on each start:
 

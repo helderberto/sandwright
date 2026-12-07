@@ -145,6 +145,16 @@ describe('formatSummary', () => {
     expect(line).toBe('incomplete  a.md  sandwright/a-s1  2 commits, review not passed');
   });
 
+  it('says what a blocked run needs', () => {
+    const job = { brief: '/w/a.md', branch: 'sandwright/a-s1', issue: null };
+
+    const [line] = formatSummary([
+      { job, outcome: { commits: 1, completed: false, blocked: 'Needs a token.' } },
+    ]);
+
+    expect(line).toBe('blocked     a.md  sandwright/a-s1  1 commit, blocked: Needs a token.');
+  });
+
   it("says whether the run's new tests failed without its change", () => {
     const job = { brief: '/w/a.md', branch: 'sandwright/a-s1', issue: null };
 

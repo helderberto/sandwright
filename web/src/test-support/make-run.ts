@@ -46,11 +46,33 @@ const baseRun = (overrides: Partial<RunRecord>): Omit<RunRecord, 'triage'> => ({
   proposal: null,
   failFirst: null,
   handoff: null,
+  note: null,
+  diff: null,
   allowedActions: ['retry', 'discard'],
   ...overrides,
 });
 
 const ALONE = { attention: false, earlier: [], supersededBy: null };
+
+// Triaged as the server does, with the shared rule.
+export const triaged = (runs: readonly RunRecord[]): readonly RunRecord[] => {
+  const triage = triageRuns({ runs });
+  return runs.map((run) => ({ ...run, triage: triage.get(run.id) ?? run.triage }));
+};
+
+export const runById = ({
+  runs,
+  id,
+}: {
+  readonly runs: readonly RunRecord[];
+  readonly id: string;
+}): RunRecord => {
+  const found = runs.find((run) => run.id === id);
+  if (found === undefined) {
+    throw new Error(`No run ${id}`);
+  }
+  return found;
+};
 
 // A run alone in its task, unless the test gives its triage.
 export const makeRun = (overrides: Partial<RunRecord> = {}): RunRecord => {

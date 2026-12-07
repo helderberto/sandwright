@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-07
+
+### Added
+
+- The dashboard shows where a done run is in landing: **Lands when the batch ends** while its batch still runs, then its pull request's number with **open**, **merged** or **not merged**, in words and an icon. The batch header counts the runs waiting to land. See [Dashboard](./docs/dashboard.md#landing).
+- The dashboard's batch header shows how far a batch is, as "2 of 3 done" with a thin bar, its time budget left, and whether it merges or waits for review. A watch batch says it is watching and when it last checked for issues. A finished batch shows its outcome in one line, such as "3 merged · 1 needs attention", and starts collapsed a day after it ended. The header can stop a running batch, or copy `sandwright stop --batch <id>` where the dashboard can't write. See [Dashboard](./docs/dashboard.md).
+- A run's drawer links its issue on GitHub from its header, and lists every attempt at the same task under **Attempts**, newest first, with outcome, time, commits and pull request. Each attempt opens its own drawer, by click or keyboard. See [Dashboard](./docs/dashboard.md).
+
+### Fixed
+
+- The dashboard is quieter for screen readers: one hidden live region announces a run finishing or needing attention, once, instead of a live region on every row. Pull request links are named with what they show, such as "PR #84 open", and the page has a meta description. See [Dashboard](./docs/dashboard.md#accessibility).
+
+## [0.28.0] - 2026-12-07
+
+### Added
+
+- A blocked issue run now asks on its issue: sandwright posts the agent's reason as a comment and adds the `sandwright-blocked` label. Reply on the issue to answer. When someone with write access replies, a watch, or the next `sandwright run --issues`, removes the label and continues the run with the reply as its note. Replies from anyone else are ignored, and the agent reads the reply as data, like the issue text. See [Answer a blocked run on its issue](./docs/tasks.md#answer-a-blocked-run-on-its-issue).
+- The dashboard's run drawer has a **For the next pass** box for a run you can continue. Sending a note does what `sandwright continue <id> --note "…"` does, without a terminal. The drawer lists the notes already sent to the run and its earlier tries. See [Dashboard](./docs/dashboard.md).
+
+## [0.27.0] - 2026-12-07
+
+### Added
+
+- `sandwright continue <run-id> --note "…"` tells the next pass what you learned, such as "the test fails because the fixture is stale". The note goes after the task in that pass's prompt, under **A note from the person running sandwright**, and only that pass gets it. It can't be empty or longer than 2000 characters. The run's record keeps it with the time you gave it, so its passes show which one got it. Without `--note`, `continue` works as before.
+- An agent that can't finish for a reason it can't fix, such as a check that fails the same way on `main`, an unclear issue, or a decision only you can make, now prints `<blocked>` with what it needs and stops. The run ends as **blocked**, with that reason, keeps its branch and isn't published. `sandwright runs`, the dashboard and `sandwright mcp` list it under Needs attention, and `sandwright continue <id>` resumes it. See [Concepts](./docs/concepts.md).
+- sandwright posts notes for each run on GitHub: one running comment on the issue, edited as the run moves; a Notes section in the pull request with the decisions and what was dropped; and a new evidence comment when a run can't go on, with why, the evidence, what was tried and how to continue. Agent text that looks like a secret is withheld. Set `notes` in `.sandwright/config.json` to `pr-only` or `off` to post less.
+
+## [0.26.0] - 2026-12-07
+
+### Added
+
+- Every run keeps a handoff note in `.sandwright/handoff.md`, which each agent updates and commits with its work, and which the next agent reads first: on the next pass, on `continue`, `retry` and `resume`, when `run --pr` adopts a pull request, and after a plan limit. Its sections are Done, Next, Decisions, Tried and dropped, and Open questions. Under **From sandwright**, the next agent also learns why the last pass ended, with a failed check's output. Once a run is done, sandwright removes the note from its branch, so it never reaches your default branch. The dashboard drawer, `sandwright runs <id>` and MCP's `get_run` show the latest note, masked like the log. See [Handoff note](./docs/concepts.md#handoff-note).
+- Each agent session now starts with the run's context: a `SessionStart` hook adds the issue, the reviewer's findings to fix, and the handoff note, skipping what doesn't exist. Before Claude Code compacts the context, a `PreCompact` hook writes the run's commits and `git status` into the handoff note, so the agent picks up where it was. See [Handoff note](./docs/concepts.md#handoff-note).
+
+### Fixed
+
+- `sandwright statusline --then` no longer crashes when your own status line command exits without reading its input.
+
 ## [0.25.0] - 2026-12-07
 
 ### Added
@@ -319,7 +357,11 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.25.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/helderberto/sandwright/compare/v0.28.0...v0.29.0
+[0.28.0]: https://github.com/helderberto/sandwright/compare/v0.27.0...v0.28.0
+[0.27.0]: https://github.com/helderberto/sandwright/compare/v0.26.0...v0.27.0
+[0.26.0]: https://github.com/helderberto/sandwright/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/helderberto/sandwright/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/helderberto/sandwright/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/helderberto/sandwright/compare/v0.22.0...v0.23.0

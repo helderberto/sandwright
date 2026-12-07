@@ -47,6 +47,7 @@ flowchart LR
     commands --> issues["#/issues<br/>fetchIssues, publishRun, mergePullRequest"]
     commands --> merge["#/merge<br/>checkBranch, mergeIntoHead"]
     issues --> merge
+    commands --> notes["#/notes<br/>createNotes"]
     commands --> job["#/job<br/>buildJob"]
     commands --> pool["#/pool<br/>runPool"]
     commands --> runners["#/runners<br/>createSandcastleRunner"]
@@ -70,6 +71,7 @@ flowchart LR
     actions --> clean
     actions --> issues
     config --> plan
+    config --> notes
     init --> config
     config & job & plan & runners & summary & runstate & dashboard & doctor & clean & mcp & actions --> shared["#/shared<br/>Job, Runner, RunPlan, …"]
     runners -.-> sandcastle[("@ai-hero/sandcastle")]

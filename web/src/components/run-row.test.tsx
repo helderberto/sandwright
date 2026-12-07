@@ -1,6 +1,7 @@
 import { shortRunId } from '#/shared';
 
 import { TooltipProvider } from '@/components/ui/tooltip';
+import type { Landing } from '@/lib/landing';
 import type { RunRecord } from '@/lib/types';
 import { makeRun } from '@/test-support/make-run';
 import { render, screen } from '@/test-support/render';
@@ -9,11 +10,19 @@ import { RunRow } from './run-row';
 
 const now = Date.parse('2026-01-10T10:15:00.000Z');
 
-const renderRow = (run: RunRecord) =>
+const renderRow = (run: RunRecord, landing: Landing | null = null) =>
   render(
     <TooltipProvider>
       <ul>
-        <RunRow run={run} now={now} last={false} selected={false} showModel onOpen={() => {}} />
+        <RunRow
+          run={run}
+          landing={landing}
+          now={now}
+          last={false}
+          selected={false}
+          showModel
+          onOpen={() => {}}
+        />
       </ul>
     </TooltipProvider>,
   );
@@ -134,5 +143,19 @@ describe('RunRow', () => {
 
     expect(screen.getByText('The agent went quiet for 30 minutes')).toBeDefined();
     expect(screen.queryByText(/Increase the idleTimeoutSeconds/)).toBeNull();
+  });
+
+  it('says a done run lands when its batch ends', () => {
+    renderRow(makeRun(), { kind: 'waiting' });
+
+    expect(screen.getByText('Lands when the batch ends')).toBeDefined();
+  });
+
+  it('shows the pull request number and its state as text, not an icon alone', () => {
+    const url = 'https://github.com/me/my-app/pull/84';
+    renderRow(makeRun({ prUrl: url }), { kind: 'merged', number: 84, url });
+
+    const links = screen.getAllByRole('link', { name: 'PR #84 merged' });
+    expect(links.map((link) => link.textContent)).toEqual(['#84 merged', '#84 merged']);
   });
 });

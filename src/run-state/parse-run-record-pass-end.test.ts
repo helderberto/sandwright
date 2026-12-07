@@ -27,6 +27,18 @@ describe('parseRunRecord, a pass end', () => {
     ]);
   });
 
+  it('keeps a pass cost', () => {
+    const costed = { ...pass, costUsd: 0.42 };
+
+    expect(parseRunRecord({ ...record, passes: [costed] })?.passes).toEqual([costed]);
+  });
+
+  it('drops a cost that is not a number', () => {
+    expect(parseRunRecord({ ...record, passes: [{ ...pass, costUsd: '0.42' }] })?.passes).toEqual([
+      pass,
+    ]);
+  });
+
   it('reads an unknown pass end as none', () => {
     expect(parseRunRecord({ ...record, passes: [{ ...pass, ended: 'bored' }] })?.passes).toEqual([
       { ...pass, ended: null },

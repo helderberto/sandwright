@@ -2,6 +2,7 @@ import {
   CheckIcon,
   CircleDashedIcon,
   ClockIcon,
+  HandIcon,
   OctagonXIcon,
   PauseIcon,
   SquareIcon,
@@ -52,6 +53,14 @@ export const STATUS_STYLES: Readonly<Record<RunStatus, StatusStyle>> = {
   incomplete: {
     label: 'Incomplete',
     icon: CircleDashedIcon,
+    text: 'text-status-incomplete',
+    dot: 'bg-status-incomplete',
+    tint: 'bg-status-incomplete/10 border-status-incomplete/30',
+  },
+  // Shares incomplete's colour: both wait on a person. Its label and hand mark tell them apart.
+  blocked: {
+    label: 'Blocked',
+    icon: HandIcon,
     text: 'text-status-incomplete',
     dot: 'bg-status-incomplete',
     tint: 'bg-status-incomplete/10 border-status-incomplete/30',

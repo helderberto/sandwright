@@ -12,16 +12,20 @@ import { useRunLog } from '@/hooks/use-run-log';
 import { useRunWork } from '@/hooks/use-run-work';
 import type { ActOnRun, ResolveRuns } from '@/lib/run-actions';
 import { repoName, runTitle } from '@/lib/runs';
-import type { RunRecord } from '@/lib/types';
+import { sentNotes } from '@/lib/sent-notes';
+import type { RunNote, RunRecord } from '@/lib/types';
 
 import { LogViewer } from './log-viewer';
 import { ResolvedBadge, ResolvedReason } from './resolved-badge';
 import { RunActionBar } from './run-action-bar';
 import { RunBatch } from './run-batch';
+import { RunChanges } from './run-changes';
 import { RunDetails } from './run-details';
 import { RunFailure } from './run-failure';
-import { RunLinks } from './run-links';
+import { RunAttempts } from './run-attempts';
+import { RunLinks, RunSubject } from './run-links';
 import { RunHandoff } from './run-handoff';
+import { RunNextNote } from './run-next-note';
 import { RunPasses } from './run-passes';
 import { RunProposal } from './run-proposal';
 import { RunResolve } from './run-resolve';
@@ -38,6 +42,8 @@ const RunWorkSection = ({ run }: { readonly run: RunRecord }) => {
 
 const RunBody = ({
   run,
+  runs,
+  notes,
   now,
   follow,
   onFollowChange,
@@ -46,6 +52,8 @@ const RunBody = ({
   onOpen,
 }: {
   readonly run: RunRecord;
+  readonly runs: readonly RunRecord[];
+  readonly notes: readonly RunNote[];
   readonly now: number;
   readonly follow: boolean;
   readonly onFollowChange: (follow: boolean) => void;
@@ -57,14 +65,17 @@ const RunBody = ({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-4 pb-6 sm:px-6">
       <RunActionBar run={run} onAct={onAct} />
+      <RunNextNote run={run} notes={notes} now={now} onAct={onAct} />
       <RunFailure run={run} lines={log.lines ?? []} />
       <RunResolve run={run} onResolve={onResolve} />
       <ResolvedReason run={run} className="text-sm" />
-      <RunTries run={run} now={now} onOpen={onOpen} />
+      <RunTries run={run} onOpen={onOpen} />
+      <RunAttempts run={run} runs={runs} now={now} onOpen={onOpen} />
       <RunLinks run={run} />
       <RunProposal run={run} />
       <RunHandoff run={run} />
       <RunWorkSection run={run} />
+      <RunChanges key={run.id} run={run} />
       <RunBatch run={run} now={now} onOpen={onOpen} />
       <RunDetails run={run} now={now} />
       <RunTimeline run={run} now={now} />
@@ -77,6 +88,7 @@ const RunBody = ({
 
 export const RunSheet = ({
   run,
+  runs = [],
   open,
   now,
   follow,
@@ -87,6 +99,8 @@ export const RunSheet = ({
   onOpen,
 }: {
   readonly run: RunRecord | null;
+  // Every run, for the notes sent to the run's earlier tries.
+  readonly runs?: readonly RunRecord[];
   readonly open: boolean;
   readonly now: number;
   readonly follow: boolean;
@@ -128,11 +142,13 @@ export const RunSheet = ({
           </div>
           <SheetTitle className="mt-1">{runTitle(run)}</SheetTitle>
           <SheetDescription>
-            {repoName(run.repo)} · {run.issue === null ? 'brief' : `issue #${run.issue.number}`}
+            {repoName(run.repo)} · <RunSubject run={run} />
           </SheetDescription>
         </SheetHeader>
         <RunBody
           run={run}
+          runs={runs}
+          notes={sentNotes({ run, runs })}
           now={now}
           follow={follow}
           onFollowChange={onFollowChange}

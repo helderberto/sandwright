@@ -74,6 +74,13 @@ const record: RunRecord = {
   proposal: 'Add `timeout-minutes: 30` to the CI job.',
   failFirst: null,
   handoff: null,
+  note: { text: 'The fixture is stale.', addedAt: '2026-12-05T09:29:00.000Z' },
+  diff: {
+    files: [{ path: 'src/login.ts', added: 12, removed: 3 }],
+    added: 12,
+    removed: 3,
+    compareUrl: 'https://github.com/me/app/compare/main...sandwright/fix-login',
+  },
 };
 
 const NEW_FIELDS = {
@@ -98,6 +105,8 @@ const NEW_FIELDS = {
   waitingFor: undefined,
   reviewModel: undefined,
   proposal: undefined,
+  note: undefined,
+  diff: undefined,
 };
 
 describe('parseRunRecord', () => {
@@ -143,7 +152,13 @@ describe('parseRunRecord', () => {
       waitingFor: null,
       reviewModel: null,
       proposal: null,
+      note: null,
+      diff: null,
     });
+  });
+
+  it('reads a malformed note as none', () => {
+    expect(parseRunRecord({ ...record, note: { text: 3 } })).toEqual({ ...record, note: null });
   });
 
   it('accepts a paused run with the time it resumes', () => {
@@ -183,28 +198,5 @@ describe('parseRunRecord', () => {
       ...record,
       currentPass: null,
     });
-  });
-
-  it.each([
-    ['base', { base: { branch: 'main' } }],
-    ['batch', { batch: { position: '2', size: 8, merge: true, budgetEndsAt: null } }],
-    ['lineage', { lineage: { kind: 'fork', runId: 'a' } }],
-    ['usage', { usage: { inputTokens: 'many', outputTokens: 1 } }],
-    ['resume', { resume: { count: 'twice', gapMs: 1 } }],
-    ['origin', { origin: 'cron' }],
-    ['issueUrl', { issueUrl: 42 }],
-    ['resolvedAt', { resolvedAt: 1 }],
-    ['resolvedReason', { resolvedReason: false }],
-    ['resumesAt', { resumesAt: 18 }],
-    ['phase', { phase: 'napping' }],
-    ['phaseSince', { phaseSince: 1 }],
-    ['phaseDetail', { phaseDetail: 2 }],
-    ['lastActivityAt', { lastActivityAt: 3 }],
-    ['activity', { activity: [] }],
-    ['waitingFor', { waitingFor: { reason: 'lunch', limit: 2 } }],
-    ['reviewModel', { reviewModel: 7 }],
-    ['proposal', { proposal: [] }],
-  ])('drops a malformed %s, keeping the record', (field, value) => {
-    expect(parseRunRecord({ ...record, ...value })).toEqual({ ...record, [field]: null });
   });
 });

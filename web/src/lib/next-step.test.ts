@@ -31,6 +31,13 @@ describe('nextStep', () => {
     });
   });
 
+  it('continues a blocked run once a person gave it what it needs', () => {
+    expect(nextStep(makeRun({ id: 'r1', status: 'blocked', allowedActions: UNFINISHED }))).toEqual({
+      hint: 'blocked: give it what it asks for, then continue',
+      commands: [`sandwright continue ${short}`, `sandwright discard ${short}`],
+    });
+  });
+
   it('offers only what the run allows', () => {
     expect(
       nextStep(makeRun({ id: 'r1', status: 'failed', allowedActions: ['continue', 'discard'] })),

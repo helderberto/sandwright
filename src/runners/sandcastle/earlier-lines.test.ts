@@ -17,6 +17,7 @@ describe('earlierLines', () => {
     stopped: 'Someone stopped',
     failed: 'failed with an error',
     done: 'pull request is open',
+    blocked: 'said it was blocked',
   };
 
   it.each(Object.values(EARLIER_END))('says why the last one ended: %s', (ended) => {
@@ -39,6 +40,13 @@ describe('earlierLines', () => {
 
   it('holds the error that ended a failed run', () => {
     expect(text({ ended: 'failed', error: 'sandbox exited' })).toContain('sandbox exited');
+  });
+
+  it('holds what a blocked run said it needs', () => {
+    const lines = text({ ended: 'blocked', error: 'Needs a token.' });
+
+    expect(lines).toContain('What it said it needs:');
+    expect(lines).toContain('Needs a token.');
   });
 
   it('asks the agent to start from git status', () => {

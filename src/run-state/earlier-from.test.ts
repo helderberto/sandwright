@@ -37,6 +37,7 @@ describe('earlierFrom', () => {
     ['its passes', { status: 'incomplete', error: null }, 'out-of-passes'],
     ['a merge', { status: 'incomplete', error: 'Not merged: conflicts' }, 'done'],
     ['done', { status: 'done' }, 'done'],
+    ['a block', { status: 'blocked', error: 'Needs a token.' }, 'blocked'],
   ])('says the run ended by %s', (_, change, reason) => {
     expect(ended(change)?.ended).toBe(reason);
   });
@@ -50,6 +51,10 @@ describe('earlierFrom', () => {
   it('carries the error of a failed run only', () => {
     expect(ended({ status: 'failed', error: 'sandbox exited' })?.error).toBe('sandbox exited');
     expect(ended({ status: 'stopped', error: 'Budget exceeded' })?.error).toBeNull();
+  });
+
+  it('carries what a blocked run said it needs', () => {
+    expect(ended({ status: 'blocked', error: 'Needs a token.' })?.error).toBe('Needs a token.');
   });
 
   it('carries nothing without a record', () => {

@@ -18,5 +18,14 @@ export const staticPath = ({ root, pathname }: { root: string; pathname: string 
 export const contentTypeFor = (path: string) =>
   CONTENT_TYPES[extname(path).toLowerCase()] ?? FALLBACK_CONTENT_TYPE;
 
+// Browsers send `Service-Worker: script` when they load a script to run as a service worker.
+export const isWorkerScript = ({
+  serviceWorker,
+  pathname,
+}: {
+  serviceWorker: string | string[] | undefined;
+  pathname: string;
+}) => serviceWorker === 'script' && extname(pathname) === '.js';
+
 // The UI routes paths like /runs/<id> itself; a missing file with an extension is a real 404.
 export const isAppRoute = (pathname: string) => extname(pathname) === '';

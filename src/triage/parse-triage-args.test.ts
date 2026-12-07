@@ -5,13 +5,22 @@ describe('parseTriageArgs', () => {
     expect(parseTriageArgs({ argv: [], cwd: '/home/me/app' })).toEqual({
       repo: '/home/me/app',
       dryRun: false,
+      json: false,
     });
   });
 
   it('reads --dry-run and --repo, in any order', () => {
     expect(
       parseTriageArgs({ argv: ['--dry-run', '--repo', '../api'], cwd: '/home/me/app' }),
-    ).toEqual({ repo: '/home/me/api', dryRun: true });
+    ).toEqual({ repo: '/home/me/api', dryRun: true, json: false });
+  });
+
+  it('reads --json', () => {
+    expect(parseTriageArgs({ argv: ['--dry-run', '--json'], cwd: '/w' })).toEqual({
+      repo: '/w',
+      dryRun: true,
+      json: true,
+    });
   });
 
   it('needs a path after --repo', () => {

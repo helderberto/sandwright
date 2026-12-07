@@ -36,6 +36,14 @@ export const redactRecord = ({
   activity: record.activity === null ? null : redact(record.activity),
   proposal: record.proposal === null ? null : redact(record.proposal),
   handoff: record.handoff === null ? null : redactHandoff({ handoff: record.handoff, redact }),
+  note: record.note === null ? null : { ...record.note, text: redact(record.note.text) },
+  diff:
+    record.diff === null
+      ? null
+      : {
+          ...record.diff,
+          files: record.diff.files.map((file) => ({ ...file, path: redact(file.path) })),
+        },
   passes: record.passes.map((pass) => ({ ...pass, prompt: redact(pass.prompt) })),
   reviews: record.reviews.map((review) => ({
     ...review,

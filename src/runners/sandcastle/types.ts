@@ -1,4 +1,4 @@
-import type { Usage } from '#/shared';
+import type { Earlier, ReviewFinding, RunNote, Usage } from '#/shared';
 
 export interface Pass {
   readonly iterations: number;
@@ -7,10 +7,14 @@ export interface Pass {
   readonly usage?: Usage;
   // A change to a guarded path the agent proposed in its final message.
   readonly proposal?: string | null;
+  // Why the agent can't finish, from its <blocked> line. Absent or null when it isn't blocked.
+  readonly blocked?: string | null;
   // The agent's context grew past the limit, so the pass ended for a fresh agent to carry on.
   readonly handoff?: boolean;
   // The agent's last context size in tokens. Absent or null when it reports none.
   readonly contextSize?: number | null;
+  // What the pass cost in US dollars at list price. Absent when the agent reports none.
+  readonly costUsd?: number;
 }
 
 // What a fresh agent gets from the one it replaces: its note, the run's commits, and git status.
@@ -38,4 +42,22 @@ export interface CheckSession {
 export interface TestOnBase {
   readonly file: string;
   readonly failed: boolean;
+}
+
+// What runWithChecks runs: the task, its checks, and what the run before it left.
+export interface ChecksRun {
+  readonly task: string;
+  readonly checks: readonly string[];
+  readonly maxIterations: number;
+  readonly secrets: readonly string[];
+  readonly review: boolean;
+  // Absent means off.
+  readonly failFirst?: boolean;
+  readonly findings?: readonly ReviewFinding[];
+  // A context limit is set: a pass past it hands off to a fresh agent.
+  readonly handoff?: boolean;
+  // What the run or attempt before this one left, for the first pass.
+  readonly earlier?: Earlier;
+  // The note sandwright continue gave, for the first pass only.
+  readonly note?: RunNote;
 }

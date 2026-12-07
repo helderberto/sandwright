@@ -45,5 +45,7 @@ export const runRecord = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   proposal: null,
   failFirst: null,
   handoff: null,
+  note: null,
+  diff: null,
   ...overrides,
 });

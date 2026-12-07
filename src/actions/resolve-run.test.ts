@@ -38,7 +38,7 @@ describe('resolveRun', () => {
     );
   });
 
-  it.each(['failed', 'incomplete', 'stopped', 'interrupted'] as const)(
+  it.each(['failed', 'incomplete', 'stopped', 'interrupted', 'blocked'] as const)(
     'resolves a %s run',
     async (status) => {
       const fakes = deps(runRecord({ status }));
@@ -52,7 +52,7 @@ describe('resolveRun', () => {
 
     expect(await resolveRun({ runId: id, reason: null }, fakes)).toEqual({
       ok: false,
-      reason: `${id} is ${status}: only a failed, incomplete, stopped or interrupted run can be resolved.`,
+      reason: `${id} is ${status}: only a failed, incomplete, blocked, stopped or interrupted run can be resolved.`,
     });
     expect(fakes.writeRecord).not.toHaveBeenCalled();
   });

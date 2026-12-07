@@ -1,4 +1,6 @@
 export { cleanCommand } from './clean-command.ts';
+export { commandHelp } from './command-help.ts';
+export { completionCommand } from './completion-command.ts';
 export { continueCommand } from './continue-command.ts';
 export { COMMAND, HELP_ARGS, USAGE } from './constants.ts';
 export { dashboardCommand } from './dashboard-command.ts';

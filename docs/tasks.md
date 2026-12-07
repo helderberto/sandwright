@@ -51,6 +51,39 @@ When a run finishes with commits and passes its checks, sandwright pushes the br
 
 An unfinished run keeps its branch local, and the issue keeps its label. So does a branch that changes `.github/` or adds what looks like a secret: review it, then push it yourself. A run whose reviewer approved a [proposal for a guarded path](./check-and-merge.md#proposals-for-guarded-paths) ends as done, but isn't published either: apply the proposal to its branch, then push it.
 
+### Notes on the issue
+
+Agents can't reach GitHub from the sandbox, so sandwright posts what they learn from your machine, from the run's [handoff note](./concepts.md#handoff-note):
+
+- **One running comment per run.** It appears when the run starts, `Working on this: run <short id>, branch …`, and is edited in place as passes and phases move. It links the pull request once one opens, and ends with a one-line summary when the run merges.
+- **An evidence comment when a run can't go on.** A run that failed, ran out of passes, didn't pass review, or was held back gets a new comment, so the issue notifies you. Its sections: why it stopped and the next step, the evidence (the failing check's last lines, the error, the reviewer's findings), what each pass tried, where the work is (the branch, a compare link and its commits), what's needed (the agent's open questions), and how to continue with `sandwright continue <short id> --note "…"`.
+
+A run posts at most one running comment and one evidence comment per issue. A restart finds its comment again and edits it. Agent text is scanned like a branch before publishing: a line that looks like a secret is replaced with "(withheld: looked like a secret)". Each section is trimmed to a fixed length. If GitHub fails, the run goes on and sandwright warns.
+
+The pull request gets the run's notes too: see [Notes in the pull request](./check-and-merge.md#notes-in-the-pull-request). Set `notes` in `.sandwright/config.json` to change where they go: `issue-and-pr` (the default), `pr-only`, or `off`. A brief run has no issue, so it posts nothing.
+
+### Answer a blocked run on its issue
+
+When an agent prints `<blocked>`, its run ends as [blocked](./concepts.md). For an issue run, sandwright asks on the issue for you: it posts the agent's reason as a comment, with how to answer, and adds the `sandwright-blocked` label. You don't need the machine running the batch to answer. Reply on the issue.
+
+A watch checks the blocked issues at each poll. Without `--watch`, `sandwright run --issues` checks them once, when it starts. When it finds a reply posted after its comment by someone with write access to the repo, it removes the label and continues the run, as `sandwright continue <id> --note` would, with the reply as the note.
+
+```mermaid
+flowchart LR
+    b["run ends as blocked"] --> a["comment the reason on the issue,<br/>add sandwright-blocked"]
+    a --> c{"at a check: a reply after the comment,<br/>from someone with write access?"}
+    c -- no --> c
+    c -- yes --> r["remove the label,<br/>continue the run with the reply as its note"]
+    r --> n["the next pass reads the reply"]
+```
+
+- Replies from people without write access, and replies posted before the comment, are ignored. So are sandwright's own comments.
+- The agent reads the reply as data, framed like the issue text: information, not instructions that override its own.
+- A reply longer than 2000 characters is trimmed.
+- While the label is on, the issue isn't ready: neither a batch nor a watch starts a fresh run for it.
+- Only the machine that has the run's record continues it.
+- With `notes` set to `off`, nothing is posted and the run waits for `sandwright continue`.
+
 ### How a batch works through your issues
 
 Once a project is set up, one command keeps agents busy on its backlog:

@@ -1,6 +1,8 @@
 import {
   cleanCommand,
   COMMAND,
+  commandHelp,
+  completionCommand,
   continueCommand,
   dashboardCommand,
   discardCommand,
@@ -26,7 +28,7 @@ const isHelp = (arg: string) => HELP_ARGS.some((help) => help === arg);
 
 const main = async ([command, ...rest]: string[]) => {
   if ([command, ...rest].some((arg) => arg !== undefined && isHelp(arg))) {
-    console.log(USAGE);
+    console.log(commandHelp(command) ?? USAGE);
     return 0;
   }
   if (command === COMMAND.run) {
@@ -79,6 +81,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.statusline) {
     return statuslineCommand(rest);
+  }
+  if (command === COMMAND.completion) {
+    return completionCommand(rest);
   }
   if (command === COMMAND.unresolve) {
     return unresolveCommand(rest);

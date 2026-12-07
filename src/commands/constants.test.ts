@@ -21,6 +21,7 @@ describe('COMMAND', () => {
       service: 'service',
       triage: 'triage',
       statusline: 'statusline',
+      completion: 'completion',
     });
   });
 });
@@ -33,6 +34,10 @@ describe('USAGE', () => {
     expect(USAGE).toContain('~/.local/state/sandwright/batches/');
     expect(USAGE).toContain('~/.local/state/sandwright/usage.json');
     expect(USAGE).toContain('~/.local/state/sandwright/queues/');
+  });
+
+  it('documents the note continue takes', () => {
+    expect(USAGE).toContain('--note "<text>"');
   });
 
   it('documents adopting open pull requests', () => {

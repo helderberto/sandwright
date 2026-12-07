@@ -1,3 +1,4 @@
+import { createNotes } from '#/notes';
 import { join } from 'node:path';
 import type { RunPlan, RunRecord } from '#/shared';
 import { fakeExec, it } from '#/test-support';
@@ -75,6 +76,12 @@ const watchIn = ({ tempDir, gh }: { tempDir: string; gh: ReturnType<typeof fakeE
       landing: { tools: { gh, git: fakeExec({}) }, secrets: [], merge: false },
       slots: { dir: join(tempDir, 'slots'), max: null },
       landed: vi.fn(),
+      notes: createNotes({
+        mode: 'off',
+        tools: { gh: vi.fn(), git: vi.fn() },
+        secrets: [],
+        warn: vi.fn(),
+      }),
       pause: { path: join(tempDir, 'pauses', 'claude.json') },
     },
   });

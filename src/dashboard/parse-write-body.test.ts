@@ -44,16 +44,20 @@ describe('parseWriteBody', () => {
   it.each([
     ['{}', {}],
     ['{"iterations":5}', { iterations: 5 }],
+    ['{"note":"Use the v2 API"}', { note: 'Use the v2 API' }],
   ])('reads the continue body %s', (text, body) => {
     expect(parseWriteBody({ action: 'continue', text })).toEqual(body);
   });
 
-  it.each(['{"iterations":0}', '{"iterations":1.5}', '{"iterations":"5"}', '{"iterations":1000}'])(
-    'refuses the continue body %s',
-    (text) => {
-      expect(parseWriteBody({ action: 'continue', text })).toBeNull();
-    },
-  );
+  it.each([
+    '{"iterations":0}',
+    '{"iterations":1.5}',
+    '{"iterations":"5"}',
+    '{"iterations":1000}',
+    '{"note":5}',
+  ])('refuses the continue body %s', (text) => {
+    expect(parseWriteBody({ action: 'continue', text })).toBeNull();
+  });
 
   it.each([
     ['{}', { confirm: false }],

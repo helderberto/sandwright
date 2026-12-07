@@ -23,11 +23,12 @@ flowchart TD
 | **Iteration** | One pass of the agent, starting with an empty context and the brief. A run repeats iterations until the agent prints the completion signal, or reaches `--iterations` (10 by default). |
 | **Handoff note** | `.sandwright/handoff.md`, which each agent of a run keeps for the next, and which the next reads first. See [Handoff note](#handoff-note). |
 | **Completion signal** | `<promise>COMPLETE</promise>`. The agent prints it when the task is done. Without checks, the run ends as `done`. |
+| **Blocked signal** | `<blocked>`, followed by one or two sentences on what the agent needs. The agent prints it when it can't finish for a reason it can't fix: a check fails the same way on `main`, the task is unclear, or it needs a decision or access only a person has. The run ends as `blocked` with that reason, keeps its branch and commits, and isn't published. The prompt forbids it as a way to skip work the agent could do. |
 | **Checks** | Commands, such as `npm run test`, that sandwright runs in the sandbox after the completion signal: the project's `typecheck` and `test` scripts by default, or `checks` in `.sandwright/config.json`. If one fails, the agent gets its output and another pass. A run is `done` only when they pass. |
 | **Review** | After the checks pass, a separate, read-only agent reads the diff against the task and `AGENTS.md`. It approves, or its findings start another pass. After 2 rounds without approval the run ends as `incomplete`, with "Review not passed". On by default; `--no-review` turns it off. |
 | **Merge** | A run that's done with commits lands: an issue run's pull request is merged, a brief run's branch is merged into your checked-out branch. On by default; `--no-merge` turns it off. |
 | **Budget** | An optional time limit for the whole batch, such as `--budget 2h`. Runs still going are stopped as "Budget exceeded", and their branches kept. Without one, a batch runs until its tasks are done or you stop it. |
-| **Status** | Where a run stands: queued, running, done, incomplete, failed, stopped or interrupted. [Dashboard](./dashboard.md#what-each-status-means) explains each one. |
+| **Status** | Where a run stands: queued, running, done, incomplete, blocked, failed, stopped or interrupted. [Dashboard](./dashboard.md#what-each-status-means) explains each one. |
 | **Run record** | A small JSON file per run in `~/.local/state/sandwright/runs/`, which the dashboard, `sandwright runs` and `sandwright mcp` read. |
 | **Skills and rules** | Your `~/AGENTS.md`, Claude Code rules, and a skills folder if you set `skillsDir`. They shape *how* the agent works. sandwright decides *where and when*. |
 
@@ -63,6 +64,17 @@ Work passes between agents often: from one pass to the next, on `continue`, `ret
 - A run that carries on from another gets the same. The note comes from the branch, or from the earlier run's record after a `retry`, which starts on a fresh branch. **From sandwright** says how that run ended: a failed check, the reviewer, its passes running out, idle, the budget, a stop, a plan limit, a restart, an error, or a pull request already open.
 - Once a run is done, or ends with the review not passed, sandwright commits the note's removal on its branch, so it never reaches your default branch, even if you approve the run over its reviewer. A run that carries on from it gets the note from its record. The reviewer's diff leaves it out.
 - The run record keeps the latest note, masked like the log. The dashboard drawer, `sandwright runs <id>` and MCP's `get_run` show it as untrusted agent text.
+- Two Claude Code hooks, passed with `--settings` in the sandbox, keep the note in reach. Neither blocks.
+  - `SessionStart`: each time a session starts, or resumes after a compaction, it adds the issue, the reviewer's findings for this pass as **Notes for the next pass**, and the note as it stands in the worktree. It skips what doesn't exist. Whether main's checks passed joins them once sandwright tracks it (#64).
+  - `PreCompact`: before Claude Code compacts the context, it writes an **At the last compaction** section into the note: the commits since the run began and `git status --short`. Each compaction replaces the section, and the next `SessionStart` hands it back.
+
+```mermaid
+flowchart LR
+    start["Session starts"] --> ctx["SessionStart:<br/>issue + findings + note"]
+    ctx --> work["Agent works"]
+    work -->|"context compacts"| pre["PreCompact:<br/>git log + git status<br/>into the note"]
+    pre --> start
+```
 
 ```mermaid
 flowchart LR

@@ -12,50 +12,29 @@ import { TabBody } from '@/components/tab-body';
 import { UpNext } from '@/components/up-next';
 import { ShortcutsDialog } from '@/components/shortcuts-dialog';
 import { Toasts } from '@/components/toasts';
+import { TriageMode } from '@/components/triage-view';
 import { ErrorState } from '@/components/states';
 import { SummaryStrip } from '@/components/summary-strip';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { VersionFooter } from '@/components/version-notice';
 import { useAnnouncement } from '@/hooks/use-announcement';
 import { useDashboardShortcuts } from '@/hooks/use-dashboard-shortcuts';
-import type { LiveRuns } from '@/hooks/use-live-runs';
-import type { NotificationSettings } from '@/hooks/use-notification-settings';
 import { useNow } from '@/hooks/use-now';
-import type { Rail } from '@/hooks/use-rail';
 import { useRunPages } from '@/hooks/use-run-pages';
-import type { Connection } from '@/hooks/use-runs';
-import { useToasts } from '@/hooks/use-toasts';
+import { usePageWriters } from '@/hooks/use-page-writers';
 import { useViewState } from '@/hooks/use-view-state';
-import { createAct, createBulk, createResolve, readCsrfToken } from '@/lib/run-actions';
+import { useTriageMode } from '@/hooks/use-triage-mode';
 import { filterByProject, listProjects, railOrder } from '@/lib/projects';
 import { missingProject } from '@/lib/missing-project';
 import { filterByOrigin } from '@/lib/origins';
-import type { PageSize } from '@/lib/page-runs';
-import { filterRuns, isRunTab, RUN_TABS, tabCounts } from '@/lib/runs';
-import type { ThemePreference } from '@/lib/theme';
-import type { HealthPayload } from '@/lib/types';
-
-export interface RunsPageProps {
-  readonly live: LiveRuns;
-  readonly connection: Connection;
-  readonly health: HealthPayload | null;
-  readonly rail: Rail;
-  readonly theme: {
-    readonly preference: ThemePreference;
-    readonly setPreference: (preference: ThemePreference) => void;
-  };
-  readonly notifications: NotificationSettings;
-  readonly pageSize: PageSize;
-}
+import { shownOnTab } from '@/lib/quick-actions';
+import { filterRuns, isRunTab, RUN_TABS, tabCounts, type RunTab } from '@/lib/runs';
+import type { RunsPageProps } from '@/runs-page-props';
 
 export const RunsPage = (props: RunsPageProps) => {
   const { live, connection, health, rail, theme, notifications, pageSize } = props;
   const { runs } = live;
-  const toaster = useToasts();
-  const writer = { token: readCsrfToken(), show: toaster.show };
-  const onResolve = createResolve(writer);
-  const onAct = createAct(writer);
-  const onBulk = createBulk(writer);
+  const { toaster, onResolve, onAct, onBulk, quick } = usePageWriters(runs ?? []);
   const [view, changeView, summaryWindow] = useViewState();
   const { tab, query, project, origin } = view;
   const [cursorId, setCursorId] = useState<string | null>(view.run);
@@ -67,7 +46,13 @@ export const RunsPage = (props: RunsPageProps) => {
   const now = useNow(runs?.some((run) => run.status === 'running') ?? false);
   const projects = listProjects(runs ?? []);
   const projectRuns = runs === null ? null : filterByOrigin(filterByProject(runs, project), origin);
-  const pages = useRunPages(filterRuns(projectRuns ?? [], { tab, query }), pageSize);
+  const tabRuns = (value: RunTab) =>
+    shownOnTab({
+      tab: value,
+      runs: filterRuns(projectRuns ?? [], { tab: value, query }),
+      hidden: quick?.hidden ?? new Set(),
+    });
+  const pages = useRunPages(tabRuns(tab), pageSize);
   const ids = pages.batches.flatMap((batch) => batch.runs.map((run) => run.id));
   const cursorOrRun = view.run ?? cursorId;
   const cursor = runs?.find((run) => run.id === cursorOrRun) ?? null;
@@ -87,6 +72,7 @@ export const RunsPage = (props: RunsPageProps) => {
       changeView({ tab: value });
     }
   };
+  const triage = useTriageMode(() => tabRuns('attention'));
   const openRun = (id: string) => {
     setCursorId(id);
     setFollow(true);
@@ -98,6 +84,8 @@ export const RunsPage = (props: RunsPageProps) => {
     cursor,
     sheetOpen,
     helpOpen,
+    triageOpen: triage.ids !== null,
+    openTriage: tab === 'attention' ? triage.open : null,
     searchRef,
     notifications,
     preference: theme.preference,
@@ -153,11 +141,12 @@ export const RunsPage = (props: RunsPageProps) => {
                 <TabsContent key={value} value={value} className="flex flex-col gap-4 outline-none">
                   <TabBody
                     tab={value}
-                    runs={filterRuns(projectRuns ?? [], { tab: value, query })}
+                    runs={tabRuns(value)}
                     now={now}
                     onOpen={openRun}
                     onResolve={onResolve}
                     onBulk={onBulk}
+                    onTriage={triage.open}
                   >
                     <RunsPanel
                       runs={runs}
@@ -166,6 +155,11 @@ export const RunsPage = (props: RunsPageProps) => {
                       now={now}
                       cursorId={cursorOrRun}
                       missingProject={missing}
+                      batchContext={{
+                        ...rail.machine,
+                        onAct,
+                        quick: value === 'attention' ? quick : null,
+                      }}
                       onOpen={openRun}
                       onReset={() => {
                         changeView({ tab: 'all', query: '', project: null, origin: null });
@@ -188,6 +182,7 @@ export const RunsPage = (props: RunsPageProps) => {
       <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
       <RunSheet
         run={cursor}
+        runs={runs ?? []}
         open={sheetOpen}
         now={now}
         follow={follow}
@@ -199,6 +194,7 @@ export const RunsPage = (props: RunsPageProps) => {
         onAct={onAct}
         onOpen={openRun}
       />
+      <TriageMode triage={triage} runs={runs ?? []} quick={quick} />
       <Toasts toasts={toaster.toasts} onDismiss={toaster.dismiss} />
     </>
   );

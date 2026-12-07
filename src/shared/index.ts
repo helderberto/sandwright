@@ -27,6 +27,7 @@ export { isSandwrightBranch } from './is-sandwright-branch.ts';
 export { matchRunId } from './match-run-id.ts';
 export { PlanLimitError } from './plan-limit-error.ts';
 export { redact } from './redact.ts';
+export { COST_LABEL, formatCost, runCost, totalCost } from './run-cost.ts';
 export { redactHandoff, redactRecord } from './redact-record.ts';
 export { shortRunId } from './short-run-id.ts';
 export { statusLabel } from './status-label.ts';
@@ -60,10 +61,16 @@ export type {
 } from './types.ts';
 export { FAIL_FIRST_LABEL, failFirstAnswer, failFirstLine } from './fail-first-line.ts';
 export type { FailFirst, FailFirstResult } from './fail-first-types.ts';
-export type { Earlier, EarlierEnd, FailedCheckOutput, RunHandoff } from './handoff-types.ts';
+export type {
+  Earlier,
+  EarlierEnd,
+  FailedCheckOutput,
+  RunHandoff,
+  RunNote,
+} from './handoff-types.ts';
 export type { ContextLimit, PassEnd, PassEndReason, RunPass } from './pass-types.ts';
 export type { AreaHolder, AreaWait, HeldArea, LimitWait, RunWait } from './wait-types.ts';
-export type { BudgetSource, ErrorCause, RunBudget } from './cause-types.ts';
+export type { BudgetSource, CauseStep, ErrorCause, RunBudget } from './cause-types.ts';
 export type {
   Review,
   ReviewFinding,
@@ -84,3 +91,6 @@ export type {
   TrackPassEnd,
   Updater,
 } from './runner-types.ts';
+export type { DiffFile, RunDiff } from './diff-types.ts';
+export { githubRepoUrl } from './github-repo-url.ts';
+export { diffUrl } from './diff-url.ts';

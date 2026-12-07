@@ -8,6 +8,13 @@ const usage = (input: number, iteration = 1): AgentStreamEvent => ({
   timestamp: new Date(),
 });
 
+const result = (cost: number, iteration = 1): AgentStreamEvent => ({
+  type: 'raw',
+  line: JSON.stringify({ type: 'result', total_cost_usd: cost }),
+  iteration,
+  timestamp: new Date(),
+});
+
 // A fake session: streams the events, then waits for its signal, as an agent still working would.
 const agent =
   (events: readonly AgentStreamEvent[]) =>
@@ -55,6 +62,39 @@ describe('watchedPass', () => {
     });
 
     expect(pass.contextSize).toBeNull();
+  });
+
+  it("records the pass's cost, summed over its iterations", async () => {
+    const pass = await watchedPass({
+      limit: null,
+      signal: new AbortController().signal,
+      run: agent([result(0.5), result(0.25, 2)]),
+      commits: async () => 0,
+    });
+
+    expect(pass.costUsd).toBe(0.75);
+  });
+
+  it('records the cost of the iterations before a handoff', async () => {
+    const pass = await watchedPass({
+      limit: 100_000,
+      signal: new AbortController().signal,
+      run: agent([result(0.5), usage(120_000, 2)]),
+      commits: async () => 0,
+    });
+
+    expect(pass).toMatchObject({ handoff: true, costUsd: 0.5 });
+  });
+
+  it('has no cost when the agent reports none', async () => {
+    const pass = await watchedPass({
+      limit: null,
+      signal: new AbortController().signal,
+      run: agent([usage(50_000)]),
+      commits: async () => 0,
+    });
+
+    expect(pass).not.toHaveProperty('costUsd');
   });
 
   it('lets a stop through, even past the limit', async () => {

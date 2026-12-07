@@ -4,6 +4,7 @@ import {
   RUN_STATUS,
   type Outcome,
   type RunContext,
+  type RunDiff,
   type RunPass,
   type RunRecord,
   type TrackActivity,
@@ -25,6 +26,10 @@ export interface TrackPause {
   readonly resumed: () => Promise<void>;
 }
 
+export type ReadDiff = (record: RunRecord) => Promise<RunDiff | null>;
+
+const noDiff: ReadDiff = async () => null;
+
 export type Trackers = Omit<RunContext, 'signal'>;
 
 export interface TrackedRun {
@@ -45,7 +50,15 @@ export const trackRun = async (
     save,
     signal,
     now = isoNow,
-  }: { record: RunRecord; save: SaveRecord; signal: AbortSignal; now?: () => string },
+    readDiff = noDiff,
+  }: {
+    record: RunRecord;
+    save: SaveRecord;
+    signal: AbortSignal;
+    now?: () => string;
+    // What the branch changed against its base, read as each pass ends.
+    readDiff?: ReadDiff;
+  },
   run: (trackers: Trackers, pause: TrackPause) => Promise<Outcome>,
 ): Promise<TrackedRun> => {
   if (signal.aborted) {
@@ -95,6 +108,10 @@ export const trackRun = async (
     }
     if (handoff !== undefined) {
       update((record) => ({ ...record, handoff: redactHandoff({ handoff }) }));
+    }
+    const diff = await readDiff(current()).catch(() => null);
+    if (diff !== null) {
+      update((record) => ({ ...record, diff }));
     }
     await saveCurrent();
   };

@@ -21,6 +21,22 @@ describe('trackRun, a pass end', () => {
     ]);
   });
 
+  it("records each pass's cost", async () => {
+    const tracked = await trackRun(
+      { record, save: async () => {}, signal: new AbortController().signal },
+      async ({ trackPass, trackPassEnd }) => {
+        await trackPass({ reason: 'first', prompt: 'Fix the login.' }, async () => {});
+        await trackPassEnd({ ended: 'check-failed', contextSize: null, costUsd: 0.4 });
+        await trackPass({ reason: 'check-failed', prompt: 'Fix the test.' }, async () => {});
+        await trackPassEnd({ ended: 'done', contextSize: null });
+        return { commits: 1, completed: true };
+      },
+    );
+
+    expect(tracked.record.passes[0]?.costUsd).toBe(0.4);
+    expect(tracked.record.passes[1]).not.toHaveProperty('costUsd');
+  });
+
   it('saves the pass end', async () => {
     const save = vi.fn(async () => {});
 

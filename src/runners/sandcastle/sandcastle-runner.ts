@@ -12,10 +12,12 @@ import {
 import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-options.ts';
 import { abortable } from './abortable.ts';
 import { checkedAgentOptions } from './checked-agent.ts';
+import { sessionSections } from './session-sections.ts';
 import { asPlanLimit } from './claude-plan-limit.ts';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
-import { parseProposal } from './parse-proposal.ts';
+import { BLOCKED_SIGNAL, COMPLETE_SIGNAL } from './parse-blocked.ts';
+import { passFrom } from './pass-from.ts';
 import { runReviewer } from './reviewer.ts';
 import { runWithChecks } from './run-with-checks.ts';
 import { readHandoff } from './read-handoff.ts';
@@ -23,7 +25,6 @@ import { carriedEarlier } from './carried-earlier.ts';
 import { DROP_NOTE_COMMAND } from './drop-note.ts';
 import { stdout } from './stdout.ts';
 import { streamLogging } from './stream-logging.ts';
-import { lastContextSize, sumUsage } from './sum-usage.ts';
 import { limitTokens } from './context-watch.ts';
 import { watchedPass } from './watched-pass.ts';
 import { testsOnBase } from './tests-on-base.ts';
@@ -76,7 +77,10 @@ const runChecked = async ({
     const masked = createRedact(secrets);
     const agent = claudeCode(
       job.model,
-      checkedAgentOptions({ agent: options.agent, hook: { checks: job.checks, base } }),
+      checkedAgentOptions({
+        agent: options.agent,
+        hook: { checks: job.checks, base, sections: sessionSections(job) },
+      }),
     );
     return await runWithChecks({
       session: {
@@ -97,16 +101,10 @@ const runChecked = async ({
                   read: watched.read,
                 }),
                 idleTimeoutSeconds: options.run.idleTimeoutSeconds,
+                completionSignal: [COMPLETE_SIGNAL, BLOCKED_SIGNAL],
                 signal: watched.signal,
               });
-              return {
-                iterations: result.iterations.length,
-                commits: result.commits.length,
-                completed: result.completionSignal !== undefined,
-                usage: sumUsage(result.iterations),
-                proposal: parseProposal(result.stdout),
-                contextSize: lastContextSize(result.iterations),
-              };
+              return passFrom(result);
             },
             commits: async () =>
               Number(await stdout(session.exec(`git rev-list --count ${head}..HEAD`))),
