@@ -13,9 +13,11 @@ export { isSandwrightBranch } from './is-sandwright-branch.ts';
 export { PlanLimitError } from './plan-limit-error.ts';
 export { redact } from './redact.ts';
 export { redactRecord } from './redact-record.ts';
+export { triageRuns, type TriageRecord } from './triage-runs.ts';
 export type {
   Asker,
   CliArgs,
+  EarlierTry,
   IssueRef,
   Job,
   LineageKind,
@@ -30,6 +32,8 @@ export type {
   RunDefaults,
   RunLineage,
   RunResume,
+  RunTriage,
+  Supersession,
   RunContext,
   RunPass,
   RunPlan,
