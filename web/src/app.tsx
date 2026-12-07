@@ -12,9 +12,11 @@ import { ErrorState, ListSkeleton } from '@/components/states';
 import { SummarySkeleton, SummaryStrip } from '@/components/summary-strip';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { UpdateBanner, VersionFooter } from '@/components/version-notice';
 import { useAnnouncement } from '@/hooks/use-announcement';
 import { useAttentionBadge } from '@/hooks/use-attention-badge';
 import { useDashboardShortcuts } from '@/hooks/use-dashboard-shortcuts';
+import { useHealth } from '@/hooks/use-health';
 import { useNotificationSettings } from '@/hooks/use-notification-settings';
 import { useNow } from '@/hooks/use-now';
 import { useProjectParam } from '@/hooks/use-project-param';
@@ -27,6 +29,7 @@ import { filterRuns, groupByBatch, isRunTab, RUN_TABS, tabCounts, type RunTab } 
 
 export const App = () => {
   const { runs, connection } = useRuns();
+  const health = useHealth();
   const theme = useTheme();
   const notifications = useNotificationSettings();
   const [tab, setTab] = useState<RunTab>('all');
@@ -85,6 +88,7 @@ export const App = () => {
     <TooltipProvider>
       <Header connection={connection} notifications={notifications} theme={theme} />
       <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16">
+        <UpdateBanner health={health} />
         {runs === null ? null : <NotifyPrompt settings={notifications} />}
         {blocked ? <ErrorState unauthorized={connection === 'unauthorized'} /> : null}
         {!blocked && runs === null ? <SummarySkeleton /> : null}
@@ -119,6 +123,7 @@ export const App = () => {
             </TabsContent>
           ))}
         </Tabs>
+        <VersionFooter health={health} />
       </main>
       <KeyHints
         message={message}

@@ -2,6 +2,7 @@ import { makeRun } from '@/test-support/make-run';
 
 import {
   classifyFailure,
+  fetchHealth,
   fetchLog,
   fetchRuns,
   fetchWork,
@@ -36,6 +37,17 @@ describe('fetchRuns', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('nope', { status: 500 })));
 
     await expect(fetchRuns(new AbortController().signal)).rejects.toThrow('GET /api/runs: 500');
+  });
+});
+
+describe('fetchHealth', () => {
+  it('returns the running and installed versions', async () => {
+    const health = { ok: true, version: '1.0.0', installed: '1.1.0', outdated: true };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(health));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(fetchHealth(new AbortController().signal)).resolves.toEqual(health);
+    expect(fetchMock).toHaveBeenCalledWith('/api/health', expect.anything());
   });
 });
 
