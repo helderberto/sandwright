@@ -108,6 +108,31 @@ A run that [picked up an open pull request](./tasks.md#pick-up-an-open-pull-requ
 
 Merges run one at a time after the batch. A run that doesn't merge, because it conflicts with an earlier merge, changes `.github/` or [proposes a change there](#proposals-for-guarded-paths), adds what looks like a secret, or finds no branch checked out, keeps its branch and the summary says why. `sandwright continue <run-id>` gives it another pass.
 
+## Keep pull requests current
+
+The default branch also moves outside a batch, such as when you merge a pull request yourself. Open sandwright pull requests can then conflict with it, or fail their checks against it. sandwright catches them up, so you don't run `sandwright run --pr <n>` for each.
+
+- **A watch** checks on each poll whether the default branch moved since the last one. It always checks on its first poll.
+- **A batch**, `sandwright run --issues` without `--watch`, checks once before it starts.
+
+A check lists the open pull requests from `sandwright/` branches. For each one, it fetches the branch and decides conflicts with `git merge-tree` on the host, since GitHub's `mergeable` can read `UNKNOWN` right after the default branch moves. It also reads the checks that failed on the pull request. Each one that conflicts or fails gets a catch-up run, which does what `run --pr` does: the agent merges the default branch into the pull request's branch, resolves the conflicts, and the checks run again. sandwright pushes without force, then merges it when the batch merges. The default branch is merged in, not rebased onto: pull requests are squash-merged, so the default branch's history is the same either way.
+
+```mermaid
+flowchart LR
+    p[poll] --> m{default branch<br/>moved?}
+    m -- no --> w[wait]
+    m -- yes --> l[list open<br/>sandwright PRs]
+    l --> s{conflicts or<br/>fails checks?}
+    s -- no --> w
+    s -- yes --> c[catch-up run,<br/>as run --pr]
+    c -- ends short, first try --> c
+    c -- ends short, second try --> n["Needs attention:<br/>Couldn't catch up with main"]
+```
+
+- **Bounded.** A watch tries each pull request at most twice for each commit the default branch moves to. A batch tries once. A catch-up that still ends short goes to Needs attention as "Couldn't catch up with main", naming the conflicting files or the failing checks. The pull request stays open for you.
+- **Counted like other runs.** Catch-up runs take slots under `--parallel` and `maxAgents`, count against `--budget` and `--daily-budget`, and show in the dashboard with origin `pr`.
+- A pull request the batch already works on, because it closes one of the batch's issues, gets no second run.
+
 ## Make the gate stronger
 
 Your checks run the agent's version of your tests and scripts, so an agent can weaken them on its branch. For issue runs, the stronger gate is GitHub's: protect your default branch with required CI and allow auto-merge in the repo's settings. CI runs from `.github/`, which a run can't change, so a pull request only merges once your real pipeline passes. Start with low-risk tasks, and read what merged. [ADR 0012](./adr/0012-checks-in-the-loop-and-opt-in-merge.md) and [ADR 0013](./adr/0013-merge-by-default.md) explain the design.
