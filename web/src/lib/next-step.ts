@@ -14,6 +14,7 @@ const PLANS: Partial<Record<RunStatus, { readonly hint: string; readonly action:
     hint: 'checks failed or out of passes: continue where it left off',
     action: 'continue',
   },
+  blocked: { hint: 'blocked: give it what it asks for, then continue', action: 'continue' },
   stopped: { hint: 'stopped: continue where it left off', action: 'continue' },
   interrupted: { hint: 'interrupted: continue where it left off', action: 'continue' },
 };

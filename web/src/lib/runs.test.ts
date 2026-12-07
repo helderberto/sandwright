@@ -193,10 +193,11 @@ describe('attentionBreakdown', () => {
       makeRun({ status: 'failed' }),
       makeRun({ status: 'failed' }),
       makeRun({ status: 'stopped' }),
+      makeRun({ status: 'blocked' }),
       makeRun({ status: 'done' }),
     ];
 
-    expect(attentionBreakdown(runs)).toBe('2 failed · 1 stopped');
+    expect(attentionBreakdown(runs)).toBe('2 failed · 1 blocked · 1 stopped');
   });
 
   it('is empty when nothing needs attention', () => {

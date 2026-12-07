@@ -23,7 +23,13 @@ export interface Batch {
   readonly runs: readonly RunRecord[];
 }
 
-const ATTENTION: readonly RunStatus[] = ['failed', 'incomplete', 'interrupted', 'stopped'];
+const ATTENTION: readonly RunStatus[] = [
+  'failed',
+  'incomplete',
+  'blocked',
+  'interrupted',
+  'stopped',
+];
 const ACTIVE: readonly RunStatus[] = ['queued', 'running', 'paused'];
 
 // The server decides it with the shared rule: the latest run of a task, ended short, unresolved.

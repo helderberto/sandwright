@@ -1,7 +1,6 @@
-import type { RunBudget, RunOrigin, RunTriage } from '#/shared';
+import type { RunBudget, RunOrigin, RunStatus, RunTriage } from '#/shared';
 
-export type RunStatus =
-  'queued' | 'running' | 'paused' | 'done' | 'incomplete' | 'failed' | 'stopped' | 'interrupted';
+export type { RunStatus };
 
 export type Sandbox = 'seatbelt' | 'bwrap';
 
