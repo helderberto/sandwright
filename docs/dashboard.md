@@ -38,7 +38,8 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
   - **Batch:** the run's place in its batch, as in "2 of 8", whether it merges when its checks pass or waits for review, the batch's budget left, and the run it retries or continues.
   - **Details:** its branch, repo, brief and log paths, model, times and process, and the tokens its agent used, when the agent reports them.
   - **Phases:** each phase the run went through, and how long it took.
-$1 each time the agent was started, with why: the first pass, a check that failed, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output. Prompts are masked like the log.
+  - **Passes:** each time the agent was started, with why: the first pass, a check that failed, the reviewer's findings, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output or the findings. Prompts are masked like the log.
+  - **Review:** each [review](./check-and-merge.md#review) round, with its verdict and findings. Findings are the reviewer agent's text: shown as plain, untrusted text, and masked like the log.
   - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read. A finished run has no Follow switch, and one with no log says "No log: the run failed before its agent started".
 - **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error's cause and action, the raw error behind **Details**. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Retry all**, **Resolve all** and **Discard all** act on every run of the group that allows it, after you confirm the count, as in "Retry 3 runs?". Resolve all takes one optional reason. Discard all deletes without listing the commits first.
 - **Each action shows its result** in a toast at the bottom right. A refusal, such as resolving a run that's already resolved, shows its reason and stays until you dismiss it.
@@ -136,6 +137,7 @@ A running run shows its phase next to Running. Phases are part of Running, not s
 | Setting up | creating the worktree, copying files such as `node_modules`, and running the setup commands |
 | Working | the agent's pass, as in "pass 2 of 10", and its latest step, such as "Editing src/x.ts" or "Running pnpm test" |
 | Checking | the check running, as in "npm test, 2 of 3" |
+| Reviewing | the [reviewer](./check-and-merge.md#review) reading the diff, as in "round 2" |
 
 When the agent has printed nothing for 5 minutes, the row says "quiet for 7m". Past half the idle limit of 30 minutes, it turns to the warning colour and says when the run fails: "quiet for 16m, fails at 30m".
 
