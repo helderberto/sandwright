@@ -1,4 +1,4 @@
-import { fetchIssues, fetchOpenBlockers, fetchSpec } from './github-issues.ts';
+import { fetchIssues, fetchOpenBlockers, fetchQueue, fetchSpec } from './github-issues.ts';
 
 const raw = (overrides: Record<string, unknown>) => ({
   number: 1,
@@ -67,6 +67,76 @@ describe('fetchIssues', () => {
       '--json',
       'number,title,body,url,labels,blockedBy,parent',
     ]);
+  });
+});
+
+const labelled = (...names: readonly string[]) => [
+  { name: 'agent-ready' },
+  ...names.map((name) => ({ name })),
+];
+
+describe('fetchIssues by priority', () => {
+  it('takes priority:high first, then unlabelled, then priority:low, number breaking ties', async () => {
+    const gh = vi.fn(async () =>
+      JSON.stringify([
+        raw({ number: 1, labels: labelled('priority:low') }),
+        raw({ number: 2 }),
+        raw({ number: 3, labels: labelled('priority:high') }),
+        raw({ number: 4 }),
+        raw({ number: 5, labels: labelled('priority:high') }),
+      ]),
+    );
+
+    const issues = await fetchIssues({ gh, numbers: [] });
+
+    expect(issues.map(({ number }) => number)).toEqual([3, 5, 2, 4, 1]);
+  });
+
+  it('never takes a blocked high-priority issue', async () => {
+    const gh = vi.fn(async () =>
+      JSON.stringify([
+        raw({
+          number: 1,
+          labels: labelled('priority:high'),
+          blockedBy: { nodes: [{ number: 9, state: 'OPEN' }] },
+        }),
+        raw({ number: 2, labels: labelled('priority:low') }),
+      ]),
+    );
+
+    const issues = await fetchIssues({ gh, numbers: [] });
+
+    expect(issues.map(({ number }) => number)).toEqual([2]);
+  });
+});
+
+describe('fetchQueue', () => {
+  it('lists ready issues in run order, and blocked ones with what they wait for', async () => {
+    const gh = vi.fn(async () =>
+      JSON.stringify([
+        raw({ number: 1 }),
+        raw({ number: 2, labels: labelled('priority:high') }),
+        raw({
+          number: 3,
+          labels: labelled('priority:high'),
+          blockedBy: {
+            nodes: [
+              { number: 1, state: 'OPEN' },
+              { number: 8, state: 'CLOSED' },
+            ],
+          },
+        }),
+        raw({ number: 4, labels: [{ name: 'priority:high' }] }),
+      ]),
+    );
+
+    const queue = await fetchQueue({ gh });
+
+    expect(queue.ready).toMatchObject([
+      { number: 2, priority: 'high', blockers: [] },
+      { number: 1, priority: 'normal', blockers: [] },
+    ]);
+    expect(queue.blocked).toMatchObject([{ number: 3, priority: 'high', blockers: [1] }]);
   });
 });
 

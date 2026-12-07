@@ -37,6 +37,7 @@ describe('fixtureOptions', () => {
       defaults: {},
       watches: [],
       usage: null,
+      queues: [],
     });
     expect(options.readSecrets?.(['/work/acme/storefront'])).toEqual([]);
   });

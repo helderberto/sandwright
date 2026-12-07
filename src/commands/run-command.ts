@@ -9,6 +9,7 @@ import { batchStamp } from '#/job';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { pausePath } from '#/pause';
 import { parseRunArgs } from '#/plan';
+import { queueSaver } from '#/queue';
 import {
   batchRunIdsSync,
   createSaveRecord,
@@ -179,6 +180,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
             log: console.log,
             warn: console.warn,
             onNextCheck: batch.nextCheck,
+            onQueue: queueSaver({ dir: MACHINE_PATHS.queuesDir, repo: plan.repo }),
           },
           context,
         })

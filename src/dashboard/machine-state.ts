@@ -1,6 +1,7 @@
 import type { BatchFile } from '#/batches';
 import { parseRunArgs } from '#/plan';
 import type { RunDefaults } from '#/shared';
+import type { IssueQueue } from '#/queue';
 import type { PlanUsage } from '#/usage';
 
 export interface MachineWatch {
@@ -17,6 +18,8 @@ export interface MachineState {
   readonly watches: readonly MachineWatch[];
   // What sandwright statusline last recorded, or null when it never has.
   readonly usage: PlanUsage | null;
+  // Each repo's agent-ready issues, as a watch or sandwright runs --next last saved them.
+  readonly queues: readonly IssueQueue[];
 }
 
 export const NO_MACHINE_STATE: MachineState = {
@@ -24,6 +27,7 @@ export const NO_MACHINE_STATE: MachineState = {
   defaults: {},
   watches: [],
   usage: null,
+  queues: [],
 };
 
 // The watch's daily budget is kept only in the arguments it started with.
@@ -44,12 +48,14 @@ export const machineState = ({
   batches,
   isAlive,
   usage,
+  queues,
 }: {
   maxAgents: number | null;
   defaults: Partial<RunDefaults>;
   batches: readonly BatchFile[];
   isAlive: (pid: number) => boolean;
   usage: PlanUsage | null;
+  queues: readonly IssueQueue[];
 }): MachineState => ({
   maxAgents,
   defaults,
@@ -60,4 +66,5 @@ export const machineState = ({
     )
     .map((batch) => ({ batchId: batch.id, nextCheckAt: batch.nextCheckAt, ...watchArgs(batch) })),
   usage,
+  queues,
 });

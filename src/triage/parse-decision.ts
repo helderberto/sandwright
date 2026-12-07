@@ -31,5 +31,10 @@ export const parseDecision = (output: string): Decision => {
   if (!isVerdict(verdict) || typeof reason !== 'string' || reason.trim() === '') {
     return MALFORMED;
   }
-  return { verdict, reason: reason.trim() };
+  const priority: unknown = Reflect.get(raw, 'priority');
+  return {
+    verdict,
+    reason: reason.trim(),
+    ...(priority === 'high' || priority === 'low' ? { priority } : {}),
+  };
 };

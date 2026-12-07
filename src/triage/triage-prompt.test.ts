@@ -25,6 +25,7 @@ describe('triagePrompt', () => {
     expect(prompt).toContain('acceptance criteria');
     expect(prompt).toContain('credentials');
     expect(prompt).toContain('<triage-decision>{"verdict":');
+    expect(prompt).toContain('"priority": "high" | "low"');
   });
 
   it('sends an issue that needs a guarded path to a person, or to a split', () => {

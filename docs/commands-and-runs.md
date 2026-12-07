@@ -13,6 +13,7 @@ sandwright triage [--repo <path>] [--dry-run]     # an agent labels issues it ca
 sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
 sandwright dashboard [--port <n>] [--lan] [--watch] # watch runs in the browser, or on your phone
 sandwright runs [<run-id> | --json]               # list recent runs and their ids, or show one
+sandwright runs --next [--json]                   # ready issues in the order they'll run, and blocked ones
 sandwright status [--once]                        # watch runs live in this terminal
 sandwright stop <run-id>                          # stop one run, keep its branch
 sandwright stop --batch <batch-id>                # stop a whole batch
