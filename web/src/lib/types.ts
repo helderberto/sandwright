@@ -1,6 +1,6 @@
-import type { RunBudget, RunNote, RunOrigin, RunStatus, RunTriage } from '#/shared';
+import type { RunBudget, RunDiff, RunNote, RunOrigin, RunStatus, RunTriage } from '#/shared';
 
-export type { RunNote, RunStatus };
+export type { RunDiff, RunNote, RunStatus };
 
 export type Sandbox = 'seatbelt' | 'bwrap';
 
@@ -139,6 +139,8 @@ export interface RunRecord {
     readonly note: string;
     readonly failedCheck: { readonly command: string; readonly output: string } | null;
   } | null;
+  // The files the branch changed against its base, as of the latest pass. Paths are agent text.
+  readonly diff: RunDiff | null;
   // Served by the dashboard, not stored: what the run allows right now.
   readonly allowedActions: readonly RunAction[];
   // Served by the dashboard, not stored: where the run stands among the runs of its task.

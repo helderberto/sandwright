@@ -43,6 +43,23 @@ describe('redactRecord', () => {
     });
   });
 
+  it('masks secrets in the paths of the files the run changed', () => {
+    const token = ['sk', 'ant', 'abcdefghij'].join('-');
+    const redacted = redactRecord({
+      record: {
+        ...fakeRun(),
+        diff: {
+          files: [{ path: `src/${token}.ts`, added: 1, removed: 0 }],
+          added: 1,
+          removed: 0,
+          compareUrl: null,
+        },
+      },
+    });
+
+    expect(redacted.diff?.files).toEqual([{ path: 'src/***.ts', added: 1, removed: 0 }]);
+  });
+
   it('masks secrets in the handoff note and the failed check output', () => {
     const value = ['private', 'value', '42'].join('-');
     const redacted = redactRecord({

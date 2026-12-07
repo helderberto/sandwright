@@ -74,6 +74,7 @@ export const recordOf = ({ logsDir, sample }: { logsDir: string; sample: Sample 
     failFirst: null,
     handoff: null,
     note: null,
+    diff: null,
     ...sample.run,
   };
 };

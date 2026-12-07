@@ -1,0 +1,1 @@
+A run's drawer lists the files the run changed, each with lines added and removed, and the total, with a link to the diff on GitHub: the pull request's files, or the compare view for a pushed branch. Long lists collapse after 15 files. sandwright records the list as each pass ends. `sandwright runs <id>` and MCP's `get_run` show it too. See [Dashboard](./docs/dashboard.md).

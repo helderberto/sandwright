@@ -46,6 +46,7 @@ const record: RunRecord = {
   failFirst: null,
   handoff: null,
   note: null,
+  diff: null,
 };
 
 const SETUP = {
