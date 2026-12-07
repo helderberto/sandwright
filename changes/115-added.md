@@ -1,1 +1,0 @@
-When a project's checks run lint, the agent lints each file right after it edits it. A Claude Code hook runs the project's ESLint with `--fix` on that file, and shows the agent any errors left, so it fixes them at once instead of at the checks. See [Lint on each edit](./docs/check-and-merge.md#lint-on-each-edit).
