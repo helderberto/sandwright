@@ -26,6 +26,6 @@
 
 ## Open questions
 
-- Completion lists  for dashboard but not the / subcommands: completion has no subcommand support.
+- Completion lists `--json` for dashboard but not the `pair` and `devices` subcommands: completion has no subcommand support.
 - `--lan` now lets this machine write (loopback + Host localhost), where before LAN mode refused every write.
 - A loopback request by the LAN name counts as another device, so it needs a session.
