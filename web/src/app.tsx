@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Header } from '@/components/header';
 import { KeyHints } from '@/components/key-hints';
 import { ProjectFilter } from '@/components/project-filter';
+import { ProjectSidebar } from '@/components/project-sidebar';
 import { NotifyPrompt } from '@/components/notify-prompt';
 import { RunSheet } from '@/components/run-sheet';
 import { RunToolbar } from '@/components/run-toolbar';
@@ -22,7 +23,7 @@ import { useRunNotifications } from '@/hooks/use-run-notifications';
 import { useRuns } from '@/hooks/use-runs';
 import { useTheme } from '@/hooks/use-theme';
 import { attentionCount } from '@/lib/notify';
-import { filterByProject, listProjects } from '@/lib/projects';
+import { filterByProject, listProjects, projectsFrom } from '@/lib/projects';
 import { filterRuns, groupByBatch, isRunTab, RUN_TABS, tabCounts, type RunTab } from '@/lib/runs';
 
 export const App = () => {
@@ -86,39 +87,49 @@ export const App = () => {
       <Header connection={connection} notifications={notifications} theme={theme} />
       <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16">
         {runs === null ? null : <NotifyPrompt settings={notifications} />}
-        {blocked ? <ErrorState unauthorized={connection === 'unauthorized'} /> : null}
-        {!blocked && runs === null ? <SummarySkeleton /> : null}
-        {runs === null ? null : <SummaryStrip runs={projectRuns ?? runs} now={now} />}
-        <Tabs hidden={blocked} value={tab} onValueChange={changeTab} className="gap-4">
-          <RunToolbar
-            query={query}
-            counts={tabCounts(projectRuns ?? [])}
-            onQueryChange={setQuery}
-            searchRef={searchRef}
-          >
-            <ProjectFilter projects={projects} value={project} onChange={setProject} />
-          </RunToolbar>
-          {RUN_TABS.map((value) => (
-            <TabsContent key={value} value={value} className="outline-none">
-              {runs === null ? (
-                <ListSkeleton />
-              ) : (
-                <RunsPanel
-                  total={runs.length}
-                  batches={batches}
-                  now={now}
-                  cursorId={cursorId}
-                  onOpen={openRun}
-                  onReset={() => {
-                    setTab('all');
-                    setQuery('');
-                    setProject(null);
-                  }}
-                />
-              )}
-            </TabsContent>
-          ))}
-        </Tabs>
+        <div className="flex flex-col gap-6 md:flex-row md:items-start">
+          <ProjectSidebar
+            projects={projectsFrom(runs ?? [], now)}
+            value={project}
+            now={now}
+            onChange={setProject}
+          />
+          <div className="flex min-w-0 flex-1 flex-col gap-6">
+            {blocked ? <ErrorState unauthorized={connection === 'unauthorized'} /> : null}
+            {!blocked && runs === null ? <SummarySkeleton /> : null}
+            {runs === null ? null : <SummaryStrip runs={projectRuns ?? runs} now={now} />}
+            <Tabs hidden={blocked} value={tab} onValueChange={changeTab} className="gap-4">
+              <RunToolbar
+                query={query}
+                counts={tabCounts(projectRuns ?? [])}
+                onQueryChange={setQuery}
+                searchRef={searchRef}
+              >
+                <ProjectFilter projects={projects} value={project} onChange={setProject} />
+              </RunToolbar>
+              {RUN_TABS.map((value) => (
+                <TabsContent key={value} value={value} className="outline-none">
+                  {runs === null ? (
+                    <ListSkeleton />
+                  ) : (
+                    <RunsPanel
+                      total={runs.length}
+                      batches={batches}
+                      now={now}
+                      cursorId={cursorId}
+                      onOpen={openRun}
+                      onReset={() => {
+                        setTab('all');
+                        setQuery('');
+                        setProject(null);
+                      }}
+                    />
+                  )}
+                </TabsContent>
+              ))}
+            </Tabs>
+          </div>
+        </div>
       </main>
       <KeyHints
         message={message}
