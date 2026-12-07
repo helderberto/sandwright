@@ -19,9 +19,11 @@ export interface MachineState {
 export const NO_MACHINE_STATE: MachineState = { maxAgents: null, defaults: {}, watches: [] };
 
 // The watch's daily budget is kept only in the arguments it started with.
+// Those may lead with the run command, as resume spawns them.
 const watchArgs = (batch: BatchFile) => {
   try {
-    const args = parseRunArgs({ argv: batch.argv, cwd: batch.cwd });
+    const argv = batch.argv[0] === 'run' ? batch.argv.slice(1) : batch.argv;
+    const args = parseRunArgs({ argv, cwd: batch.cwd });
     return { repo: args.repo, dailyBudgetMs: args.dailyBudgetMs };
   } catch {
     return { repo: batch.cwd, dailyBudgetMs: null };
