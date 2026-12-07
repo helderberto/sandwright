@@ -43,6 +43,24 @@ Skills are optional. To give the agents yours, point `skillsDir` in `~/.config/s
 
 Each run mounts it read-only and loads it with `--plugin-dir`. If the folder is missing, the run stops before it starts and names it, and `sandwright doctor` checks it too. Without `skillsDir`, the agents run with Claude Code's built-in tools only.
 
+## Show your Claude plan usage
+
+When no budget is set, a batch runs until your Claude plan limit. Claude Code reports how close that is only to a status line script, so `sandwright statusline` is one. Set it as your status line in `~/.claude/settings.json`:
+
+```json
+{ "statusLine": { "type": "command", "command": "sandwright statusline" } }
+```
+
+To keep the status line you have, pass its command to `--then`. sandwright hands it the same input and shows its output instead of its own:
+
+```json
+{ "statusLine": { "type": "command", "command": "sandwright statusline --then \"$HOME/.claude/statusline.sh\"" } }
+```
+
+Each time Claude Code updates its status line, sandwright writes the 5-hour and weekly usage, their reset times and the time it read them to `~/.local/state/sandwright/usage.json`. It keeps nothing else: no prompts, no session ids, no tokens. The [dashboard](./dashboard.md#the-projects-rail) shows them in the machine strip, and `sandwright doctor` says whether they are recorded and how old they are.
+
+sandwright never edits your Claude settings. Claude Code sends usage only on Pro, Max and Ultra plans, after a session's first response, and only to the status line of a session you have open: sandwright's own agents run headless, with no status line.
+
 ## Choose a sandbox
 
 > [!WARNING]

@@ -28,6 +28,7 @@ sandwright resume [--yes]                         # pick up batches a restart or
 sandwright service install                        # at each login: resume, then the dashboard
 sandwright service uninstall                      # remove the login service
 sandwright mcp                                    # serve runs to your coding agent, read-only
+sandwright statusline [--then "<command>"]        # your Claude Code status line: records plan usage
 ```
 
 ## Run options
