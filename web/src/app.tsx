@@ -6,6 +6,7 @@ import { ProjectFilter } from '@/components/project-filter';
 import { NotifyPrompt } from '@/components/notify-prompt';
 import { RunSheet } from '@/components/run-sheet';
 import { RunToolbar } from '@/components/run-toolbar';
+import { CauseGroups } from '@/components/cause-groups';
 import { RunsPanel } from '@/components/runs-panel';
 import { ShortcutsDialog } from '@/components/shortcuts-dialog';
 import { ErrorState, ListSkeleton } from '@/components/states';
@@ -99,7 +100,13 @@ export const App = () => {
             <ProjectFilter projects={projects} value={project} onChange={setProject} />
           </RunToolbar>
           {RUN_TABS.map((value) => (
-            <TabsContent key={value} value={value} className="outline-none">
+            <TabsContent key={value} value={value} className="flex flex-col gap-4 outline-none">
+              {value === 'attention' ? (
+                <CauseGroups
+                  runs={filterRuns(projectRuns ?? [], { tab: value, query })}
+                  onOpen={openRun}
+                />
+              ) : null}
               {runs === null ? (
                 <ListSkeleton />
               ) : (
