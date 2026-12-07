@@ -38,6 +38,8 @@ describe('contentTypeFor', () => {
     ['app.css', 'text/css; charset=utf-8'],
     ['logo.svg', 'image/svg+xml'],
     ['font.woff2', 'font/woff2'],
+    ['manifest.webmanifest', 'application/manifest+json'],
+    ['app-icon-192.png', 'image/png'],
     ['blob.bin', 'application/octet-stream'],
   ])('types %s as %s', (path, type) => {
     expect(contentTypeFor(path)).toBe(type);
