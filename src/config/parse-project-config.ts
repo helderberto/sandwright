@@ -16,6 +16,7 @@ import {
   rejectUnknownKeys,
 } from './parse-config.ts';
 import type { ProjectConfig } from './types.ts';
+import { NOTES_MODE, NOTES_MODES, type NotesMode } from '#/notes';
 import { SECRET_PATTERN } from '#/shared';
 
 const rejectAccessWidening = (value: unknown) => {
@@ -100,6 +101,19 @@ const parseTestCommand = (value: unknown) => {
   return command;
 };
 
+const isNotesMode = (value: unknown): value is NotesMode =>
+  NOTES_MODES.some((mode) => mode === value);
+
+const parseNotes = (value: unknown): NotesMode => {
+  if (value === undefined) {
+    return NOTES_MODE.issueAndPr;
+  }
+  if (!isNotesMode(value)) {
+    throw new Error(`${PROJECT_FILE}: notes must be one of ${NOTES_MODES.join(', ')}`);
+  }
+  return value;
+};
+
 export const parseProjectConfig = (value: unknown): ProjectConfig => {
   rejectAccessWidening(value);
   const raw = asRecord({ file: PROJECT_FILE, path: '', value });
@@ -117,6 +131,7 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
       'failFirst',
       'testFiles',
       'testCommand',
+      'notes',
     ],
   });
   // Only checked here: the guard hook and the publish hold read it from the repo itself.
@@ -138,5 +153,6 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
         ? DEFAULT_TEST_FILES
         : parseList({ path: 'testFiles', value: raw.testFiles }),
     testCommand: parseTestCommand(raw.testCommand),
+    notes: parseNotes(raw.notes),
   };
 };

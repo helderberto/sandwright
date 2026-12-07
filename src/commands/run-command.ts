@@ -6,6 +6,7 @@ import { checkCopyPaths, findBriefs, loadConfig, resolveBudget, resolvePlan } fr
 import { DOCTOR_HINT, isSetupError } from '#/doctor';
 import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
+import { createNotes } from '#/notes';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { pausePath } from '#/pause';
 import { parseRunArgs } from '#/plan';
@@ -148,6 +149,12 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     landing: { tools, secrets: Object.values(secrets), merge: plan.merge },
     slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
     landed: batch.landed,
+    notes: createNotes({
+      mode: config.project.notes,
+      tools,
+      secrets: Object.values(secrets),
+      warn: console.warn,
+    }),
     pause: {
       path: pausePath({
         dir: MACHINE_PATHS.pausesDir,
