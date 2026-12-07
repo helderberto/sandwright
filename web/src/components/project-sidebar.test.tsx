@@ -102,14 +102,6 @@ describe('ProjectSidebar', () => {
       renderSidebar(RUNS);
       expect(project('All projects')).toHaveAttribute('aria-current', 'page');
     });
-
-    it('renders a compact switcher at narrow widths', () => {
-      showWidth(false);
-      renderSidebar(RUNS);
-      expect(project('corpore')).toBeInTheDocument();
-      expect(within(project('corpore')).getByRole('img', { name: 'Live' })).toBeInTheDocument();
-      expect(screen.queryByText('2 of 4 in batch')).not.toBeInTheDocument();
-    });
   });
 
   describe('User Interactions', () => {
@@ -151,14 +143,21 @@ describe('ProjectSidebar in the dashboard', () => {
     expect(screen.getByText('footer.md')).toBeInTheDocument();
     expect(screen.queryByText('login.md')).not.toBeInTheDocument();
     expect(summary().queryByText('1 failed')).not.toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Project' })).toHaveValue(WEB);
     expect(new URLSearchParams(window.location.search).get('project')).toBe(WEB);
     expect(project('web')).toHaveAttribute('aria-current', 'page');
   });
 
-  it('follows a choice made in the toolbar filter', async () => {
+  it("replaces the toolbar's Project menu on wide screens", () => {
+    render(<App />);
+    expect(nav()).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Project' })).not.toBeInTheDocument();
+  });
+
+  it('gives way to the Project menu on narrow screens', async () => {
+    showWidth(false);
     const { user } = render(<App />);
+    expect(screen.queryByRole('navigation', { name: 'Projects' })).not.toBeInTheDocument();
     await user.selectOptions(screen.getByRole('combobox', { name: 'Project' }), 'corpore');
-    expect(project('corpore')).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByText('footer.md')).not.toBeInTheDocument();
   });
 });

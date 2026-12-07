@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { useMediaQuery } from '@/hooks/use-media-query';
 import { formatRelative } from '@/lib/format';
 import type { ProjectActivity } from '@/lib/projects';
 import { cn } from '@/lib/utils';
@@ -76,19 +75,6 @@ const Details = ({ project, now }: { readonly project: ProjectActivity; readonly
   </span>
 );
 
-const Chip = ({ project }: { readonly project: ProjectActivity }) => (
-  <span className="flex items-center gap-1.5 whitespace-nowrap">
-    {project.running > 0 ? <LiveDot /> : null}
-    {project.label}
-    {project.attention > 0 ? (
-      <span className="text-xs text-status-failed tabular-nums">
-        {project.attention}
-        <span className="sr-only"> needs attention</span>
-      </span>
-    ) : null}
-  </span>
-);
-
 // Hidden with a single repo, since there is nothing to choose between.
 export const ProjectSidebar = ({
   projects,
@@ -101,14 +87,13 @@ export const ProjectSidebar = ({
   readonly now: number;
   readonly onChange: (repo: string | null) => void;
 }) => {
-  const wide = useMediaQuery(WIDE_QUERY);
   if (projects.length < 2) {
     return null;
   }
-  const item = wide ? 'flex-col px-3 py-2' : 'items-center border px-3 py-1.5';
+  const item = 'flex-col px-3 py-2';
   return (
-    <nav aria-label="Projects" className="shrink-0 md:w-60">
-      <ul className={cn('flex gap-1', wide ? 'flex-col' : 'overflow-x-auto pb-1')}>
+    <nav aria-label="Projects" className="w-60 shrink-0">
+      <ul className="flex flex-col gap-1">
         <li className="shrink-0">
           <ProjectLink link={{ repo: null, current: value === null, className: item, onChange }}>
             All projects
@@ -124,7 +109,7 @@ export const ProjectSidebar = ({
                 onChange,
               }}
             >
-              {wide ? <Details project={project} now={now} /> : <Chip project={project} />}
+              <Details project={project} now={now} />
             </ProjectLink>
           </li>
         ))}
