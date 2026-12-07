@@ -3,12 +3,14 @@ import type { ComponentProps } from 'react';
 import { Button } from '@/components/ui/button';
 import type { RunPages } from '@/hooks/use-run-pages';
 import type { RunRecord } from '@/lib/types';
+import type { ViewState } from '@/lib/view-state';
 
 import { RunList } from './run-list';
-import { EmptyState, ListSkeleton, NoMatches, NoProjectRuns } from './states';
+import { EmptyState, ListSkeleton, NoMatches, NoProjectRuns, NothingNeedsYou } from './states';
 
 export const RunsPanel = ({
   runs,
+  view,
   pages,
   now,
   cursorId,
@@ -17,6 +19,7 @@ export const RunsPanel = ({
   missingProject,
 }: {
   readonly runs: readonly RunRecord[] | null;
+  readonly view: Pick<ViewState, 'tab' | 'query'>;
   readonly pages: Pick<RunPages, 'batches' | 'hidden' | 'showMore'>;
   readonly now: number;
   readonly cursorId: string | null;
@@ -34,6 +37,9 @@ export const RunsPanel = ({
     return <NoProjectRuns {...missingProject} />;
   }
   if (pages.batches.length === 0) {
+    if (view.tab === 'attention' && view.query === '') {
+      return <NothingNeedsYou />;
+    }
     return <NoMatches onReset={onReset} />;
   }
   return (
