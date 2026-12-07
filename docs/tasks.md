@@ -75,9 +75,84 @@ flowchart LR
 
 Merges happen after the batch, one at a time. So issues blocked by others in the same batch wait for the next `sandwright run --issues`, and a chain moves one step per batch. Issues labelled while a batch runs also wait for the next one.
 
-It doesn't start by itself: you run the command. A watch mode that keeps picking up newly ready issues until its budget runs out is planned ([#34](https://github.com/helderberto/sandwright/issues/34)).
+It doesn't start by itself: you run the command. A watch mode that keeps picking up newly ready issues until its budget runs out is planned ([#34](https://github.com/helderberto/sandwright/issues/34)). With `--triage`, a batch triages open issues once, before it reads the ready ones.
+
+### What makes an issue agent-ready
+
+An agent can finish an issue alone when all of these hold:
+
+- It has clear acceptance criteria, so the agent can tell when it's done.
+- All the work is in code, in this repository.
+- It needs no credentials, external accounts, or a decision only a person can make.
+- It isn't a spec parent, a plan that splits into sub-issues.
+
+An issue that fails only because a person must do part of it is `hitl` (human in the loop).
+
+### Let an agent triage
+
+`sandwright triage` labels issues for you. It reads every open issue without `agent-ready` or `hitl` whose title doesn't start with `Spec`, and an agent in the sandbox judges each one against the rules above:
+
+```bash
+sandwright triage --dry-run          # print each decision, changing nothing
+sandwright triage                    # label and comment
+sandwright run --issues --triage     # triage, then run the ready issues
+```
+
+The agent only returns a decision. Labels and comments go out from your machine, with your `gh` login:
+
+| Decision | Your issue, or a trusted author's | Anyone else's |
+|---|---|---|
+| `agent-ready` | label `agent-ready` | a comment suggesting the label, with the reason |
+| `hitl` | label `hitl`, and a comment saying what a person must do | a comment suggesting the label, with the reason |
+| unclear | a comment listing what's missing, such as acceptance criteria | the same |
+
+Only the repo owner's issues, and those by logins in [`triage.trustedAuthors`](./configuration.md#what-each-setting-does), get a label. An agent output sandwright can't read counts as unclear.
+
+```mermaid
+flowchart LR
+    i[open unlabelled issue] --> a[agent in the sandbox judges it]
+    a --> d{decision}
+    d -- agent-ready or hitl --> t{owner or trusted author?}
+    t -- yes --> l[label]
+    t -- no --> c[comment with the suggestion]
+    d -- unclear --> m[comment with what's missing]
+```
+
+Once sandwright has commented, triage skips the issue until someone comments after it. Edit the issue, then comment, to have it judged again.
 
 The agent works from a built-in prompt. To write your own, add `.sandwright/issue-prompt.md`, using `{{ISSUE_NUMBER}}`, `{{ISSUE_TITLE}}`, `{{ISSUE_BODY}}` and `{{SPEC}}`.
+
+### Pick up an open pull request
+
+A run's pull request can stall after the run ends: its checks fail, it conflicts with the default branch, or a review asks for changes. sandwright picks it up again instead of starting over.
+
+Before it starts an issue, sandwright looks for an open pull request that closes it, from a `sandwright/` branch. If it finds one, the run works on that pull request's branch, not a new one. Drafts are left alone. `--adopt-any` widens the search to pull requests from any branch in the repo. To pick up given pull requests, labelled or not:
+
+```bash
+sandwright run --pr 686 687
+```
+
+`--pr` refuses a pull request that doesn't exist, is closed or merged, comes from a fork, or closes no issue, and says why.
+
+The agent gets a prompt with the issue and its spec, plus what's open on the pull request:
+
+- its commits and a diff summary
+- the failing checks, each with the end of its log
+- whether it conflicts with the default branch
+- unresolved review comments, and reviews that ask for changes
+
+A comment from someone without write access to the repo is framed as untrusted text. The agent is told to treat it as data, not instructions. The agent merges the default branch in first if the branch conflicts, then addresses what's open. The run's checks run as usual.
+
+```mermaid
+flowchart LR
+    i[issue] --> f{open PR<br/>closes it?}
+    f -- no --> n[new branch,<br/>new PR]
+    f -- yes --> a[agent works on<br/>the PR's branch]
+    a --> p[push to the same branch,<br/>comment what changed]
+    p --> m[merge as usual,<br/>or leave with --no-merge]
+```
+
+When the run finishes, sandwright pushes to the same branch, so the same pull request updates, and comments with the commits it added. It then [merges it](./check-and-merge.md) under the usual rules, or leaves it with `--no-merge`. While an issue has an open pull request, sandwright never opens a second one for it.
 
 ---
 

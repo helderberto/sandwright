@@ -70,6 +70,8 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 
 The header's display menu picks System, Light or Dark. System follows your operating system as it changes, and the page draws in the right theme from the first frame. The choice is kept in the browser.
 
+The same menu picks a palette: Workshop, the default, or Graphite, neutral greys with one blue accent. Each shows a swatch of its colours. A palette follows the mode, light or dark, and is kept in the browser too. If the browser blocks storage, the choice lasts until the page closes.
+
 ### On your phone
 
 `sandwright dashboard --lan` prints one link for this machine and one for each name your phone can reach it by:
@@ -89,7 +91,7 @@ Anyone on the network with the link can see run names, branches and logs. Use it
 ## Accessibility
 
 - **Color is never the only signal.** Each status has its own icon and label as well as its color.
-- **Contrast.** Text meets WCAG AA in both themes. The clay accent is darkened for text so it passes too.
+- **Contrast.** Text meets WCAG AA in every palette, light and dark, and a test checks it. Status dots keep 3:1.
 - **Keyboard.** Everything works without a mouse, with a visible focus ring, and the shortcuts above for speed. The drawer and dialogs trap focus and close on `Esc`.
 - **Screen readers.** Controls have labels, shortcuts are announced with `aria-keyshortcuts`, and status changes are announced politely.
 - **Motion.** Pulsing dots and counting numbers stop when your system asks for reduced motion.

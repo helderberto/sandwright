@@ -32,6 +32,9 @@ const issue = (number: number, parent: number | null) => ({
 
 const fakeGh = () =>
   vi.fn(async (args: readonly string[]) => {
+    if (args[0] === 'pr') {
+      return '[]';
+    }
     if (args[1] === 'list') {
       return JSON.stringify([issue(671, 669), issue(670, 669)]);
     }
@@ -42,7 +45,7 @@ describe('planJobs', () => {
   it('builds one job per brief when no issues were asked for', async () => {
     const gh = fakeGh();
 
-    const jobs = await planJobs({ issues: null, plan, stamp: 's1', paths, gh });
+    const jobs = await planJobs({ issues: null, plan, stamp: 's1', paths, gh, git: vi.fn() });
 
     expect(jobs.map(({ name, issue }) => ({ name, issue }))).toEqual([{ name: 'a', issue: null }]);
     expect(gh).not.toHaveBeenCalled();
@@ -51,7 +54,7 @@ describe('planJobs', () => {
   it('builds one job per ready issue from the issue prompt, reading each spec once', async () => {
     const gh = fakeGh();
 
-    const jobs = await planJobs({ issues: [], plan, stamp: 's1', paths, gh });
+    const jobs = await planJobs({ issues: [], plan, stamp: 's1', paths, gh, git: vi.fn() });
 
     expect(jobs.map(({ issue }) => issue)).toEqual([
       { number: 670, title: 'Issue 670' },
@@ -72,6 +75,7 @@ describe('planJobs', () => {
       stamp: 's2',
       paths,
       gh: fakeGh(),
+      git: vi.fn(),
       branch: 'sandwright/a-s1',
     });
 

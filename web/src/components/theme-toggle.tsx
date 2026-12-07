@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { MonitorIcon, MoonIcon, SunIcon, type LucideIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -7,8 +8,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { usePalette } from '@/hooks/use-palette';
+import { PALETTES, paletteSwatch, parsePalette } from '@/lib/palettes';
 import { parsePreference, THEME_PREFERENCES, type ThemePreference } from '@/lib/theme';
 
 const OPTIONS: Readonly<
@@ -27,6 +31,8 @@ export const ThemeToggle = ({
   readonly setPreference: (preference: ThemePreference) => void;
 }) => {
   const Current = OPTIONS[preference].icon;
+  const { palette, setPalette } = usePalette();
+  const paletteLabelId = useId();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -56,6 +62,30 @@ export const ThemeToggle = ({
               </DropdownMenuRadioItem>
             );
           })}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel id={paletteLabelId}>Palette</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          aria-labelledby={paletteLabelId}
+          value={palette}
+          onValueChange={(value) => {
+            setPalette(parsePalette(value));
+          }}
+        >
+          {PALETTES.map((option) => (
+            <DropdownMenuRadioItem key={option.id} value={option.id}>
+              <span data-testid="swatch" aria-hidden="true" className="flex">
+                {paletteSwatch(option.id).map((colour) => (
+                  <span
+                    key={colour}
+                    className="size-2.5 rounded-full ring-1 ring-border not-first:-ml-1"
+                    style={{ backgroundColor: colour }}
+                  />
+                ))}
+              </span>
+              {option.name}
+            </DropdownMenuRadioItem>
+          ))}
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
