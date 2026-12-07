@@ -26,6 +26,25 @@ const record: RunRecord = {
   batch: { position: 2, size: 8, merge: true, budgetEndsAt: '2026-12-05T12:30:00.000Z' },
   lineage: { kind: 'retry', runId: 'sandwright-42-sort-20261204-0930' },
   usage: { inputTokens: 1200, outputTokens: 300 },
+  resolvedAt: '2026-12-06T09:00:00.000Z',
+  resolvedReason: 'fixed in 0.10.1',
+  currentPass: 2,
+  passes: [
+    {
+      number: 1,
+      reason: 'first',
+      prompt: 'Sort the list.',
+      startedAt: '2026-12-05T09:30:02.000Z',
+      endedAt: '2026-12-05T09:45:00.000Z',
+    },
+    {
+      number: 2,
+      reason: 'check-failed',
+      prompt: 'Sort the list.\n\n## A check failed',
+      startedAt: '2026-12-05T09:46:00.000Z',
+      endedAt: null,
+    },
+  ],
 };
 
 const NEW_FIELDS = {
@@ -34,6 +53,10 @@ const NEW_FIELDS = {
   batch: undefined,
   lineage: undefined,
   usage: undefined,
+  resolvedAt: undefined,
+  resolvedReason: undefined,
+  currentPass: undefined,
+  passes: undefined,
 };
 
 describe('parseRunRecord', () => {
@@ -55,7 +78,7 @@ describe('parseRunRecord', () => {
     expect(parseRunRecord(queued)).toEqual(queued);
   });
 
-  it('reads a record from before the drawer fields as having none', () => {
+  it('reads a record from before the drawer and resolve fields as having none', () => {
     expect(parseRunRecord({ ...record, ...NEW_FIELDS })).toEqual({
       ...record,
       issueUrl: null,
@@ -63,6 +86,31 @@ describe('parseRunRecord', () => {
       batch: null,
       lineage: null,
       usage: null,
+      resolvedAt: null,
+      resolvedReason: null,
+      currentPass: null,
+      passes: [],
+    });
+  });
+
+  it('accepts a record with no passes yet', () => {
+    const queued = { ...record, status: 'queued', currentPass: null, passes: [] };
+
+    expect(parseRunRecord(queued)).toEqual(queued);
+  });
+
+  it.each([
+    ['not a list', 'many'],
+    ['a pass without a prompt', [{ ...record.passes[0], prompt: undefined }]],
+    ['a pass with an unknown reason', [{ ...record.passes[0], reason: 'bored' }]],
+  ])('reads passes that are %s as none, keeping the record', (_, passes) => {
+    expect(parseRunRecord({ ...record, passes })).toEqual({ ...record, passes: [] });
+  });
+
+  it('drops a malformed current pass, keeping the record', () => {
+    expect(parseRunRecord({ ...record, currentPass: '2' })).toEqual({
+      ...record,
+      currentPass: null,
     });
   });
 
@@ -72,6 +120,8 @@ describe('parseRunRecord', () => {
     ['lineage', { lineage: { kind: 'fork', runId: 'a' } }],
     ['usage', { usage: { inputTokens: 'many', outputTokens: 1 } }],
     ['issueUrl', { issueUrl: 42 }],
+    ['resolvedAt', { resolvedAt: 1 }],
+    ['resolvedReason', { resolvedReason: false }],
   ])('drops a malformed %s, keeping the record', (field, value) => {
     expect(parseRunRecord({ ...record, ...value })).toEqual({ ...record, [field]: null });
   });

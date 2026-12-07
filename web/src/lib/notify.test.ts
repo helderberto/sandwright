@@ -124,6 +124,12 @@ describe('attentionCount', () => {
   it('counts the runs that need attention', () => {
     expect(attentionCount([makeRun({ status: 'failed' }), makeRun({ status: 'done' })])).toBe(1);
   });
+
+  it('leaves resolved runs out', () => {
+    const resolved = makeRun({ status: 'failed', resolvedAt: '2026-01-10T11:00:00.000Z' });
+
+    expect(attentionCount([resolved])).toBe(0);
+  });
 });
 
 describe('documentTitle', () => {

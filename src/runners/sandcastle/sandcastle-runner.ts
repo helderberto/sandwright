@@ -2,7 +2,7 @@ import { appendFile, readFile } from 'node:fs/promises';
 import { claudeCode, createSandbox, run } from '@ai-hero/sandcastle';
 import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
 import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
-import type { Job, Runner, SandboxKind } from '#/shared';
+import { PASS_REASON, type Job, type Runner, type RunContext, type SandboxKind } from '#/shared';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
 import { runWithChecks } from './run-with-checks.ts';
@@ -105,23 +105,28 @@ const stdout = async (result: Promise<{ exitCode: number; stdout: string; stderr
   return out;
 };
 
+// Sandcastle may still run a prompt file's shell blocks, which a host can't know ahead.
+const briefPrompt = async (job: Job) =>
+  fillPrompt({ text: await readFile(job.brief, 'utf8'), args: job.promptArgs });
+
 const log = ({ job, text }: { job: Job; text: string }) => appendFile(job.logPath, text);
 
 // With checks, one sandbox lives for the whole run: the agent's passes and the checks share it.
 const runChecked = async ({
   job,
   sandbox,
-  signal,
+  context,
   secrets,
 }: {
   job: Job;
   sandbox: ReturnType<(typeof SANDBOX_PROVIDERS)[SandboxKind]>;
-  signal: AbortSignal;
+  context: RunContext;
   secrets: readonly string[];
 }) => {
+  const { signal, trackPass } = context;
   const options = toSandcastleOptions(job);
   const agent = claudeCode(job.model, options.agent);
-  const task = fillPrompt({ text: await readFile(job.brief, 'utf8'), args: job.promptArgs });
+  const task = await briefPrompt(job);
   const session = await createSandbox({
     branch: job.branch,
     cwd: job.repo,
@@ -162,6 +167,7 @@ const runChecked = async ({
           abortable({ signal, work: stdout(session.exec(`${BRANCH_DIFF} ${base} HEAD`)) }),
       },
       run: { task, checks: job.checks, maxIterations: job.maxIterations, secrets },
+      trackPass,
     });
   } finally {
     await session.close();
@@ -170,21 +176,24 @@ const runChecked = async ({
 
 export const createSandcastleRunner =
   (secrets: Readonly<Record<string, string>>): Runner =>
-  async (job, signal) => {
+  async (job, context) => {
     const options = toSandcastleOptions(job);
     const sandbox = SANDBOX_PROVIDERS[job.sandbox]({
       env: sandboxEnv({ job, secrets, blanked: repoEnvKeys(job.repo) }),
       mounts: options.mounts,
     });
     if (job.checks.length > 0) {
-      return runChecked({ job, sandbox, signal, secrets: Object.values(secrets) });
+      return runChecked({ job, sandbox, context, secrets: Object.values(secrets) });
     }
-    const result = await run({
-      ...options.run,
-      agent: claudeCode(job.model, options.agent),
-      sandbox,
-      signal,
-    });
+    const prompt = await briefPrompt(job);
+    const result = await context.trackPass({ reason: PASS_REASON.first, prompt }, () =>
+      run({
+        ...options.run,
+        agent: claudeCode(job.model, options.agent),
+        sandbox,
+        signal: context.signal,
+      }),
+    );
     return {
       commits: result.commits.length,
       completed: result.completionSignal !== undefined,

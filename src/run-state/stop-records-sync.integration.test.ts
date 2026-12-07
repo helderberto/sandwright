@@ -1,6 +1,6 @@
 import { runRecord, it } from '#/test-support';
 import { readRunRecord, writeRunRecord } from './run-store.ts';
-import { stopRecordsSync } from './stop-records-sync.ts';
+import { batchRunIdsSync, stopRecordsSync } from './stop-records-sync.ts';
 
 const now = '2026-12-05T09:45:00.000Z';
 const alive = () => true;
@@ -36,5 +36,21 @@ describe('stopRecordsSync', () => {
 
     expect(await readRunRecord({ dir: tempDir, id: 'a', isAlive: alive })).toEqual(done);
     expect(await readRunRecord({ dir: tempDir, id: 'missing', isAlive: alive })).toBeNull();
+  });
+});
+
+describe('batchRunIdsSync', () => {
+  it("lists the ids of one batch's records, and nothing for a missing folder", async ({
+    tempDir,
+  }) => {
+    const records = [
+      runRecord({ id: 'a', batchId: 'watch' }),
+      runRecord({ id: 'b', batchId: 'other' }),
+      runRecord({ id: 'c', batchId: 'watch' }),
+    ];
+    await Promise.all(records.map((record) => writeRunRecord({ dir: tempDir, record })));
+
+    expect(batchRunIdsSync({ dir: tempDir, batchId: 'watch' }).toSorted()).toEqual(['a', 'c']);
+    expect(batchRunIdsSync({ dir: `${tempDir}/missing`, batchId: 'watch' })).toEqual([]);
   });
 });

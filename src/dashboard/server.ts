@@ -1,7 +1,8 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
-import { readRunRecords, runsSignature } from '#/run-state';
+import { allowedActions } from '#/actions';
+import { isProcessAlive, readRunRecords, runsSignature } from '#/run-state';
 import { createRedact, redactRecord } from '#/shared';
 import { authorize } from './auth.ts';
 import {
@@ -43,7 +44,10 @@ const readMaskedRuns = async (options: DashboardOptions) => {
   const records = await readRunRecords({ dir: options.runsDir });
   const readSecrets = options.readSecrets ?? noSecrets;
   const redact = createRedact(readSecrets([...new Set(records.map(({ repo }) => repo))]));
-  return records.map((record) => redactRecord({ record, redact }));
+  return records.map((record) => ({
+    ...redactRecord({ record, redact }),
+    allowedActions: allowedActions(record, isProcessAlive),
+  }));
 };
 
 export interface Dashboard {

@@ -26,10 +26,18 @@ const record: RunRecord = {
   batch: null,
   lineage: null,
   usage: null,
+  resolvedAt: null,
+  resolvedReason: null,
+  currentPass: null,
+  passes: [],
 };
 
 const clock = () => {
-  const times = ['2026-12-05T09:31:00.000Z', '2026-12-05T10:00:00.000Z'];
+  const times = [
+    '2026-12-05T09:31:00.000Z',
+    '2026-12-05T10:00:00.000Z',
+    '2026-12-05T10:30:00.000Z',
+  ];
   return vi.fn(() => times.shift() ?? '');
 };
 
@@ -59,6 +67,79 @@ describe('trackRun', () => {
         commits: 2,
       },
     });
+  });
+
+  it('saves each pass as it starts and ends, and keeps them on the finished record', async () => {
+    const save = vi.fn<(saved: RunRecord) => Promise<void>>(async () => {});
+    const times = [1, 2, 3, 4, 5, 6].map((minute) => `2026-12-05T09:0${minute}:00.000Z`);
+    const now = vi.fn(() => times.shift() ?? '');
+
+    const tracked = await trackRun(
+      { record, save, signal: new AbortController().signal, now },
+      async (trackPass) => {
+        await trackPass({ reason: 'first', prompt: 'Fix the login.' }, async () => {
+          expect(save).toHaveBeenLastCalledWith(
+            expect.objectContaining({ status: 'running', currentPass: 1 }),
+          );
+        });
+        await trackPass({ reason: 'check-failed', prompt: 'Fix the test.' }, async () => {});
+        return { commits: 1, completed: true };
+      },
+    );
+
+    expect(tracked.record).toMatchObject({
+      status: 'done',
+      currentPass: 2,
+      passes: [
+        {
+          number: 1,
+          reason: 'first',
+          prompt: 'Fix the login.',
+          startedAt: '2026-12-05T09:02:00.000Z',
+          endedAt: '2026-12-05T09:03:00.000Z',
+        },
+        {
+          number: 2,
+          reason: 'check-failed',
+          prompt: 'Fix the test.',
+          startedAt: '2026-12-05T09:04:00.000Z',
+          endedAt: '2026-12-05T09:05:00.000Z',
+        },
+      ],
+    });
+    expect(save).toHaveBeenCalledTimes(6);
+  });
+
+  it("ends a pass the run's error cut short, when the run ends", async () => {
+    const tracked = await trackRun(
+      { record, save: async () => {}, signal: new AbortController().signal, now: clock() },
+      async (trackPass) =>
+        trackPass({ reason: 'first', prompt: 'Fix the login.' }, async () => {
+          throw new Error('idle timeout');
+        }),
+    );
+
+    expect(tracked.record).toMatchObject({
+      status: 'failed',
+      finishedAt: '2026-12-05T10:30:00.000Z',
+      passes: [{ number: 1, endedAt: '2026-12-05T10:30:00.000Z' }],
+    });
+  });
+
+  it("records a continued run's first pass as a continue", async () => {
+    const tracked = await trackRun(
+      {
+        record: { ...record, lineage: { kind: 'continue', runId: 'sandwright-fix-login-s0' } },
+        save: async () => {},
+        signal: new AbortController().signal,
+      },
+      async (trackPass) => {
+        await trackPass({ reason: 'first', prompt: 'Fix the login.' }, async () => {});
+        return { commits: 0, completed: false };
+      },
+    );
+
+    expect(tracked.record.passes.map(({ reason }) => reason)).toEqual(['continue']);
   });
 
   it('turns a thrown error into a failed record and an Error outcome', async () => {

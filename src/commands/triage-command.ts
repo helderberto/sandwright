@@ -20,6 +20,9 @@ export const triageCommand = async (argv: string[]) => {
     triage: true,
     pulls: null,
     adoptAny: false,
+    watch: false,
+    pollMs: null,
+    dailyBudgetMs: null,
   };
   const plan = resolvePlan({ cli, ...config });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });

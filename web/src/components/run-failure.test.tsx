@@ -1,0 +1,63 @@
+import { makeRun } from '@/test-support/make-run';
+import { render, screen, within } from '@/test-support/render';
+
+import { RunFailure } from './run-failure';
+
+const failed = makeRun({
+  id: 'r1',
+  status: 'failed',
+  error: 'Sandbox failed to start:\nseatbelt refused the profile',
+  allowedActions: ['continue', 'retry', 'discard'],
+});
+
+describe('RunFailure', () => {
+  it('copies the full error', async () => {
+    const { user } = render(<RunFailure run={failed} lines={[]} />);
+
+    await user.click(screen.getByRole('button', { name: 'Copy error' }));
+
+    expect(await navigator.clipboard.readText()).toBe(failed.error);
+  });
+
+  it('suggests the next command, with a copy button for each', async () => {
+    const { user } = render(<RunFailure run={failed} lines={[]} />);
+
+    const next = screen.getByRole('region', { name: 'Next step' });
+    expect(within(next).getByText('infra: fix the cause, then retry')).toBeDefined();
+    expect(within(next).getByText('sandwright retry r1')).toBeDefined();
+    expect(within(next).getByText('sandwright discard r1')).toBeDefined();
+
+    await user.click(within(next).getByRole('button', { name: 'Copy sandwright retry r1' }));
+
+    expect(await navigator.clipboard.readText()).toBe('sandwright retry r1');
+  });
+
+  it('copies a block for Claude Code with the log', async () => {
+    const { user } = render(<RunFailure run={failed} lines={['last line']} />);
+
+    await user.click(screen.getByRole('button', { name: 'Copy for Claude' }));
+
+    const block = await navigator.clipboard.readText();
+    expect(block).toContain('Run: r1');
+    expect(block).toContain('last line');
+  });
+
+  it('suggests a step for a run that needs attention without an error', () => {
+    render(
+      <RunFailure
+        run={makeRun({ id: 'r2', status: 'stopped', allowedActions: ['continue', 'discard'] })}
+        lines={[]}
+      />,
+    );
+
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('sandwright continue r2')).toBeDefined();
+  });
+
+  it('shows nothing for a run that is done without an error', () => {
+    render(<RunFailure run={makeRun()} lines={[]} />);
+
+    expect(screen.queryByRole('region', { name: 'Next step' })).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+});

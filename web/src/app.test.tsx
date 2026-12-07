@@ -125,3 +125,17 @@ describe('project filter', () => {
     });
   });
 });
+
+describe('needs attention', () => {
+  it('groups runs that failed the same way', async () => {
+    const failed = (id: string, error: string) =>
+      makeRun({ id, name: `${id}.md`, status: 'failed', error, allowedActions: ['retry'] });
+    showRuns([failed('a', 'Timed out after 10ms'), failed('b', 'Timed out after 20ms')]);
+    const { user } = render(<App />);
+
+    await user.click(tab('Needs attention'));
+
+    expect(screen.getByRole('region', { name: '2 runs, same cause' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copy all 2 commands' })).toBeInTheDocument();
+  });
+});

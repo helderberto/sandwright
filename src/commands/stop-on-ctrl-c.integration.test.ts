@@ -11,7 +11,9 @@ describe('stopOnCtrlC', () => {
     await writeRunRecord({ dir: tempDir, record: running });
     const controller = new AbortController();
 
-    stopOnCtrlC({ controller, records: { dir: tempDir, ids: ['a'] } });
+    const ids = vi.fn<() => readonly string[]>().mockReturnValue([]);
+    stopOnCtrlC({ controller, records: { dir: tempDir, ids } });
+    ids.mockReturnValue(['a']);
     const [[event, handler]] = prepend.mock.calls as unknown as [[string, () => void]];
     handler();
 

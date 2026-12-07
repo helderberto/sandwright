@@ -25,7 +25,11 @@ describe('ThemeToggle', () => {
 
       const group = screen.getByRole('group', { name: 'Palette' });
       const items = within(group).getAllByRole('menuitemradio');
-      expect(items.map((item) => item.textContent)).toEqual(['Workshop', 'Graphite']);
+      expect(items.map((item) => item.textContent)).toEqual([
+        'Workshop',
+        'Graphite',
+        'High contrast',
+      ]);
       items.forEach((item) => {
         expect(within(item).getByTestId('swatch')).toBeDefined();
       });
@@ -52,6 +56,15 @@ describe('ThemeToggle', () => {
 
       expect(root.dataset.palette).toBe('graphite');
       expect(window.localStorage.getItem(PALETTE_STORAGE_KEY)).toBe('graphite');
+    });
+
+    it('selects High contrast', async () => {
+      const { user } = await openMenu();
+
+      await user.click(screen.getByRole('menuitemradio', { name: 'High contrast' }));
+
+      expect(root.dataset.palette).toBe('high-contrast');
+      expect(window.localStorage.getItem(PALETTE_STORAGE_KEY)).toBe('high-contrast');
     });
 
     it('still changes the mode', async () => {
