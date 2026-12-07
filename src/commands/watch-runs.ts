@@ -1,6 +1,6 @@
 import { lineageFromEnv, resumeFromEnv } from '#/actions';
 import { batchStamp } from '#/job';
-import type { RunPlan, SetupPaths } from '#/shared';
+import type { RunBudget, RunPlan, SetupPaths } from '#/shared';
 import type { RunReport } from '#/summary';
 import { watchIssues, type PickedIssue, type Sleep } from '#/watch';
 import { batchRecords, readBase } from './batch-records.ts';
@@ -13,6 +13,7 @@ interface WatchInput {
   readonly batchId: string;
   readonly pollMs: number;
   readonly dailyBudgetMs: number | null;
+  readonly budget: RunBudget | null;
   readonly log: (message: string) => void;
   readonly warn: (message: string) => void;
   readonly sleep?: Sleep;
@@ -58,7 +59,7 @@ const runIssue = async ({
       ...run,
       base: await readBase(context.landing.tools.git),
       merge: context.landing.merge,
-      budgetMs: plan.budgetMs,
+      budget: watch.budget,
       lineage: lineageFromEnv(process.env),
       resume: resumeFromEnv(process.env),
     },

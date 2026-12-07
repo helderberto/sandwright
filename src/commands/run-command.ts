@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { styleText } from 'node:util';
 import { newBatch, trackBatch } from '#/batches';
 import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
-import { checkCopyPaths, findBriefs, loadConfig, resolvePlan } from '#/config';
+import { checkCopyPaths, findBriefs, loadConfig, resolveBudget, resolvePlan } from '#/config';
 import { DOCTOR_HINT, isSetupError } from '#/doctor';
 import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
@@ -39,6 +39,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       ? cli.briefs
       : await findBriefs(cli.repo);
   const plan = resolvePlan({ cli: { ...cli, briefs }, ...config });
+  const budget = resolveBudget({ cli, ...config });
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
   const runner = createSandcastleRunner(secrets);
@@ -82,7 +83,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       ...run,
       base: await readBase(tools.git),
       merge: plan.merge,
-      budgetMs: plan.budgetMs,
+      budget,
       lineage: lineageFromEnv(process.env),
       resume: resumeFromEnv(process.env),
     },
@@ -167,6 +168,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
             batchId: stamp,
             pollMs,
             dailyBudgetMs: cli.dailyBudgetMs,
+            budget,
             log: console.log,
             warn: console.warn,
           },

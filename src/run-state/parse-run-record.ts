@@ -2,10 +2,12 @@ import {
   PASS_REASON,
   RUN_STATUS,
   SANDBOXES,
+  type BudgetSource,
   type IssueRef,
   type LineageKind,
   type RunBase,
   type RunBatch,
+  type RunBudget,
   type RunLineage,
   type RunPass,
   type RunResume,
@@ -17,6 +19,8 @@ import { RUN_ID_PATTERN } from './constants.ts';
 const STATUSES: readonly unknown[] = Object.values(RUN_STATUS);
 const SANDBOX_NAMES: readonly unknown[] = SANDBOXES;
 const PASS_REASONS: readonly unknown[] = Object.values(PASS_REASON);
+const BUDGET_SOURCES: readonly unknown[] = ['flag', 'project', 'machine'] satisfies BudgetSource[];
+const isBudgetSource = (value: unknown): value is BudgetSource => BUDGET_SOURCES.includes(value);
 
 type Fields = Readonly<Record<string, unknown>>;
 
@@ -46,6 +50,11 @@ const parseBase = (value: unknown): RunBase | null =>
     ? { branch: value.branch, sha: value.sha }
     : null;
 
+const parseBudget = (value: unknown): RunBudget | null =>
+  isObject(value) && isNumber(value.ms) && isBudgetSource(value.source)
+    ? { ms: value.ms, source: value.source }
+    : null;
+
 const parseBatch = (value: unknown): RunBatch | null =>
   isObject(value) &&
   isNumber(value.position) &&
@@ -57,6 +66,7 @@ const parseBatch = (value: unknown): RunBatch | null =>
         size: value.size,
         merge: value.merge,
         budgetEndsAt: value.budgetEndsAt,
+        budget: parseBudget(value.budget),
       }
     : null;
 
