@@ -13,6 +13,7 @@ import {
   SECURITY_HEADERS,
 } from './constants.ts';
 import { streamRuns } from './events.ts';
+import { health } from './health.ts';
 import { readRunLog } from './read-run-log.ts';
 import { serveWork } from './serve-work.ts';
 import { isAllowedHost, routeRequest } from './route.ts';
@@ -25,6 +26,8 @@ export interface DashboardOptions {
   readonly logsDir: string;
   readonly distDir: string;
   readonly version: string;
+  // The version in the package.json it started from, read again on each health check.
+  readonly installedVersion?: () => Promise<string>;
   readonly pollMs?: number;
   readonly pingMs?: number;
   // Set by --lan: listen on every interface, and let in only requests with the token.
@@ -134,7 +137,7 @@ const handle = async ({
   const readRuns = () => readMaskedRuns(options);
   switch (route.kind) {
     case 'health':
-      return sendJson({ res, status: 200, body: { ok: true, version: options.version } });
+      return sendJson({ res, status: 200, body: await health(options) });
     case 'runs':
       return sendJson({ res, status: 200, body: { runs: await readRuns() } });
     case 'log':

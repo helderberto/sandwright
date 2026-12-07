@@ -49,6 +49,7 @@ export const dashboardCommand = async (argv: string[]) => {
     logsDir: MACHINE_PATHS.logsDir,
     distDir: DIST_DIR,
     version: await packageVersion(),
+    installedVersion: () => packageVersion(),
     readSecrets: machineSecrets,
   });
   if (access === null) {
