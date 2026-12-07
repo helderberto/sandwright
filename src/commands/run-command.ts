@@ -76,7 +76,9 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
   const cli = parseRunArgs({ argv, cwd: process.cwd() });
   const config = await loadConfig({ machinePath: MACHINE_PATHS.configFile, repo: cli.repo });
   const briefs =
-    cli.issues !== null || cli.briefs.length > 0 ? cli.briefs : await findBriefs(cli.repo);
+    cli.issues !== null || cli.pulls !== null || cli.briefs.length > 0
+      ? cli.briefs
+      : await findBriefs(cli.repo);
   const plan = resolvePlan({ cli: { ...cli, briefs }, ...config });
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const secrets = hinted(() =>
@@ -111,10 +113,13 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
   const stamp = batchStamp(new Date());
   const jobs = await planJobs({
     issues: cli.issues,
+    pulls: cli.pulls,
+    adoptAny: cli.adoptAny,
     plan,
     stamp,
     paths,
     gh: tools.gh,
+    git: tools.git,
     branch: cli.branch,
   });
   if (jobs.length === 0) {
@@ -160,6 +165,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       runner,
       save,
       control: { dir: MACHINE_PATHS.controlDir, since: run.now },
+      slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
     }),
   );
   const reports = await publishReports({
