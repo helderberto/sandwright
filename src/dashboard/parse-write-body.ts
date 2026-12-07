@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { REASON_MAX_LENGTH } from './constants.ts';
+import { ITERATIONS_MAX, REASON_MAX_LENGTH } from './constants.ts';
 import type { WriteAction } from './route.ts';
 
 const SCHEMAS = {
@@ -12,6 +12,13 @@ const SCHEMAS = {
       .transform((reason) => reason?.trim() || null),
   }),
   unresolve: z.strictObject({}),
+  stop: z.strictObject({}),
+  stopBatch: z.strictObject({}),
+  retry: z.strictObject({}),
+  continue: z.strictObject({
+    iterations: z.number().int().min(1).max(ITERATIONS_MAX).optional(),
+  }),
+  discard: z.strictObject({ confirm: z.boolean().default(false) }),
 } as const;
 
 const parseJson = (text: string): unknown => {

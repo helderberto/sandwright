@@ -147,6 +147,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     usage: parseUsage(value.usage),
     resolvedAt: isString(value.resolvedAt) ? value.resolvedAt : null,
     resolvedReason: isString(value.resolvedReason) ? value.resolvedReason : null,
+    resumesAt: isString(value.resumesAt) ? value.resumesAt : null,
     currentPass: isNumber(value.currentPass) ? value.currentPass : null,
     passes: parsePasses(value.passes),
   };

@@ -101,6 +101,34 @@ flowchart LR
 
 A run starts only when both `--parallel` and `maxAgents` allow it. Until then it waits with status `queued`. It takes a slot in `~/.local/state/sandwright/slots/` before its sandbox starts, and frees it when it ends: done, failed, stopped or out of budget. A slot whose batch crashed is reclaimed, so it never blocks the machine.
 
+## Pause at the plan limit
+
+When Claude Code stops at your claude.ai plan limit, the run doesn't fail. It ends its pass as **paused**, with the time the limit resets when Claude Code gives one: "Plan limit reached, resumes at 18:00". A paused run isn't idle, failed or in need of attention.
+
+The pause holds for the whole machine. A file in `~/.local/state/sandwright/pauses/`, one per agent and login, records it and its reset time. Every batch on that login waits: no queued run starts until the reset.
+
+```mermaid
+sequenceDiagram
+    participant Run as A run
+    participant Pause as pauses/claude-&lt;login&gt;.json
+    participant Other as Other runs, any batch
+
+    Run->>Run: Claude Code says the plan limit is reached
+    Run->>Pause: record the pause and its reset time
+    Run->>Run: status paused, resumes at the reset
+    Other->>Pause: queued runs wait before they start
+    Note over Run,Other: the reset time comes
+    Run->>Run: a fresh pass on its branch
+    Other->>Other: queued runs start
+    Run->>Pause: got through: clear the pause
+```
+
+- At the reset time, paused runs continue from their branches with a fresh pass, and queued runs start.
+- With no reset time, one run tries every 15 minutes. Once it gets through, it clears the pause and the rest resume.
+- `sandwright stop`, Ctrl-C and `--budget` still end a paused run as stopped, keeping its branch.
+
+A limit Claude Code waits out without printing anything still trips the 30-minute idle limit, and the run fails.
+
 `sandwright --help` prints all of this, with examples and the config files.
 
 ## Manage runs

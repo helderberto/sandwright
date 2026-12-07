@@ -24,6 +24,37 @@ describe('ResolveForm', () => {
     });
   });
 
+  describe('Confirming', () => {
+    it('asks with the count first, and resolves once confirmed', async () => {
+      const onResolve = vi.fn().mockResolvedValue(undefined);
+      const { user } = render(
+        <ResolveForm label="Resolve all 3" confirm="Resolve 3 runs?" onResolve={onResolve} />,
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Resolve all 3' }));
+
+      expect(screen.getByRole('group', { name: 'Resolve 3 runs?' })).toBeInTheDocument();
+      expect(onResolve).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+      expect(onResolve).toHaveBeenCalledWith(null);
+    });
+
+    it('resolves nothing when cancelled', async () => {
+      const onResolve = vi.fn().mockResolvedValue(undefined);
+      const { user } = render(
+        <ResolveForm label="Resolve all 3" confirm="Resolve 3 runs?" onResolve={onResolve} />,
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Resolve all 3' }));
+      await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+      expect(onResolve).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: 'Resolve all 3' })).toBeInTheDocument();
+    });
+  });
+
   describe('Edge Cases', () => {
     it('waits for one resolve to end before another, then clears the reason', async () => {
       const done = Promise.withResolvers<undefined>();

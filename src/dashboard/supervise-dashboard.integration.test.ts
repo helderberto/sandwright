@@ -43,6 +43,7 @@ describe('superviseDashboard', () => {
         version: await readVersion(),
         runsDir: join(tempDir, 'runs'),
         logsDir: join(tempDir, 'logs'),
+        controlDir: join(tempDir, 'control'),
         distDir: join(tempDir, 'dist'),
         lan: { token, hostnames: ['localhost'] },
       });

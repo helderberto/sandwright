@@ -1,5 +1,5 @@
 export type RunStatus =
-  'queued' | 'running' | 'done' | 'incomplete' | 'failed' | 'stopped' | 'interrupted';
+  'queued' | 'running' | 'paused' | 'done' | 'incomplete' | 'failed' | 'stopped' | 'interrupted';
 
 export type Sandbox = 'seatbelt' | 'bwrap';
 
@@ -78,6 +78,7 @@ export interface RunRecord {
   readonly usage: Usage | null;
   readonly resolvedAt: string | null;
   readonly resolvedReason: string | null;
+  readonly resumesAt: string | null;
   readonly currentPass: number | null;
   readonly passes: readonly RunPass[];
   // Served by the dashboard, not stored: what the run allows right now.

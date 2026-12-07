@@ -30,6 +30,8 @@ export const MIN_SECRET_LENGTH = 8;
 export const RUN_STATUS = {
   queued: 'queued',
   running: 'running',
+  // Stopped at the agent's plan limit, waiting for it to reset.
+  paused: 'paused',
   done: 'done',
   incomplete: 'incomplete',
   failed: 'failed',

@@ -44,6 +44,7 @@ const setup = async ({ tempDir, lan = false }: { tempDir: string; lan?: boolean 
   const dirs = {
     runsDir: join(tempDir, 'runs'),
     logsDir: join(tempDir, 'logs'),
+    controlDir: join(tempDir, 'control'),
     distDir: join(tempDir, 'dist'),
   };
   await mkdir(dirs.distDir, { recursive: true });

@@ -1,1 +1,0 @@
-The dashboard uses the full width of wide screens. Its status tabs no longer get cut off, and the search takes the space left. Projects show as the sidebar on wide screens and as a Project menu on narrow ones, instead of both.

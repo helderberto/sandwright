@@ -1,4 +1,11 @@
-import { createResolve, readCsrfToken, resolveRuns, resolveToasts } from './run-actions';
+import {
+  createAct,
+  createBulk,
+  createResolve,
+  readCsrfToken,
+  resolveRuns,
+  resolveToasts,
+} from './run-actions';
 
 const TOKEN = ['csrf', 'f'.repeat(24)].join('-');
 
@@ -101,5 +108,83 @@ describe('createResolve', () => {
     await createResolve({ token: TOKEN, show })?.(['a'], null);
 
     expect(show).toHaveBeenCalledWith([{ kind: 'success', text: 'Resolved a' }]);
+  });
+});
+
+describe('createAct', () => {
+  it('gives nothing to call without a token', () => {
+    expect(createAct({ token: null, show: vi.fn() })).toBeNull();
+  });
+
+  it('runs the action, shows its result, and returns it', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(reply({ ok: false, reason: 'a is done' }, 409)),
+    );
+    const show = vi.fn();
+
+    const outcome = await createAct({ token: TOKEN, show })?.({
+      action: 'continue',
+      id: 'a',
+      body: {},
+    });
+
+    expect(outcome).toEqual({ ok: false, reason: 'a is done' });
+    expect(show).toHaveBeenCalledWith([{ kind: 'error', text: 'a is done' }]);
+  });
+
+  it('shows no toast for a discard preview: the drawer lists the commits', async () => {
+    const preview = {
+      ok: true,
+      applied: false,
+      commits: ['a1 Add login'],
+      message: 'Would delete',
+    };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reply(preview)));
+    const show = vi.fn();
+
+    const outcome = await createAct({ token: TOKEN, show })?.({
+      action: 'discard',
+      id: 'a',
+      body: { confirm: false },
+    });
+
+    expect(outcome).toEqual(preview);
+    expect(show).not.toHaveBeenCalled();
+  });
+});
+
+describe('createBulk', () => {
+  it('gives nothing to call without a token', () => {
+    expect(createBulk({ token: null, show: vi.fn() })).toBeNull();
+  });
+
+  it('retries each run, and sums up', async () => {
+    const fetchMock = vi.fn(async () => reply({ ok: true, message: 'Retrying' }));
+    vi.stubGlobal('fetch', fetchMock);
+    const show = vi.fn();
+
+    await createBulk({ token: TOKEN, show })?.({ action: 'retry', ids: ['a', 'b'] });
+
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      '/api/runs/a/retry',
+      expect.objectContaining({ body: '{}' }),
+    );
+    expect(show).toHaveBeenCalledWith([{ kind: 'success', text: 'Retried 2 runs.' }]);
+  });
+
+  it('discards each run for good: the count was confirmed', async () => {
+    const fetchMock = vi.fn(async () => reply({ ok: true, message: 'Deleted' }));
+    vi.stubGlobal('fetch', fetchMock);
+    const show = vi.fn();
+
+    await createBulk({ token: TOKEN, show })?.({ action: 'discard', ids: ['a', 'b'] });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/runs/b/discard',
+      expect.objectContaining({ body: '{"confirm":true}' }),
+    );
+    expect(show).toHaveBeenCalledWith([{ kind: 'success', text: 'Discarded 2 runs.' }]);
   });
 });

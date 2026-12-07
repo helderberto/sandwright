@@ -34,6 +34,7 @@ export const fakeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   usage: null,
   resolvedAt: null,
   resolvedReason: null,
+  resumesAt: null,
   currentPass: null,
   passes: [],
   ...overrides,

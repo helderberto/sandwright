@@ -66,6 +66,7 @@ const record = ({
   usage: null,
   resolvedAt: null,
   resolvedReason: null,
+  resumesAt: null,
   currentPass: null,
   passes: [],
   ...overrides,
@@ -75,6 +76,7 @@ const setup = async (tempDir: string) => {
   const dirs = {
     runsDir: join(tempDir, 'runs'),
     logsDir: join(tempDir, 'logs'),
+    controlDir: join(tempDir, 'control'),
     distDir: join(tempDir, 'dist'),
   };
   await mkdir(dirs.logsDir, { recursive: true });

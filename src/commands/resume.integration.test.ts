@@ -98,6 +98,7 @@ const killedBatch = async (tempDir: string) => {
       landing: { tools: { gh: fakeExec({}), git: fakeExec({}) }, secrets: [], merge: false },
       slots: { dir: dirs.slotsDir, max: null },
       landed: batch.landed,
+      pause: { path: join(tempDir, 'pauses', 'claude.json') },
     },
   });
   await vi.waitFor(async () => {
