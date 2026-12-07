@@ -44,7 +44,10 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
 - **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error's cause and action, the raw error behind **Details**. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Retry all**, **Resolve all** and **Discard all** act on every run of the group that allows it, after you confirm the count, as in "Retry 3 runs?". Resolve all takes one optional reason. Discard all deletes without listing the commits first.
 - **Each action shows its result** in a toast at the bottom right. A refusal, such as resolving a run that's already resolved, shows its reason and stays until you dismiss it.
 
-<img alt="A run's drawer beside the list: links, work so far, batch, details, and its log as steps" src="./assets/screenshots/dashboard-drawer-dark.png">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/screenshots/dashboard-drawer-dark.png">
+  <img alt="A running run's drawer beside the list: Stop and Stop batch, its issue and worktree, its batch and details, its phases, and its log as steps" src="./assets/screenshots/dashboard-drawer-light.png">
+</picture>
 
 Runs started before this version show no batch, work, usage or passes: their records don't hold them.
 
@@ -70,6 +73,11 @@ The rail answers what you open the dashboard to learn: which project needs you, 
   2. **Active:** running, queued, watching or paused.
   3. **Idle:** the rest, the latest active first.
   4. **Quiet:** no activity for 7 days, behind a "Quiet (n)" button.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/screenshots/dashboard-rail-dark.png">
+  <img alt="The projects rail: the machine strip at 2 of 4 running and paused at the plan limit, All projects with its totals, two projects needing you with their outcome strips, and Add a project" src="./assets/screenshots/dashboard-rail-light.png">
+</picture>
 
 Each project's card shows:
 
@@ -295,6 +303,11 @@ On your phone (same Wi-Fi): http://my-mac.local:4477/?token=…
 
 Open the `.local` link, or the IP one if your phone doesn't find `.local` names. The layout fits a phone, down to 390 pixels wide: runs stack, and a run opens full width.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/screenshots/dashboard-phone-dark.png">
+  <img alt="The dashboard on a phone: the plan limit banner, the summary in two columns, the tabs, the Project menu and search, then the first batch's runs" src="./assets/screenshots/dashboard-phone-light.png" width="390">
+</picture>
+
 Each start makes a new token, so old links stop working. A restart by `--watch` keeps it. A page opened without a valid link shows "Open the link sandwright printed in the terminal". The first time, macOS may ask whether to allow incoming connections for `node`.
 
 Anyone on the network with the link can see run names, branches and logs. Use it on a network you trust, and don't share the link. They still can't start, stop, publish or resolve a run: in LAN mode the dashboard only reads.
@@ -387,9 +400,12 @@ The link is plain HTTP, so someone reading traffic on the same network could see
 sandwright dashboard       # the API, on port 4477
 npm run dashboard:dev      # the page with hot reload, proxying /api to port 4477
 npm run dashboard:build    # build web/dist/ for sandwright dashboard to serve
+npm run docs:screenshots   # retake the screenshots in docs/assets/screenshots/
 ```
 
 The page's logic, such as grouping, filters, durations, notifications and shortcuts, lives in pure functions in `web/src/lib/`, with a test beside each. Components have tests beside them too, run in jsdom with Testing Library. `npm test` runs them with the rest. The run record's type is in `src/shared/types.ts`, and `web/src/lib/types.ts` mirrors it.
+
+When a change shows on the page, rerun `npm run docs:screenshots` and commit the images it changed. It takes each screenshot from sample runs in `scripts/screenshots/`, never your own runs, at a fixed clock, so an image changes only when the page does.
 
 ---
 
