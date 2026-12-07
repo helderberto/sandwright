@@ -2,7 +2,7 @@ import { makeRun } from '@/test-support/make-run';
 
 import {
   attentionCount,
-  kindOf,
+  kindsOf,
   coalesce,
   diffRuns,
   documentTitle,
@@ -149,16 +149,23 @@ describe('parseSwitch', () => {
   });
 });
 
-describe('kindOf', () => {
+describe('kindsOf', () => {
   const notification = { tag: 't', title: 'x', body: '' };
 
   it('counts a run needing attention as attention', () => {
-    expect(kindOf({ ...notification, runId: 'r1', attention: true })).toBe('attention');
+    expect(kindsOf({ ...notification, runId: 'r1', attention: true })).toEqual(['attention']);
   });
 
   it('counts a finished run and a batch summary as batches', () => {
-    expect(kindOf({ ...notification, runId: 'r1', attention: false })).toBe('batches');
-    expect(kindOf({ ...notification, runId: null, attention: true })).toBe('batches');
+    expect(kindsOf({ ...notification, runId: 'r1', attention: false })).toEqual(['batches']);
+    expect(kindsOf({ ...notification, runId: null, attention: false })).toEqual(['batches']);
+  });
+
+  it('counts a batch summary of runs needing attention as both', () => {
+    expect(kindsOf({ ...notification, runId: null, attention: true })).toEqual([
+      'attention',
+      'batches',
+    ]);
   });
 });
 

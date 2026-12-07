@@ -101,6 +101,29 @@ describe('notification settings', () => {
       );
       expect(shown).toHaveBeenCalledWith('login.md failed');
     });
+
+    it('fires the batch summary when runs of a batch need attention together', async () => {
+      const { shown } = stubNotification();
+      const { user, rerender } = render(<App />);
+      await user.click(notifications().getByRole('switch', { name: /needs attention/ }));
+      await waitFor(() => {
+        expect(notifications().getByRole('switch', { name: /needs attention/ })).toBeChecked();
+      });
+
+      showRuns([
+        makeRun({ id: 'a', name: 'login.md', status: 'failed', error: 'Boom' }),
+        makeRun({ id: 'b', name: 'other.md', status: 'failed', error: 'Boom' }),
+      ]);
+      rerender(<App />);
+
+      await waitFor(
+        () => {
+          expect(shown).toHaveBeenCalledTimes(1);
+        },
+        { timeout: 3000 },
+      );
+      expect(shown).toHaveBeenCalledWith('Batch batch-1 finished');
+    });
   });
 
   describe('Edge Cases', () => {
