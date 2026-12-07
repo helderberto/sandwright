@@ -1,5 +1,17 @@
-import { RUN_STATUS, type Outcome, type RunPass, type RunRecord, type TrackPass } from '#/shared';
+import {
+  RUN_PHASE,
+  RUN_STATUS,
+  type Outcome,
+  type RunContext,
+  type RunPass,
+  type RunRecord,
+  type TrackActivity,
+  type TrackCheck,
+  type TrackPass,
+} from '#/shared';
+import { ACTIVITY_SAVE_MS } from './constants.ts';
 import { endOpenPasses, startedPass, withPasses } from './pass-record.ts';
+import { checkDetail, enteredPhase, withActivity, type PhaseEntry } from './phase-record.ts';
 import { finishedRecord, startedRecord } from './run-record.ts';
 
 export type SaveRecord = (record: RunRecord) => Promise<void>;
@@ -10,6 +22,8 @@ export interface TrackPause {
   readonly resumed: () => Promise<void>;
 }
 
+export type Trackers = Omit<RunContext, 'signal'>;
+
 export interface TrackedRun {
   readonly outcome: Outcome | Error;
   readonly record: RunRecord;
@@ -19,7 +33,8 @@ const toError = (error: unknown) => (error instanceof Error ? error : new Error(
 
 const isoNow = () => new Date().toISOString();
 
-// Saves the record as the run starts, as each pass starts and ends, and as the run ends.
+// Saves the record as the run starts, as it moves through its phases and passes, and as it ends.
+// Saves run one after another, so a late one never overwrites a newer record.
 // The outcome passes through untouched. A run stopped before its turn never starts.
 export const trackRun = async (
   {
@@ -28,7 +43,7 @@ export const trackRun = async (
     signal,
     now = isoNow,
   }: { record: RunRecord; save: SaveRecord; signal: AbortSignal; now?: () => string },
-  run: (trackPass: TrackPass, pause: TrackPause) => Promise<Outcome>,
+  run: (trackers: Trackers, pause: TrackPause) => Promise<Outcome>,
 ): Promise<TrackedRun> => {
   if (signal.aborted) {
     const outcome = toError(signal.reason);
@@ -37,46 +52,70 @@ export const trackRun = async (
     return { outcome, record: skipped };
   }
   const started = startedRecord({ record, now: now() });
-  await save(started);
-  // Passes arrive one at a time while the run works: a local log keyed by number holds them.
+  // The record's parts arrive one at a time while the run works: local maps hold them.
   const passes = new Map<number, RunPass>();
-  const phase = new Map<'pause', Pick<RunRecord, 'status' | 'resumesAt'>>();
+  const state = new Map<'record', RunRecord>([['record', started]]);
+  const pending = new Map<'saved', Promise<void>>([['saved', Promise.resolve()]]);
+  const activitySavedAt = new Map([['at', Date.parse(started.startedAt ?? '')]]);
   const current = () =>
-    withPasses({ record: { ...started, ...phase.get('pause') }, passes: [...passes.values()] });
-  const savePass = async (pass: RunPass) => {
-    passes.set(pass.number, pass);
-    await save(current());
+    withPasses({ record: state.get('record') ?? started, passes: [...passes.values()] });
+  const update = (change: (record: RunRecord) => RunRecord) =>
+    state.set('record', change(state.get('record') ?? started));
+  const saveCurrent = () => {
+    const record = current();
+    const saved = (pending.get('saved') ?? Promise.resolve()).then(() => save(record));
+    pending.set('saved', saved);
+    return saved;
   };
+  const enter = ({ entry, at }: { entry: PhaseEntry; at: string }) => {
+    update((record) => enteredPhase({ record, entry, now: at }));
+    return saveCurrent();
+  };
+  await saveCurrent();
   const trackPass: TrackPass = async (start, work) => {
+    const at = now();
     const pass = startedPass({
       start,
-      run: { number: passes.size + 1, lineage: record.lineage, now: now() },
+      run: { number: passes.size + 1, lineage: record.lineage, now: at },
     });
-    await savePass(pass);
+    passes.set(pass.number, pass);
+    await enter({ entry: { phase: RUN_PHASE.working, detail: null }, at });
     const result = await work();
-    await savePass({ ...pass, endedAt: now() });
+    passes.set(pass.number, { ...pass, endedAt: now() });
+    await saveCurrent();
     return result;
+  };
+  const trackCheck: TrackCheck = (check) =>
+    enter({ entry: { phase: RUN_PHASE.checking, detail: checkDetail(check) }, at: now() });
+  const trackActivity: TrackActivity = (text) => {
+    const at = now();
+    update((record) => withActivity({ record, text, now: at }));
+    if (Date.parse(at) - (activitySavedAt.get('at') ?? 0) >= ACTIVITY_SAVE_MS) {
+      activitySavedAt.set('at', Date.parse(at));
+      void saveCurrent();
+    }
   };
   const pause: TrackPause = {
     paused: async (resumesAt) => {
       endOpenPasses({ passes: [...passes.values()], now: now() }).forEach((pass) =>
         passes.set(pass.number, pass),
       );
-      phase.set('pause', { status: RUN_STATUS.paused, resumesAt });
-      await save(current());
+      update((record) => ({ ...record, status: RUN_STATUS.paused, resumesAt }));
+      await saveCurrent();
     },
     resumed: async () => {
-      phase.set('pause', { status: RUN_STATUS.running, resumesAt: null });
-      await save(current());
+      update((record) => ({ ...record, status: RUN_STATUS.running, resumesAt: null }));
+      await saveCurrent();
     },
   };
-  const outcome = await run(trackPass, pause).catch(toError);
+  const outcome = await run({ trackPass, trackCheck, trackActivity }, pause).catch(toError);
   const finished = finishedRecord({
     record: current(),
     outcome,
     aborted: signal.aborted,
     now: now(),
   });
+  await pending.get('saved');
   await save(finished);
   return { outcome, record: finished };
 };

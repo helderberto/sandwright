@@ -142,7 +142,7 @@ describe('runJobs at a plan limit', () => {
     limited.resolve(undefined);
     await vi.waitFor(() => expect(batch.last('quick')?.status).toBe('done'));
     expect(batch.last('limited')).toMatchObject({ resumesAt: RESET });
-    expect(batch.last('later')).toBeUndefined();
+    expect(batch.last('later')).toMatchObject({ status: 'queued', startedAt: null });
 
     await vi.advanceTimersByTimeAsync(2 * HOUR);
     expect(batch.last('limited')?.status).toBe('paused');
