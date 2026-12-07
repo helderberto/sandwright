@@ -12,6 +12,8 @@ export interface RunContext {
   readonly controlDir: string;
   readonly landing: Landing;
   readonly slots: Slots;
+  // Landing was tried for these runs: sandwright resume must not land them again.
+  readonly landed: (runIds: readonly string[]) => void;
 }
 
 const outcomeOf = (tracked: TrackedRun | Error | undefined) => {
@@ -47,6 +49,7 @@ export const runItems = async ({
     reports: items.map(({ job }, i) => ({ job, outcome: outcomeOf(tracked[i]) })),
     ...landing,
   });
+  context.landed(items.map(({ record }) => record.id));
   await Promise.all(
     tracked.map((finished, i) => {
       const pr = reports[i]?.pr;

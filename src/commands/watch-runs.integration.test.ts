@@ -67,6 +67,7 @@ const watchIn = ({ tempDir, gh }: { tempDir: string; gh: ReturnType<typeof fakeE
       controlDir: join(tempDir, 'control'),
       landing: { tools: { gh, git: fakeExec({}) }, secrets: [], merge: false },
       slots: { dir: join(tempDir, 'slots'), max: null },
+      landed: vi.fn(),
     },
   });
   return { done, save, warn, runner };

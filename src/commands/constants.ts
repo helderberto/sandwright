@@ -162,6 +162,8 @@ export const MACHINE_PATHS = {
   controlDir: join(home, '.local', 'state', 'sandwright', 'control'),
   // One file per agent running, across every batch, when maxAgents caps them.
   slotsDir: join(home, '.local', 'state', 'sandwright', 'slots'),
+  // Each batch's plan, saved as it goes, for sandwright resume.
+  batchesDir: join(home, '.local', 'state', 'sandwright', 'batches'),
 } as const;
 
 // How often --watch checks GitHub for ready issues, without --poll.

@@ -30,6 +30,7 @@ const since = '2026-12-05T09:30:00.000Z';
 describe('runItems', () => {
   it('runs each item, then reports its outcome', async ({ tempDir }) => {
     const save = vi.fn<(record: RunRecord) => Promise<void>>(async () => {});
+    const landed = vi.fn();
     const record = queuedRecord({
       job,
       run: {
@@ -54,6 +55,7 @@ describe('runItems', () => {
         controlDir: join(tempDir, 'control'),
         landing: { tools: { gh: fakeExec({}), git: fakeExec({}) }, secrets: [], merge: false },
         slots: { dir: join(tempDir, 'slots'), max: null },
+        landed,
       },
     });
 
@@ -61,5 +63,6 @@ describe('runItems', () => {
     expect(save).toHaveBeenLastCalledWith(
       expect.objectContaining({ id: record.id, status: 'incomplete' }),
     );
+    expect(landed).toHaveBeenCalledWith([record.id]);
   });
 });

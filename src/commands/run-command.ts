@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import { styleText } from 'node:util';
+import { newBatch, trackBatch } from '#/batches';
 import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
 import { checkCopyPaths, findBriefs, loadConfig, resolvePlan } from '#/config';
 import { DOCTOR_HINT, isSetupError } from '#/doctor';
@@ -93,12 +94,32 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
         : () => items.map(({ record }) => record.id),
     },
   });
+  const batch = trackBatch({
+    dir: MACHINE_PATHS.batchesDir,
+    batch: newBatch({
+      id: stamp,
+      pid: process.pid,
+      cwd: process.cwd(),
+      argv,
+      options: {
+        parallel: plan.parallel,
+        merge: plan.merge,
+        budgetMs: plan.budgetMs,
+        watch: cli.watch,
+      },
+      runIds: items.map(({ record }) => record.id),
+      resume: resumeFromEnv(process.env),
+      now: run.now,
+    }),
+    warn: console.warn,
+  });
+  process.prependOnceListener('SIGINT', batch.stop);
   const signal =
     plan.budgetMs === null
       ? controller.signal
       : AbortSignal.any([controller.signal, AbortSignal.timeout(plan.budgetMs)]);
 
-  const save = createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn });
+  const save = batch.save(createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn }));
   await pruneRunRecords({ dir: MACHINE_PATHS.runsDir }).catch(() => []);
   await Promise.all(items.map(({ record }) => save(record)));
   await queued();
@@ -120,6 +141,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     controlDir: MACHINE_PATHS.controlDir,
     landing: { tools, secrets: Object.values(secrets), merge: plan.merge },
     slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
+    landed: batch.landed,
   };
   const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
   if (cli.watch) {
@@ -128,7 +150,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     );
   }
   const reports = await keepingAwake(awake, () =>
-    cli.watch
+    (cli.watch
       ? watchRuns({
           watch: {
             plan,
@@ -141,7 +163,8 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
           },
           context,
         })
-      : runItems({ items, limit: plan.parallel, since: run.now, context }),
+      : runItems({ items, limit: plan.parallel, since: run.now, context })
+    ).finally(batch.end),
   );
   console.log(formatSummary(reports).join('\n'));
   if (reports.some(({ outcome }) => outcome instanceof Error && isSetupError(outcome.message))) {
