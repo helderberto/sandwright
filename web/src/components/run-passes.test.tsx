@@ -41,6 +41,14 @@ describe('RunPasses', () => {
     expect(screen.getByRole('button', { name: /pass 1.*continued/i })).toBeDefined();
   });
 
+  it('names a pass that took over from an agent whose context filled up', () => {
+    const handedOff = [{ ...first, number: 2, reason: 'handoff' as const }];
+
+    render(<RunPasses run={makeRun({ passes: handedOff })} now={now} />);
+
+    expect(screen.getByRole('button', { name: /pass 2.*context filled up/i })).toBeDefined();
+  });
+
   it('opens a pass to the prompt it got', async () => {
     const { user } = render(<RunPasses run={makeRun({ passes })} now={now} />);
     const second = screen.getByRole('button', { name: /pass 2/i });
