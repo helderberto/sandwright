@@ -33,16 +33,22 @@ export interface FileChange {
   readonly deletions: number;
 }
 
-// What's open on an adopted pull request, for the agent's prompt.
-export interface PullContext {
+// What GitHub says is open on an adopted pull request.
+export interface PullFacts {
   readonly number: number;
   readonly branch: string;
   readonly base: string;
-  readonly conflicting: boolean;
   readonly commits: readonly string[];
   readonly files: readonly FileChange[];
   readonly failingChecks: readonly FailingCheck[];
   readonly comments: readonly ReviewComment[];
+}
+
+// The pull request's facts, with base the default branch the host fetched and checked it against.
+export interface PullContext extends PullFacts {
+  // Commits on the default branch the pull request's branch lacks.
+  readonly behind: number;
+  readonly conflicts: readonly string[];
 }
 
 export interface Spec {

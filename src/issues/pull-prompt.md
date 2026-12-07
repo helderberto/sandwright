@@ -21,7 +21,7 @@ The work so far is on this branch. Build on it: don't start over.
 ## How to work
 
 1. Read the issue, its spec, the pull request's commits, and the code and tests they touch.
-2. If the branch conflicts with `{{BASE_BRANCH}}`, first run `git fetch origin {{BASE_BRANCH}}`, merge `origin/{{BASE_BRANCH}}` in, resolve the conflicts and commit the merge. Merge, don't rebase: sandwright pushes without force.
+2. If the branch conflicts with `{{BASE_BRANCH}}`, first merge `origin/{{BASE_BRANCH}}` in, resolve the conflicts and commit the merge. sandwright fetched it on the host just before this run: don't fetch, the sandbox can't reach the remote. Merge, don't rebase: sandwright pushes without force. The run isn't done while the branch still conflicts.
 3. Then fix the failing checks and address the review comments, test-first: a failing test, then the code that passes it.
 4. Check every acceptance criterion of the issue is met.
 5. Follow the repository's own rules, in AGENTS.md or CLAUDE.md.

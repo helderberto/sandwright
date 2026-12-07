@@ -6,7 +6,7 @@ export const SPEC_FIELDS = 'number,title,body,comments';
 export const LIST_LIMIT = '300';
 export const PULL_FIELDS =
   'number,url,headRefName,state,isDraft,isCrossRepository,closingIssuesReferences';
-export const CONTEXT_FIELDS = 'baseRefName,mergeable,commits,files,statusCheckRollup,reviews';
+export const CONTEXT_FIELDS = 'baseRefName,commits,files,statusCheckRollup,reviews';
 // People with write access to the repo. Anyone else's review text is untrusted input.
 export const TRUSTED_ASSOCIATIONS: readonly string[] = ['OWNER', 'MEMBER', 'COLLABORATOR'];
 export const THREADS_QUERY = `query($owner: String!, $repo: String!, $number: Int!) {
