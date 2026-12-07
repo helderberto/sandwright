@@ -25,7 +25,7 @@ export const FILES_PLACEHOLDER = '{files}';
 
 export const MACHINE_FILE = 'config.json';
 export const PROJECT_DIR = '.sandwright';
-export const PROJECT_FILE = '.sandwright/config.json';
+export { PROJECT_FILE } from '#/shared';
 export const PROJECT_ENV_FILE = '.sandwright/.env';
 export const PROJECT_GITIGNORE = '.sandwright/.gitignore';
 export const BRIEFS_DIR = '.sandwright/briefs';

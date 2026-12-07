@@ -1,7 +1,7 @@
 import { basename, relative, sep } from 'node:path';
-import { findSecret } from '#/shared';
+import { findSecret, isGuardedPath } from '#/shared';
 import { REFUSAL } from './constants.ts';
-import type { EditInput } from './types.ts';
+import type { EditInput, GuardContext, PathInput } from './types.ts';
 
 const ESLINT_DISABLE = /eslint-disable/g;
 
@@ -16,7 +16,7 @@ const changes = (input: EditInput) => [
   })),
 ];
 
-export const pathRefusal = ({ path, cwd }: { path: string; cwd: string }) => {
+export const pathRefusal = ({ path, cwd, checkPaths = [] }: PathInput) => {
   const name = basename(path);
   if (name === 'CHANGELOG.md') {
     return REFUSAL.changelog;
@@ -27,11 +27,14 @@ export const pathRefusal = ({ path, cwd }: { path: string; cwd: string }) => {
   if (relative(cwd, path).split(sep).includes('.github')) {
     return REFUSAL.github;
   }
+  if (isGuardedPath({ path: relative(cwd, path).split(sep).join('/'), paths: checkPaths })) {
+    return REFUSAL.checks;
+  }
   return null;
 };
 
-export const checkEdit = ({ input, cwd }: { input: EditInput; cwd: string }) => {
-  const byPath = pathRefusal({ path: input.file_path ?? '', cwd });
+export const checkEdit = ({ input, cwd, checkPaths }: { input: EditInput } & GuardContext) => {
+  const byPath = pathRefusal({ path: input.file_path ?? '', cwd, checkPaths });
   if (byPath !== null) {
     return byPath;
   }

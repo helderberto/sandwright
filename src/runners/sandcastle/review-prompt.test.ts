@@ -36,6 +36,7 @@ describe('reviewerPrompt', () => {
     expect(prompt).toContain('- `.github/`');
     expect(prompt).toContain('- `CHANGELOG.md`');
     expect(prompt).toContain('- `eslint-suppressions.json`');
+    expect(prompt).toContain('- The files that define the checks');
   });
 
   it("accepts a proposal for a guarded path, framed as the agent's data", () => {

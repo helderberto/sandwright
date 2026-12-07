@@ -55,6 +55,19 @@ The step is skipped when:
 { "testFiles": ["test/**/*.js"], "testCommand": "node --test {files}" }
 ```
 
+### Guarded checks
+
+A run must not pass by weakening what checks it. So the files that define the checks are guarded:
+
+- `.sandwright/config.json`.
+- The configs of the tools the checks run, such as `vitest.config.*`, `jest.config.*`, `eslint.config.*`, `.eslintrc*`, `tsconfig*.json` and `.prettierrc*`. sandwright finds the tools in the checks and in the `package.json` scripts they run.
+- Any other path, or glob, you list in `checkGuard`: `{ "checkGuard": ["scripts/check/**", "pytest.ini"] }`.
+- In `package.json`, the scripts a check runs, directly, through another script, or as its `pre` or `post` script. The rest of the file, such as dependencies, stays open.
+
+While it works, the [guard](./sandbox-and-safety.md#guards) refuses an agent's edit to a guarded file, and tells it to propose the change instead. At publish, sandwright holds a branch whose diff changes a guarded file or a check's script, as with `.github/`. It works out the guarded set from the branch your checkout has, never the agent's, so a branch can't loosen what guards it. The run's error reads "Not published: it changes vitest.config.ts, which defines the checks" or "it changes the test script, which a check runs". Read the branch, then push or merge it yourself.
+
+Tests aren't guarded: writing and fixing them is the agent's job.
+
 ### Lint on each edit
 
 When one of the checks runs lint, such as `npm run lint`, sandwright gives Claude Code a `PostToolUse` hook on `Edit`, `Write` and `MultiEdit`, passed with `--settings`. After each edit, it runs your project's ESLint, from `node_modules/.bin/eslint`, with `--fix` on that file alone. If errors remain, the hook shows them to the agent, which fixes them right away instead of at the checks. It skips files ESLint ignores, and projects without ESLint installed. It runs no typecheck or tests, so each edit stays fast.
@@ -167,7 +180,7 @@ flowchart LR
 
 That pass gets the run's `--iterations` again, as its own limit. A brief run merges into your checked-out branch as before, with no update.
 
-A run that doesn't merge, because it conflicts with an earlier merge, changes `.github/` or [proposes a change there](#proposals-for-guarded-paths), adds what looks like a secret, or finds no branch checked out, keeps its branch and the summary says why. `sandwright continue <run-id>` gives it another pass.
+A run that doesn't merge, because it conflicts with an earlier merge, changes `.github/` or [the checks](#guarded-checks), [proposes a change to a guarded path](#proposals-for-guarded-paths), adds what looks like a secret, or finds no branch checked out, keeps its branch and the summary says why. `sandwright continue <run-id>` gives it another pass.
 
 With `--no-merge`, nothing changes: no update, no merge.
 
@@ -198,7 +211,7 @@ flowchart LR
 
 ## Make the gate stronger
 
-Your checks run the agent's version of your tests and scripts, so an agent can weaken them on its branch. For issue runs, the stronger gate is GitHub's: protect your default branch with required CI and allow auto-merge in the repo's settings. CI runs from `.github/`, which a run can't change, so a pull request only merges once your real pipeline passes. Start with low-risk tasks, and read what merged. [ADR 0012](./adr/0012-checks-in-the-loop-and-opt-in-merge.md) and [ADR 0013](./adr/0013-merge-by-default.md) explain the design.
+Your checks run the agent's version of your tests, so an agent can weaken them on its branch. [Guarded checks](#guarded-checks) hold back a change to the check config and scripts, not to the tests. For issue runs, the stronger gate is GitHub's: protect your default branch with required CI and allow auto-merge in the repo's settings. CI runs from `.github/`, which a run can't change, so a pull request only merges once your real pipeline passes. Start with low-risk tasks, and read what merged. [ADR 0012](./adr/0012-checks-in-the-loop-and-opt-in-merge.md) and [ADR 0013](./adr/0013-merge-by-default.md) explain the design.
 
 ---
 

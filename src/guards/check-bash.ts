@@ -1,6 +1,7 @@
 import { resolve, sep } from 'node:path';
 import { checkShellWrite } from './check-shell-write.ts';
 import { REFUSAL } from './constants.ts';
+import type { GuardContext } from './types.ts';
 
 const NO_VERIFY = /(?:^|\s)--no-verify\b/;
 // git's own options, such as -C <dir>, may come before the subcommand.
@@ -22,7 +23,7 @@ const isRiskyRm = ({ args, cwd }: { args: string; cwd: string }) => {
   );
 };
 
-export const checkBash = ({ command, cwd }: { command: string; cwd: string }) => {
+export const checkBash = ({ command, cwd, checkPaths }: { command: string } & GuardContext) => {
   if (NO_VERIFY.test(command)) {
     return REFUSAL.noVerify;
   }
@@ -35,5 +36,5 @@ export const checkBash = ({ command, cwd }: { command: string; cwd: string }) =>
   if ([...command.matchAll(RM)].some(([, args = '']) => isRiskyRm({ args, cwd }))) {
     return REFUSAL.rmRf;
   }
-  return checkShellWrite({ command, cwd });
+  return checkShellWrite({ command, cwd, checkPaths });
 };

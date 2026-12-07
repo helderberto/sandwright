@@ -109,6 +109,7 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
     allowed: [
       'setup',
       'checks',
+      'checkGuard',
       'copyToWorktree',
       'env',
       'defaults',
@@ -118,6 +119,8 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
       'testCommand',
     ],
   });
+  // Only checked here: the guard hook and the publish hold read it from the repo itself.
+  parseList({ path: 'checkGuard', value: raw.checkGuard });
   return {
     setup: parseList({ path: 'setup', value: raw.setup }),
     // null: not set, so the project's own typecheck and test scripts are used.

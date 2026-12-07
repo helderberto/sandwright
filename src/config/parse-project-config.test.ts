@@ -76,6 +76,16 @@ describe('parseProjectConfig', () => {
     );
   });
 
+  it('accepts checkGuard, a list of more paths that define the checks', () => {
+    expect(parseProjectConfig({ checkGuard: ['scripts/check/**'] })).toEqual(EMPTY);
+  });
+
+  it('refuses checkGuard that is not a list of paths', () => {
+    expect(() => parseProjectConfig({ checkGuard: 'scripts/**' })).toThrow(
+      '.sandwright/config.json: checkGuard must be a list',
+    );
+  });
+
   it('reads the authors whose issues triage may label', () => {
     expect(parseProjectConfig({ triage: { trustedAuthors: ['octocat'] } }).triage).toEqual({
       trustedAuthors: ['octocat'],

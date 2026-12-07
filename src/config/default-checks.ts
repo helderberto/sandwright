@@ -1,5 +1,4 @@
-// The scripts Sandcastle's templates verify with, in the order a fast failure comes first.
-const CHECK_SCRIPTS = ['typecheck', 'test'] as const;
+import { CHECK_SCRIPTS } from '#/shared';
 
 // The first lockfile found picks the package manager; with none, npm.
 const RUNNERS = [
