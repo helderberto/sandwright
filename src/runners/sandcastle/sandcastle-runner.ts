@@ -2,8 +2,10 @@ import { appendFile, readFile } from 'node:fs/promises';
 import { claudeCode, createSandbox, run } from '@ai-hero/sandcastle';
 import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
 import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
+import { guardHooks } from '#/guards';
 import { PASS_REASON, type Job, type Runner, type RunContext, type SandboxKind } from '#/shared';
 import { asPlanLimit } from './claude-plan-limit.ts';
+import { COPY_TIMEOUT_MS, IDLE_TIMEOUT_SECONDS, SETUP_TIMEOUT_MS } from './constants.ts';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
 import { runWithChecks } from './run-with-checks.ts';
@@ -15,17 +17,8 @@ export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<
   unknown
 >;
 
-const MINUTE_IN_SECONDS = 60;
-const MINUTE_IN_MS = MINUTE_IN_SECONDS * 1000;
-
 // Lets code and tests tell they run inside a sandwright run, where the sandbox blocks some host access.
 export const SANDBOX_MARKER = 'SANDWRIGHT_SANDBOX';
-
-const SETUP_TIMEOUT_MS = 10 * MINUTE_IN_MS;
-// An agent waiting on a full test suite prints nothing until it ends.
-const IDLE_TIMEOUT_SECONDS = 30 * MINUTE_IN_SECONDS;
-// A monorepo's node_modules can take minutes to copy while other runs work.
-const COPY_TIMEOUT_MS = 10 * MINUTE_IN_MS;
 
 const setupHook = (setup: readonly string[]) => {
   if (setup.length === 0) {
@@ -60,7 +53,7 @@ export const toSandcastleOptions = (job: Job) => ({
   },
   agent: {
     extraArgs: job.skillsDir === null ? [] : ['--plugin-dir', job.skillsDir],
-    config: { permissions: { deny: ['Bash(git push:*)'] } },
+    config: { permissions: { deny: ['Bash(git push:*)'] }, hooks: guardHooks(job.claudeHome) },
   },
   mounts: [
     ...(job.skillsDir === null ? [] : [job.skillsDir]),

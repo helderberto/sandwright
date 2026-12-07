@@ -1,3 +1,4 @@
+import { guardHooks } from '#/guards';
 import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-runner.ts';
 
 const THIRTY_MINUTES_IN_SECONDS = 30 * 60;
@@ -72,10 +73,10 @@ describe('toSandcastleOptions', () => {
     expect(hooks).toEqual([{ command: `cp -R '${job.claudeHome}/.' "$HOME/"` }]);
   });
 
-  it('loads the skills as a plugin and denies pushing', () => {
+  it('loads the skills as a plugin, denies pushing and guards risky tools', () => {
     expect(options.agent).toEqual({
       extraArgs: ['--plugin-dir', job.skillsDir],
-      config: { permissions: { deny: ['Bash(git push:*)'] } },
+      config: { permissions: { deny: ['Bash(git push:*)'] }, hooks: guardHooks(job.claudeHome) },
     });
   });
 
