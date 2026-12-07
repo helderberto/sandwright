@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { Header } from '@/components/header';
 import { KeyHints } from '@/components/key-hints';
 import { ProjectFilter } from '@/components/project-filter';
-import { ProjectSidebar } from '@/components/project-sidebar';
+import { ProjectSidebar, WIDE_QUERY } from '@/components/project-sidebar';
 import { NotifyPrompt } from '@/components/notify-prompt';
 import { RunSheet } from '@/components/run-sheet';
 import { RunToolbar } from '@/components/run-toolbar';
@@ -19,6 +19,7 @@ import { useAnnouncement } from '@/hooks/use-announcement';
 import { useAttentionBadge } from '@/hooks/use-attention-badge';
 import { useDashboardShortcuts } from '@/hooks/use-dashboard-shortcuts';
 import { useHealth } from '@/hooks/use-health';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { useNotificationSettings } from '@/hooks/use-notification-settings';
 import { useNow } from '@/hooks/use-now';
 import { useProjectParam } from '@/hooks/use-project-param';
@@ -36,6 +37,7 @@ export const App = () => {
   const notifications = useNotificationSettings();
   const [tab, setTab] = useState<RunTab>('all');
   const [query, setQuery] = useState('');
+  const wide = useMediaQuery(WIDE_QUERY);
   const [projectParam, setProject] = useProjectParam();
   const [cursorId, setCursorId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -89,16 +91,18 @@ export const App = () => {
   return (
     <TooltipProvider>
       <Header connection={connection} notifications={notifications} theme={theme} />
-      <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16">
+      <main className="mx-auto flex max-w-[120rem] flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16">
         <UpdateBanner health={health} />
         {runs === null ? null : <NotifyPrompt settings={notifications} />}
         <div className="flex flex-col gap-6 md:flex-row md:items-start">
-          <ProjectSidebar
-            projects={projectsFrom(runs ?? [], now)}
-            value={project}
-            now={now}
-            onChange={setProject}
-          />
+          {wide ? (
+            <ProjectSidebar
+              projects={projectsFrom(runs ?? [], now)}
+              value={project}
+              now={now}
+              onChange={setProject}
+            />
+          ) : null}
           <div className="flex min-w-0 flex-1 flex-col gap-6">
             {blocked ? <ErrorState unauthorized={connection === 'unauthorized'} /> : null}
             {!blocked && runs === null ? <SummarySkeleton /> : null}
@@ -110,7 +114,9 @@ export const App = () => {
                 onQueryChange={setQuery}
                 searchRef={searchRef}
               >
-                <ProjectFilter projects={projects} value={project} onChange={setProject} />
+                {wide ? null : (
+                  <ProjectFilter projects={projects} value={project} onChange={setProject} />
+                )}
               </RunToolbar>
               {RUN_TABS.map((value) => (
                 <TabsContent key={value} value={value} className="flex flex-col gap-4 outline-none">
