@@ -12,6 +12,7 @@ import { TabBody } from '@/components/tab-body';
 import { UpNext } from '@/components/up-next';
 import { ShortcutsDialog } from '@/components/shortcuts-dialog';
 import { Toasts } from '@/components/toasts';
+import { TriageMode } from '@/components/triage-view';
 import { ErrorState } from '@/components/states';
 import { SummaryStrip } from '@/components/summary-strip';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
@@ -22,6 +23,7 @@ import { useNow } from '@/hooks/use-now';
 import { useRunPages } from '@/hooks/use-run-pages';
 import { usePageWriters } from '@/hooks/use-page-writers';
 import { useViewState } from '@/hooks/use-view-state';
+import { useTriageMode } from '@/hooks/use-triage-mode';
 import { filterByProject, listProjects, railOrder } from '@/lib/projects';
 import { missingProject } from '@/lib/missing-project';
 import { filterByOrigin } from '@/lib/origins';
@@ -70,6 +72,7 @@ export const RunsPage = (props: RunsPageProps) => {
       changeView({ tab: value });
     }
   };
+  const triage = useTriageMode(() => tabRuns('attention'));
   const openRun = (id: string) => {
     setCursorId(id);
     setFollow(true);
@@ -81,6 +84,8 @@ export const RunsPage = (props: RunsPageProps) => {
     cursor,
     sheetOpen,
     helpOpen,
+    triageOpen: triage.ids !== null,
+    openTriage: tab === 'attention' ? triage.open : null,
     searchRef,
     notifications,
     preference: theme.preference,
@@ -141,6 +146,7 @@ export const RunsPage = (props: RunsPageProps) => {
                     onOpen={openRun}
                     onResolve={onResolve}
                     onBulk={onBulk}
+                    onTriage={triage.open}
                   >
                     <RunsPanel
                       runs={runs}
@@ -187,6 +193,7 @@ export const RunsPage = (props: RunsPageProps) => {
         onAct={onAct}
         onOpen={openRun}
       />
+      <TriageMode triage={triage} runs={runs ?? []} quick={quick} />
       <Toasts toasts={toaster.toasts} onDismiss={toaster.dismiss} />
     </>
   );

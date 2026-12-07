@@ -11,6 +11,13 @@ export interface QuickActions {
   readonly more: readonly QuickAction[];
 }
 
+export const QUICK_LABELS: Readonly<Record<QuickAction, string>> = {
+  continue: 'Continue',
+  retry: 'Retry',
+  resolve: 'Resolve',
+  discard: 'Discard',
+};
+
 const STEPS: readonly CauseStep[] = ['continue', 'retry', 'resolve'];
 
 // What the error explanation says to do. Without an error, a failure retries and the rest continue.

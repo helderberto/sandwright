@@ -5,7 +5,15 @@ import { TabBody } from './tab-body';
 
 const renderTab = (tab: RunTab) =>
   render(
-    <TabBody tab={tab} runs={[]} now={0} onOpen={vi.fn()} onResolve={null} onBulk={null}>
+    <TabBody
+      tab={tab}
+      runs={[]}
+      now={0}
+      onOpen={vi.fn()}
+      onResolve={null}
+      onBulk={null}
+      onTriage={vi.fn()}
+    >
       <p>The run list</p>
     </TabBody>,
   );
@@ -28,5 +36,13 @@ describe('TabBody', () => {
         expect(screen.queryByRole('region', { name: 'Reviews' })).toBeNull();
       },
     );
+  });
+
+  describe('Edge Cases', () => {
+    it('offers no Triage when nothing needs attention', () => {
+      renderTab('attention');
+
+      expect(screen.queryByRole('button', { name: 'Triage' })).toBeNull();
+    });
   });
 });

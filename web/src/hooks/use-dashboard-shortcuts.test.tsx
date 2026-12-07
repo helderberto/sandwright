@@ -12,7 +12,15 @@ const setup = ({
   cursor = makeRun({ id: 'r1', allowedActions: ALL }),
   canWrite = true,
   project = null,
-}: { cursor?: RunRecord | null; canWrite?: boolean; project?: string | null } = {}) => {
+  triageOpen = false,
+  openTriage = null,
+}: {
+  cursor?: RunRecord | null;
+  canWrite?: boolean;
+  project?: string | null;
+  triageOpen?: boolean;
+  openTriage?: (() => void) | null;
+} = {}) => {
   const act = vi.fn().mockResolvedValue({ ok: true, message: 'ok' });
   const resolve = vi.fn().mockResolvedValue(undefined);
   const controls: DashboardControls = {
@@ -20,6 +28,8 @@ const setup = ({
     cursor,
     sheetOpen: false,
     helpOpen: false,
+    triageOpen,
+    openTriage,
     searchRef: { current: null },
     notifications: {
       permission: 'default',
@@ -59,8 +69,34 @@ const setup = ({
     resolve,
     toggleRail: controls.toggleRail,
     setProject: controls.setProject,
+    setPreference: controls.setPreference,
   };
 };
+
+describe('triage shortcuts', () => {
+  describe('User Interactions', () => {
+    it('t opens triage on Needs attention, and leaves the appearance', async () => {
+      const openTriage = vi.fn();
+      const { user, setPreference } = setup({ openTriage });
+
+      await user.keyboard('t');
+
+      expect(openTriage).toHaveBeenCalled();
+      expect(setPreference).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Edge Cases', () => {
+    it('leaves every key to triage while it is open', async () => {
+      const { user, act, setPreference } = setup({ triageOpen: true });
+
+      await user.keyboard('rt');
+
+      expect(act).not.toHaveBeenCalled();
+      expect(setPreference).not.toHaveBeenCalled();
+    });
+  });
+});
 
 describe('run action shortcuts', () => {
   describe('User Interactions', () => {
