@@ -26,6 +26,8 @@ const record: RunRecord = {
   batch: null,
   lineage: null,
   usage: null,
+  resolvedAt: null,
+  resolvedReason: null,
 };
 
 const clock = () => {

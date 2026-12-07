@@ -59,6 +59,8 @@ export const queuedRecord = ({
   batch: run.batch,
   lineage: run.lineage,
   usage: null,
+  resolvedAt: null,
+  resolvedReason: null,
 });
 
 export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord => ({

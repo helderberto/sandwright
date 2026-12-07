@@ -56,6 +56,8 @@ export interface RunRecord {
   readonly batch: RunBatch | null;
   readonly lineage: RunLineage | null;
   readonly usage: Usage | null;
+  readonly resolvedAt: string | null;
+  readonly resolvedReason: string | null;
 }
 
 export interface RunsPayload {

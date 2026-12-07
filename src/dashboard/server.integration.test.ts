@@ -63,6 +63,8 @@ const record = ({
   batch: null,
   lineage: null,
   usage: null,
+  resolvedAt: null,
+  resolvedReason: null,
   ...overrides,
 });
 

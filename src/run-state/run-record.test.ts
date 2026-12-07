@@ -70,6 +70,8 @@ describe('queuedRecord', () => {
       batch: { position: 2, size: 8, merge: false, budgetEndsAt: null },
       lineage: null,
       usage: null,
+      resolvedAt: null,
+      resolvedReason: null,
     });
   });
 

@@ -26,6 +26,8 @@ const record: RunRecord = {
   batch: { position: 2, size: 8, merge: true, budgetEndsAt: '2026-12-05T12:30:00.000Z' },
   lineage: { kind: 'retry', runId: 'sandwright-42-sort-20261204-0930' },
   usage: { inputTokens: 1200, outputTokens: 300 },
+  resolvedAt: '2026-12-06T09:00:00.000Z',
+  resolvedReason: 'fixed in 0.10.1',
 };
 
 const NEW_FIELDS = {
@@ -34,6 +36,8 @@ const NEW_FIELDS = {
   batch: undefined,
   lineage: undefined,
   usage: undefined,
+  resolvedAt: undefined,
+  resolvedReason: undefined,
 };
 
 describe('parseRunRecord', () => {
@@ -55,7 +59,7 @@ describe('parseRunRecord', () => {
     expect(parseRunRecord(queued)).toEqual(queued);
   });
 
-  it('reads a record from before the drawer fields as having none', () => {
+  it('reads a record from before the drawer and resolve fields as having none', () => {
     expect(parseRunRecord({ ...record, ...NEW_FIELDS })).toEqual({
       ...record,
       issueUrl: null,
@@ -63,6 +67,8 @@ describe('parseRunRecord', () => {
       batch: null,
       lineage: null,
       usage: null,
+      resolvedAt: null,
+      resolvedReason: null,
     });
   });
 
@@ -72,6 +78,8 @@ describe('parseRunRecord', () => {
     ['lineage', { lineage: { kind: 'fork', runId: 'a' } }],
     ['usage', { usage: { inputTokens: 'many', outputTokens: 1 } }],
     ['issueUrl', { issueUrl: 42 }],
+    ['resolvedAt', { resolvedAt: 1 }],
+    ['resolvedReason', { resolvedReason: false }],
   ])('drops a malformed %s, keeping the record', (field, value) => {
     expect(parseRunRecord({ ...record, ...value })).toEqual({ ...record, [field]: null });
   });
