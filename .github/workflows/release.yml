@@ -22,7 +22,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      # The latest main, not the commit that started the run: merges keep landing while CI runs,
+      # and a release commit on an old main can't be pushed.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .tool-versions
