@@ -8,6 +8,8 @@ import type { RunRecord } from '@/lib/types';
 export interface QuickRequest {
   readonly action: QuickAction;
   readonly id: string;
+  // Sent with a continue, for the next pass.
+  readonly note?: string;
 }
 
 // One-click actions on runs that need attention. A run hides while its action runs.
@@ -72,12 +74,15 @@ export const useQuickActs = ({
     }
     show([toast(outcome)]);
   };
-  const act = async ({ action, id }: QuickRequest) => {
+  const act = async ({ action, id, note }: QuickRequest) => {
     const run = runs.find((each) => each.id === id);
     const key = keyOf(run ?? { id, finishedAt: null });
     hide(key);
     fail(id, null);
-    const outcome = await postAction({ request: { action, id, body: BODIES[action] }, token });
+    const outcome = await postAction({
+      request: { action, id, body: note === undefined ? BODIES[action] : { note } },
+      token,
+    });
     if (!outcome.ok) {
       unhide(key);
       fail(id, outcome.reason);
