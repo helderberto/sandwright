@@ -49,6 +49,7 @@ Each record states one decision and the reason for it.
 | [0014](./adr/0014-dashboard-write-guard.md) | Let the dashboard act on runs, on loopback only, behind a write guard |
 | [0015](./adr/0015-github-only-tracker-and-code-host.md) | Keep GitHub as the only tracker and code host, with no adapter until a project needs one |
 | [0016](./adr/0016-device-sessions-and-pairing.md) | Pair each device with a one-time code, give it a session you can revoke, and keep remote access outbound-only |
+| [0017](./adr/0017-paired-devices-can-act.md) | Let a paired device continue, retry, resolve or stop a run, on the LAN only |
 
 ## Conventions
 

@@ -20,3 +20,5 @@ Considered: keeping the dashboard read-only, and copying commands to paste. That
 Also considered: `SameSite=Strict` cookies on loopback instead of a token. Loopback has no login to attach a cookie to, and `SameSite` treats `localhost` and `127.0.0.1` on other ports as the same site, so another local server could still write.
 
 Also considered: writes on `--lan` with the existing token. That token crosses the network in plain HTTP, so anyone reading traffic could change runs. Watching is worth that risk, acting isn't.
+
+Note, 2026-12-07: [ADR 0017](./0017-paired-devices-can-act.md) lets a paired device on the LAN continue, retry, resolve or stop a run.
