@@ -48,7 +48,7 @@ const renderSidebar = ({
       <ProjectSidebar
         runs={runs}
         rail={{
-          machine: { maxAgents: 4, defaults: {}, watches: [], usage: null },
+          machine: { maxAgents: 4, defaults: {}, watches: [], usage: null, queues: [] },
           readyIssues: {},
           collapsed,
           toggle,
