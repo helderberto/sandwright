@@ -1,6 +1,8 @@
 import { basename, resolve } from 'node:path';
 import {
   explainError,
+  formatCost,
+  runCost,
   RUN_STATUS,
   shortRunId,
   statusLabel,
@@ -36,6 +38,8 @@ export interface RunSummary extends Pick<
   readonly earlierTries: number;
   readonly supersededBy: Supersession | null;
   readonly cause: ErrorCause | null;
+  // In US dollars at list price, summed over its passes. Null when none reported a cost.
+  readonly estimatedCostUsd: number | null;
 }
 
 // The error as a cause and one action, with what the record knows of its budget and pull request.
@@ -100,6 +104,7 @@ export const runSummary = (record: RunRecord, triage: RunTriage): RunSummary => 
   origin: record.origin,
   earlierTries: triage.earlier.length,
   supersededBy: triage.supersededBy,
+  estimatedCostUsd: runCost(record),
 });
 
 const commitsText = (commits: number) => (commits === 1 ? '1 commit' : `${commits} commits`);
@@ -121,6 +126,9 @@ export const formatRun = (run: RunSummary) => {
     ...(run.finishedAt === null ? [] : [`finished ${run.finishedAt}`]),
     ...(run.commits === null ? [] : [commitsText(run.commits)]),
     ...(run.earlierTries === 0 ? [] : [earlierText(run.earlierTries)]),
+    ...(run.estimatedCostUsd === null
+      ? []
+      : [`est. ${formatCost(run.estimatedCostUsd)} at list price`]),
   ];
   return [
     facts.join(' · '),

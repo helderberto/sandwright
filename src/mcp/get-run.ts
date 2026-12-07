@@ -1,4 +1,4 @@
-import { createRedact, redactRecord } from '#/shared';
+import { createRedact, formatCost, redactRecord, runCost } from '#/shared';
 import { UNTRUSTED_NOTICE } from './constants.ts';
 import { findRun } from './find-run.ts';
 import { causeOf } from './run-view.ts';
@@ -13,12 +13,16 @@ export const getRun: ToolHandler<RunIdInput> = async ({ input, deps }) => {
   const { record } = found;
   const run = redactRecord({ record, redact: createRedact(deps.readSecrets([record.repo])) });
   const cause = causeOf(run);
+  const estimatedCostUsd = runCost(run);
   const json = JSON.stringify(run, null, 2);
   return textResult({
     parts: [
       `Run ${run.id}, ${run.status}.`,
+      ...(estimatedCostUsd === null
+        ? []
+        : [`Estimated cost: ${formatCost(estimatedCostUsd)}, at list price.`]),
       untrusted(cause === null ? json : `Cause: ${cause.title}. ${cause.action}\n${json}`),
     ],
-    structured: { run, cause, notice: UNTRUSTED_NOTICE },
+    structured: { run, cause, estimatedCostUsd, notice: UNTRUSTED_NOTICE },
   });
 };

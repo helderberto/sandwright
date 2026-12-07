@@ -96,8 +96,8 @@ Every tool only reads. Each answers with text for the agent and the same data as
 
 | Tool | Input | Returns |
 |---|---|---|
-| `list_runs` | `status`: a run status, or `needs_attention`. `repo`: a folder name such as `app`, or a path. `limit`: 1 to 100, default 20 | Runs, newest first: id, short id, batch, name, issue, repo, branch, status, model, times, commits, error, pull request, how many earlier tries its task had, and what superseded it |
-| `get_run` | `id` | The whole run record, with its brief, sandbox, log path and process id, and each agent pass: its number, why it started (`first`, `check-failed` or `continue`), its times and its prompt, and the files the branch changed with lines added and removed |
+| `list_runs` | `status`: a run status, or `needs_attention`. `repo`: a folder name such as `app`, or a path. `limit`: 1 to 100, default 20 | Runs, newest first: id, short id, batch, name, issue, repo, branch, status, model, times, commits, error, pull request, how many earlier tries its task had, what superseded it, and its [estimated cost](./dashboard.md#estimated-cost) as `estimatedCostUsd` |
+| `get_run` | `id` | The whole run record, with its brief, sandbox, log path and process id, and each agent pass: its number, why it started (`first`, `check-failed` or `continue`), its times, its prompt and its cost, and the files the branch changed with lines added and removed. Also the run's [estimated cost](./dashboard.md#estimated-cost) as `estimatedCostUsd` |
 | `read_log` | `id`, `lines`: 1 to 2000, default 200 | The last lines of the run's log, masked |
 | `get_diff` | `id`, `maxBytes`: up to 200000, default 60000 | The commits the run's branch has over the default branch, the files changed, and the unified diff against the merge-base, cut to `maxBytes` with a note when cut |
 | `doctor` | `repo`: a path, optional | `sandwright doctor`'s checks: each with a status, a detail and a fix |

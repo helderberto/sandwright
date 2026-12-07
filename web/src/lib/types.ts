@@ -84,6 +84,8 @@ export interface RunPass {
   readonly prompt: string;
   readonly startedAt: string;
   readonly endedAt: string | null;
+  // In US dollars at list price. Absent when the agent reported none.
+  readonly costUsd?: number;
 }
 
 // Mirrors the record `sandwright dashboard` serves; keep it in step with the back end.

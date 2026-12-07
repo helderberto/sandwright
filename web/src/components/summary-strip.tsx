@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { COST_LABEL, formatCost, totalCost } from '#/shared';
+
 import { Skeleton } from '@/components/ui/skeleton';
 import type { SummaryWindowChoice } from '@/hooks/use-summary-window';
 import { formatDuration, runDuration } from '@/lib/format';
@@ -85,12 +87,23 @@ const cellsFor = ({ runs, window, now }: WindowedRuns): readonly Cell[] => {
   ];
 };
 
+const CostLine = ({ runs, window, now }: WindowedRuns) => {
+  const cost = totalCost(runsInWindow({ runs, window, now }));
+  return cost === null ? null : (
+    <p className="border-t px-4 py-2 text-xs text-muted-foreground tabular-nums sm:px-5">
+      {`Cost: ${formatCost(cost)}, ${COST_LABEL}`}
+    </p>
+  );
+};
+
 const Frame = ({
   choice,
   children,
+  footer,
 }: {
   readonly choice: SummaryWindowChoice;
   readonly children: ReactNode;
+  readonly footer: ReactNode;
 }) => (
   <section
     aria-label="Summary"
@@ -101,6 +114,7 @@ const Frame = ({
       <SummaryWindowPicker value={choice.value} onChange={choice.change} />
     </div>
     <div className="grid grid-cols-2 lg:grid-cols-5">{children}</div>
+    {footer}
   </section>
 );
 
@@ -169,7 +183,10 @@ export const SummaryStrip = ({
   readonly now: number;
   readonly choice: SummaryWindowChoice;
 }) => (
-  <Frame choice={choice}>
+  <Frame
+    choice={choice}
+    footer={runs === null ? null : <CostLine runs={runs} window={choice.value} now={now} />}
+  >
     {runs === null ? <SummarySkeleton /> : <Counts runs={runs} window={choice.value} now={now} />}
   </Frame>
 );

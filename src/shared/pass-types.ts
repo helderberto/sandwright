@@ -11,6 +11,8 @@ export type PassEndReason = (typeof PASS_END)[keyof typeof PASS_END];
 export interface PassEnd {
   readonly ended: PassEndReason;
   readonly contextSize: number | null;
+  // What the pass cost in US dollars at list price. Absent when the agent reports none.
+  readonly costUsd?: number;
   // What the pass hands on. Absent when the runner read none.
   readonly handoff?: RunHandoff;
 }
@@ -26,4 +28,6 @@ export interface RunPass {
   // stopped, when the agent reports no usage, and in records written before.
   readonly ended: PassEndReason | null;
   readonly contextSize: number | null;
+  // In US dollars at list price, from Claude Code's total_cost_usd. Absent when unknown.
+  readonly costUsd?: number;
 }

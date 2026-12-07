@@ -74,6 +74,7 @@ export const runWithChecks = ({
       trackPassEnd({
         ended,
         contextSize: result.contextSize ?? null,
+        ...(result.costUsd === undefined ? {} : { costUsd: result.costUsd }),
         handoff: {
           note: state.note,
           failedCheck:

@@ -1,4 +1,14 @@
-import { diffUrl, redact, RUN_STATUS, shortRunId, statusLabel, type RunRecord } from '#/shared';
+import {
+  COST_LABEL,
+  diffUrl,
+  formatCost,
+  redact,
+  runCost,
+  RUN_STATUS,
+  shortRunId,
+  statusLabel,
+  type RunRecord,
+} from '#/shared';
 
 const row = ({ term, value }: { term: string; value: string | number | null }) =>
   value === null ? [] : [`${term.padEnd(8)} ${value}`];
@@ -14,6 +24,11 @@ const note = (record: RunRecord) =>
         'Handoff note, written by the agent, not checked:',
         ...redact(record.handoff.note.trimEnd()).split('\n'),
       ];
+
+const cost = (record: RunRecord) => {
+  const usd = runCost(record);
+  return usd === null ? null : `${formatCost(usd)}, ${COST_LABEL}`;
+};
 
 const files = ({ diff }: RunRecord) =>
   diff === null
@@ -32,6 +47,7 @@ export const formatRun = (record: RunRecord): readonly string[] => [
   ...row({ term: 'Task', value: task(record) }),
   ...row({ term: 'Branch', value: record.branch }),
   ...row({ term: 'Commits', value: record.commits }),
+  ...row({ term: 'Cost', value: cost(record) }),
   ...row({ term: 'PR', value: record.prUrl }),
   ...row({ term: 'Diff', value: diffUrl(record) }),
   ...row({ term: record.status === RUN_STATUS.blocked ? 'Blocked' : 'Error', value: record.error }),

@@ -103,6 +103,33 @@ describe('BatchHeader', () => {
     });
   });
 
+  describe('Cost', () => {
+    const pass = {
+      number: 1,
+      reason: 'first',
+      prompt: 'Fix it.',
+      startedAt: '2026-01-10T10:00:00.000Z',
+      endedAt: null,
+    } as const;
+
+    it("shows the batch's estimated cost, summed over its runs", () => {
+      const runs = [
+        makeRun({ id: 'a', status: 'done', batch: runBatch, passes: [{ ...pass, costUsd: 1 }] }),
+        makeRun({ id: 'b', status: 'done', batch: runBatch, passes: [{ ...pass, costUsd: 0.5 }] }),
+        makeRun({ id: 'c', status: 'done', batch: runBatch }),
+      ];
+      render(header({ batch: { batchId: 'batch-1', queuedAt: '2026-01-10T10:00:00.000Z', runs } }));
+
+      expect(screen.getByText(/\$1\.50, estimated, at list price/)).toBeDefined();
+    });
+
+    it('shows no cost when no run reported one', () => {
+      render(header());
+
+      expect(screen.queryByText(/estimated, at list price/)).toBeNull();
+    });
+  });
+
   describe('User Interactions', () => {
     it('collapses and expands from the chevron', async () => {
       const onToggle = vi.fn();

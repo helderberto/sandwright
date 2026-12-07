@@ -118,6 +118,7 @@ const parsePasses = (value: unknown): readonly RunPass[] =>
         endedAt: pass.endedAt,
         ended: PASS_ENDS.includes(pass.ended) ? pass.ended : null,
         contextSize: isNumber(pass.contextSize) ? pass.contextSize : null,
+        ...(isNumber(pass.costUsd) ? { costUsd: pass.costUsd } : {}),
       }))
     : [];
 
