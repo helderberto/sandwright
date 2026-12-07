@@ -20,7 +20,7 @@ export const Header = ({
   };
 }) => (
   <header className="sticky top-0 z-40 bg-shell text-shell-foreground">
-    <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
+    <div className="mx-auto flex h-14 max-w-[120rem] items-center gap-3 px-4 sm:px-6">
       <a
         href="/"
         className="flex items-center gap-2.5 rounded-md focus-visible:outline-shell-foreground"

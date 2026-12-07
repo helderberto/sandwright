@@ -26,10 +26,10 @@ export const RunToolbar = ({
   readonly searchRef: RefObject<HTMLInputElement | null>;
   readonly children?: ReactNode;
 }) => (
-  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
     <TabsList
       aria-label="Filter runs by status"
-      className="w-full justify-start overflow-x-auto sm:w-fit"
+      className="w-full justify-start overflow-x-auto sm:w-fit sm:shrink-0"
     >
       {RUN_TABS.map((value, index) => (
         <TabsTrigger
@@ -50,9 +50,9 @@ export const RunToolbar = ({
         </TabsTrigger>
       ))}
     </TabsList>
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <div className="flex min-w-0 flex-col gap-3 sm:flex-1 sm:flex-row sm:items-center sm:justify-end">
       {children}
-      <label className="relative block sm:w-72">
+      <label className="relative block min-w-0 sm:max-w-md sm:flex-1">
         <span className="sr-only">Search runs</span>
         <SearchIcon
           className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"

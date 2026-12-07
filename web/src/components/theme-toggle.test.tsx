@@ -29,6 +29,12 @@ describe('ThemeToggle', () => {
         'Workshop',
         'Graphite',
         'High contrast',
+        'Nord',
+        'Catppuccin',
+        'Solarized',
+        'Gruvbox',
+        'Rosé Pine',
+        'Tokyo Night',
       ]);
       items.forEach((item) => {
         expect(within(item).getByTestId('swatch')).toBeDefined();
