@@ -1,0 +1,109 @@
+import { runRecord } from '#/test-support';
+import { triageRuns } from './triage-runs.ts';
+
+const issueRun = (id: string, overrides: Parameters<typeof runRecord>[0] = {}) =>
+  runRecord({
+    id,
+    issue: { number: 650, title: 'Sort' },
+    issueUrl: 'https://github.com/me/app/issues/650',
+    ...overrides,
+  });
+
+describe('triageRuns', () => {
+  it('keeps the latest attempt of a task in Needs attention, and counts the earlier ones', () => {
+    const runs = [
+      issueRun('c', { status: 'failed', queuedAt: '2026-12-07T19:05:00.000Z' }),
+      issueRun('b', { status: 'stopped', queuedAt: '2026-12-07T19:00:00.000Z' }),
+      issueRun('a', { status: 'incomplete', queuedAt: '2026-12-07T14:55:00.000Z' }),
+    ];
+
+    const triage = triageRuns({ runs });
+
+    expect(triage.get('c')).toEqual({
+      attention: true,
+      earlier: [
+        { id: 'b', status: 'stopped', queuedAt: '2026-12-07T19:00:00.000Z' },
+        { id: 'a', status: 'incomplete', queuedAt: '2026-12-07T14:55:00.000Z' },
+      ],
+      supersededBy: null,
+    });
+    expect(triage.get('b')?.attention).toBe(false);
+    expect(triage.get('a')?.attention).toBe(false);
+  });
+
+  it('tells tasks apart by repo and by issue or brief', () => {
+    const runs = [
+      issueRun('a', { status: 'failed' }),
+      issueRun('b', { status: 'failed', repo: '/home/me/other' }),
+      runRecord({ id: 'c', status: 'failed', brief: '/home/me/app/.sandwright/briefs/a.md' }),
+      runRecord({ id: 'd', status: 'failed', brief: '/home/me/app/.sandwright/briefs/b.md' }),
+    ];
+
+    const triage = triageRuns({ runs });
+
+    expect(runs.map(({ id }) => triage.get(id)?.attention)).toEqual([true, true, true, true]);
+  });
+
+  it('supersedes a run when a later run of its task is done', () => {
+    const runs = [
+      issueRun('b', {
+        status: 'done',
+        queuedAt: '2026-12-07T19:00:00.000Z',
+        prUrl: 'https://github.com/me/app/pull/7',
+      }),
+      issueRun('a', { status: 'stopped', queuedAt: '2026-12-07T14:55:00.000Z' }),
+    ];
+
+    const triage = triageRuns({ runs });
+
+    expect(triage.get('a')).toEqual({
+      attention: false,
+      earlier: [],
+      supersededBy: { runId: 'b', url: 'https://github.com/me/app/pull/7' },
+    });
+    expect(triage.get('b')?.supersededBy).toBeNull();
+  });
+
+  it('leaves a run alone when only an earlier run of its task is done', () => {
+    const runs = [
+      issueRun('b', { status: 'failed', queuedAt: '2026-12-07T19:00:00.000Z' }),
+      issueRun('a', { status: 'done', queuedAt: '2026-12-07T14:55:00.000Z' }),
+    ];
+
+    expect(triageRuns({ runs }).get('b')).toMatchObject({ attention: true, supersededBy: null });
+  });
+
+  it('supersedes a run whose issue is closed, when that is known', () => {
+    const runs = [issueRun('a', { status: 'failed' })];
+
+    const triage = triageRuns({ runs, isIssueClosed: (run) => run.issue?.number === 650 });
+
+    expect(triage.get('a')).toEqual({
+      attention: false,
+      earlier: [],
+      supersededBy: { runId: null, url: 'https://github.com/me/app/issues/650' },
+    });
+  });
+
+  it('keeps resolved, live and done runs out of Needs attention', () => {
+    const runs = [
+      runRecord({ id: 'a', status: 'failed', resolvedAt: '2026-12-07T10:00:00.000Z' }),
+      runRecord({ id: 'b', status: 'running', brief: 'b.md' }),
+      runRecord({ id: 'c', status: 'done', brief: 'c.md' }),
+      runRecord({ id: 'd', status: 'paused', brief: 'd.md' }),
+    ];
+
+    const triage = triageRuns({ runs });
+
+    expect(runs.map(({ id }) => triage.get(id)?.attention)).toEqual([false, false, false, false]);
+  });
+
+  it('takes a later retry that is still running as the task latest', () => {
+    const runs = [
+      issueRun('b', { status: 'running', queuedAt: '2026-12-07T19:00:00.000Z' }),
+      issueRun('a', { status: 'failed', queuedAt: '2026-12-07T14:55:00.000Z' }),
+    ];
+
+    expect(triageRuns({ runs }).get('a')).toMatchObject({ attention: false, supersededBy: null });
+  });
+});

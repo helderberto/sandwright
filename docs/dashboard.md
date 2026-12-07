@@ -32,6 +32,7 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
   - **Actions**, the ones the run allows now, as `allowedActions` lists: **Stop** and **Stop batch** for a queued or running run, **Retry**, **Continue** with 10 more passes, and **Discard**. Discard takes two steps: the first lists the commits that would be lost and deletes nothing, and **Discard for good** deletes the branch, any leftover worktree and the run record. Remote branches and pull requests are never touched.
   - **Resolve**, for a run that needs attention, with an optional reason, such as `fixed in 0.10.1`. The run leaves Needs attention and keeps its branch, as with `sandwright resolve`.
   - **Copy for Claude** copies one block to paste into Claude Code: the run id, the task, the repo, the branch, the error, the failed check if any, the last 80 log lines, the log path and the suggested commands. Secrets are masked as in the logs.
+  - **Earlier tries** of its task, each with its outcome and time, and for a superseded run, what replaced it. [Needs attention](#needs-attention) explains both.
   - **Links:** its issue, its pull request once it exists, and its worktree path with a copy button.
   - **Work so far:** each commit's subject, and the files changed and lines added and removed, against the branch the run started from. It refreshes while the run is running.
   - **Batch:** the run's place in its batch, as in "2 of 8", whether it merges when its checks pass or waits for review, the batch's budget left, and the run it retries or continues.
@@ -95,6 +96,27 @@ Pushing, opening the pull request and merging happen after the run ends, so they
 Runs started before this version show no phase.
 
 Failed, incomplete, stopped and interrupted runs count as **needs attention**, until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
+
+### Needs attention
+
+Needs attention shows each task once, so it lists only what needs you. A task is an issue, or a brief, in one repo. A retry, a continue or a resume is another try at the same task.
+
+- **Only the latest try.** A task's latest run needs attention when it failed, was incomplete, stopped or was interrupted, and isn't resolved. Its row says how many tries came before, as in "3 earlier tries". Its drawer lists them under **Earlier tries**, each with its outcome and time, and opens one on click.
+- **Superseded runs leave on their own.** A run is superseded once a later run of its task is done, or once its issue is known to be closed. It no longer needs attention, and shows in All and Finished with a **Superseded** badge. Its drawer links what replaced it: that run, and its pull request when it has one.
+- **A task with a run still going** has nothing in Needs attention. Its earlier tries wait for that run to end.
+
+```mermaid
+flowchart TD
+    run["A run that failed, was incomplete, stopped or interrupted"] --> resolved{Resolved?}
+    resolved -- yes --> out[Not in Needs attention]
+    resolved -- no --> done{"A later run of its task is done,<br/>or its issue is closed?"}
+    done -- yes --> superseded["Superseded: in All and Finished, marked"]
+    done -- no --> latest{"The latest run of its task?"}
+    latest -- yes --> attention["Needs attention, with its earlier tries"]
+    latest -- no --> earlier["An earlier try of the latest"]
+```
+
+One function decides it: `triageRuns`, in `src/shared/`. The summary, the tab counts, the projects sidebar, notifications, the tab's title, `sandwright runs` and `sandwright mcp` all use it, so they agree. It reads only what the run records hold, and the dashboard server never asks GitHub about an issue. A run whose fix landed outside sandwright still needs you to resolve it.
 
 ### Notifications and sound
 
@@ -230,7 +252,7 @@ flowchart LR
 | Request | Answer |
 |---|---|
 | `GET /api/health` | `{ "ok": true, "version": "…", "installed": "…", "outdated": false }`: the running version, the installed one, and whether they differ |
-| `GET /api/runs` | `{ "runs": [...] }`, newest first, each with the `allowedActions` it allows now |
+| `GET /api/runs` | `{ "runs": [...] }`, newest first, each with the `allowedActions` it allows now, and its `triage`: whether it needs `attention`, its `earlier` tries, and what it's `supersededBy` |
 | `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |
 | `GET /api/runs/<id>/work` | `{ "work": { "baseBranch", "commits": [{ "sha", "subject" }], "files", "added", "removed" } }`, masked, or `{ "work": null }` when git can't tell |
 | `GET /api/events` | server-sent events: `runs` with the full list on connect and on every change |

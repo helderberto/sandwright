@@ -1,4 +1,5 @@
-import { statusLabel, type RunRecord } from '#/shared';
+import { statusLabel, triageRuns, type RunRecord, type RunTriage } from '#/shared';
+import { allowedActions } from './allowed-actions.ts';
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -18,6 +19,25 @@ const age = ({ from, now }: { from: string; now: Date }) => {
 const task = (record: RunRecord) =>
   record.issue === null ? record.name : `#${record.issue.number}`;
 
+interface TriagedRecord {
+  readonly record: RunRecord;
+  readonly triage: RunTriage | undefined;
+}
+
+const earlierText = (count: number) => (count === 1 ? '1 earlier try' : `${count} earlier tries`);
+
+const taskText = ({ record, triage }: TriagedRecord) => {
+  const count = triage?.earlier.length ?? 0;
+  return count === 0 ? task(record) : `${task(record)} (${earlierText(count)})`;
+};
+
+const statusText = ({ record, triage }: TriagedRecord) => {
+  if (record.resolvedAt !== null) {
+    return 'resolved';
+  }
+  return (triage?.supersededBy ?? null) === null ? statusLabel(record) : 'superseded';
+};
+
 const table = (rows: readonly (readonly string[])[]) => {
   const widths = (rows[0] ?? []).map((_, i) => Math.max(...rows.map((row) => row[i]?.length ?? 0)));
   return rows.map((row) =>
@@ -36,14 +56,31 @@ export const formatRuns = ({
   if (records.length === 0) {
     return ['No runs in the last seven days. Start one with sandwright run.'];
   }
+  const triage = triageRuns({ runs: records });
   return table([
     ['ID', 'STATUS', 'TASK', 'BRANCH', 'AGE'],
     ...records.map((record) => [
       record.id,
-      record.resolvedAt === null ? statusLabel(record) : 'resolved',
-      task(record),
+      statusText({ record, triage: triage.get(record.id) }),
+      taskText({ record, triage: triage.get(record.id) }),
       record.branch,
       age({ from: record.queuedAt, now }),
     ]),
   ]);
+};
+
+// sandwright runs --json: each record with what it allows now and its triage, as the dashboard serves.
+export const runsJson = ({
+  records,
+  isAlive,
+}: {
+  records: readonly RunRecord[];
+  isAlive: (pid: number) => boolean;
+}) => {
+  const triage = triageRuns({ runs: records });
+  return records.map((record) => ({
+    ...record,
+    actions: allowedActions(record, isAlive),
+    triage: triage.get(record.id),
+  }));
 };

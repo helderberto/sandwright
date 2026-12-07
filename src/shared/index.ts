@@ -16,10 +16,12 @@ export { PlanLimitError } from './plan-limit-error.ts';
 export { redact } from './redact.ts';
 export { redactRecord } from './redact-record.ts';
 export { statusLabel } from './status-label.ts';
+export { triageRuns, type TriageRecord } from './triage-runs.ts';
 export type {
   Asker,
   CheckStart,
   CliArgs,
+  EarlierTry,
   IssueRef,
   Job,
   LineageKind,
@@ -34,6 +36,8 @@ export type {
   RunDefaults,
   RunLineage,
   RunResume,
+  RunTriage,
+  Supersession,
   RunContext,
   RunPass,
   RunPhase,

@@ -1,5 +1,5 @@
 import { runRecord } from '#/test-support';
-import { formatRuns } from './format-runs.ts';
+import { formatRuns, runsJson } from './format-runs.ts';
 
 const now = new Date('2026-12-05T12:00:00.000Z');
 
@@ -54,9 +54,57 @@ describe('formatRuns', () => {
     expect(line).toContain('  resolved  ');
   });
 
+  it('shows a run a later run of its task replaced as superseded', () => {
+    const lines = formatRuns({
+      records: [
+        runRecord({ id: 'b', status: 'done', queuedAt: '2026-12-05T11:00:00.000Z' }),
+        runRecord({ id: 'a', status: 'stopped', queuedAt: '2026-12-05T10:00:00.000Z' }),
+      ],
+      now,
+    });
+
+    expect(lines[2]).toContain('  superseded  ');
+  });
+
+  it("counts the earlier tries of a run's task", () => {
+    const lines = formatRuns({
+      records: [
+        runRecord({ id: 'c', status: 'failed', queuedAt: '2026-12-05T11:00:00.000Z' }),
+        runRecord({ id: 'b', status: 'failed', queuedAt: '2026-12-05T10:00:00.000Z' }),
+        runRecord({ id: 'a', status: 'failed', queuedAt: '2026-12-05T09:00:00.000Z' }),
+      ],
+      now,
+    });
+
+    expect(lines[1]).toContain('  fix-login (2 earlier tries)  ');
+    expect(lines[3]).toContain('  fix-login  ');
+  });
+
   it('says when there are no runs', () => {
     expect(formatRuns({ records: [], now })).toEqual([
       'No runs in the last seven days. Start one with sandwright run.',
     ]);
+  });
+});
+
+describe('runsJson', () => {
+  it('adds what each run allows, and its triage', () => {
+    const records = [
+      runRecord({ id: 'b', status: 'failed', queuedAt: '2026-12-05T11:00:00.000Z' }),
+      runRecord({ id: 'a', status: 'failed', queuedAt: '2026-12-05T10:00:00.000Z' }),
+    ];
+
+    const [latest, earlier] = runsJson({ records, isAlive: () => false });
+
+    expect(latest).toMatchObject({
+      id: 'b',
+      actions: ['continue', 'retry', 'discard', 'resolve'],
+      triage: {
+        attention: true,
+        earlier: [{ id: 'a', status: 'failed', queuedAt: '2026-12-05T10:00:00.000Z' }],
+        supersededBy: null,
+      },
+    });
+    expect(earlier).toMatchObject({ id: 'a', triage: { attention: false } });
   });
 });

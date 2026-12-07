@@ -1,20 +1,23 @@
-import type { RunRecord } from '#/shared';
+import { triageRuns, type RunRecord, type RunTriage } from '#/shared';
 import { fakeRun } from '#/test-support';
 import { filterRuns, formatRun, runSummary } from './run-view.ts';
 
 const record = fakeRun();
 
+const ALONE: RunTriage = { attention: false, earlier: [], supersededBy: null };
+
 describe('filterRuns', () => {
   const runs: readonly RunRecord[] = [
-    { ...record, id: 'a', status: 'failed', error: 'boom' },
-    { ...record, id: 'b', status: 'done', repo: '/home/me/code/api' },
-    { ...record, id: 'c', status: 'incomplete' },
-    { ...record, id: 'd', status: 'interrupted' },
-    { ...record, id: 'e', status: 'done', error: 'Not published: gh failed' },
-    { ...record, id: 'f', status: 'stopped' },
-    { ...record, id: 'g', status: 'running' },
+    { ...record, id: 'a', brief: 'a.md', status: 'failed', error: 'boom' },
+    { ...record, id: 'b', brief: 'b.md', status: 'done', repo: '/home/me/code/api' },
+    { ...record, id: 'c', brief: 'c.md', status: 'incomplete' },
+    { ...record, id: 'd', brief: 'd.md', status: 'interrupted' },
+    { ...record, id: 'e', brief: 'e.md', status: 'done', error: 'Not published: gh failed' },
+    { ...record, id: 'f', brief: 'f.md', status: 'stopped' },
+    { ...record, id: 'g', brief: 'g.md', status: 'running' },
   ];
-  const ids = (input: Parameters<typeof filterRuns>[0]) => filterRuns(input).map(({ id }) => id);
+  const ids = (input: Omit<Parameters<typeof filterRuns>[0], 'triage'>) =>
+    filterRuns({ ...input, triage: triageRuns({ runs: input.runs }) }).map(({ id }) => id);
 
   it('keeps every run without filters', () => {
     expect(ids({ runs })).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g']);
@@ -24,8 +27,25 @@ describe('filterRuns', () => {
     expect(ids({ runs, status: 'done' })).toEqual(['b', 'e']);
   });
 
-  it('reads needs_attention as failed, incomplete, interrupted, or done with an error', () => {
-    expect(ids({ runs, status: 'needs_attention' })).toEqual(['a', 'c', 'd', 'e']);
+  it('reads needs_attention as the dashboard does: failed, incomplete, interrupted or stopped', () => {
+    expect(ids({ runs, status: 'needs_attention' })).toEqual(['a', 'c', 'd', 'f']);
+  });
+
+  it('keeps one run a task in needs_attention, and drops a run a later one superseded', () => {
+    const tries: readonly RunRecord[] = [
+      {
+        ...record,
+        id: 'a2',
+        brief: 'a.md',
+        status: 'failed',
+        queuedAt: '2026-12-05T02:00:00.000Z',
+      },
+      { ...record, id: 'a1', brief: 'a.md', status: 'failed' },
+      { ...record, id: 'b2', brief: 'b.md', status: 'done', queuedAt: '2026-12-05T02:00:00.000Z' },
+      { ...record, id: 'b1', brief: 'b.md', status: 'stopped' },
+    ];
+
+    expect(ids({ runs: tries, status: 'needs_attention' })).toEqual(['a2']);
   });
 
   it('matches a repo by its folder name or its path', () => {
@@ -41,7 +61,7 @@ describe('filterRuns', () => {
 
 describe('runSummary', () => {
   it('keeps what triage needs, without the brief, log path or pid', () => {
-    expect(runSummary(record)).toEqual({
+    expect(runSummary(record, ALONE)).toEqual({
       id: 'sandwright-fix-login-s1',
       batchId: 's1',
       name: 'fix-login',
@@ -58,6 +78,8 @@ describe('runSummary', () => {
       prUrl: null,
       phase: null,
       activity: null,
+      earlierTries: 0,
+      supersededBy: null,
     });
   });
 });
@@ -65,13 +87,16 @@ describe('runSummary', () => {
 describe('formatRun', () => {
   it('puts a run on one line, with its error and pull request below', () => {
     const text = formatRun(
-      runSummary({
-        ...record,
-        status: 'failed',
-        issue: { number: 42, title: 'Sort' },
-        error: 'Budget exceeded',
-        prUrl: 'https://github.com/me/app/pull/9',
-      }),
+      runSummary(
+        {
+          ...record,
+          status: 'failed',
+          issue: { number: 42, title: 'Sort' },
+          error: 'Budget exceeded',
+          prUrl: 'https://github.com/me/app/pull/9',
+        },
+        ALONE,
+      ),
     );
 
     expect(text).toBe(
@@ -85,14 +110,17 @@ describe('formatRun', () => {
 
   it("shows a running run's phase, and what its agent is doing now", () => {
     const text = formatRun(
-      runSummary({
-        ...record,
-        status: 'running',
-        finishedAt: null,
-        commits: null,
-        phase: 'working',
-        activity: 'Editing src/x.ts',
-      }),
+      runSummary(
+        {
+          ...record,
+          status: 'running',
+          finishedAt: null,
+          commits: null,
+          phase: 'working',
+          activity: 'Editing src/x.ts',
+        },
+        ALONE,
+      ),
     );
 
     expect(text).toBe(
@@ -103,9 +131,29 @@ describe('formatRun', () => {
     );
   });
 
+  it('counts earlier tries, and says what superseded a run', () => {
+    const triage: RunTriage = {
+      attention: false,
+      earlier: [{ id: 'old', status: 'failed', queuedAt: '2026-12-05T00:00:00.000Z' }],
+      supersededBy: { runId: 'new', url: 'https://github.com/me/app/pull/9' },
+    };
+
+    const text = formatRun(runSummary({ ...record, status: 'stopped', commits: null }, triage));
+
+    expect(text).toBe(
+      [
+        '- sandwright-fix-login-s1 [stopped] fix-login · repo app · branch sandwright/fix-login-s1 · claude-opus-5-5 · queued 2026-12-05T01:00:00.000Z · finished 2026-12-05T01:30:00.000Z · 1 earlier try',
+        '  superseded by: new https://github.com/me/app/pull/9',
+      ].join('\n'),
+    );
+  });
+
   it('leaves out what a queued run has yet to record', () => {
     const text = formatRun(
-      runSummary({ ...record, status: 'queued', startedAt: null, finishedAt: null, commits: null }),
+      runSummary(
+        { ...record, status: 'queued', startedAt: null, finishedAt: null, commits: null },
+        ALONE,
+      ),
     );
 
     expect(text).toBe(

@@ -29,6 +29,12 @@ describe('needsAttention', () => {
     expect(needsAttention(makeRun({ status: 'running' }))).toBe(false);
     expect(needsAttention(makeRun({ status: 'done' }))).toBe(false);
   });
+
+  it('leaves out an earlier try or a superseded run, as the server triaged it', () => {
+    const triage = { attention: false, earlier: [], supersededBy: { runId: 'b', url: null } };
+
+    expect(needsAttention(makeRun({ status: 'failed', triage }))).toBe(false);
+  });
 });
 
 describe('summarize', () => {

@@ -46,6 +46,7 @@ const seed = async (home: string) => {
       id: 'sandwright-dark-mode-s2',
       batchId: 's2',
       name: 'dark-mode',
+      brief: join(repo, '.sandwright/briefs/dark-mode.md'),
       repo,
       branch: 'sandwright/dark-mode-s2',
       queuedAt: '2026-12-05T02:00:00.000Z',
