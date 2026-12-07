@@ -8,10 +8,11 @@
 - commands: `continueBlocked` removes the label, then continues the run with the reply as its note. Returns the issues continued.
 - issues: `fetchQueue` leaves out issues labelled `sandwright-blocked`.
 - Wired: `planBatch` checks replies after planning (run --issues); watch `onCheck` checks at each poll, and counts continued issues as handled.
+- docs/tasks.md "Answer a blocked run on its issue" with Mermaid; changes/68-added.md (AGENTS.md says changes/ files, not CHANGELOG.md).
 
 ## Next
 
-1. docs/tasks.md Mermaid, changes/68-added.md.
+Nothing: all acceptance criteria met.
 
 ## Decisions
 
