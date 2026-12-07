@@ -51,6 +51,7 @@ It publishes a run only when you approve it over its reviewer. On this machine o
   - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read. A finished run has no Follow switch, and one with no log says "No log: the run failed before its agent started".
 - **Needs attention rows act in one click.** Each row's recommended step is a button: **Continue**, **Retry** or **Resolve**, whichever [its error's action](#what-an-error-means) leads to. A run with no error retries if it failed, and continues otherwise. The **⋯** menu beside it holds the run's other allowed actions. Continue, Retry and Resolve act at once. **Discard** asks to confirm, then deletes without listing the commits first. The run leaves the list as soon as its action starts. If the action fails, the run comes back with the reason under its button.
 - **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error's cause and action, the raw error behind **Details**. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Continue all** or **Retry all**, whichever the group's error recommends, **Resolve all** and **Discard all** act on every run of the group that allows it, after you confirm the count, as in "Retry 3 runs?". Continue all and Retry all list the runs in their confirm. Resolve all takes one optional reason. Discard all deletes without listing the commits first.
+- **Triage mode steps through Needs attention one run at a time.** Press `t` on Needs attention, or **Triage** above its list. Each run shows on one screen: why it stopped and the recommended step, the reviewer's findings, the last 20 log lines, the files changed, and a note for the next pass. `c` continues, with the note if you typed one, `r` retries, `e` resolves, and `x` discards after you confirm. `n` skips to the next run, and `p` goes back. Buttons do the same, and on a phone triage fills the screen. After each action the next run opens, with a counter such as "3 of 10". When none are left, it says so and offers to go back. `Esc` leaves. Without the write guard, as on the LAN, triage shows the runs but no actions.
 - **Each action shows its result** in a toast at the bottom right. A refusal, such as resolving a run that's already resolved, shows its reason and stays until you dismiss it. A Resolve from a row's button offers **Undo** while its toast shows, for 5 seconds.
 - **All of these go through the write guard**, as the drawer's actions do, so LAN mode hides them.
 
@@ -323,7 +324,7 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 | `f` | follow the log on or off |
 | `c` | copy the selected run's branch |
 | `p` | open its pull request |
-| `t` | cycle the appearance: System, Light, Dark |
+| `t` | cycle the appearance: System, Light, Dark. On Needs attention, open triage mode |
 | `n` | notifications on or off |
 | `m` | sound on or off |
 | `b` | collapse or expand the projects rail |
@@ -336,6 +337,8 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 | `x` | resolve it, with no reason |
 
 The run action keys act only when the run allows the action, and not in LAN mode. They don't ask first. Discard has no key: it takes the drawer's two steps.
+
+In triage mode, the keys are its own: `c` continue, `r` retry, `e` resolve, `x` discard, `n` next run, `p` previous run, `Esc` leave. The other shortcuts wait until you leave.
 
 ### Appearance
 
