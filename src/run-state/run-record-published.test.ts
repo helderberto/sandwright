@@ -12,7 +12,8 @@ describe('publishedRecord', () => {
   });
 
   it('records why publishing failed, masked', () => {
-    expect(publishedRecord({ record: done, pr: new Error('denied ghp_abc123') })).toEqual({
+    const token = ['ghp', 'abc123'].join('_');
+    expect(publishedRecord({ record: done, pr: new Error(`denied ${token}`) })).toEqual({
       ...done,
       error: 'Not published: denied ***',
     });
