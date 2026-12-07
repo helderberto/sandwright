@@ -1,18 +1,46 @@
 import { PauseIcon } from 'lucide-react';
 
+import { formatRelative } from '@/lib/format';
 import { machineLoad, machineLoadText } from '@/lib/machine-load';
 import { planStatus } from '@/lib/plan-limit';
-import type { RunRecord } from '@/lib/types';
+import { isUsageStale, usageText } from '@/lib/plan-usage';
+import type { PlanUsage, RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-// The whole machine: agents active against maxAgents, the queue, and the plan limit while it pauses runs.
+const UsageLine = ({
+  usage,
+  now,
+  timeZone,
+}: {
+  readonly usage: PlanUsage;
+  readonly now: number;
+  readonly timeZone?: string;
+}) => {
+  const stale = isUsageStale(usage, now);
+  return (
+    <span
+      data-stale={stale}
+      className={cn('flex flex-col', stale ? 'text-muted-foreground/60' : 'text-foreground')}
+    >
+      <span className="tabular-nums">{usageText(usage, timeZone)}</span>
+      <span className="text-muted-foreground">as of {formatRelative(usage.recordedAt, now)}</span>
+    </span>
+  );
+};
+
+// The whole machine: agents active against maxAgents, the queue, and the plan limit.
+// A pause at the plan limit shows instead of the recorded usage.
 export const MachineStrip = ({
   runs,
   maxAgents,
+  usage,
+  now,
   timeZone,
 }: {
   readonly runs: readonly RunRecord[];
   readonly maxAgents: number | null;
+  readonly usage: PlanUsage | null;
+  readonly now: number;
   readonly timeZone?: string;
 }) => {
   const load = machineLoad(runs, maxAgents);
@@ -53,6 +81,9 @@ export const MachineStrip = ({
           <PauseIcon className="size-3.5 shrink-0" aria-hidden="true" />
           {plan}
         </span>
+      )}
+      {plan !== null || usage === null ? null : (
+        <UsageLine usage={usage} now={now} timeZone={timeZone} />
       )}
     </div>
   );

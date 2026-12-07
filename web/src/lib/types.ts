@@ -158,6 +158,18 @@ export interface MachineWatch {
   readonly nextCheckAt: string | null;
 }
 
+// Mirrors UsageWindow and PlanUsage in src/usage/types.ts: the Claude plan usage last recorded.
+export interface UsageWindow {
+  readonly usedPercentage: number;
+  readonly resetsAt: string;
+}
+
+export interface PlanUsage {
+  readonly recordedAt: string;
+  readonly fiveHour: UsageWindow | null;
+  readonly sevenDay: UsageWindow | null;
+}
+
 // Mirrors RunDefaults in src/shared/types.ts: what a config sets for each run.
 export interface RunDefaults {
   readonly parallel: number;
@@ -170,11 +182,12 @@ export interface RunDefaults {
   readonly reviewModel: string | null;
 }
 
-// Mirrors /api/machine: the agent cap, the machine's run defaults and the live watches.
+// Mirrors /api/machine: the agent cap, the machine's run defaults, the live watches and plan usage.
 export interface MachinePayload {
   readonly maxAgents: number | null;
   readonly defaults: Partial<RunDefaults>;
   readonly watches: readonly MachineWatch[];
+  readonly usage: PlanUsage | null;
 }
 
 export interface HealthPayload {

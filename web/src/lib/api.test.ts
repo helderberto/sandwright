@@ -54,11 +54,16 @@ describe('fetchHealth', () => {
 });
 
 describe('fetchMachine', () => {
-  it('reads the agent cap, the run defaults and the live watches', async () => {
+  it('reads the agent cap, the run defaults, the live watches and the plan usage', async () => {
     const machine = {
       maxAgents: 4,
       defaults: { parallel: 2 },
       watches: [{ batchId: 'b1', nextCheckAt: null }],
+      usage: {
+        recordedAt: '2026-12-07T14:48:00.000Z',
+        fiveHour: { usedPercentage: 62, resetsAt: '2026-12-07T18:00:00.000Z' },
+        sevenDay: null,
+      },
     };
     const fetchMock = vi.fn().mockResolvedValue(Response.json(machine));
     vi.stubGlobal('fetch', fetchMock);
@@ -67,13 +72,14 @@ describe('fetchMachine', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/machine', expect.anything());
   });
 
-  it('reads no cap, no defaults and no watches from an older server', async () => {
+  it('reads no cap, no defaults, no watches and no usage from an older server', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ok: true, defaults: null })));
 
     await expect(fetchMachine(new AbortController().signal)).resolves.toEqual({
       maxAgents: null,
       defaults: {},
       watches: [],
+      usage: null,
     });
   });
 });
