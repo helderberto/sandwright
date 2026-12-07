@@ -1,4 +1,5 @@
 import {
+  AREA_PREFIX,
   ISSUE_FIELDS,
   LIST_LIMIT,
   PRIORITY,
@@ -32,6 +33,9 @@ const toIssue = (raw: RawIssue): Issue => ({
   body: raw.body,
   url: raw.url,
   parent: raw.parent?.number ?? null,
+  areas: raw.labels.flatMap(({ name }) =>
+    name.startsWith(AREA_PREFIX) ? [name.slice(AREA_PREFIX.length)] : [],
+  ),
 });
 
 const hasLabel = ({ raw, label }: { raw: RawIssue; label: string }) =>
@@ -78,12 +82,13 @@ export const fetchQueue = async ({ gh }: { gh: Exec }): Promise<ReadyQueue> => {
   };
 };
 
-const withoutQueue = ({ number, title, body, url, parent }: QueuedIssue): Issue => ({
+const withoutQueue = ({ number, title, body, url, parent, areas }: QueuedIssue): Issue => ({
   number,
   title,
   body,
   url,
   parent,
+  areas,
 });
 
 const viewIssue = async ({ gh, number }: { gh: Exec; number: number }): Promise<RawIssue> =>

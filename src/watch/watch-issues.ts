@@ -29,7 +29,10 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     return { task, settled };
   };
   const launchIssue = (pick: PickedIssue) =>
-    launch({ task: { kind: 'issue', number: pick.issue.number }, work: () => start(pick) });
+    launch({
+      task: { kind: 'issue', number: pick.issue.number, areas: pick.issue.areas },
+      work: () => start(pick),
+    });
 
   // Priorities are read again on each poll, so a relabelled issue moves at the next one.
   const poll = (): Promise<readonly Issue[]> =>
@@ -93,6 +96,7 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     const issues = pickReady({
       ready: await poll(),
       running: busyIssues(running.map(({ task }) => task)),
+      holders: running.flatMap(({ task }) => (task.kind === 'issue' ? [task] : [])),
       attempts: current.attempts,
     })
       .slice(0, Math.max(0, limit - running.length))

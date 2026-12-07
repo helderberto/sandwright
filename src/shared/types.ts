@@ -1,7 +1,8 @@
-import type { RUN_ORIGIN, RUN_PHASE, RUN_STATUS, SANDBOX, WAIT_REASON } from './constants.ts';
+import type { RUN_ORIGIN, RUN_PHASE, RUN_STATUS, SANDBOX } from './constants.ts';
 import type { Review, ReviewFinding, RunReview } from './review-types.ts';
 import type { PassReason } from './runner-types.ts';
 import type { RunBudget } from './cause-types.ts';
+import type { RunWait } from './wait-types.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
@@ -57,6 +58,8 @@ export interface IssueRef {
   readonly number: number;
   readonly title: string;
   readonly url?: string;
+  // Its area:<name> labels. Absent for a run without an issue, and in records written before areas.
+  readonly areas?: readonly string[];
 }
 
 // An open pull request a run works on, pushing to its branch instead of opening a new one.
@@ -179,12 +182,6 @@ export type RunPhase = (typeof RUN_PHASE)[keyof typeof RUN_PHASE];
 export interface RunPhaseEntry {
   readonly phase: RunPhase;
   readonly since: string;
-}
-
-export interface RunWait {
-  readonly reason: (typeof WAIT_REASON)[keyof typeof WAIT_REASON];
-  // The --parallel or maxAgents limit, all of it taken while the run waits.
-  readonly limit: number;
 }
 
 // The dashboard reads these from disk. Its UI mirrors the fields, so rename none of them.

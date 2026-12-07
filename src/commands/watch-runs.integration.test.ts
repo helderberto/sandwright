@@ -92,7 +92,7 @@ describe('watchRuns', () => {
     const reports = await done;
 
     expect(reports.map(({ job }) => job.issue)).toEqual([
-      { number: 7, title: 'Add watch', url: 'https://github.com/o/r/issues/7' },
+      { number: 7, title: 'Add watch', url: 'https://github.com/o/r/issues/7', areas: [] },
     ]);
     expect(runner).toHaveBeenCalledTimes(1);
     expect(save).toHaveBeenCalledWith(

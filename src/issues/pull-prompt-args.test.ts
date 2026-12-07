@@ -5,6 +5,7 @@ const issue = {
   title: 'Sort',
   body: 'Do it',
   parent: null,
+  areas: [],
   url: 'https://github.com/o/r/issues/670',
 };
 const context = {

@@ -26,7 +26,7 @@ describe('queue store', () => {
   });
 
   it('saves a poll for the repo it watches', async ({ tempDir }) => {
-    const issue = { number: 3, title: 'T', body: 'B', url: 'u', parent: null };
+    const issue = { number: 3, title: 'T', body: 'B', url: 'u', parent: null, areas: [] };
 
     queueSaver({ dir: tempDir, repo: '/code/app' })({
       ready: [{ ...issue, priority: 'low', blockers: [] }],

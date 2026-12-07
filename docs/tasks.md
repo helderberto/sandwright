@@ -139,6 +139,26 @@ flowchart LR
     e -- yes --> m["print the summary"]
 ```
 
+### Keep issues in the same area apart
+
+Parallel runs that change the same files conflict, and the second to finish then needs `sandwright run --pr` to catch up. To avoid that, label issues that touch the same code with the same area: `area:<name>`, such as `area:dashboard` or `area:hooks`.
+
+Two issues that share an area never run at the same time, in a batch or a watch. The second stays queued until the first ends, and another issue takes the free slot. Issues without an area run as before.
+
+With `--parallel 3` and issues #119 and #120 in `area:dashboard`, plus #121 in `area:hooks`:
+
+```mermaid
+flowchart LR
+    q["#119, #120 area:dashboard<br/>#121 area:hooks"] --> r["#119 and #121 run"]
+    q --> w["#120 waits for area:dashboard (#119)"]
+    r -- "#119 ends" --> n["#120 starts"]
+    w --> n
+```
+
+In a batch, the dashboard shows the queued run's reason, such as "waits for area:dashboard (#119)". A watch starts no run for the waiting issue: it picks it up at the check after the area frees. An issue can carry several areas. It waits while any one of them is held.
+
+Areas only keep apart runs of the same batch or watch. Two batches started separately can still run issues of the same area together.
+
 ### What makes an issue agent-ready
 
 An agent can finish an issue alone when all of these hold:

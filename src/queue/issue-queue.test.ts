@@ -6,6 +6,7 @@ const issue = {
   body: 'Long body',
   url: 'https://github.com/me/app/issues/7',
   parent: 3,
+  areas: [],
   priority: 'high' as const,
   blockers: [],
 };

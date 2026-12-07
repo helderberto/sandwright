@@ -14,6 +14,7 @@ export {
 } from './constants.ts';
 export { createRedact } from './create-redact.ts';
 export { explainError } from './explain-error.ts';
+export { heldArea } from './held-area.ts';
 export { findSecret } from './find-secret.ts';
 export { findSecretInDiff } from './find-secret-in-diff.ts';
 export { isSandwrightBranch } from './is-sandwright-branch.ts';
@@ -46,13 +47,13 @@ export type {
   RunPhaseEntry,
   RunPlan,
   RunRecord,
-  RunWait,
   Usage,
   RunStatus,
   SandboxKind,
   SetupPaths,
   ToolchainAccess,
 } from './types.ts';
+export type { AreaHolder, AreaWait, HeldArea, LimitWait, RunWait } from './wait-types.ts';
 export type { BudgetSource, ErrorCause, RunBudget } from './cause-types.ts';
 export type {
   Review,

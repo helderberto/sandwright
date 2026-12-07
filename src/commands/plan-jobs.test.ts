@@ -28,7 +28,7 @@ const issue = (number: number, parent: number | null) => ({
   title: `Issue ${number}`,
   body: `Body ${number}`,
   url: `https://github.com/me/repo/issues/${number}`,
-  labels: [{ name: 'agent-ready' }],
+  labels: [{ name: 'agent-ready' }, ...(number === 671 ? [{ name: 'area:dashboard' }] : [])],
   blockedBy: { nodes: [] },
   parent: parent === null ? null : { number: parent },
 });
@@ -60,8 +60,13 @@ describe('planJobs', () => {
     const jobs = await planJobs({ issues: [], plan, stamp: 's1', paths, gh, git: vi.fn() });
 
     expect(jobs.map(({ issue }) => issue)).toEqual([
-      { number: 670, title: 'Issue 670', url: 'https://github.com/me/repo/issues/670' },
-      { number: 671, title: 'Issue 671', url: 'https://github.com/me/repo/issues/671' },
+      { number: 670, title: 'Issue 670', url: 'https://github.com/me/repo/issues/670', areas: [] },
+      {
+        number: 671,
+        title: 'Issue 671',
+        url: 'https://github.com/me/repo/issues/671',
+        areas: ['dashboard'],
+      },
     ]);
     expect(jobs[0]?.brief).toMatch(/issue-prompt\.md$/);
     expect(jobs[0]?.promptArgs).toMatchObject({

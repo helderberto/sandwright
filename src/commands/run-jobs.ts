@@ -4,8 +4,10 @@ import { runPool } from '#/pool';
 import { trackRun, type SaveRecord, type TrackedRun } from '#/run-state';
 import { withSlot, type Slots } from '#/slots';
 import { WAIT_REASON, type Job, type RunRecord, type Runner } from '#/shared';
+import { areaHold } from './area-hold.ts';
 
 // Runs the batch's jobs in the pool, each once a machine-wide slot is free too.
+// An issue waits while another in the batch holds one of its areas.
 // Each job also stops alone, on a control request for its id.
 // At the agent's plan limit, runs pause and queued runs wait, across every batch, until it resets.
 export const runJobs = async ({
@@ -44,32 +46,42 @@ export const runJobs = async ({
       ),
   );
   try {
-    return await runPool({ items: entries, limit }, async ({ job, record, stop }) => {
-      // A request can land between polls: check once more before the job starts.
-      const stops = await takeStopRequests({ ...control, runIds: [record.id] }).catch(() => []);
-      stops.forEach(stopRun);
-      const jobSignal = AbortSignal.any([signal, stop.signal]);
-      // Stopped while it waits, the run still starts, to record the stop.
-      await waitForResume({ gate: pause, signal: jobSignal }).catch(() => {});
-      return withSlot(
-        {
-          slots,
-          holder: { pid: process.pid, runId: record.id },
-          signal: jobSignal,
-          onWait: () =>
-            save({
-              ...record,
-              waitingFor: { reason: WAIT_REASON.machine, limit: slots.max ?? 0 },
-            }),
-        },
-        () =>
-          trackRun({ record, save, signal: jobSignal }, (trackers, track) =>
-            runPastLimits({ gate: pause, signal: jobSignal, track }, () =>
-              runner(job, { signal: jobSignal, ...trackers }),
+    return await runPool(
+      {
+        items: entries,
+        limit,
+        hold: areaHold,
+        onHold: ({ record }, held) =>
+          // Only a reason shown while it waits: a failed write mustn't stop the batch.
+          save({ ...record, waitingFor: { reason: WAIT_REASON.area, ...held } }).catch(() => {}),
+      },
+      async ({ job, record, stop }) => {
+        // A request can land between polls: check once more before the job starts.
+        const stops = await takeStopRequests({ ...control, runIds: [record.id] }).catch(() => []);
+        stops.forEach(stopRun);
+        const jobSignal = AbortSignal.any([signal, stop.signal]);
+        // Stopped while it waits, the run still starts, to record the stop.
+        await waitForResume({ gate: pause, signal: jobSignal }).catch(() => {});
+        return withSlot(
+          {
+            slots,
+            holder: { pid: process.pid, runId: record.id },
+            signal: jobSignal,
+            onWait: () =>
+              save({
+                ...record,
+                waitingFor: { reason: WAIT_REASON.machine, limit: slots.max ?? 0 },
+              }),
+          },
+          () =>
+            trackRun({ record, save, signal: jobSignal }, (trackers, track) =>
+              runPastLimits({ gate: pause, signal: jobSignal, track }, () =>
+                runner(job, { signal: jobSignal, ...trackers }),
+              ),
             ),
-          ),
-      );
-    });
+        );
+      },
+    );
   } finally {
     watcher.close();
   }
