@@ -94,6 +94,11 @@ export interface Outcome {
   readonly failedCheck?: string;
 }
 
+// The agent vendor's plan limit stopped a pass. resetAt is null when the agent gave no time.
+export interface PlanLimit {
+  readonly resetAt: string | null;
+}
+
 export type PassReason = (typeof PASS_REASON)[keyof typeof PASS_REASON];
 
 // What a runner says as an agent pass starts: why, and the prompt the agent gets.
