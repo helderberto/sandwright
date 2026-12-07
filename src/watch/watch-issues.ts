@@ -73,7 +73,11 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
   };
 
   const launchAll = async (state: WatchState<R>): Promise<WatchState<R>> => {
-    const current = await refresh(state);
+    const elsewhere = (await options.onCheck?.()) ?? [];
+    const current = await refresh({
+      ...state,
+      attempts: [...state.attempts, ...elsewhere.map((issue) => ({ issue, ok: true }))],
+    });
     const { head } = current;
     const pulls =
       catchUp === undefined || head === null

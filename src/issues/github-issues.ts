@@ -1,5 +1,6 @@
 import {
   AREA_PREFIX,
+  BLOCKED_LABEL,
   ISSUE_FIELDS,
   LIST_LIMIT,
   PRIORITY,
@@ -71,7 +72,9 @@ const listQueued = async (gh: Exec): Promise<readonly QueuedIssue[]> => {
     await gh(['issue', 'list', '--state', 'open', '--limit', LIST_LIMIT, '--json', ISSUE_FIELDS]),
   );
   return raws
-    .filter((raw) => hasLabel({ raw, label: READY_LABEL }))
+    .filter(
+      (raw) => hasLabel({ raw, label: READY_LABEL }) && !hasLabel({ raw, label: BLOCKED_LABEL }),
+    )
     .map(toQueued)
     .toSorted(inRunOrder);
 };

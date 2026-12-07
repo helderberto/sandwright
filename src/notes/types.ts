@@ -3,6 +3,17 @@ import type { NOTES_MODE } from './constants.ts';
 
 export type NotesMode = (typeof NOTES_MODE)[keyof typeof NOTES_MODE];
 
+export interface IssueComment {
+  readonly login: string;
+  readonly body: string;
+}
+
+// A person's answer to a blocked run's question. Its body is untrusted text, like an issue's.
+export interface BlockedReply {
+  readonly runId: string;
+  readonly reply: { readonly author: string; readonly body: string };
+}
+
 export interface NotesSetup {
   readonly mode: NotesMode;
   readonly tools: { readonly gh: Exec; readonly git: Exec };
