@@ -1,0 +1,121 @@
+import { RUN_STATUS, type RunRecord } from '#/shared';
+import { cantGoOn } from './cant-go-on.ts';
+import { evidenceMarker, NOTES_MODE, runMarker } from './constants.ts';
+import { evidenceComment } from './evidence-comment.ts';
+import { editComment, findComment, postComment, updatePullNotes } from './github-notes.ts';
+import { pullNotes } from './pull-notes.ts';
+import { runningComment } from './running-comment.ts';
+import type { NotesSetup } from './types.ts';
+
+type Save = (record: RunRecord) => Promise<void>;
+
+const COMMIT_LIMIT = '20';
+
+// Posts a run's notes on GitHub from the host: one running comment on the issue, edited in place,
+// the Notes section of its pull request, and an evidence comment when it can't go on.
+// Comment ids and the last text sent live here, so an unchanged note costs no call.
+export const createNotes = (setup: NotesSetup) => {
+  const { mode, tools, secrets } = setup;
+  const onIssue = mode === NOTES_MODE.issueAndPr;
+  const commentIds = new Map<string, string>();
+  const sent = new Map<string, string>();
+
+  const quietly = (work: () => Promise<void>) =>
+    work().catch((error: unknown) => {
+      setup.warn(`notes: ${error instanceof Error ? error.message : String(error)}`);
+    });
+
+  const once = async ({
+    key,
+    text,
+    send,
+  }: {
+    key: string;
+    text: string;
+    send: () => Promise<void>;
+  }) => {
+    if (sent.get(key) === text) {
+      return;
+    }
+    await send();
+    sent.set(key, text);
+  };
+
+  const syncRunning = async ({ record, merged }: { record: RunRecord; merged: boolean }) => {
+    const issue = record.issue?.number;
+    if (!onIssue || issue === undefined || record.status === RUN_STATUS.queued) {
+      return;
+    }
+    const body = runningComment({ record, merged });
+    await once({
+      key: `run:${record.id}`,
+      text: body,
+      send: async () => {
+        const known =
+          commentIds.get(record.id) ??
+          (await findComment({ gh: tools.gh, at: { issue, marker: runMarker(record.id) } }));
+        const id = known ?? (await postComment({ gh: tools.gh, at: { issue, body } }));
+        commentIds.set(record.id, id);
+        if (known !== null) {
+          await editComment({ gh: tools.gh, at: { id, body } });
+        }
+      },
+    });
+  };
+
+  const syncPull = async ({ record, url }: { record: RunRecord; url: string | null }) => {
+    const section = pullNotes({ handoff: record.handoff, reviews: record.reviews, secrets });
+    if (mode === NOTES_MODE.off || url === null || section === '') {
+      return;
+    }
+    await once({
+      key: `pull:${url}`,
+      text: section,
+      send: () => updatePullNotes({ gh: tools.gh, at: { url, section } }),
+    });
+  };
+
+  const commits = async (record: RunRecord) =>
+    (
+      await tools
+        .git([
+          'log',
+          '--format=%h %s',
+          `--max-count=${COMMIT_LIMIT}`,
+          `${record.base?.sha ?? 'HEAD'}..${record.branch}`,
+        ])
+        .catch(() => '')
+    )
+      .split('\n')
+      .filter((line) => line !== '');
+
+  const postEvidence = async (record: RunRecord) => {
+    const issue = record.issue?.number;
+    if (!onIssue || issue === undefined || !cantGoOn(record)) {
+      return;
+    }
+    const marker = evidenceMarker(record.id);
+    if ((await findComment({ gh: tools.gh, at: { issue, marker } })) !== null) {
+      return;
+    }
+    const body = evidenceComment({ record, work: { commits: await commits(record), secrets } });
+    await postComment({ gh: tools.gh, at: { issue, body } });
+  };
+
+  return {
+    // Wraps a run's save: each saved record moves its notes along.
+    track:
+      ({ save, pullOf }: { save: Save; pullOf: (runId: string) => string | null }): Save =>
+      async (record) => {
+        await save(record);
+        await quietly(() => syncRunning({ record, merged: false }));
+        await quietly(() => syncPull({ record, url: pullOf(record.id) }));
+      },
+    // Once the run has landed, or failed to.
+    finish: async ({ record, merged }: { record: RunRecord; merged: boolean }) => {
+      await quietly(() => syncRunning({ record, merged }));
+      await quietly(() => syncPull({ record, url: record.prUrl }));
+      await quietly(() => postEvidence(record));
+    },
+  };
+};
