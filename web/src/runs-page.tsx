@@ -18,35 +18,16 @@ import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { VersionFooter } from '@/components/version-notice';
 import { useAnnouncement } from '@/hooks/use-announcement';
 import { useDashboardShortcuts } from '@/hooks/use-dashboard-shortcuts';
-import type { LiveRuns } from '@/hooks/use-live-runs';
-import type { NotificationSettings } from '@/hooks/use-notification-settings';
 import { useNow } from '@/hooks/use-now';
-import type { Rail } from '@/hooks/use-rail';
 import { useRunPages } from '@/hooks/use-run-pages';
-import type { Connection } from '@/hooks/use-runs';
 import { useToasts } from '@/hooks/use-toasts';
 import { useViewState } from '@/hooks/use-view-state';
 import { createAct, createBulk, createResolve, readCsrfToken } from '@/lib/run-actions';
 import { filterByProject, listProjects, railOrder } from '@/lib/projects';
 import { missingProject } from '@/lib/missing-project';
 import { filterByOrigin } from '@/lib/origins';
-import type { PageSize } from '@/lib/page-runs';
 import { filterRuns, isRunTab, RUN_TABS, tabCounts } from '@/lib/runs';
-import type { ThemePreference } from '@/lib/theme';
-import type { HealthPayload } from '@/lib/types';
-
-export interface RunsPageProps {
-  readonly live: LiveRuns;
-  readonly connection: Connection;
-  readonly health: HealthPayload | null;
-  readonly rail: Rail;
-  readonly theme: {
-    readonly preference: ThemePreference;
-    readonly setPreference: (preference: ThemePreference) => void;
-  };
-  readonly notifications: NotificationSettings;
-  readonly pageSize: PageSize;
-}
+import type { RunsPageProps } from '@/runs-page-props';
 
 export const RunsPage = (props: RunsPageProps) => {
   const { live, connection, health, rail, theme, notifications, pageSize } = props;
@@ -165,6 +146,7 @@ export const RunsPage = (props: RunsPageProps) => {
                       now={now}
                       cursorId={cursorOrRun}
                       missingProject={missing}
+                      batchContext={{ ...rail.machine, onAct }}
                       onOpen={openRun}
                       onReset={() => {
                         changeView({ tab: 'all', query: '', project: null, origin: null });
