@@ -36,11 +36,12 @@ describe('redactRecord', () => {
       startedAt: '2026-12-05T09:31:00.000Z',
       endedAt: null,
     } as const;
+    const fakeToken = ['ghp', 'abcdefghij1234'].join('_');
 
     const redacted = redactRecord({
       record: {
         ...fakeRun(),
-        passes: [{ ...pass, prompt: 'FAIL: token plain-looking-value-123 and ghp_abcdefghij1234' }],
+        passes: [{ ...pass, prompt: `FAIL: token plain-looking-value-123 and ${fakeToken}` }],
       },
       redact: createRedact(['plain-looking-value-123']),
     });
