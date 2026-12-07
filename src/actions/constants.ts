@@ -23,6 +23,7 @@ export const LIVE_STATUSES: readonly string[] = [
 export const ATTENTION_STATUSES: readonly string[] = [
   RUN_STATUS.failed,
   RUN_STATUS.incomplete,
+  RUN_STATUS.blocked,
   RUN_STATUS.stopped,
   RUN_STATUS.interrupted,
 ];

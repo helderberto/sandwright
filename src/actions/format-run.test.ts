@@ -26,6 +26,12 @@ describe('formatRun', () => {
     expect(lines).toContain('Error    Not published: it proposes a change to a guarded path');
   });
 
+  it("names a blocked run's error as what it needs", () => {
+    const lines = formatRun({ ...record, status: 'blocked', error: 'Needs a token.' });
+
+    expect(lines).toContain('Blocked  Needs a token.');
+  });
+
   it('ends with the proposal for a person to apply, as written', () => {
     const lines = formatRun({ ...record, proposal: 'In `ci.yml`, set:\n  timeout-minutes: 30' });
 

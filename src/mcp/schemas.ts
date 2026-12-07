@@ -24,7 +24,7 @@ export const LIST_RUNS_INPUT = {
     .enum([...Object.values(RUN_STATUS), NEEDS_ATTENTION])
     .optional()
     .describe(
-      `Only runs with this status. ${NEEDS_ATTENTION} means what the dashboard's Needs attention shows: the latest run of each task that failed, was incomplete, stopped or interrupted, unless resolved or superseded by a later run that is done.`,
+      `Only runs with this status. ${NEEDS_ATTENTION} means what the dashboard's Needs attention shows: the latest run of each task that failed, was incomplete or blocked, stopped or interrupted, unless resolved or superseded by a later run that is done.`,
     ),
   repo: repo
     .optional()

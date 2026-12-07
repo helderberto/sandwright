@@ -1,3 +1,5 @@
+import { BLOCKED_SIGNAL } from './parse-blocked.ts';
+
 // How much of a failed check's output the agent's next pass gets.
 const OUTPUT_LINES = 120;
 
@@ -60,6 +62,14 @@ export const checksPrompt = ({ task, checks }: { task: string; checks: readonly 
     'Never wait on a background command without printing progress.',
     '',
     `Build a fake secret in tests from parts, such as ${FAKE_SECRET}. Never write it whole.`,
+    '',
+    '## If you are blocked',
+    '',
+    "When you can't finish for a reason you can't fix, commit what you have,",
+    `print \`${BLOCKED_SIGNAL}\` followed by one or two sentences saying what you need, and stop.`,
+    'Such as: a check fails the same way on the default branch, the task is unclear,',
+    'or it needs a decision or access only a person has. The run ends as blocked, for a person.',
+    'Never use it to skip work you can do, or because the work is hard or slow.',
     '',
   ].join('\n');
 

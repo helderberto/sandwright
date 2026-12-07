@@ -15,20 +15,21 @@ describe('filterRuns', () => {
     { ...record, id: 'e', brief: 'e.md', status: 'done', error: 'Not published: gh failed' },
     { ...record, id: 'f', brief: 'f.md', status: 'stopped' },
     { ...record, id: 'g', brief: 'g.md', status: 'running' },
+    { ...record, id: 'h', brief: 'h.md', status: 'blocked', error: 'Needs a token.' },
   ];
   const ids = (input: Omit<Parameters<typeof filterRuns>[0], 'triage'>) =>
     filterRuns({ ...input, triage: triageRuns({ runs: input.runs }) }).map(({ id }) => id);
 
   it('keeps every run without filters', () => {
-    expect(ids({ runs })).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g']);
+    expect(ids({ runs })).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']);
   });
 
   it('keeps runs with the status given', () => {
     expect(ids({ runs, status: 'done' })).toEqual(['b', 'e']);
   });
 
-  it('reads needs_attention as the dashboard does: failed, incomplete, interrupted or stopped', () => {
-    expect(ids({ runs, status: 'needs_attention' })).toEqual(['a', 'c', 'd', 'f']);
+  it('reads needs_attention as the dashboard does: failed, incomplete, blocked, interrupted or stopped', () => {
+    expect(ids({ runs, status: 'needs_attention' })).toEqual(['a', 'c', 'd', 'f', 'h']);
   });
 
   it('keeps one run a task in needs_attention, and drops a run a later one superseded', () => {

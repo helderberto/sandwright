@@ -1,4 +1,4 @@
-import { redact, shortRunId, statusLabel, type RunRecord } from '#/shared';
+import { redact, RUN_STATUS, shortRunId, statusLabel, type RunRecord } from '#/shared';
 
 const row = ({ term, value }: { term: string; value: string | number | null }) =>
   value === null ? [] : [`${term.padEnd(8)} ${value}`];
@@ -24,7 +24,7 @@ export const formatRun = (record: RunRecord): readonly string[] => [
   ...row({ term: 'Branch', value: record.branch }),
   ...row({ term: 'Commits', value: record.commits }),
   ...row({ term: 'PR', value: record.prUrl }),
-  ...row({ term: 'Error', value: record.error }),
+  ...row({ term: record.status === RUN_STATUS.blocked ? 'Blocked' : 'Error', value: record.error }),
   ...note(record),
   ...(record.proposal === null
     ? []

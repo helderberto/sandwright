@@ -5,27 +5,22 @@ import {
   type Outcome,
   type PassReason,
   type Review,
-  type ReviewFinding,
   type PassEndReason,
   type TrackPass,
   type TrackPassEnd,
   type TrackReview,
-  type Earlier,
-  type RunNote,
   type Usage,
 } from '#/shared';
 import { checksPrompt, failedCheckLines, failureOutput, type Failure } from './checks-prompt.ts';
 import { earlierLines } from './earlier-lines.ts';
 import { carryOnPrompt, contextLines, HANDOFF_CAP, withNoteAsk } from './handoff-prompt.ts';
+import { REVIEW_ROUNDS } from './constants.ts';
 import { commandFailed, failFirstResult, notFailingFirst, secretFound } from './find-failure.ts';
 import { parseReview } from './parse-review.ts';
 import { withPersonNote } from './person-note.ts';
 import { findingsLines } from './review-prompt.ts';
 import { addUsage } from './sum-usage.ts';
-import type { CheckSession } from './types.ts';
-
-// Review rounds before a run that still has findings goes to you.
-export const REVIEW_ROUNDS = 2;
+import type { CheckSession, ChecksRun } from './types.ts';
 
 export const runWithChecks = ({
   session,
@@ -38,22 +33,7 @@ export const runWithChecks = ({
   trackPass: TrackPass;
   trackPassEnd: TrackPassEnd;
   trackReview: TrackReview;
-  run: {
-    task: string;
-    checks: readonly string[];
-    maxIterations: number;
-    secrets: readonly string[];
-    review: boolean;
-    // Absent means off.
-    failFirst?: boolean;
-    findings?: readonly ReviewFinding[];
-    // A context limit is set: a pass past it hands off to a fresh agent.
-    handoff?: boolean;
-    // What the run or attempt before this one left, for the first pass.
-    earlier?: Earlier;
-    // The note sandwright continue gave, for the first pass only.
-    note?: RunNote;
-  };
+  run: ChecksRun;
 }): Promise<Outcome> => {
   const reviewed = (reviews: readonly Review[]) => (run.review ? { reviews } : {});
   const asked = (prompt: string) => withNoteAsk({ prompt, limit: run.handoff === true });
@@ -107,6 +87,10 @@ export const runWithChecks = ({
     };
     const latest = result.proposal ?? proposal;
     const remaining = left - result.iterations;
+    if (typeof result.blocked === 'string') {
+      await end({ ended: PASS_END.blocked });
+      return { ...counted, completed: false, blocked: result.blocked };
+    }
     if (result.handoff === true) {
       await end({ ended: PASS_END.handoff });
       if (handoffs >= HANDOFF_CAP || remaining < 1) {

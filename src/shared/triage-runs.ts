@@ -11,6 +11,7 @@ export type TriageRecord = Pick<
 const ENDED_SHORT: readonly RunStatus[] = [
   RUN_STATUS.failed,
   RUN_STATUS.incomplete,
+  RUN_STATUS.blocked,
   RUN_STATUS.stopped,
   RUN_STATUS.interrupted,
 ];

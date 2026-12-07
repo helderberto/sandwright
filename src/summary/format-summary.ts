@@ -13,7 +13,10 @@ const status = (outcome: Outcome | Error) => {
   if (outcome instanceof Error) {
     return 'failed';
   }
-  return outcome.completed ? 'done' : 'incomplete';
+  if (outcome.completed) {
+    return 'done';
+  }
+  return outcome.blocked === undefined ? 'incomplete' : 'blocked';
 };
 
 interface Known {
@@ -33,6 +36,9 @@ const detail = ({ outcome, known }: { outcome: Outcome | Error; known: Known }) 
     return explained({ error: outcome, known });
   }
   const commits = `${outcome.commits} ${outcome.commits === 1 ? 'commit' : 'commits'}`;
+  if (outcome.blocked !== undefined) {
+    return `${commits}, blocked: ${outcome.blocked}`;
+  }
   if (outcome.reviewNotPassed === true) {
     return `${commits}, review not passed`;
   }

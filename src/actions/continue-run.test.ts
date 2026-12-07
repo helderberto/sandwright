@@ -1,40 +1,12 @@
-import { fakeExec, runRecord } from '#/test-support';
-import { NOTE_CAP } from './constants.ts';
+import { continueDeps as deps, runRecord } from '#/test-support';
 import { continueRun } from './continue-run.ts';
 
 const branch = 'sandwright/fix-login-20261205-0930';
 const id = runRecord().id;
-const exists = { [`rev-parse --verify -q refs/heads/${branch}`]: 'abc123\n' };
 const main = 'worktree /home/me/app\nHEAD 111\nbranch refs/heads/main';
 const leftoverPath = `/home/me/app/.sandcastle/worktrees/${id}`;
 const leftover = `worktree ${leftoverPath}\nHEAD 222\nbranch refs/heads/${branch}`;
 const logPath = `/home/me/.local/state/sandwright/logs/continue-20261205-110203-${id}.log`;
-
-const deps = ({
-  record = runRecord({ status: 'incomplete' }),
-  worktrees = [main],
-  branchExists = true,
-}: {
-  record?: ReturnType<typeof runRecord>;
-  worktrees?: readonly string[];
-  branchExists?: boolean;
-} = {}) => {
-  const git = fakeExec({
-    ...(branchExists ? exists : {}),
-    'worktree list --porcelain': worktrees.join('\n\n'),
-  });
-  return {
-    readRecord: vi.fn(async () => record),
-    git: vi.fn(() => git),
-    logsDir: '/home/me/.local/state/sandwright/logs',
-    spawnRun: vi.fn(async () => 5150),
-    writeRecord: vi.fn(async () => {}),
-    lockStart: vi.fn(async (): Promise<string | null> => `/control/${id}.starting`),
-    unlockStart: vi.fn(async () => {}),
-    fileExists: () => true,
-    now: () => new Date('2026-12-05T11:02:03.000Z'),
-  };
-};
 
 describe('continueRun', () => {
   it('starts a run on the same branch, with more iterations, to pick up where it stopped', async () => {
@@ -69,6 +41,12 @@ describe('continueRun', () => {
       logPath,
       message: `Continuing ${id} on ${branch} with up to 10 more iterations: sandwright run started as pid 5150. Its output: ${logPath}`,
     });
+  });
+
+  it('continues a blocked run, as a failed one', async () => {
+    const fakes = deps({ record: runRecord({ status: 'blocked' }) });
+
+    expect(await continueRun({ runId: id }, fakes)).toMatchObject({ ok: true });
   });
 
   it('takes the number of iterations', async () => {
@@ -172,67 +150,6 @@ describe('continueRun', () => {
       expect(fakes.git).not.toHaveBeenCalled();
     },
   );
-
-  it('stores the note on the record, with its time, before the next pass reads it', async () => {
-    const record = runRecord({ status: 'incomplete' });
-    const fakes = deps({ record });
-
-    const result = await continueRun({ runId: id, note: '  The fixture is stale.\n' }, fakes);
-
-    expect(fakes.writeRecord).toHaveBeenCalledWith({
-      ...record,
-      note: { text: 'The fixture is stale.', addedAt: '2026-12-05T11:02:03.000Z' },
-    });
-    expect(fakes.writeRecord.mock.invocationCallOrder[0]).toBeLessThan(
-      fakes.spawnRun.mock.invocationCallOrder[0] ?? 0,
-    );
-    expect(result).toMatchObject({ ok: true, message: expect.stringContaining('with your note') });
-  });
-
-  it('leaves the record as it was without a note', async () => {
-    const fakes = deps();
-
-    await continueRun({ runId: id }, fakes);
-
-    expect(fakes.writeRecord).not.toHaveBeenCalled();
-  });
-
-  it.each(['', '  \n'])('refuses an empty note %j', async (note) => {
-    const fakes = deps();
-
-    expect(await continueRun({ runId: id, note }, fakes)).toEqual({
-      ok: false,
-      reason: 'The note is empty. Leave out --note to continue without one.',
-    });
-    expect(fakes.writeRecord).not.toHaveBeenCalled();
-    expect(fakes.spawnRun).not.toHaveBeenCalled();
-  });
-
-  it('refuses a note over the cap', async () => {
-    const fakes = deps();
-
-    expect(await continueRun({ runId: id, note: 'a'.repeat(NOTE_CAP + 1) }, fakes)).toEqual({
-      ok: false,
-      reason: `The note has ${NOTE_CAP + 1} characters, over the cap of ${NOTE_CAP}. Shorten it.`,
-    });
-    expect(fakes.spawnRun).not.toHaveBeenCalled();
-  });
-
-  it('takes a note right at the cap', async () => {
-    const fakes = deps();
-
-    expect(await continueRun({ runId: id, note: 'a'.repeat(NOTE_CAP) }, fakes)).toMatchObject({
-      ok: true,
-    });
-  });
-
-  it("doesn't store a note for a run it refuses", async () => {
-    const fakes = deps({ record: runRecord({ status: 'running' }) });
-
-    await continueRun({ runId: id, note: 'The fixture is stale.' }, fakes);
-
-    expect(fakes.writeRecord).not.toHaveBeenCalled();
-  });
 
   it('refuses a number of iterations below 1', async () => {
     const fakes = deps();

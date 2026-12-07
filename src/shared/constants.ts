@@ -37,6 +37,8 @@ export const RUN_STATUS = {
   paused: 'paused',
   done: 'done',
   incomplete: 'incomplete',
+  // The agent said it can't finish without a person, and why.
+  blocked: 'blocked',
   failed: 'failed',
   stopped: 'stopped',
   interrupted: 'interrupted',
@@ -65,12 +67,14 @@ export const PASS_REASON = {
   handoff: 'handoff',
 } as const;
 
-// Why a pass ended: the agent said done, a check failed, its context filled, or its passes ran out.
+// Why a pass ended: the agent said done, a check failed, its context filled, its passes ran out,
+// or the agent said it was blocked.
 export const PASS_END = {
   done: 'done',
   checkFailed: 'check-failed',
   handoff: 'handoff',
   outOfPasses: 'out-of-passes',
+  blocked: 'blocked',
 } as const;
 
 // The run's handoff note, in its worktree. Agents commit it; sandwright drops it before a merge.
@@ -88,6 +92,7 @@ export const EARLIER_END = {
   stopped: 'stopped',
   failed: 'failed',
   done: 'done',
+  blocked: 'blocked',
 } as const;
 
 export const REVIEW_VERDICT = { approve: 'approve', changes: 'changes' } as const;

@@ -104,7 +104,7 @@ Every tool only reads. Each answers with text for the agent and the same data as
 
 Each `id` takes a run id, its short id, or a prefix that matches one run. A prefix that matches several runs answers with the matches.
 
-`needs_attention` lists what the dashboard's Needs attention does: the latest run of each task that failed, was `incomplete`, `stopped` or `interrupted`, unless it's resolved or a later run of the task is done. [Needs attention](./dashboard.md#needs-attention) explains the rule.
+`needs_attention` lists what the dashboard's Needs attention does: the latest run of each task that failed, was `incomplete`, `blocked`, `stopped` or `interrupted`, unless it's resolved or a later run of the task is done. [Needs attention](./dashboard.md#needs-attention) explains the rule.
 
 `doctor` checks the repo the agent started the server in, when it's a git repo, unless you give another.
 

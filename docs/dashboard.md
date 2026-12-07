@@ -186,6 +186,7 @@ Back and Forward move through views. Choosing a project, tab or summary window, 
 | Paused | the agent's plan limit stopped it. It resumes on its branch when the limit resets, as [Pause at the plan limit](./commands-and-runs.md#pause-at-the-plan-limit) explains |
 | Done | the agent printed the completion signal |
 | Incomplete | it reached `--iterations` before finishing |
+| Blocked | the agent printed `<blocked>`: it can't finish without a person. The row shows its reason, such as "npm test fails the same way on main". Give it what it asks for, then continue it |
 | Failed | the run hit an error, such as the sandbox failing to start |
 | Stopped | Ctrl-C, `sandwright stop`, or the batch's time budget stopped it ("Budget exceeded"), and its branch was kept |
 | Interrupted | its `sandwright run` process died without recording an end, as when the machine sleeps or a terminal closes |
@@ -211,7 +212,7 @@ Pushing, opening the pull request and merging happen after the run ends, so they
 
 Runs started before this version show no phase.
 
-Failed, incomplete, stopped and interrupted runs count as **needs attention**, until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
+Failed, incomplete, blocked, stopped and interrupted runs count as **needs attention**, until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
 
 ### What an error means
 
@@ -234,13 +235,13 @@ An error the table doesn't know shows as written, with Retry as its action.
 
 Needs attention shows each task once, so it lists only what needs you. A task is an issue, or a brief, in one repo. A retry, a continue or a resume is another try at the same task.
 
-- **Only the latest try.** A task's latest run needs attention when it failed, was incomplete, stopped or was interrupted, and isn't resolved. Its row says how many tries came before, as in "3 earlier tries". Its drawer lists them under **Earlier tries**, each with its outcome and time, and opens one on click.
+- **Only the latest try.** A task's latest run needs attention when it failed, was incomplete or blocked, stopped or was interrupted, and isn't resolved. Its row says how many tries came before, as in "3 earlier tries". Its drawer lists them under **Earlier tries**, each with its outcome and time, and opens one on click.
 - **Superseded runs leave on their own.** A run is superseded once a later run of its task is done, or once its issue is known to be closed. It no longer needs attention, and shows in All and Finished with a **Superseded** badge. Its drawer links what replaced it: that run, and its pull request when it has one.
 - **A task with a run still going** has nothing in Needs attention. Its earlier tries wait for that run to end.
 
 ```mermaid
 flowchart TD
-    run["A run that failed, was incomplete, stopped or interrupted"] --> resolved{Resolved?}
+    run["A run that failed, was incomplete or blocked, stopped or interrupted"] --> resolved{Resolved?}
     resolved -- yes --> out[Not in Needs attention]
     resolved -- no --> done{"A later run of its task is done,<br/>or its issue is closed?"}
     done -- yes --> superseded["Superseded: in All and Finished, marked"]
