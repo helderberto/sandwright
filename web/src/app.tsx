@@ -29,7 +29,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useToasts } from '@/hooks/use-toasts';
 import { useViewState } from '@/hooks/use-view-state';
 import { attentionCount } from '@/lib/notify';
-import { createResolve, readCsrfToken } from '@/lib/run-actions';
+import { createAct, createBulk, createResolve, readCsrfToken } from '@/lib/run-actions';
 import { filterByProject, listProjects, projectsFrom } from '@/lib/projects';
 import { filterRuns, groupByBatch, isRunTab, repoName, RUN_TABS, tabCounts } from '@/lib/runs';
 import { toQuery } from '@/lib/view-state';
@@ -40,7 +40,10 @@ export const App = () => {
   const theme = useTheme();
   const notifications = useNotificationSettings();
   const toaster = useToasts();
-  const onResolve = createResolve({ token: readCsrfToken(), show: toaster.show });
+  const writer = { token: readCsrfToken(), show: toaster.show };
+  const onResolve = createResolve(writer);
+  const onAct = createAct(writer);
+  const onBulk = createBulk(writer);
   const [view, changeView] = useViewState();
   const { tab, query, project } = view;
   const wide = useMediaQuery(WIDE_QUERY);
@@ -102,6 +105,8 @@ export const App = () => {
     },
     setHelpOpen,
     announce,
+    act: onAct,
+    resolve: onResolve,
   });
 
   return (
@@ -143,6 +148,7 @@ export const App = () => {
                       runs={filterRuns(projectRuns ?? [], { tab: value, query })}
                       onOpen={openRun}
                       onResolve={onResolve}
+                      onBulk={onBulk}
                     />
                   ) : null}
                   {runs === null ? (
@@ -184,6 +190,7 @@ export const App = () => {
           changeView({ run: null });
         }}
         onResolve={onResolve}
+        onAct={onAct}
       />
       <Toasts toasts={toaster.toasts} onDismiss={toaster.dismiss} />
     </TooltipProvider>

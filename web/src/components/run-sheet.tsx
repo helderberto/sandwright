@@ -10,12 +10,13 @@ import {
 } from '@/components/ui/sheet';
 import { useRunLog } from '@/hooks/use-run-log';
 import { useRunWork } from '@/hooks/use-run-work';
-import type { ResolveRuns } from '@/lib/run-actions';
+import type { ActOnRun, ResolveRuns } from '@/lib/run-actions';
 import { repoName, runTitle } from '@/lib/runs';
 import type { RunRecord } from '@/lib/types';
 
 import { LogViewer } from './log-viewer';
 import { ResolvedBadge, ResolvedReason } from './resolved-badge';
+import { RunActionBar } from './run-action-bar';
 import { RunBatch } from './run-batch';
 import { RunDetails } from './run-details';
 import { RunFailure } from './run-failure';
@@ -36,16 +37,19 @@ const RunBody = ({
   follow,
   onFollowChange,
   onResolve,
+  onAct,
 }: {
   readonly run: RunRecord;
   readonly now: number;
   readonly follow: boolean;
   readonly onFollowChange: (follow: boolean) => void;
   readonly onResolve: ResolveRuns | null;
+  readonly onAct: ActOnRun | null;
 }) => {
   const log = useRunLog({ id: run.id, live: run.status === 'running' });
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-4 pb-6 sm:px-6">
+      <RunActionBar run={run} onAct={onAct} />
       <RunFailure run={run} lines={log.lines ?? []} />
       <RunResolve run={run} onResolve={onResolve} />
       <ResolvedReason run={run} className="text-sm" />
@@ -67,6 +71,7 @@ export const RunSheet = ({
   onFollowChange,
   onClose,
   onResolve = null,
+  onAct = null,
 }: {
   readonly run: RunRecord | null;
   readonly open: boolean;
@@ -75,6 +80,7 @@ export const RunSheet = ({
   readonly onFollowChange: (follow: boolean) => void;
   readonly onClose: () => void;
   readonly onResolve?: ResolveRuns | null;
+  readonly onAct?: ActOnRun | null;
 }) => (
   <Sheet
     open={open && run !== null}
@@ -116,6 +122,7 @@ export const RunSheet = ({
           follow={follow}
           onFollowChange={onFollowChange}
           onResolve={onResolve}
+          onAct={onAct}
         />
       </SheetContent>
     )}

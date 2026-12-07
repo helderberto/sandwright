@@ -31,6 +31,7 @@ const start = async (tempDir: string, overrides: Partial<DashboardOptions> = {})
     version: '9.9.9',
     runsDir: join(tempDir, 'runs'),
     logsDir: join(tempDir, 'logs'),
+    controlDir: join(tempDir, 'control'),
     distDir: join(tempDir, 'dist'),
     ...overrides,
   });

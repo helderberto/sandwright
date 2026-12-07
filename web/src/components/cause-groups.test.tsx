@@ -59,7 +59,43 @@ describe('CauseGroups', () => {
     await user.type(screen.getByLabelText('Reason (optional)'), 'fixed in 0.10.1');
     await user.click(screen.getByRole('button', { name: 'Resolve all 2' }));
 
+    expect(screen.getByRole('group', { name: 'Resolve 2 runs?' })).toBeInTheDocument();
+    expect(onResolve).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
     expect(onResolve).toHaveBeenCalledWith(['a', 'b'], 'fixed in 0.10.1');
+  });
+
+  it.each([
+    ['Retry all 2', 'Retry 2 runs?', 'retry'],
+    [
+      'Discard all 2',
+      'Discard 2 runs? Their branches and unmerged commits are deleted.',
+      'discard',
+    ],
+  ] as const)('%s, once the count is confirmed', async (label, question, action) => {
+    const onBulk = vi.fn().mockResolvedValue(undefined);
+    const group = [
+      ...runs,
+      { ...failed('d', 'promptArgs missing for #21'), allowedActions: ['resolve' as const] },
+    ];
+    const { user } = render(<CauseGroups runs={group} onOpen={() => undefined} onBulk={onBulk} />);
+
+    await user.click(screen.getByRole('button', { name: label }));
+
+    expect(screen.getByRole('group', { name: question })).toBeInTheDocument();
+    expect(onBulk).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    expect(onBulk).toHaveBeenCalledWith({ action, ids: ['a', 'b'] });
+  });
+
+  it('offers no Retry all or Discard all when the dashboard cannot write', () => {
+    render(<CauseGroups runs={runs} onOpen={() => undefined} />);
+
+    expect(screen.queryByRole('button', { name: /Retry all|Discard all/ })).toBeNull();
   });
 
   it('offers no Resolve all when the dashboard cannot write', () => {
