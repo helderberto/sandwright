@@ -55,10 +55,10 @@
   --status-running-dot: light-dark(var(--clay), #e88a62);
   --status-queued: light-dark(var(--stone), #b3a797);
   --status-done: light-dark(var(--moss), #95b987);
-  --status-incomplete: light-dark(#8a5a12, #dcab5e);
+  --status-incomplete: light-dark(#9a4f0e, #e6a050);
   --status-failed: light-dark(#b3261e, #f28b7f);
   --status-stopped: light-dark(#5b5f6b, #a9adba);
-  --status-interrupted: light-dark(#6a4f7a, #c3a6d6);
+  --status-interrupted: light-dark(#7a5d2a, #d2b07a);
 }
 
 :root.light {
@@ -136,7 +136,7 @@
 
   html {
     -webkit-text-size-adjust: 100%;
-    accent-color: var(--primary);
+    accent-color: var(--foreground);
     caret-color: var(--primary);
     scrollbar-color: var(--input) transparent;
   }

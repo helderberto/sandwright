@@ -4,7 +4,7 @@ import { runTitle } from '@/lib/runs';
 import { cn } from '@/lib/utils';
 
 const VERDICT_STYLES: Readonly<Record<ReviewState, string>> = {
-  reviewing: 'text-status-running',
+  reviewing: 'text-foreground',
   approved: 'text-status-done',
   changes: 'text-status-incomplete',
   notPassed: 'text-status-failed',

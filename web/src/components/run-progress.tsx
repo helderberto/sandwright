@@ -26,7 +26,7 @@ const Running = ({ run, now }: { readonly run: RunRecord; readonly now: number }
   }
   return (
     <>
-      <p className="mt-1 text-xs text-status-running tabular-nums">
+      <p className="mt-1 text-xs text-foreground tabular-nums">
         {parts.flatMap((part, i) => (i === 0 ? [part] : [' · ', part]))}
       </p>
       {showActivity ? (

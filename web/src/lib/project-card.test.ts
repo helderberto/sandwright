@@ -132,6 +132,10 @@ describe('badge', () => {
     expect(BADGE_COLORS).toContain(badgeColor('/code/api'));
   });
 
+  it('never paints a repo badge in Clay', () => {
+    expect(BADGE_COLORS.join(' ')).not.toMatch(/primary|status-running/);
+  });
+
   it('spreads paths over the palette', () => {
     const colors = new Set(['/a', '/b', '/c', '/d', '/e', '/f', '/g', '/h'].map(badgeColor));
     expect(colors.size).toBeGreaterThan(1);
