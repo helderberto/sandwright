@@ -16,7 +16,7 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
 ### What's on the page
 
 - **The summary** counts runs that are running, queued, done, and need attention. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, and what the runs needing attention are.
-- **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one. While a run is running, it also shows which agent pass it's on, as in "pass 2 of 10", out of its `--iterations`.
+- **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one. While a run is running, it also shows its phase and, while the agent works, its latest step, as [Phases](#phases) explains. A queued run says what it waits for.
 - **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues.
 - **The projects sidebar**, or **the Project menu** on a narrow screen, shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path. A link to a repo with no runs says so, with a link to all projects.
 - **A run's drawer** opens on click. It shows what you need to judge the run:
@@ -37,7 +37,8 @@ It never publishes a run. On this machine only, it can stop, retry, continue, di
   - **Work so far:** each commit's subject, and the files changed and lines added and removed, against the branch the run started from. It refreshes while the run is running.
   - **Batch:** the run's place in its batch, as in "2 of 8", whether it merges when its checks pass or waits for review, the batch's budget left, and the run it retries or continues.
   - **Details:** its branch, repo, brief and log paths, model, times and process, and the tokens its agent used, when the agent reports them.
-  - **Passes:** each time the agent was started, with why: the first pass, a check that failed, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output. Prompts are masked like the log.
+  - **Phases:** each phase the run went through, and how long it took.
+$1 each time the agent was started, with why: the first pass, a check that failed, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output. Prompts are masked like the log.
   - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read. A finished run has no Follow switch, and one with no log says "No log: the run failed before its agent started".
 - **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Retry all**, **Resolve all** and **Discard all** act on every run of the group that allows it, after you confirm the count, as in "Retry 3 runs?". Resolve all takes one optional reason. Discard all deletes without listing the commits first.
 - **Each action shows its result** in a toast at the bottom right. A refusal, such as resolving a run that's already resolved, shows its reason and stays until you dismiss it.
@@ -65,7 +66,7 @@ Back and Forward move through views. Choosing a project or tab, or opening or cl
 
 | Status | Means |
 |---|---|
-| Queued | waiting for a free slot under `--parallel` |
+| Queued | waiting for a free slot: "waiting for a slot (2 of 2 running in this batch)" under `--parallel`, or "waiting for the machine cap (3 of 3 agents)" under `maxAgents` |
 | Running | an agent is working in its sandbox |
 | Paused | the agent's plan limit stopped it. It resumes on its branch when the limit resets, as [Pause at the plan limit](./commands-and-runs.md#pause-at-the-plan-limit) explains |
 | Done | the agent printed the completion signal |
@@ -75,6 +76,24 @@ Back and Forward move through views. Choosing a project or tab, or opening or cl
 | Interrupted | its `sandwright run` process died without recording an end, as when the machine sleeps or a terminal closes |
 
 While the plan limit pauses runs, a banner over the list says how many and when they resume: "Claude plan limit reached. 6 runs paused, resuming at 18:00". Paused runs show under Running, and never count as needing attention.
+
+### Phases
+
+A running run shows its phase next to Running. Phases are part of Running, not statuses, so the tabs and counts don't change.
+
+| Phase | Shows |
+|---|---|
+| Setting up | creating the worktree, copying files such as `node_modules`, and running the setup commands |
+| Working | the agent's pass, as in "pass 2 of 10", and its latest step, such as "Editing src/x.ts" or "Running pnpm test" |
+| Checking | the check running, as in "npm test, 2 of 3" |
+
+When the agent has printed nothing for 5 minutes, the row says "quiet for 7m". Past half the idle limit of 30 minutes, it turns to the warning colour and says when the run fails: "quiet for 16m, fails at 30m".
+
+`sandwright runs` and `sandwright status` show the phase as `running (checking)`, and the MCP server's run lists add the agent's latest step.
+
+Pushing, opening the pull request and merging happen after the run ends, so they have no phase.
+
+Runs started before this version show no phase.
 
 Failed, incomplete, stopped and interrupted runs count as **needs attention**, until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
 

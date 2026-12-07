@@ -1,4 +1,4 @@
-import type { RunRecord } from '#/shared';
+import { statusLabel, type RunRecord } from '#/shared';
 import {
   ATTENTION,
   ATTENTION_MARK,
@@ -43,7 +43,7 @@ const time = ({ record, now }: { record: RunRecord; now: Date }) => {
 const needsAttention = (record: RunRecord) => ATTENTION.includes(record.status);
 
 const toRow = ({ record, now }: { record: RunRecord; now: Date }): Row => ({
-  status: `${needsAttention(record) ? ATTENTION_MARK : ' '} ${record.status}`,
+  status: `${needsAttention(record) ? ATTENTION_MARK : ' '} ${statusLabel(record)}`,
   task: record.issue === null ? record.name : `#${record.issue.number}`,
   repo: record.repo.split(/[\\/]/).findLast((part) => part !== '') ?? record.repo,
   branch: record.branch,

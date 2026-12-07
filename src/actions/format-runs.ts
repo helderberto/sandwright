@@ -1,4 +1,4 @@
-import { triageRuns, type RunRecord, type RunTriage } from '#/shared';
+import { statusLabel, triageRuns, type RunRecord, type RunTriage } from '#/shared';
 import { allowedActions } from './allowed-actions.ts';
 
 const MINUTE = 60 * 1000;
@@ -35,7 +35,7 @@ const statusText = ({ record, triage }: TriagedRecord) => {
   if (record.resolvedAt !== null) {
     return 'resolved';
   }
-  return (triage?.supersededBy ?? null) === null ? record.status : 'superseded';
+  return (triage?.supersededBy ?? null) === null ? statusLabel(record) : 'superseded';
 };
 
 const table = (rows: readonly (readonly string[])[]) => {

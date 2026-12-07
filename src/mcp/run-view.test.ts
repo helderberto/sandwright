@@ -76,6 +76,8 @@ describe('runSummary', () => {
       commits: 2,
       error: null,
       prUrl: null,
+      phase: null,
+      activity: null,
       earlierTries: 0,
       supersededBy: null,
     });
@@ -102,6 +104,29 @@ describe('formatRun', () => {
         '- sandwright-fix-login-s1 [failed] fix-login (issue #42: Sort) · repo app · branch sandwright/fix-login-s1 · claude-opus-5-5 · queued 2026-12-05T01:00:00.000Z · finished 2026-12-05T01:30:00.000Z · 2 commits',
         '  error: Budget exceeded',
         '  pr: https://github.com/me/app/pull/9',
+      ].join('\n'),
+    );
+  });
+
+  it("shows a running run's phase, and what its agent is doing now", () => {
+    const text = formatRun(
+      runSummary(
+        {
+          ...record,
+          status: 'running',
+          finishedAt: null,
+          commits: null,
+          phase: 'working',
+          activity: 'Editing src/x.ts',
+        },
+        ALONE,
+      ),
+    );
+
+    expect(text).toBe(
+      [
+        '- sandwright-fix-login-s1 [running (working)] fix-login · repo app · branch sandwright/fix-login-s1 · claude-opus-5-5 · queued 2026-12-05T01:00:00.000Z',
+        '  now: Editing src/x.ts',
       ].join('\n'),
     );
   });

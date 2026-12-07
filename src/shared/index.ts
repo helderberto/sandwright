@@ -1,10 +1,12 @@
 export {
   BRANCH_PREFIX,
   PASS_REASON,
+  RUN_PHASE,
   RUN_STATUS,
   SANDBOX,
   SANDBOXES,
   SECRET_PATTERN,
+  WAIT_REASON,
 } from './constants.ts';
 export { createRedact } from './create-redact.ts';
 export { findSecret } from './find-secret.ts';
@@ -13,9 +15,11 @@ export { isSandwrightBranch } from './is-sandwright-branch.ts';
 export { PlanLimitError } from './plan-limit-error.ts';
 export { redact } from './redact.ts';
 export { redactRecord } from './redact-record.ts';
+export { statusLabel } from './status-label.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
 export type {
   Asker,
+  CheckStart,
   CliArgs,
   EarlierTry,
   IssueRef,
@@ -36,12 +40,17 @@ export type {
   Supersession,
   RunContext,
   RunPass,
+  RunPhase,
+  RunPhaseEntry,
   RunPlan,
   RunRecord,
+  RunWait,
   Usage,
   RunStatus,
   SandboxKind,
   SetupPaths,
   ToolchainAccess,
+  TrackActivity,
+  TrackCheck,
   TrackPass,
 } from './types.ts';

@@ -138,7 +138,10 @@ describe('runJobs', () => {
 
     expect(runner).toHaveBeenCalledTimes(1);
     expect(tracked[1]).toMatchObject({ record: { status: 'stopped', startedAt: null } });
-    expect(saved.filter(({ id }) => id === 'sandwright-later-20261205-0930')).toHaveLength(1);
+    expect(saved.filter(({ id }) => id === 'sandwright-later-20261205-0930')).toMatchObject([
+      { status: 'queued', waitingFor: { reason: 'parallel', limit: 1 } },
+      { status: 'stopped', waitingFor: null },
+    ]);
   });
 
   it('ends a whole batch as stopped when every run has a request, like stop --batch', async ({
@@ -201,10 +204,14 @@ describe('runJobs', () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(runner).not.toHaveBeenCalled();
     await rm(otherBatch);
-    const { tracked } = await run;
+    const { tracked, saved } = await run;
 
     expect(runner).toHaveBeenCalledOnce();
     expect(tracked[0]).toMatchObject({ record: { status: 'done' } });
+    expect(saved[0]).toMatchObject({
+      status: 'queued',
+      waitingFor: { reason: 'machine', limit: 1 },
+    });
     await expect(readdir(tempDir)).resolves.not.toContain('0.json');
   });
 });

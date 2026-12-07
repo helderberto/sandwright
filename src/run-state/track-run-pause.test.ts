@@ -22,7 +22,7 @@ describe('trackRun, paused at a plan limit', () => {
 
     await trackRun(
       { record, save, signal: new AbortController().signal, now: clock() },
-      async (trackPass, pause) => {
+      async ({ trackPass }, pause) => {
         await trackPass({ reason: 'first', prompt: 'Fix the login.' }, limit).catch(() => {});
         await pause.paused('2026-12-05T18:00:00.000Z');
         expect(save).toHaveBeenLastCalledWith(

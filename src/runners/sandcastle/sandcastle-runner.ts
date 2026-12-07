@@ -7,6 +7,7 @@ import { asPlanLimit } from './claude-plan-limit.ts';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
 import { runWithChecks } from './run-with-checks.ts';
+import { streamLogging } from './stream-logging.ts';
 import { sumUsage } from './sum-usage.ts';
 
 export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<
@@ -146,7 +147,7 @@ const runChecked = async ({
             prompt,
             maxIterations,
             name: job.name,
-            logging: options.run.logging,
+            logging: streamLogging({ job, trackActivity: context.trackActivity }),
             idleTimeoutSeconds: options.run.idleTimeoutSeconds,
             signal,
           });
@@ -158,6 +159,11 @@ const runChecked = async ({
           };
         },
         exec: async (command) => {
+          await context.trackCheck({
+            command,
+            number: job.checks.indexOf(command) + 1,
+            total: job.checks.length,
+          });
           await log({ job, text: `\nsandwright: check: ${command}\n` });
           const result = await abortable({ signal, work: session.exec(command) });
           const output = `${result.stdout}${result.stderr}`;
@@ -197,6 +203,7 @@ const runJob = async ({
     run({
       ...options.run,
       agent: claudeCode(job.model, options.agent),
+      logging: streamLogging({ job, trackActivity: context.trackActivity }),
       sandbox,
       signal: context.signal,
     }),

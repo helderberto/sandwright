@@ -45,3 +45,16 @@ export const PASS_REASON = {
   checkFailed: 'check-failed',
   continue: 'continue',
 } as const;
+
+// What a running run is doing. Phases are part of running, not statuses of their own.
+export const RUN_PHASE = {
+  setup: 'setup',
+  working: 'working',
+  checking: 'checking',
+} as const;
+
+// Why a queued run waits: its batch's --parallel, or the machine-wide maxAgents cap.
+export const WAIT_REASON = {
+  parallel: 'parallel',
+  machine: 'machine',
+} as const;

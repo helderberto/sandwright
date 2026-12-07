@@ -1,4 +1,4 @@
-import type { PASS_REASON, RUN_STATUS, SANDBOX } from './constants.ts';
+import type { PASS_REASON, RUN_PHASE, RUN_STATUS, SANDBOX, WAIT_REASON } from './constants.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
@@ -110,9 +110,23 @@ export interface PassStart {
 // Records the pass while the work runs it.
 export type TrackPass = <T>(pass: PassStart, work: () => Promise<T>) => Promise<T>;
 
+// A check the run starts: its command, and its 1-based place among the run's checks.
+export interface CheckStart {
+  readonly command: string;
+  readonly number: number;
+  readonly total: number;
+}
+
+export type TrackCheck = (check: CheckStart) => Promise<void>;
+
+// The agent printed a line. text is its latest step, or null when the line names none.
+export type TrackActivity = (text: string | null) => void;
+
 export interface RunContext {
   readonly signal: AbortSignal;
   readonly trackPass: TrackPass;
+  readonly trackCheck: TrackCheck;
+  readonly trackActivity: TrackActivity;
 }
 
 export type Runner = (job: Job, context: RunContext) => Promise<Outcome>;
@@ -172,6 +186,19 @@ export interface RunPass {
   readonly endedAt: string | null;
 }
 
+export type RunPhase = (typeof RUN_PHASE)[keyof typeof RUN_PHASE];
+
+export interface RunPhaseEntry {
+  readonly phase: RunPhase;
+  readonly since: string;
+}
+
+export interface RunWait {
+  readonly reason: (typeof WAIT_REASON)[keyof typeof WAIT_REASON];
+  // The --parallel or maxAgents limit, all of it taken while the run waits.
+  readonly limit: number;
+}
+
 // The dashboard reads these from disk. Its UI mirrors the fields, so rename none of them.
 export interface RunRecord {
   readonly id: string;
@@ -208,6 +235,17 @@ export interface RunRecord {
   // Null and empty before the first pass, and in records written before passes were.
   readonly currentPass: number | null;
   readonly passes: readonly RunPass[];
+  // Null before the run starts, and in records written before phases were.
+  readonly phase: RunPhase | null;
+  readonly phaseSince: string | null;
+  // The check running, as in "npm test, 2 of 3". Null outside checking.
+  readonly phaseDetail: string | null;
+  readonly timeline: readonly RunPhaseEntry[];
+  // When the agent last printed, and its latest step as one line.
+  readonly lastActivityAt: string | null;
+  readonly activity: string | null;
+  // Why a queued run waits. Null once it starts, or when nothing holds it.
+  readonly waitingFor: RunWait | null;
 }
 
 // One earlier try at a run's task.

@@ -54,6 +54,12 @@ describe('formatStatus', () => {
     ]);
   });
 
+  it('shows the phase of a running run', () => {
+    const [, , line] = formatStatus({ ...plain, records: [{ ...running, phase: 'working' }] });
+
+    expect(line).toMatch(/^ {2}running \(working\) {2}docs/);
+  });
+
   it('shows no time for a run still queued', () => {
     const queued = runRecord({ status: 'queued', startedAt: null, finishedAt: null });
     const [, , line] = formatStatus({ ...plain, records: [queued] });

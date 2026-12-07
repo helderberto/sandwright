@@ -1,13 +1,18 @@
 import {
   PASS_REASON,
+  RUN_PHASE,
   RUN_STATUS,
   SANDBOXES,
+  WAIT_REASON,
   type IssueRef,
   type LineageKind,
   type RunBase,
   type RunBatch,
   type RunLineage,
   type RunPass,
+  type RunPhase,
+  type RunPhaseEntry,
+  type RunWait,
   type RunResume,
   type RunRecord,
   type Usage,
@@ -17,6 +22,8 @@ import { RUN_ID_PATTERN } from './constants.ts';
 const STATUSES: readonly unknown[] = Object.values(RUN_STATUS);
 const SANDBOX_NAMES: readonly unknown[] = SANDBOXES;
 const PASS_REASONS: readonly unknown[] = Object.values(PASS_REASON);
+const PHASES: readonly unknown[] = Object.values(RUN_PHASE);
+const WAIT_REASONS: readonly unknown[] = Object.values(WAIT_REASON);
 
 type Fields = Readonly<Record<string, unknown>>;
 
@@ -95,6 +102,25 @@ const parsePasses = (value: unknown): readonly RunPass[] =>
       }))
     : [];
 
+const isPhase = (value: unknown): value is RunPhase => PHASES.includes(value);
+
+const isPhaseEntry = (value: unknown): value is RunPhaseEntry =>
+  isObject(value) && isPhase(value.phase) && isString(value.since);
+
+const parseTimeline = (value: unknown): readonly RunPhaseEntry[] =>
+  Array.isArray(value) && value.every(isPhaseEntry)
+    ? value.map((entry: RunPhaseEntry) => ({ phase: entry.phase, since: entry.since }))
+    : [];
+
+const isWaitReason = (value: unknown): value is RunWait['reason'] => WAIT_REASONS.includes(value);
+
+const parseWait = (value: unknown): RunWait | null =>
+  isObject(value) && isWaitReason(value.reason) && isNumber(value.limit)
+    ? { reason: value.reason, limit: value.limit }
+    : null;
+
+const stringOrNull = (value: unknown) => (isString(value) ? value : null);
+
 const hasStrings = (fields: Fields) =>
   ['batchId', 'name', 'repo', 'branch', 'brief', 'model', 'queuedAt', 'logPath'].every((key) =>
     isString(fields[key]),
@@ -150,6 +176,13 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     resumesAt: isString(value.resumesAt) ? value.resumesAt : null,
     currentPass: isNumber(value.currentPass) ? value.currentPass : null,
     passes: parsePasses(value.passes),
+    phase: isPhase(value.phase) ? value.phase : null,
+    phaseSince: stringOrNull(value.phaseSince),
+    phaseDetail: stringOrNull(value.phaseDetail),
+    timeline: parseTimeline(value.timeline),
+    lastActivityAt: stringOrNull(value.lastActivityAt),
+    activity: stringOrNull(value.activity),
+    waitingFor: parseWait(value.waitingFor),
   };
 };
 

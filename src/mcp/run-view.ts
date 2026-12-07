@@ -1,5 +1,11 @@
 import { basename, resolve } from 'node:path';
-import type { RunRecord, RunTriage, Supersession } from '#/shared';
+import {
+  RUN_STATUS,
+  statusLabel,
+  type RunRecord,
+  type RunTriage,
+  type Supersession,
+} from '#/shared';
 import { NEEDS_ATTENTION } from './constants.ts';
 import type { RunFilter } from './types.ts';
 
@@ -19,6 +25,8 @@ export interface RunSummary extends Pick<
   | 'commits'
   | 'error'
   | 'prUrl'
+  | 'phase'
+  | 'activity'
 > {
   readonly earlierTries: number;
   readonly supersededBy: Supersession | null;
@@ -73,6 +81,8 @@ export const runSummary = (record: RunRecord, triage: RunTriage): RunSummary => 
   commits: record.commits,
   error: record.error,
   prUrl: record.prUrl,
+  phase: record.phase,
+  activity: record.activity,
   earlierTries: triage.earlier.length,
   supersededBy: triage.supersededBy,
 });
@@ -87,7 +97,7 @@ const supersededText = ({ runId, url }: Supersession) =>
 export const formatRun = (run: RunSummary) => {
   const issue = run.issue === null ? '' : ` (issue #${run.issue.number}: ${run.issue.title})`;
   const facts = [
-    `- ${run.id} [${run.status}] ${run.name}${issue}`,
+    `- ${run.id} [${statusLabel(run)}] ${run.name}${issue}`,
     `repo ${basename(run.repo)}`,
     `branch ${run.branch}`,
     run.model,
@@ -100,6 +110,9 @@ export const formatRun = (run: RunSummary) => {
     facts.join(' · '),
     ...(run.error === null ? [] : [`  error: ${run.error}`]),
     ...(run.prUrl === null ? [] : [`  pr: ${run.prUrl}`]),
+    ...(run.status === RUN_STATUS.running && run.activity !== null
+      ? [`  now: ${run.activity}`]
+      : []),
     ...(run.supersededBy === null ? [] : [supersededText(run.supersededBy)]),
   ].join('\n');
 };
