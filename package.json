@@ -1,6 +1,6 @@
 {
   "name": "sandwright",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "private": true,
   "description": "Run coding agents on your tasks in parallel, each in its own sandbox, worktree and branch",
   "keywords": [
