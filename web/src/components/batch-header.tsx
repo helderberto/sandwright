@@ -106,7 +106,7 @@ export interface BatchHeaderProps {
   readonly onAct: ActOnRun | null;
 }
 
-// A batch's name and start, then its progress while live, or its outcome once finished.
+// A batch's name and start, then its progress while live or watching, or its outcome when done.
 export const BatchHeader = ({
   batch,
   now,
@@ -117,7 +117,7 @@ export const BatchHeader = ({
   onAct,
 }: BatchHeaderProps) => {
   const { times } = useDisplay();
-  const live = batch.runs.some((run) => isActive(run.status));
+  const live = watch !== null || batch.runs.some((run) => isActive(run.status));
   return (
     <h2 className="flex min-h-9 items-center text-sm">
       <BatchNode />

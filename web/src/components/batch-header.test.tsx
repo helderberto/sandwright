@@ -66,6 +66,25 @@ describe('BatchHeader', () => {
       expect(screen.getByText('watching · checked 2m ago')).toBeDefined();
     });
 
+    it('shows an idle watch batch as watching, not finished', () => {
+      const runs = [makeRun({ id: 'a', status: 'done', batch: runBatch })];
+      render(
+        header({
+          batch: { batchId: 'batch-1', queuedAt: '2026-01-10T10:00:00.000Z', runs },
+          watch: { batchId: 'batch-1', nextCheckAt: null, repo: '/code/app', dailyBudgetMs: null },
+          queues: [
+            { repo: '/code/app', checkedAt: '2026-01-10T11:58:00.000Z', ready: [], blocked: [] },
+          ],
+        }),
+      );
+
+      expect(screen.getByText('watching · checked 2m ago')).toBeDefined();
+      expect(screen.queryByText('1 merged')).toBeNull();
+      expect(
+        screen.getByRole('button', { name: 'Copy sandwright stop --batch batch-1' }),
+      ).toBeDefined();
+    });
+
     it('shows a finished batch as its outcome, without progress', () => {
       const runs = [
         makeRun({ id: 'a', status: 'done', batch: runBatch }),

@@ -54,8 +54,10 @@ const BatchGroup = ({
   readonly batchContext: BatchContext;
 }) => {
   const { collapseFinished } = useDisplay();
+  const watch =
+    batchContext.watches.find((candidate) => candidate.batchId === batch.batchId) ?? null;
   const [collapsed, setCollapsed] = useState(() =>
-    startsCollapsed({ runs: batch.runs, now, collapseFinished }),
+    startsCollapsed({ runs: batch.runs, now, collapseFinished, watching: watch !== null }),
   );
   // The selected run's batch always shows, so the keyboard never lands on a hidden row.
   const open = !collapsed || batch.runs.some((run) => run.id === cursorId);
@@ -68,7 +70,7 @@ const BatchGroup = ({
         onToggle={() => {
           setCollapsed(open);
         }}
-        watch={batchContext.watches.find((watch) => watch.batchId === batch.batchId) ?? null}
+        watch={watch}
         queues={batchContext.queues}
         onAct={batchContext.onAct}
       />

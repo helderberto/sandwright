@@ -111,19 +111,25 @@ describe('startsCollapsed', () => {
   it('collapses a batch that finished over a day ago', () => {
     const runs = [makeRun({ status: 'done', finishedAt: finishedAt(25) })];
 
-    expect(startsCollapsed({ runs, now, collapseFinished: false })).toBe(true);
+    expect(startsCollapsed({ runs, now, collapseFinished: false, watching: false })).toBe(true);
   });
 
   it('keeps a batch that finished today open', () => {
     const runs = [makeRun({ status: 'done', finishedAt: finishedAt(2) })];
 
-    expect(startsCollapsed({ runs, now, collapseFinished: false })).toBe(false);
+    expect(startsCollapsed({ runs, now, collapseFinished: false, watching: false })).toBe(false);
   });
 
   it('collapses any finished batch when the setting asks', () => {
     const runs = [makeRun({ status: 'done', finishedAt: finishedAt(2) })];
 
-    expect(startsCollapsed({ runs, now, collapseFinished: true })).toBe(true);
+    expect(startsCollapsed({ runs, now, collapseFinished: true, watching: false })).toBe(true);
+  });
+
+  it('keeps a watching batch open while its runs are finished', () => {
+    const runs = [makeRun({ status: 'done', finishedAt: finishedAt(25) })];
+
+    expect(startsCollapsed({ runs, now, collapseFinished: true, watching: true })).toBe(false);
   });
 
   it('keeps a live batch open', () => {
@@ -132,6 +138,6 @@ describe('startsCollapsed', () => {
       makeRun({ id: 'b', status: 'running', finishedAt: null }),
     ];
 
-    expect(startsCollapsed({ runs, now, collapseFinished: true })).toBe(false);
+    expect(startsCollapsed({ runs, now, collapseFinished: true, watching: false })).toBe(false);
   });
 });

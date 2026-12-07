@@ -86,8 +86,10 @@ export const startsCollapsed = ({
   runs,
   now,
   collapseFinished,
+  watching,
 }: {
   runs: readonly RunRecord[];
   now: number;
   collapseFinished: boolean;
-}): boolean => !isLive(runs) && (collapseFinished || now - lastFinish(runs) > DAY);
+  watching: boolean;
+}): boolean => !watching && !isLive(runs) && (collapseFinished || now - lastFinish(runs) > DAY);

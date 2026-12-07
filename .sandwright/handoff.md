@@ -11,7 +11,11 @@
 
 - Nothing. Checks run by sandwright.
 
+- Review fix: a batch with a live MachineWatch counts as live, even with no running run. Header shows progress and "watching · checked …", not the outcome; startsCollapsed takes `watching` and never folds it. Tests cover the idle watch.
+
 ## Decisions
+
+- An idle watch has no live run, so stopBatch would refuse ("nothing to stop"). Its header shows the copy command instead of the button.
 
 - Write guard (#31) exists, so the header has a Stop batch button. The copy command shows where the dashboard can't write (LAN).
 - "Last checked" comes from the repo's saved issue queue (`checkedAt`), the only record of a watch's last poll.
