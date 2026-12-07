@@ -30,17 +30,27 @@ const openWork = (context: PullContext) => [
     : [
         `### Failing checks\n\n${context.failingChecks.map(({ name, tail }) => `#### ${name}\n\n\`\`\`\n${tail}\n\`\`\``).join('\n\n')}`,
       ]),
-  ...(context.conflicting ? [`### Merge conflicts\n\nIt conflicts with ${context.base}.`] : []),
+  ...(context.conflicts.length === 0
+    ? []
+    : [
+        `### Merge conflicts\n\nMerging origin/${context.base} into it conflicts in:\n\n${list(context.conflicts)}`,
+      ]),
   ...(context.comments.length === 0
     ? []
     : [`### Review comments\n\n${context.comments.map(commentText).join('\n\n')}`]),
 ];
+
+const against = ({ base, behind }: PullContext) =>
+  behind === 0
+    ? `It is up to date with origin/${base}.`
+    : `It is ${behind} commits behind origin/${base}.`;
 
 const pullText = (context: PullContext) => {
   const open = openWork(context);
   return [
     `### Commits\n\n${list(context.commits)}`,
     `### Diff summary\n\n${diffSummary(context.files)}`,
+    `### Against ${context.base}\n\n${against(context)}`,
     ...(open.length === 0 ? ['Nothing is failing, conflicting or under review.'] : open),
   ].join('\n\n');
 };

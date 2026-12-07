@@ -17,4 +17,12 @@ describe('createExec', () => {
       'no such issue',
     );
   });
+
+  it('keeps the output and exit code of a command that fails', async ({ tempDir }) => {
+    const node = createExec({ bin: process.execPath, cwd: tempDir });
+
+    await expect(
+      node(['-e', 'process.stdout.write("partial"); process.exit(3)']),
+    ).rejects.toMatchObject({ stdout: 'partial', exitCode: 3 });
+  });
 });

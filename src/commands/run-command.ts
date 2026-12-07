@@ -15,6 +15,7 @@ import { formatSummary } from '#/summary';
 import { agentLogin } from './agent-env.ts';
 import { enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
+import { checkAdopted } from './check-adopted.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { planJobs } from './plan-jobs.ts';
 import { runItems } from './run-items.ts';
@@ -42,12 +43,11 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
   const budget = resolveBudget({ cli, ...config });
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
-  const runner = createSandcastleRunner(secrets);
-
   const tools = {
     gh: createExec({ bin: 'gh', cwd: plan.repo }),
     git: createHostGit(plan.repo),
   };
+  const runner = checkAdopted({ runner: createSandcastleRunner(secrets), git: tools.git });
   const stamp = batchStamp(new Date());
   enterSandboxEnv(plan);
   const controller = new AbortController();

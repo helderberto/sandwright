@@ -1,6 +1,6 @@
 import type { Exec } from '#/exec';
 import { mergePullRequest, publishRun, publishToPull } from '#/issues';
-import { mergeIntoHead } from '#/merge';
+import { mergeIntoHead, readBaseState } from '#/merge';
 import type { Job } from '#/shared';
 import type { RunReport } from '#/summary';
 
@@ -25,6 +25,25 @@ const settle = <T>(work: Promise<T>) =>
 const isFinished = ({ outcome }: RunReport) =>
   !(outcome instanceof Error) && outcome.completed && outcome.commits > 0;
 
+// Checked locally first: GitHub may not have recomputed mergeability after another merge.
+const mergeClean = async ({
+  tools,
+  branch,
+  url,
+}: {
+  tools: Landing['tools'];
+  branch: string;
+  url: string;
+}) => {
+  const { base, conflicts } = await readBaseState({ git: tools.git, branch });
+  if (conflicts.length > 0) {
+    throw new Error(
+      `it doesn't merge cleanly into ${base}: it conflicts in ${conflicts.join(', ')}`,
+    );
+  }
+  return mergePullRequest({ gh: tools.gh, url });
+};
+
 const landOne = async ({ report, landing }: { report: LandingReport; landing: Landing }) => {
   const { tools, secrets, merge } = landing;
   const { branch, issue, pull } = report.job;
@@ -47,7 +66,7 @@ const landOne = async ({ report, landing }: { report: LandingReport; landing: La
   if (pr instanceof Error || !merge) {
     return { ...report, pr };
   }
-  return { ...report, pr, merge: await settle(mergePullRequest({ gh: tools.gh, url: pr })) };
+  return { ...report, pr, merge: await settle(mergeClean({ tools, branch, url: pr })) };
 };
 
 // One run at a time, so two runs never merge into the same branch at once.

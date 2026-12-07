@@ -1,3 +1,4 @@
+import { ExecError } from '#/exec';
 import { planJobs } from './plan-jobs.ts';
 import { publishReports } from './publish-reports.ts';
 
@@ -54,14 +55,16 @@ const pullView = {
 };
 
 // gh as an adopting batch sees it: issues, open pull requests, and one pull request's details.
-const adoptingGh = (pull: Record<string, unknown> = {}) =>
+const adoptingGh = (pull: Record<string, unknown> = {}, view: Record<string, unknown> = {}) =>
   vi.fn(async (args: readonly string[]) => {
     const command = args.slice(0, 2).join(' ');
     if (command === 'pr list') {
       return JSON.stringify([rawPull(pull)]);
     }
     if (command === 'pr view') {
-      return JSON.stringify(args[4]?.startsWith('number') ? rawPull(pull) : pullView);
+      return JSON.stringify(
+        args[4]?.startsWith('number') ? rawPull(pull) : { ...pullView, ...view },
+      );
     }
     if (command === 'api graphql') {
       return JSON.stringify({
@@ -96,6 +99,31 @@ describe('planJobs adopting open pull requests', () => {
       'sandwright/670-issue-670-s1:sandwright/670-issue-670-s1',
     ]);
   });
+
+  it.each(['UNKNOWN', 'MERGEABLE'])(
+    'checks for conflicts on the host, never trusting GitHub mergeable %s',
+    async (mergeable) => {
+      const gh = adoptingGh({}, { mergeable });
+      const git = vi.fn(async (args: readonly string[]) => {
+        if (args[0] === 'merge-tree') {
+          throw new ExecError({ message: 'conflict', stdout: 'abc\nsrc/sort.ts\n', exitCode: 1 });
+        }
+        return args[0] === 'rev-list' ? '2\n' : '';
+      });
+
+      const [job] = await planJobs({ issues: [670], plan, stamp: 's2', paths, gh, git });
+
+      expect(job?.promptArgs.PULL).toContain(
+        '### Merge conflicts\n\nMerging origin/main into it conflicts in:\n\n- src/sort.ts',
+      );
+      expect(job?.promptArgs.PULL).toContain('It is 2 commits behind origin/main.');
+      const fetches = git.mock.calls.filter(([args]) => args[0] === 'fetch');
+      expect(fetches.map(([args]) => args[2])).toEqual([
+        'sandwright/670-issue-670-s1:sandwright/670-issue-670-s1',
+        '+refs/heads/main:refs/remotes/origin/main',
+      ]);
+    },
+  );
 
   it('starts fresh beside a pull request from a branch sandwright did not make', async () => {
     const jobs = await planJobs({

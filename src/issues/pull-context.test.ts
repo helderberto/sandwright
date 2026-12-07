@@ -2,7 +2,6 @@ import { fetchPullContext } from './pull-context.ts';
 
 const view = {
   baseRefName: 'main',
-  mergeable: 'CONFLICTING',
   commits: [{ oid: 'abcdef1234567', messageHeadline: 'feat: sort (#670)' }],
   files: [{ path: 'src/sort.ts', additions: 40, deletions: 2 }],
   statusCheckRollup: [
@@ -37,7 +36,6 @@ describe('fetchPullContext', () => {
       number: 686,
       branch: 'sandwright/670-sort-s1',
       base: 'main',
-      conflicting: true,
       commits: ['abcdef1 feat: sort (#670)'],
       files: [{ path: 'src/sort.ts', additions: 40, deletions: 2 }],
       failingChecks: [{ name: 'ci', tail: 'No log: see https://ci.example/1' }],
@@ -48,19 +46,17 @@ describe('fetchPullContext', () => {
       'view',
       '686',
       '--json',
-      'baseRefName,mergeable,commits,files,statusCheckRollup,reviews',
+      'baseRefName,commits,files,statusCheckRollup,reviews',
     ]);
   });
 
-  it('reads a pull request GitHub has not checked for conflicts yet as not conflicting', async () => {
+  it('reads a pull request with no checks as none failing', async () => {
     const gh = vi.fn(async (args: readonly string[]) =>
-      JSON.stringify(
-        args[0] === 'pr' ? { ...view, mergeable: 'UNKNOWN', statusCheckRollup: null } : noThreads,
-      ),
+      JSON.stringify(args[0] === 'pr' ? { ...view, statusCheckRollup: null } : noThreads),
     );
 
     const context = await fetchPullContext({ gh, pull: { number: 1, branch: 'b' } });
 
-    expect(context).toMatchObject({ conflicting: false, failingChecks: [] });
+    expect(context).toMatchObject({ failingChecks: [] });
   });
 });

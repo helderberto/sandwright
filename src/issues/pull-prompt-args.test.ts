@@ -11,7 +11,8 @@ const context = {
   number: 686,
   branch: 'sandwright/670-sort-s1',
   base: 'main',
-  conflicting: true,
+  behind: 3,
+  conflicts: ['src/sort.ts', 'README.md'],
   commits: ['abcdef1 feat: sort (#670)', '1234567 test: sort (#670)'],
   files: [
     { path: 'src/sort.ts', additions: 40, deletions: 2 },
@@ -52,9 +53,16 @@ describe('pullPromptArgs', () => {
     expect(pull()).toContain('### Failing checks\n\n#### test\n\n```\nFAIL src/sort.test.ts\n```');
   });
 
-  it('says when the branch conflicts with the default branch', () => {
-    expect(pull()).toContain('### Merge conflicts\n\nIt conflicts with main.');
-    expect(pull({ conflicting: false })).not.toContain('Merge conflicts');
+  it('names the files the branch conflicts in with the default branch', () => {
+    expect(pull()).toContain(
+      '### Merge conflicts\n\nMerging origin/main into it conflicts in:\n\n- src/sort.ts\n- README.md',
+    );
+    expect(pull({ conflicts: [] })).not.toContain('Merge conflicts');
+  });
+
+  it('says how far behind the default branch the branch is', () => {
+    expect(pull()).toContain('### Against main\n\nIt is 3 commits behind origin/main.');
+    expect(pull({ behind: 0 })).toContain('### Against main\n\nIt is up to date with origin/main.');
   });
 
   it('gives review comments, framing those from untrusted authors as untrusted', () => {
@@ -75,7 +83,7 @@ describe('pullPromptArgs', () => {
   });
 
   it('says so when nothing is failing, conflicting or under review', () => {
-    expect(pull({ conflicting: false, failingChecks: [], comments: [] })).toContain(
+    expect(pull({ conflicts: [], failingChecks: [], comments: [] })).toContain(
       'Nothing is failing, conflicting or under review.',
     );
   });

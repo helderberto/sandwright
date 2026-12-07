@@ -14,6 +14,7 @@ import {
   type Spec,
 } from '#/issues';
 import { buildJob } from '#/job';
+import { readBaseState } from '#/merge';
 import type { Job, RunPlan, SetupPaths } from '#/shared';
 
 interface PlanContext {
@@ -66,10 +67,11 @@ const issueJob = async ({
       promptArgs,
     });
   }
-  const [pullContext] = await Promise.all([
+  const [facts, baseState] = await Promise.all([
     fetchPullContext({ gh, pull }),
-    fetchBranch({ git, pull }),
+    fetchBranch({ git, pull }).then(() => readBaseState({ git, branch: pull.branch })),
   ]);
+  const pullContext = { ...facts, ...baseState };
   return buildJob({
     plan,
     brief: PULL_PROMPT,

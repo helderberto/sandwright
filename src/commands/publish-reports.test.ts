@@ -1,3 +1,4 @@
+import { ExecError } from '#/exec';
 import { publishReports } from './publish-reports.ts';
 
 const job = (issue: { number: number; title: string } | null) => ({
@@ -33,6 +34,35 @@ describe('publishReports', () => {
       'issue edit',
       'pr merge',
     ]);
+  });
+
+  it("checks a pull request's branch against the fetched default branch before merging it", async () => {
+    const git = vi.fn(async (args: readonly string[]) => {
+      if (args[0] === 'merge-tree') {
+        throw new ExecError({ message: 'conflict', stdout: 'abc\nsrc/sort.ts\n', exitCode: 1 });
+      }
+      return '';
+    });
+    const gh = vi.fn(async (args: readonly string[]) =>
+      args[1] === 'create' ? 'https://github.com/me/app/pull/9\n' : '',
+    );
+
+    const [report] = await publishReports({
+      reports: [{ job: job(sort), outcome: { commits: 2, completed: true } }],
+      tools: { gh, git },
+      secrets: [],
+      merge: true,
+    });
+
+    expect(report?.merge).toEqual(
+      new Error("it doesn't merge cleanly into main: it conflicts in src/sort.ts"),
+    );
+    expect(git).toHaveBeenCalledWith([
+      'fetch',
+      'origin',
+      '+refs/heads/main:refs/remotes/origin/main',
+    ]);
+    expect(gh.mock.calls.some(([args]) => args[1] === 'merge')).toBe(false);
   });
 
   it('publishes only issue runs that finished with commits', async () => {
