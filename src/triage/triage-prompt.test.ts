@@ -32,6 +32,7 @@ describe('triagePrompt', () => {
     const prompt = triagePrompt(issue);
 
     expect(prompt).toContain('- `.github/`');
+    expect(prompt).toContain('- The files that define the checks');
     expect(prompt).toContain('need a change there is `hitl`');
     expect(prompt).toContain('split it into its own issue');
   });

@@ -1,4 +1,4 @@
-import { GUARDED_PATHS } from '#/guards';
+import { GUARDED_CHECKS, GUARDED_PATHS } from '#/guards';
 import type { ReviewFinding } from '#/shared';
 import { checksPrompt, inert } from './checks-prompt.ts';
 import { REVIEW_TAG } from './parse-review.ts';
@@ -56,6 +56,7 @@ export const reviewerPrompt = ({
     'The agent may not change these, whatever the task asks:',
     '',
     ...GUARDED_PATHS.map((path) => `- \`${path}\``),
+    `- ${GUARDED_CHECKS}`,
     '',
     'When the task needs a change there, the agent proposes it in its final message, with the exact content, and a person applies it.',
     'If the proposal makes that change correctly, accept the proposal instead of asking for the edit.',

@@ -74,10 +74,11 @@ const CAUSES: readonly Cause[] = [
     }),
   },
   {
-    pattern: /it changes \.github\/|looks like a secret/,
+    pattern: /it changes \.github\/|defines the checks|which a check runs|looks like a secret/,
     explain: () => ({
       title: 'Held for your review',
-      explanation: 'It changes CI or adds what looks like a secret, so sandwright did not push it.',
+      explanation:
+        'It changes CI or the checks, or adds what looks like a secret, so sandwright did not push it.',
       action: 'Read the branch, then push it yourself',
     }),
   },

@@ -27,6 +27,8 @@ describe('publishToPull', () => {
     expect(url).toBe('https://github.com/me/app/pull/686');
     expect(calls).toEqual([
       'git diff --no-ext-diff --no-textconv --name-only HEAD...sandwright/670-sort-s1',
+      'git show HEAD:package.json',
+      'git show HEAD:.sandwright/config.json',
       'git diff --no-ext-diff --no-textconv --unified=0 HEAD...sandwright/670-sort-s1',
       'git log --format=%s origin/sandwright/670-sort-s1..sandwright/670-sort-s1',
       'git push origin sandwright/670-sort-s1',

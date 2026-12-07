@@ -81,3 +81,18 @@ export const WAIT_REASON = {
   machine: 'machine',
   area: 'area',
 } as const;
+
+// The project's own config. It names the checks, so a change to it is a change to the checks.
+export const PROJECT_FILE = '.sandwright/config.json';
+
+// The scripts a project checks with when its config sets none, the fast failure first.
+export const CHECK_SCRIPTS = ['typecheck', 'test'] as const;
+
+// The config files of the tools a check may run, by the word that names the tool in a command.
+export const CHECK_TOOL_CONFIGS: Readonly<Record<string, readonly string[]>> = {
+  vitest: ['**/vitest.config.*', '**/vitest.workspace.*', '**/vite.config.*'],
+  jest: ['**/jest.config.*'],
+  eslint: ['**/eslint.config.*', '**/.eslintrc*'],
+  tsc: ['**/tsconfig*.json'],
+  prettier: ['**/.prettierrc*', '**/prettier.config.*'],
+};

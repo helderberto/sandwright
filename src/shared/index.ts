@@ -1,6 +1,8 @@
 export {
   BRANCH_PREFIX,
+  CHECK_SCRIPTS,
   PASS_REASON,
+  PROJECT_FILE,
   REVIEW_VERDICT,
   RUN_ORIGIN,
   RUN_ORIGINS,
@@ -12,6 +14,7 @@ export {
   SETUP_ERROR_PATTERN,
   WAIT_REASON,
 } from './constants.ts';
+export { changedCheckScript, checkGuard, isGuardedPath } from './check-guard.ts';
 export { createRedact } from './create-redact.ts';
 export { explainError } from './explain-error.ts';
 export { heldArea } from './held-area.ts';

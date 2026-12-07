@@ -1,9 +1,48 @@
 import type { Exec } from '#/exec';
-import { findSecretInDiff } from '#/shared';
+import {
+  changedCheckScript,
+  checkGuard,
+  findSecretInDiff,
+  isGuardedPath,
+  PROJECT_FILE,
+} from '#/shared';
 import { DIFF, GUARDED_DIR } from './constants.ts';
 
-// Throws when a branch must not leave the agent's hands unread: it changes CI, or adds a secret.
-// then: what the person does instead, such as "push it yourself".
+// A file the ref lacks, or that isn't JSON, reads as undefined.
+const showJson = ({ git, at }: { git: Exec; at: string }) =>
+  git(['show', at])
+    .then((content) => JSON.parse(content) as unknown)
+    .catch(() => undefined);
+
+// Read from HEAD, not the branch, so the branch can't loosen what guards it.
+const changedCheck = async ({
+  git,
+  branch,
+  changed,
+}: {
+  git: Exec;
+  branch: string;
+  changed: readonly string[];
+}) => {
+  const before = await showJson({ git, at: 'HEAD:package.json' });
+  const guard = checkGuard({
+    config: await showJson({ git, at: `HEAD:${PROJECT_FILE}` }),
+    manifest: before,
+  });
+  const file = changed.find((path) => isGuardedPath({ path, paths: guard.paths }));
+  if (file !== undefined) {
+    return `${file}, which defines the checks`;
+  }
+  if (!changed.includes('package.json')) {
+    return null;
+  }
+  const after = await showJson({ git, at: `${branch}:package.json` });
+  const script = changedCheckScript({ scripts: guard.scripts, before, after });
+  return script === null ? null : `the ${script} script, which a check runs`;
+};
+
+// Throws when a branch must not leave the agent's hands unread: it changes CI or the checks,
+// or adds a secret. then: what the person does instead, such as "push it yourself".
 export const checkBranch = async ({
   git,
   branch,
@@ -15,10 +54,14 @@ export const checkBranch = async ({
   secrets: readonly string[];
   then: string;
 }) => {
-  const changed = await git([...DIFF, '--name-only', `HEAD...${branch}`]);
-  const guarded = changed.split('\n').find((file) => file.startsWith(GUARDED_DIR));
+  const changed = (await git([...DIFF, '--name-only', `HEAD...${branch}`])).split('\n');
+  const guarded = changed.find((file) => file.startsWith(GUARDED_DIR));
   if (guarded !== undefined) {
     throw new Error(`it changes ${guarded}: review the branch, then ${then}`);
+  }
+  const check = await changedCheck({ git, branch, changed });
+  if (check !== null) {
+    throw new Error(`it changes ${check}: review the branch, then ${then}`);
   }
   const diff = await git([...DIFF, '--unified=0', `HEAD...${branch}`]);
   const leaked = findSecretInDiff({ diff, secrets });
