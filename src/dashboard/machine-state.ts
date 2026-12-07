@@ -1,10 +1,13 @@
 import type { BatchFile } from '#/batches';
+import { parseRunArgs } from '#/plan';
 import type { RunDefaults } from '#/shared';
 import type { PlanUsage } from '#/usage';
 
 export interface MachineWatch {
   readonly batchId: string;
   readonly nextCheckAt: string | null;
+  readonly repo: string;
+  readonly dailyBudgetMs: number | null;
 }
 
 // What the dashboard shows about the whole machine: the control rail and the About settings.
@@ -21,6 +24,18 @@ export const NO_MACHINE_STATE: MachineState = {
   defaults: {},
   watches: [],
   usage: null,
+};
+
+// The watch's daily budget is kept only in the arguments it started with.
+// Those may lead with the run command, as resume spawns them.
+const watchArgs = (batch: BatchFile) => {
+  try {
+    const argv = batch.argv[0] === 'run' ? batch.argv.slice(1) : batch.argv;
+    const args = parseRunArgs({ argv, cwd: batch.cwd });
+    return { repo: args.repo, dailyBudgetMs: args.dailyBudgetMs };
+  } catch {
+    return { repo: batch.cwd, dailyBudgetMs: null };
+  }
 };
 
 export const machineState = ({
@@ -43,6 +58,6 @@ export const machineState = ({
       (batch) =>
         batch.options.watch && batch.endedAt === null && !batch.stopped && isAlive(batch.pid),
     )
-    .map((batch) => ({ batchId: batch.id, nextCheckAt: batch.nextCheckAt })),
+    .map((batch) => ({ batchId: batch.id, nextCheckAt: batch.nextCheckAt, ...watchArgs(batch) })),
   usage,
 });

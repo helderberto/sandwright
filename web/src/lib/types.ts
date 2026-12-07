@@ -156,6 +156,8 @@ export interface WorkPayload {
 export interface MachineWatch {
   readonly batchId: string;
   readonly nextCheckAt: string | null;
+  readonly repo: string;
+  readonly dailyBudgetMs: number | null;
 }
 
 // Mirrors UsageWindow and PlanUsage in src/usage/types.ts: the Claude plan usage last recorded.

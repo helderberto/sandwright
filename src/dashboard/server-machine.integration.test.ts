@@ -43,7 +43,14 @@ describe('dashboard machine', () => {
     const state = {
       maxAgents: 3,
       defaults: { parallel: 2 },
-      watches: [{ batchId: '20261207-0900', nextCheckAt: '2026-12-07T09:05:00.000Z' }],
+      watches: [
+        {
+          batchId: '20261207-0900',
+          nextCheckAt: '2026-12-07T09:05:00.000Z',
+          repo: '/home/me/app',
+          dailyBudgetMs: 7_200_000,
+        },
+      ],
       usage: {
         recordedAt: '2026-12-07T08:48:00.000Z',
         fiveHour: { usedPercentage: 62, resetsAt: '2026-12-07T12:00:00.000Z' },
