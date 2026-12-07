@@ -49,6 +49,20 @@ describe('RunBatch', () => {
     expect(screen.queryByText(/^(Retries|Continues)/)).toBeNull();
   });
 
+  it('says a resumed run was resumed after a restart, with the gap', () => {
+    const resume = { count: 1, gapMs: 2 * 60 * 60 * 1000 + 5 * 60 * 1000 };
+
+    render(<RunBatch run={makeRun({ batch, resume })} now={now} />);
+
+    expect(screen.getByText('Resumed after restart, 2h 05m later')).toBeDefined();
+  });
+
+  it('says nothing of a restart for a run that was never resumed', () => {
+    render(<RunBatch run={makeRun({ batch })} now={now} />);
+
+    expect(screen.queryByText(/Resumed after restart/)).toBeNull();
+  });
+
   it('renders nothing for a run recorded before batches were', () => {
     const { container } = render(<RunBatch run={makeRun()} now={now} />);
 

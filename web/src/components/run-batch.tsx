@@ -24,6 +24,13 @@ export const RunBatch = ({ run, now }: { readonly run: RunRecord; readonly now: 
           {left === null ? 'No budget' : `${formatDuration(left)} left`}
         </span>
       </Row>
+      {run.resume === null ? null : (
+        <Row term="Restart">
+          <span className="tabular-nums">
+            {`Resumed after restart, ${formatDuration(run.resume.gapMs)} later`}
+          </span>
+        </Row>
+      )}
       {run.lineage === null ? null : (
         <Row term="From">
           <span className="font-mono text-[0.8125rem] break-all">
