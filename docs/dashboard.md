@@ -66,7 +66,7 @@ Back and Forward move through views. Choosing a project or tab, or opening or cl
 | Done | the agent printed the completion signal |
 | Incomplete | it reached `--iterations` before finishing |
 | Failed | the run hit an error, such as the sandbox failing to start |
-| Stopped | Ctrl-C or the budget stopped it, and its branch was kept |
+| Stopped | Ctrl-C, `sandwright stop`, or the batch's time budget stopped it ("Budget exceeded"), and its branch was kept |
 | Interrupted | its `sandwright run` process died without recording an end, as when the machine sleeps or a terminal closes |
 
 Failed, incomplete, stopped and interrupted runs count as **needs attention**, until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
@@ -235,7 +235,7 @@ npm run dashboard:dev      # the page with hot reload, proxying /api to port 447
 npm run dashboard:build    # build web/dist/ for sandwright dashboard to serve
 ```
 
-The page's logic, such as grouping, filters, durations, notifications and shortcuts, lives in pure functions in `web/src/lib/`, with a test beside each. Components have tests beside them too, run in happy-dom with Testing Library. `npm test` runs them with the rest. The run record's type is in `src/shared/types.ts`, and `web/src/lib/types.ts` mirrors it.
+The page's logic, such as grouping, filters, durations, notifications and shortcuts, lives in pure functions in `web/src/lib/`, with a test beside each. Components have tests beside them too, run in jsdom with Testing Library. `npm test` runs them with the rest. The run record's type is in `src/shared/types.ts`, and `web/src/lib/types.ts` mirrors it.
 
 ---
 

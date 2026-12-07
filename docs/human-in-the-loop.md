@@ -37,7 +37,7 @@ flowchart LR
 | Plan | Turn an idea into issues, each with acceptance criteria an agent can check | Nothing yet | Any way you like. Specs that split into issues work well, with blockers between them |
 | Pick the scope | Read each issue, then label it `agent-ready`, or `hitl` when a person must act first | Suggests labels. Labels only your issues and trusted authors' | `gh issue edit <n> --add-label agent-ready`, or `sandwright triage` |
 | Set the gates | Choose what work must pass before it lands | Runs the checks in the sandbox after the agent says it's done | `checks` in `.sandwright/config.json`. Required CI on your default branch. `--no-merge` to review everything |
-| Set the limits | Choose how much runs at once, and for how long | Queues runs, and stops them when time runs out | `--parallel`, `--budget`, `--daily-budget`, and `maxAgents` for the whole machine |
+| Set the limits | Choose how much runs at once, and, if you want, for how long | Queues runs, and stops them when a budget you set runs out | `--parallel`, `--budget`, `--daily-budget`, and `maxAgents` for the whole machine |
 | Start | Start a batch, or a watch that keeps going | Picks every open `agent-ready` issue whose blockers are closed | `sandwright run --issues`, or `sandwright run --issues --watch` |
 | While it runs | Nothing. Look in when you want | Works, retries failed checks, lands what passes | `sandwright dashboard`, with notifications on |
 | Held for you | Decide what happens to a run that stopped short | Keeps its branch, and says why | See [What needs you](#what-needs-you) |
@@ -53,10 +53,11 @@ These are the runs that stop and wait. Everything else either landed or is still
 |---|---|---|
 | Incomplete | It used every pass, often on a check that kept failing | Read the end of the log. Fix the issue's text, then `sandwright retry <id>`. Or `sandwright continue <id>` for more passes on the same branch |
 | Failed | The sandbox, setup or the agent errored | `sandwright doctor`, fix the cause, then `sandwright retry <id>` |
-| Stopped | The budget ran out, or you stopped it | `sandwright continue <id>` to pick up from its branch |
+| Stopped | You stopped it, or the time budget you set ran out ("Budget exceeded") | `sandwright continue <id>` to pick up from its branch |
 | Interrupted | Its process died, such as when the machine slept | `sandwright continue <id>` |
 | Done, "not published" | Its branch changes `.github/` or adds something shaped like a secret | Read the branch, then push it and open the pull request yourself |
 | A pull request left open | It conflicts with something that merged first | `sandwright run --pr <n>` brings it up to date and tries again |
+| Already handled | You fixed it another way, or a later run did | `sandwright resolve <id>` clears it from Needs attention, keeping its branch and log |
 | Work you don't want | Any of the above | `sandwright discard <id>` removes its branch and worktree |
 
 A run "not published" shows as done, so the dashboard doesn't count it as needing attention yet ([#76](https://github.com/helderberto/sandwright/issues/76)). Check the summary, or `sandwright runs`, for its reason.
@@ -65,7 +66,7 @@ A run "not published" shows as done, so the dashboard doesn't count it as needin
 
 Your attention is the scarce part, so spend it at the edges of the day, not on watching runs.
 
-- **One dashboard for every repo.** `sandwright dashboard` shows runs from all your projects, with a Project menu to show one. `--lan` opens it on your phone.
+- **One dashboard for every repo.** `sandwright dashboard` shows runs from all your projects, with a projects sidebar to show one, or a Project menu on a phone. `--lan` opens it on your phone.
 - **One cap for the machine.** `maxAgents` in `~/.config/sandwright/config.json` limits agents across every batch, so two projects don't overload the machine. Runs over the cap wait as queued.
 - **A watch per repo.** `sandwright run --issues --watch --daily-budget 3h` in each repo keeps working through ready issues as their blockers close, within a daily limit.
 - **A rhythm.** In the evening, read and label issues, then start the watches. In the morning, open Needs attention, and read what merged.
@@ -93,7 +94,9 @@ These move more of your touchpoints to where you already are, such as GitHub or 
 | [#65](https://github.com/helderberto/sandwright/issues/65) | An agent that can't finish says why and stops, instead of using up its passes |
 | [#68](https://github.com/helderberto/sandwright/issues/68) | That agent asks on its issue, and your reply continues the run |
 | [#15](https://github.com/helderberto/sandwright/issues/15), [#69](https://github.com/helderberto/sandwright/issues/69) | A note for the next pass, from the terminal or the dashboard |
-| [#30](https://github.com/helderberto/sandwright/issues/30) | `sandwright resolve` clears a run you handled yourself from Needs attention |
+| [#88](https://github.com/helderberto/sandwright/issues/88), [#90](https://github.com/helderberto/sandwright/issues/90) | Needs attention shows each task once, drops runs a later run fixed, and says each cause with one recommended action |
+| [#95](https://github.com/helderberto/sandwright/issues/95) | A running run shows its phase and what the agent is doing now |
+| [#96](https://github.com/helderberto/sandwright/issues/96) | Runs pause at your Claude plan limit and resume when it resets, instead of failing |
 | [#31](https://github.com/helderberto/sandwright/issues/31), [#32](https://github.com/helderberto/sandwright/issues/32) | Stop, retry, continue and discard from the dashboard, behind a write guard |
 | [#63](https://github.com/helderberto/sandwright/issues/63) | Each pull request is retested against the latest main before it merges |
 | [#64](https://github.com/helderberto/sandwright/issues/64) | A batch checks main first, and doesn't start when its checks already fail |
