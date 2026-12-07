@@ -4,7 +4,6 @@ import {
   RUN_PHASE,
   RUN_STATUS,
   SANDBOXES,
-  WAIT_REASON,
   type IssueRef,
   type LineageKind,
   type RunBase,
@@ -14,7 +13,6 @@ import {
   type RunPass,
   type RunPhase,
   type RunPhaseEntry,
-  type RunWait,
   type RunResume,
   type RunRecord,
   type Usage,
@@ -22,13 +20,13 @@ import {
 import { RUN_ID_PATTERN } from './constants.ts';
 import { parseBudget } from './parse-budget.ts';
 import { parseReviews } from './parse-reviews.ts';
+import { parseWait } from './parse-wait.ts';
 
 const STATUSES: readonly unknown[] = Object.values(RUN_STATUS);
 const SANDBOX_NAMES: readonly unknown[] = SANDBOXES;
 const PASS_REASONS: readonly unknown[] = Object.values(PASS_REASON);
 const PHASES: readonly unknown[] = Object.values(RUN_PHASE);
 const ORIGINS: readonly unknown[] = RUN_ORIGINS;
-const WAIT_REASONS: readonly unknown[] = Object.values(WAIT_REASON);
 
 type Fields = Readonly<Record<string, unknown>>;
 
@@ -119,13 +117,6 @@ const parseTimeline = (value: unknown): readonly RunPhaseEntry[] =>
   Array.isArray(value) && value.every(isPhaseEntry)
     ? value.map((entry: RunPhaseEntry) => ({ phase: entry.phase, since: entry.since }))
     : [];
-
-const isWaitReason = (value: unknown): value is RunWait['reason'] => WAIT_REASONS.includes(value);
-
-const parseWait = (value: unknown): RunWait | null =>
-  isObject(value) && isWaitReason(value.reason) && isNumber(value.limit)
-    ? { reason: value.reason, limit: value.limit }
-    : null;
 
 const stringOrNull = (value: unknown) => (isString(value) ? value : null);
 

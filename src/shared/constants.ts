@@ -74,8 +74,10 @@ export const RUN_PHASE = {
   reviewing: 'reviewing',
 } as const;
 
-// Why a queued run waits: its batch's --parallel, or the machine-wide maxAgents cap.
+// Why a queued run waits: its batch's --parallel, the machine-wide maxAgents cap,
+// or an area another run in its batch holds.
 export const WAIT_REASON = {
   parallel: 'parallel',
   machine: 'machine',
+  area: 'area',
 } as const;
