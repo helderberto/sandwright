@@ -1,0 +1,1 @@
+Dashboard polish: the Model column hides when every run shares a model, batches show their start as "Today 16:16", the machine strip is a plain line, "Add a project" folds away once you have projects, the summary window picker sits in the summary header, and an idle agent reads as "went quiet for 30 minutes" in the run row.

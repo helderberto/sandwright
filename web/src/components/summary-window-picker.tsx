@@ -18,7 +18,7 @@ export const SummaryWindowPicker = ({
   <div
     role="group"
     aria-label="Summary window"
-    className="inline-flex self-end rounded-md border bg-surface p-0.5 shadow-xs"
+    className="inline-flex rounded-md border bg-surface p-0.5 shadow-xs"
   >
     {SUMMARY_WINDOWS.map((option) => (
       <button

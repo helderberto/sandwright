@@ -1,15 +1,15 @@
 import { explainError } from './explain-error.ts';
 
 describe('explainError', () => {
-  it('reads an idle agent in minutes, and says to retry', () => {
+  it('reads an idle agent in minutes, and says what to try', () => {
     const cause = explainError({
       error:
         'Agent idle for 1800 seconds — no output received. Increase the idleTimeoutSeconds option to allow longer silences.',
     });
 
     expect(cause).toMatchObject({
-      title: 'The agent went quiet for 30 min',
-      action: "Retry. If it repeats, check the machine's load",
+      title: 'The agent went quiet for 30 minutes',
+      action: 'Retry it; if the task needs long silent steps, raise idleTimeoutSeconds',
     });
     expect(cause.explanation).not.toContain('idleTimeoutSeconds');
   });

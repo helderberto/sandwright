@@ -85,12 +85,22 @@ const cellsFor = ({ runs, window, now }: WindowedRuns): readonly Cell[] => {
   ];
 };
 
-const Frame = ({ children }: { readonly children: ReactNode }) => (
+const Frame = ({
+  choice,
+  children,
+}: {
+  readonly choice: SummaryWindowChoice;
+  readonly children: ReactNode;
+}) => (
   <section
     aria-label="Summary"
-    className="grid grid-cols-2 overflow-hidden rounded-xl border bg-surface shadow-[0_1px_2px_rgb(30_26_23/0.04)] lg:grid-cols-5"
+    className="overflow-hidden rounded-xl border bg-surface shadow-[0_1px_2px_rgb(30_26_23/0.04)]"
   >
-    {children}
+    <div className="flex items-center justify-between gap-3 border-b px-4 py-2 sm:px-5">
+      <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Counts</h2>
+      <SummaryWindowPicker value={choice.value} onChange={choice.change} />
+    </div>
+    <div className="grid grid-cols-2 lg:grid-cols-5">{children}</div>
   </section>
 );
 
@@ -100,7 +110,7 @@ const CELL =
   'flex flex-col gap-1 border-border p-4 sm:p-5 [&:nth-child(odd)]:border-r last:col-span-2 last:border-r-0 [&:nth-child(-n+4)]:border-b lg:border-r lg:last:col-span-1 lg:last:border-r-0 lg:[&:nth-child(-n+4)]:border-b-0';
 
 const Counts = ({ runs, window, now }: WindowedRuns) => (
-  <Frame>
+  <>
     {cellsFor({ runs, window, now }).map((cell) => {
       const style = STATUS_STYLES[cell.status];
       const { quiet } = cell;
@@ -135,11 +145,11 @@ const Counts = ({ runs, window, now }: WindowedRuns) => (
         </div>
       );
     })}
-  </Frame>
+  </>
 );
 
 const SummarySkeleton = () => (
-  <Frame>
+  <>
     {['a', 'b', 'c', 'd', 'e'].map((key) => (
       <div key={key} className={CELL}>
         <Skeleton className="h-4 w-20" />
@@ -147,7 +157,7 @@ const SummarySkeleton = () => (
         <Skeleton className="mt-1 h-3 w-24" />
       </div>
     ))}
-  </Frame>
+  </>
 );
 
 export const SummaryStrip = ({
@@ -159,8 +169,7 @@ export const SummaryStrip = ({
   readonly now: number;
   readonly choice: SummaryWindowChoice;
 }) => (
-  <div className="flex flex-col gap-2">
-    <SummaryWindowPicker value={choice.value} onChange={choice.change} />
+  <Frame choice={choice}>
     {runs === null ? <SummarySkeleton /> : <Counts runs={runs} window={choice.value} now={now} />}
-  </div>
+  </Frame>
 );

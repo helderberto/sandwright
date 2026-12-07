@@ -47,5 +47,26 @@ describe('MachineStrip', () => {
       render(<MachineStrip runs={[running('a')]} maxAgents={2} timeZone="UTC" />);
       expect(screen.queryByText(/Plan limit/)).not.toBeInTheDocument();
     });
+
+    it('marks running agents with the running colour', () => {
+      render(<MachineStrip runs={[running('a')]} maxAgents={null} timeZone="UTC" />);
+      expect(screen.getByText('1 agent active · 0 queued').previousElementSibling).toHaveClass(
+        'bg-status-running',
+      );
+    });
+
+    it('mutes the dot when nothing runs', () => {
+      render(<MachineStrip runs={[]} maxAgents={null} timeZone="UTC" />);
+      expect(screen.getByText('0 agents active · 0 queued').previousElementSibling).not.toHaveClass(
+        'bg-status-running',
+      );
+    });
+
+    it('is a plain line, not a box', () => {
+      const { container } = render(
+        <MachineStrip runs={[running('a')]} maxAgents={2} timeZone="UTC" />,
+      );
+      expect(container.firstElementChild).not.toHaveClass('border', 'bg-surface');
+    });
   });
 });

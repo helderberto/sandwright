@@ -191,7 +191,7 @@ The dashboard reads a known error as a plain title, a one-line explanation and o
 
 | Raw error | Title | Recommended action |
 |---|---|---|
-| Agent idle for N seconds | The agent went quiet for N min | Retry. If it repeats, check the machine's load |
+| Agent idle for N seconds | The agent went quiet for N minutes | Retry it; if the task needs long silent steps, raise idleTimeoutSeconds |
 | Budget exceeded | The batch's time budget (2h, from the project config) ran out | Continue, to pick up from its branch |
 | Stopped with sandwright stop, or Ctrl-C | You stopped it | Continue, or discard |
 | Not published: it changes `.github/`, or adds what looks like a secret | Held for your review | Read the branch, then push it yourself |
