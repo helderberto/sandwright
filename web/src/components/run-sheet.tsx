@@ -23,6 +23,7 @@ import { RunFailure } from './run-failure';
 import { RunLinks } from './run-links';
 import { RunPasses } from './run-passes';
 import { RunResolve } from './run-resolve';
+import { RunReviews } from './run-reviews';
 import { RunTimeline } from './run-timeline';
 import { RunTries, SupersededBadge } from './run-tries';
 import { RunWork } from './run-work';
@@ -64,6 +65,7 @@ const RunBody = ({
       <RunDetails run={run} now={now} />
       <RunTimeline run={run} now={now} />
       <RunPasses run={run} now={now} />
+      <RunReviews run={run} />
       <LogViewer run={run} log={log} follow={follow} onFollowChange={onFollowChange} />
     </div>
   );
