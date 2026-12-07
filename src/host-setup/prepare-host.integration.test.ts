@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { prepareHost } from './prepare-host.ts';
 
 describe('prepareHost', () => {
-  it('excludes .sandcastle/ in the repo, stages the Claude home and creates the logs dir', async ({
+  it('excludes .sandcastle/ in the repo, stages the Claude home with the guard hook and creates the logs dir', async ({
     tempDir: dir,
   }) => {
     const repo = join(dir, 'repo');
@@ -20,6 +20,11 @@ describe('prepareHost', () => {
 
     expect(await readFile(join(repo, '.git', 'info', 'exclude'), 'utf8')).toContain('.sandcastle/');
     expect(await readFile(join(setup.claudeHome, 'AGENTS.md'), 'utf8')).toBe('agents');
+    expect(
+      (
+        await stat(join(setup.claudeHome, '.sandwright-guard', 'src', 'guards', 'hook.ts'))
+      ).isFile(),
+    ).toBe(true);
     expect((await stat(setup.logsDir)).isDirectory()).toBe(true);
   });
 });
