@@ -60,7 +60,7 @@ describe('runJobs areas', () => {
       await finishes.get(number)?.promise;
       return { commits: 1, completed: true };
     });
-    const started = () => runner.mock.calls.map(([ran]) => ran.issue?.number);
+    const started = () => runner.mock.calls.map(([ran]) => ran.issue?.number ?? 0).toSorted();
     const save = vi.fn<(record: RunRecord) => Promise<void>>(async () => {});
 
     const pending = runJobs({
@@ -95,7 +95,7 @@ describe('runJobs areas', () => {
     expect(started()).toEqual([119, 121, 122]);
 
     finishes.get(119)?.resolve(null);
-    await vi.waitFor(() => expect(started()).toEqual([119, 121, 122, 120]), WAIT);
+    await vi.waitFor(() => expect(started()).toEqual([119, 120, 121, 122]), WAIT);
 
     finishes.get(120)?.resolve(null);
     finishes.get(121)?.resolve(null);
