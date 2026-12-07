@@ -47,7 +47,7 @@ Each issue gets its own run and branch. The agent reads the issue and, for a sub
 
 When a run finishes with commits and passes its checks, sandwright pushes the branch from your machine, opens a pull request that closes the issue, removes `agent-ready`, and [merges it](./check-and-merge.md), so the issue closes. With `--no-merge`, the pull request is a draft for you to review.
 
-An unfinished run keeps its branch local, and the issue keeps its label. So does a branch that changes `.github/` or adds what looks like a secret: review it, then push it yourself.
+An unfinished run keeps its branch local, and the issue keeps its label. So does a branch that changes `.github/` or adds what looks like a secret: review it, then push it yourself. A run whose reviewer approved a [proposal for a guarded path](./check-and-merge.md#proposals-for-guarded-paths) ends as done, but isn't published either: apply the proposal to its branch, then push it.
 
 ### How a batch works through your issues
 
@@ -112,6 +112,8 @@ An agent can finish an issue alone when all of these hold:
 - It isn't a spec parent, a plan that splits into sub-issues.
 
 An issue that fails only because a person must do part of it is `hitl` (human in the loop).
+
+Agents may not change `.github/`, `CHANGELOG.md` or `eslint-suppressions.json`. Label an issue whose acceptance criteria need a change there `hitl`, or split that part into its own issue for a person. Otherwise its run can only [propose the change](./check-and-merge.md#proposals-for-guarded-paths), for a person to apply.
 
 ### Let an agent triage
 

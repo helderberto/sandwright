@@ -12,7 +12,7 @@ sandwright run --issues --watch [options]         # keep picking up ready issues
 sandwright triage [--repo <path>] [--dry-run]     # an agent labels issues it can finish
 sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
 sandwright dashboard [--port <n>] [--lan] [--watch] # watch runs in the browser, or on your phone
-sandwright runs [--json]                          # list recent runs and their ids
+sandwright runs [<run-id> | --json]               # list recent runs and their ids, or show one
 sandwright status [--once]                        # watch runs live in this terminal
 sandwright stop <run-id>                          # stop one run, keep its branch
 sandwright stop --batch <batch-id>                # stop a whole batch
@@ -142,6 +142,7 @@ Every command that takes a run id accepts the short id, the full id, or any pref
 
 ```bash
 sandwright runs                              # short id, status, origin, brief or issue, branch, age
+sandwright runs hpc5m0                       # one run, with any proposal it holds for you to apply
 sandwright stop hpc5m0                       # stop one run, keep its branch
 sandwright stop --batch 20261205-0930        # stop every run of a batch, keep their branches
 sandwright retry hpc5m0                      # same task from scratch, on a fresh branch

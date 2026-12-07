@@ -62,11 +62,18 @@ flowchart LR
     c -- no --> a
     c -- yes --> r{reviewer}
     r -- approve --> l[publish and merge]
+    r -- "approve, with a proposal" --> h[done, not published:<br/>you apply the proposal]
     r -- "changes, round 1" --> a
     r -- "changes, round 2" --> n[incomplete:<br/>Review not passed]
 ```
 
 On `changes`, the findings become the brief for the agent's next pass on the same branch, then the checks and the review run again. After 2 rounds without approval, the run ends as `incomplete` and shows in Needs attention as "Review not passed", with its findings. The dashboard's [Reviews tab](./dashboard.md#the-reviews-tab) lists it too, and can continue it with those findings, approve it anyway, or discard it. The rounds count against `--iterations` like any pass.
+
+### Proposals for guarded paths
+
+Agents may not change `.github/`, `CHANGELOG.md` or `eslint-suppressions.json`: the [guard](./sandbox-and-safety.md#guards) refuses the edit. When a task needs a change there, the agent ends its final message with the exact change in a `<proposal>` block. The reviewer's prompt lists the guarded paths and the proposal, and the reviewer accepts a correct proposal in place of the edit, so the run can still pass review.
+
+A run whose diff and proposal the reviewer approves ends as `done`, but sandwright doesn't publish or merge it. Its error reads "Not published: it proposes a change to a guarded path", and its record keeps the proposal. The run's drawer and `sandwright runs <run-id>` show it. Apply it to the branch, then push or merge it yourself, as with a branch that changes `.github/`. A proposal is agent text: it's masked like the log, and the dashboard shows it as untrusted text.
 
 Each round's verdict and findings go in the run's record, its log and its pull request's body. The dashboard shows a **Reviewing** phase while the reviewer works, and each round in the run's drawer. Findings are agent text: the dashboard shows them as untrusted text, and they're masked like the log.
 
@@ -99,7 +106,7 @@ To keep a batch for review, pass `--no-merge`, or set `"merge": false` in a conf
 
 A run that [picked up an open pull request](./tasks.md#pick-up-an-open-pull-request) lands the same way, on that pull request. sandwright pushes to its branch instead of opening a new one, comments with the commits it added, then merges it. With `--no-merge`, the pull request stays open for you. sandwright pushes without force, so the agent merges the default branch in rather than rebasing.
 
-Merges run one at a time after the batch. A run that doesn't merge, because it conflicts with an earlier merge, changes `.github/`, adds what looks like a secret, or finds no branch checked out, keeps its branch and the summary says why. `sandwright continue <run-id>` gives it another pass.
+Merges run one at a time after the batch. A run that doesn't merge, because it conflicts with an earlier merge, changes `.github/` or [proposes a change there](#proposals-for-guarded-paths), adds what looks like a secret, or finds no branch checked out, keeps its branch and the summary says why. `sandwright continue <run-id>` gives it another pass.
 
 ## Make the gate stronger
 
