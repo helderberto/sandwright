@@ -79,6 +79,40 @@ Merges happen after the batch, one at a time. So issues blocked by others in the
 
 It doesn't start by itself: you run the command. To keep picking up issues as they become ready, use `--watch`. With `--triage`, a batch triages open issues once, before it reads the ready ones.
 
+### Priority: which ready issues run first
+
+When more issues are ready than `--parallel` allows, two labels set the order:
+
+| Label | Runs |
+| --- | --- |
+| `priority:high` | first |
+| none | next |
+| `priority:low` | last |
+
+The lower issue number breaks a tie. Blockers still come first: a `priority:high` issue with an open blocker waits like any other. A watch reads the labels again at each check, so relabelling an issue changes what it starts next.
+
+`sandwright doctor` warns when the repo lacks either label, and prints the `gh label create` command that adds them. `sandwright triage` may suggest a priority in what it prints, but never sets one: you add the label if you agree.
+
+To see the order before a batch starts:
+
+```bash
+sandwright runs --next          # ready issues in run order, then blocked ones with their blockers
+sandwright runs --next --json   # the same, for scripts
+```
+
+```text
+Up next:
+  1. #12  high    Sort the table
+  2. #7   normal  Fix login
+
+Blocked:
+  #140  low  Paging  waits for #12
+```
+
+It reads the repo in the current folder.
+
+Each `runs --next`, and each check a watch makes, saves the list to `~/.local/state/sandwright/queues/`. The dashboard shows the last one saved for each repo as [Up next](./dashboard.md#up-next). An issue already running stays listed until its pull request merges.
+
 ### Watch for ready issues
 
 `--watch` keeps one batch going until its budget runs out or you stop it:

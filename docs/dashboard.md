@@ -97,6 +97,14 @@ A watch's time today is what its finished runs took, counted on the day each fin
 
 It reads what `sandwright run` already writes: the batch's budget in each run record, and the watch's `--daily-budget` from the arguments its batch file keeps.
 
+### Up next
+
+The Up next box, under Limits, lists each repo's ready issues in the order a batch takes them: `priority:high` first, then unlabelled, then `priority:low`. Blocked issues follow, each with the issues it waits for.
+
+With a project picked in the rail, it shows only that project. It only reads: relabel an issue on GitHub to change the order. See [Priority](./tasks.md#priority-which-ready-issues-run-first).
+
+It shows what a watch's last check, or your last `sandwright runs --next`, saved, with how long ago. It hides when no repo has agent-ready issues saved.
+
 ### The projects rail
 
 The rail answers what you open the dashboard to learn: which project needs you, what's working, and whether the machine is full.
@@ -404,7 +412,7 @@ flowchart LR
 | Request | Answer |
 |---|---|
 | `GET /api/health` | `{ "ok": true, "version": "…", "installed": "…", "outdated": false }`: the running version, the installed one, and whether they differ |
-| `GET /api/machine` | `{ "maxAgents": 4, "defaults": { … }, "watches": [{ "batchId", "nextCheckAt" }], "usage": { "recordedAt", "fiveHour", "sevenDay" } }`: the machine's agent cap, or `null`, the run `defaults` its config sets, each live watch with its next check for ready issues, and the Claude plan usage `sandwright statusline` last recorded, or `null`. Each window is `{ "usedPercentage", "resetsAt" }`, or `null` |
+| `GET /api/machine` | `{ "maxAgents": 4, "defaults": { … }, "watches": [{ "batchId", "nextCheckAt" }], "usage": { "recordedAt", "fiveHour", "sevenDay" }, "queues": [{ "repo", "checkedAt", "ready", "blocked" }] }`: the machine's agent cap, or `null`, the run `defaults` its config sets, each live watch with its next check for ready issues, and the Claude plan usage `sandwright statusline` last recorded, or `null`. Each window is `{ "usedPercentage", "resetsAt" }`, or `null`. `queues` holds each repo's agent-ready issues as last saved, for [Up next](#up-next) |
 | `GET /api/projects` | `{ "projects": [{ "repo", "readyIssuesUrl", "defaults" }] }`: each repo with runs, the link to its open `agent-ready` issues from its `origin` remote, or `null` when `origin` isn't on GitHub, and the run `defaults` its config sets, or `null` when its config can't be read |
 | `GET /api/runs` | `{ "runs": [...] }`, newest first, each with the `allowedActions` it allows now, and its `triage`: whether it needs `attention`, its `earlier` tries, and what it's `supersededBy` |
 | `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |
