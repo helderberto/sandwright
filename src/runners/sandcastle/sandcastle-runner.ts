@@ -2,10 +2,10 @@ import { appendFile, readFile } from 'node:fs/promises';
 import { claudeCode, createSandbox, run } from '@ai-hero/sandcastle';
 import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
 import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
-import { guardHooks } from '#/guards';
 import { PASS_REASON, type Job, type Runner, type RunContext, type SandboxKind } from '#/shared';
 import { STOP_HOOK_DIR } from '#/stop-hook';
 import { abortable } from './abortable.ts';
+import { agentHooks } from './agent-hooks.ts';
 import { checkedAgentOptions } from './checked-agent.ts';
 import { COPY_TIMEOUT_MS, IDLE_TIMEOUT_SECONDS, SETUP_TIMEOUT_MS } from './constants.ts';
 import { asPlanLimit } from './claude-plan-limit.ts';
@@ -58,7 +58,7 @@ export const toSandcastleOptions = (job: Job) => ({
   },
   agent: {
     extraArgs: job.skillsDir === null ? [] : ['--plugin-dir', job.skillsDir],
-    config: { permissions: { deny: ['Bash(git push:*)'] }, hooks: guardHooks(job.claudeHome) },
+    config: { permissions: { deny: ['Bash(git push:*)'] }, hooks: agentHooks(job) },
   },
   mounts: [
     ...(job.skillsDir === null ? [] : [job.skillsDir]),

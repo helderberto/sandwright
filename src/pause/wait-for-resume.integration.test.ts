@@ -8,9 +8,12 @@ const MINUTE = 60_000;
 
 const settled = (promise: Promise<void>) => {
   const state = { done: false };
-  void promise.then(() => {
-    state.done = true;
-  });
+  void promise.then(
+    () => {
+      state.done = true;
+    },
+    () => undefined,
+  );
   return state;
 };
 
@@ -42,17 +45,21 @@ describe('waitForResume', () => {
   it('lets one waiter try again after 15 minutes without a reset time', async ({ tempDir }) => {
     const path = join(tempDir, 'claude.json');
     await recordPause({ path, resetAt: null, now: NOW });
-    const signal = new AbortController().signal;
+    const stop = new AbortController();
 
-    const waits = [
-      settled(waitForResume({ gate: { path }, signal })),
-      settled(waitForResume({ gate: { path }, signal })),
+    const promises = [
+      waitForResume({ gate: { path }, signal: stop.signal }),
+      waitForResume({ gate: { path }, signal: stop.signal }),
     ];
+    const waits = promises.map(settled);
     await vi.advanceTimersByTimeAsync(16 * MINUTE);
     await vi.waitFor(() => expect(waits.filter(({ done }) => done)).toHaveLength(1));
 
     expect(waits.filter(({ done }) => done)).toHaveLength(1);
     await expect(readPause(path)).resolves.toMatchObject({ until: expect.any(String) });
+    // The other waiter must stop before the fixture removes its folder.
+    stop.abort(new Error('Test over'));
+    await Promise.allSettled(promises);
   });
 
   it('stops waiting when the signal aborts', async ({ tempDir }) => {

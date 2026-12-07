@@ -83,6 +83,16 @@ describe('toSandcastleOptions', () => {
     });
   });
 
+  it('passes a PostToolUse hook that lints each edited file, when a check lints', () => {
+    const config = toSandcastleOptions({ ...job, checks: ['npm run lint'] }).agent.config;
+
+    expect(config.hooks).toEqual({
+      ...guardHooks(job.claudeHome),
+      PostToolUse: [expect.objectContaining({ matcher: 'Edit|Write|MultiEdit' })],
+    });
+    expect(config.permissions).toEqual({ deny: ['Bash(git push:*)'] });
+  });
+
   it('mounts the skills, the staged Claude home and the toolchain read-only', () => {
     expect(options.mounts).toEqual([
       { hostPath: job.skillsDir, sandboxPath: job.skillsDir, readonly: true },
