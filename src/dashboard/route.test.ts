@@ -6,6 +6,7 @@ describe('routeRequest', () => {
   it.each([
     ['/api/health', { kind: 'health' }],
     ['/api/machine', { kind: 'machine' }],
+    ['/api/projects', { kind: 'projects' }],
     ['/api/runs', { kind: 'runs' }],
     ['/api/runs?x=1', { kind: 'runs' }],
     ['/api/events', { kind: 'events' }],
