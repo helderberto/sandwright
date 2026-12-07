@@ -78,7 +78,7 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 
 The header's display menu picks System, Light or Dark. System follows your operating system as it changes, and the page draws in the right theme from the first frame. The choice is kept in the browser.
 
-The same menu picks a palette: Workshop, the default, or Graphite, neutral greys with one blue accent. Each shows a swatch of its colours. A palette follows the mode, light or dark, and is kept in the browser too. If the browser blocks storage, the choice lasts until the page closes.
+The same menu picks a palette: Workshop, the default; Graphite, neutral greys with one blue accent; or High contrast, black on white or white on black, with strong status colours. Each shows a swatch of its colours. A palette follows the mode, light or dark, and is kept in the browser too. If the browser blocks storage, the choice lasts until the page closes.
 
 ### On your phone
 

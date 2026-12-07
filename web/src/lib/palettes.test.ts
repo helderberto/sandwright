@@ -4,8 +4,12 @@ const workshop = PALETTES.find((palette) => palette.id === 'workshop');
 const tokens = Object.keys(workshop?.light ?? {}).toSorted();
 
 describe('PALETTES', () => {
-  it('starts with Workshop, then Graphite', () => {
-    expect(PALETTES.map((palette) => palette.name)).toEqual(['Workshop', 'Graphite']);
+  it('starts with Workshop, then Graphite, then High contrast', () => {
+    expect(PALETTES.map((palette) => palette.name)).toEqual([
+      'Workshop',
+      'Graphite',
+      'High contrast',
+    ]);
   });
 
   it('defines the Workshop tokens', () => {
@@ -23,6 +27,7 @@ describe('parsePalette', () => {
   it('reads a known palette', () => {
     expect(parsePalette('graphite')).toBe('graphite');
     expect(parsePalette('workshop')).toBe('workshop');
+    expect(parsePalette('high-contrast')).toBe('high-contrast');
   });
 
   it('falls back to Workshop for unknown, empty or missing values', () => {

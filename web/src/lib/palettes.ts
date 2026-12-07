@@ -1,4 +1,5 @@
 import { GRAPHITE } from './palettes/graphite';
+import { HIGH_CONTRAST } from './palettes/high-contrast';
 import { PALETTE_TOKENS } from './palettes/types';
 import type { Palette, PaletteId } from './palettes/types';
 import { WORKSHOP } from './palettes/workshop';
@@ -7,7 +8,7 @@ export type { Palette, PaletteId, PaletteTokens } from './palettes/types';
 
 export const PALETTE_STORAGE_KEY = 'sandwright:palette';
 export const DEFAULT_PALETTE: PaletteId = 'workshop';
-export const PALETTES: readonly Palette[] = [WORKSHOP, GRAPHITE];
+export const PALETTES: readonly Palette[] = [WORKSHOP, GRAPHITE, HIGH_CONTRAST];
 
 const paletteById = (id: PaletteId): Palette =>
   PALETTES.find((palette) => palette.id === id) ?? WORKSHOP;
