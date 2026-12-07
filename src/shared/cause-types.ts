@@ -12,4 +12,8 @@ export interface ErrorCause {
   // Null for an error the table doesn't know: then the title is the raw error.
   readonly explanation: string | null;
   readonly action: string;
+  // The run action that action leads to, for a one-click button.
+  readonly step: CauseStep;
 }
+
+export type CauseStep = 'retry' | 'continue' | 'resolve';

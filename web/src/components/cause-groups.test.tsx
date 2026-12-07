@@ -116,6 +116,48 @@ describe('CauseGroups', () => {
     expect(onBulk).toHaveBeenCalledWith({ action, ids: ['a', 'b'] });
   });
 
+  it('lists the runs a Retry all acts on in its confirm', async () => {
+    const { user } = render(
+      <CauseGroups
+        runs={runs}
+        onOpen={() => undefined}
+        onBulk={vi.fn().mockResolvedValue(undefined)}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Retry all 2' }));
+
+    const confirm = screen.getByRole('group', { name: 'Retry 2 runs?' });
+    expect(within(confirm).getByRole('list')).toHaveTextContent('task-atask-b');
+  });
+
+  it('offers Continue all, not Retry all, when the cause recommends continuing', async () => {
+    const onBulk = vi.fn().mockResolvedValue(undefined);
+    const budget = [failed('a', 'Budget exceeded'), failed('b', 'Budget exceeded')];
+    const { user } = render(<CauseGroups runs={budget} onOpen={() => undefined} onBulk={onBulk} />);
+
+    expect(screen.queryByRole('button', { name: /Retry all/ })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Continue all 2' }));
+    const confirm = screen.getByRole('group', { name: 'Continue 2 runs?' });
+    expect(
+      within(confirm)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['task-a', 'task-b']);
+    await user.click(within(confirm).getByRole('button', { name: 'Confirm' }));
+
+    expect(onBulk).toHaveBeenCalledWith({ action: 'continue', ids: ['a', 'b'] });
+  });
+
+  it('offers neither when the cause recommends resolving', () => {
+    const held = (id: string) => failed(id, 'Not published: it changes .github/workflows/ci.yml');
+    render(<CauseGroups runs={[held('a'), held('b')]} onOpen={() => undefined} onBulk={vi.fn()} />);
+
+    expect(screen.queryByRole('button', { name: /Retry all|Continue all/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Discard all 2' })).toBeInTheDocument();
+  });
+
   it('offers no Retry all or Discard all when the dashboard cannot write', () => {
     render(<CauseGroups runs={runs} onOpen={() => undefined} />);
 

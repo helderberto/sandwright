@@ -1,1 +1,0 @@
-The dashboard shows where a done run is in landing: **Lands when the batch ends** while its batch still runs, then its pull request's number with **open**, **merged** or **not merged**, in words and an icon. The batch header counts the runs waiting to land. See [Dashboard](./docs/dashboard.md#landing).

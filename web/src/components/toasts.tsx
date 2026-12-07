@@ -37,6 +37,19 @@ const ToastItem = ({
       )}
     >
       <p className="min-w-0 flex-1 break-words">{toast.text}</p>
+      {toast.undo === undefined ? null : (
+        <Button
+          variant="outline"
+          size="sm"
+          className="-my-1"
+          onClick={() => {
+            toast.undo?.();
+            onDismiss(toast.id);
+          }}
+        >
+          Undo
+        </Button>
+      )}
       <Button
         variant="ghost"
         size="icon-sm"

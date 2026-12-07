@@ -119,11 +119,27 @@ describe('explainError', () => {
     });
   });
 
+  it.each([
+    ['Agent idle for 1800 seconds', 'retry'],
+    ['Budget exceeded', 'continue'],
+    ['Stopped with Ctrl-C', 'continue'],
+    ['Not published: it changes .github/workflows/ci.yml', 'resolve'],
+    ['Not published: it proposes a change to a guarded path', 'resolve'],
+    ['Review not passed', 'continue'],
+    ["it doesn't merge cleanly into main: CONFLICT", 'resolve'],
+    ["Couldn't catch up with main: conflicts", 'continue'],
+    ['bwrap: setting up uid map: Permission denied', 'retry'],
+    ['Something odd', 'retry'],
+  ] as const)('recommends one run action for "%s": %s', (error, step) => {
+    expect(explainError({ error }).step).toBe(step);
+  });
+
   it('falls back to the raw error and a retry', () => {
     expect(explainError({ error: 'Something odd' })).toEqual({
       title: 'Something odd',
       explanation: null,
       action: 'Retry',
+      step: 'retry',
     });
   });
 });

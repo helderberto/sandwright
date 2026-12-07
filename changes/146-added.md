@@ -1,0 +1,1 @@
+Needs attention rows act in one click: the recommended step, **Continue**, **Retry** or **Resolve**, is a button, with the run's other actions in a menu beside it. Discard asks first, and a Resolve offers **Undo**. Cause groups get **Continue all** or **Retry all**, matching their error, with a confirm that lists the runs. See [Dashboard](./docs/dashboard.md).

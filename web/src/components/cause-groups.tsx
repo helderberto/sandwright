@@ -1,4 +1,5 @@
 import { groupCommands, sameCauseGroups, type CauseGroup } from '@/lib/same-cause';
+import { recommendedStep } from '@/lib/quick-actions';
 import type { ActOnRuns, ResolveRuns } from '@/lib/run-actions';
 import { runTitle } from '@/lib/runs';
 import type { RunAction, RunRecord } from '@/lib/types';
@@ -13,6 +14,41 @@ const allowing = (runs: readonly RunRecord[], action: RunAction) =>
 
 const runsLabel = (count: number) => (count === 1 ? '1 run' : `${count} runs`);
 
+const STEP_LABELS = { continue: 'Continue', retry: 'Retry' } as const;
+
+const RunNames = ({ runs }: { readonly runs: readonly RunRecord[] }) => (
+  <ul className="basis-full list-disc pl-5 text-sm">
+    {runs.map((run) => (
+      <li key={run.id}>{runTitle(run)}</li>
+    ))}
+  </ul>
+);
+
+// The group's recommended step for all its runs, when that step is Continue or Retry.
+const StepAll = ({
+  runs,
+  onBulk,
+}: {
+  readonly runs: readonly RunRecord[];
+  readonly onBulk: ActOnRuns;
+}) => {
+  const [first] = runs;
+  const step = first === undefined ? 'resolve' : recommendedStep(first);
+  if (step === 'resolve') {
+    return null;
+  }
+  const ids = allowing(runs, step);
+  const label = STEP_LABELS[step];
+  return ids.length === 0 ? null : (
+    <ConfirmAction
+      label={`${label} all ${ids.length}`}
+      question={`${label} ${runsLabel(ids.length)}?`}
+      detail={<RunNames runs={runs.filter((run) => ids.includes(run.id))} />}
+      onConfirm={() => onBulk({ action: step, ids })}
+    />
+  );
+};
+
 const BulkActions = ({
   runs,
   onBulk,
@@ -20,17 +56,10 @@ const BulkActions = ({
   readonly runs: readonly RunRecord[];
   readonly onBulk: ActOnRuns;
 }) => {
-  const retryable = allowing(runs, 'retry');
   const discardable = allowing(runs, 'discard');
   return (
     <div className="flex flex-wrap gap-2">
-      {retryable.length === 0 ? null : (
-        <ConfirmAction
-          label={`Retry all ${retryable.length}`}
-          question={`Retry ${runsLabel(retryable.length)}?`}
-          onConfirm={() => onBulk({ action: 'retry', ids: retryable })}
-        />
-      )}
+      <StepAll runs={runs} onBulk={onBulk} />
       {discardable.length === 0 ? null : (
         <ConfirmAction
           label={`Discard all ${discardable.length}`}
