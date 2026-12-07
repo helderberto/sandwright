@@ -15,7 +15,7 @@ type RecordedJob = Pick<
   'name' | 'repo' | 'branch' | 'brief' | 'model' | 'sandbox' | 'maxIterations' | 'issue' | 'logPath'
 >;
 
-export const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running];
+export const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running, RUN_STATUS.paused];
 
 export const runId = (branch: string) => branch.replaceAll('/', '-');
 
@@ -62,6 +62,7 @@ export const queuedRecord = ({
   usage: null,
   resolvedAt: null,
   resolvedReason: null,
+  resumesAt: null,
   currentPass: null,
   passes: [],
 });
@@ -99,6 +100,7 @@ export const finishedRecord = ({
   commits: outcome instanceof Error ? null : outcome.commits,
   error: outcome instanceof Error ? errorText(outcome) : null,
   usage: outcome instanceof Error ? record.usage : (outcome.usage ?? null),
+  resumesAt: null,
   passes: endOpenPasses({ passes: record.passes, now }),
 });
 

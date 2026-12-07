@@ -5,7 +5,7 @@ const alive = () => true;
 const dead = () => false;
 
 describe('allowedActions', () => {
-  it.each(['queued', 'running'] as const)(
+  it.each(['queued', 'running', 'paused'] as const)(
     'lets a live %s run be stopped, alone or with its batch',
     (status) => {
       expect(allowedActions(runRecord({ status }), alive)).toEqual(['stop', 'stopBatch']);

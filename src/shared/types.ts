@@ -194,6 +194,8 @@ export interface RunRecord {
   // Set by sandwright resolve: the run was handled, so it no longer needs attention.
   readonly resolvedAt: string | null;
   readonly resolvedReason: string | null;
+  // When a paused run resumes. Null when not paused, or when the agent gave no reset time.
+  readonly resumesAt: string | null;
   // Null and empty before the first pass, and in records written before passes were.
   readonly currentPass: number | null;
   readonly passes: readonly RunPass[];

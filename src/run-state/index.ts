@@ -12,4 +12,4 @@ export {
 export { createSaveRecord } from './save-record.ts';
 export { batchRunIdsSync, stopRecordsSync } from './stop-records-sync.ts';
 export { trackRun } from './track-run.ts';
-export type { SaveRecord, TrackedRun } from './track-run.ts';
+export type { SaveRecord, TrackedRun, TrackPause } from './track-run.ts';
