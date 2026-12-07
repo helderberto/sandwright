@@ -21,6 +21,7 @@ import { RunBatch } from './run-batch';
 import { RunDetails } from './run-details';
 import { RunFailure } from './run-failure';
 import { RunLinks } from './run-links';
+import { RunHandoff } from './run-handoff';
 import { RunPasses } from './run-passes';
 import { RunProposal } from './run-proposal';
 import { RunResolve } from './run-resolve';
@@ -62,6 +63,7 @@ const RunBody = ({
       <RunTries run={run} now={now} onOpen={onOpen} />
       <RunLinks run={run} />
       <RunProposal run={run} />
+      <RunHandoff run={run} />
       <RunWorkSection run={run} />
       <RunBatch run={run} now={now} onOpen={onOpen} />
       <RunDetails run={run} now={now} />
