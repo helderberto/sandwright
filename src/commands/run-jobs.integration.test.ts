@@ -56,11 +56,13 @@ const runIn = async ({
   names,
   limit,
   runner,
+  intervalMs = 5,
   slots = { dir: join(dir, 'slots'), max: null },
 }: {
   dir: string;
   names: readonly string[];
   limit: number;
+  intervalMs?: number;
   slots?: Slots;
   runner: (job: Job, signal: AbortSignal) => Promise<{ commits: number; completed: boolean }>;
 }) => {
@@ -71,7 +73,7 @@ const runIn = async ({
     signal: new AbortController().signal,
     runner,
     save,
-    control: { dir, since, intervalMs: 5 },
+    control: { dir, since, intervalMs },
     slots,
   });
   return { tracked, saved: save.mock.calls.map(([record]) => record) };
@@ -155,6 +157,29 @@ describe('runJobs', () => {
       { record: { status: 'stopped', error: 'Stopped with sandwright stop' } },
       { record: { status: 'stopped', startedAt: null } },
     ]);
+  });
+
+  it('skips a queued job whose request landed between polls', async ({ tempDir }) => {
+    const control = join(tempDir, 'control');
+    const runner = vi.fn(async () => {
+      await writeStopRequest({
+        dir: control,
+        runId: 'sandwright-later-20261205-0930',
+        now: new Date('2026-12-05T09:40:00.000Z'),
+      });
+      return { commits: 1, completed: true };
+    });
+
+    const { tracked } = await runIn({
+      dir: control,
+      names: ['first', 'later'],
+      limit: 1,
+      intervalMs: 60_000,
+      runner,
+    });
+
+    expect(runner).toHaveBeenCalledTimes(1);
+    expect(tracked[1]).toMatchObject({ record: { status: 'stopped', startedAt: null } });
   });
 
   it('keeps a job queued until a machine-wide slot frees up', async ({ tempDir }) => {

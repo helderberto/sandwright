@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 
 import { Header } from '@/components/header';
 import { KeyHints } from '@/components/key-hints';
+import { ProjectFilter } from '@/components/project-filter';
 import { NotifyPrompt } from '@/components/notify-prompt';
 import { RunSheet } from '@/components/run-sheet';
 import { RunToolbar } from '@/components/run-toolbar';
@@ -16,10 +17,12 @@ import { useAttentionBadge } from '@/hooks/use-attention-badge';
 import { useDashboardShortcuts } from '@/hooks/use-dashboard-shortcuts';
 import { useNotificationSettings } from '@/hooks/use-notification-settings';
 import { useNow } from '@/hooks/use-now';
+import { useProjectParam } from '@/hooks/use-project-param';
 import { useRunNotifications } from '@/hooks/use-run-notifications';
 import { useRuns } from '@/hooks/use-runs';
 import { useTheme } from '@/hooks/use-theme';
 import { attentionCount } from '@/lib/notify';
+import { filterByProject, listProjects } from '@/lib/projects';
 import { filterRuns, groupByBatch, isRunTab, RUN_TABS, tabCounts, type RunTab } from '@/lib/runs';
 
 export const App = () => {
@@ -28,6 +31,7 @@ export const App = () => {
   const notifications = useNotificationSettings();
   const [tab, setTab] = useState<RunTab>('all');
   const [query, setQuery] = useState('');
+  const [projectParam, setProject] = useProjectParam();
   const [cursorId, setCursorId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [follow, setFollow] = useState(true);
@@ -35,7 +39,13 @@ export const App = () => {
   const [message, announce] = useAnnouncement();
   const searchRef = useRef<HTMLInputElement>(null);
   const now = useNow(runs?.some((run) => run.status === 'running') ?? false);
-  const batches = groupByBatch(filterRuns(runs ?? [], { tab, query }));
+  const projects = listProjects(runs ?? []);
+  const project =
+    projects.length > 1 && projects.some((option) => option.repo === projectParam)
+      ? projectParam
+      : null;
+  const projectRuns = runs === null ? null : filterByProject(runs, project);
+  const batches = groupByBatch(filterRuns(projectRuns ?? [], { tab, query }));
   const ids = batches.flatMap((batch) => batch.runs.map((run) => run.id));
   const cursor = runs?.find((run) => run.id === cursorId) ?? null;
   const blocked = runs === null && (connection === 'offline' || connection === 'unauthorized');
@@ -78,14 +88,16 @@ export const App = () => {
         {runs === null ? null : <NotifyPrompt settings={notifications} />}
         {blocked ? <ErrorState unauthorized={connection === 'unauthorized'} /> : null}
         {!blocked && runs === null ? <SummarySkeleton /> : null}
-        {runs === null ? null : <SummaryStrip runs={runs} now={now} />}
+        {runs === null ? null : <SummaryStrip runs={projectRuns ?? runs} now={now} />}
         <Tabs hidden={blocked} value={tab} onValueChange={changeTab} className="gap-4">
           <RunToolbar
             query={query}
-            counts={tabCounts(runs ?? [])}
+            counts={tabCounts(projectRuns ?? [])}
             onQueryChange={setQuery}
             searchRef={searchRef}
-          />
+          >
+            <ProjectFilter projects={projects} value={project} onChange={setProject} />
+          </RunToolbar>
           {RUN_TABS.map((value) => (
             <TabsContent key={value} value={value} className="outline-none">
               {runs === null ? (
@@ -100,6 +112,7 @@ export const App = () => {
                   onReset={() => {
                     setTab('all');
                     setQuery('');
+                    setProject(null);
                   }}
                 />
               )}
