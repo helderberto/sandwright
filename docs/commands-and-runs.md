@@ -10,7 +10,7 @@ sandwright run [brief.md...] [options]            # no files: every brief in .sa
 sandwright run --issues [n...] [options]          # GitHub issues instead of briefs
 sandwright triage [--repo <path>] [--dry-run]     # an agent labels issues it can finish
 sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
-sandwright dashboard [--port <n>] [--lan]         # watch runs in the browser, or on your phone
+sandwright dashboard [--port <n>] [--lan] [--watch] # watch runs in the browser, or on your phone
 sandwright runs [--json]                          # list recent runs and their ids
 sandwright status [--once]                        # watch runs live in this terminal
 sandwright stop <run-id>                          # stop one run, keep its branch
