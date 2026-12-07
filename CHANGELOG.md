@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-07
+
+### Added
+
+- The dashboard's Appearance menu picks a palette: Workshop, as before, or Graphite, neutral greys with one blue accent. It follows System, Light or Dark, and lasts across reloads.
+
+## [0.15.0] - 2026-12-07
+
+### Added
+
+- Issue runs pick up a stalled pull request instead of starting over. Before starting an issue, sandwright looks for an open pull request that closes it, from a `sandwright/` branch, or any branch with `--adopt-any`. The run works on that branch, and its prompt holds the pull request's commits, a diff summary, failing checks with the end of their logs, conflicts with the default branch, and unresolved review comments. Comments from people without write access are framed as untrusted. When the run finishes, sandwright pushes to the same branch, comments with what changed, and merges under the usual rules. No second pull request is opened for the issue.
+- `sandwright run --pr 686 687` picks up the pull requests you name, whether or not their issues are labelled. It refuses one that doesn't exist, is closed, comes from a fork or closes no issue, and says why.
+
+## [0.14.0] - 2026-12-07
+
+### Added
+
+- `sandwright status` watches runs live in your terminal, for SSH and terminal-only setups. It shows recent runs grouped by batch, newest first, with status, task, repo, branch, time and commits, and redraws in place as they change. Press `q` or Ctrl-C to quit. Runs that need you are marked `!` and shown in red, and `NO_COLOR` turns colour off. A narrow terminal drops columns rather than wrapping. `sandwright status --once` prints the table as plain text and exits, for scripts.
+
 ## [0.13.0] - 2026-12-07
 
 ### Changed
@@ -173,7 +192,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.13.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/helderberto/sandwright/compare/v0.15.0...v0.16.0
+[0.15.0]: https://github.com/helderberto/sandwright/compare/v0.14.0...v0.15.0
+[0.14.0]: https://github.com/helderberto/sandwright/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/helderberto/sandwright/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/helderberto/sandwright/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/helderberto/sandwright/compare/v0.10.1...v0.11.0

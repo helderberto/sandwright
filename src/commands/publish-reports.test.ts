@@ -4,10 +4,37 @@ const job = (issue: { number: number; title: string } | null) => ({
   brief: '/p.md',
   branch: `sandwright/${issue?.number ?? 'brief'}-s1`,
   issue,
+  pull: null,
 });
 const sort = { number: 670, title: 'Sort' };
 
 describe('publishReports', () => {
+  it("updates an adopted run's pull request on its branch, then merges it, opening none", async () => {
+    const pull = { number: 686, url: 'https://github.com/me/app/pull/686', branch: 'fix/sort' };
+    const git = vi.fn(async (args: readonly string[]) => (args[0] === 'log' ? 'fix: x\n' : ''));
+    const gh = vi.fn<(args: readonly string[]) => Promise<string>>(async () => '');
+
+    const [report] = await publishReports({
+      reports: [
+        {
+          job: { brief: '/p.md', branch: 'fix/sort', issue: sort, pull },
+          outcome: { commits: 1, completed: true },
+        },
+      ],
+      tools: { gh, git },
+      secrets: [],
+      merge: true,
+    });
+
+    expect(report).toMatchObject({ pr: pull.url, merge: 'merged' });
+    expect(git).toHaveBeenCalledWith(['push', 'origin', 'fix/sort']);
+    expect(gh.mock.calls.map(([args]) => args.slice(0, 2).join(' '))).toEqual([
+      'pr comment',
+      'issue edit',
+      'pr merge',
+    ]);
+  });
+
   it('publishes only issue runs that finished with commits', async () => {
     const git = vi.fn<(args: readonly string[]) => Promise<string>>(async () => '');
     const gh = vi.fn(async (args: readonly string[]) =>
@@ -97,6 +124,7 @@ describe('publishReports', () => {
       brief: `/${name}.md`,
       branch: `sandwright/${name}-s1`,
       issue: null,
+      pull: null,
     });
 
     await publishReports({

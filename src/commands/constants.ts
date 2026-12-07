@@ -25,7 +25,9 @@ Usage:
   sandwright init                  Create .sandwright/ (config and briefs folder) in the current repo
   sandwright run [brief.md...]     Run briefs. With none given, every .sandwright/briefs/*.md
   sandwright run --issues [n...]   Run GitHub issues: the numbers given (ready or not), or every
-                                   open agent-ready issue whose blockers are closed
+                                   open agent-ready issue whose blockers are closed. An issue
+                                   with an open pull request from a sandwright/ branch continues it
+  sandwright run --pr <n...>       Continue these open pull requests, on their own branches
   sandwright triage                An agent judges open unlabelled issues: agent-ready, hitl or
                                    unclear. Labels only yours and trusted authors' (--dry-run)
   sandwright dashboard             Watch runs live in the browser (--lan: from your phone too)
@@ -52,6 +54,8 @@ Run options:
                        brief runs into the branch the repo has checked out (default: on)
   --no-merge           Leave every run on its branch, for you to review
   --triage             With --issues: run a triage pass first, then pick the ready issues
+  --adopt-any          --issues: continue an issue's open pull request from any branch,
+                       not only a sandwright/ one
 
 Dashboard options:
   --port <n>           Port (default: 4477)
@@ -82,6 +86,7 @@ Examples:
   sandwright run fix-login.md --parallel 1      One brief, alone
   sandwright run --issues                       Every ready issue
   sandwright run --issues 42 43 --budget 1h     Two issues, an hour at most
+  sandwright run --pr 686                       Pick up a stalled pull request where it stopped
   sandwright run --repo ~/code/app --model claude-sonnet-5-5
   sandwright run --issues --no-merge            Every ready issue, as draft pull requests for you
   sandwright triage --dry-run                   See what triage would label, changing nothing

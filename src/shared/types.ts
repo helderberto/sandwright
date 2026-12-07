@@ -24,6 +24,10 @@ export interface CliArgs {
   readonly branch: string | null;
   // With --triage, a triage pass labels issues before the ready ones are read.
   readonly triage: boolean;
+  // Open pull requests to adopt, with --pr.
+  readonly pulls: readonly number[] | null;
+  // Adopt an open pull request from any branch, not only sandwright/ ones.
+  readonly adoptAny: boolean;
 }
 
 export interface RunPlan extends RunDefaults {
@@ -38,6 +42,13 @@ export interface RunPlan extends RunDefaults {
 export interface IssueRef {
   readonly number: number;
   readonly title: string;
+}
+
+// An open pull request a run works on, pushing to its branch instead of opening a new one.
+export interface PullRef {
+  readonly number: number;
+  readonly url: string;
+  readonly branch: string;
 }
 
 export interface Job {
@@ -59,6 +70,8 @@ export interface Job {
   readonly sandbox: SandboxKind;
   readonly promptArgs: Readonly<Record<string, string>>;
   readonly issue: IssueRef | null;
+  // The open pull request it adopted, whose branch it works on, or null for a fresh branch.
+  readonly pull: PullRef | null;
 }
 
 export interface Outcome {

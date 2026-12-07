@@ -31,6 +31,7 @@ const job = (name: string) =>
     sandbox: 'bwrap',
     promptArgs: {},
     issue: null,
+    pull: null,
   }) satisfies Job;
 
 const itemFor = (name: string) => ({

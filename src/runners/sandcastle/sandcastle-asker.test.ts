@@ -18,6 +18,7 @@ const job = {
   sandbox: 'seatbelt',
   promptArgs: {},
   issue: null,
+  pull: null,
 } as const;
 
 describe('toAskOptions', () => {
