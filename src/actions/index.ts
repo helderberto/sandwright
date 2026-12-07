@@ -20,6 +20,7 @@ export { resolveRun, unresolveRun } from './resolve-run.ts';
 export { resolveRuns } from './resolve-runs.ts';
 export { retryRun } from './retry-run.ts';
 export { holdStartLock, startLockFromEnv } from './start-lock.ts';
+export { SANDWRIGHT_BIN } from './spawn-run.ts';
 export { stopBatch } from './stop-batch.ts';
 export { stopRun } from './stop-run.ts';
 export type {

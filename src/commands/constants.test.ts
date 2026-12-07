@@ -18,6 +18,7 @@ describe('COMMAND', () => {
       resolve: 'resolve',
       unresolve: 'unresolve',
       resume: 'resume',
+      service: 'service',
       triage: 'triage',
     });
   });

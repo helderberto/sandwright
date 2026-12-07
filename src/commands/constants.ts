@@ -17,6 +17,7 @@ export const COMMAND = {
   resolve: 'resolve',
   unresolve: 'unresolve',
   resume: 'resume',
+  service: 'service',
   triage: 'triage',
 } as const;
 
@@ -48,6 +49,8 @@ Usage:
                                    (--batch <batch-id>, --failed-before <time>, --reason "<text>")
   sandwright unresolve <run-id>    Undo resolve: the run needs attention again
   sandwright resume                Pick up batches a restart or crash cut short (--yes: don't ask)
+  sandwright service install       At each login, resume batches and start the dashboard
+                                   (launchd on macOS, systemd on Linux). uninstall removes it
   sandwright help                  Show this help (also --help, -h)
 
 Run options:

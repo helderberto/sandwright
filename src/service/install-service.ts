@@ -1,0 +1,61 @@
+import { existsSync } from 'node:fs';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import type { Exec } from '#/exec';
+import { SYSTEMD_UNIT } from './constants.ts';
+import { launchdPlist, servicePath, systemdUnit } from './service-files.ts';
+import type { ServiceLaunch } from './types.ts';
+
+interface ServiceInput {
+  readonly platform: NodeJS.Platform;
+  readonly home: string;
+  readonly uid: number | null;
+  readonly launch: ServiceLaunch;
+}
+
+interface ServiceTools {
+  readonly launchctl: Exec;
+  readonly systemctl: Exec;
+}
+
+const pathFor = ({ platform, home }: ServiceInput) => {
+  const path = servicePath({ platform, home });
+  if (path === null) {
+    throw new Error('sandwright service needs macOS (launchd) or Linux (systemd).');
+  }
+  return path;
+};
+
+const ignore = () => '';
+
+// launchd loads the agents in LaunchAgents at login, so nothing runs before then.
+export const installService = async (input: ServiceInput, tools: ServiceTools) => {
+  const path = pathFor(input);
+  await mkdir(dirname(path), { recursive: true });
+  await mkdir(dirname(input.launch.logPath), { recursive: true });
+  const darwin = input.platform === 'darwin';
+  await writeFile(path, darwin ? launchdPlist(input.launch) : systemdUnit(input.launch));
+  if (!darwin) {
+    await tools.systemctl(['--user', 'daemon-reload']);
+    await tools.systemctl(['--user', 'enable', SYSTEMD_UNIT]);
+  }
+  return `Installed ${path}. At each login: sandwright resume --yes, then the dashboard. Its output: ${input.launch.logPath}`;
+};
+
+// Unloading fails when the service isn't running: that's fine, the file goes anyway.
+export const uninstallService = async (input: ServiceInput, tools: ServiceTools) => {
+  const path = pathFor(input);
+  if (!existsSync(path)) {
+    return 'No sandwright service is installed.';
+  }
+  if (input.platform === 'darwin') {
+    await tools.launchctl(['bootout', `gui/${input.uid ?? ''}`, path]).catch(ignore);
+  } else {
+    await tools.systemctl(['--user', 'disable', '--now', SYSTEMD_UNIT]).catch(ignore);
+  }
+  await rm(path, { force: true });
+  if (input.platform !== 'darwin') {
+    await tools.systemctl(['--user', 'daemon-reload']).catch(ignore);
+  }
+  return `Removed ${path}.`;
+};

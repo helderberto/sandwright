@@ -11,6 +11,7 @@ export { resumeCommand } from './resume-command.ts';
 export { retryCommand } from './retry-command.ts';
 export { runCommand } from './run-command.ts';
 export { runsCommand } from './runs-command.ts';
+export { serviceCommand } from './service-command.ts';
 export { statusCommand } from './status-command.ts';
 export { stopCommand } from './stop-command.ts';
 export { triageCommand } from './triage-command.ts';
