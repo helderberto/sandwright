@@ -12,7 +12,7 @@ describe('allowedActions', () => {
     },
   );
 
-  it.each(['incomplete', 'failed', 'stopped', 'interrupted'] as const)(
+  it.each(['incomplete', 'failed', 'stopped', 'interrupted', 'blocked'] as const)(
     'lets an unfinished %s run be continued, retried, discarded or resolved',
     (status) => {
       expect(allowedActions(runRecord({ status }), alive)).toEqual([

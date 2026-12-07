@@ -69,6 +69,12 @@ describe('continueRun', () => {
     });
   });
 
+  it('continues a blocked run, as a failed one', async () => {
+    const fakes = deps({ record: runRecord({ status: 'blocked' }) });
+
+    expect(await continueRun({ runId: id }, fakes)).toMatchObject({ ok: true });
+  });
+
   it('takes the number of iterations', async () => {
     const fakes = deps();
 

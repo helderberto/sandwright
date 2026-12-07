@@ -3,6 +3,7 @@ import { RUN_STATUS, type RunStatus } from '#/shared';
 export const ATTENTION: readonly RunStatus[] = [
   RUN_STATUS.failed,
   RUN_STATUS.incomplete,
+  RUN_STATUS.blocked,
   RUN_STATUS.interrupted,
   RUN_STATUS.stopped,
 ];

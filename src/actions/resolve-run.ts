@@ -9,7 +9,7 @@ export const resolveRefusal = (record: RunRecord): string | null => {
     return `${record.id} is already resolved. Undo it with sandwright unresolve ${record.id}`;
   }
   if (!ATTENTION_STATUSES.includes(record.status)) {
-    return `${record.id} is ${record.status}: only a failed, incomplete, stopped or interrupted run can be resolved.`;
+    return `${record.id} is ${record.status}: only a failed, incomplete, blocked, stopped or interrupted run can be resolved.`;
   }
   return null;
 };

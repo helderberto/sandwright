@@ -109,6 +109,9 @@ const outcomeError = (outcome: Outcome | Error) => {
   if (outcome instanceof Error) {
     return errorText(outcome);
   }
+  if (outcome.blocked !== undefined) {
+    return redact(outcome.blocked);
+  }
   return outcome.reviewNotPassed === true ? REVIEW_NOT_PASSED : null;
 };
 
@@ -122,7 +125,10 @@ const finishedStatus = ({ outcome, aborted }: { outcome: Outcome | Error; aborte
   if (aborted) {
     return RUN_STATUS.stopped;
   }
-  return outcome instanceof Error ? RUN_STATUS.failed : RUN_STATUS.incomplete;
+  if (outcome instanceof Error) {
+    return RUN_STATUS.failed;
+  }
+  return outcome.blocked === undefined ? RUN_STATUS.incomplete : RUN_STATUS.blocked;
 };
 
 export const finishedRecord = ({

@@ -37,6 +37,8 @@ export const RUN_STATUS = {
   paused: 'paused',
   done: 'done',
   incomplete: 'incomplete',
+  // The agent said it can't finish without a person, and why.
+  blocked: 'blocked',
   failed: 'failed',
   stopped: 'stopped',
   interrupted: 'interrupted',
