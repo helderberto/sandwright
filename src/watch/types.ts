@@ -58,7 +58,7 @@ export interface WatchOptions<R> {
 }
 
 export type Task =
-  | { readonly kind: 'issue'; readonly number: number }
+  | { readonly kind: 'issue'; readonly number: number; readonly areas: readonly string[] }
   | {
       readonly kind: 'pull';
       readonly number: number;
