@@ -4,6 +4,8 @@ export interface MachineConfig {
   readonly skillsDir?: string;
   // Keep the machine from sleeping while a batch runs. Unset means yes.
   readonly keepAwake?: boolean;
+  // The most agents running at once across every batch on the machine. Unset means no cap.
+  readonly maxAgents?: number;
   readonly defaults: Partial<RunDefaults>;
 }
 

@@ -1,8 +1,9 @@
-import { readdir } from 'node:fs/promises';
+import { readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { writeStopRequest } from '#/actions';
 import { queuedRecord } from '#/run-state';
 import type { Job, RunRecord } from '#/shared';
+import type { Slots } from '#/slots';
 import { it } from '#/test-support';
 import { runJobs } from './run-jobs.ts';
 
@@ -55,11 +56,13 @@ const runIn = async ({
   limit,
   runner,
   intervalMs = 5,
+  slots = { dir: join(dir, 'slots'), max: null },
 }: {
   dir: string;
   names: readonly string[];
   limit: number;
   intervalMs?: number;
+  slots?: Slots;
   runner: (job: Job, signal: AbortSignal) => Promise<{ commits: number; completed: boolean }>;
 }) => {
   const save = vi.fn<(record: RunRecord) => Promise<void>>(async () => {});
@@ -70,6 +73,7 @@ const runIn = async ({
     runner,
     save,
     control: { dir, since, intervalMs },
+    slots,
   });
   return { tracked, saved: save.mock.calls.map(([record]) => record) };
 };
@@ -175,5 +179,22 @@ describe('runJobs', () => {
 
     expect(runner).toHaveBeenCalledTimes(1);
     expect(tracked[1]).toMatchObject({ record: { status: 'stopped', startedAt: null } });
+  });
+
+  it('keeps a job queued until a machine-wide slot frees up', async ({ tempDir }) => {
+    const slots = { dir: tempDir, max: 1, intervalMs: 5 };
+    const otherBatch = join(tempDir, '0.json');
+    await writeFile(otherBatch, JSON.stringify({ pid: process.pid, runId: 'other' }));
+    const runner = vi.fn(async () => ({ commits: 1, completed: true }));
+
+    const run = runIn({ dir: join(tempDir, 'control'), names: ['waits'], limit: 2, runner, slots });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(runner).not.toHaveBeenCalled();
+    await rm(otherBatch);
+    const { tracked } = await run;
+
+    expect(runner).toHaveBeenCalledOnce();
+    expect(tracked[0]).toMatchObject({ record: { status: 'done' } });
+    await expect(readdir(tempDir)).resolves.not.toContain('0.json');
   });
 });
