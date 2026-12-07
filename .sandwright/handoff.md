@@ -7,9 +7,11 @@
   - PreCompact writes a `## At the last compaction` section into the note: commits since base and `git status --short`. Replaces the earlier one.
 - Wired in `checkedAgentOptions` (runner and updater), issue section from `sessionSections(job)`. Hook dir mounted read-only always.
 
+- Docs in `docs/concepts.md#handoff-note`, entry in `changes/117-added.md`.
+
 ## Next
 
-- Docs (`docs/check-and-merge.md` beside the stop hook, `docs/concepts.md` handoff note), `changes/117-added.md`.
+- Nothing left. sandwright runs the full checks.
 
 ## Decisions
 
