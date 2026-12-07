@@ -1,0 +1,1 @@
+- The dashboard shows its version in the page footer, and a banner when a newer version is installed: "v0.13.0 installed, restart the dashboard to use it." `sandwright dashboard --watch` restarts by itself after an update, on the same port and, with `--lan`, the same token. See [After an update](./docs/dashboard.md#after-an-update).

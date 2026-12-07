@@ -6,6 +6,7 @@ The dashboard shows every run sandwright started in the last seven days, live, i
 sandwright dashboard              # http://localhost:4477
 sandwright dashboard --port 8080  # another port
 sandwright dashboard --lan        # also open it on your phone, on the same Wi-Fi
+sandwright dashboard --watch      # restart by itself after you update sandwright
 ```
 
 It only reads. It never starts, stops or publishes a run, so you can open it before, during or after a batch, in another terminal. Build its page once with `npm run dashboard:build` in the sandwright folder, and again after each update.
@@ -91,6 +92,22 @@ The header's display menu picks System, Light or Dark. System follows your opera
 
 The same menu picks a palette: Workshop, the default; Graphite, neutral greys with one blue accent; or High contrast, black on white or white on black, with strong status colours. Each shows a swatch of its colours. A palette follows the mode, light or dark, and is kept in the browser too. If the browser blocks storage, the choice lasts until the page closes.
 
+### After an update
+
+A running dashboard keeps serving the code it started with. The page footer shows that version, as in `sandwright v0.12.0`.
+
+Every minute the page asks the server which version is installed, from the `package.json` it started from. When the two differ, a banner says so: "v0.13.0 installed, restart the dashboard to use it."
+
+To update:
+
+1. Pull sandwright and run `npm install`.
+2. Run `npm run dashboard:build`.
+3. Restart the dashboard: Ctrl-C, then `sandwright dashboard` again. With `--lan`, that makes a new token, so reopen the new link on your phone.
+
+With `--watch`, step 3 happens by itself. The dashboard checks every two seconds whether the installed version or `web/dist` changed, and restarts on the same port.
+
+With `--lan` it keeps the same token, so open pages reconnect on their own, your phone's included. Without `--watch`, nothing restarts by itself.
+
 ### On your phone
 
 `sandwright dashboard --lan` prints one link for this machine and one for each name your phone can reach it by:
@@ -103,7 +120,7 @@ On your phone (same Wi-Fi): http://my-mac.local:4477/?token=…
 
 Open the `.local` link, or the IP one if your phone doesn't find `.local` names. The layout fits a phone, down to 390 pixels wide: runs stack, and a run opens full width.
 
-Each start makes a new token, so old links stop working. A page opened without a valid link shows "Open the link sandwright printed in the terminal". The first time, macOS may ask whether to allow incoming connections for `node`.
+Each start makes a new token, so old links stop working. A restart by `--watch` keeps it. A page opened without a valid link shows "Open the link sandwright printed in the terminal". The first time, macOS may ask whether to allow incoming connections for `node`.
 
 Anyone on the network with the link can see run names, branches and logs. Use it on a network you trust, and don't share the link. They still can't start, stop or publish a run: the dashboard only reads.
 
@@ -140,7 +157,7 @@ flowchart LR
 
 | Request | Answer |
 |---|---|
-| `GET /api/health` | `{ "ok": true, "version": "…" }` |
+| `GET /api/health` | `{ "ok": true, "version": "…", "installed": "…", "outdated": false }`: the running version, the installed one, and whether they differ |
 | `GET /api/runs` | `{ "runs": [...] }`, newest first, each with the `allowedActions` it allows now |
 | `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |
 | `GET /api/runs/<id>/work` | `{ "work": { "baseBranch", "commits": [{ "sha", "subject" }], "files", "added", "removed" } }`, masked, or `{ "work": null }` when git can't tell |

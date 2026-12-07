@@ -13,19 +13,20 @@ const parsePort = (value: string | undefined) => {
 export interface DashboardArgs {
   readonly port: number;
   readonly lan: boolean;
+  readonly watch: boolean;
 }
 
-const USAGE = 'Usage: sandwright dashboard [--port <n>] [--lan]';
+const USAGE = 'Usage: sandwright dashboard [--port <n>] [--lan] [--watch]';
 
 const parse = (argv: readonly string[], parsed: DashboardArgs): DashboardArgs => {
   const [flag, value, ...rest] = argv;
   if (flag === undefined) {
     return parsed;
   }
-  if (flag === '--lan') {
+  if (flag === '--lan' || flag === '--watch') {
     return parse(
       [value, ...rest].filter((arg) => arg !== undefined),
-      { ...parsed, lan: true },
+      { ...parsed, ...(flag === '--lan' ? { lan: true } : { watch: true }) },
     );
   }
   if (flag === '--port') {
@@ -35,4 +36,4 @@ const parse = (argv: readonly string[], parsed: DashboardArgs): DashboardArgs =>
 };
 
 export const parseDashboardArgs = (argv: readonly string[]): DashboardArgs =>
-  parse(argv, { port: DEFAULT_PORT, lan: false });
+  parse(argv, { port: DEFAULT_PORT, lan: false, watch: false });

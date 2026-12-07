@@ -105,4 +105,6 @@ export interface WorkPayload {
 export interface HealthPayload {
   readonly ok: true;
   readonly version: string;
+  readonly installed: string;
+  readonly outdated: boolean;
 }

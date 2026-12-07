@@ -11,7 +11,7 @@ sandwright run --issues [n...] [options]          # GitHub issues instead of bri
 sandwright run --issues --watch [options]         # keep picking up ready issues until stopped
 sandwright triage [--repo <path>] [--dry-run]     # an agent labels issues it can finish
 sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
-sandwright dashboard [--port <n>] [--lan]         # watch runs in the browser, or on your phone
+sandwright dashboard [--port <n>] [--lan] [--watch] # watch runs in the browser, or on your phone
 sandwright runs [--json]                          # list recent runs and their ids
 sandwright status [--once]                        # watch runs live in this terminal
 sandwright stop <run-id>                          # stop one run, keep its branch

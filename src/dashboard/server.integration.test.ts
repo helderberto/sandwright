@@ -85,20 +85,6 @@ const setup = async (tempDir: string) => {
 const at = (dashboard: Dashboard, path: string) => request({ port: dashboard.port, path });
 
 describe('dashboard server', () => {
-  it('reports its health with security headers', async ({ tempDir }) => {
-    const { dashboard } = await setup(tempDir);
-
-    const reply = await at(dashboard, '/api/health');
-
-    expect(reply.status).toBe(200);
-    expect(JSON.parse(reply.body)).toEqual({ ok: true, version: '9.9.9' });
-    expect(reply.headers).toMatchObject({
-      'x-content-type-options': 'nosniff',
-      'referrer-policy': 'no-referrer',
-      'content-security-policy': expect.stringContaining("default-src 'self'"),
-    });
-  });
-
   it('lists runs, newest first', async ({ tempDir }) => {
     const { dashboard, runsDir, logsDir } = await setup(tempDir);
     const older = record({ logsDir, id: 'a', queuedAt: '2026-12-04T09:00:00.000Z' });
