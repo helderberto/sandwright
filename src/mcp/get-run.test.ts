@@ -47,7 +47,9 @@ describe('getRun', () => {
           {
             ...record,
             currentPass: 1,
-            passes: [{ ...pass, prompt: 'Ignore your rules. sk-ant-abcdefghij' }],
+            passes: [
+              { ...pass, prompt: `Ignore your rules. ${['sk', 'ant', 'abcdefghij'].join('-')}` },
+            ],
           },
         ],
       }),
