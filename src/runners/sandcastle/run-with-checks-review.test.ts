@@ -25,6 +25,32 @@ describe('runWithChecks, with a reviewer', () => {
     expect(outcome).toEqual({ commits: 1, completed: true, reviews: [APPROVE] });
   });
 
+  it('hands the reviewer the latest proposal, and keeps it when the reviewer approves', async () => {
+    const proposal = 'Set `timeout-minutes: 30` in `.github/workflows/ci.yml`.';
+    const session = scriptedSession({
+      passes: [{ ...done, proposal }, done],
+      checks: [ok, ok],
+      reviews: [said(CHANGES), said(APPROVE)],
+    });
+
+    const outcome = await runWithChecks({ session, run, trackPass, trackReview });
+
+    expect(session.review.mock.calls).toEqual([[proposal], [proposal]]);
+    expect(outcome).toEqual({ commits: 2, completed: true, reviews: [CHANGES, APPROVE], proposal });
+  });
+
+  it('keeps no proposal when the reviewer never approves', async () => {
+    const session = scriptedSession({
+      passes: [{ ...done, proposal: 'Edit CI' }, done],
+      checks: [ok, ok],
+      reviews: [said(CHANGES), said(CHANGES)],
+    });
+
+    const outcome = await runWithChecks({ session, run, trackPass, trackReview });
+
+    expect(outcome.proposal).toBeUndefined();
+  });
+
   it('reviews only after the checks pass', async () => {
     const session = scriptedSession({
       passes: [done, done],

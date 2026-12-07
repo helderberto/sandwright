@@ -11,6 +11,7 @@ import { COPY_TIMEOUT_MS, IDLE_TIMEOUT_SECONDS, SETUP_TIMEOUT_MS } from './const
 import { asPlanLimit } from './claude-plan-limit.ts';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
+import { parseProposal } from './parse-proposal.ts';
 import { runReviewer } from './reviewer.ts';
 import { runWithChecks } from './run-with-checks.ts';
 import { stdout } from './stdout.ts';
@@ -138,6 +139,7 @@ const runChecked = async ({
             commits: result.commits.length,
             completed: result.completionSignal !== undefined,
             usage: sumUsage(result.iterations),
+            proposal: parseProposal(result.stdout),
           };
         },
         exec: async (command) => {
@@ -154,13 +156,13 @@ const runChecked = async ({
         },
         diff: () =>
           abortable({ signal, work: stdout(session.exec(`${BRANCH_DIFF} ${base} HEAD`)) }),
-        review: () =>
+        review: (proposal) =>
           abortable({
             signal,
             work: runReviewer({
               exec: (command, execOptions) => session.exec(command, execOptions),
               log: (text) => log({ job, text }),
-              review: { task, base, model: job.reviewModel },
+              review: { task, base, model: job.reviewModel, proposal },
             }),
           }),
       },

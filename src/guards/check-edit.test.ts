@@ -13,6 +13,12 @@ describe('checkEdit', () => {
     expect(checkEdit({ cwd, input: { file_path: path, content: 'x' } })).toContain(rule);
   });
 
+  it('tells the agent to propose a .github/ change in its final message', () => {
+    expect(
+      checkEdit({ cwd, input: { file_path: '/w/repo/.github/workflows/ci.yml', content: 'x' } }),
+    ).toContain('<proposal>');
+  });
+
   it('refuses a write that adds an eslint disable comment', () => {
     expect(
       checkEdit({
