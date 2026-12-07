@@ -45,6 +45,7 @@ Each record states one decision and the reason for it.
 | [0011](./adr/0011-read-only-mcp-server.md) | Let coding agents read runs through a read-only MCP server |
 | [0012](./adr/0012-checks-in-the-loop-and-opt-in-merge.md) | Run checks inside the loop, and merge finished runs when asked |
 | [0013](./adr/0013-merge-by-default.md) | Merge finished runs by default, after default checks |
+| [0014](./adr/0014-dashboard-write-guard.md) | Let the dashboard act on runs, on loopback only, behind a write guard |
 
 ## Conventions
 

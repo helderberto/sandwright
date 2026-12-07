@@ -1,16 +1,23 @@
 import { groupCommands, sameCauseGroups, type CauseGroup } from '@/lib/same-cause';
+import type { ResolveRuns } from '@/lib/run-actions';
 import { runTitle } from '@/lib/runs';
 import type { RunRecord } from '@/lib/types';
 
 import { CopyButton } from './copy-button';
+import { ResolveForm } from './resolve-form';
 
 const Group = ({
   group,
   onOpen,
+  onResolve,
 }: {
   readonly group: CauseGroup;
   readonly onOpen: (id: string) => void;
+  readonly onResolve: ResolveRuns | null;
 }) => {
+  const resolvable = group.runs
+    .filter((run) => run.allowedActions.includes('resolve'))
+    .map((run) => run.id);
   const title = `${group.runs.length} runs, same cause`;
   const commands = groupCommands(group);
   const count = commands === '' ? 0 : commands.split('\n').length;
@@ -47,6 +54,12 @@ const Group = ({
           </li>
         ))}
       </ul>
+      {onResolve === null || resolvable.length === 0 ? null : (
+        <ResolveForm
+          label={`Resolve all ${resolvable.length}`}
+          onResolve={(reason) => onResolve(resolvable, reason)}
+        />
+      )}
     </section>
   );
 };
@@ -55,15 +68,18 @@ const Group = ({
 export const CauseGroups = ({
   runs,
   onOpen,
+  onResolve = null,
 }: {
   readonly runs: readonly RunRecord[];
   readonly onOpen: (id: string) => void;
+  // Null when the dashboard can't write, as in LAN mode.
+  readonly onResolve?: ResolveRuns | null;
 }) => {
   const groups = sameCauseGroups(runs);
   return groups.length === 0 ? null : (
     <div className="flex flex-col gap-3">
       {groups.map((group) => (
-        <Group key={group.runs[0]?.id} group={group} onOpen={onOpen} />
+        <Group key={group.runs[0]?.id} group={group} onOpen={onOpen} onResolve={onResolve} />
       ))}
     </div>
   );

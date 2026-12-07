@@ -10,6 +10,7 @@ import { RunToolbar } from '@/components/run-toolbar';
 import { CauseGroups } from '@/components/cause-groups';
 import { RunsPanel } from '@/components/runs-panel';
 import { ShortcutsDialog } from '@/components/shortcuts-dialog';
+import { Toasts } from '@/components/toasts';
 import { ErrorState, ListSkeleton } from '@/components/states';
 import { SummarySkeleton, SummaryStrip } from '@/components/summary-strip';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
@@ -25,8 +26,10 @@ import { useNow } from '@/hooks/use-now';
 import { useRunNotifications } from '@/hooks/use-run-notifications';
 import { useRuns } from '@/hooks/use-runs';
 import { useTheme } from '@/hooks/use-theme';
+import { useToasts } from '@/hooks/use-toasts';
 import { useViewState } from '@/hooks/use-view-state';
 import { attentionCount } from '@/lib/notify';
+import { createResolve, readCsrfToken } from '@/lib/run-actions';
 import { filterByProject, listProjects, projectsFrom } from '@/lib/projects';
 import { filterRuns, groupByBatch, isRunTab, repoName, RUN_TABS, tabCounts } from '@/lib/runs';
 import { toQuery } from '@/lib/view-state';
@@ -36,6 +39,8 @@ export const App = () => {
   const health = useHealth();
   const theme = useTheme();
   const notifications = useNotificationSettings();
+  const toaster = useToasts();
+  const onResolve = createResolve({ token: readCsrfToken(), show: toaster.show });
   const [view, changeView] = useViewState();
   const { tab, query, project } = view;
   const wide = useMediaQuery(WIDE_QUERY);
@@ -137,6 +142,7 @@ export const App = () => {
                     <CauseGroups
                       runs={filterRuns(projectRuns ?? [], { tab: value, query })}
                       onOpen={openRun}
+                      onResolve={onResolve}
                     />
                   ) : null}
                   {runs === null ? (
@@ -177,7 +183,9 @@ export const App = () => {
         onClose={() => {
           changeView({ run: null });
         }}
+        onResolve={onResolve}
       />
+      <Toasts toasts={toaster.toasts} onDismiss={toaster.dismiss} />
     </TooltipProvider>
   );
 };

@@ -1,0 +1,29 @@
+import { z } from 'zod';
+import { REASON_MAX_LENGTH } from './constants.ts';
+import type { WriteAction } from './route.ts';
+
+const SCHEMAS = {
+  resolve: z.strictObject({
+    reason: z
+      .string()
+      .max(REASON_MAX_LENGTH)
+      .nullable()
+      .optional()
+      .transform((reason) => reason?.trim() || null),
+  }),
+  unresolve: z.strictObject({}),
+} as const;
+
+const parseJson = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+};
+
+// The options an action takes, or null for anything else: unknown keys included.
+export const parseWriteBody = ({ action, text }: { action: WriteAction; text: string }) => {
+  const parsed = SCHEMAS[action].safeParse(parseJson(text));
+  return parsed.success ? parsed.data : null;
+};
