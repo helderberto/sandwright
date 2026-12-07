@@ -52,6 +52,28 @@ sequenceDiagram
     You->>You: look at what merged, and retry, continue or discard the rest
 ```
 
+## Context handoff
+
+A long pass fills its agent's context. Claude Code would then compact its history, and the agent would work from a summary it didn't choose. Set a context limit, and sandwright hands the work to a fresh agent first:
+
+- `contextLimit` in `defaults`, in either config, or `--context-limit` on `sandwright run`. It takes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. The window is 200,000 tokens, or 1,000,000 for a model whose id ends in `[1m]`. Off by default.
+- Each prompt asks the agent to commit after each step, and to keep a short note in `.sandcastle/handoff.md`: what's done, what's next, open problems. Git ignores it, so it never reaches the branch.
+- sandwright reads the agent's context size from each message in its stream. Past the limit, it ends the pass, as a stop would.
+- The next pass starts with a clean context. It gets the task, the note, the commits since the run began and `git status`, and starts by finishing any uncommitted work.
+- A handoff doesn't count against `--iterations`. A run makes at most 5 handoffs: the 6th ends it as `incomplete`.
+- With a limit set, Claude Code's own auto-compaction is off, so the handoff comes first.
+- An agent that reports no usage never hands off. Its log says once that the limit is skipped.
+
+```mermaid
+flowchart LR
+    pass["Pass"] -->|"context past the limit"| handoff["sandwright ends the pass"]
+    handoff --> fresh["Fresh agent:<br/>task + note + git log + git status"]
+    fresh --> pass
+    pass -->|"completion signal"| checks["Checks"]
+```
+
+Each pass's record holds why it ended, `done`, `check-failed`, `handoff` or `out-of-passes`, and its agent's final context size in tokens.
+
 ---
 
 Previous: [Quick start](../README.md#quick-start) · Next: [Give it tasks](./tasks.md)
