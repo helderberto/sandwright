@@ -1,0 +1,70 @@
+import { checkEdit } from './check-edit.ts';
+
+const cwd = '/w/repo';
+const fakeKey = ['sk', 'live', 'f'.repeat(24)].join('_');
+const disable = ['eslint', 'disable'].join('-');
+
+describe('checkEdit', () => {
+  it.each([
+    ['/w/repo/CHANGELOG.md', 'changes/<issue>-<section>.md'],
+    ['/w/repo/.github/workflows/ci.yml', '.github/'],
+    ['/w/repo/eslint-suppressions.json', 'eslint-suppressions.json'],
+  ])('refuses a write to %s', (path, rule) => {
+    expect(checkEdit({ cwd, input: { file_path: path, content: 'x' } })).toContain(rule);
+  });
+
+  it('refuses a write that adds an eslint disable comment', () => {
+    expect(
+      checkEdit({
+        cwd,
+        input: { file_path: '/w/repo/a.ts', content: `// ${disable}-next-line\n` },
+      }),
+    ).toContain(disable);
+  });
+
+  it('refuses an edit that adds an eslint disable comment', () => {
+    expect(
+      checkEdit({
+        cwd,
+        input: { file_path: '/w/repo/a.ts', old_string: 'a', new_string: `/* ${disable} */ a` },
+      }),
+    ).toContain(disable);
+  });
+
+  it('allows an edit that keeps an eslint disable comment already there', () => {
+    const line = `// ${disable}-next-line\nconst a = 1;`;
+
+    expect(
+      checkEdit({
+        cwd,
+        input: { file_path: '/w/repo/a.ts', old_string: line, new_string: `${line}\n` },
+      }),
+    ).toBeNull();
+  });
+
+  it('refuses a multi-edit that adds a token-shaped string', () => {
+    expect(
+      checkEdit({
+        cwd,
+        input: {
+          file_path: '/w/repo/a.ts',
+          edits: [{ old_string: 'a', new_string: `const key = '${fakeKey}';` }],
+        },
+      }),
+    ).toContain('secret');
+  });
+
+  it('refuses a write with a token-shaped string', () => {
+    expect(
+      checkEdit({ cwd, input: { file_path: '/w/repo/a.ts', content: `KEY=${fakeKey}` } }),
+    ).toContain('secret');
+  });
+
+  it.each([
+    { file_path: '/w/repo/changes/116-added.md', content: 'New guard.' },
+    { file_path: '/w/repo/src/a.ts', old_string: 'a', new_string: 'b' },
+    { file_path: '/w/repo/docs/github.md', content: 'x' },
+  ])('allows $file_path', (input) => {
+    expect(checkEdit({ cwd, input })).toBeNull();
+  });
+});
