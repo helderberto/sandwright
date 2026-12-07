@@ -1,0 +1,52 @@
+import type { StalePull } from '#/catch-up';
+import type { Job } from '#/shared';
+
+export interface BatchCli {
+  readonly issues: readonly number[] | null;
+  readonly pulls: readonly number[] | null;
+  readonly adoptAny: boolean;
+  readonly branch: string | null;
+  readonly watch: boolean;
+}
+
+export interface BatchDeps {
+  readonly planJobs: (input: Omit<BatchCli, 'watch'>) => Promise<readonly Job[]>;
+  readonly findStale: () => Promise<readonly StalePull[]>;
+  readonly warn: (message: string) => void;
+}
+
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+// An issue batch first catches up the open pull requests the default branch left behind.
+// A watch does that on each poll instead.
+export const planBatch = async ({
+  cli,
+  deps,
+}: {
+  cli: BatchCli;
+  deps: BatchDeps;
+}): Promise<{ jobs: readonly Job[]; stale: readonly StalePull[] }> => {
+  if (cli.watch) {
+    return { jobs: [], stale: [] };
+  }
+  const { issues, pulls, adoptAny, branch } = cli;
+  const jobs = await deps.planJobs({ issues, pulls, adoptAny, branch });
+  if (issues === null || branch !== null) {
+    return { jobs, stale: [] };
+  }
+  const found = await deps.findStale().catch((error: unknown) => {
+    deps.warn(`Couldn't check open pull requests: ${message(error)}`);
+    return [];
+  });
+  const stale = found.filter(({ pull }) => !jobs.some((job) => job.pull?.number === pull));
+  const catchUps =
+    stale.length === 0
+      ? []
+      : await deps.planJobs({
+          issues: null,
+          pulls: stale.map(({ pull }) => pull),
+          adoptAny: false,
+          branch: null,
+        });
+  return { jobs: [...jobs, ...catchUps], stale };
+};

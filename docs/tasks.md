@@ -91,6 +91,7 @@ It checks GitHub for ready issues every 5 minutes, or as often as `--poll` says,
 
 - An issue that failed is retried once, on a fresh branch, then left for you. One that finished isn't run again in the same watch, even while it stays open.
 - `--budget` caps the whole watch. `--daily-budget` caps each day's agent time: once spent, no run starts until midnight, and runs already going finish.
+- When the default branch moved, each check also [keeps open pull requests current](./check-and-merge.md#keep-pull-requests-current).
 - A failed check, such as GitHub being unreachable, prints a warning, and the next check tries again.
 - Ctrl-C or `sandwright stop --batch <batch-id>` ends it. The batch id is printed when the watch starts. The summary prints when it ends, and the dashboard shows the watch as one batch.
 

@@ -1,3 +1,4 @@
+import type { StalePull } from '#/catch-up';
 import type { Exec } from '#/exec';
 import type { Issue } from '#/issues';
 
@@ -10,6 +11,26 @@ export interface PickedIssue {
 export interface Attempt {
   readonly issue: number;
   readonly ok: boolean;
+}
+
+export interface PickedPull {
+  readonly stale: StalePull;
+  // Its catch-up failed earlier on the same default branch commit.
+  readonly retry: boolean;
+}
+
+export interface PullAttempt {
+  readonly pull: number;
+  // The default branch commit it caught up with.
+  readonly head: string;
+  readonly ok: boolean;
+}
+
+// Keeps open pull requests current: checked at the start, then each time the default branch moves.
+export interface CatchUp<R> {
+  readonly head: () => Promise<string>;
+  readonly stale: () => Promise<readonly StalePull[]>;
+  readonly start: (pick: PickedPull) => Promise<R>;
 }
 
 // Agent time, counted on the local day a run finished.
@@ -31,6 +52,38 @@ export interface WatchOptions<R> {
   readonly signal: AbortSignal;
   readonly warn: (message: string) => void;
   readonly sleep?: Sleep;
+  readonly catchUp?: CatchUp<R>;
   // Told the time of the next check before each wait, so the dashboard can show it.
   readonly onNextCheck?: (at: string) => void;
+}
+
+export type Task =
+  | { readonly kind: 'issue'; readonly number: number }
+  | {
+      readonly kind: 'pull';
+      readonly number: number;
+      readonly head: string;
+      readonly issues: readonly number[];
+    };
+
+export interface Settled<R> {
+  readonly task: Task;
+  readonly startedAt: number;
+  readonly result: R | Error;
+}
+
+export interface Running<R> {
+  readonly task: Task;
+  readonly settled: Promise<Settled<R>>;
+}
+
+export interface WatchState<R> {
+  readonly running: readonly Running<R>[];
+  readonly attempts: readonly Attempt[];
+  readonly usage: readonly Usage[];
+  readonly results: readonly (R | Error)[];
+  // The default branch commit the stale pull requests were read against, null before the first.
+  readonly head: string | null;
+  readonly stale: readonly StalePull[];
+  readonly pullAttempts: readonly PullAttempt[];
 }

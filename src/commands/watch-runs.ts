@@ -1,8 +1,10 @@
 import { lineageFromEnv, resumeFromEnv } from '#/actions';
+import { catchingUp, findStalePulls } from '#/catch-up';
 import { batchStamp } from '#/job';
-import type { RunBudget, RunPlan, SetupPaths } from '#/shared';
+import { readDefaultHead } from '#/merge';
+import type { Job, RunBudget, RunPlan, SetupPaths } from '#/shared';
 import type { RunReport } from '#/summary';
-import { watchIssues, type PickedIssue, type Sleep } from '#/watch';
+import { watchIssues, type PickedIssue, type PickedPull, type Sleep } from '#/watch';
 import { batchRecords, readBase } from './batch-records.ts';
 import { planJobs } from './plan-jobs.ts';
 import { runItems, type RunContext } from './run-items.ts';
@@ -29,29 +31,25 @@ const succeeded = ({ outcome, pr, merge }: RunReport) =>
   !(pr instanceof Error) &&
   !(merge instanceof Error);
 
-const runIssue = async ({
-  pick,
+// Plans one job, records it in the watch batch, and runs it.
+const runOne = async ({
+  label,
+  plan,
+  watched,
   watch,
   context,
 }: {
-  pick: PickedIssue;
+  label: string;
+  plan: (stamp: string) => Promise<readonly Job[]>;
+  // Started for a ready issue, not to catch a pull request up.
+  watched: boolean;
   watch: WatchInput;
   context: RunContext;
 }): Promise<RunReport> => {
   const now = new Date();
-  // A retry gets its own branch, even within the minute of the first try.
-  const stamp = `${batchStamp(now)}${pick.retry ? '-retry' : ''}`;
-  const { plan, paths } = watch;
-  const [job] = await planJobs({
-    issues: [pick.issue.number],
-    plan,
-    stamp,
-    paths,
-    gh: context.landing.tools.gh,
-    git: context.landing.tools.git,
-  });
+  const [job] = await plan(batchStamp(now));
   if (job === undefined) {
-    throw new Error(`No job for #${pick.issue.number}`);
+    throw new Error(`No job for ${label}`);
   }
   const run = { batchId: watch.batchId, pid: process.pid, now: now.toISOString() };
   const [item] = batchRecords({
@@ -61,23 +59,76 @@ const runIssue = async ({
       base: await readBase(context.landing.tools.git),
       merge: context.landing.merge,
       budget: watch.budget,
-      watch: true,
+      watch: watched,
       lineage: lineageFromEnv(process.env),
       resume: resumeFromEnv(process.env),
     },
   });
   if (item === undefined) {
-    throw new Error(`No record for #${pick.issue.number}`);
+    throw new Error(`No record for ${label}`);
   }
   const { record } = item;
   await context.save(record);
   watch.log(`start  ${job.branch}  id: ${record.id}  log: ${job.logPath}`);
   const [report] = await runItems({ items: [{ job, record }], limit: 1, since: run.now, context });
   if (report === undefined) {
-    throw new Error(`No report for #${pick.issue.number}`);
+    throw new Error(`No report for ${label}`);
   }
   return report;
 };
+
+const planFor = ({ watch, context }: { watch: WatchInput; context: RunContext }) => ({
+  plan: watch.plan,
+  paths: watch.paths,
+  ...context.landing.tools,
+});
+
+// A retry gets its own branch, even within the minute of the first try.
+const runIssue = ({
+  pick,
+  watch,
+  context,
+}: {
+  pick: PickedIssue;
+  watch: WatchInput;
+  context: RunContext;
+}) =>
+  runOne({
+    label: `#${pick.issue.number}`,
+    plan: (stamp) =>
+      planJobs({
+        issues: [pick.issue.number],
+        stamp: `${stamp}${pick.retry ? '-retry' : ''}`,
+        ...planFor({ watch, context }),
+      }),
+    watched: true,
+    watch,
+    context,
+  });
+
+// Does what run --pr does on the pull request, and names what kept it behind if it ends short.
+const runPull = ({
+  pick,
+  watch,
+  context,
+}: {
+  pick: PickedPull;
+  watch: WatchInput;
+  context: RunContext;
+}) =>
+  runOne({
+    label: `PR #${pick.stale.pull}`,
+    plan: (stamp) =>
+      planJobs({
+        issues: null,
+        pulls: [pick.stale.pull],
+        stamp: `${stamp}${pick.retry ? '-retry' : ''}`,
+        ...planFor({ watch, context }),
+      }),
+    watched: false,
+    watch,
+    context: { ...context, runner: catchingUp({ runner: context.runner, stale: [pick.stale] }) },
+  });
 
 // One ongoing batch: each ready issue runs as it's found, until the signal aborts.
 export const watchRuns = async ({
@@ -95,6 +146,15 @@ export const watchRuns = async ({
         throw error;
       }),
     succeeded,
+    catchUp: {
+      head: () => readDefaultHead(context.landing.tools.git),
+      stale: () => findStalePulls(context.landing.tools),
+      start: (pick) =>
+        runPull({ pick, watch, context }).catch((error: unknown) => {
+          watch.warn(`Couldn't catch up PR #${pick.stale.pull}: ${message(error)}`);
+          throw error;
+        }),
+    },
     limit: watch.plan.parallel,
     pollMs: watch.pollMs,
     dailyBudgetMs: watch.dailyBudgetMs,

@@ -1,4 +1,5 @@
 export { PULL_PROMPT, READY_LABEL } from './constants.ts';
+export { fetchFailedCheckNames } from './failed-check-names.ts';
 export { fetchOpenPulls, fetchPull } from './open-pulls.ts';
 export { fetchPullContext } from './pull-context.ts';
 export { pullPromptArgs } from './pull-prompt-args.ts';

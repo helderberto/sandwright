@@ -98,6 +98,14 @@ const CAUSES: readonly Cause[] = [
     }),
   },
   {
+    pattern: /^Couldn't catch up with (\S+?): (.+)$/,
+    explain: (match) => ({
+      title: `Couldn't catch up with ${match[1] ?? 'main'}`,
+      explanation: `Its pull request still had ${match[2] ?? 'conflicts'}.`,
+      action: 'Fix its branch yourself, or continue it',
+    }),
+  },
+  {
     pattern: SETUP_ERROR_PATTERN,
     explain: () => ({
       title: 'Setup problem',

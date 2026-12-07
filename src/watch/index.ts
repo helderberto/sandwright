@@ -1,2 +1,2 @@
 export { watchIssues } from './watch-issues.ts';
-export type { PickedIssue, Sleep } from './types.ts';
+export type { CatchUp, PickedIssue, PickedPull, Sleep } from './types.ts';
