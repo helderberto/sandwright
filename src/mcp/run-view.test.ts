@@ -80,6 +80,7 @@ describe('runSummary', () => {
       prUrl: null,
       phase: null,
       activity: null,
+      origin: null,
       earlierTries: 0,
       supersededBy: null,
     });
@@ -132,6 +133,12 @@ describe('formatRun', () => {
         '  pr: https://github.com/me/app/pull/9',
       ].join('\n'),
     );
+  });
+
+  it('names what started the run', () => {
+    const text = formatRun(runSummary({ ...record, origin: 'retry' }, ALONE));
+
+    expect(text).toContain(' · origin retry · ');
   });
 
   it("shows a running run's phase, and what its agent is doing now", () => {
