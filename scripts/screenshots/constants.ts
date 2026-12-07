@@ -25,3 +25,6 @@ export const VIEWPORTS = {
 export const DRAWER_RUN = 'sandwright-212-cart-totals-20261207-1400';
 
 export const SHOTS = ['desktop', 'drawer', 'rail', 'phone'] as const;
+
+// Dismissed, so the notifications prompt doesn't cover the page.
+export const NOTIFY_PROMPT_KEY = 'sandwright:notify-prompt';

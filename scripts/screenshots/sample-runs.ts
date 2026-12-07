@@ -1,4 +1,4 @@
-import type { RunRecord } from '#/shared';
+import { PASS_REASON, type RunPass, type RunRecord } from '#/shared';
 import { at, recordOf, type Sample } from './record-of.ts';
 
 const STOREFRONT = {
@@ -17,9 +17,9 @@ const IDLE_ERROR = 'Agent idle for 1800 seconds';
 
 type Issue = Omit<Sample, keyof typeof STOREFRONT>;
 
-const pass = (number: number, minutesAgo: number) => ({
+const pass = (number: number, minutesAgo: number): RunPass => ({
   number,
-  reason: number === 1 ? ('first' as const) : ('check' as const),
+  reason: number === 1 ? PASS_REASON.first : PASS_REASON.checkFailed,
   prompt: number === 1 ? 'Work on the issue.' : 'npm test failed. Fix it.',
   startedAt: at(minutesAgo),
   endedAt: null,
