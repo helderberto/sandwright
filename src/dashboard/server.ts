@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { allowedActions, createActionDeps } from '#/actions';
+import { allowedActions, createActionDeps, type ActionDeps } from '#/actions';
 import { isProcessAlive, readRunRecords, runsSignature } from '#/run-state';
 import { createRedact, redactRecord, triageRuns } from '#/shared';
 import { authorize, generateToken } from './auth.ts';
@@ -34,6 +34,8 @@ export interface DashboardOptions {
   readonly readSecrets?: (repos: readonly string[]) => readonly string[];
   // The agent cap and live watches, for the control rail.
   readonly readMachine?: () => Promise<MachineState>;
+  // Opens the pull request of a run you approve over its reviewer.
+  readonly publishRun?: ActionDeps['publishRun'];
 }
 
 const noSecrets = () => [];
@@ -156,8 +158,8 @@ const handle = async ({
         csrfToken: lan === null ? csrfToken : null,
       });
     case 'action': {
-      const { runsDir, controlDir, logsDir } = options;
-      const deps = createActionDeps({ runsDir, controlDir, logsDir });
+      const { runsDir, controlDir, logsDir, publishRun } = options;
+      const deps = createActionDeps({ runsDir, controlDir, logsDir, publishRun });
       const context = { port, csrfToken, lan: lan !== null, deps };
       return serveWrite({ req, res, route, context });
     }

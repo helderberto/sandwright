@@ -41,7 +41,15 @@ const send = ({
     req.end(body ?? undefined);
   });
 
-const setup = async ({ tempDir, lan = false }: { tempDir: string; lan?: boolean }) => {
+const setup = async ({
+  tempDir,
+  lan = false,
+  publishRun,
+}: {
+  tempDir: string;
+  lan?: boolean;
+  publishRun?: (record: RunRecord) => Promise<string>;
+}) => {
   const dirs = {
     runsDir: join(tempDir, 'runs'),
     logsDir: join(tempDir, 'logs'),
@@ -55,6 +63,7 @@ const setup = async ({ tempDir, lan = false }: { tempDir: string; lan?: boolean 
     version: '9.9.9',
     ...dirs,
     lan: lan ? { token: LAN_TOKEN, hostnames: ['localhost'] } : null,
+    publishRun,
   });
   onTestFinished(() => dashboard.close());
   const { port } = dashboard;
@@ -95,6 +104,30 @@ const makeRepo = (repo: string) => {
 const id = runRecord().id;
 
 describe('dashboard run action routes', () => {
+  it('approves a run whose review did not pass: publishes it, and resolves it', async ({
+    tempDir,
+  }) => {
+    const pr = 'https://github.com/me/app/pull/7';
+    const publishRun = vi.fn(async () => pr);
+    const { runsDir, post, save } = await setup({ tempDir, publishRun });
+    await save(
+      runRecord({
+        status: 'incomplete',
+        error: 'Review not passed',
+        issue: { number: 41, title: 'Fix login' },
+      }),
+    );
+
+    const reply = await post(`/api/runs/${id}/approve`);
+
+    expect(reply.status).toBe(200);
+    expect(publishRun).toHaveBeenCalledWith(expect.objectContaining({ id }));
+    expect(await readRunRecord({ dir: runsDir, id })).toMatchObject({
+      prUrl: pr,
+      resolvedReason: 'Approved anyway',
+    });
+  });
+
   it('stops a running run with a control request', async ({ tempDir }) => {
     const { controlDir, post, save } = await setup({ tempDir });
     await save(runRecord({ status: 'running', pid: process.pid }));
