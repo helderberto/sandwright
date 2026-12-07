@@ -45,7 +45,7 @@
     "test:web": "vitest run --project web --project web-dom",
     "dashboard:dev": "vite web",
     "dashboard:build": "vite build web",
-    "docs:screenshots": "npm run dashboard:build && node scripts/screenshots/main.ts"
+    "docs:screenshots": "playwright install chromium && npm run dashboard:build && node scripts/screenshots/main.ts"
   },
   "engines": {
     "node": ">=24.14"
