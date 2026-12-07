@@ -19,3 +19,5 @@ Considered: HTTPS with a self-signed certificate. Phones warn on every visit, an
 Also considered: a fixed token in the machine config. It would outlive the session and end up in screenshots and shell history. A token that ends with the process doesn't.
 
 Note, 2026-12-07: [ADR 0014](./0014-dashboard-write-guard.md) replaces what this record says about the dashboard only reading. The dashboard may now resolve runs, on loopback only, behind a write guard.
+
+Note, 2026-12-07: [ADR 0016](./0016-device-sessions-and-pairing.md) replaces the per-start token for other devices with pairing codes and device sessions.
