@@ -75,9 +75,9 @@ export const ThemeToggle = ({
           {PALETTES.map((option) => (
             <DropdownMenuRadioItem key={option.id} value={option.id}>
               <span data-testid="swatch" aria-hidden="true" className="flex">
-                {paletteSwatch(option.id).map((colour) => (
+                {paletteSwatch(option.id).map(({ role, colour }) => (
                   <span
-                    key={colour}
+                    key={role}
                     className="size-2.5 rounded-full ring-1 ring-border not-first:-ml-1"
                     style={{ backgroundColor: colour }}
                   />
