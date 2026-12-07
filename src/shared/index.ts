@@ -71,4 +71,5 @@ export type {
   TrackActivity,
   TrackCheck,
   TrackPass,
+  Updater,
 } from './runner-types.ts';

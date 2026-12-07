@@ -88,7 +88,7 @@ export const sandboxEnv = ({
 const BRANCH_DIFF = 'git diff --no-ext-diff --no-textconv --no-color --unified=0';
 
 // Sandcastle may still run a prompt file's shell blocks, which a host can't know ahead.
-const briefPrompt = async (job: Job) =>
+export const briefPrompt = async (job: Job) =>
   fillPrompt({ text: await readFile(job.brief, 'utf8'), args: job.promptArgs });
 
 const log = ({ job, text }: { job: Job; text: string }) => appendFile(job.logPath, text);
