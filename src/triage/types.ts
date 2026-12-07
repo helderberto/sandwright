@@ -2,9 +2,13 @@ import type { VERDICT } from './constants.ts';
 
 export type Verdict = (typeof VERDICT)[keyof typeof VERDICT];
 
+// A priority triage may suggest. It never sets one: a person adds the label.
+export type SuggestedPriority = 'high' | 'low';
+
 export interface Decision {
   readonly verdict: Verdict;
   readonly reason: string;
+  readonly priority?: SuggestedPriority;
 }
 
 export interface TriageIssue {

@@ -94,6 +94,17 @@ describe('waitText', () => {
     ).toBe('waiting for the machine cap (3 of 3 agents)');
   });
 
+  it('names the area a run waits for and the issue holding it', () => {
+    expect(
+      waitText(
+        makeRun({
+          status: 'queued',
+          waitingFor: { reason: 'area', area: 'dashboard', holder: 119 },
+        }),
+      ),
+    ).toBe('waits for area:dashboard (#119)');
+  });
+
   it('says nothing for a run that waits for nothing, or has started', () => {
     expect(waitText(makeRun({ status: 'queued', waitingFor: null }))).toBeNull();
     expect(

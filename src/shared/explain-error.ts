@@ -42,9 +42,9 @@ const CAUSES: readonly Cause[] = [
   {
     pattern: /idle for (\d+) seconds/i,
     explain: (match) => ({
-      title: `The agent went quiet for ${Math.round(Number(match[1]) / 60)} min`,
+      title: `The agent went quiet for ${Math.round(Number(match[1]) / 60)} minutes`,
       explanation: 'It printed nothing for that long, so sandwright stopped it.',
-      action: "Retry. If it repeats, check the machine's load",
+      action: 'Retry it; if the task needs long silent steps, raise idleTimeoutSeconds',
     }),
   },
   {
@@ -65,10 +65,20 @@ const CAUSES: readonly Cause[] = [
     }),
   },
   {
-    pattern: /it changes \.github\/|looks like a secret/,
+    pattern: /it proposes a change to a guarded path/,
     explain: () => ({
       title: 'Held for your review',
-      explanation: 'It changes CI or adds what looks like a secret, so sandwright did not push it.',
+      explanation:
+        'Its reviewer approved a change it proposes to a path agents may not edit, such as .github/.',
+      action: 'Apply its proposal to the branch, then push it yourself',
+    }),
+  },
+  {
+    pattern: /it changes \.github\/|defines the checks|which a check runs|looks like a secret/,
+    explain: () => ({
+      title: 'Held for your review',
+      explanation:
+        'It changes CI or the checks, or adds what looks like a secret, so sandwright did not push it.',
       action: 'Read the branch, then push it yourself',
     }),
   },
@@ -86,6 +96,14 @@ const CAUSES: readonly Cause[] = [
       title: `Its pull request conflicts with ${match[1] ?? 'main'}`,
       explanation: 'Its branch and the base branch changed the same lines.',
       action: `sandwright run --pr ${pullNumber(prUrl)}`,
+    }),
+  },
+  {
+    pattern: /^Couldn't catch up with (\S+?): (.+)$/,
+    explain: (match) => ({
+      title: `Couldn't catch up with ${match[1] ?? 'main'}`,
+      explanation: `Its pull request still had ${match[2] ?? 'conflicts'}.`,
+      action: 'Fix its branch yourself, or continue it',
     }),
   },
   {

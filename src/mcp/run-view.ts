@@ -30,6 +30,7 @@ export interface RunSummary extends Pick<
   | 'prUrl'
   | 'phase'
   | 'activity'
+  | 'origin'
 > {
   readonly shortId: string;
   readonly earlierTries: number;
@@ -96,6 +97,7 @@ export const runSummary = (record: RunRecord, triage: RunTriage): RunSummary => 
   prUrl: record.prUrl,
   phase: record.phase,
   activity: record.activity,
+  origin: record.origin,
   earlierTries: triage.earlier.length,
   supersededBy: triage.supersededBy,
 });
@@ -114,6 +116,7 @@ export const formatRun = (run: RunSummary) => {
     `repo ${basename(run.repo)}`,
     `branch ${run.branch}`,
     run.model,
+    ...(run.origin === null ? [] : [`origin ${run.origin}`]),
     `queued ${run.queuedAt}`,
     ...(run.finishedAt === null ? [] : [`finished ${run.finishedAt}`]),
     ...(run.commits === null ? [] : [commitsText(run.commits)]),

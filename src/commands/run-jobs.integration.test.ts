@@ -34,6 +34,7 @@ const job = (name: string) =>
     pull: null,
     review: false,
     reviewModel: 'claude-opus-5-5',
+    failFirst: null,
   }) satisfies Job;
 
 const itemFor = (name: string) => ({
@@ -48,6 +49,7 @@ const itemFor = (name: string) => ({
       batch: null,
       lineage: null,
       resume: null,
+      origin: 'brief',
     },
   }),
 });

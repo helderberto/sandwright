@@ -57,5 +57,7 @@ export const buildJob = (input: {
     pull: input.pull ?? null,
     review: input.plan.review,
     reviewModel: input.plan.reviewModel ?? input.plan.model,
+    failFirst: issue?.refactor === true ? null : input.plan.failFirst,
+    ...(input.plan.contextLimit === undefined ? {} : { contextLimit: input.plan.contextLimit }),
   };
 };

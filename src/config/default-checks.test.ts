@@ -1,4 +1,19 @@
-import { defaultChecks } from './default-checks.ts';
+import { defaultChecks, defaultTestCommand } from './default-checks.ts';
+
+describe('defaultTestCommand', () => {
+  it("runs the given files with the project's test script", () => {
+    expect(
+      defaultTestCommand({ scripts: { test: 'vitest run' }, lockfiles: ['pnpm-lock.yaml'] }),
+    ).toBe('pnpm run test -- {files}');
+  });
+
+  it('is null without a real test script', () => {
+    expect(defaultTestCommand({ scripts: {}, lockfiles: [] })).toBeNull();
+    expect(
+      defaultTestCommand({ scripts: { test: 'echo "Error: no test specified"' }, lockfiles: [] }),
+    ).toBeNull();
+  });
+});
 
 describe('defaultChecks', () => {
   it("uses the project's typecheck and test scripts, like Sandcastle's templates", () => {

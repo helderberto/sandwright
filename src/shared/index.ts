@@ -1,7 +1,14 @@
 export {
   BRANCH_PREFIX,
+  CHECK_SCRIPTS,
+  EARLIER_END,
+  HANDOFF_NOTE,
+  PASS_END,
   PASS_REASON,
+  PROJECT_FILE,
   REVIEW_VERDICT,
+  RUN_ORIGIN,
+  RUN_ORIGINS,
   RUN_PHASE,
   RUN_STATUS,
   SANDBOX,
@@ -10,15 +17,17 @@ export {
   SETUP_ERROR_PATTERN,
   WAIT_REASON,
 } from './constants.ts';
+export { changedCheckScript, checkGuard, isGuardedPath } from './check-guard.ts';
 export { createRedact } from './create-redact.ts';
 export { explainError } from './explain-error.ts';
+export { heldArea } from './held-area.ts';
 export { findSecret } from './find-secret.ts';
 export { findSecretInDiff } from './find-secret-in-diff.ts';
 export { isSandwrightBranch } from './is-sandwright-branch.ts';
 export { matchRunId } from './match-run-id.ts';
 export { PlanLimitError } from './plan-limit-error.ts';
 export { redact } from './redact.ts';
-export { redactRecord } from './redact-record.ts';
+export { redactHandoff, redactRecord } from './redact-record.ts';
 export { shortRunId } from './short-run-id.ts';
 export { statusLabel } from './status-label.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
@@ -35,21 +44,25 @@ export type {
   RunBatch,
   RunDefaults,
   RunLineage,
+  RunOrigin,
   RunResume,
   RunTriage,
   Supersession,
-  RunPass,
   RunPhase,
   RunPhaseEntry,
   RunPlan,
   RunRecord,
-  RunWait,
   Usage,
   RunStatus,
   SandboxKind,
   SetupPaths,
   ToolchainAccess,
 } from './types.ts';
+export { FAIL_FIRST_LABEL, failFirstAnswer, failFirstLine } from './fail-first-line.ts';
+export type { FailFirst, FailFirstResult } from './fail-first-types.ts';
+export type { Earlier, EarlierEnd, FailedCheckOutput, RunHandoff } from './handoff-types.ts';
+export type { ContextLimit, PassEnd, PassEndReason, RunPass } from './pass-types.ts';
+export type { AreaHolder, AreaWait, HeldArea, LimitWait, RunWait } from './wait-types.ts';
 export type { BudgetSource, ErrorCause, RunBudget } from './cause-types.ts';
 export type {
   Review,
@@ -68,4 +81,6 @@ export type {
   TrackActivity,
   TrackCheck,
   TrackPass,
+  TrackPassEnd,
+  Updater,
 } from './runner-types.ts';

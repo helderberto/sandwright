@@ -15,6 +15,7 @@ const cli = {
   triage: false,
   pulls: null,
   adoptAny: false,
+  ignoreBlockers: false,
 };
 
 describe('resolvePlan', () => {
@@ -29,6 +30,9 @@ describe('resolvePlan', () => {
         env: {},
         defaults: {},
         triage: { trustedAuthors: [] },
+        failFirst: true,
+        testFiles: [],
+        testCommand: null,
       },
     });
 
@@ -39,8 +43,32 @@ describe('resolvePlan', () => {
       checks: [],
       copyToWorktree: [],
       env: {},
+      failFirst: null,
       ...BUILT_IN_DEFAULTS,
     });
+  });
+
+  it("runs the fail-first step with the project's test files and command", () => {
+    const project = {
+      setup: [],
+      checks: [],
+      copyToWorktree: [],
+      env: {},
+      defaults: {},
+      triage: { trustedAuthors: [] },
+      failFirst: true,
+      testFiles: ['**/*.test.ts'],
+      testCommand: 'npm test -- {files}',
+    };
+    const machine = { defaults: {} };
+
+    expect(resolvePlan({ cli, machine, project }).failFirst).toEqual({
+      testFiles: ['**/*.test.ts'],
+      testCommand: 'npm test -- {files}',
+    });
+    expect(
+      resolvePlan({ cli, machine, project: { ...project, failFirst: false } }).failFirst,
+    ).toBeNull();
   });
 
   it("runs with no time limit and in the platform's sandbox unless told otherwise", () => {
@@ -54,6 +82,9 @@ describe('resolvePlan', () => {
         env: {},
         defaults: {},
         triage: { trustedAuthors: [] },
+        failFirst: true,
+        testFiles: [],
+        testCommand: null,
       },
     });
 
@@ -68,6 +99,9 @@ describe('resolvePlan', () => {
       env: {},
       defaults: {},
       triage: { trustedAuthors: [] },
+      failFirst: true,
+      testFiles: [],
+      testCommand: null,
     };
 
     expect(resolvePlan({ cli, machine: { defaults: {} }, project }).merge).toBe(true);
@@ -91,6 +125,9 @@ describe('resolvePlan', () => {
       env: {},
       defaults: {},
       triage: { trustedAuthors: [] },
+      failFirst: true,
+      testFiles: [],
+      testCommand: null,
     };
     const machine = { defaults: {} };
 
@@ -121,6 +158,9 @@ describe('resolvePlan', () => {
         env: { CI: '1' },
         defaults: { parallel: 4, model: 'project-model' },
         triage: { trustedAuthors: [] },
+        failFirst: true,
+        testFiles: [],
+        testCommand: null,
       },
     });
 

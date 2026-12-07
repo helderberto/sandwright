@@ -1,6 +1,6 @@
-import { execFile } from 'node:child_process';
 import { styleText } from 'node:util';
 import { newBatch, trackBatch } from '#/batches';
+import { catchingUp, findStalePulls } from '#/catch-up';
 import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
 import { checkCopyPaths, findBriefs, loadConfig, resolveBudget, resolvePlan } from '#/config';
 import { DOCTOR_HINT, isSetupError } from '#/doctor';
@@ -9,27 +9,25 @@ import { batchStamp } from '#/job';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { pausePath } from '#/pause';
 import { parseRunArgs } from '#/plan';
-import { batchRunIdsSync, createSaveRecord, pruneRunRecords } from '#/run-state';
-import { createSandcastleAsker, createSandcastleRunner } from '#/runners';
+import { queueSaver } from '#/queue';
+import { batchRunIdsSync, createSaveRecord, pruneRunRecords, readRunRecord } from '#/run-state';
+import { createSandcastleAsker, createSandcastleRunner, createSandcastleUpdater } from '#/runners';
 import { formatSummary } from '#/summary';
 import { agentLogin } from './agent-env.ts';
 import { enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
 import { checkAdopted } from './check-adopted.ts';
+import { carriedJobs } from './earlier-for.ts';
+import { failedCount } from './failed-count.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
+import { notify } from './notify.ts';
+import { namedIssues } from './named-issues.ts';
+import { planBatch } from './plan-batch.ts';
 import { planJobs } from './plan-jobs.ts';
 import { runItems } from './run-items.ts';
 import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
 import { triagePass } from './triage-pass.ts';
 import { watchRuns } from './watch-runs.ts';
-
-const notify = (message: string) => {
-  execFile(
-    'osascript',
-    ['-e', `display notification "${message}" with title "sandwright"`],
-    () => {},
-  );
-};
 
 // queued: called once this run's records are written, so a retry or continue may start again.
 const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promise<void> }) => {
@@ -59,32 +57,36 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       options: { trustedAuthors: config.project.triage.trustedAuthors, dryRun: false, stamp },
     });
   }
-  const jobs = cli.watch
-    ? []
-    : await planJobs({
-        issues: cli.issues,
-        pulls: cli.pulls,
-        adoptAny: cli.adoptAny,
-        plan,
-        stamp,
-        paths,
-        gh: tools.gh,
-        git: tools.git,
-        branch: cli.branch,
-      });
+  const named = await namedIssues({ gh: tools.gh, cli });
+  named.skipped.forEach((line) => console.log(line));
+  const { jobs, stale } = await planBatch({
+    cli: { ...cli, issues: named.numbers },
+    deps: {
+      planJobs: (input) => planJobs({ ...input, plan, stamp, paths, ...tools }),
+      findStale: () => findStalePulls(tools),
+      warn: console.warn,
+    },
+  });
   if (!cli.watch && jobs.length === 0) {
     console.log('No open agent-ready issues with every blocker closed.');
     return 0;
   }
+  const lineage = lineageFromEnv(process.env);
+  const carried = await carriedJobs({
+    jobs,
+    lineage,
+    read: (id) => readRunRecord({ dir: MACHINE_PATHS.runsDir, id }),
+  });
   const run = { batchId: stamp, pid: process.pid, now: new Date().toISOString() };
   const items = batchRecords({
-    jobs,
+    jobs: carried,
     run: {
       ...run,
       base: await readBase(tools.git),
       merge: plan.merge,
       budget,
-      lineage: lineageFromEnv(process.env),
+      watch: false,
+      lineage,
       resume: resumeFromEnv(process.env),
     },
   });
@@ -138,7 +140,8 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     warn: (message: string) => console.log(styleText('dim', message)),
   };
   const context = {
-    runner,
+    runner: catchingUp({ runner, stale }),
+    updater: createSandcastleUpdater(secrets),
     signal,
     save,
     controlDir: MACHINE_PATHS.controlDir,
@@ -172,20 +175,19 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
             log: console.log,
             warn: console.warn,
             onNextCheck: batch.nextCheck,
+            onQueue: queueSaver({ dir: MACHINE_PATHS.queuesDir, repo: plan.repo }),
           },
           context,
         })
       : runItems({ items, limit: plan.parallel, since: run.now, context })
     ).finally(batch.end),
   );
-  console.log(formatSummary(reports, budget).join('\n'));
+  console.log([...formatSummary(reports, budget), ...named.skipped].join('\n'));
   if (reports.some(({ outcome }) => outcome instanceof Error && isSetupError(outcome.message))) {
     console.log(DOCTOR_HINT);
   }
 
-  const failed = reports.filter(
-    ({ outcome, pr }) => outcome instanceof Error || pr instanceof Error,
-  ).length;
+  const failed = failedCount(reports);
   notify(`${reports.length - failed} of ${reports.length} runs finished`);
   return failed > 0 ? 1 : 0;
 };

@@ -12,6 +12,7 @@ const plan = {
   merge: false,
   review: false,
   reviewModel: null,
+  failFirst: null,
   setup: [],
   checks: [],
   copyToWorktree: [],
@@ -168,7 +169,7 @@ describe('planJobs adopting open pull requests', () => {
     });
 
     expect(jobs.map(({ branch, issue }) => ({ branch, issue }))).toEqual([
-      { branch: 'fix/sort', issue: { number: 670, title: 'Issue 670' } },
+      { branch: 'fix/sort', issue: { number: 670, title: 'Issue 670', areas: [] } },
     ]);
     expect(gh.mock.calls.some(([args]) => args[1] === 'list')).toBe(false);
   });

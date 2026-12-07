@@ -67,3 +67,67 @@ describe('runPool scheduling', () => {
     await expect(pending).resolves.toEqual(['slow', 'fast', 'queued']);
   });
 });
+
+describe('runPool hold', () => {
+  // Items sharing a first letter hold each other: d1 holds d2 while it runs.
+  const hold = (item: string, running: readonly string[]) =>
+    running.find((other) => other[0] === item[0]) ?? null;
+
+  it('starts a later item while the next one is held, and the held one once its holder ends', async () => {
+    const { worker, started, finish } = manualWorker(['d1', 'd2', 'h1', 'x'] as const);
+    const onHold = vi.fn();
+
+    const pending = runPool(
+      { items: ['d1', 'd2', 'h1', 'x'] as const, limit: 3, hold, onHold },
+      worker,
+    );
+    await settle();
+    expect(started()).toEqual(['d1', 'h1', 'x']);
+    expect(onHold).not.toHaveBeenCalled();
+
+    await finish('x');
+    expect(started()).toEqual(['d1', 'h1', 'x']);
+    expect(onHold).toHaveBeenCalledExactlyOnceWith('d2', 'd1');
+
+    await finish('d1');
+    expect(started()).toEqual(['d1', 'h1', 'x', 'd2']);
+
+    await finish('d2');
+    await finish('h1');
+    await expect(pending).resolves.toEqual(['d1', 'd2', 'h1', 'x']);
+  });
+
+  it('names the new holder when the area passes to another held item', async () => {
+    const { worker, started, finish } = manualWorker(['d1', 'd2', 'd3'] as const);
+    const onHold = vi.fn();
+
+    const pending = runPool({ items: ['d1', 'd2', 'd3'] as const, limit: 3, hold, onHold }, worker);
+    await settle();
+    expect(started()).toEqual(['d1']);
+    expect(onHold.mock.calls).toEqual([
+      ['d2', 'd1'],
+      ['d3', 'd1'],
+    ]);
+
+    await finish('d1');
+    expect(started()).toEqual(['d1', 'd2']);
+    expect(onHold).toHaveBeenLastCalledWith('d3', 'd2');
+    expect(onHold).toHaveBeenCalledTimes(3);
+
+    await finish('d2');
+    await finish('d3');
+    await expect(pending).resolves.toEqual(['d1', 'd2', 'd3']);
+  });
+
+  it('runs items the hold never holds as without one', async () => {
+    const { worker, started, finish } = manualWorker(['a', 'b'] as const);
+
+    const pending = runPool({ items: ['a', 'b'] as const, limit: 2, hold: () => null }, worker);
+    await settle();
+    expect(started()).toEqual(['a', 'b']);
+
+    await finish('a');
+    await finish('b');
+    await expect(pending).resolves.toEqual(['a', 'b']);
+  });
+});

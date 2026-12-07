@@ -1,1 +1,0 @@
-The README and dashboard docs show the current dashboard, in light and dark: the desktop view, a run's drawer, the projects rail and a phone. `npm run docs:screenshots` retakes them all from sample runs.

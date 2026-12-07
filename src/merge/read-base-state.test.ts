@@ -1,5 +1,5 @@
 import { ExecError } from '#/exec';
-import { readBaseState } from './read-base-state.ts';
+import { compareWithBase, readBaseState } from './read-base-state.ts';
 
 const BRANCH = 'sandwright/670-sort-s1';
 const BASE = 'refs/remotes/origin/main';
@@ -63,5 +63,16 @@ describe('readBaseState', () => {
     );
 
     await expect(readBaseState({ git, branch: BRANCH })).rejects.toThrow('bad object');
+  });
+});
+
+describe('compareWithBase', () => {
+  it('reads the branch against a default branch fetched already, fetching nothing', async () => {
+    const git = fakeGit('abc123\n');
+
+    await expect(
+      compareWithBase({ git, base: { name: 'main', ref: BASE }, branch: BRANCH }),
+    ).resolves.toEqual({ base: 'main', behind: 3, conflicts: [] });
+    expect(git.mock.calls.map(([args]) => args[0])).toEqual(['rev-list', 'merge-tree']);
   });
 });

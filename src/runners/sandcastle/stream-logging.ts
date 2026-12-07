@@ -6,13 +6,16 @@ import { activityOf } from './agent-activity.ts';
 export const streamLogging = ({
   job,
   trackActivity,
+  read,
 }: {
   job: Pick<Job, 'logPath'>;
   trackActivity: TrackActivity;
+  read?: (event: AgentStreamEvent) => void;
 }) => ({
   type: 'file' as const,
   path: job.logPath,
   onAgentStreamEvent: (event: AgentStreamEvent) => {
+    read?.(event);
     if (event.type === 'raw') {
       trackActivity(activityOf(event.line));
     }

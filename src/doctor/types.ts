@@ -1,4 +1,5 @@
 import type { MachineConfig, ProjectConfig } from '#/config';
+import type { PlanUsage } from '#/usage';
 import type { CHECK_STATUS } from './constants.ts';
 
 export type CheckStatus = (typeof CHECK_STATUS)[keyof typeof CHECK_STATUS];
@@ -42,6 +43,7 @@ export interface DoctorDeps {
   readonly checkCopyPaths: (input: { repo: string; paths: readonly string[] }) => Promise<void>;
   readonly findBriefs: (repo: string) => Promise<readonly string[]>;
   readonly countLeftoverWorktrees: (input: { repo: string; runsDir: string }) => Promise<number>;
+  readonly readUsage: (path: string) => Promise<PlanUsage | null>;
 }
 
 export interface DoctorPaths {
@@ -52,6 +54,7 @@ export interface DoctorPaths {
   readonly runsDir: string;
   readonly controlDir: string;
   readonly distDir: string;
+  readonly usageFile: string;
 }
 
 export interface DoctorFacts {
@@ -63,6 +66,7 @@ export interface DoctorFacts {
   // The repo to check, or null outside one.
   readonly repo: string | null;
   readonly timeoutMs: number;
+  readonly now: Date;
 }
 
 export interface DoctorArgs {

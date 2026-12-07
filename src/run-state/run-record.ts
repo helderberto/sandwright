@@ -7,15 +7,27 @@ import {
   type RunBase,
   type RunBatch,
   type RunLineage,
+  type RunOrigin,
   type RunRecord,
   type RunResume,
 } from '#/shared';
+import { REVIEW_NOT_PASSED } from './constants.ts';
 import { endOpenPasses } from './pass-record.ts';
 import { enteredPhase } from './phase-record.ts';
 
 type RecordedJob = Pick<
   Job,
-  'name' | 'repo' | 'branch' | 'brief' | 'model' | 'sandbox' | 'maxIterations' | 'issue' | 'logPath'
+  | 'name'
+  | 'repo'
+  | 'branch'
+  | 'brief'
+  | 'model'
+  | 'sandbox'
+  | 'maxIterations'
+  | 'issue'
+  | 'logPath'
+  | 'review'
+  | 'reviewModel'
 >;
 
 export const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running, RUN_STATUS.paused];
@@ -38,6 +50,7 @@ export const queuedRecord = ({
     batch: RunBatch | null;
     lineage: RunLineage | null;
     resume: RunResume | null;
+    origin: RunOrigin;
   };
 }): RunRecord => ({
   id: runId(job.branch),
@@ -64,6 +77,7 @@ export const queuedRecord = ({
   batch: run.batch,
   lineage: run.lineage,
   resume: run.resume,
+  origin: run.origin,
   usage: null,
   resolvedAt: null,
   resolvedReason: null,
@@ -78,6 +92,10 @@ export const queuedRecord = ({
   activity: null,
   waitingFor: null,
   reviews: [],
+  reviewModel: job.review ? job.reviewModel : null,
+  proposal: null,
+  failFirst: null,
+  handoff: null,
 });
 
 export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord =>
@@ -87,14 +105,15 @@ export const startedRecord = ({ record, now }: { record: RunRecord; now: string 
     now,
   });
 
-const REVIEW_NOT_PASSED = 'Review not passed';
-
 const outcomeError = (outcome: Outcome | Error) => {
   if (outcome instanceof Error) {
     return errorText(outcome);
   }
   return outcome.reviewNotPassed === true ? REVIEW_NOT_PASSED : null;
 };
+
+const proposalOf = (outcome: Outcome | Error) =>
+  outcome instanceof Error || outcome.proposal === undefined ? null : redact(outcome.proposal);
 
 const finishedStatus = ({ outcome, aborted }: { outcome: Outcome | Error; aborted: boolean }) => {
   if (!(outcome instanceof Error) && outcome.completed) {
@@ -123,23 +142,36 @@ export const finishedRecord = ({
   commits: outcome instanceof Error ? null : outcome.commits,
   error: outcomeError(outcome),
   usage: outcome instanceof Error ? record.usage : (outcome.usage ?? null),
+  proposal: proposalOf(outcome),
+  failFirst: outcome instanceof Error ? null : (outcome.failFirst ?? null),
   waitingFor: null,
   resumesAt: null,
   passes: endOpenPasses({ passes: record.passes, now }),
 });
 
+// A pull request left open, though merging was asked for, needs a person: the run needs attention.
 export const publishedRecord = ({
   record,
   pr,
+  merge,
 }: {
   record: RunRecord;
   pr: string | Error | undefined;
+  merge?: string | Error | undefined;
 }): RunRecord => {
   if (pr === undefined) {
     return record;
   }
-  return pr instanceof Error
-    ? { ...record, error: `Not published: ${errorText(pr)}` }
+  if (pr instanceof Error) {
+    return { ...record, error: `Not published: ${errorText(pr)}` };
+  }
+  return merge instanceof Error
+    ? {
+        ...record,
+        prUrl: pr,
+        status: RUN_STATUS.incomplete,
+        error: `Not merged: ${errorText(merge)}`,
+      }
     : { ...record, prUrl: pr };
 };
 

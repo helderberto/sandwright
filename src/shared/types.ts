@@ -1,7 +1,10 @@
-import type { RUN_PHASE, RUN_STATUS, SANDBOX, WAIT_REASON } from './constants.ts';
-import type { Review, RunReview } from './review-types.ts';
-import type { PassReason } from './runner-types.ts';
+import type { RUN_ORIGIN, RUN_PHASE, RUN_STATUS, SANDBOX } from './constants.ts';
+import type { Review, ReviewFinding, RunReview } from './review-types.ts';
 import type { RunBudget } from './cause-types.ts';
+import type { RunWait } from './wait-types.ts';
+import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
+import type { ContextLimit, RunPass } from './pass-types.ts';
+import type { Earlier, RunHandoff } from './handoff-types.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
@@ -18,6 +21,8 @@ export interface RunDefaults {
   readonly review: boolean;
   // The reviewer's model. Null means the run's own model.
   readonly reviewModel: string | null;
+  // A pass whose context grows past this hands off to a fresh agent. Absent means off.
+  readonly contextLimit?: ContextLimit;
 }
 
 export interface CliArgs {
@@ -40,6 +45,8 @@ export interface CliArgs {
   readonly pulls: readonly number[] | null;
   // Adopt an open pull request from any branch, not only sandwright/ ones.
   readonly adoptAny: boolean;
+  // Run issues named with --issues even when a blocker is still open.
+  readonly ignoreBlockers: boolean;
 }
 
 export interface RunPlan extends RunDefaults {
@@ -49,12 +56,18 @@ export interface RunPlan extends RunDefaults {
   readonly checks: readonly string[];
   readonly copyToWorktree: readonly string[];
   readonly env: Readonly<Record<string, string>>;
+  // Null when the project turns the step off, or has no command to run its tests.
+  readonly failFirst: FailFirst | null;
 }
 
 export interface IssueRef {
   readonly number: number;
   readonly title: string;
   readonly url?: string;
+  // Its area:<name> labels. Absent for a run without an issue, and in records written before areas.
+  readonly areas?: readonly string[];
+  // Labelled refactor: its change shouldn't change behaviour, so it skips the fail-first step.
+  readonly refactor?: boolean;
 }
 
 // An open pull request a run works on, pushing to its branch instead of opening a new one.
@@ -87,6 +100,12 @@ export interface Job {
   readonly pull: PullRef | null;
   readonly review: boolean;
   readonly reviewModel: string;
+  // A continued run's last findings, for its first pass to fix. Absent or empty for any other run.
+  readonly findings?: readonly ReviewFinding[];
+  readonly failFirst: FailFirst | null;
+  readonly contextLimit?: ContextLimit;
+  // What the run or attempt before this one left. Absent for a task's first run.
+  readonly earlier?: Earlier;
 }
 
 export interface Usage {
@@ -105,6 +124,10 @@ export interface Outcome {
   readonly reviews?: readonly Review[];
   // The reviewer still asked for changes when its rounds or the passes ran out.
   readonly reviewNotPassed?: boolean;
+  // A change to a guarded path the reviewer approved, for a person to apply. Holds the run unpublished.
+  readonly proposal?: string;
+  // The fail-first step's last result. Absent when the step was skipped.
+  readonly failFirst?: FailFirstResult;
 }
 
 // The agent vendor's plan limit stopped a pass. resetAt is null when the agent gave no time.
@@ -142,6 +165,8 @@ export interface RunBatch {
   readonly budget: RunBudget | null;
 }
 
+export type RunOrigin = (typeof RUN_ORIGIN)[keyof typeof RUN_ORIGIN];
+
 export type LineageKind = 'retry' | 'continue';
 
 export interface RunLineage {
@@ -157,26 +182,11 @@ export interface RunResume {
   readonly gapMs: number;
 }
 
-export interface RunPass {
-  // 1-based, in the order the run started them.
-  readonly number: number;
-  readonly reason: PassReason;
-  readonly prompt: string;
-  readonly startedAt: string;
-  readonly endedAt: string | null;
-}
-
 export type RunPhase = (typeof RUN_PHASE)[keyof typeof RUN_PHASE];
 
 export interface RunPhaseEntry {
   readonly phase: RunPhase;
   readonly since: string;
-}
-
-export interface RunWait {
-  readonly reason: (typeof WAIT_REASON)[keyof typeof WAIT_REASON];
-  // The --parallel or maxAgents limit, all of it taken while the run waits.
-  readonly limit: number;
 }
 
 // The dashboard reads these from disk. Its UI mirrors the fields, so rename none of them.
@@ -206,6 +216,8 @@ export interface RunRecord {
   readonly batch: RunBatch | null;
   readonly lineage: RunLineage | null;
   readonly resume: RunResume | null;
+  // Null in records written before origins were.
+  readonly origin: RunOrigin | null;
   readonly usage: Usage | null;
   // Set by sandwright resolve: the run was handled, so it no longer needs attention.
   readonly resolvedAt: string | null;
@@ -228,6 +240,16 @@ export interface RunRecord {
   readonly waitingFor: RunWait | null;
   // Each review round, in order. Empty before the first, and in records written before reviews.
   readonly reviews: readonly RunReview[];
+  // The reviewer's model. Null when the run has no reviewer, and in records written before it.
+  readonly reviewModel: string | null;
+  // A change to a guarded path the reviewer approved, for a person to apply. Agent text: untrusted.
+  // Null without one, and in records written before proposals were.
+  readonly proposal: string | null;
+  // The fail-first step's last result. Null when it was skipped, and in records written before it.
+  readonly failFirst: FailFirstResult | null;
+  // The latest handoff note, and the check that failed the latest pass. Agent text: untrusted.
+  // Null before the first pass ends, and in records written before handoff notes were.
+  readonly handoff: RunHandoff | null;
 }
 
 // One earlier try at a run's task.

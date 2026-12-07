@@ -15,6 +15,7 @@ import {
   runsCommand,
   serviceCommand,
   statusCommand,
+  statuslineCommand,
   stopCommand,
   triageCommand,
   unresolveCommand,
@@ -75,6 +76,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.service) {
     return serviceCommand(rest);
+  }
+  if (command === COMMAND.statusline) {
+    return statuslineCommand(rest);
   }
   if (command === COMMAND.unresolve) {
     return unresolveCommand(rest);

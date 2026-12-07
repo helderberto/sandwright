@@ -1,4 +1,4 @@
-import { shortRunId } from '#/shared';
+import { explainError, shortRunId } from '#/shared';
 import { AlertCircleIcon, GitPullRequestIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 
 import { BranchNode } from './branch-graph';
 import { CopyButton } from './copy-button';
+import { OriginLabel } from './origin-label';
 import { ResolvedBadge, ResolvedReason } from './resolved-badge';
 import { RunProgress } from './run-progress';
 import { RunTime } from './run-time';
@@ -19,8 +20,13 @@ import { STATUS_STYLES } from './status';
 import { StatusBadge } from './status-badge';
 
 // Run | Status | Model | Time | Commits | PR | (room for a future actions menu)
-export const ROW_GRID =
-  'lg:grid lg:grid-cols-[minmax(0,1fr)_8rem_9.5rem_5.5rem_4.5rem_2.5rem_2rem] lg:items-start lg:gap-x-4';
+export const rowGrid = (showModel: boolean): string =>
+  cn(
+    'lg:grid lg:items-start lg:gap-x-4',
+    showModel
+      ? 'lg:grid-cols-[minmax(0,1fr)_8rem_9.5rem_5.5rem_4.5rem_2.5rem_2rem]'
+      : 'lg:grid-cols-[minmax(0,1fr)_8rem_5.5rem_4.5rem_2.5rem_2rem]',
+  );
 
 const PrLink = ({ url, className }: { readonly url: string; readonly className?: string }) => (
   <a
@@ -81,12 +87,14 @@ export const RunRow = ({
   now,
   last,
   selected,
+  showModel,
   onOpen,
 }: {
   readonly run: RunRecord;
   readonly now: number;
   readonly last: boolean;
   readonly selected: boolean;
+  readonly showModel: boolean;
   readonly onOpen: (id: string) => void;
 }) => {
   const rowRef = useRef<HTMLLIElement>(null);
@@ -108,7 +116,7 @@ export const RunRow = ({
         className={cn(
           'min-w-0 flex-1 cursor-pointer rounded-lg px-3 py-3 compact:py-1.5 transition-[background-color,box-shadow] duration-150 hover:bg-accent/70',
           selected && 'bg-accent/80 shadow-[inset_0_0_0_1.5px_var(--ring)]',
-          ROW_GRID,
+          rowGrid(showModel),
         )}
         onClick={() => {
           onOpen(run.id);
@@ -116,16 +124,19 @@ export const RunRow = ({
       >
         <div className="min-w-0">
           <div className="flex items-start justify-between gap-3">
-            <button
-              type="button"
-              className="line-clamp-2 min-w-0 rounded-sm text-left text-sm leading-5 font-medium hover:underline focus-visible:outline-offset-1"
-              onClick={(event) => {
-                event.stopPropagation();
-                onOpen(run.id);
-              }}
-            >
-              {runTitle(run)}
-            </button>
+            <div className="flex min-w-0 items-start gap-2">
+              <button
+                type="button"
+                className="line-clamp-2 min-w-0 rounded-sm text-left text-sm leading-5 font-medium hover:underline focus-visible:outline-offset-1"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onOpen(run.id);
+                }}
+              >
+                {runTitle(run)}
+              </button>
+              <OriginLabel run={run} />
+            </div>
             <div className="flex shrink-0 flex-col items-end gap-1 lg:hidden">
               <StatusBadge status={run.status} />
               <ResolvedBadge run={run} />
@@ -147,7 +158,9 @@ export const RunRow = ({
               )}
             >
               <AlertCircleIcon className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-              <span className="line-clamp-2">{errorExcerpt(run.error)}</span>
+              <span className="line-clamp-2">
+                {errorExcerpt(explainError({ error: run.error }).title)}
+              </span>
             </p>
           ) : null}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums lg:hidden">
@@ -162,9 +175,11 @@ export const RunRow = ({
           <ResolvedBadge run={run} />
           <SupersededBadge run={run} />
         </div>
-        <span className="hidden truncate pt-0.5 text-sm text-muted-foreground lg:block">
-          {run.model}
-        </span>
+        {showModel ? (
+          <span className="hidden truncate pt-0.5 text-sm text-muted-foreground lg:block">
+            {run.model}
+          </span>
+        ) : null}
         <span className="hidden pt-0.5 text-right text-sm tabular-nums lg:block">
           <RunTime run={run} now={now} />
         </span>

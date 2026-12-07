@@ -10,7 +10,10 @@ const job = (name: string) => ({
   sandbox: 'bwrap' as const,
   maxIterations: 10,
   issue: null,
+  pull: null,
   logPath: `/logs/${name}.log`,
+  review: false,
+  reviewModel: 'claude-opus-5-5',
 });
 
 const run = {
@@ -20,6 +23,7 @@ const run = {
   base: { branch: 'main', sha: 'abc123' },
   merge: true,
   budget: { ms: 60 * 60 * 1000, source: 'project' as const },
+  watch: false,
   lineage: null,
   resume: null,
 };
@@ -56,6 +60,23 @@ describe('batchRecords', () => {
     const [item] = batchRecords({ jobs: [job('a')], run: { ...run, budget: null, lineage } });
 
     expect(item?.record).toMatchObject({ batch: { budgetEndsAt: null, budget: null }, lineage });
+  });
+
+  it('records the origin of each run', () => {
+    const lineage = { kind: 'continue', runId: 'sandwright-a-20261204-0930' } as const;
+    const issue = { number: 7, title: 'Fix login' };
+    const pull = { number: 9, url: 'https://github.com/me/app/pull/9', branch: 'sandwright/a' };
+
+    const origins = [
+      batchRecords({ jobs: [job('a')], run }),
+      batchRecords({ jobs: [{ ...job('a'), issue }], run }),
+      batchRecords({ jobs: [{ ...job('a'), issue, pull }], run }),
+      batchRecords({ jobs: [{ ...job('a'), issue }], run: { ...run, watch: true } }),
+      batchRecords({ jobs: [job('a')], run: { ...run, lineage } }),
+      batchRecords({ jobs: [job('a')], run: { ...run, resume: { count: 1, gapMs: 0 } } }),
+    ].map(([item]) => item?.record.origin);
+
+    expect(origins).toEqual(['brief', 'issue', 'pr', 'watch', 'continue', 'resume']);
   });
 });
 

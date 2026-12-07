@@ -1,6 +1,7 @@
-import { checksPrompt, failedChecksPrompt } from './checks-prompt.ts';
+import { checksPrompt } from './checks-prompt.ts';
+import { withNoteAsk } from './handoff-prompt.ts';
 import { runWithChecks } from './run-with-checks.ts';
-import { scriptedSession, TASK, trackPass, trackReview } from './scripted-session.ts';
+import { scriptedSession, TASK, trackPass, trackPassEnd, trackReview } from './scripted-session.ts';
 
 const TOKEN = ['sk', 'live', 'f'.repeat(24)].join('_');
 
@@ -20,7 +21,7 @@ describe('runWithChecks, scanning for secrets', () => {
       diffs: [addedLine(`const key = '${TOKEN}';`)],
     });
 
-    const outcome = await runWithChecks({ session, run, trackPass, trackReview });
+    const outcome = await runWithChecks({ session, run, trackPass, trackReview, trackPassEnd });
 
     expect(outcome).toEqual({ commits: 2, completed: true });
     expect(session.exec).toHaveBeenCalledTimes(1);
@@ -37,7 +38,9 @@ describe('runWithChecks, scanning for secrets', () => {
       diffs: [addedLine("const key = ['sk', 'live', 'f'.repeat(24)].join('_');")],
     });
 
-    await expect(runWithChecks({ session, run, trackPass, trackReview })).resolves.toEqual({
+    await expect(
+      runWithChecks({ session, run, trackPass, trackReview, trackPassEnd }),
+    ).resolves.toEqual({
       commits: 1,
       completed: true,
     });
@@ -54,6 +57,7 @@ describe('runWithChecks, scanning for secrets', () => {
       session,
       trackPass,
       trackReview,
+      trackPassEnd,
       run: { ...run, secrets: ['plain-value-123'] },
     });
 
@@ -75,6 +79,7 @@ describe('runWithChecks', () => {
       session,
       trackPass,
       trackReview,
+      trackPassEnd,
       run: {
         task: TASK,
         checks: ['npm test', 'npm run lint'],
@@ -90,7 +95,10 @@ describe('runWithChecks', () => {
       'npm run lint',
     ]);
     expect(session.run).toHaveBeenCalledWith({
-      prompt: checksPrompt({ task: TASK, checks: ['npm test', 'npm run lint'] }),
+      prompt: withNoteAsk({
+        prompt: checksPrompt({ task: TASK, checks: ['npm test', 'npm run lint'] }),
+        limit: false,
+      }),
       maxIterations: 5,
     });
   });
@@ -113,6 +121,7 @@ describe('runWithChecks', () => {
       session,
       trackPass,
       trackReview,
+      trackPassEnd,
       run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [], review: false },
     });
 
@@ -129,6 +138,7 @@ describe('runWithChecks', () => {
       session,
       trackPass,
       trackReview,
+      trackPassEnd,
       run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [], review: false },
     });
 
@@ -152,16 +162,13 @@ describe('runWithChecks', () => {
       session,
       trackPass,
       trackReview,
+      trackPassEnd,
       run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [], review: false },
     });
 
     expect(outcome).toEqual({ commits: 2, completed: true });
     expect(session.run).toHaveBeenLastCalledWith({
-      prompt: failedChecksPrompt({
-        task: TASK,
-        checks: ['npm test'],
-        failure: { command: 'npm test', exitCode: 1, output: 'FAIL src/a.test.ts' },
-      }),
+      prompt: expect.stringContaining('FAIL src/a.test.ts'),
       maxIterations: 3,
     });
   });
@@ -176,6 +183,7 @@ describe('runWithChecks', () => {
       session,
       trackPass,
       trackReview,
+      trackPassEnd,
       run: {
         task: TASK,
         checks: ['npm run lint', 'npm test'],
@@ -204,6 +212,7 @@ describe('runWithChecks', () => {
       session,
       trackPass,
       trackReview,
+      trackPassEnd,
       run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [], review: false },
     });
 

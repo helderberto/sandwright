@@ -1,4 +1,5 @@
 import type { PASS_REASON } from './constants.ts';
+import type { PassEnd } from './pass-types.ts';
 import type { TrackReview } from './review-types.ts';
 import type { Job, Outcome } from './types.ts';
 
@@ -12,6 +13,9 @@ export interface PassStart {
 
 // Records the pass while the work runs it.
 export type TrackPass = <T>(pass: PassStart, work: () => Promise<T>) => Promise<T>;
+
+// Records how the latest pass ended, once the runner knows: after its checks, if any.
+export type TrackPassEnd = (end: PassEnd) => Promise<void>;
 
 // A check the run starts: its command, and its 1-based place among the run's checks.
 export interface CheckStart {
@@ -28,6 +32,7 @@ export type TrackActivity = (text: string | null) => void;
 export interface RunContext {
   readonly signal: AbortSignal;
   readonly trackPass: TrackPass;
+  readonly trackPassEnd: TrackPassEnd;
   readonly trackCheck: TrackCheck;
   readonly trackReview: TrackReview;
   readonly trackActivity: TrackActivity;
@@ -37,3 +42,7 @@ export type Runner = (job: Job, context: RunContext) => Promise<Outcome>;
 
 // One agent pass on a prompt, in the job's sandbox. Resolves to what the agent printed.
 export type Asker = (request: { job: Job; prompt: string }, signal: AbortSignal) => Promise<string>;
+
+// Merges base, such as origin/main, into a finished job's branch in a fresh sandbox, and runs its
+// checks. A conflict or a failed check gets one agent pass. Throws the reason when it still fails.
+export type Updater = (input: { job: Job; base: string }, signal: AbortSignal) => Promise<void>;

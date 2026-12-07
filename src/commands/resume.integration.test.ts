@@ -33,6 +33,7 @@ const job = (name: string): Job => ({
   pull: null,
   review: false,
   reviewModel: 'claude-opus-5-5',
+  failFirst: null,
 });
 
 const dirsIn = (tempDir: string) => ({
@@ -59,6 +60,7 @@ const killedBatch = async (tempDir: string) => {
         batch: null,
         lineage: null,
         resume: null,
+        origin: 'brief',
       },
     }),
   }));
@@ -94,6 +96,7 @@ const killedBatch = async (tempDir: string) => {
     since: now,
     context: {
       runner,
+      updater: vi.fn(async () => {}),
       signal: controller.signal,
       save,
       controlDir: dirs.controlDir,

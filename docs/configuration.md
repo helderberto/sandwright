@@ -8,7 +8,7 @@ Each setting lives in one place, chosen by whose it is:
 
 | File | Committed | Holds |
 |---|---|---|
-| `.sandwright/config.json` | yes | this repo's `setup` commands, `checks`, `copyToWorktree`, `env`, run `defaults` and `triage` |
+| `.sandwright/config.json` | yes | this repo's `setup` commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `copyToWorktree`, `env`, run `defaults` and `triage` |
 | `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `maxAgents` and your run `defaults` |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's tokens: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`, and `GH_TOKEN` only for briefs that call `gh` themselves |
@@ -17,11 +17,15 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 ## What each setting does
 
-`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`) and `reviewModel`, the [reviewer](./check-and-merge.md#review)'s model. `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
+`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewModel`, the [reviewer](./check-and-merge.md#review)'s model, and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
 
 `maxAgents` caps how many agents run at once across every `sandwright run` on the machine, such as `"maxAgents": 3`. It must be a whole number of 1 or more, and only the machine file may set it. Left out, nothing caps the total. `sandwright doctor` shows the cap when one is set.
 
 `checks` lists the commands a run must pass before it counts as done. Left out, they're the project's `typecheck` and `test` scripts: see [Check and merge](./check-and-merge.md).
+
+`testFiles` and `testCommand` set how a run's [new tests must fail without its change](./check-and-merge.md#new-tests-must-fail-first). `testFiles` lists globs for test files, by default `**/*.test.*`, `**/*.spec.*`, `**/*_test.*` and `**/test_*.*`. `testCommand` runs one of them, given as `{files}`, such as `"node --test {files}"`. Left out, it's the project's test script, such as `npm run test -- {files}`. `"failFirst": false` turns the step off.
+
+`checkGuard` lists more paths or globs that define the checks, such as `["scripts/check/**"]`. Agents may not change them, like the check config and the tool configs sandwright finds itself: see [Guarded checks](./check-and-merge.md#guarded-checks).
 
 `copyToWorktree` lists files from your checkout that a run needs but can't make itself, such as `node_modules`. `env` sets plain variables in the sandbox.
 
@@ -42,6 +46,24 @@ Skills are optional. To give the agents yours, point `skillsDir` in `~/.config/s
 ```
 
 Each run mounts it read-only and loads it with `--plugin-dir`. If the folder is missing, the run stops before it starts and names it, and `sandwright doctor` checks it too. Without `skillsDir`, the agents run with Claude Code's built-in tools only.
+
+## Show your Claude plan usage
+
+When no budget is set, a batch runs until your Claude plan limit. Claude Code reports how close that is only to a status line script, so `sandwright statusline` is one. Set it as your status line in `~/.claude/settings.json`:
+
+```json
+{ "statusLine": { "type": "command", "command": "sandwright statusline" } }
+```
+
+To keep the status line you have, pass its command to `--then`. sandwright hands it the same input and shows its output instead of its own:
+
+```json
+{ "statusLine": { "type": "command", "command": "sandwright statusline --then \"$HOME/.claude/statusline.sh\"" } }
+```
+
+Each time Claude Code updates its status line, sandwright writes the 5-hour and weekly usage, their reset times and the time it read them to `~/.local/state/sandwright/usage.json`. It keeps nothing else: no prompts, no session ids, no tokens. The [dashboard](./dashboard.md#the-projects-rail) shows them in the machine strip, and `sandwright doctor` says whether they are recorded and how old they are.
+
+sandwright never edits your Claude settings. Claude Code sends usage only on Pro, Max and Ultra plans, after a session's first response, and only to the status line of a session you have open: sandwright's own agents run headless, with no status line.
 
 ## Choose a sandbox
 

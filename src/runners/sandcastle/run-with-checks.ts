@@ -1,74 +1,40 @@
 import {
-  findSecretInDiff,
+  PASS_END,
   PASS_REASON,
   REVIEW_VERDICT,
   type Outcome,
   type PassReason,
   type Review,
+  type ReviewFinding,
+  type PassEndReason,
   type TrackPass,
+  type TrackPassEnd,
   type TrackReview,
+  type Earlier,
   type Usage,
 } from '#/shared';
-import {
-  failedChecksPrompt,
-  checksPrompt,
-  SECRET_CHECK,
-  type CheckFailure,
-  type Failure,
-} from './checks-prompt.ts';
+import { checksPrompt, failedCheckLines, failureOutput, type Failure } from './checks-prompt.ts';
+import { earlierLines } from './earlier-lines.ts';
+import { carryOnPrompt, contextLines, HANDOFF_CAP, withNoteAsk } from './handoff-prompt.ts';
+import { commandFailed, failFirstResult, notFailingFirst, secretFound } from './find-failure.ts';
 import { parseReview } from './parse-review.ts';
-import { reviewChangesPrompt } from './review-prompt.ts';
+import { findingsLines } from './review-prompt.ts';
 import { addUsage } from './sum-usage.ts';
+import type { CheckSession } from './types.ts';
 
 // Review rounds before a run that still has findings goes to you.
 export const REVIEW_ROUNDS = 2;
-
-export interface Pass {
-  readonly iterations: number;
-  readonly commits: number;
-  readonly completed: boolean;
-  readonly usage?: Usage;
-}
-
-// The part of a sandbox the loop needs: an agent pass, and a command run in the same sandbox.
-export interface CheckSession {
-  readonly run: (input: { prompt: string; maxIterations: number }) => Promise<Pass>;
-  readonly exec: (command: string) => Promise<{ exitCode: number; output: string }>;
-  // The diff of what the agent committed on its branch.
-  readonly diff: () => Promise<string>;
-  // What a read-only reviewer printed about the branch.
-  readonly review: () => Promise<string>;
-}
-
-const secretFound = async ({
-  session,
-  secrets,
-}: {
-  session: CheckSession;
-  secrets: readonly string[];
-}): Promise<Failure | null> => {
-  const found = findSecretInDiff({ diff: await session.diff(), secrets });
-  return found === null ? null : { command: SECRET_CHECK, ...found };
-};
-
-const commandFailed = ({ session, checks }: { session: CheckSession; checks: readonly string[] }) =>
-  checks.reduce<Promise<CheckFailure | null>>(async (previous, command) => {
-    const found = await previous;
-    if (found !== null) {
-      return found;
-    }
-    const { exitCode, output } = await session.exec(command);
-    return exitCode === 0 ? null : { command, exitCode, output };
-  }, Promise.resolve(null));
 
 export const runWithChecks = ({
   session,
   run,
   trackPass,
+  trackPassEnd,
   trackReview,
 }: {
   session: CheckSession;
   trackPass: TrackPass;
+  trackPassEnd: TrackPassEnd;
   trackReview: TrackReview;
   run: {
     task: string;
@@ -76,80 +42,151 @@ export const runWithChecks = ({
     maxIterations: number;
     secrets: readonly string[];
     review: boolean;
+    // Absent means off.
+    failFirst?: boolean;
+    findings?: readonly ReviewFinding[];
+    // A context limit is set: a pass past it hands off to a fresh agent.
+    handoff?: boolean;
+    // What the run or attempt before this one left, for the first pass.
+    earlier?: Earlier;
   };
 }): Promise<Outcome> => {
   const reviewed = (reviews: readonly Review[]) => (run.review ? { reviews } : {});
+  const asked = (prompt: string) => withNoteAsk({ prompt, limit: run.handoff === true });
+  const carryOn = ({ note, from }: { note: string; from: readonly string[] }) =>
+    carryOnPrompt({ task: run.task, checks: run.checks, note, from });
   const pass = async ({
     reason,
-    prompt,
+    prompt: unasked,
     left,
+    handoffs,
     commits,
     usage,
     reviews,
+    proposal,
   }: {
     reason: PassReason;
     prompt: string;
     left: number;
+    handoffs: number;
     commits: number;
     usage: Usage | undefined;
     reviews: readonly Review[];
+    proposal: string | null;
   }): Promise<Outcome> => {
+    const prompt = asked(unasked);
     const result = await trackPass({ reason, prompt }, () =>
       session.run({ prompt, maxIterations: left }),
     );
-    const total = {
+    const state = await session.handoff();
+    const end = ({ ended, failure = null }: { ended: PassEndReason; failure?: Failure | null }) =>
+      trackPassEnd({
+        ended,
+        contextSize: result.contextSize ?? null,
+        handoff: {
+          note: state.note,
+          failedCheck:
+            failure === null ? null : { command: failure.command, output: failureOutput(failure) },
+        },
+      });
+    const counted = {
       commits: commits + result.commits,
       usage: addUsage(usage, result.usage),
       ...reviewed(reviews),
     };
-    if (!result.completed) {
-      return { ...total, completed: false };
+    const latest = result.proposal ?? proposal;
+    const remaining = left - result.iterations;
+    if (result.handoff === true) {
+      await end({ ended: PASS_END.handoff });
+      if (handoffs >= HANDOFF_CAP || remaining < 1) {
+        return { ...counted, completed: false };
+      }
+      return pass({
+        reason: PASS_REASON.handoff,
+        prompt: carryOn({ note: state.note, from: contextLines(state) }),
+        left: remaining,
+        handoffs: handoffs + 1,
+        ...counted,
+        reviews,
+        proposal: latest,
+      });
     }
-    const failure =
+    if (!result.completed) {
+      await end({ ended: PASS_END.outOfPasses });
+      return { ...counted, completed: false };
+    }
+    const checkFailure =
       (await secretFound({ session, secrets: run.secrets })) ??
       (await commandFailed({ session, checks: run.checks }));
-    const remaining = left - result.iterations;
+    const tests = checkFailure === null && run.failFirst === true ? await session.failFirst() : [];
+    const tested = failFirstResult(tests);
+    const total = { ...counted, ...(tested === null ? {} : { failFirst: tested }) };
+    const failure = checkFailure ?? notFailingFirst({ tests, result: tested });
+    await end({ ended: failure === null ? PASS_END.done : PASS_END.checkFailed, failure });
     if (failure !== null) {
       if (remaining < 1) {
         return { ...total, completed: false, failedCheck: failure.command };
       }
       return pass({
         reason: PASS_REASON.checkFailed,
-        prompt: failedChecksPrompt({ task: run.task, checks: run.checks, failure }),
+        prompt: carryOn({ note: state.note, from: failedCheckLines(failure) }),
         left: remaining,
-        ...total,
+        handoffs,
+        ...counted,
         reviews,
+        proposal: latest,
       });
     }
     if (!run.review) {
+      await session.dropNote();
       return { ...total, completed: true };
     }
-    const review = await trackReview(async () => parseReview(await session.review()));
+    const review = await trackReview(async () => parseReview(await session.review(latest)));
     const rounds = [...reviews, review];
     if (review.verdict === REVIEW_VERDICT.approve) {
-      return { ...total, completed: true, reviews: rounds };
+      await session.dropNote();
+      return {
+        ...total,
+        completed: true,
+        reviews: rounds,
+        ...(latest === null ? {} : { proposal: latest }),
+      };
     }
     if (rounds.length >= REVIEW_ROUNDS || remaining < 1) {
+      // You can approve it over the reviewer and publish it. A continue reads the note from the run's record.
+      await session.dropNote();
       return { ...total, completed: false, reviews: rounds, reviewNotPassed: true };
     }
     return pass({
       reason: PASS_REASON.reviewChanges,
-      prompt: reviewChangesPrompt({
-        task: run.task,
-        checks: run.checks,
-        findings: review.findings,
-      }),
+      prompt: carryOn({ note: state.note, from: findingsLines(review.findings) }),
       left: remaining,
-      ...total,
+      handoffs,
+      ...counted,
       reviews: rounds,
+      proposal: latest,
     });
   };
+  const findings = run.findings ?? [];
+  const { earlier } = run;
+  const sections = [
+    ...(earlier === undefined ? [] : [earlierLines(earlier)]),
+    ...(findings.length === 0 ? [] : [findingsLines(findings)]),
+  ];
   return pass({
-    reason: PASS_REASON.first,
-    prompt: checksPrompt({ task: run.task, checks: run.checks }),
+    reason: findings.length === 0 ? PASS_REASON.first : PASS_REASON.reviewChanges,
+    prompt:
+      sections.length === 0
+        ? checksPrompt({ task: run.task, checks: run.checks })
+        : carryOn({
+            note: earlier?.note ?? '',
+            from: sections.flatMap((lines, index) => (index === 0 ? lines : ['', ...lines])),
+          }),
     left: run.maxIterations,
+    handoffs: 0,
     commits: 0,
     usage: undefined,
     reviews: [],
+    proposal: null,
   });
 };

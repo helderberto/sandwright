@@ -15,6 +15,7 @@ const plan = {
   copyToWorktree: [],
   env: {},
   sandbox: 'seatbelt',
+  failFirst: null,
 } as const;
 
 const paths = {

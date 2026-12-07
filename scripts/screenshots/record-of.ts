@@ -54,6 +54,7 @@ export const recordOf = ({ logsDir, sample }: { logsDir: string; sample: Sample 
     },
     lineage: null,
     resume: null,
+    origin: null,
     usage: null,
     resolvedAt: null,
     resolvedReason: null,
@@ -68,6 +69,10 @@ export const recordOf = ({ logsDir, sample }: { logsDir: string; sample: Sample 
     activity: null,
     waitingFor: null,
     reviews: [],
+    reviewModel: null,
+    proposal: null,
+    failFirst: null,
+    handoff: null,
     ...sample.run,
   };
 };

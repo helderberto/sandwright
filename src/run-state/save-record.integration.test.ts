@@ -30,6 +30,7 @@ const record = {
   batch: null,
   lineage: null,
   resume: null,
+  origin: null,
   usage: null,
   resolvedAt: null,
   resolvedReason: null,
@@ -44,6 +45,10 @@ const record = {
   activity: null,
   waitingFor: null,
   reviews: [],
+  reviewModel: null,
+  proposal: null,
+  failFirst: null,
+  handoff: null,
 } as const satisfies RunRecord;
 
 describe('createSaveRecord', () => {

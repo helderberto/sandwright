@@ -4,15 +4,20 @@ import { mergeIntoHead, readBaseState } from '#/merge';
 import type { Job } from '#/shared';
 import type { RunReport } from '#/summary';
 
-interface LandingReport extends RunReport {
-  readonly job: RunReport['job'] & Pick<Job, 'pull'>;
+type LandingJob = RunReport['job'] & Pick<Job, 'pull'>;
+
+interface LandingReport<J extends LandingJob> extends RunReport {
+  readonly job: J;
 }
 
-export interface Landing {
+export interface Landing<J extends LandingJob = LandingJob> {
   readonly tools: { gh: Exec; git: Exec };
   readonly secrets: readonly string[];
   // Merge what finished: issue runs on GitHub, brief runs into the checked-out branch.
   readonly merge: boolean;
+  // Brings a pull request's branch up to date with base, such as origin/main, before its merge.
+  // Throws the reason it can't. Without it, a branch merges as it is.
+  readonly update?: (input: { job: J; base: string }) => Promise<void>;
 }
 
 const settle = <T>(work: Promise<T>) =>
@@ -44,13 +49,50 @@ const mergeClean = async ({
   return mergePullRequest({ gh: tools.gh, url });
 };
 
-const landOne = async ({ report, landing }: { report: LandingReport; landing: Landing }) => {
+// Merged one at a time, each pull request made before the others needs main merged in first.
+const upToDate = async <J extends LandingJob>({
+  landing,
+  job,
+}: {
+  landing: Landing<J>;
+  job: J;
+}) => {
+  if (landing.update === undefined) {
+    return;
+  }
+  const { base, behind } = await readBaseState({ git: landing.tools.git, branch: job.branch });
+  if (behind > 0) {
+    await landing.update({ job, base: `origin/${base}` });
+  }
+};
+
+// A person applies the proposal to the branch, the same way as a branch that changes .github/.
+const held = <J extends LandingJob>(report: LandingReport<J>) => {
+  const brief = report.job.issue === null;
+  const error = new Error(
+    `it proposes a change to a guarded path: apply the proposal to the branch, then ${brief ? 'merge' : 'push'} it yourself`,
+  );
+  return brief ? { ...report, merge: error } : { ...report, pr: error };
+};
+
+const landOne = async <J extends LandingJob>({
+  report,
+  landing,
+}: {
+  report: LandingReport<J>;
+  landing: Landing<J>;
+}) => {
   const { tools, secrets, merge } = landing;
   const { branch, issue, pull } = report.job;
   if (!isFinished(report)) {
     return report;
   }
   const reviews = report.outcome instanceof Error ? [] : (report.outcome.reviews ?? []);
+  const proposed = report.outcome instanceof Error ? undefined : report.outcome.proposal;
+  const failFirst = report.outcome instanceof Error ? undefined : report.outcome.failFirst;
+  if (proposed !== undefined) {
+    return held(report);
+  }
   if (issue === null) {
     return merge
       ? {
@@ -59,22 +101,29 @@ const landOne = async ({ report, landing }: { report: LandingReport; landing: La
         }
       : report;
   }
+  const updated = merge ? await settle(upToDate({ landing, job: report.job })) : undefined;
   const pr = await settle(
     pull === null
-      ? publishRun({ tools, run: { branch, issue, secrets, draft: !merge, reviews } })
+      ? publishRun({
+          tools,
+          run: { branch, issue, secrets, draft: !merge, reviews, ...(failFirst && { failFirst }) },
+        })
       : publishToPull({ tools, run: { pull, issue, secrets, reviews } }),
   );
   if (pr instanceof Error || !merge) {
     return { ...report, pr };
   }
+  if (updated instanceof Error) {
+    return { ...report, pr, merge: updated };
+  }
   return { ...report, pr, merge: await settle(mergeClean({ tools, branch, url: pr })) };
 };
 
 // One run at a time, so two runs never merge into the same branch at once.
-export const publishReports = ({
+export const publishReports = <J extends LandingJob>({
   reports,
   ...landing
-}: Landing & { reports: readonly LandingReport[] }): Promise<readonly RunReport[]> =>
+}: Landing<J> & { reports: readonly LandingReport<J>[] }): Promise<readonly RunReport[]> =>
   reports.reduce<Promise<readonly RunReport[]>>(
     async (previous, report) => [...(await previous), await landOne({ report, landing })],
     Promise.resolve([]),

@@ -1,13 +1,16 @@
 import { isAbsolute } from 'node:path';
 import {
   ACCESS_KEY_PATTERN,
+  DEFAULT_TEST_FILES,
   ENV_FILE_PATTERN,
   ENV_TEMPLATE_PATTERN,
+  FILES_PLACEHOLDER,
   PROJECT_FILE,
 } from './constants.ts';
 import {
   asRecord,
   isRecord,
+  parseBoolean,
   parseDefaults,
   parseString,
   rejectUnknownKeys,
@@ -86,14 +89,38 @@ const parseTriage = (value: unknown) => {
   };
 };
 
+const parseTestCommand = (value: unknown) => {
+  if (value === undefined) {
+    return null;
+  }
+  const command = parseString({ file: PROJECT_FILE, path: 'testCommand', value });
+  if (!command.includes(FILES_PLACEHOLDER)) {
+    throw new Error(`${PROJECT_FILE}: testCommand must hold ${FILES_PLACEHOLDER}`);
+  }
+  return command;
+};
+
 export const parseProjectConfig = (value: unknown): ProjectConfig => {
   rejectAccessWidening(value);
   const raw = asRecord({ file: PROJECT_FILE, path: '', value });
   rejectUnknownKeys({
     file: PROJECT_FILE,
     raw,
-    allowed: ['setup', 'checks', 'copyToWorktree', 'env', 'defaults', 'triage'],
+    allowed: [
+      'setup',
+      'checks',
+      'checkGuard',
+      'copyToWorktree',
+      'env',
+      'defaults',
+      'triage',
+      'failFirst',
+      'testFiles',
+      'testCommand',
+    ],
   });
+  // Only checked here: the guard hook and the publish hold read it from the repo itself.
+  parseList({ path: 'checkGuard', value: raw.checkGuard });
   return {
     setup: parseList({ path: 'setup', value: raw.setup }),
     // null: not set, so the project's own typecheck and test scripts are used.
@@ -102,5 +129,14 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
     env: parseEnv(raw.env),
     defaults: parseDefaults({ file: PROJECT_FILE, value: raw.defaults }),
     triage: parseTriage(raw.triage),
+    failFirst:
+      raw.failFirst === undefined
+        ? true
+        : parseBoolean({ file: PROJECT_FILE, path: 'failFirst', value: raw.failFirst }),
+    testFiles:
+      raw.testFiles === undefined
+        ? DEFAULT_TEST_FILES
+        : parseList({ path: 'testFiles', value: raw.testFiles }),
+    testCommand: parseTestCommand(raw.testCommand),
   };
 };

@@ -12,6 +12,7 @@ const SCHEMAS = {
       .transform((reason) => reason?.trim() || null),
   }),
   unresolve: z.strictObject({}),
+  approve: z.strictObject({}),
   stop: z.strictObject({}),
   stopBatch: z.strictObject({}),
   retry: z.strictObject({}),

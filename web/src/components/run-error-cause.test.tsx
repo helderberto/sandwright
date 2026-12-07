@@ -10,8 +10,10 @@ describe('RunErrorCause', () => {
   it('shows the cause and its action, not the raw error', () => {
     render(<RunErrorCause run={makeRun({ status: 'failed', error: idle })} />);
 
-    expect(screen.getByText('The agent went quiet for 30 min')).toBeVisible();
-    expect(screen.getByText("Retry. If it repeats, check the machine's load")).toBeVisible();
+    expect(screen.getByText('The agent went quiet for 30 minutes')).toBeVisible();
+    expect(
+      screen.getByText('Retry it; if the task needs long silent steps, raise idleTimeoutSeconds'),
+    ).toBeVisible();
     expect(screen.getByText(idle)).not.toBeVisible();
   });
 

@@ -12,7 +12,8 @@ sandwright run --issues --watch [options]         # keep picking up ready issues
 sandwright triage [--repo <path>] [--dry-run]     # an agent labels issues it can finish
 sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
 sandwright dashboard [--port <n>] [--lan] [--watch] # watch runs in the browser, or on your phone
-sandwright runs [--json]                          # list recent runs and their ids
+sandwright runs [<run-id> | --json]               # list recent runs and their ids, or show one
+sandwright runs --next [--json]                   # ready issues in the order they'll run, and blocked ones
 sandwright status [--once]                        # watch runs live in this terminal
 sandwright stop <run-id>                          # stop one run, keep its branch
 sandwright stop --batch <batch-id>                # stop a whole batch
@@ -28,6 +29,7 @@ sandwright resume [--yes]                         # pick up batches a restart or
 sandwright service install                        # at each login: resume, then the dashboard
 sandwright service uninstall                      # remove the login service
 sandwright mcp                                    # serve runs to your coding agent, read-only
+sandwright statusline [--then "<command>"]        # your Claude Code status line: records plan usage
 ```
 
 ## Run options
@@ -43,9 +45,11 @@ sandwright mcp                                    # serve runs to your coding ag
 | `--poll <10m\|90s>` | `5m` | With `--watch`: how often it checks GitHub |
 | `--daily-budget <4h\|30m>` | none | With `--watch`: most agent time per day, added up across runs. Once spent, no run starts until the next day |
 | `--iterations <n>` | `10` | Most agent passes per task |
+| `--context-limit <200000\|70%>` | off | Hand a pass off to a fresh agent once its context passes this many tokens or this share of the model's window. See [Context handoff](./concepts.md#context-handoff) |
 | `--model <id>` | `claude-opus-5-5` | Claude model |
 | `--sandbox <seatbelt\|bwrap>` | `seatbelt` on macOS, `bwrap` elsewhere | Which [sandbox](./configuration.md#choose-a-sandbox) contains the agents |
 | `--no-keep-awake` | kept awake | Let the machine sleep while the batch runs |
+| `--ignore-blockers` | off | With `--issues` and numbers: run the issues named even when a blocker is still open. Without it, a named issue with an open blocker is skipped, with a line such as `skipped #126: blocked by #73 (open)`, and the rest run. When every one is blocked, the command says so and exits non-zero |
 | `--triage` | off | With `--issues` and no numbers: [triage](./tasks.md#let-an-agent-triage) open issues first, then pick the ready ones |
 | `--review`, `--no-review` | review | Have a [reviewer agent](./check-and-merge.md#review) approve each run after its checks pass, or skip it |
 | `--merge`, `--no-merge` | merge | [Merge runs](./check-and-merge.md) that finish and pass their checks, or leave every run on its branch for you |
@@ -141,7 +145,8 @@ Each run also has a short id, 6 characters derived from its id, such as `hpc5m0`
 Every command that takes a run id accepts the short id, the full id, or any prefix of either that matches one run. A prefix that matches several runs lists them, with both ids, and exits with an error. So does an id no run has.
 
 ```bash
-sandwright runs                              # short id, status, brief or issue, branch, age
+sandwright runs                              # short id, status, origin, brief or issue, branch, age
+sandwright runs hpc5m0                       # one run, with its handoff note and any proposal to apply
 sandwright stop hpc5m0                       # stop one run, keep its branch
 sandwright stop --batch 20261205-0930        # stop every run of a batch, keep their branches
 sandwright retry hpc5m0                      # same task from scratch, on a fresh branch

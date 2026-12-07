@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PROJECT_FILE } from './constants.ts';
-import { defaultChecks, LOCKFILES } from './default-checks.ts';
+import { defaultChecks, defaultTestCommand, LOCKFILES } from './default-checks.ts';
 import { asRecord } from './parse-config.ts';
 import { parseMachineConfig } from './parse-config.ts';
 import { parseProjectConfig } from './parse-project-config.ts';
@@ -47,17 +47,24 @@ const readScripts = async (repo: string) => {
   );
 };
 
-const detectChecks = async (repo: string) =>
-  defaultChecks({
-    scripts: await readScripts(repo),
-    lockfiles: LOCKFILES.filter((lockfile) => existsSync(join(repo, lockfile))),
-  });
+const readProject = async (repo: string) => ({
+  scripts: await readScripts(repo),
+  lockfiles: LOCKFILES.filter((lockfile) => existsSync(join(repo, lockfile))),
+});
 
 export const loadProjectConfig = async (repo: string): Promise<ProjectConfig> => {
   const config = parseProjectConfig(
     await readJson({ path: join(repo, PROJECT_FILE), label: PROJECT_FILE }),
   );
-  return config.checks === null ? { ...config, checks: await detectChecks(repo) } : config;
+  if (config.checks !== null && config.testCommand !== null) {
+    return config;
+  }
+  const project = await readProject(repo);
+  return {
+    ...config,
+    checks: config.checks ?? defaultChecks(project),
+    testCommand: config.testCommand ?? defaultTestCommand(project),
+  };
 };
 
 export const loadConfig = async ({

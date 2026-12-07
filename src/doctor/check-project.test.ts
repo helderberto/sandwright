@@ -12,6 +12,9 @@ const config = (copyToWorktree: readonly string[] = []): ProjectConfig => ({
   env: {},
   defaults: {},
   triage: { trustedAuthors: [] },
+  failFirst: true,
+  testFiles: [],
+  testCommand: null,
 });
 
 const deps = (overrides: Partial<Parameters<typeof checkProject>[0]> = {}) => ({

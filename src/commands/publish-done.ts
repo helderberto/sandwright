@@ -36,7 +36,12 @@ export const publishDone = async (
     reports: [
       {
         job: { brief: record.brief, branch: record.branch, issue: record.issue, pull },
-        outcome: { commits: record.commits ?? 0, completed: true, reviews: record.reviews },
+        outcome: {
+          commits: record.commits ?? 0,
+          completed: true,
+          reviews: record.reviews,
+          ...(record.proposal === null ? {} : { proposal: record.proposal }),
+        },
       },
     ],
     tools: { gh, git },

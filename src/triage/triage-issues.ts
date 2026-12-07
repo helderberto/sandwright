@@ -29,8 +29,13 @@ const describeAction = ({ label, comment }: TriageAction) => {
   return comment === null ? `label ${label}` : `label ${label} and comment`;
 };
 
+const suggestion = ({ priority }: TriageResult['decision']) =>
+  priority === undefined
+    ? ''
+    : ` Suggests priority:${priority}: add the label yourself if you agree.`;
+
 export const formatResult = ({ issue, decision, action }: TriageResult) =>
-  `#${issue.number} ${issue.title} (by ${issue.author}): ${decision.verdict}, ${describeAction(action)}. ${decision.reason}`;
+  `#${issue.number} ${issue.title} (by ${issue.author}): ${decision.verdict}, ${describeAction(action)}. ${decision.reason}${suggestion(decision)}`;
 
 // One issue at a time, each judged in its own sandbox. The host alone writes to GitHub.
 export const triageIssues = async ({

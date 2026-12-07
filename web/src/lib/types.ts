@@ -1,4 +1,4 @@
-import type { RunBudget, RunTriage } from '#/shared';
+import type { RunBudget, RunOrigin, RunTriage } from '#/shared';
 
 export type RunStatus =
   'queued' | 'running' | 'paused' | 'done' | 'incomplete' | 'failed' | 'stopped' | 'interrupted';
@@ -6,7 +6,7 @@ export type RunStatus =
 export type Sandbox = 'seatbelt' | 'bwrap';
 
 export type RunAction =
-  'stop' | 'stopBatch' | 'retry' | 'continue' | 'discard' | 'resolve' | 'unresolve';
+  'stop' | 'stopBatch' | 'retry' | 'continue' | 'discard' | 'resolve' | 'unresolve' | 'approve';
 
 export interface RunIssue {
   readonly number: number;
@@ -49,12 +49,21 @@ export interface RunPhaseEntry {
   readonly since: string;
 }
 
-export interface RunWait {
+export interface LimitWait {
   readonly reason: 'parallel' | 'machine';
   readonly limit: number;
 }
 
-export type PassReason = 'first' | 'check-failed' | 'review-changes' | 'continue';
+// The run on issue holder has the area, so this run waits for it to end.
+export interface AreaWait {
+  readonly reason: 'area';
+  readonly area: string;
+  readonly holder: number;
+}
+
+export type RunWait = LimitWait | AreaWait;
+
+export type PassReason = 'first' | 'check-failed' | 'review-changes' | 'continue' | 'handoff';
 
 // Agent text: masked by the server, shown as untrusted content.
 export interface ReviewFinding {
@@ -104,6 +113,8 @@ export interface RunRecord {
   readonly batch: RunBatch | null;
   readonly lineage: RunLineage | null;
   readonly resume: RunResume | null;
+  // Null for a run recorded before origins were.
+  readonly origin: RunOrigin | null;
   readonly usage: Usage | null;
   readonly resolvedAt: string | null;
   readonly resolvedReason: string | null;
@@ -118,6 +129,15 @@ export interface RunRecord {
   readonly activity: string | null;
   readonly waitingFor: RunWait | null;
   readonly reviews: readonly RunReview[];
+  readonly reviewModel: string | null;
+  readonly proposal: string | null;
+  // How many of its new tests failed on the default branch. Null when that step was skipped.
+  readonly failFirst: { readonly failed: number; readonly total: number } | null;
+  // The latest handoff note, and the check that failed the latest pass. Agent text: untrusted.
+  readonly handoff: {
+    readonly note: string;
+    readonly failedCheck: { readonly command: string; readonly output: string } | null;
+  } | null;
   // Served by the dashboard, not stored: what the run allows right now.
   readonly allowedActions: readonly RunAction[];
   // Served by the dashboard, not stored: where the run stands among the runs of its task.
@@ -152,6 +172,38 @@ export interface WorkPayload {
 export interface MachineWatch {
   readonly batchId: string;
   readonly nextCheckAt: string | null;
+  readonly repo: string;
+  readonly dailyBudgetMs: number | null;
+}
+
+// Mirrors UsageWindow and PlanUsage in src/usage/types.ts: the Claude plan usage last recorded.
+export interface UsageWindow {
+  readonly usedPercentage: number;
+  readonly resetsAt: string;
+}
+
+export interface PlanUsage {
+  readonly recordedAt: string;
+  readonly fiveHour: UsageWindow | null;
+  readonly sevenDay: UsageWindow | null;
+}
+
+// Mirrors QueueEntry and IssueQueue in src/queue/types.ts: a repo's agent-ready issues when last checked.
+export type Priority = 'high' | 'normal' | 'low';
+
+export interface QueueEntry {
+  readonly number: number;
+  readonly title: string;
+  readonly url: string;
+  readonly priority: Priority;
+  readonly blockers: readonly number[];
+}
+
+export interface IssueQueue {
+  readonly repo: string;
+  readonly checkedAt: string;
+  readonly ready: readonly QueueEntry[];
+  readonly blocked: readonly QueueEntry[];
 }
 
 // Mirrors RunDefaults in src/shared/types.ts: what a config sets for each run.
@@ -166,11 +218,13 @@ export interface RunDefaults {
   readonly reviewModel: string | null;
 }
 
-// Mirrors /api/machine: the agent cap, the machine's run defaults and the live watches.
+// Mirrors /api/machine: the agent cap, the machine's run defaults, the live watches, plan usage and queues.
 export interface MachinePayload {
   readonly maxAgents: number | null;
   readonly defaults: Partial<RunDefaults>;
   readonly watches: readonly MachineWatch[];
+  readonly usage: PlanUsage | null;
+  readonly queues: readonly IssueQueue[];
 }
 
 export interface HealthPayload {

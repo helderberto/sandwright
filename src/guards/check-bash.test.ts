@@ -15,6 +15,7 @@ describe('checkBash', () => {
     ['rm -fr ../other', 'rm -rf'],
     ['rm -r -f "$HOME"', 'rm -rf'],
     ['rm -rf .', 'rm -rf'],
+    ['echo x > .github/ci.yml', '.github/'],
   ])('refuses %s', (command, rule) => {
     expect(checkBash({ command, cwd })).toContain(rule);
   });

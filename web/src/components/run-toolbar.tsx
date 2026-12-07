@@ -10,6 +10,7 @@ const TAB_LABELS: Readonly<Record<RunTab, string>> = {
   running: 'Running',
   finished: 'Finished',
   attention: 'Needs attention',
+  reviews: 'Reviews',
 };
 
 // Sits inside the <Tabs> that owns the run list, so each tab controls a real panel.

@@ -19,6 +19,12 @@ describe('a resolved run', () => {
   it('is on the finished tab, off the attention tab', () => {
     expect(matchesTab(resolved, 'finished')).toBe(true);
     expect(matchesTab(resolved, 'attention')).toBe(false);
-    expect(tabCounts([resolved])).toEqual({ all: 1, running: 0, finished: 1, attention: 0 });
+    expect(tabCounts([resolved])).toEqual({
+      all: 1,
+      running: 0,
+      finished: 1,
+      attention: 0,
+      reviews: 0,
+    });
   });
 });

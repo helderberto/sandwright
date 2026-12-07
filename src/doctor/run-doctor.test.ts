@@ -19,10 +19,18 @@ const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
     env: {},
     defaults: {},
     triage: { trustedAuthors: [] },
+    failFirst: true,
+    testFiles: [],
+    testCommand: null,
   }),
   checkCopyPaths: async () => {},
   findBriefs: async () => ['/home/me/app/.sandwright/briefs/a.md'],
   countLeftoverWorktrees: async () => 0,
+  readUsage: async () => ({
+    recordedAt: '2026-12-07T14:50:00.000Z',
+    fiveHour: { usedPercentage: 62, resetsAt: '2026-12-07T18:00:00.000Z' },
+    sevenDay: null,
+  }),
   ...overrides,
 });
 
@@ -39,9 +47,11 @@ const facts = (overrides: Partial<DoctorFacts> = {}): DoctorFacts => ({
     runsDir: '/home/me/.local/state/sandwright/runs',
     controlDir: '/home/me/.local/state/sandwright/control',
     distDir: '/opt/sandwright/web/dist',
+    usageFile: '/home/me/.local/state/sandwright/usage.json',
   },
   repo: '/home/me/app',
   timeoutMs: 15_000,
+  now: new Date('2026-12-07T15:00:00.000Z'),
   ...overrides,
 });
 
@@ -62,10 +72,12 @@ describe('runDoctor', () => {
       'copy-paths:ok',
       'checks:ok',
       'briefs:ok',
+      'priority-labels:ok',
       'gh:ok',
       'state-dirs:ok',
       'dashboard:ok',
       'service:ok',
+      'plan-usage:ok',
     ]);
   });
 
@@ -104,6 +116,7 @@ describe('runDoctor', () => {
 
     expect(results.map(({ id }) => id)).not.toContain('project');
     expect(results.map(({ id }) => id)).not.toContain('leftover-worktrees');
+    expect(results.map(({ id }) => id)).not.toContain('priority-labels');
   });
 
   it("honors the machine config's sandbox choice", async () => {

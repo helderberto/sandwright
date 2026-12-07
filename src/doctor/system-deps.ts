@@ -11,6 +11,7 @@ import {
   readEnvFile,
 } from '#/config';
 import { redact } from '#/shared';
+import { readUsage } from '#/usage';
 import { EXEC_TIMEOUT_MS } from './constants.ts';
 import type { DoctorDeps, DoctorExec } from './types.ts';
 
@@ -82,4 +83,5 @@ export const createSystemDeps = ({ packageJson }: { packageJson: string }): Doct
   checkCopyPaths,
   findBriefs,
   countLeftoverWorktrees,
+  readUsage,
 });

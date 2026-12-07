@@ -1,31 +1,36 @@
 import {
+  PASS_END,
   PASS_REASON,
+  RUN_ORIGINS,
   RUN_PHASE,
   RUN_STATUS,
   SANDBOXES,
-  WAIT_REASON,
   type IssueRef,
   type LineageKind,
   type RunBase,
   type RunBatch,
   type RunLineage,
+  type RunOrigin,
   type RunPass,
   type RunPhase,
   type RunPhaseEntry,
-  type RunWait,
   type RunResume,
   type RunRecord,
   type Usage,
+  type FailFirstResult,
 } from '#/shared';
 import { RUN_ID_PATTERN } from './constants.ts';
 import { parseBudget } from './parse-budget.ts';
+import { parseHandoff } from './parse-handoff.ts';
 import { parseReviews } from './parse-reviews.ts';
+import { parseWait } from './parse-wait.ts';
 
 const STATUSES: readonly unknown[] = Object.values(RUN_STATUS);
 const SANDBOX_NAMES: readonly unknown[] = SANDBOXES;
 const PASS_REASONS: readonly unknown[] = Object.values(PASS_REASON);
+const PASS_ENDS: readonly unknown[] = Object.values(PASS_END);
 const PHASES: readonly unknown[] = Object.values(RUN_PHASE);
-const WAIT_REASONS: readonly unknown[] = Object.values(WAIT_REASON);
+const ORIGINS: readonly unknown[] = RUN_ORIGINS;
 
 type Fields = Readonly<Record<string, unknown>>;
 
@@ -75,6 +80,8 @@ const parseLineage = (value: unknown): RunLineage | null =>
     ? { kind: value.kind, runId: value.runId }
     : null;
 
+const isOrigin = (value: unknown): value is RunOrigin => ORIGINS.includes(value);
+
 const parseResume = (value: unknown): RunResume | null =>
   isObject(value) && isNumber(value.count) && isNumber(value.gapMs)
     ? { count: value.count, gapMs: value.gapMs }
@@ -83,6 +90,11 @@ const parseResume = (value: unknown): RunResume | null =>
 const parseUsage = (value: unknown): Usage | null =>
   isObject(value) && isNumber(value.inputTokens) && isNumber(value.outputTokens)
     ? { inputTokens: value.inputTokens, outputTokens: value.outputTokens }
+    : null;
+
+const parseFailFirst = (value: unknown): FailFirstResult | null =>
+  isObject(value) && isNumber(value.failed) && isNumber(value.total)
+    ? { failed: value.failed, total: value.total }
     : null;
 
 const isPass = (value: unknown): value is RunPass =>
@@ -102,6 +114,8 @@ const parsePasses = (value: unknown): readonly RunPass[] =>
         prompt: pass.prompt,
         startedAt: pass.startedAt,
         endedAt: pass.endedAt,
+        ended: PASS_ENDS.includes(pass.ended) ? pass.ended : null,
+        contextSize: isNumber(pass.contextSize) ? pass.contextSize : null,
       }))
     : [];
 
@@ -114,13 +128,6 @@ const parseTimeline = (value: unknown): readonly RunPhaseEntry[] =>
   Array.isArray(value) && value.every(isPhaseEntry)
     ? value.map((entry: RunPhaseEntry) => ({ phase: entry.phase, since: entry.since }))
     : [];
-
-const isWaitReason = (value: unknown): value is RunWait['reason'] => WAIT_REASONS.includes(value);
-
-const parseWait = (value: unknown): RunWait | null =>
-  isObject(value) && isWaitReason(value.reason) && isNumber(value.limit)
-    ? { reason: value.reason, limit: value.limit }
-    : null;
 
 const stringOrNull = (value: unknown) => (isString(value) ? value : null);
 
@@ -173,6 +180,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     batch: parseBatch(value.batch),
     lineage: parseLineage(value.lineage),
     resume: parseResume(value.resume),
+    origin: isOrigin(value.origin) ? value.origin : null,
     usage: parseUsage(value.usage),
     resolvedAt: isString(value.resolvedAt) ? value.resolvedAt : null,
     resolvedReason: isString(value.resolvedReason) ? value.resolvedReason : null,
@@ -187,6 +195,10 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     activity: stringOrNull(value.activity),
     waitingFor: parseWait(value.waitingFor),
     reviews: parseReviews(value.reviews),
+    reviewModel: stringOrNull(value.reviewModel),
+    proposal: stringOrNull(value.proposal),
+    failFirst: parseFailFirst(value.failFirst),
+    handoff: parseHandoff(value.handoff),
   };
 };
 

@@ -20,6 +20,12 @@ describe('reviewDiffCommand', () => {
     expect(command).toContain('refs/remotes/origin/HEAD');
     expect(command).toContain('|| echo abc123');
   });
+
+  it('leaves out the handoff note, which never merges', () => {
+    expect(
+      reviewDiffCommand('abc123').endsWith("HEAD -- . ':(exclude).sandwright/handoff.md'"),
+    ).toBe(true);
+  });
 });
 
 describe('reviewLog', () => {
@@ -72,6 +78,25 @@ describe('runReviewer', () => {
     expect(stdin).toContain('+## Development');
     expect(stdin).toContain('Tests beside each file.');
     expect(exec.mock.calls.at(-1)?.[0]).toBe(reviewCommand('claude-sonnet-5-5'));
+  });
+
+  it("gives the reviewer the agent's proposal for a guarded path", async () => {
+    const exec = fakeExec();
+
+    await runReviewer({
+      exec,
+      log: async () => {},
+      review: {
+        task: 'Add a README section',
+        base: 'abc123',
+        model: 'claude-sonnet-5-5',
+        proposal: 'Set `timeout-minutes: 30` in `.github/workflows/ci.yml`.',
+      },
+    });
+
+    expect(exec.mock.calls.at(-1)?.[1]?.stdin ?? '').toContain(
+      '<untrusted-proposal>\nSet `timeout-minutes: 30` in `.github/workflows/ci.yml`.',
+    );
   });
 
   it('logs the reviewer, what it printed, and its verdict', async () => {

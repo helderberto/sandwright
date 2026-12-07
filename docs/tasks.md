@@ -38,16 +38,18 @@ A brief's branch stays on your machine. When it's done, sandwright [merges it](.
 
 ```bash
 sandwright run --issues --parallel 3   # every ready issue
-sandwright run --issues 670 671        # these issues, ready or not
+sandwright run --issues 670 671        # these issues, labelled or not
 ```
 
 An issue is ready when it's open, labelled `agent-ready`, and every issue blocking it (GitHub's "blocked by" links) is closed. A blocker closes when its pull request merges, so a chain of issues moves one step per merge.
+
+Naming issues skips the label check, but not the blockers: a named issue with an open blocker is skipped, with a line such as `skipped #126: blocked by #73 (open)`. Add `--ignore-blockers` to run it anyway.
 
 Each issue gets its own run and branch. The agent reads the issue and, for a sub-issue, its parent spec with the spec's comments.
 
 When a run finishes with commits and passes its checks, sandwright pushes the branch from your machine, opens a pull request that closes the issue, removes `agent-ready`, and [merges it](./check-and-merge.md), so the issue closes. With `--no-merge`, the pull request is a draft for you to review.
 
-An unfinished run keeps its branch local, and the issue keeps its label. So does a branch that changes `.github/` or adds what looks like a secret: review it, then push it yourself.
+An unfinished run keeps its branch local, and the issue keeps its label. So does a branch that changes `.github/` or adds what looks like a secret: review it, then push it yourself. A run whose reviewer approved a [proposal for a guarded path](./check-and-merge.md#proposals-for-guarded-paths) ends as done, but isn't published either: apply the proposal to its branch, then push it.
 
 ### How a batch works through your issues
 
@@ -77,6 +79,40 @@ Merges happen after the batch, one at a time. So issues blocked by others in the
 
 It doesn't start by itself: you run the command. To keep picking up issues as they become ready, use `--watch`. With `--triage`, a batch triages open issues once, before it reads the ready ones.
 
+### Priority: which ready issues run first
+
+When more issues are ready than `--parallel` allows, two labels set the order:
+
+| Label | Runs |
+| --- | --- |
+| `priority:high` | first |
+| none | next |
+| `priority:low` | last |
+
+The lower issue number breaks a tie. Blockers still come first: a `priority:high` issue with an open blocker waits like any other. A watch reads the labels again at each check, so relabelling an issue changes what it starts next.
+
+`sandwright doctor` warns when the repo lacks either label, and prints the `gh label create` command that adds them. `sandwright triage` may suggest a priority in what it prints, but never sets one: you add the label if you agree.
+
+To see the order before a batch starts:
+
+```bash
+sandwright runs --next          # ready issues in run order, then blocked ones with their blockers
+sandwright runs --next --json   # the same, for scripts
+```
+
+```text
+Up next:
+  1. #12  high    Sort the table
+  2. #7   normal  Fix login
+
+Blocked:
+  #140  low  Paging  waits for #12
+```
+
+It reads the repo in the current folder.
+
+Each `runs --next`, and each check a watch makes, saves the list to `~/.local/state/sandwright/queues/`. The dashboard shows the last one saved for each repo as [Up next](./dashboard.md#up-next). An issue already running stays listed until its pull request merges.
+
 ### Watch for ready issues
 
 `--watch` keeps one batch going until its budget runs out or you stop it:
@@ -89,6 +125,7 @@ It checks GitHub for ready issues every 5 minutes, or as often as `--poll` says,
 
 - An issue that failed is retried once, on a fresh branch, then left for you. One that finished isn't run again in the same watch, even while it stays open.
 - `--budget` caps the whole watch. `--daily-budget` caps each day's agent time: once spent, no run starts until midnight, and runs already going finish.
+- When the default branch moved, each check also [keeps open pull requests current](./check-and-merge.md#keep-pull-requests-current).
 - A failed check, such as GitHub being unreachable, prints a warning, and the next check tries again.
 - Ctrl-C or `sandwright stop --batch <batch-id>` ends it. The batch id is printed when the watch starts. The summary prints when it ends, and the dashboard shows the watch as one batch.
 
@@ -102,6 +139,26 @@ flowchart LR
     e -- yes --> m["print the summary"]
 ```
 
+### Keep issues in the same area apart
+
+Parallel runs that change the same files conflict, and the second to finish then needs `sandwright run --pr` to catch up. To avoid that, label issues that touch the same code with the same area: `area:<name>`, such as `area:dashboard` or `area:hooks`.
+
+Two issues that share an area never run at the same time, in a batch or a watch. The second stays queued until the first ends, and another issue takes the free slot. Issues without an area run as before.
+
+With `--parallel 3` and issues #119 and #120 in `area:dashboard`, plus #121 in `area:hooks`:
+
+```mermaid
+flowchart LR
+    q["#119, #120 area:dashboard<br/>#121 area:hooks"] --> r["#119 and #121 run"]
+    q --> w["#120 waits for area:dashboard (#119)"]
+    r -- "#119 ends" --> n["#120 starts"]
+    w --> n
+```
+
+In a batch, the dashboard shows the queued run's reason, such as "waits for area:dashboard (#119)". A watch starts no run for the waiting issue: it picks it up at the check after the area frees. An issue can carry several areas. It waits while any one of them is held.
+
+Areas only keep apart runs of the same batch or watch. Two batches started separately can still run issues of the same area together.
+
 ### What makes an issue agent-ready
 
 An agent can finish an issue alone when all of these hold:
@@ -112,6 +169,8 @@ An agent can finish an issue alone when all of these hold:
 - It isn't a spec parent, a plan that splits into sub-issues.
 
 An issue that fails only because a person must do part of it is `hitl` (human in the loop).
+
+Agents may not change `.github/`, `CHANGELOG.md` or `eslint-suppressions.json`. Label an issue whose acceptance criteria need a change there `hitl`, or split that part into its own issue for a person. Otherwise its run can only [propose the change](./check-and-merge.md#proposals-for-guarded-paths), for a person to apply.
 
 ### Let an agent triage
 
@@ -162,7 +221,7 @@ sandwright run --pr 686 687
 The agent gets a prompt with the issue and its spec, plus what's open on the pull request:
 
 - its commits and a diff summary
-- the failing checks, each with the end of its log
+- the failing checks, each with the end of its log. A GitHub Actions job cancelled before it ran a step never got a runner, so it isn't a failure: sandwright reruns it once and leaves it out. If its rerun is cancelled the same way, it counts as failing
 - whether it conflicts with the default branch
 - unresolved review comments, and reviews that ask for changes
 

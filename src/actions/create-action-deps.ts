@@ -27,15 +27,22 @@ const inspectProcess = async (pid: number): Promise<ProcessInfo> => {
   return { kind: 'found', command: command.trim(), startedAt: parseProcessStart(lstart) };
 };
 
+// Only the dashboard publishes: the commands without it refuse.
+const noPublishing = async () => {
+  throw new Error('publishing is not available here');
+};
+
 // The real machine: run records, control requests, git and ps.
 export const createActionDeps = ({
   runsDir,
   controlDir,
   logsDir,
+  publishRun = noPublishing,
 }: {
   runsDir: string;
   controlDir: string;
   logsDir: string;
+  publishRun?: ActionDeps['publishRun'];
 }): ActionDeps => ({
   logsDir,
   readRecord: (id) => readRunRecord({ dir: runsDir, id }),
@@ -52,5 +59,6 @@ export const createActionDeps = ({
   },
   unlockStart: releaseStartLock,
   fileExists: existsSync,
+  publishRun,
   now: () => new Date(),
 });

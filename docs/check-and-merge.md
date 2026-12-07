@@ -18,6 +18,56 @@ When the agent prints the completion signal, sandwright first scans the branch's
 
 A secret in the diff counts as a failed check. The agent's next pass gets the file and line, never the matched text, and is told to build a fake secret in tests from parts, such as `['sk', 'live', 'f'.repeat(24)].join('_')`. The same scan still guards publishing, as the last check.
 
+### New tests must fail first
+
+A passing suite doesn't prove the change was tested: a test that passes with or without the change checks nothing. So once the checks pass, sandwright takes the test files the run added or changed and runs them on the default branch's code. At least one must fail there.
+
+In the run's sandbox, sandwright:
+
+1. Lists the files matching `testFiles` that the run added or changed since its branch started.
+2. Checks out the commit the branch started from in a fresh git worktree, and puts those files over it. The worktree shares the run's `node_modules`.
+3. Runs each file alone with `testCommand`, and counts the ones that fail.
+4. Removes the worktree.
+
+```mermaid
+flowchart LR
+    c[checks pass] --> t{new or changed<br/>test files?}
+    t -- no --> r[review]
+    t -- yes --> b[run each on the<br/>default branch's code]
+    b -- one fails --> r
+    b -- all pass --> a[next pass: these tests<br/>pass without your change]
+    a --> c
+```
+
+If they all pass, the run gets another pass that says "These tests pass without your change: <files>. Add or fix a test that fails without it." That counts toward `--iterations` like a failed check. A run whose passes run out ends `incomplete`, with "new tests fail without the change" as its failing check.
+
+The result shows as "New tests fail without the change: yes (3 of 4 failed on the default branch)" in the run's drawer, the summary and the pull request's body.
+
+The step is skipped when:
+
+- The run adds or changes no test file. The reviewer judges its tests, as before.
+- The issue is labelled `refactor`: a refactor shouldn't change behaviour.
+- The project sets `"failFirst": false`, or has neither a `testCommand` nor a `test` script.
+
+`testFiles` and `testCommand` in `.sandwright/config.json` choose which files count as tests and how one runs. See [Configuration](./configuration.md#what-each-setting-does).
+
+```json
+{ "testFiles": ["test/**/*.js"], "testCommand": "node --test {files}" }
+```
+
+### Guarded checks
+
+A run must not pass by weakening what checks it. So the files that define the checks are guarded:
+
+- `.sandwright/config.json`.
+- The configs of the tools the checks run, such as `vitest.config.*`, `jest.config.*`, `eslint.config.*`, `.eslintrc*`, `tsconfig*.json` and `.prettierrc*`. sandwright finds the tools in the checks and in the `package.json` scripts they run.
+- Any other path, or glob, you list in `checkGuard`: `{ "checkGuard": ["scripts/check/**", "pytest.ini"] }`.
+- In `package.json`, the scripts a check runs, directly, through another script, or as its `pre` or `post` script. The rest of the file, such as dependencies, stays open.
+
+While it works, the [guard](./sandbox-and-safety.md#guards) refuses an agent's edit to a guarded file, and tells it to propose the change instead. At publish, sandwright holds a branch whose diff changes a guarded file or a check's script, as with `.github/`. It works out the guarded set from the branch your checkout has, never the agent's, so a branch can't loosen what guards it. The run's error reads "Not published: it changes vitest.config.ts, which defines the checks" or "it changes the test script, which a check runs". Read the branch, then push or merge it yourself.
+
+Tests aren't guarded: writing and fixing them is the agent's job.
+
 ### Lint on each edit
 
 When one of the checks runs lint, such as `npm run lint`, sandwright gives Claude Code a `PostToolUse` hook on `Edit`, `Write` and `MultiEdit`, passed with `--settings`. After each edit, it runs your project's ESLint, from `node_modules/.bin/eslint`, with `--fix` on that file alone. If errors remain, the hook shows them to the agent, which fixes them right away instead of at the checks. It skips files ESLint ignores, and projects without ESLint installed. It runs no typecheck or tests, so each edit stays fast.
@@ -62,11 +112,18 @@ flowchart LR
     c -- no --> a
     c -- yes --> r{reviewer}
     r -- approve --> l[publish and merge]
+    r -- "approve, with a proposal" --> h[done, not published:<br/>you apply the proposal]
     r -- "changes, round 1" --> a
     r -- "changes, round 2" --> n[incomplete:<br/>Review not passed]
 ```
 
-On `changes`, the findings become the brief for the agent's next pass on the same branch, then the checks and the review run again. After 2 rounds without approval, the run ends as `incomplete` and shows in Needs attention as "Review not passed", with its findings. The rounds count against `--iterations` like any pass.
+On `changes`, the findings become the brief for the agent's next pass on the same branch, then the checks and the review run again. After 2 rounds without approval, the run ends as `incomplete` and shows in Needs attention as "Review not passed", with its findings. The dashboard's [Reviews tab](./dashboard.md#the-reviews-tab) lists it too, and can continue it with those findings, approve it anyway, or discard it. The rounds count against `--iterations` like any pass.
+
+### Proposals for guarded paths
+
+Agents may not change `.github/`, `CHANGELOG.md` or `eslint-suppressions.json`: the [guard](./sandbox-and-safety.md#guards) refuses the edit. When a task needs a change there, the agent ends its final message with the exact change in a `<proposal>` block. The reviewer's prompt lists the guarded paths and the proposal, and the reviewer accepts a correct proposal in place of the edit, so the run can still pass review.
+
+A run whose diff and proposal the reviewer approves ends as `done`, but sandwright doesn't publish or merge it. Its error reads "Not published: it proposes a change to a guarded path", and its record keeps the proposal. The run's drawer and `sandwright runs <run-id>` show it. Apply it to the branch, then push or merge it yourself, as with a branch that changes `.github/`. A proposal is agent text: it's masked like the log, and the dashboard shows it as untrusted text.
 
 Each round's verdict and findings go in the run's record, its log and its pull request's body. The dashboard shows a **Reviewing** phase while the reviewer works, and each round in the run's drawer. Findings are agent text: the dashboard shows them as untrusted text, and they're masked like the log.
 
@@ -99,11 +156,62 @@ To keep a batch for review, pass `--no-merge`, or set `"merge": false` in a conf
 
 A run that [picked up an open pull request](./tasks.md#pick-up-an-open-pull-request) lands the same way, on that pull request. sandwright pushes to its branch instead of opening a new one, comments with the commits it added, then merges it. With `--no-merge`, the pull request stays open for you. sandwright pushes without force, so the agent merges the default branch in rather than rebasing.
 
-Merges run one at a time after the batch. A run that doesn't merge, because it conflicts with an earlier merge, changes `.github/`, adds what looks like a secret, or finds no branch checked out, keeps its branch and the summary says why. `sandwright continue <run-id>` gives it another pass.
+### The order
+
+Merges run one at a time after the batch, in the order the batch queued its runs. Each pull request merged first moves `main`, so the ones after it may no longer merge cleanly. Before each pull request merges, sandwright fetches `main` on your machine. When the run's branch is behind, sandwright opens a fresh sandbox on that branch, merges `origin/main` in, and runs the checks there:
+
+- A clean merge with passing checks: sandwright pushes the branch and merges the pull request, then moves to the next one.
+- A conflict or a failing check: the run gets one more pass with the agent. Its prompt says `main` moved, and names the conflicting files or the failed check with the end of its output. Then sandwright merges and runs the checks again.
+- Still failing: the pull request stays open, and the run needs attention, with the reason, such as "Not merged: origin/main moved, and the branch conflicts with it in src/sort.ts".
+
+```mermaid
+flowchart LR
+    n[next pull request] --> b{behind main?}
+    b -- no --> m[push and merge]
+    b -- yes --> u[fresh sandbox:<br/>merge main, run checks]
+    u -- pass --> m
+    u -- "conflict or failed check" --> a[one agent pass:<br/>main moved]
+    a --> u2[merge main, run checks]
+    u2 -- pass --> m
+    u2 -- fail --> o[pull request stays open:<br/>needs attention]
+    m --> n
+    o --> n
+```
+
+That pass gets the run's `--iterations` again, as its own limit. A brief run merges into your checked-out branch as before, with no update.
+
+A run that doesn't merge, because it conflicts with an earlier merge, changes `.github/` or [the checks](#guarded-checks), [proposes a change to a guarded path](#proposals-for-guarded-paths), adds what looks like a secret, or finds no branch checked out, keeps its branch and the summary says why. `sandwright continue <run-id>` gives it another pass.
+
+With `--no-merge`, nothing changes: no update, no merge.
+
+## Keep pull requests current
+
+The default branch also moves outside a batch, such as when you merge a pull request yourself. Open sandwright pull requests can then conflict with it, or fail their checks against it. sandwright catches them up, so you don't run `sandwright run --pr <n>` for each.
+
+- **A watch** checks on each poll whether the default branch moved since the last one. It always checks on its first poll.
+- **A batch**, `sandwright run --issues` without `--watch`, checks once before it starts.
+
+A check lists the open pull requests from `sandwright/` branches. For each one, it fetches the branch and decides conflicts with `git merge-tree` on the host, since GitHub's `mergeable` can read `UNKNOWN` right after the default branch moves. It also reads the checks that failed on the pull request. Each one that conflicts or fails gets a catch-up run, which does what `run --pr` does: the agent merges the default branch into the pull request's branch, resolves the conflicts, and the checks run again. sandwright pushes without force, then merges it when the batch merges. The default branch is merged in, not rebased onto: pull requests are squash-merged, so the default branch's history is the same either way.
+
+```mermaid
+flowchart LR
+    p[poll] --> m{default branch<br/>moved?}
+    m -- no --> w[wait]
+    m -- yes --> l[list open<br/>sandwright PRs]
+    l --> s{conflicts or<br/>fails checks?}
+    s -- no --> w
+    s -- yes --> c[catch-up run,<br/>as run --pr]
+    c -- ends short, first try --> c
+    c -- ends short, second try --> n["Needs attention:<br/>Couldn't catch up with main"]
+```
+
+- **Bounded.** A watch tries each pull request at most twice for each commit the default branch moves to. A batch tries once. A catch-up that still ends short goes to Needs attention as "Couldn't catch up with main", naming the conflicting files or the failing checks. The pull request stays open for you.
+- **Counted like other runs.** Catch-up runs take slots under `--parallel` and `maxAgents`, count against `--budget` and `--daily-budget`, and show in the dashboard with origin `pr`.
+- A pull request the batch already works on, because it closes one of the batch's issues, gets no second run.
 
 ## Make the gate stronger
 
-Your checks run the agent's version of your tests and scripts, so an agent can weaken them on its branch. For issue runs, the stronger gate is GitHub's: protect your default branch with required CI and allow auto-merge in the repo's settings. CI runs from `.github/`, which a run can't change, so a pull request only merges once your real pipeline passes. Start with low-risk tasks, and read what merged. [ADR 0012](./adr/0012-checks-in-the-loop-and-opt-in-merge.md) and [ADR 0013](./adr/0013-merge-by-default.md) explain the design.
+Your checks run the agent's version of your tests, so an agent can weaken them on its branch. [Guarded checks](#guarded-checks) hold back a change to the check config and scripts, not to the tests. For issue runs, the stronger gate is GitHub's: protect your default branch with required CI and allow auto-merge in the repo's settings. CI runs from `.github/`, which a run can't change, so a pull request only merges once your real pipeline passes. Start with low-risk tasks, and read what merged. [ADR 0012](./adr/0012-checks-in-the-loop-and-opt-in-merge.md) and [ADR 0013](./adr/0013-merge-by-default.md) explain the design.
 
 ---
 

@@ -1,15 +1,15 @@
 import { explainError } from './explain-error.ts';
 
 describe('explainError', () => {
-  it('reads an idle agent in minutes, and says to retry', () => {
+  it('reads an idle agent in minutes, and says what to try', () => {
     const cause = explainError({
       error:
         'Agent idle for 1800 seconds — no output received. Increase the idleTimeoutSeconds option to allow longer silences.',
     });
 
     expect(cause).toMatchObject({
-      title: 'The agent went quiet for 30 min',
-      action: "Retry. If it repeats, check the machine's load",
+      title: 'The agent went quiet for 30 minutes',
+      action: 'Retry it; if the task needs long silent steps, raise idleTimeoutSeconds',
     });
     expect(cause.explanation).not.toContain('idleTimeoutSeconds');
   });
@@ -53,10 +53,24 @@ describe('explainError', () => {
   it.each([
     'Not published: it changes .github/workflows/ci.yml: review the branch, then push it yourself',
     'Not published: it adds what looks like a secret to src/a.ts: review the branch, then push it yourself',
+    'Not published: it changes vitest.config.ts, which defines the checks: review the branch, then push it yourself',
+    'Not published: it changes the test script, which a check runs: review the branch, then push it yourself',
   ])('holds "%s" for review', (error) => {
     expect(explainError({ error })).toMatchObject({
       title: 'Held for your review',
       action: 'Read the branch, then push it yourself',
+    });
+  });
+
+  it('holds a run whose reviewer approved a proposal for a guarded path', () => {
+    expect(
+      explainError({
+        error:
+          'Not published: it proposes a change to a guarded path: apply the proposal to the branch, then push it yourself',
+      }),
+    ).toMatchObject({
+      title: 'Held for your review',
+      action: 'Apply its proposal to the branch, then push it yourself',
     });
   });
 
@@ -85,6 +99,16 @@ describe('explainError', () => {
     ).toMatchObject({
       title: 'Its pull request conflicts with develop',
       action: 'sandwright run --pr <number>',
+    });
+  });
+
+  it('names what kept a pull request from catching up with the default branch', () => {
+    expect(
+      explainError({ error: "Couldn't catch up with main: conflicts in src/a.ts, README.md" }),
+    ).toMatchObject({
+      title: "Couldn't catch up with main",
+      explanation: 'Its pull request still had conflicts in src/a.ts, README.md.',
+      action: 'Fix its branch yourself, or continue it',
     });
   });
 

@@ -13,6 +13,35 @@ describe('checkEdit', () => {
     expect(checkEdit({ cwd, input: { file_path: path, content: 'x' } })).toContain(rule);
   });
 
+  it('tells the agent to propose a .github/ change in its final message', () => {
+    expect(
+      checkEdit({ cwd, input: { file_path: '/w/repo/.github/workflows/ci.yml', content: 'x' } }),
+    ).toContain('<proposal>');
+  });
+
+  it.each(['.sandwright/config.json', 'vitest.config.ts', 'pkg/tsconfig.build.json'])(
+    'refuses a write to the check file %s, and says to propose it',
+    (file) => {
+      expect(
+        checkEdit({
+          cwd,
+          input: { file_path: `/w/repo/${file}`, content: 'x' },
+          checkPaths: ['.sandwright/config.json', '**/vitest.config.*', '**/tsconfig*.json'],
+        }),
+      ).toMatch(/defines the checks[\s\S]*<proposal>/);
+    },
+  );
+
+  it('allows a write to a test file', () => {
+    expect(
+      checkEdit({
+        cwd,
+        input: { file_path: '/w/repo/src/a.test.ts', content: 'x' },
+        checkPaths: ['.sandwright/config.json', '**/vitest.config.*'],
+      }),
+    ).toBeNull();
+  });
+
   it('refuses a write that adds an eslint disable comment', () => {
     expect(
       checkEdit({

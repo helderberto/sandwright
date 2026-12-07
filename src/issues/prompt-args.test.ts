@@ -6,6 +6,7 @@ const issue = {
   body: 'Do it',
   url: 'https://github.com/me/app/issues/670',
   parent: 669,
+  areas: [],
 };
 
 describe('issuePromptArgs', () => {

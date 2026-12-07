@@ -27,6 +27,8 @@ describe('publishRun', () => {
     expect(url).toBe('https://github.com/me/app/pull/9');
     expect(calls).toEqual([
       'git diff --no-ext-diff --no-textconv --name-only HEAD...sandwright/670-sort-s1',
+      'git show HEAD:package.json',
+      'git show HEAD:.sandwright/config.json',
       'git diff --no-ext-diff --no-textconv --unified=0 HEAD...sandwright/670-sort-s1',
       'git push origin sandwright/670-sort-s1',
       'gh pr create --draft --head sandwright/670-sort-s1 --title Sort (#670) --body Closes #670\n\nBuilt by sandwright.',
@@ -82,6 +84,26 @@ describe('publishRun', () => {
     expect(body).toContain('a.ts:2: Off by one');
     expect(body).toContain('Round 2: approve');
     expect(body.endsWith('Built by sandwright.')).toBe(true);
+  });
+
+  it("says in the pull request's body whether the new tests fail without the change", async () => {
+    const gh = vi.fn<Exec>(async () => 'https://github.com/me/app/pull/9');
+
+    await publishRun({
+      tools: { gh, git: vi.fn(async () => '') },
+      run: {
+        branch: 'b',
+        issue: { number: 1, title: 'T' },
+        secrets: [],
+        draft: false,
+        reviews: [],
+        failFirst: { failed: 3, total: 4 },
+      },
+    });
+
+    expect(gh.mock.calls[0]?.[0].at(-1)).toContain(
+      '## Checks\n\nNew tests fail without the change: yes (3 of 4 failed on the default branch)',
+    );
   });
 
   it.each(['.github/workflows/ci.yml', '.github/actions/setup/action.yml'])(

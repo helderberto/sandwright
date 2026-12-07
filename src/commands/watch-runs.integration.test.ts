@@ -25,6 +25,7 @@ const plan = (repo: string): RunPlan => ({
   merge: false,
   review: false,
   reviewModel: null,
+  failFirst: null,
   briefs: [],
   repo,
   setup: [],
@@ -67,6 +68,7 @@ const watchIn = ({ tempDir, gh }: { tempDir: string; gh: ReturnType<typeof fakeE
     },
     context: {
       runner,
+      updater: vi.fn(async () => {}),
       signal: controller.signal,
       save,
       controlDir: join(tempDir, 'control'),
@@ -91,13 +93,14 @@ describe('watchRuns', () => {
     const reports = await done;
 
     expect(reports.map(({ job }) => job.issue)).toEqual([
-      { number: 7, title: 'Add watch', url: 'https://github.com/o/r/issues/7' },
+      { number: 7, title: 'Add watch', url: 'https://github.com/o/r/issues/7', areas: [] },
     ]);
     expect(runner).toHaveBeenCalledTimes(1);
     expect(save).toHaveBeenCalledWith(
       expect.objectContaining({
         batchId: '20261206-1950',
         issue: { number: 7, title: 'Add watch' },
+        origin: 'watch',
       }),
     );
   });

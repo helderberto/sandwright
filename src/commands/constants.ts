@@ -19,6 +19,7 @@ export const COMMAND = {
   resume: 'resume',
   service: 'service',
   triage: 'triage',
+  statusline: 'statusline',
 } as const;
 
 export const HELP_ARGS = ['--help', '-h', 'help'] as const;
@@ -28,9 +29,10 @@ export const USAGE = `sandwright: run Claude Code agents in parallel sandboxes, 
 Usage:
   sandwright init                  Create .sandwright/ (config and briefs folder) in the current repo
   sandwright run [brief.md...]     Run briefs. With none given, every .sandwright/briefs/*.md
-  sandwright run --issues [n...]   Run GitHub issues: the numbers given (ready or not), or every
-                                   open agent-ready issue whose blockers are closed. An issue
-                                   with an open pull request from a sandwright/ branch continues it
+  sandwright run --issues [n...]   Run GitHub issues: the numbers given (labelled or not, skipping
+                                   any with an open blocker), or every open agent-ready issue
+                                   whose blockers are closed. An issue with an open pull request
+                                   from a sandwright/ branch continues it
   sandwright run --pr <n...>       Continue these open pull requests, on their own branches
   sandwright triage                An agent judges open unlabelled issues: agent-ready, hitl or
                                    unclear. Labels only yours and trusted authors' (--dry-run)
@@ -40,6 +42,9 @@ Usage:
   sandwright clean                 Remove worktrees that stopped runs left behind (a plan, until --yes)
   sandwright mcp                   Let your coding agent read runs, logs and diffs (MCP, read-only)
   sandwright runs                  List recent runs with their ids, newest first (--json for scripts)
+  sandwright runs --next           Ready issues in the order they'll run (priority:high, then
+                                   unlabelled, then priority:low), and blocked ones (--json)
+  sandwright runs <run-id>         Show one run, with any proposal it holds for you to apply
   sandwright status                Watch runs live in this terminal, grouped by batch (--once: print and exit)
   sandwright stop <run-id>         Stop one run, keeping its branch (--batch <batch-id>: a whole batch)
   sandwright retry <run-id>        Run the same task again, on a fresh branch
@@ -51,12 +56,15 @@ Usage:
   sandwright resume                Pick up batches a restart or crash cut short (--yes: don't ask)
   sandwright service install       At each login, resume batches and start the dashboard
                                    (launchd on macOS, systemd on Linux). uninstall removes it
+  sandwright statusline            Your Claude Code status line: records plan usage for the
+                                   dashboard (--then "<command>": show your own line instead)
   sandwright help                  Show this help (also --help, -h)
 
 Run options:
   --repo <path>        Repo to run in (default: current folder)
   --parallel <n>       Runs at once (default: 2)
   --iterations <n>     Most agent passes per task (default: 10)
+  --context-limit <n>  Hand a pass off to a fresh agent past 200000 tokens or 70% (default: off)
   --budget <time>      Stop the whole batch after 2h, 30m, 90s, or none (default: none)
   --watch              With --issues: keep checking for ready issues, and run each one found
   --poll <time>        With --watch: how often to check GitHub (default: 5m)
@@ -70,6 +78,7 @@ Run options:
   --triage             With --issues: run a triage pass first, then pick the ready issues
   --adopt-any          --issues: continue an issue's open pull request from any branch,
                        not only a sandwright/ one
+  --ignore-blockers    --issues <n...>: run the issues named even when a blocker is open
 
 Dashboard options:
   --port <n>           Port (default: 4477)
@@ -148,6 +157,8 @@ After a run:
   into the checked-out branch. With --no-merge, they wait on their branch, issue runs as drafts.
   Ctrl-C stops every run and keeps their branches.
   Batches: ~/.local/state/sandwright/batches/, each batch's plan, for sandwright resume.
+  Plan usage: ~/.local/state/sandwright/usage.json, from sandwright statusline. Numbers only.
+  Up next: ~/.local/state/sandwright/queues/, each repo's ready issues as last checked.
   A run's id is its branch with - for /. Nothing sandwright stop, retry, continue, discard
   or resolve does touches a remote branch.
 
@@ -173,6 +184,10 @@ export const MACHINE_PATHS = {
   batchesDir: join(home, '.local', 'state', 'sandwright', 'batches'),
   // One file per agent and login while its plan limit pauses runs, across every batch.
   pausesDir: join(home, '.local', 'state', 'sandwright', 'pauses'),
+  // The Claude plan usage sandwright statusline last recorded.
+  usageFile: join(home, '.local', 'state', 'sandwright', 'usage.json'),
+  // Each repo's agent-ready issues in run order, as a watch or sandwright runs --next last read them.
+  queuesDir: join(home, '.local', 'state', 'sandwright', 'queues'),
 } as const;
 
 // How often --watch checks GitHub for ready issues, without --poll.

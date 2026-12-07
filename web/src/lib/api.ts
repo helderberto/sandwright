@@ -67,7 +67,13 @@ export const fetchWork = async (options: {
 export const fetchHealth = (signal: AbortSignal): Promise<HealthPayload> =>
   getJson<HealthPayload>(HEALTH_URL, signal);
 
-export const NO_MACHINE: MachinePayload = { maxAgents: null, defaults: {}, watches: [] };
+export const NO_MACHINE: MachinePayload = {
+  maxAgents: null,
+  defaults: {},
+  watches: [],
+  usage: null,
+  queues: [],
+};
 
 // A server from before the control rail answers without these fields.
 export const fetchMachine = async (signal: AbortSignal): Promise<MachinePayload> => {
@@ -79,6 +85,8 @@ export const fetchMachine = async (signal: AbortSignal): Promise<MachinePayload>
         ? body.defaults
         : NO_MACHINE.defaults,
     watches: Array.isArray(body.watches) ? body.watches : NO_MACHINE.watches,
+    usage: typeof body.usage === 'object' && body.usage !== null ? body.usage : NO_MACHINE.usage,
+    queues: Array.isArray(body.queues) ? body.queues : NO_MACHINE.queues,
   };
 };
 

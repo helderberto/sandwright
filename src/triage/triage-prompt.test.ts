@@ -25,6 +25,16 @@ describe('triagePrompt', () => {
     expect(prompt).toContain('acceptance criteria');
     expect(prompt).toContain('credentials');
     expect(prompt).toContain('<triage-decision>{"verdict":');
+    expect(prompt).toContain('"priority": "high" | "low"');
+  });
+
+  it('sends an issue that needs a guarded path to a person, or to a split', () => {
+    const prompt = triagePrompt(issue);
+
+    expect(prompt).toContain('- `.github/`');
+    expect(prompt).toContain('- The files that define the checks');
+    expect(prompt).toContain('need a change there is `hitl`');
+    expect(prompt).toContain('split it into its own issue');
   });
 
   it('keeps the issue from closing its frame or faking a decision', () => {

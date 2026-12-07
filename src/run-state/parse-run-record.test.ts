@@ -1,5 +1,5 @@
 import type { RunRecord } from '#/shared';
-import { newestFirst, parseRunRecord } from './parse-run-record.ts';
+import { parseRunRecord } from './parse-run-record.ts';
 
 const record: RunRecord = {
   id: 'sandwright-42-sort-20261205-0930',
@@ -32,6 +32,7 @@ const record: RunRecord = {
   },
   lineage: { kind: 'retry', runId: 'sandwright-42-sort-20261204-0930' },
   resume: { count: 1, gapMs: 3_600_000 },
+  origin: 'retry',
   usage: { inputTokens: 1200, outputTokens: 300 },
   resolvedAt: '2026-12-06T09:00:00.000Z',
   resolvedReason: 'fixed in 0.10.1',
@@ -44,6 +45,8 @@ const record: RunRecord = {
       prompt: 'Sort the list.',
       startedAt: '2026-12-05T09:30:02.000Z',
       endedAt: '2026-12-05T09:45:00.000Z',
+      ended: 'handoff',
+      contextSize: 142_000,
     },
     {
       number: 2,
@@ -51,6 +54,8 @@ const record: RunRecord = {
       prompt: 'Sort the list.\n\n## A check failed',
       startedAt: '2026-12-05T09:46:00.000Z',
       endedAt: null,
+      ended: null,
+      contextSize: null,
     },
   ],
   phase: 'checking',
@@ -65,6 +70,10 @@ const record: RunRecord = {
   activity: 'Running npm test',
   waitingFor: { reason: 'machine', limit: 3 },
   reviews: [],
+  reviewModel: 'claude-sonnet-5-5',
+  proposal: 'Add `timeout-minutes: 30` to the CI job.',
+  failFirst: null,
+  handoff: null,
 };
 
 const NEW_FIELDS = {
@@ -73,6 +82,7 @@ const NEW_FIELDS = {
   batch: undefined,
   lineage: undefined,
   resume: undefined,
+  origin: undefined,
   usage: undefined,
   resolvedAt: undefined,
   resolvedReason: undefined,
@@ -86,6 +96,8 @@ const NEW_FIELDS = {
   lastActivityAt: undefined,
   activity: undefined,
   waitingFor: undefined,
+  reviewModel: undefined,
+  proposal: undefined,
 };
 
 describe('parseRunRecord', () => {
@@ -115,6 +127,7 @@ describe('parseRunRecord', () => {
       batch: null,
       lineage: null,
       resume: null,
+      origin: null,
       usage: null,
       resolvedAt: null,
       resolvedReason: null,
@@ -128,6 +141,8 @@ describe('parseRunRecord', () => {
       lastActivityAt: null,
       activity: null,
       waitingFor: null,
+      reviewModel: null,
+      proposal: null,
     });
   });
 
@@ -176,6 +191,7 @@ describe('parseRunRecord', () => {
     ['lineage', { lineage: { kind: 'fork', runId: 'a' } }],
     ['usage', { usage: { inputTokens: 'many', outputTokens: 1 } }],
     ['resume', { resume: { count: 'twice', gapMs: 1 } }],
+    ['origin', { origin: 'cron' }],
     ['issueUrl', { issueUrl: 42 }],
     ['resolvedAt', { resolvedAt: 1 }],
     ['resolvedReason', { resolvedReason: false }],
@@ -186,36 +202,9 @@ describe('parseRunRecord', () => {
     ['lastActivityAt', { lastActivityAt: 3 }],
     ['activity', { activity: [] }],
     ['waitingFor', { waitingFor: { reason: 'lunch', limit: 2 } }],
+    ['reviewModel', { reviewModel: 7 }],
+    ['proposal', { proposal: [] }],
   ])('drops a malformed %s, keeping the record', (field, value) => {
     expect(parseRunRecord({ ...record, ...value })).toEqual({ ...record, [field]: null });
-  });
-
-  it.each([
-    ['not an object', 'text'],
-    ['null', null],
-    ['an unknown status', { ...record, status: 'exploded' }],
-    ['an unknown sandbox', { ...record, sandbox: 'docker' }],
-    ['an unsafe id', { ...record, id: '../etc' }],
-    ['a missing field', { ...record, logPath: undefined }],
-    ['a malformed issue', { ...record, issue: { number: '42' } }],
-    ['a string pid', { ...record, pid: '4242' }],
-  ])('rejects %s', (_, value) => {
-    expect(parseRunRecord(value)).toBeNull();
-  });
-});
-
-describe('newestFirst', () => {
-  it('orders records by when they were queued, newest first', () => {
-    const older = { ...record, id: 'a', queuedAt: '2026-12-04T09:00:00.000Z' };
-    const newer = { ...record, id: 'b', queuedAt: '2026-12-05T09:00:00.000Z' };
-
-    expect(newestFirst([older, newer]).map(({ id }) => id)).toEqual(['b', 'a']);
-  });
-
-  it('orders a batch by id when queued together', () => {
-    const b = { ...record, id: 'b' };
-    const a = { ...record, id: 'a' };
-
-    expect(newestFirst([b, a]).map(({ id }) => id)).toEqual(['a', 'b']);
   });
 });

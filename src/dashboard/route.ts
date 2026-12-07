@@ -17,7 +17,15 @@ export type Route =
 
 export type WriteAction = (typeof WRITE_ACTIONS)[number] | 'stopBatch';
 
-const WRITE_ACTIONS = ['resolve', 'unresolve', 'stop', 'retry', 'continue', 'discard'] as const;
+const WRITE_ACTIONS = [
+  'resolve',
+  'unresolve',
+  'stop',
+  'retry',
+  'continue',
+  'discard',
+  'approve',
+] as const;
 
 const RUN_ROUTE = /^\/api\/runs\/([^/]+)\/(log|work)$/;
 

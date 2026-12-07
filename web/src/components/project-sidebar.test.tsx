@@ -48,7 +48,7 @@ const renderSidebar = ({
       <ProjectSidebar
         runs={runs}
         rail={{
-          machine: { maxAgents: 4, defaults: {}, watches: [] },
+          machine: { maxAgents: 4, defaults: {}, watches: [], usage: null, queues: [] },
           readyIssues: {},
           collapsed,
           toggle,
@@ -77,17 +77,17 @@ describe('ProjectSidebar', () => {
   describe('Rendering', () => {
     it('ends with how to add a project', () => {
       renderSidebar();
-      expect(within(nav()).getByRole('region', { name: 'Add a project' })).toBeInTheDocument();
+      expect(within(nav()).getByText('Add a project')).toBeInTheDocument();
     });
 
     it('drops Add a project when collapsed', () => {
       renderSidebar({ collapsed: true });
-      expect(within(nav()).queryByRole('region', { name: 'Add a project' })).toBeNull();
+      expect(within(nav()).queryByText('Add a project')).toBeNull();
     });
 
     it('shows the machine strip', () => {
       renderSidebar();
-      expect(within(nav()).getByText('1 of 4 running')).toBeInTheDocument();
+      expect(within(nav()).getByText(/^1 of 4 agents active · \d+ queued$/)).toBeInTheDocument();
     });
 
     it('lists All projects first with its totals, then the groups in order', () => {
@@ -97,7 +97,7 @@ describe('ProjectSidebar', () => {
         within(nav())
           .getAllByRole('heading')
           .map((heading) => heading.textContent),
-      ).toEqual(['Needs you', 'Idle', 'Add a project']);
+      ).toEqual(['Needs you', 'Idle']);
     });
 
     it('keeps Quiet projects collapsed behind their count', () => {

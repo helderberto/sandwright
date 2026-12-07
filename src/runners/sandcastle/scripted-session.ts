@@ -1,5 +1,5 @@
-import type { TrackPass, TrackReview } from '#/shared';
-import type { CheckSession, Pass } from './run-with-checks.ts';
+import type { TrackPass, TrackPassEnd, TrackReview } from '#/shared';
+import type { CheckSession, HandoffState, Pass, TestOnBase } from './types.ts';
 
 export const TASK = 'Add a Development section to the README. Print <promise>COMPLETE</promise>.';
 
@@ -8,17 +8,23 @@ export const trackPass: TrackPass = async (_, work) => work();
 
 export const trackReview: TrackReview = async (work) => work();
 
+export const trackPassEnd: TrackPassEnd = async () => {};
+
 // A sandbox that answers each agent pass, each check and each review from a script, in order.
 export const scriptedSession = ({
   passes,
   checks,
   diffs = [],
   reviews = [],
+  failFirsts = [],
+  handoffs = [],
 }: {
   passes: readonly Pass[];
   checks: readonly { exitCode: number; output: string }[];
   diffs?: readonly string[];
   reviews?: readonly string[];
+  failFirsts?: readonly (readonly TestOnBase[])[];
+  handoffs?: readonly HandoffState[];
 }) => {
   const run = passes.reduce(
     (fn, pass) => fn.mockResolvedValueOnce(pass),
@@ -36,5 +42,14 @@ export const scriptedSession = ({
     (fn, text) => fn.mockResolvedValueOnce(text),
     vi.fn<CheckSession['review']>().mockRejectedValue(new Error('no more reviews scripted')),
   );
-  return { run, exec, diff, review };
+  const failFirst = failFirsts.reduce(
+    (fn, tests) => fn.mockResolvedValueOnce(tests),
+    vi.fn<CheckSession['failFirst']>().mockResolvedValue([]),
+  );
+  const handoff = handoffs.reduce(
+    (fn, state) => fn.mockResolvedValueOnce(state),
+    vi.fn<CheckSession['handoff']>().mockResolvedValue({ note: '', log: '', status: '' }),
+  );
+  const dropNote = vi.fn<CheckSession['dropNote']>().mockResolvedValue();
+  return { run, exec, diff, review, failFirst, handoff, dropNote };
 };

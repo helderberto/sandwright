@@ -42,6 +42,19 @@ export const RUN_STATUS = {
   interrupted: 'interrupted',
 } as const;
 
+// What started a run. Records written before origins have none.
+export const RUN_ORIGIN = {
+  issue: 'issue',
+  brief: 'brief',
+  pr: 'pr',
+  watch: 'watch',
+  retry: 'retry',
+  continue: 'continue',
+  resume: 'resume',
+} as const;
+
+export const RUN_ORIGINS = Object.values(RUN_ORIGIN);
+
 // Why an agent pass started: the run's first, a check that failed, the reviewer's findings,
 // or a continued run's first.
 export const PASS_REASON = {
@@ -49,6 +62,32 @@ export const PASS_REASON = {
   checkFailed: 'check-failed',
   reviewChanges: 'review-changes',
   continue: 'continue',
+  handoff: 'handoff',
+} as const;
+
+// Why a pass ended: the agent said done, a check failed, its context filled, or its passes ran out.
+export const PASS_END = {
+  done: 'done',
+  checkFailed: 'check-failed',
+  handoff: 'handoff',
+  outOfPasses: 'out-of-passes',
+} as const;
+
+// The run's handoff note, in its worktree. Agents commit it; sandwright drops it before a merge.
+export const HANDOFF_NOTE = '.sandwright/handoff.md';
+
+// Why the run before this one, or the attempt before a plan limit, ended.
+export const EARLIER_END = {
+  checkFailed: 'check-failed',
+  reviewNotPassed: 'review-not-passed',
+  outOfPasses: 'out-of-passes',
+  idle: 'idle',
+  budget: 'budget',
+  planLimit: 'plan-limit',
+  restart: 'restart',
+  stopped: 'stopped',
+  failed: 'failed',
+  done: 'done',
 } as const;
 
 export const REVIEW_VERDICT = { approve: 'approve', changes: 'changes' } as const;
@@ -61,8 +100,25 @@ export const RUN_PHASE = {
   reviewing: 'reviewing',
 } as const;
 
-// Why a queued run waits: its batch's --parallel, or the machine-wide maxAgents cap.
+// Why a queued run waits: its batch's --parallel, the machine-wide maxAgents cap,
+// or an area another run in its batch holds.
 export const WAIT_REASON = {
   parallel: 'parallel',
   machine: 'machine',
+  area: 'area',
 } as const;
+
+// The project's own config. It names the checks, so a change to it is a change to the checks.
+export const PROJECT_FILE = '.sandwright/config.json';
+
+// The scripts a project checks with when its config sets none, the fast failure first.
+export const CHECK_SCRIPTS = ['typecheck', 'test'] as const;
+
+// The config files of the tools a check may run, by the word that names the tool in a command.
+export const CHECK_TOOL_CONFIGS: Readonly<Record<string, readonly string[]>> = {
+  vitest: ['**/vitest.config.*', '**/vitest.workspace.*', '**/vite.config.*'],
+  jest: ['**/jest.config.*'],
+  eslint: ['**/eslint.config.*', '**/.eslintrc*'],
+  tsc: ['**/tsconfig*.json'],
+  prettier: ['**/.prettierrc*', '**/prettier.config.*'],
+};

@@ -1,46 +1,13 @@
 import { resolve } from 'node:path';
-import { DURATION_UNITS } from './constants.ts';
-import {
-  BRANCH_PREFIX,
-  isSandwrightBranch,
-  SANDBOXES,
-  type CliArgs,
-  type SandboxKind,
-} from '#/shared';
+import { parseBudget, parseDuration, parsePositiveInt, parseSandbox } from './parse-values.ts';
+import { parseContextLimit } from './parse-context-limit.ts';
+import { BRANCH_PREFIX, isSandwrightBranch, type CliArgs } from '#/shared';
 
 interface FlagInput {
   readonly args: CliArgs;
   readonly value: string;
   readonly cwd: string;
 }
-
-export const parseDuration = (text: string) => {
-  const match = text.match(/^(\d+)([hms])$/);
-  if (!match) {
-    throw new Error(`Invalid duration "${text}": use a number with h, m or s, like 2h`);
-  }
-  return Number(match[1]) * DURATION_UNITS[match[2] as keyof typeof DURATION_UNITS];
-};
-
-export const parseBudget = (text: string) => (text === 'none' ? null : parseDuration(text));
-
-const isSandbox = (value: unknown): value is SandboxKind =>
-  SANDBOXES.some((sandbox) => sandbox === value);
-
-export const parseSandbox = ({ label, value }: { label: string; value: unknown }): SandboxKind => {
-  if (!isSandbox(value)) {
-    throw new Error(`${label} must be one of ${SANDBOXES.join(', ')}`);
-  }
-  return value;
-};
-
-const parsePositiveInt = ({ label, value }: { label: string; value: string }) => {
-  const n = Number(value);
-  if (!Number.isInteger(n) || n < 1) {
-    throw new Error(`${label} needs a whole number of 1 or more, got "${value}"`);
-  }
-  return n;
-};
 
 const withOverride = ({
   args,
@@ -79,6 +46,11 @@ const FLAGS = {
       override: { maxIterations: parsePositiveInt({ label: '--iterations', value }) },
     }),
   '--model': ({ args, value }: FlagInput) => withOverride({ args, override: { model: value } }),
+  '--context-limit': ({ args, value }: FlagInput) =>
+    withOverride({
+      args,
+      override: { contextLimit: parseContextLimit({ label: '--context-limit', value }) },
+    }),
   // Keeps working on an existing branch: sandwright continue passes it.
   '--branch': ({ args, value }: FlagInput) => ({ ...args, branch: parseBranch(value) }),
   '--poll': ({ args, value }: FlagInput) => ({ ...args, pollMs: parseDuration(value) }),
@@ -99,6 +71,17 @@ const checkWatch = (args: CliArgs) => {
     throw new Error('--daily-budget needs --watch');
   }
 };
+
+// Flags that take no value.
+const SWITCHES = {
+  '--triage': { triage: true },
+  '--adopt-any': { adoptAny: true },
+  '--ignore-blockers': { ignoreBlockers: true },
+  '--no-keep-awake': { keepAwake: false },
+  '--watch': { watch: true },
+} as const satisfies Record<string, Partial<CliArgs>>;
+
+const isSwitch = (arg: string): arg is keyof typeof SWITCHES => Object.hasOwn(SWITCHES, arg);
 
 const isFlag = (arg: string): arg is keyof typeof FLAGS => Object.hasOwn(FLAGS, arg);
 
@@ -128,17 +111,8 @@ const parseTokens = ({
       cwd,
     });
   }
-  if (arg === '--triage') {
-    return parseTokens({ tokens: rest, args: { ...args, triage: true }, cwd });
-  }
-  if (arg === '--adopt-any') {
-    return parseTokens({ tokens: rest, args: { ...args, adoptAny: true }, cwd });
-  }
-  if (arg === '--no-keep-awake') {
-    return parseTokens({ tokens: rest, args: { ...args, keepAwake: false }, cwd });
-  }
-  if (arg === '--watch') {
-    return parseTokens({ tokens: rest, args: { ...args, watch: true }, cwd });
+  if (isSwitch(arg)) {
+    return parseTokens({ tokens: rest, args: { ...args, ...SWITCHES[arg] }, cwd });
   }
   if (arg === '--merge' || arg === '--no-merge') {
     return parseTokens({
@@ -191,6 +165,7 @@ export const parseRunArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: stri
       triage: false,
       pulls: null,
       adoptAny: false,
+      ignoreBlockers: false,
     },
     cwd,
   });

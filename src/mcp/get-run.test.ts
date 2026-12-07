@@ -28,6 +28,27 @@ describe('getRun', () => {
     expect(JSON.stringify(result)).not.toContain('sk-ant-abcdefghij');
   });
 
+  it('returns the latest handoff note, masked, inside the untrusted fence', async () => {
+    const value = ['plain', 'looking', 'value', '42'].join('-');
+    const result = await getRun({
+      input: { id: record.id },
+      deps: fakeMcpDeps({
+        readRuns: async () => [
+          { ...record, handoff: { note: `## Next\n\nUse ${value}`, failedCheck: null } },
+        ],
+        readSecrets: () => [value],
+      }),
+    });
+
+    const text = result.content[0]?.text ?? '';
+    expect(result.structuredContent).toMatchObject({
+      run: { handoff: { note: '## Next\n\nUse ***', failedCheck: null } },
+    });
+    expect(text.indexOf('Use ***')).toBeGreaterThan(text.indexOf(UNTRUSTED_BEGIN));
+    expect(text.indexOf('Use ***')).toBeLessThan(text.indexOf(UNTRUSTED_END));
+    expect(JSON.stringify(result)).not.toContain(value);
+  });
+
   it("masks the secret values of the run's repo", async () => {
     const result = await getRun({
       input: { id: record.id },
@@ -46,6 +67,8 @@ describe('getRun', () => {
       reason: 'first',
       startedAt: '2026-12-05T09:30:02.000Z',
       endedAt: null,
+      ended: null,
+      contextSize: null,
     } as const;
     const result = await getRun({
       input: { id: record.id },

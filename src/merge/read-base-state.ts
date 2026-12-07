@@ -1,6 +1,6 @@
-import { defaultBranch } from '#/clean';
 import { ExecError, type Exec } from '#/exec';
 import { MERGE_TREE_CONFLICTS } from './constants.ts';
+import { fetchDefault } from './fetch-default.ts';
 import type { BaseState } from './types.ts';
 
 const conflictingFiles = async ({
@@ -26,6 +26,24 @@ const conflictingFiles = async ({
   }
 };
 
+// Checks the branch against a default branch fetched already, without touching the network.
+export const compareWithBase = async ({
+  git,
+  base,
+  branch,
+}: {
+  git: Exec;
+  base: { name: string; ref: string };
+  branch: string;
+}): Promise<BaseState> => {
+  const behind = await git(['rev-list', '--count', `${branch}..${base.ref}`]);
+  return {
+    base: base.name,
+    behind: Number(behind.trim()),
+    conflicts: await conflictingFiles({ git, base: base.ref, branch }),
+  };
+};
+
 // Fetches the default branch on the host, then checks the branch against it locally.
 // GitHub's own mergeability can read UNKNOWN for minutes after a merge, so it's never used.
 export const readBaseState = async ({
@@ -34,15 +52,4 @@ export const readBaseState = async ({
 }: {
   git: Exec;
   branch: string;
-}): Promise<BaseState> => {
-  // origin/HEAD names it origin/main; the fallback, main.
-  const name = (await defaultBranch(git)).name.replace(/^origin\//, '');
-  const base = `refs/remotes/origin/${name}`;
-  await git(['fetch', 'origin', `+refs/heads/${name}:${base}`]);
-  const behind = await git(['rev-list', '--count', `${branch}..${base}`]);
-  return {
-    base: name,
-    behind: Number(behind.trim()),
-    conflicts: await conflictingFiles({ git, base, branch }),
-  };
-};
+}): Promise<BaseState> => compareWithBase({ git, base: await fetchDefault(git), branch });

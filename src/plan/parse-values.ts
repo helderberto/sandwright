@@ -1,0 +1,30 @@
+import { DURATION_UNITS } from './constants.ts';
+import { SANDBOXES, type SandboxKind } from '#/shared';
+
+export const parseDuration = (text: string) => {
+  const match = text.match(/^(\d+)([hms])$/);
+  if (!match) {
+    throw new Error(`Invalid duration "${text}": use a number with h, m or s, like 2h`);
+  }
+  return Number(match[1]) * DURATION_UNITS[match[2] as keyof typeof DURATION_UNITS];
+};
+
+export const parseBudget = (text: string) => (text === 'none' ? null : parseDuration(text));
+
+const isSandbox = (value: unknown): value is SandboxKind =>
+  SANDBOXES.some((sandbox) => sandbox === value);
+
+export const parseSandbox = ({ label, value }: { label: string; value: unknown }): SandboxKind => {
+  if (!isSandbox(value)) {
+    throw new Error(`${label} must be one of ${SANDBOXES.join(', ')}`);
+  }
+  return value;
+};
+
+export const parsePositiveInt = ({ label, value }: { label: string; value: string }) => {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1) {
+    throw new Error(`${label} needs a whole number of 1 or more, got "${value}"`);
+  }
+  return n;
+};

@@ -1,9 +1,14 @@
 import type { BatchFile } from '#/batches';
+import { parseRunArgs } from '#/plan';
 import type { RunDefaults } from '#/shared';
+import type { IssueQueue } from '#/queue';
+import type { PlanUsage } from '#/usage';
 
 export interface MachineWatch {
   readonly batchId: string;
   readonly nextCheckAt: string | null;
+  readonly repo: string;
+  readonly dailyBudgetMs: number | null;
 }
 
 // What the dashboard shows about the whole machine: the control rail and the About settings.
@@ -11,20 +16,46 @@ export interface MachineState {
   readonly maxAgents: number | null;
   readonly defaults: Partial<RunDefaults>;
   readonly watches: readonly MachineWatch[];
+  // What sandwright statusline last recorded, or null when it never has.
+  readonly usage: PlanUsage | null;
+  // Each repo's agent-ready issues, as a watch or sandwright runs --next last saved them.
+  readonly queues: readonly IssueQueue[];
 }
 
-export const NO_MACHINE_STATE: MachineState = { maxAgents: null, defaults: {}, watches: [] };
+export const NO_MACHINE_STATE: MachineState = {
+  maxAgents: null,
+  defaults: {},
+  watches: [],
+  usage: null,
+  queues: [],
+};
+
+// The watch's daily budget is kept only in the arguments it started with.
+// Those may lead with the run command, as resume spawns them.
+const watchArgs = (batch: BatchFile) => {
+  try {
+    const argv = batch.argv[0] === 'run' ? batch.argv.slice(1) : batch.argv;
+    const args = parseRunArgs({ argv, cwd: batch.cwd });
+    return { repo: args.repo, dailyBudgetMs: args.dailyBudgetMs };
+  } catch {
+    return { repo: batch.cwd, dailyBudgetMs: null };
+  }
+};
 
 export const machineState = ({
   maxAgents,
   defaults,
   batches,
   isAlive,
+  usage,
+  queues,
 }: {
   maxAgents: number | null;
   defaults: Partial<RunDefaults>;
   batches: readonly BatchFile[];
   isAlive: (pid: number) => boolean;
+  usage: PlanUsage | null;
+  queues: readonly IssueQueue[];
 }): MachineState => ({
   maxAgents,
   defaults,
@@ -33,5 +64,7 @@ export const machineState = ({
       (batch) =>
         batch.options.watch && batch.endedAt === null && !batch.stopped && isAlive(batch.pid),
     )
-    .map((batch) => ({ batchId: batch.id, nextCheckAt: batch.nextCheckAt })),
+    .map((batch) => ({ batchId: batch.id, nextCheckAt: batch.nextCheckAt, ...watchArgs(batch) })),
+  usage,
+  queues,
 });

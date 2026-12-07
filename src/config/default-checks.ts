@@ -1,5 +1,4 @@
-// The scripts Sandcastle's templates verify with, in the order a fast failure comes first.
-const CHECK_SCRIPTS = ['typecheck', 'test'] as const;
+import { CHECK_SCRIPTS } from '#/shared';
 
 // The first lockfile found picks the package manager; with none, npm.
 const RUNNERS = [
@@ -17,6 +16,18 @@ export const LOCKFILES = RUNNERS.map(([lockfile]) => lockfile);
 const runnerFor = (lockfiles: readonly string[]) =>
   RUNNERS.find(([lockfile]) => lockfiles.includes(lockfile))?.[1] ?? 'npm';
 
+const isRealScript = (script: string | undefined) =>
+  script !== undefined && !PLACEHOLDER_TEST.test(script);
+
+// What runs a run's new test files when the config sets no testCommand: the test script, if any.
+export const defaultTestCommand = ({
+  scripts,
+  lockfiles,
+}: {
+  scripts: Readonly<Record<string, string>>;
+  lockfiles: readonly string[];
+}) => (isRealScript(scripts.test) ? `${runnerFor(lockfiles)} run test -- {files}` : null);
+
 // The checks a project gets when its config sets none: its typecheck and test scripts.
 export const defaultChecks = ({
   scripts,
@@ -26,8 +37,7 @@ export const defaultChecks = ({
   lockfiles: readonly string[];
 }) => {
   const runner = runnerFor(lockfiles);
-  return CHECK_SCRIPTS.filter((name) => {
-    const script = scripts[name];
-    return script !== undefined && !PLACEHOLDER_TEST.test(script);
-  }).map((name) => `${runner} run ${name}`);
+  return CHECK_SCRIPTS.filter((name) => isRealScript(scripts[name])).map(
+    (name) => `${runner} run ${name}`,
+  );
 };

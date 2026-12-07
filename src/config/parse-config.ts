@@ -1,4 +1,4 @@
-import { parseBudget, parseSandbox } from '#/plan';
+import { parseBudget, parseContextLimit, parseSandbox } from '#/plan';
 import type { RunDefaults } from '#/shared';
 import { MACHINE_FILE } from './constants.ts';
 import type { MachineConfig } from './types.ts';
@@ -57,7 +57,15 @@ export const parseString = ({
   return value;
 };
 
-const parseBoolean = ({ file, path, value }: { file: string; path: string; value: unknown }) => {
+export const parseBoolean = ({
+  file,
+  path,
+  value,
+}: {
+  file: string;
+  path: string;
+  value: unknown;
+}) => {
   if (typeof value !== 'boolean') {
     throw new Error(`${file}: ${path} must be true or false`);
   }
@@ -79,6 +87,7 @@ const DEFAULT_KEYS = [
   'merge',
   'review',
   'reviewModel',
+  'contextLimit',
 ] as const;
 
 export const parseDefaults = ({
@@ -117,6 +126,14 @@ export const parseDefaults = ({
       ? {}
       : {
           reviewModel: parseString({ file, path: 'defaults.reviewModel', value: raw.reviewModel }),
+        }),
+    ...(raw.contextLimit === undefined
+      ? {}
+      : {
+          contextLimit: parseContextLimit({
+            label: `${file}: defaults.contextLimit`,
+            value: raw.contextLimit,
+          }),
         }),
   };
 };

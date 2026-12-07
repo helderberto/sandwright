@@ -37,9 +37,13 @@ describe('CauseGroups', () => {
     const { user } = render(<CauseGroups runs={[idle('a'), idle('b')]} onOpen={() => undefined} />);
 
     const group = screen.getByRole('region', { name: '2 runs, same cause' });
-    expect(within(group).getByText('The agent went quiet for 30 min')).toBeVisible();
-    expect(within(group).getByText("Retry. If it repeats, check the machine's load")).toBeVisible();
-    const raw = within(group).getByText(/idleTimeoutSeconds/);
+    expect(within(group).getByText('The agent went quiet for 30 minutes')).toBeVisible();
+    expect(
+      within(group).getByText(
+        'Retry it; if the task needs long silent steps, raise idleTimeoutSeconds',
+      ),
+    ).toBeVisible();
+    const raw = within(group).getByText(/Increase the idleTimeoutSeconds/);
     expect(raw).not.toBeVisible();
 
     await user.click(within(group).getByText('Details'));

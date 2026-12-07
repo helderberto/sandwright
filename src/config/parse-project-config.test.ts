@@ -1,3 +1,4 @@
+import { DEFAULT_TEST_FILES } from './constants.ts';
 import { parseProjectConfig } from './parse-project-config.ts';
 
 describe('parseProjectConfig', () => {
@@ -8,6 +9,9 @@ describe('parseProjectConfig', () => {
     env: {},
     defaults: {},
     triage: { trustedAuthors: [] },
+    failFirst: true,
+    testFiles: DEFAULT_TEST_FILES,
+    testCommand: null,
   };
 
   it('reads setup commands, files to copy, env and run defaults', () => {
@@ -41,6 +45,44 @@ describe('parseProjectConfig', () => {
   it('refuses checks that are not a list of commands', () => {
     expect(() => parseProjectConfig({ checks: 'npm test' })).toThrow(
       '.sandwright/config.json: checks must be a list',
+    );
+  });
+
+  it('reads the globs that pick test files, and the command that runs them', () => {
+    expect(
+      parseProjectConfig({ testFiles: ['test/**/*.js'], testCommand: 'node --test {files}' }),
+    ).toEqual({ ...EMPTY, testFiles: ['test/**/*.js'], testCommand: 'node --test {files}' });
+  });
+
+  it('refuses a test command without {files}', () => {
+    expect(() => parseProjectConfig({ testCommand: 'npm test' })).toThrow(
+      '.sandwright/config.json: testCommand must hold {files}',
+    );
+  });
+
+  it('refuses test files that are not a list of globs', () => {
+    expect(() => parseProjectConfig({ testFiles: '**/*.test.ts' })).toThrow(
+      '.sandwright/config.json: testFiles must be a list',
+    );
+  });
+
+  it('turns the fail-first step off with failFirst: false', () => {
+    expect(parseProjectConfig({ failFirst: false }).failFirst).toBe(false);
+  });
+
+  it('refuses a failFirst that is not true or false', () => {
+    expect(() => parseProjectConfig({ failFirst: 'no' })).toThrow(
+      '.sandwright/config.json: failFirst must be true or false',
+    );
+  });
+
+  it('accepts checkGuard, a list of more paths that define the checks', () => {
+    expect(parseProjectConfig({ checkGuard: ['scripts/check/**'] })).toEqual(EMPTY);
+  });
+
+  it('refuses checkGuard that is not a list of paths', () => {
+    expect(() => parseProjectConfig({ checkGuard: 'scripts/**' })).toThrow(
+      '.sandwright/config.json: checkGuard must be a list',
     );
   });
 
