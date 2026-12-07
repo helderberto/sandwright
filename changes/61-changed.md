@@ -1,1 +1,0 @@
-- sandwright scans a run's diff for secrets with its checks, before the project's own, so the agent can fix a fake token in a test instead of the run being held back at publish. The agent gets the file and line, never the matched text. See [Check and merge](./docs/check-and-merge.md#checks).
