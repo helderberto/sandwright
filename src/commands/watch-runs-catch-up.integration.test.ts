@@ -1,3 +1,4 @@
+import { createNotes } from '#/notes';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ExecError, type Exec } from '#/exec';
@@ -135,6 +136,12 @@ const watchIn = ({
       landing: { tools: { gh, git }, secrets: [], merge: false },
       slots,
       landed: vi.fn(),
+      notes: createNotes({
+        mode: 'off',
+        tools: { gh: vi.fn(), git: vi.fn() },
+        secrets: [],
+        warn: vi.fn(),
+      }),
       pause: { path: join(tempDir, 'pauses', 'claude.json') },
     },
   });

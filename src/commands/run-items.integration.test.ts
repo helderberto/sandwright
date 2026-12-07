@@ -1,3 +1,4 @@
+import { createNotes } from '#/notes';
 import { join } from 'node:path';
 import { queuedRecord } from '#/run-state';
 import type { Job, RunRecord } from '#/shared';
@@ -61,6 +62,12 @@ describe('runItems', () => {
         landing: { tools: { gh: fakeExec({}), git: fakeExec({}) }, secrets: [], merge: false },
         slots: { dir: join(tempDir, 'slots'), max: null },
         landed,
+        notes: createNotes({
+          mode: 'off',
+          tools: { gh: vi.fn(), git: vi.fn() },
+          secrets: [],
+          warn: vi.fn(),
+        }),
         pause: { path: join(tempDir, 'pauses', 'claude.json') },
       },
     });
@@ -112,6 +119,12 @@ describe('runItems', () => {
         landing: { tools: { gh, git }, secrets: [], merge: true },
         slots: { dir: join(tempDir, 'slots'), max: null },
         landed: vi.fn(),
+        notes: createNotes({
+          mode: 'off',
+          tools: { gh: vi.fn(), git: vi.fn() },
+          secrets: [],
+          warn: vi.fn(),
+        }),
         pause: { path: join(tempDir, 'pauses', 'claude.json') },
       },
     });
@@ -126,5 +139,60 @@ describe('runItems', () => {
         error: expect.stringMatching(/^Not published: it proposes a change to a guarded path/),
       }),
     );
+  });
+
+  it("keeps an issue run's running comment, and posts evidence when it can't go on", async ({
+    tempDir,
+  }) => {
+    const issueJob = { ...job, issue: { number: 7, title: 'Fix login' } };
+    const gh = vi.fn<(args: readonly string[]) => Promise<string>>(async (args) =>
+      args.includes('.id') && !args.includes('--paginate') ? '42' : '',
+    );
+    const git = vi.fn<(args: readonly string[]) => Promise<string>>(async () => '');
+    const record = queuedRecord({
+      job: issueJob,
+      run: {
+        batchId: '20261205-0930',
+        pid: 4242,
+        now: since,
+        base: null,
+        batch: null,
+        lineage: null,
+        resume: null,
+        origin: 'issue',
+      },
+    });
+
+    await runItems({
+      items: [{ job: issueJob, record }],
+      limit: 1,
+      since,
+      context: {
+        updater: vi.fn(async () => {}),
+        runner: async () => ({ commits: 1, completed: false }),
+        signal: new AbortController().signal,
+        save: vi.fn(async () => {}),
+        controlDir: join(tempDir, 'control'),
+        landing: { tools: { gh, git }, secrets: [], merge: true },
+        slots: { dir: join(tempDir, 'slots'), max: null },
+        landed: vi.fn(),
+        notes: createNotes({
+          mode: 'issue-and-pr',
+          tools: { gh, git },
+          secrets: [],
+          warn: vi.fn(),
+        }),
+        pause: { path: join(tempDir, 'pauses', 'claude.json') },
+      },
+    });
+
+    const posted = gh.mock.calls
+      .filter(([args]) => args.includes('.id') && !args.includes('--paginate'))
+      .map(([args]) => args.find((arg) => arg.startsWith('body=')) ?? '');
+    expect(posted).toEqual([
+      expect.stringContaining('Working on this'),
+      expect.stringContaining('### Why it stopped'),
+    ]);
+    expect(gh.mock.calls.some(([args]) => args.includes('PATCH'))).toBe(true);
   });
 });
