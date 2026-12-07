@@ -1,10 +1,5 @@
-import {
-  checksPrompt,
-  failedChecksPrompt,
-  runWithChecks,
-  type CheckSession,
-  type Pass,
-} from './run-with-checks.ts';
+import { checksPrompt, failedChecksPrompt } from './checks-prompt.ts';
+import { runWithChecks, type CheckSession, type Pass } from './run-with-checks.ts';
 
 const TASK = 'Add a Development section to the README. Print <promise>COMPLETE</promise>.';
 
@@ -12,9 +7,11 @@ const TASK = 'Add a Development section to the README. Print <promise>COMPLETE</
 const scriptedSession = ({
   passes,
   checks,
+  diffs = [],
 }: {
   passes: readonly Pass[];
   checks: readonly { exitCode: number; output: string }[];
+  diffs?: readonly string[];
 }) => {
   const run = passes.reduce(
     (fn, pass) => fn.mockResolvedValueOnce(pass),
@@ -24,8 +21,69 @@ const scriptedSession = ({
     (fn, check) => fn.mockResolvedValueOnce(check),
     vi.fn<CheckSession['exec']>().mockRejectedValue(new Error('no more checks scripted')),
   );
-  return { run, exec };
+  const diff = diffs.reduce(
+    (fn, text) => fn.mockResolvedValueOnce(text),
+    vi.fn<CheckSession['diff']>().mockResolvedValue(''),
+  );
+  return { run, exec, diff };
 };
+
+const TOKEN = ['sk', 'live', 'f'.repeat(24)].join('_');
+
+const addedLine = (text: string) =>
+  ['+++ b/src/a.test.ts', '@@ -4,0 +5,2 @@', '+const ok = 1;', `+${text}`].join('\n');
+
+describe('runWithChecks, scanning for secrets', () => {
+  const run = { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] };
+
+  it('fails a diff that adds a token, naming the file and line but not the token', async () => {
+    const session = scriptedSession({
+      passes: [
+        { iterations: 1, commits: 1, completed: true },
+        { iterations: 1, commits: 1, completed: true },
+      ],
+      checks: [{ exitCode: 0, output: 'ok' }],
+      diffs: [addedLine(`const key = '${TOKEN}';`)],
+    });
+
+    const outcome = await runWithChecks({ session, run });
+
+    expect(outcome).toEqual({ commits: 2, completed: true });
+    expect(session.exec).toHaveBeenCalledTimes(1);
+    const prompt = session.run.mock.calls[1]?.[0].prompt ?? '';
+    expect(prompt).toContain('src/a.test.ts:6');
+    expect(prompt).toContain("['sk', 'live', 'f'.repeat(24)].join('_')");
+    expect(prompt).not.toContain(TOKEN);
+  });
+
+  it('passes a diff that adds a fake secret joined from parts', async () => {
+    const session = scriptedSession({
+      passes: [{ iterations: 1, commits: 1, completed: true }],
+      checks: [{ exitCode: 0, output: 'ok' }],
+      diffs: [addedLine("const key = ['sk', 'live', 'f'.repeat(24)].join('_');")],
+    });
+
+    await expect(runWithChecks({ session, run })).resolves.toEqual({
+      commits: 1,
+      completed: true,
+    });
+  });
+
+  it('scans for a secret it was given', async () => {
+    const session = scriptedSession({
+      passes: [{ iterations: 5, commits: 1, completed: true }],
+      checks: [],
+      diffs: [addedLine('x = plain-value-123')],
+    });
+
+    const outcome = await runWithChecks({
+      session,
+      run: { ...run, secrets: ['plain-value-123'] },
+    });
+
+    expect(outcome).toEqual({ commits: 1, completed: false, failedCheck: 'secret scan' });
+  });
+});
 
 describe('runWithChecks', () => {
   it('runs every check once the agent is done, and finishes when they pass', async () => {
@@ -39,7 +97,7 @@ describe('runWithChecks', () => {
 
     const outcome = await runWithChecks({
       session,
-      run: { task: TASK, checks: ['npm test', 'npm run lint'], maxIterations: 5 },
+      run: { task: TASK, checks: ['npm test', 'npm run lint'], maxIterations: 5, secrets: [] },
     });
 
     expect(outcome).toEqual({ commits: 3, completed: true });
@@ -69,7 +127,7 @@ describe('runWithChecks', () => {
 
     const outcome = await runWithChecks({
       session,
-      run: { task: TASK, checks: ['npm test'], maxIterations: 5 },
+      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] },
     });
 
     expect(outcome.usage).toEqual({ inputTokens: 15, outputTokens: 3 });
@@ -83,7 +141,7 @@ describe('runWithChecks', () => {
 
     const outcome = await runWithChecks({
       session,
-      run: { task: TASK, checks: ['npm test'], maxIterations: 5 },
+      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] },
     });
 
     expect(outcome).toEqual({ commits: 1, completed: false });
@@ -104,7 +162,7 @@ describe('runWithChecks', () => {
 
     const outcome = await runWithChecks({
       session,
-      run: { task: TASK, checks: ['npm test'], maxIterations: 5 },
+      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] },
     });
 
     expect(outcome).toEqual({ commits: 2, completed: true });
@@ -126,7 +184,7 @@ describe('runWithChecks', () => {
 
     await runWithChecks({
       session,
-      run: { task: TASK, checks: ['npm run lint', 'npm test'], maxIterations: 5 },
+      run: { task: TASK, checks: ['npm run lint', 'npm test'], maxIterations: 5, secrets: [] },
     });
 
     expect(session.exec).toHaveBeenCalledTimes(1);
@@ -146,68 +204,10 @@ describe('runWithChecks', () => {
 
     const outcome = await runWithChecks({
       session,
-      run: { task: TASK, checks: ['npm test'], maxIterations: 5 },
+      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [] },
     });
 
     expect(outcome).toEqual({ commits: 1, completed: false, failedCheck: 'npm test' });
     expect(session.run).toHaveBeenCalledTimes(2);
-  });
-});
-
-describe('failedChecksPrompt', () => {
-  const prompt = (output: string) =>
-    failedChecksPrompt({
-      task: TASK,
-      checks: ['npm test'],
-      failure: { command: 'npm test', exitCode: 1, output },
-    });
-
-  it('repeats the task, then names the failed command and the end of its output', () => {
-    const text = prompt('line 1\nFAIL src/a.test.ts');
-
-    expect(text.startsWith(TASK)).toBe(true);
-    expect(text).toContain('`npm test` exited with 1');
-    expect(text).toContain('FAIL src/a.test.ts');
-    expect(text).toContain("Don't skip, weaken or delete");
-  });
-
-  it('asks the agent to rerun the failed check, not every check', () => {
-    const text = prompt('FAIL');
-
-    expect(text).toContain('rerun `npm test`');
-    expect(text).not.toContain('run every check again');
-  });
-
-  it('keeps only the last lines of a long output', () => {
-    const output = Array.from({ length: 300 }, (_, i) => `line ${i}`).join('\n');
-
-    const text = prompt(output);
-
-    expect(text).toContain('line 299');
-    expect(text).not.toContain('line 0\n');
-  });
-
-  it('breaks up placeholders in the output, so they are not filled in', () => {
-    expect(prompt('expected {{NAME}}')).toContain('expected { {NAME} }');
-  });
-});
-
-describe('checksPrompt', () => {
-  const text = checksPrompt({ task: TASK, checks: ['npm run lint', 'npm test'] });
-
-  it('names the checks, and says sandwright runs them', () => {
-    expect(text).toContain('- `npm run lint`\n- `npm test`');
-    expect(text).toContain('sandwright runs these');
-  });
-
-  it('asks for targeted checks, not the full set', () => {
-    expect(text).toContain("don't run the full set yourself");
-    expect(text).toContain('the tests next to the files you touched');
-    expect(text).not.toContain('Run them yourself');
-  });
-
-  it('asks for foreground commands with output, not silent background waits', () => {
-    expect(text).toContain('in the foreground');
-    expect(text).toContain('Never wait on a background command without printing progress');
   });
 });
