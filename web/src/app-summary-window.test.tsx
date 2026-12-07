@@ -56,6 +56,16 @@ beforeEach(() => {
 
 describe('summary window', () => {
   describe('Rendering', () => {
+    it('sits inside the summary it filters', () => {
+      render(<App />);
+
+      expect(
+        within(screen.getByRole('region', { name: 'Summary' })).getByRole('group', {
+          name: 'Summary window',
+        }),
+      ).toBeInTheDocument();
+    });
+
     it('counts the last 24 hours by default, with the landed rate', () => {
       render(<App />);
 
