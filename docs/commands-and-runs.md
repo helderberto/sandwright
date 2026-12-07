@@ -11,6 +11,7 @@ sandwright run --issues [n...] [options]          # GitHub issues instead of bri
 sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
 sandwright dashboard [--port <n>] [--lan]         # watch runs in the browser, or on your phone
 sandwright runs [--json]                          # list recent runs and their ids
+sandwright status [--once]                        # watch runs live in this terminal
 sandwright stop <run-id>                          # stop one run, keep its branch
 sandwright stop --batch <batch-id>                # stop a whole batch
 sandwright retry <run-id>                         # the same task again, on a fresh branch
@@ -27,7 +28,7 @@ sandwright mcp                                    # serve runs to your coding ag
 | Option | Default | Meaning |
 |---|---|---|
 | `--repo <path>` | current folder | The repo the agents work on. `doctor` and `clean` take it too |
-| `--parallel <n>` | `2` | How many runs go at once |
+| `--parallel <n>` | `2` | How many runs go at once in this batch. `maxAgents` also caps the whole machine: see [Cap agents across batches](#cap-agents-across-batches) |
 | `--budget <2h\|30m\|90s\|none>` | none | Time limit for the whole batch. Runs still going are stopped, and their branches kept. Without one, it runs until every task is done |
 | `--iterations <n>` | `10` | Most agent passes per task |
 | `--model <id>` | `claude-opus-5-5` | Claude model |
@@ -35,11 +36,17 @@ sandwright mcp                                    # serve runs to your coding ag
 | `--no-keep-awake` | kept awake | Let the machine sleep while the batch runs |
 | `--merge`, `--no-merge` | merge | [Merge runs](./check-and-merge.md) that finish and pass their checks, or leave every run on its branch for you |
 
-Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C stops every run and keeps their branches. To stop just one, see [Manage runs](#manage-runs).
+Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C ends every run as stopped and keeps their branches, but exits at once: what finished isn't published and no summary is printed. To stop a batch and still get both, run `sandwright stop --batch <batch-id>` from another terminal. To stop just one, see [Manage runs](#manage-runs).
 
 ## Keep the machine awake
 
 While a batch runs, sandwright keeps the machine from sleeping when idle, with `caffeinate` on macOS and `systemd-inhibit` on Linux, and lets it sleep again when the batch ends. Closing a laptop's lid can still put it to sleep on battery, so plug it in for overnight runs. Turn this off with `--no-keep-awake`, or with `"keepAwake": false` in your machine config.
+
+## Cap agents across batches
+
+`--parallel` caps one batch, so two batches with `--parallel 2` run four agents. To cap the total across every batch on the machine, set `maxAgents` in `~/.config/sandwright/config.json`: see [Configuration](./configuration.md#what-each-setting-does).
+
+A run starts only when both `--parallel` and `maxAgents` allow it. Until then it waits with status `queued`. It takes a slot in `~/.local/state/sandwright/slots/` before its sandbox starts, and frees it when it ends: done, failed, stopped or out of budget. A slot whose batch crashed is reclaimed, so it never blocks the machine.
 
 `sandwright --help` prints all of this, with examples and the config files.
 
@@ -50,17 +57,32 @@ Each run has an id: its branch with `-` for `/`, such as `sandwright-fix-login-2
 ```bash
 sandwright runs                                         # id, status, brief or issue, branch, age
 sandwright stop sandwright-fix-login-20261205-0930      # stop one run, keep its branch
-sandwright stop --batch 20261205-0930                   # stop a whole batch, like Ctrl-C in its terminal
+sandwright stop --batch 20261205-0930                   # stop every run of a batch, keep their branches
 sandwright retry sandwright-fix-login-20261205-0930     # same task from scratch, on a fresh branch
 sandwright continue sandwright-fix-login-20261205-0930  # 10 more passes on the same branch
 sandwright discard sandwright-fix-login-20261205-0930   # list the commits it would delete
 ```
 
 - `stop` works from any terminal. The batch's other runs go on, and a run still queued is skipped.
+- `stop --batch` asks each live run of the batch to stop, the same way. Each ends as stopped within a few seconds, and the batch still publishes what finished and prints its summary.
 - `retry` and `continue` start a new `sandwright run` in the background, with the run's repo, model and sandbox, and print where its output goes. `continue` takes `--iterations <n>`, and refuses a run that's done: use `retry` for that.
 - `discard` deletes the run's local branch, even unmerged, and its record, but only with `--yes`. Without it, it lists the commits you'd lose.
 - None of them touches a remote branch or a pull request. Each refuses a run in the wrong state, such as stopping one that already ended, and says why.
 - `sandwright runs --json` prints the records, with the actions each run allows, for scripts.
+
+## Watch runs in the terminal
+
+`sandwright status` is the [dashboard](./dashboard.md) for a terminal, over SSH too. It reads the same run state, and never changes it.
+
+```bash
+sandwright status          # a live table, redrawn in place as runs change. q or Ctrl-C quits
+sandwright status --once   # print the table and exit, for scripts
+```
+
+- Runs are grouped by batch, newest first, with each run's status, task, repo, branch, time and commits. Time is how long the run has worked so far, or worked in all once it ended.
+- A run that needs you, failed, incomplete, interrupted or stopped, starts with `!` and shows in red. Set `NO_COLOR` to turn colour off: the `!` stays.
+- A narrow terminal drops columns, branch first, then repo, commits and time, so a run never wraps onto two lines.
+- `--once` prints plain text with no colour, and so does a pipe. Piped output keeps every column.
 
 ## Clean up
 

@@ -20,19 +20,19 @@
 - Tests that touch those are `*.integration.test.ts`. Each takes a fresh folder from the `tempDir` fixture: `import { it } from '#/test-support'`, then `it('…', async ({ tempDir }) => …)`.
 - Prefer `vi.spyOn` to replace a dependency. Use `vi.mock` only when a spy can't reach it, such as an ES module's own exports. Spies and mocks reset after each test.
 - No mutation: no `let`, no `push`, no reassigned fields. Build new values with spread, `map`, `filter` or recursion. Types are `readonly`, so the compiler catches a slip. Pure functions are easier to unit test.
-- Strongly typed. `as const` objects or string unions, never enums.
+- Strongly typed. `as const` objects or string unions, never enums. Object shapes are `interface`; `type` only where an interface can't be: unions, tuples, mapped types. ESLint enforces it.
 - Named exports and imports only: no `export default`, no `export *`. A barrel names everything it exposes. Config files that a tool reads by default export are the only exception.
 - No inline ifs: always braces.
 - Prettier formats code with `@helderberto/prettier-config`: single quotes, semicolons, 100 columns. `.editorconfig` sets the rest. Markdown is left as written.
 - ESLint, TypeScript, Vitest and the git hooks extend the `@helderberto/*` `node-app` presets. Fix what ESLint reports; never disable a rule. Existing violations sit in `eslint-suppressions.json`.
-- A file growing long: move its types to `types.ts` and its constants to `constants.ts` in the same module.
+- A file growing long: move its types to `types.ts` and its constants to `constants.ts` in the same module. Other files import them from there, and the module's `index.ts` exports the ones other modules need.
 
 ## Commits and releases
 
 - Conventional commits. No hook checks them.
-- A change people notice gets an entry under `## [Unreleased]` in `CHANGELOG.md`, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) sections, written for its user.
-- Each push to main releases what `[Unreleased]` lists. An empty `[Unreleased]` releases nothing.
-- Its sections pick the [SemVer](https://semver.org/spec/v2.0.0.html) bump: `Removed` is major, `Added`, `Changed` and `Deprecated` are minor, `Fixed` and `Security` are patch. Before 1.0.0, major counts as minor.
+- A change people notice gets an entry in its own file, `changes/<issue or branch>-<section>.md`, such as `changes/41-fixed.md`. The file holds the entry's text, written for its user. The section is a [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) one, in lowercase. Don't edit `CHANGELOG.md`: parallel changes would conflict there.
+- Each push to main releases what `changes/` and `[Unreleased]` in `CHANGELOG.md` list, then deletes the files. With neither, nothing is released.
+- The sections pick the [SemVer](https://semver.org/spec/v2.0.0.html) bump: `Removed` is major, `Added`, `Changed` and `Deprecated` are minor, `Fixed` and `Security` are patch. Before 1.0.0, major counts as minor.
 
 ## Docs
 

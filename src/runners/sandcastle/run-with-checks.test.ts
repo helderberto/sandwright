@@ -171,6 +171,13 @@ describe('failedChecksPrompt', () => {
     expect(text).toContain("Don't skip, weaken or delete");
   });
 
+  it('asks the agent to rerun the failed check, not every check', () => {
+    const text = prompt('FAIL');
+
+    expect(text).toContain('rerun `npm test`');
+    expect(text).not.toContain('run every check again');
+  });
+
   it('keeps only the last lines of a long output', () => {
     const output = Array.from({ length: 300 }, (_, i) => `line ${i}`).join('\n');
 
@@ -182,5 +189,25 @@ describe('failedChecksPrompt', () => {
 
   it('breaks up placeholders in the output, so they are not filled in', () => {
     expect(prompt('expected {{NAME}}')).toContain('expected { {NAME} }');
+  });
+});
+
+describe('checksPrompt', () => {
+  const text = checksPrompt({ task: TASK, checks: ['npm run lint', 'npm test'] });
+
+  it('names the checks, and says sandwright runs them', () => {
+    expect(text).toContain('- `npm run lint`\n- `npm test`');
+    expect(text).toContain('sandwright runs these');
+  });
+
+  it('asks for targeted checks, not the full set', () => {
+    expect(text).toContain("don't run the full set yourself");
+    expect(text).toContain('the tests next to the files you touched');
+    expect(text).not.toContain('Run them yourself');
+  });
+
+  it('asks for foreground commands with output, not silent background waits', () => {
+    expect(text).toContain('in the foreground');
+    expect(text).toContain('Never wait on a background command without printing progress');
   });
 });

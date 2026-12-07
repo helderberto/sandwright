@@ -39,10 +39,10 @@ const firstQueued = ({ live, pid }: { live: readonly RunRecord[]; pid: number })
     ...live.filter((record) => record.pid === pid).map(({ queuedAt }) => Date.parse(queuedAt)),
   );
 
-// Ctrl-C for a batch run elsewhere: its process aborts every job and keeps their branches.
+// Stops every live run of a batch through control requests, so each is saved as stopped.
 export const stopBatch = async (
   { batchId }: { batchId: string },
-  deps: Pick<ActionDeps, 'readRecords' | 'inspectProcess' | 'interrupt'>,
+  deps: Pick<ActionDeps, 'readRecords' | 'inspectProcess' | 'requestStop'>,
 ): Promise<ActionResult> => {
   if (!RUN_ID_PATTERN.test(batchId)) {
     return { ok: false, reason: `Invalid batch id "${batchId}": use the id sandwright runs lists` };
@@ -50,7 +50,7 @@ export const stopBatch = async (
   const live = (await deps.readRecords()).filter(
     (record) => record.batchId === batchId && LIVE_STATUSES.includes(record.status),
   );
-  // Only a pid a live record of this batch names is ever signalled.
+  // Only a batch whose pid is still its own sandwright run gets requests.
   const pids = [...new Set(live.map(({ pid }) => pid))];
   if (pids.length === 0) {
     return { ok: false, reason: `No live run in batch ${batchId}. Nothing to stop.` };
@@ -69,9 +69,9 @@ export const stopBatch = async (
   if (refused !== undefined && refused !== null) {
     return { ok: false, reason: `${refused} Nothing was signalled.` };
   }
-  pids.forEach((pid) => deps.interrupt(pid));
+  await Promise.all(live.map(({ id }) => deps.requestStop(id)));
   return {
     ok: true,
-    message: `Sent Ctrl-C to batch ${batchId} (pid ${pids.join(', ')}): its ${live.length} live runs stop, and keep their branches.`,
+    message: `Asked batch ${batchId}'s ${live.length} live runs to stop. They end as stopped within a few seconds, and keep their branches.`,
   };
 };

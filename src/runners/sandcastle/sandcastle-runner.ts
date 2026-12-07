@@ -16,6 +16,9 @@ export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<
 const MINUTE_IN_SECONDS = 60;
 const MINUTE_IN_MS = MINUTE_IN_SECONDS * 1000;
 
+// Lets code and tests tell they run inside a sandwright run, where the sandbox blocks some host access.
+export const SANDBOX_MARKER = 'SANDWRIGHT_SANDBOX';
+
 const SETUP_TIMEOUT_MS = 10 * MINUTE_IN_MS;
 // An agent waiting on a full test suite prints nothing until it ends.
 const IDLE_TIMEOUT_SECONDS = 30 * MINUTE_IN_SECONDS;
@@ -72,7 +75,12 @@ export const sandboxEnv = ({
   job: Job;
   secrets: Readonly<Record<string, string>>;
   blanked: readonly string[];
-}) => ({ ...Object.fromEntries(blanked.map((key) => [key, ''])), ...job.env, ...secrets });
+}) => ({
+  ...Object.fromEntries(blanked.map((key) => [key, ''])),
+  ...job.env,
+  ...secrets,
+  [SANDBOX_MARKER]: '1',
+});
 
 // Rejects as soon as the signal aborts, so sandwright stop and the budget also end a check.
 const abortable = <T>({ signal, work }: { signal: AbortSignal; work: Promise<T> }) =>

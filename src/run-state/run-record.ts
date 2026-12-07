@@ -14,7 +14,7 @@ type RecordedJob = Pick<
   'name' | 'repo' | 'branch' | 'brief' | 'model' | 'sandbox' | 'maxIterations' | 'issue' | 'logPath'
 >;
 
-const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running];
+export const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running];
 
 export const runId = (branch: string) => branch.replaceAll('/', '-');
 

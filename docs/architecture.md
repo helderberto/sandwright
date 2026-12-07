@@ -145,7 +145,8 @@ sequenceDiagram
 ```
 
 - Each job's signal combines its own `AbortController` with the batch's, so Ctrl-C and `--budget` still stop every job. A job stopped while queued is skipped.
-- `stop --batch <batch-id>` sends the batch's process `SIGINT`, like Ctrl-C, after checking that a live record of that batch names the pid and that `ps` shows a `sandwright run` there.
+- `stop --batch <batch-id>` writes a request for each live run of the batch, after checking that a live record of that batch names the pid and that `ps` shows a `sandwright run` there.
+- Ctrl-C saves the batch's live records as stopped synchronously, then aborts. Sandcastle's own `SIGINT` handler exits the process in the same tick, so async saves, publishing and the summary never run.
 - `retry` and `continue` spawn a detached `sandwright run` for the same brief or issue, repo, model and sandbox, with its output in `logs/retry-…` or `logs/continue-…`. `retry` gets a fresh branch. `continue` passes `--branch` to keep working on the run's branch, and Sandcastle reuses the run's leftover worktree if there is one.
 - `discard` deletes the local branch with `git branch -D` and the record, only with `--yes`. Without it, it lists the commits that would be lost. It never touches a remote.
 

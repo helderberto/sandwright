@@ -7,14 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-07
+
+### Changed
+
+- Changelog entries go in their own files, `changes/<issue or branch>-<section>.md`, so runs of one batch no longer conflict over `CHANGELOG.md` once one merges. The release moves them into `CHANGELOG.md`. See [CI and releases](./docs/ci.md#releases-on-a-push-to-main).
+
+## [0.12.0] - 2026-12-06
+
 ### Added
 
-- A run's drawer in the dashboard shows what you need to judge it without leaving it:
-  - links to its issue and, once it exists, its pull request, and its worktree path with a copy button
-  - its commits and how many files and lines they change, against the branch it started from
-  - its place in its batch, as in "2 of 8", whether it merges or waits for review, the batch's budget left, and the run it retries or continues
-  - the tokens its agent used, when the agent reports them
-- The drawer's log reads as steps: agent messages, tool calls and check results each look different, long tool calls fold to one line and open on click, and the worktree path shows as `<worktree>`. The Raw button shows the log as written.
+- `maxAgents` in `~/.config/sandwright/config.json` caps how many agents run at once across every batch on the machine. A run waits as `queued` until a slot frees up. `sandwright doctor` shows the cap.
+
+## [0.11.0] - 2026-12-06
+
+### Added
+
+- Every run's sandbox sets `SANDWRIGHT_SANDBOX=1`, so a project can skip the few tests that need host access the sandbox blocks, and keep running them in CI. See [Set up a project](./docs/project-setup.md#tests-that-need-host-access).
+
+### Changed
+
+- Agents no longer run your full checks before they finish, since sandwright runs them right after. The brief asks them for the tests next to the files they touched instead, and to run long commands in the foreground with output, so a run no longer stops on the idle limit while its agent waits silently. After a failed check, the agent reruns only that check. See [Check and merge](./docs/check-and-merge.md#checks).
+
+### Fixed
+
+- Integration tests no longer time out on a loaded machine: each test and hook gets 30 seconds. Runs on sandwright's own repo stop failing their checks when many run in parallel.
+- Runs on sandwright's own repo can pass their checks: the one test that calls `ps`, which Seatbelt blocks, now skips inside a run.
+- `sandwright stop --batch` and Ctrl-C end a batch's runs as stopped, no longer as interrupted. `stop --batch` also lets the batch publish what finished and print its summary. Ctrl-C still exits at once, without either.
 
 ## [0.10.1] - 2026-12-06
 
@@ -154,7 +173,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.10.1...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/helderberto/sandwright/compare/v0.12.0...v0.13.0
+[0.12.0]: https://github.com/helderberto/sandwright/compare/v0.11.0...v0.12.0
+[0.11.0]: https://github.com/helderberto/sandwright/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/helderberto/sandwright/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/helderberto/sandwright/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/helderberto/sandwright/compare/v0.8.0...v0.9.0

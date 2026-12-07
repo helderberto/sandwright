@@ -34,10 +34,12 @@ export const checkMachineConfig = ({
       fix: `fix ${shown}: see the README's Configuration section`,
     });
   }
+  const cap =
+    load.config.maxAgents === undefined ? '' : `, at most ${load.config.maxAgents} agents at once`;
   return ok({
     id: 'machine-config',
     label: 'Machine config',
-    detail: load.found ? `${shown} is valid` : `no ${shown}, using defaults (optional)`,
+    detail: load.found ? `${shown} is valid${cap}` : `no ${shown}, using defaults (optional)`,
   });
 };
 

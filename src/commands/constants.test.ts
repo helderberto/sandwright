@@ -10,6 +10,7 @@ describe('COMMAND', () => {
       clean: 'clean',
       mcp: 'mcp',
       runs: 'runs',
+      status: 'status',
       stop: 'stop',
       retry: 'retry',
       continue: 'continue',
