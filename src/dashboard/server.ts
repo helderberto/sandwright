@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net';
 import { allowedActions, createActionDeps } from '#/actions';
 import { isProcessAlive, readRunRecords, runsSignature } from '#/run-state';
-import { createRedact, redactRecord } from '#/shared';
+import { createRedact, redactRecord, triageRuns } from '#/shared';
 import { authorize, generateToken } from './auth.ts';
 import { BIND_HOST, LAN_BIND_HOST, PING_MS, POLL_MS, SECURITY_HEADERS } from './constants.ts';
 import { streamRuns } from './events.ts';
@@ -39,9 +39,11 @@ const readMaskedRuns = async (options: DashboardOptions) => {
   const records = await readRunRecords({ dir: options.runsDir });
   const readSecrets = options.readSecrets ?? noSecrets;
   const redact = createRedact(readSecrets([...new Set(records.map(({ repo }) => repo))]));
+  const triage = triageRuns({ runs: records });
   return records.map((record) => ({
     ...redactRecord({ record, redact }),
     allowedActions: allowedActions(record, isProcessAlive),
+    triage: triage.get(record.id),
   }));
 };
 

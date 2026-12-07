@@ -99,8 +99,8 @@ describe('dashboard server', () => {
 
     expect(JSON.parse(reply.body)).toEqual({
       runs: [
-        { ...newer, allowedActions: ['retry', 'discard'] },
-        { ...older, allowedActions: ['retry', 'discard'] },
+        { ...newer, allowedActions: ['retry', 'discard'], triage: expect.any(Object) },
+        { ...older, allowedActions: ['retry', 'discard'], triage: expect.any(Object) },
       ],
     });
   });
