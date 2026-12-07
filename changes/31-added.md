@@ -1,0 +1,1 @@
+- Resolve runs from the dashboard. A run's drawer has a Resolve button with an optional reason, and a group in Needs attention has Resolve all. Each result shows as a toast, and a refusal shows its reason. Writes work only on this machine, from the dashboard's own page: with `--lan` the dashboard still only reads. See [Dashboard](./docs/dashboard.md#security).

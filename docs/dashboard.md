@@ -9,7 +9,7 @@ sandwright dashboard --lan        # also open it on your phone, on the same Wi-F
 sandwright dashboard --watch      # restart by itself after you update sandwright
 ```
 
-It only reads. It never starts, stops or publishes a run, so you can open it before, during or after a batch, in another terminal. Build its page once with `npm run dashboard:build` in the sandwright folder, and again after each update.
+It never starts, stops or publishes a run. Its one action is marking runs resolved, on this machine only. You can open it before, during or after a batch, in another terminal. Build its page once with `npm run dashboard:build` in the sandwright folder, and again after each update.
 
 ## Use it
 
@@ -19,7 +19,7 @@ It only reads. It never starts, stops or publishes a run, so you can open it bef
 - **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one. While a run is running, it also shows which agent pass it's on, as in "pass 2 of 10", out of its `--iterations`.
 - **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues.
 - **The Project menu** shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path, so a reload or a saved link opens on it.
-- **A run's drawer** opens on click. It shows what you need to judge the run, and only reads:
+- **A run's drawer** opens on click. It shows what you need to judge the run:
   - **The error**, with a button that copies all of it.
   - **Next step**, for a run that needs attention: the command to run, with a copy button, and `sandwright discard <id>`. It offers only what the run allows, as `sandwright runs` lists:
 
@@ -29,6 +29,7 @@ It only reads. It never starts, stops or publishes a run, so you can open it bef
     | Incomplete: its checks failed, or it ran out of passes | `sandwright continue <id>` |
     | Stopped or interrupted | `sandwright continue <id>` |
 
+  - **Resolve**, for a run that needs attention, with an optional reason, such as `fixed in 0.10.1`. The run leaves Needs attention and keeps its branch, as with `sandwright resolve`.
   - **Copy for Claude** copies one block to paste into Claude Code: the run id, the task, the repo, the branch, the error, the failed check if any, the last 80 log lines, the log path and the suggested commands. Secrets are masked as in the logs.
   - **Links:** its issue, its pull request once it exists, and its worktree path with a copy button.
   - **Work so far:** each commit's subject, and the files changed and lines added and removed, against the branch the run started from. It refreshes while the run is running.
@@ -36,7 +37,8 @@ It only reads. It never starts, stops or publishes a run, so you can open it bef
   - **Details:** its branch, repo, brief and log paths, model, times and process, and the tokens its agent used, when the agent reports them.
   - **Passes:** each time the agent was started, with why: the first pass, a check that failed, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output. Prompts are masked like the log.
   - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read. A finished run has no Follow switch, and one with no log says "No log: the run failed before its agent started".
-- **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`.
+- **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Resolve all** resolves every run of the group, with one optional reason.
+- **Each action shows its result** in a toast at the bottom right. A refusal, such as resolving a run that's already resolved, shows its reason and stays until you dismiss it.
 
 <img alt="A run's drawer beside the list: links, work so far, batch, details, and its log as steps" src="./assets/screenshots/dashboard-drawer-dark.png">
 
@@ -122,7 +124,7 @@ Open the `.local` link, or the IP one if your phone doesn't find `.local` names.
 
 Each start makes a new token, so old links stop working. A restart by `--watch` keeps it. A page opened without a valid link shows "Open the link sandwright printed in the terminal". The first time, macOS may ask whether to allow incoming connections for `node`.
 
-Anyone on the network with the link can see run names, branches and logs. Use it on a network you trust, and don't share the link. They still can't start, stop or publish a run: the dashboard only reads.
+Anyone on the network with the link can see run names, branches and logs. Use it on a network you trust, and don't share the link. They still can't start, stop, publish or resolve a run: in LAN mode the dashboard only reads.
 
 ## Accessibility
 
@@ -162,13 +164,20 @@ flowchart LR
 | `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |
 | `GET /api/runs/<id>/work` | `{ "work": { "baseBranch", "commits": [{ "sha", "subject" }], "files", "added", "removed" } }`, masked, or `{ "work": null }` when git can't tell |
 | `GET /api/events` | server-sent events: `runs` with the full list on connect and on every change |
+| `POST /api/runs/<id>/resolve` | body `{ "reason": "…" }` or `{}`: `{ "ok": true, "message" }`, or a 409 with `{ "ok": false, "reason" }` |
+| `POST /api/runs/<id>/unresolve` | body `{}`: the same answers |
 
-Anything but `GET` gets a 405.
+A `POST` must pass the write guard below. Any other method gets a 405.
 
 ### Security
 
 - **Local by default.** The server listens on `127.0.0.1` only, and answers only requests addressed to `localhost` or `127.0.0.1` on its port. A website that points its own name at your machine gets a 403.
-- **Read-only.** It can't start, stop or publish anything. For a run's work, it runs `git log` and `git diff` in the run's repo, with the repo's hooks off.
+- **Writes behind a guard.** It can't start, stop or publish anything. It can resolve and unresolve runs, through the same code as `sandwright resolve`, and only when each request passes every check:
+  - It's a `POST`, and the dashboard isn't in LAN mode. With `--lan`, every write answers 403, so the phone page has no Resolve buttons.
+  - Its `Origin` is exactly `http://localhost:<port>` or `http://127.0.0.1:<port>`.
+  - It carries the token made on each start, in the `X-Sandwright-CSRF` header. The server puts the token in the page it sends, so only the dashboard's own page knows it. After a restart, reload the page.
+  - Its body is JSON, at most 4 KiB, with only the keys the action takes.
+- **Run work through git.** For a run's work, it runs `git log` and `git diff` in the run's repo, with the repo's hooks off.
 - **Strict headers.** A content security policy allows only the dashboard's own scripts, styles and connections, with no framing and no forms.
 - **Masked tokens.** Errors, log lines and pass prompts pass through the same redaction as the rest of sandwright, which masks the agent's tokens and common token shapes. A secret in another shape can still show, so treat logs as sensitive.
 - **LAN mode is opt-in**, behind a token made on each start:
@@ -187,7 +196,7 @@ sequenceDiagram
     S-->>P: 401
 ```
 
-The link is plain HTTP, so someone reading traffic on the same network could see the token. [ADR 0009](./adr/0009-dashboard-lan-mode.md) explains that trade-off, and [ADR 0008](./adr/0008-local-dashboard-server.md) why the dashboard is a separate local server.
+The link is plain HTTP, so someone reading traffic on the same network could see the token. That's why LAN mode can't write. [ADR 0009](./adr/0009-dashboard-lan-mode.md) explains that trade-off, [ADR 0008](./adr/0008-local-dashboard-server.md) why the dashboard is a separate local server, and [ADR 0014](./adr/0014-dashboard-write-guard.md) the write guard.
 
 ## Work on it
 

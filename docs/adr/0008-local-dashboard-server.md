@@ -22,3 +22,5 @@ Considered: the run serving the dashboard itself. Each batch would bind a port, 
 Also considered: a SQLite database for run state. It would need a native dependency, and a folder of small files is enough for a week of runs.
 
 Note, 2026-12-05: masking covers the agent's tokens and common token shapes, not every secret.
+
+Note, 2026-12-07: [ADR 0014](./0014-dashboard-write-guard.md) replaces what this record says about the dashboard only reading. The dashboard may now resolve runs, on loopback only, behind a write guard.

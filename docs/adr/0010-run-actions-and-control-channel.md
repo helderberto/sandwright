@@ -37,3 +37,5 @@ Stopping a whole batch needs no channel: `sandwright stop --batch <batch-id>` se
 Considered: a socket or HTTP endpoint on each `sandwright run`. Each batch would bind something, a crashed batch would leave it stale, and the dashboard's rule of holding no power over runs would have a hole in it.
 
 Also considered: signals for single jobs, such as `SIGUSR1` with the run id in a file. That's a control file anyway, plus a signal that's easy to aim at the wrong process.
+
+Note, 2026-12-07: [ADR 0014](./0014-dashboard-write-guard.md) replaces what this record says about the dashboard only reading. The dashboard may now resolve runs, on loopback only, behind a write guard.
