@@ -42,9 +42,9 @@ const CAUSES: readonly Cause[] = [
   {
     pattern: /idle for (\d+) seconds/i,
     explain: (match) => ({
-      title: `The agent went quiet for ${Math.round(Number(match[1]) / 60)} min`,
+      title: `The agent went quiet for ${Math.round(Number(match[1]) / 60)} minutes`,
       explanation: 'It printed nothing for that long, so sandwright stopped it.',
-      action: "Retry. If it repeats, check the machine's load",
+      action: 'Retry it; if the task needs long silent steps, raise idleTimeoutSeconds',
     }),
   },
   {

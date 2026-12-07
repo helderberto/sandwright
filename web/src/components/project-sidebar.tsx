@@ -182,7 +182,7 @@ export const ProjectSidebar = ({
           </Section>
         ),
       )}
-      {collapsed ? null : <AddProject />}
+      {collapsed ? null : <AddProject hasProjects={projects.length > 0} />}
     </nav>
   );
 };

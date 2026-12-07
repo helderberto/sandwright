@@ -3,6 +3,7 @@ import { PauseIcon } from 'lucide-react';
 import { machineLoad, machineLoadText } from '@/lib/machine-load';
 import { planStatus } from '@/lib/plan-limit';
 import type { RunRecord } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 // The whole machine: agents active against maxAgents, the queue, and the plan limit while it pauses runs.
 export const MachineStrip = ({
@@ -17,8 +18,17 @@ export const MachineStrip = ({
   const load = machineLoad(runs, maxAgents);
   const plan = planStatus(runs, timeZone);
   return (
-    <div className="flex flex-col gap-1.5 rounded-md border bg-surface px-3 py-2 text-xs">
-      <span className="tabular-nums">{machineLoadText(load)}</span>
+    <div className="flex flex-col gap-1.5 text-xs">
+      <div className="flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          className={cn(
+            'size-2 shrink-0 rounded-full',
+            load.active > 0 ? 'bg-status-running' : 'bg-muted-foreground/40',
+          )}
+        />
+        <span className="tabular-nums">{machineLoadText(load)}</span>
+      </div>
       {maxAgents === null ? null : (
         <div
           role="meter"
