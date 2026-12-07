@@ -64,6 +64,7 @@ Run options:
   --repo <path>        Repo to run in (default: current folder)
   --parallel <n>       Runs at once (default: 2)
   --iterations <n>     Most agent passes per task (default: 10)
+  --context-limit <n>  Hand a pass off to a fresh agent past 200000 tokens or 70% (default: off)
   --budget <time>      Stop the whole batch after 2h, 30m, 90s, or none (default: none)
   --watch              With --issues: keep checking for ready issues, and run each one found
   --poll <time>        With --watch: how often to check GitHub (default: 5m)
