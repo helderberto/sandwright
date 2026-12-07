@@ -1,1 +1,0 @@
-A run's drawer links its issue on GitHub from its header, and lists every attempt at the same task under **Attempts**, newest first, with outcome, time, commits and pull request. Each attempt opens its own drawer, by click or keyboard. See [Dashboard](./docs/dashboard.md).

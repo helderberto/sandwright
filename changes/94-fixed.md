@@ -1,1 +1,0 @@
-The dashboard is quieter for screen readers: one hidden live region announces a run finishing or needing attention, once, instead of a live region on every row. Pull request links are named with what they show, such as "PR #84 open", and the page has a meta description. See [Dashboard](./docs/dashboard.md#accessibility).
