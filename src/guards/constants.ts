@@ -7,7 +7,8 @@ export const REFUSAL = {
   rmRf: '`rm -rf` outside the worktree is blocked. Delete only paths inside the worktree.',
   changelog:
     '`CHANGELOG.md` is written at release. Write `changes/<issue>-<section>.md` with the entry instead.',
-  github: '`.github/` changes are refused at publish. Leave CI as it is and say what it needs.',
+  github:
+    '`.github/` changes are refused at publish. Leave CI as it is: write the change it needs into your final message.',
   suppressions:
     '`eslint-suppressions.json` holds old violations only. Fix what ESLint reports instead.',
   eslintDisable: '`eslint-disable` is not allowed. Fix what ESLint reports instead.',

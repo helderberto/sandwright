@@ -16,7 +16,7 @@ const changes = (input: EditInput) => [
   })),
 ];
 
-const pathRefusal = ({ path, cwd }: { path: string; cwd: string }) => {
+export const pathRefusal = ({ path, cwd }: { path: string; cwd: string }) => {
   const name = basename(path);
   if (name === 'CHANGELOG.md') {
     return REFUSAL.changelog;

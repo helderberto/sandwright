@@ -1,4 +1,5 @@
 import { resolve, sep } from 'node:path';
+import { checkShellWrite } from './check-shell-write.ts';
 import { REFUSAL } from './constants.ts';
 
 const NO_VERIFY = /(?:^|\s)--no-verify\b/;
@@ -34,5 +35,5 @@ export const checkBash = ({ command, cwd }: { command: string; cwd: string }) =>
   if ([...command.matchAll(RM)].some(([, args = '']) => isRiskyRm({ args, cwd }))) {
     return REFUSAL.rmRf;
   }
-  return null;
+  return checkShellWrite({ command, cwd });
 };
