@@ -16,7 +16,17 @@ import { enteredPhase } from './phase-record.ts';
 
 type RecordedJob = Pick<
   Job,
-  'name' | 'repo' | 'branch' | 'brief' | 'model' | 'sandbox' | 'maxIterations' | 'issue' | 'logPath'
+  | 'name'
+  | 'repo'
+  | 'branch'
+  | 'brief'
+  | 'model'
+  | 'sandbox'
+  | 'maxIterations'
+  | 'issue'
+  | 'logPath'
+  | 'review'
+  | 'reviewModel'
 >;
 
 export const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running, RUN_STATUS.paused];
@@ -79,6 +89,7 @@ export const queuedRecord = ({
   activity: null,
   waitingFor: null,
   reviews: [],
+  reviewModel: job.review ? job.reviewModel : null,
 });
 
 export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord =>

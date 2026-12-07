@@ -40,6 +40,7 @@ const record: RunRecord = {
   activity: null,
   waitingFor: null,
   reviews: [],
+  reviewModel: null,
 };
 
 const SETUP = {

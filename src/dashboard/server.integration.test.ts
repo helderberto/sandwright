@@ -77,6 +77,7 @@ const record = ({
   activity: null,
   waitingFor: null,
   reviews: [],
+  reviewModel: null,
   ...overrides,
 });
 

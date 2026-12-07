@@ -11,6 +11,8 @@ const job = (name: string) => ({
   maxIterations: 10,
   issue: null,
   logPath: `/logs/${name}.log`,
+  review: false,
+  reviewModel: 'claude-opus-5-5',
 });
 
 const run = {

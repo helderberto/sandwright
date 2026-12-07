@@ -230,6 +230,8 @@ export interface RunRecord {
   readonly waitingFor: RunWait | null;
   // Each review round, in order. Empty before the first, and in records written before reviews.
   readonly reviews: readonly RunReview[];
+  // The reviewer's model. Null when the run has no reviewer, and in records written before it.
+  readonly reviewModel: string | null;
 }
 
 // One earlier try at a run's task.
