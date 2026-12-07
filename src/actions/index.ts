@@ -13,6 +13,8 @@ export {
   parseRunsArgs,
   parseStopArgs,
 } from './parse-action-args.ts';
+export { resolveRun, unresolveRun } from './resolve-run.ts';
+export { resolveRuns } from './resolve-runs.ts';
 export { retryRun } from './retry-run.ts';
 export { holdStartLock, startLockFromEnv } from './start-lock.ts';
 export { stopBatch } from './stop-batch.ts';
@@ -23,5 +25,6 @@ export type {
   ActionResult,
   ControlRequest,
   Discarded,
+  ResolveSelection,
   StartedRun,
 } from './types.ts';

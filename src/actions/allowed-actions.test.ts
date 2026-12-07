@@ -13,12 +13,13 @@ describe('allowedActions', () => {
   );
 
   it.each(['incomplete', 'failed', 'stopped', 'interrupted'] as const)(
-    'lets an unfinished %s run be continued, retried or discarded',
+    'lets an unfinished %s run be continued, retried, discarded or resolved',
     (status) => {
       expect(allowedActions(runRecord({ status }), alive)).toEqual([
         'continue',
         'retry',
         'discard',
+        'resolve',
       ]);
     },
   );
@@ -28,6 +29,7 @@ describe('allowedActions', () => {
       'continue',
       'retry',
       'discard',
+      'resolve',
     ]);
   });
 
@@ -44,6 +46,12 @@ describe('allowedActions', () => {
   it('offers no retry to an unfinished run with a pull request', () => {
     const record = runRecord({ status: 'stopped', prUrl: 'https://github.com/me/app/pull/9' });
 
-    expect(allowedActions(record, dead)).toEqual(['continue', 'discard']);
+    expect(allowedActions(record, dead)).toEqual(['continue', 'discard', 'resolve']);
+  });
+
+  it('offers a resolved run an unresolve instead of a resolve', () => {
+    const record = runRecord({ status: 'failed', resolvedAt: '2026-12-06T09:00:00.000Z' });
+
+    expect(allowedActions(record, dead)).toEqual(['continue', 'retry', 'discard', 'unresolve']);
   });
 });
