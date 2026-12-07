@@ -6,10 +6,11 @@
 
 - `sandwright runs <id>` prints a Diff link and a Files section; MCP get_run returns it masked. `diffUrl` in `#/shared`.
 
+- Drawer: `web/src/components/run-changes.tsx`, under Work so far; collapses after 15; links PR files or compare view.
+
 ## Next
 
-1. Dashboard drawer: `web/src/lib/types.ts`, new `run-diff.tsx` component in `run-sheet.tsx`; collapse after 15; link PR `/files` or compareUrl.
-2. `docs/dashboard.md`, `changes/147-added.md`.
+1. `docs/dashboard.md`, `changes/147-added.md`.
 
 ## Decisions
 
