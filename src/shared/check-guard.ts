@@ -1,4 +1,4 @@
-import { matchesGlob } from 'node:path';
+import { matchGlob } from './match-glob.ts';
 import { CHECK_SCRIPTS, CHECK_TOOL_CONFIGS, PROJECT_FILE } from './constants.ts';
 
 type Scripts = Readonly<Record<string, string>>;
@@ -64,7 +64,7 @@ export const checkGuard = ({ config, manifest }: { config: unknown; manifest: un
 
 // path: relative to the repo, with forward slashes.
 export const isGuardedPath = ({ path, paths }: { path: string; paths: readonly string[] }) =>
-  paths.some((glob) => matchesGlob(path, glob));
+  paths.some((glob) => matchGlob({ path, glob }));
 
 // The first script a check runs whose command differs between the two package.json.
 export const changedCheckScript = ({
