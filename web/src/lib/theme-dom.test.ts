@@ -1,0 +1,68 @@
+// @vitest-environment jsdom
+import { PALETTE_STORAGE_KEY } from './palettes';
+import { applyPalette, prepareStoredPalette, readStoredPalette, storePalette } from './theme-dom';
+
+const root = document.documentElement;
+
+const blockStorage = () => {
+  vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    throw new Error('blocked');
+  });
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('blocked');
+  });
+};
+
+afterEach(() => {
+  window.localStorage.clear();
+  root.removeAttribute('data-palette');
+  document.head.replaceChildren();
+});
+
+describe('prepareStoredPalette', () => {
+  it('puts the stored palette on the root, with its token styles', () => {
+    window.localStorage.setItem(PALETTE_STORAGE_KEY, 'graphite');
+
+    prepareStoredPalette();
+
+    expect(root.dataset.palette).toBe('graphite');
+    expect(document.head.querySelector('style')?.textContent).toContain(
+      ':root[data-palette="graphite"]',
+    );
+  });
+
+  it('falls back to Workshop for an unknown stored palette', () => {
+    window.localStorage.setItem(PALETTE_STORAGE_KEY, 'sepia');
+
+    prepareStoredPalette();
+
+    expect(root.dataset.palette).toBe('workshop');
+  });
+
+  it('falls back to Workshop when storage is blocked', () => {
+    blockStorage();
+
+    prepareStoredPalette();
+
+    expect(root.dataset.palette).toBe('workshop');
+  });
+});
+
+describe('storePalette', () => {
+  it('keeps the choice for the next load', () => {
+    storePalette('graphite');
+
+    expect(readStoredPalette()).toBe('graphite');
+  });
+
+  it('still applies a choice for the page when storage is blocked', () => {
+    blockStorage();
+
+    expect(() => {
+      storePalette('graphite');
+    }).not.toThrow();
+    applyPalette('graphite');
+
+    expect(root.dataset.palette).toBe('graphite');
+  });
+});

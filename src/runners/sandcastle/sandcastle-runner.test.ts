@@ -21,6 +21,7 @@ const job = {
   sandbox: 'seatbelt',
   promptArgs: { ISSUE_NUMBER: '670' },
   issue: { number: 670, title: 'Businesses sort in the API' },
+  pull: null,
 } as const;
 
 const options = toSandcastleOptions(job);

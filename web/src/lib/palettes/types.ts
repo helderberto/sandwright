@@ -1,0 +1,42 @@
+export const PALETTE_TOKENS = [
+  'background',
+  'foreground',
+  'surface',
+  'surface-foreground',
+  'muted',
+  'muted-foreground',
+  'border',
+  'input',
+  'ring',
+  'accent',
+  'accent-foreground',
+  'primary',
+  'primary-foreground',
+  'popover',
+  'popover-foreground',
+  'destructive',
+  'graph',
+  'shell',
+  'shell-foreground',
+  'shell-muted',
+  'shell-border',
+  'status-running',
+  'status-running-dot',
+  'status-queued',
+  'status-done',
+  'status-incomplete',
+  'status-failed',
+  'status-stopped',
+  'status-interrupted',
+] as const;
+
+export type PaletteToken = (typeof PALETTE_TOKENS)[number];
+export type PaletteTokens = Readonly<Record<PaletteToken, string>>;
+export type PaletteId = 'workshop' | 'graphite';
+
+export interface Palette {
+  readonly id: PaletteId;
+  readonly name: string;
+  readonly light: PaletteTokens;
+  readonly dark: PaletteTokens;
+}

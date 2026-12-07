@@ -9,6 +9,8 @@ const cli = {
   issues: null,
   keepAwake: null,
   branch: null,
+  pulls: null,
+  adoptAny: false,
 };
 
 describe('resolvePlan', () => {
