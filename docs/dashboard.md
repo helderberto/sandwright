@@ -301,6 +301,7 @@ The gear in the header opens **Settings**, at `/settings`. The browser keeps eac
 | **Live updates** | on or paused. Paused keeps the list still, and says "Paused, 3 changes waiting" above it, with **Resume**. The group shows whether the live connection is up, and when the last update came |
 | **Notifications** | when a run needs attention, when runs finish or a batch ends, and the chime. The browser asks for permission when you turn the first one on |
 | **Display** | density, comfortable or compact; times, relative such as "5m ago" or absolute; runs per page; and whether finished batches start collapsed |
+| **Install** | **Install app**, when the browser offers it, or on iOS how to add it to the Home Screen. See [Install it as an app](#install-it-as-an-app) |
 | **About** | the running and installed versions, whether the dashboard is local or on the LAN, the machine's `maxAgents` and run defaults, and each project's run defaults, with the file to edit for each |
 
 While live updates are paused, notifications and the tab's title still follow the runs as they change.
@@ -418,6 +419,32 @@ Each start makes a new token, so old links stop working. A restart by `--watch` 
 
 Anyone on the network with the link can see run names, branches and logs. Use it on a network you trust, and don't share the link. They still can't start, stop, publish or resolve a run: in LAN mode the dashboard only reads.
 
+### Install it as an app
+
+The dashboard installs as its own app, with its own window and icon, apart from your browser tabs.
+
+- **Desktop**, in Chrome or Edge: open the dashboard at `http://localhost:4477`, then pick **Install app** from the header's Appearance menu or from [Settings](#settings). The browser's own install button in the address bar does the same.
+- **Android**, in Chrome: open the menu, then **Install app** or **Add to Home screen**. The dashboard's **Install app** entry shows there too, when Chrome offers it.
+- **iPhone and iPad**, in Safari: tap **Share**, then **Add to Home Screen**. iOS offers no install button to a page, so the header menu and Settings show that hint instead.
+
+The **Install app** entry shows only when the browser offers an install. It's gone once the app is installed.
+
+The installed app opens at once: a service worker keeps the app shell, its scripts, styles, fonts and icons, in a cache. Run data never comes from that cache. The page itself, the API and the live connection always go to the network, so what you see is always current. When the dashboard isn't running, the app says "Can't reach sandwright on this machine", with the command to start it.
+
+After `npm run dashboard:build`, the next load gets the new build and drops the old shell. A stale shell never shows new data in an old UI.
+
+Notifications work from the installed app as from a tab. On Android, where an installed app can't show one itself, they go through the service worker, and a click opens the run.
+
+#### With `--lan`
+
+Browsers run a service worker only on HTTPS or on `localhost`. `--lan` serves plain HTTP, so on your phone:
+
+- Chrome on Android adds the dashboard to the Home screen as a shortcut. It opens in its own window, without the cached shell or the offline page.
+- Safari on iOS adds it to the Home Screen the same way, with the same limits.
+- Notifications may stay off, as in a tab.
+
+Each `--lan` start makes a new token, so after a restart reopen the new link before adding the app again. A restart by `--watch` keeps the token, and the app keeps working.
+
 ## Accessibility
 
 - **Color is never the only signal.** Each status has its own icon and label as well as its color.
@@ -488,6 +515,7 @@ A `POST` must pass the write guard below. Any other method gets a 405.
   - Its body is JSON, at most 4 KiB, with only the keys the action takes.
 - **Run work through git.** For a run's work, it runs `git log` and `git diff` in the run's repo, with the repo's hooks off.
 - **Strict headers.** A content security policy allows only the dashboard's own scripts, styles and connections, with no framing and no forms.
+- **The service worker** is one of the dashboard's own scripts, under `/assets/`. When the browser loads it as a worker, the server adds `Service-Worker-Allowed: /`, so it covers the whole dashboard. It changes no other header. It caches only the shell, never the page, which carries the write token, nor the API.
 - **Masked tokens.** Errors, log lines and pass prompts pass through the same redaction as the rest of sandwright, which masks the agent's tokens and common token shapes. A secret in another shape can still show, so treat logs as sensitive.
 - **LAN mode is opt-in**, behind a token made on each start:
 
