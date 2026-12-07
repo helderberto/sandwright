@@ -58,6 +58,8 @@ const leftovers = async (tempDir: string) => {
           maxIterations: 1,
           issue: null,
           logPath: join(tempDir, 'live.log'),
+          review: false,
+          reviewModel: 'm',
         },
         run: {
           batchId: '1010',
@@ -67,6 +69,7 @@ const leftovers = async (tempDir: string) => {
           batch: null,
           lineage: null,
           resume: null,
+          origin: 'brief',
         },
       }),
       status: 'running',

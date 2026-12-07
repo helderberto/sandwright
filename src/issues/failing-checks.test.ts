@@ -22,6 +22,26 @@ describe('fetchFailingChecks', () => {
     expect(gh).toHaveBeenCalledWith(['run', 'view', '--job', '22', '--log-failed']);
   });
 
+  it('reruns a job cancelled before it started, once, and still reports a real failure', async () => {
+    const gh = vi.fn(async (args: readonly string[]) =>
+      args[0] === 'api' ? JSON.stringify({ steps: 0, attempt: 1 }) : 'boom',
+    );
+    const unstarted = 'https://github.com/me/app/actions/runs/11/job/33';
+
+    const checks = await fetchFailingChecks({
+      gh,
+      rollup: [
+        { __typename: 'CheckRun', name: 'macos', conclusion: 'CANCELLED', detailsUrl: unstarted },
+        { __typename: 'CheckRun', name: 'test', conclusion: 'FAILURE', detailsUrl: JOB_URL },
+      ],
+    });
+
+    expect(checks).toEqual([{ name: 'test', tail: 'boom' }]);
+    expect(gh.mock.calls.filter(([args]) => args[1] === 'rerun')).toEqual([
+      [['run', 'rerun', '--job', '33']],
+    ]);
+  });
+
   it('points to the page of a check whose log it cannot read', async () => {
     const gh = vi.fn(async () => {
       throw new Error('log expired');

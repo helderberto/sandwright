@@ -1,5 +1,5 @@
-import type { RUN_PHASE, RUN_STATUS, SANDBOX, WAIT_REASON } from './constants.ts';
-import type { Review, RunReview } from './review-types.ts';
+import type { RUN_ORIGIN, RUN_PHASE, RUN_STATUS, SANDBOX, WAIT_REASON } from './constants.ts';
+import type { Review, ReviewFinding, RunReview } from './review-types.ts';
 import type { PassReason } from './runner-types.ts';
 import type { RunBudget } from './cause-types.ts';
 
@@ -87,6 +87,8 @@ export interface Job {
   readonly pull: PullRef | null;
   readonly review: boolean;
   readonly reviewModel: string;
+  // A continued run's last findings, for its first pass to fix. Absent or empty for any other run.
+  readonly findings?: readonly ReviewFinding[];
 }
 
 export interface Usage {
@@ -141,6 +143,8 @@ export interface RunBatch {
   // Null without a budget, and in records written before it was kept.
   readonly budget: RunBudget | null;
 }
+
+export type RunOrigin = (typeof RUN_ORIGIN)[keyof typeof RUN_ORIGIN];
 
 export type LineageKind = 'retry' | 'continue';
 
@@ -206,6 +210,8 @@ export interface RunRecord {
   readonly batch: RunBatch | null;
   readonly lineage: RunLineage | null;
   readonly resume: RunResume | null;
+  // Null in records written before origins were.
+  readonly origin: RunOrigin | null;
   readonly usage: Usage | null;
   // Set by sandwright resolve: the run was handled, so it no longer needs attention.
   readonly resolvedAt: string | null;
@@ -228,6 +234,8 @@ export interface RunRecord {
   readonly waitingFor: RunWait | null;
   // Each review round, in order. Empty before the first, and in records written before reviews.
   readonly reviews: readonly RunReview[];
+  // The reviewer's model. Null when the run has no reviewer, and in records written before it.
+  readonly reviewModel: string | null;
 }
 
 // One earlier try at a run's task.

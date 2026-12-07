@@ -58,10 +58,11 @@ export const formatRuns = ({
   }
   const triage = triageRuns({ runs: records });
   return table([
-    ['ID', 'STATUS', 'TASK', 'BRANCH', 'AGE'],
+    ['ID', 'STATUS', 'ORIGIN', 'TASK', 'BRANCH', 'AGE'],
     ...records.map((record) => [
       shortRunId(record.id),
       statusText({ record, triage: triage.get(record.id) }),
+      record.origin ?? '-',
       taskText({ record, triage: triage.get(record.id) }),
       record.branch,
       age({ from: record.queuedAt, now }),

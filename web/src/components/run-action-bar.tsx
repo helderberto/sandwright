@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import type { ActOnRun } from '@/lib/run-actions';
 import type { RunAction, RunRecord } from '@/lib/types';
 
+import { ConfirmAction } from './confirm-action';
 import { RunDiscard } from './run-discard';
 
 interface ButtonSpec {
@@ -32,7 +33,8 @@ export const RunActionBar = ({
   const [pending, setPending] = useState(false);
   const buttons = BUTTONS.filter(({ action }) => run.allowedActions.includes(action));
   const discard = run.allowedActions.includes('discard');
-  if (onAct === null || (buttons.length === 0 && !discard)) {
+  const approve = run.allowedActions.includes('approve');
+  if (onAct === null || (buttons.length === 0 && !discard && !approve)) {
     return null;
   }
   return (
@@ -56,6 +58,15 @@ export const RunActionBar = ({
         </Button>
       ))}
       {discard ? <RunDiscard key={run.id} run={run} onAct={onAct} /> : null}
+      {approve ? (
+        <ConfirmAction
+          label="Approve anyway"
+          question="Open its pull request as it is, over the reviewer?"
+          onConfirm={async () => {
+            await onAct({ action: 'approve', id: run.id, body: {} });
+          }}
+        />
+      ) : null}
     </section>
   );
 };

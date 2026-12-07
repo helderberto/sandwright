@@ -26,6 +26,7 @@ const record: RunRecord = {
   batch: null,
   lineage: null,
   resume: null,
+  origin: null,
   usage: null,
   resolvedAt: null,
   resolvedReason: null,
@@ -40,6 +41,7 @@ const record: RunRecord = {
   activity: null,
   waitingFor: null,
   reviews: [],
+  reviewModel: null,
 };
 
 const SETUP = {

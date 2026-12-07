@@ -1,8 +1,8 @@
 import type { Exec } from '#/exec';
-import { queuedRecord } from '#/run-state';
-import type { RunBase, RunBudget, RunLineage, RunResume } from '#/shared';
+import { queuedRecord, runOrigin } from '#/run-state';
+import type { Job, RunBase, RunBudget, RunLineage, RunResume } from '#/shared';
 
-type RecordedJob = Parameters<typeof queuedRecord>[0]['job'];
+type RecordedJob = Parameters<typeof queuedRecord>[0]['job'] & Pick<Job, 'pull'>;
 
 // The queued record of each job, with what the dashboard shows of its batch.
 export const batchRecords = <J extends RecordedJob>({
@@ -17,6 +17,8 @@ export const batchRecords = <J extends RecordedJob>({
     base: RunBase | null;
     merge: boolean;
     budget: RunBudget | null;
+    // Started by a watch on its issues, not by name.
+    watch: boolean;
     lineage: RunLineage | null;
     resume: RunResume | null;
   };
@@ -34,6 +36,7 @@ export const batchRecords = <J extends RecordedJob>({
         base: run.base,
         lineage: run.lineage,
         resume: run.resume,
+        origin: runOrigin({ job, run }),
         batch: {
           position: index + 1,
           size: jobs.length,

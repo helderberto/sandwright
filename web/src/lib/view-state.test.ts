@@ -6,6 +6,7 @@ const FULL: ViewState = {
   query: 'login & co',
   run: 'run-1',
   window: '7d',
+  origin: 'retry',
 };
 
 describe('parseView', () => {
@@ -20,6 +21,7 @@ describe('parseView', () => {
       query: 'login',
       run: 'r1',
       window: null,
+      origin: null,
     });
   });
 
@@ -28,8 +30,12 @@ describe('parseView', () => {
     expect(parseView('?window=1y').window).toBeNull();
   });
 
+  it('reads the origin', () => {
+    expect(parseView('?origin=watch').origin).toBe('watch');
+  });
+
   it('falls back to defaults on bad values', () => {
-    expect(parseView('?project=&tab=nope&q=&run=')).toEqual(DEFAULT_VIEW);
+    expect(parseView('?project=&tab=nope&q=&run=&origin=cron')).toEqual(DEFAULT_VIEW);
   });
 
   it('ignores other parameters', () => {

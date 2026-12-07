@@ -6,11 +6,20 @@ import { Row } from './detail-row';
 
 const LINEAGE_VERB = { retry: 'Retries', continue: 'Continues' } as const;
 
-export const RunBatch = ({ run, now }: { readonly run: RunRecord; readonly now: number }) => {
+export const RunBatch = ({
+  run,
+  now,
+  onOpen,
+}: {
+  readonly run: RunRecord;
+  readonly now: number;
+  readonly onOpen: (id: string) => void;
+}) => {
   if (run.batch === null) {
     return null;
   }
   const left = budgetLeft({ batch: run.batch, now });
+  const { lineage } = run;
   return (
     <dl className="flex flex-col">
       <Row term="Batch">
@@ -31,11 +40,17 @@ export const RunBatch = ({ run, now }: { readonly run: RunRecord; readonly now: 
           </span>
         </Row>
       )}
-      {run.lineage === null ? null : (
+      {lineage === null ? null : (
         <Row term="From">
-          <span className="font-mono text-[0.8125rem] break-all">
-            {`${LINEAGE_VERB[run.lineage.kind]} ${run.lineage.runId}`}
-          </span>
+          <button
+            type="button"
+            className="rounded-sm text-left font-mono text-[0.8125rem] break-all text-primary hover:underline"
+            onClick={() => {
+              onOpen(lineage.runId);
+            }}
+          >
+            {`${LINEAGE_VERB[lineage.kind]} ${lineage.runId}`}
+          </button>
         </Row>
       )}
     </dl>

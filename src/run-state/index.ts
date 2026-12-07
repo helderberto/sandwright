@@ -1,5 +1,7 @@
 export { RUN_ID_PATTERN } from './constants.ts';
 export { isProcessAlive } from './is-process-alive.ts';
+export { isReviewNotPassed, notPassedFindings } from './review-not-passed.ts';
+export { runOrigin } from './run-origin.ts';
 export { publishedRecord, queuedRecord, runId, withLiveness } from './run-record.ts';
 export {
   pruneRunRecords,

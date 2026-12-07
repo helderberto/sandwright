@@ -1,16 +1,6 @@
-import type { Job, RunRecord } from '#/shared';
-import {
-  finishedRecord,
-  publishedRecord,
-  queuedRecord,
-  runId,
-  startedRecord,
-} from './run-record.ts';
+import { finishedRecord, queuedRecord, runId, startedRecord } from './run-record.ts';
 
-const job: Pick<
-  Job,
-  'name' | 'repo' | 'branch' | 'brief' | 'model' | 'sandbox' | 'maxIterations' | 'issue' | 'logPath'
-> = {
+const job: Parameters<typeof queuedRecord>[0]['job'] = {
   name: 'fix-login',
   repo: '/home/me/app',
   branch: 'sandwright/fix-login-20261205-0930',
@@ -20,6 +10,8 @@ const job: Pick<
   maxIterations: 10,
   issue: null,
   logPath: '/home/me/.local/state/sandwright/logs/fix-login-20261205-0930.log',
+  review: false,
+  reviewModel: 'claude-opus-5-5',
 };
 
 const queued = queuedRecord({
@@ -32,6 +24,7 @@ const queued = queuedRecord({
     batch: { position: 2, size: 8, merge: false, budgetEndsAt: null, budget: null },
     lineage: null,
     resume: null,
+    origin: 'brief',
   },
 });
 const running = startedRecord({ record: queued, now: '2026-12-05T09:31:00.000Z' });
@@ -70,6 +63,7 @@ describe('queuedRecord', () => {
       batch: { position: 2, size: 8, merge: false, budgetEndsAt: null, budget: null },
       lineage: null,
       resume: null,
+      origin: 'brief',
       usage: null,
       resolvedAt: null,
       resolvedReason: null,
@@ -84,6 +78,7 @@ describe('queuedRecord', () => {
       activity: null,
       waitingFor: null,
       reviews: [],
+      reviewModel: null,
     });
   });
 
@@ -101,6 +96,7 @@ describe('queuedRecord', () => {
         batch: null,
         lineage: { kind: 'retry', runId: 'sandwright-42-sort-20261204-0930' },
         resume: { count: 1, gapMs: 60_000 },
+        origin: 'brief',
       },
     });
 
@@ -110,6 +106,7 @@ describe('queuedRecord', () => {
       issueUrl: 'https://github.com/me/app/issues/42',
       lineage: { kind: 'retry', runId: 'sandwright-42-sort-20261204-0930' },
       resume: { count: 1, gapMs: 60_000 },
+      origin: 'brief',
     });
   });
 });
@@ -196,27 +193,5 @@ describe('finishedRecord', () => {
       status: 'stopped',
       commits: 0,
     });
-  });
-});
-
-describe('publishedRecord', () => {
-  const done: RunRecord = { ...running, status: 'done' };
-
-  it('keeps the pull request URL', () => {
-    expect(publishedRecord({ record: done, pr: 'https://github.com/me/app/pull/9' })).toEqual({
-      ...done,
-      prUrl: 'https://github.com/me/app/pull/9',
-    });
-  });
-
-  it('records why publishing failed, masked', () => {
-    expect(publishedRecord({ record: done, pr: new Error('denied ghp_abc123') })).toEqual({
-      ...done,
-      error: 'Not published: denied ***',
-    });
-  });
-
-  it('leaves a run that was not published as it is', () => {
-    expect(publishedRecord({ record: done, pr: undefined })).toBe(done);
   });
 });

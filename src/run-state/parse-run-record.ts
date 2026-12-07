@@ -1,5 +1,6 @@
 import {
   PASS_REASON,
+  RUN_ORIGINS,
   RUN_PHASE,
   RUN_STATUS,
   SANDBOXES,
@@ -9,6 +10,7 @@ import {
   type RunBase,
   type RunBatch,
   type RunLineage,
+  type RunOrigin,
   type RunPass,
   type RunPhase,
   type RunPhaseEntry,
@@ -25,6 +27,7 @@ const STATUSES: readonly unknown[] = Object.values(RUN_STATUS);
 const SANDBOX_NAMES: readonly unknown[] = SANDBOXES;
 const PASS_REASONS: readonly unknown[] = Object.values(PASS_REASON);
 const PHASES: readonly unknown[] = Object.values(RUN_PHASE);
+const ORIGINS: readonly unknown[] = RUN_ORIGINS;
 const WAIT_REASONS: readonly unknown[] = Object.values(WAIT_REASON);
 
 type Fields = Readonly<Record<string, unknown>>;
@@ -74,6 +77,8 @@ const parseLineage = (value: unknown): RunLineage | null =>
   isObject(value) && isLineageKind(value.kind) && isString(value.runId)
     ? { kind: value.kind, runId: value.runId }
     : null;
+
+const isOrigin = (value: unknown): value is RunOrigin => ORIGINS.includes(value);
 
 const parseResume = (value: unknown): RunResume | null =>
   isObject(value) && isNumber(value.count) && isNumber(value.gapMs)
@@ -173,6 +178,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     batch: parseBatch(value.batch),
     lineage: parseLineage(value.lineage),
     resume: parseResume(value.resume),
+    origin: isOrigin(value.origin) ? value.origin : null,
     usage: parseUsage(value.usage),
     resolvedAt: isString(value.resolvedAt) ? value.resolvedAt : null,
     resolvedReason: isString(value.resolvedReason) ? value.resolvedReason : null,
@@ -187,6 +193,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     activity: stringOrNull(value.activity),
     waitingFor: parseWait(value.waitingFor),
     reviews: parseReviews(value.reviews),
+    reviewModel: stringOrNull(value.reviewModel),
   };
 };
 

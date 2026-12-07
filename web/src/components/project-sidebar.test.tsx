@@ -87,7 +87,7 @@ describe('ProjectSidebar', () => {
 
     it('shows the machine strip', () => {
       renderSidebar();
-      expect(within(nav()).getByText('1 of 4 running')).toBeInTheDocument();
+      expect(within(nav()).getByText(/^1 of 4 agents active · \d+ queued$/)).toBeInTheDocument();
     });
 
     it('lists All projects first with its totals, then the groups in order', () => {

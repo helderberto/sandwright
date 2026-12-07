@@ -5,7 +5,7 @@ import { formatRuns, runsJson } from './format-runs.ts';
 const now = new Date('2026-12-05T12:00:00.000Z');
 
 describe('formatRuns', () => {
-  it('lists each run on one line: short id, status, task, branch and age, in columns', () => {
+  it('lists each run on one line: short id, status, origin, task, branch and age, in columns', () => {
     const lines = formatRuns({
       records: [
         runRecord({
@@ -15,6 +15,7 @@ describe('formatRuns', () => {
           issue: { number: 42, title: 'Sort' },
           status: 'running',
           queuedAt: '2026-12-05T11:30:00.000Z',
+          origin: 'watch',
         }),
         runRecord({ queuedAt: '2026-12-03T09:30:00.000Z' }),
       ],
@@ -22,9 +23,9 @@ describe('formatRuns', () => {
     });
 
     expect(lines).toEqual([
-      'ID      STATUS      TASK       BRANCH                              AGE',
-      `${shortRunId('sandwright-42-sort-20261205-1130')}  running     #42        sandwright/42-sort-20261205-1130    30m`,
-      `${shortRunId('sandwright-fix-login-20261205-0930')}  incomplete  fix-login  sandwright/fix-login-20261205-0930  2d`,
+      'ID      STATUS      ORIGIN  TASK       BRANCH                              AGE',
+      `${shortRunId('sandwright-42-sort-20261205-1130')}  running     watch   #42        sandwright/42-sort-20261205-1130    30m`,
+      `${shortRunId('sandwright-fix-login-20261205-0930')}  incomplete  -       fix-login  sandwright/fix-login-20261205-0930  2d`,
     ]);
   });
 

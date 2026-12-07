@@ -48,6 +48,7 @@ const KEYS: Readonly<Record<string, ShortcutAction>> = {
   '2': 'tab:running',
   '3': 'tab:finished',
   '4': 'tab:attention',
+  '5': 'tab:reviews',
   f: 'follow',
   c: 'copy-branch',
   p: 'open-pr',
@@ -131,7 +132,10 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
     title: 'Filter',
     items: [
       { keys: ['/'], label: 'Search' },
-      { keys: ['1', '2', '3', '4'], label: 'All, Running, Finished, Needs attention' },
+      {
+        keys: ['1', '2', '3', '4', '5'],
+        label: 'All, Running, Finished, Needs attention, Reviews',
+      },
     ],
   },
   {

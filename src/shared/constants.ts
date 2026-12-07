@@ -42,6 +42,19 @@ export const RUN_STATUS = {
   interrupted: 'interrupted',
 } as const;
 
+// What started a run. Records written before origins have none.
+export const RUN_ORIGIN = {
+  issue: 'issue',
+  brief: 'brief',
+  pr: 'pr',
+  watch: 'watch',
+  retry: 'retry',
+  continue: 'continue',
+  resume: 'resume',
+} as const;
+
+export const RUN_ORIGINS = Object.values(RUN_ORIGIN);
+
 // Why an agent pass started: the run's first, a check that failed, the reviewer's findings,
 // or a continued run's first.
 export const PASS_REASON = {

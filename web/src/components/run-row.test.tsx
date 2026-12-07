@@ -27,6 +27,19 @@ describe('RunRow', () => {
     expect(screen.getByRole('button', { name: `Copy run id ${short}` })).toBeDefined();
   });
 
+  it('labels the run with its origin, beside its issue number', () => {
+    renderRow(makeRun({ origin: 'pr', issue: { number: 42, title: 'Sort' } }));
+
+    const title = screen.getByRole('button', { name: '#42 Sort' });
+    expect(title.parentElement).toContainElement(screen.getByTitle('Origin: PR'));
+  });
+
+  it('shows no origin label for a run recorded before origins were', () => {
+    renderRow(makeRun({ origin: null }));
+
+    expect(screen.queryByTitle(/^Origin:/)).toBeNull();
+  });
+
   it('shows the pass a running run is on, of its most', () => {
     renderRow(makeRun({ status: 'running', finishedAt: null, currentPass: 2, maxIterations: 10 }));
 
