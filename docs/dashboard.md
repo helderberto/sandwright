@@ -101,7 +101,7 @@ It reads what `sandwright run` already writes: the batch's budget in each run re
 
 The rail answers what you open the dashboard to learn: which project needs you, what's working, and whether the machine is full.
 
-- **The machine strip**, at the top, shows how full the machine is: the agents active against `maxAgents`, as a meter, and the runs queued, as in "2 of 4 agents active · 3 queued". Without `maxAgents` it reads "2 agents active · 3 queued", with no meter. It counts every project on the machine, whichever one you filter, and says "Across all projects". When the machine is full, or a queued run waits for the machine cap, it adds "Full · queued runs wait for a free agent". While the Claude plan limit pauses runs, it adds "Plan limit · resumes 18:00".
+- **The machine strip**, at the top, shows how full the machine is: the agents active against `maxAgents`, as a meter, and the runs queued, as in "2 of 4 agents active · 3 queued". Without `maxAgents` it reads "2 agents active · 3 queued", with no meter. It counts every project on the machine, whichever one you filter, and says "Across all projects". When the machine is full, or a queued run waits for the machine cap, it adds "Full · queued runs wait for a free agent". While the Claude plan limit pauses runs, it adds "Plan limit · resumes 18:00". Otherwise, with [`sandwright statusline`](./configuration.md#show-your-claude-plan-usage) set up, it shows your plan usage, as in "5h: 62%, resets 18:00 · week: 30%, resets Mon", and how old it is: "as of 12m ago". It greys the numbers once they are more than an hour old, and shows nothing when none were recorded.
 - **All projects** comes first, with its totals: "2 running · 9 need you".
 - **Pinned** projects follow, in the order you pinned them. The pin button on a card, shown on hover or focus, pins or unpins it. This browser keeps the pins. A pinned project with no runs isn't shown.
 - **The groups** follow, without the pinned projects, each shown only when it has projects:
@@ -404,7 +404,7 @@ flowchart LR
 | Request | Answer |
 |---|---|
 | `GET /api/health` | `{ "ok": true, "version": "…", "installed": "…", "outdated": false }`: the running version, the installed one, and whether they differ |
-| `GET /api/machine` | `{ "maxAgents": 4, "defaults": { … }, "watches": [{ "batchId", "nextCheckAt" }] }`: the machine's agent cap, or `null`, the run `defaults` its config sets, and each live watch with its next check for ready issues |
+| `GET /api/machine` | `{ "maxAgents": 4, "defaults": { … }, "watches": [{ "batchId", "nextCheckAt" }], "usage": { "recordedAt", "fiveHour", "sevenDay" } }`: the machine's agent cap, or `null`, the run `defaults` its config sets, each live watch with its next check for ready issues, and the Claude plan usage `sandwright statusline` last recorded, or `null`. Each window is `{ "usedPercentage", "resetsAt" }`, or `null` |
 | `GET /api/projects` | `{ "projects": [{ "repo", "readyIssuesUrl", "defaults" }] }`: each repo with runs, the link to its open `agent-ready` issues from its `origin` remote, or `null` when `origin` isn't on GitHub, and the run `defaults` its config sets, or `null` when its config can't be read |
 | `GET /api/runs` | `{ "runs": [...] }`, newest first, each with the `allowedActions` it allows now, and its `triage`: whether it needs `attention`, its `earlier` tries, and what it's `supersededBy` |
 | `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |

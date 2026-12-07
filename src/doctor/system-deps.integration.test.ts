@@ -50,6 +50,7 @@ describe('createSystemDeps', () => {
       runsDir: join(home, '.local', 'state', 'sandwright', 'runs'),
       controlDir: join(home, '.local', 'state', 'sandwright', 'control'),
       distDir: join(tempDir, 'dist'),
+      usageFile: join(home, '.local', 'state', 'sandwright', 'usage.json'),
     };
 
     const results = await runDoctor({
@@ -62,6 +63,7 @@ describe('createSystemDeps', () => {
         paths,
         repo,
         timeoutMs: 15_000,
+        now: new Date(),
       },
     });
 
@@ -77,6 +79,7 @@ describe('createSystemDeps', () => {
       briefs: 'ok',
       'state-dirs': 'ok',
       dashboard: 'warn',
+      'plan-usage': 'warn',
     });
     expect(results.find(({ id }) => id === 'login')).toMatchObject({
       detail: expect.stringContaining('CLAUDE_CODE_OAUTH_TOKEN from ~/.config/sandwright/env'),

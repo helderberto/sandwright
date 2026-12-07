@@ -1,0 +1,1 @@
+`sandwright statusline`, set as your Claude Code status line, records your Claude plan usage, and the dashboard's machine strip shows it: "5h: 62%, resets 18:00 · week: 30%, resets Mon". `--then "<command>"` keeps your own status line. `sandwright doctor` says whether usage is recorded.

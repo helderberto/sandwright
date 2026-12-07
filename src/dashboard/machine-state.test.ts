@@ -18,10 +18,18 @@ const watch = (overrides: Partial<BatchFile> = {}): BatchFile => ({
 
 const alive = () => true;
 
+const usage = {
+  recordedAt: '2026-12-07T08:48:00.000Z',
+  fiveHour: { usedPercentage: 62, resetsAt: '2026-12-07T12:00:00.000Z' },
+  sevenDay: null,
+};
+
 describe('machineState', () => {
-  it('gives the agent cap, the run defaults and each live watch with its next check', () => {
+  it('gives the agent cap, the run defaults, each live watch with its next check and the plan usage', () => {
     const defaults = { parallel: 3, model: 'claude-opus-5-5' };
-    expect(machineState({ maxAgents: 4, defaults, batches: [watch()], isAlive: alive })).toEqual({
+    expect(
+      machineState({ maxAgents: 4, defaults, batches: [watch()], isAlive: alive, usage }),
+    ).toEqual({
       maxAgents: 4,
       defaults,
       watches: [
@@ -32,6 +40,7 @@ describe('machineState', () => {
           dailyBudgetMs: null,
         },
       ],
+      usage,
     });
   });
 
@@ -40,21 +49,24 @@ describe('machineState', () => {
       argv: ['run', '--issues', '--watch', '--daily-budget', '2h', '--repo', 'api'],
     });
     expect(
-      machineState({ maxAgents: null, defaults: {}, batches: [batch], isAlive: alive }).watches[0],
+      machineState({ maxAgents: null, defaults: {}, batches: [batch], isAlive: alive, usage: null })
+        .watches[0],
     ).toMatchObject({ repo: '/home/me/app/api', dailyBudgetMs: 2 * 60 * 60 * 1000 });
   });
 
   it('reads the daily budget from arguments kept without the run command', () => {
     const batch = watch({ argv: ['--issues', '--watch', '--daily-budget', '2h'] });
     expect(
-      machineState({ maxAgents: null, defaults: {}, batches: [batch], isAlive: alive }).watches[0],
+      machineState({ maxAgents: null, defaults: {}, batches: [batch], isAlive: alive, usage: null })
+        .watches[0],
     ).toMatchObject({ dailyBudgetMs: 2 * 60 * 60 * 1000 });
   });
 
   it('reads no daily budget from arguments it cannot parse', () => {
     const batch = watch({ argv: ['--daily-budget', 'soon'] });
     expect(
-      machineState({ maxAgents: null, defaults: {}, batches: [batch], isAlive: alive }).watches[0],
+      machineState({ maxAgents: null, defaults: {}, batches: [batch], isAlive: alive, usage: null })
+        .watches[0],
     ).toMatchObject({ repo: '/home/me/app', dailyBudgetMs: null });
   });
 
@@ -64,14 +76,16 @@ describe('machineState', () => {
     ['a stopped watch', watch({ stopped: true })],
   ])('leaves out %s', (_, batch) => {
     expect(
-      machineState({ maxAgents: null, defaults: {}, batches: [batch], isAlive: alive }).watches,
+      machineState({ maxAgents: null, defaults: {}, batches: [batch], isAlive: alive, usage: null })
+        .watches,
     ).toEqual([]);
   });
 
   it('leaves out a watch whose process died', () => {
     const isAlive = vi.fn(() => false);
     expect(
-      machineState({ maxAgents: null, defaults: {}, batches: [watch()], isAlive }).watches,
+      machineState({ maxAgents: null, defaults: {}, batches: [watch()], isAlive, usage: null })
+        .watches,
     ).toEqual([]);
     expect(isAlive).toHaveBeenCalledWith(4242);
   });

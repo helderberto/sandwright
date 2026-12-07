@@ -138,7 +138,13 @@ export const ProjectSidebar = ({
       <div className={cn('flex items-start gap-2', collapsed ? 'flex-col items-center' : '')}>
         {collapsed ? null : (
           <div className="min-w-0 flex-1">
-            <MachineStrip runs={runs} maxAgents={machine.maxAgents} timeZone={timeZone} />
+            <MachineStrip
+              runs={runs}
+              maxAgents={machine.maxAgents}
+              usage={machine.usage}
+              now={now}
+              timeZone={timeZone}
+            />
           </div>
         )}
         <button

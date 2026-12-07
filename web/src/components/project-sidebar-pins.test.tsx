@@ -38,7 +38,7 @@ const renderSidebar = (pins: readonly string[]) => {
       <ProjectSidebar
         runs={RUNS}
         rail={{
-          machine: { maxAgents: 4, defaults: {}, watches: [] },
+          machine: { maxAgents: 4, defaults: {}, watches: [], usage: null },
           readyIssues: {},
           collapsed: false,
           toggle: vi.fn(),
