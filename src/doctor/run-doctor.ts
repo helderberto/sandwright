@@ -9,6 +9,7 @@ import { checkMachineConfig, checkSkills, loadMachine } from './check-machine-co
 import { checkNode } from './check-node.ts';
 import { checkProject } from './check-project.ts';
 import { checkSandbox } from './check-sandbox.ts';
+import { checkService } from './check-service.ts';
 import { checkStateDirs } from './check-state-dirs.ts';
 import { checkUser } from './check-user.ts';
 import { fail, warn } from './result.ts';
@@ -103,6 +104,12 @@ const specsFor = async ({
       label: 'Dashboard',
       optional: true,
       run: () => checkDashboard({ ...deps, distDir: paths.distDir }),
+    },
+    {
+      id: 'service',
+      label: 'Login service',
+      optional: true,
+      run: () => checkService({ ...deps, platform: facts.platform, home }),
     },
   ];
 };
