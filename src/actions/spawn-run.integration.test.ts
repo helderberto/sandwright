@@ -11,13 +11,20 @@ describe('spawnRun', () => {
     const bin = join(tempDir, 'fake-sandwright.js');
     await writeFile(
       bin,
-      'console.log(JSON.stringify({ cwd: process.cwd(), argv: process.argv.slice(2), lock: process.env.SANDWRIGHT_START_LOCK }));\n',
+      'console.log(JSON.stringify({ cwd: process.cwd(), argv: process.argv.slice(2), lock: process.env.SANDWRIGHT_START_LOCK, lineage: process.env.SANDWRIGHT_LINEAGE }));\n',
     );
     const logPath = join(tempDir, 'logs', 'retry.log');
 
     const startLock = join(tempDir, 'control', 'a.starting');
 
-    const pid = await spawnRun({ repo: tempDir, argv: ['run', 'a.md'], logPath, startLock, bin });
+    const pid = await spawnRun({
+      repo: tempDir,
+      argv: ['run', 'a.md'],
+      logPath,
+      startLock,
+      lineage: { kind: 'continue', runId: 'sandwright-a-20261205-0930' },
+      bin,
+    });
 
     expect(pid).toBeGreaterThan(0);
     await vi.waitFor(
@@ -26,9 +33,11 @@ describe('spawnRun', () => {
           cwd: string;
           argv: string[];
           lock: string;
+          lineage: string;
         };
         expect(output.argv).toEqual(['run', 'a.md']);
         expect(output.lock).toBe(startLock);
+        expect(output.lineage).toBe('continue:sandwright-a-20261205-0930');
         expect(output.cwd).toContain('sandwright-');
       },
       { timeout: 10_000, interval: 50 },

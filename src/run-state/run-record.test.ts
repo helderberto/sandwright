@@ -25,7 +25,14 @@ const job: Pick<
 
 const queued = queuedRecord({
   job,
-  run: { batchId: '20261205-0930', pid: 4242, now: '2026-12-05T09:30:00.000Z' },
+  run: {
+    batchId: '20261205-0930',
+    pid: 4242,
+    now: '2026-12-05T09:30:00.000Z',
+    base: { branch: 'main', sha: 'abc123' },
+    batch: { position: 2, size: 8, merge: false, budgetEndsAt: null },
+    lineage: null,
+  },
 });
 const running = startedRecord({ record: queued, now: '2026-12-05T09:31:00.000Z' });
 const finishedAt = '2026-12-05T10:00:00.000Z';
@@ -58,16 +65,36 @@ describe('queuedRecord', () => {
       prUrl: null,
       logPath: '/home/me/.local/state/sandwright/logs/fix-login-20261205-0930.log',
       pid: 4242,
+      issueUrl: null,
+      base: { branch: 'main', sha: 'abc123' },
+      batch: { position: 2, size: 8, merge: false, budgetEndsAt: null },
+      lineage: null,
+      usage: null,
     });
   });
 
   it('leaves the brief empty for an issue, whose prompt sandwright writes itself', () => {
     const record = queuedRecord({
-      job: { ...job, issue: { number: 42, title: 'Sort' } },
-      run: { batchId: 's', pid: 1, now: '2026-12-05T09:30:00.000Z' },
+      job: {
+        ...job,
+        issue: { number: 42, title: 'Sort', url: 'https://github.com/me/app/issues/42' },
+      },
+      run: {
+        batchId: 's',
+        pid: 1,
+        now: '2026-12-05T09:30:00.000Z',
+        base: null,
+        batch: null,
+        lineage: { kind: 'retry', runId: 'sandwright-42-sort-20261204-0930' },
+      },
     });
 
-    expect(record).toMatchObject({ brief: '', issue: { number: 42, title: 'Sort' } });
+    expect(record).toMatchObject({
+      brief: '',
+      issue: { number: 42, title: 'Sort' },
+      issueUrl: 'https://github.com/me/app/issues/42',
+      lineage: { kind: 'retry', runId: 'sandwright-42-sort-20261204-0930' },
+    });
   });
 });
 
@@ -88,6 +115,16 @@ describe('finishedRecord', () => {
       error: null,
       finishedAt,
     });
+  });
+
+  it('keeps the tokens the agent reported', () => {
+    const usage = { inputTokens: 1200, outputTokens: 300 };
+
+    expect(finish({ commits: 1, completed: true, usage })).toMatchObject({ usage });
+  });
+
+  it('keeps no usage when the agent reported none', () => {
+    expect(finish({ commits: 1, completed: true })).toMatchObject({ usage: null });
   });
 
   it('is incomplete when the agent ran out of iterations', () => {

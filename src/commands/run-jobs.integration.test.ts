@@ -38,7 +38,14 @@ const itemFor = (name: string) => ({
   job: job(name),
   record: queuedRecord({
     job: job(name),
-    run: { batchId: '20261205-0930', pid: 4242, now: since },
+    run: {
+      batchId: '20261205-0930',
+      pid: 4242,
+      now: since,
+      base: null,
+      batch: null,
+      lineage: null,
+    },
   }),
 });
 

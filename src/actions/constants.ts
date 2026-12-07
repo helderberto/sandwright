@@ -30,3 +30,6 @@ export const START_LOCK_MAX_AGE_MS = 2 * 60 * 1000;
 
 // How the starting action tells the run it spawns which lock to release.
 export const START_LOCK_ENV = 'SANDWRIGHT_START_LOCK';
+
+// How a retry or continue tells the run it spawns which run it comes from.
+export const LINEAGE_ENV = 'SANDWRIGHT_LINEAGE';

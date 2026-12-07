@@ -10,6 +10,7 @@ describe('routeRequest', () => {
     ['/api/events', { kind: 'events' }],
     ['/api/runs/sandwright-fix-1/log', { kind: 'log', id: 'sandwright-fix-1', lines: 200 }],
     ['/api/runs/sandwright-fix-1/log?lines=50', { kind: 'log', id: 'sandwright-fix-1', lines: 50 }],
+    ['/api/runs/sandwright-fix-1/work', { kind: 'work', id: 'sandwright-fix-1' }],
     ['/', { kind: 'static', pathname: '/' }],
     ['/assets/app.js', { kind: 'static', pathname: '/assets/app.js' }],
     ['/runs/abc', { kind: 'static', pathname: '/runs/abc' }],
@@ -24,14 +25,18 @@ describe('routeRequest', () => {
     '/api/runs/..%2Fetc/log',
     '/api/runs/%2e%2e/log',
     '/api/runs/a%20b/log',
+    '/api/runs/..%2Fetc/work',
+    '/api/runs/sandwright-fix-1/diff',
   ])('finds nothing at %s', (url) => {
     expect(get(url)).toEqual({ kind: 'notFound' });
   });
 
-  it('allows only GET', () => {
-    expect(routeRequest({ method: 'POST', url: '/api/runs' })).toEqual({
-      kind: 'methodNotAllowed',
-    });
+  it.each(['POST', 'PUT', 'PATCH', 'DELETE'])('refuses %s, on every route', (method) => {
+    ['/api/runs', '/api/runs/sandwright-fix-1/work', '/api/runs/sandwright-fix-1/log'].forEach(
+      (url) => {
+        expect(routeRequest({ method, url })).toEqual({ kind: 'methodNotAllowed' });
+      },
+    );
   });
 
   it.each([undefined, 'http://evil.example/api/runs', '/%E0%A4%A', '/a%00b'])(

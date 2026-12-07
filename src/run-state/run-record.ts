@@ -1,4 +1,13 @@
-import { redact, RUN_STATUS, type Job, type Outcome, type RunRecord } from '#/shared';
+import {
+  redact,
+  RUN_STATUS,
+  type Job,
+  type Outcome,
+  type RunBase,
+  type RunBatch,
+  type RunLineage,
+  type RunRecord,
+} from '#/shared';
 
 type RecordedJob = Pick<
   Job,
@@ -17,7 +26,14 @@ export const queuedRecord = ({
   run,
 }: {
   job: RecordedJob;
-  run: { batchId: string; pid: number; now: string };
+  run: {
+    batchId: string;
+    pid: number;
+    now: string;
+    base: RunBase | null;
+    batch: RunBatch | null;
+    lineage: RunLineage | null;
+  };
 }): RunRecord => ({
   id: runId(job.branch),
   batchId: run.batchId,
@@ -38,6 +54,11 @@ export const queuedRecord = ({
   prUrl: null,
   logPath: job.logPath,
   pid: run.pid,
+  issueUrl: job.issue?.url ?? null,
+  base: run.base,
+  batch: run.batch,
+  lineage: run.lineage,
+  usage: null,
 });
 
 export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord => ({
@@ -72,6 +93,7 @@ export const finishedRecord = ({
   finishedAt: now,
   commits: outcome instanceof Error ? null : outcome.commits,
   error: outcome instanceof Error ? errorText(outcome) : null,
+  usage: outcome instanceof Error ? record.usage : (outcome.usage ?? null),
 });
 
 export const publishedRecord = ({

@@ -29,6 +29,7 @@ describe('startRun', () => {
       logPath:
         '/home/me/.local/state/sandwright/logs/retry-20261205-110203-sandwright-fix-login-20261205-0930.log',
       startLock: lock,
+      lineage: { kind: 'retry', runId: 'sandwright-fix-login-20261205-0930' },
     });
     expect(fakes.lockStart).toHaveBeenCalledWith(runRecord().id);
     expect(started).toEqual({

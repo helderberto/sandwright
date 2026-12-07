@@ -1,6 +1,14 @@
 import { makeRun } from '@/test-support/make-run';
 
-import { classifyFailure, fetchLog, fetchRuns, HttpError, logUrl, parseRunsEvent } from './api';
+import {
+  classifyFailure,
+  fetchLog,
+  fetchRuns,
+  fetchWork,
+  HttpError,
+  logUrl,
+  parseRunsEvent,
+} from './api';
 
 describe('parseRunsEvent', () => {
   it('reads the runs out of an event payload', () => {
@@ -39,6 +47,25 @@ describe('fetchLog', () => {
       'one',
       'two',
     ]);
+  });
+});
+
+describe('fetchWork', () => {
+  it("asks for the run's work and returns it", async () => {
+    const work = {
+      baseBranch: 'main',
+      commits: [{ sha: 'a1b2c3d', subject: 'feat: a' }],
+      files: 1,
+      added: 2,
+      removed: 0,
+    };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ work }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(fetchWork({ id: 'a b', signal: new AbortController().signal })).resolves.toEqual(
+      work,
+    );
+    expect(fetchMock).toHaveBeenCalledWith('/api/runs/a%20b/work', expect.anything());
   });
 });
 

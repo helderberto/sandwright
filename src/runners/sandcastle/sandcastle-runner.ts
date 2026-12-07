@@ -6,6 +6,7 @@ import type { Job, Runner, SandboxKind } from '#/shared';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
 import { runWithChecks } from './run-with-checks.ts';
+import { sumUsage } from './sum-usage.ts';
 
 export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<
   SandboxKind,
@@ -133,6 +134,7 @@ const runChecked = async ({
             iterations: result.iterations.length,
             commits: result.commits.length,
             completed: result.completionSignal !== undefined,
+            usage: sumUsage(result.iterations),
           };
         },
         exec: async (command) => {
@@ -167,5 +169,9 @@ export const createSandcastleRunner =
       sandbox,
       signal,
     });
-    return { commits: result.commits.length, completed: result.completionSignal !== undefined };
+    return {
+      commits: result.commits.length,
+      completed: result.completionSignal !== undefined,
+      usage: sumUsage(result.iterations),
+    };
   };

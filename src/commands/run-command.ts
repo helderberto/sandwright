@@ -1,22 +1,17 @@
 import { execFile } from 'node:child_process';
 import { styleText } from 'node:util';
-import { holdStartLock, startLockFromEnv } from '#/actions';
+import { holdStartLock, lineageFromEnv, startLockFromEnv } from '#/actions';
 import { checkCopyPaths, findBriefs, loadConfig, resolvePlan } from '#/config';
 import { DOCTOR_HINT, isSetupError } from '#/doctor';
 import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
-import {
-  createSaveRecord,
-  pruneRunRecords,
-  publishedRecord,
-  queuedRecord,
-  type TrackedRun,
-} from '#/run-state';
+import { createSaveRecord, pruneRunRecords, publishedRecord, type TrackedRun } from '#/run-state';
 import { createSandcastleAsker, createSandcastleRunner } from '#/runners';
 import { formatSummary } from '#/summary';
 import { enterSandboxEnv, prepareAgents } from './agent-setup.ts';
+import { batchRecords, readBase } from './batch-records.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { planJobs } from './plan-jobs.ts';
 import { publishReports } from './publish-reports.ts';
@@ -83,7 +78,16 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     return 0;
   }
   const run = { batchId: stamp, pid: process.pid, now: new Date().toISOString() };
-  const items = jobs.map((job) => ({ job, record: queuedRecord({ job, run }) }));
+  const items = batchRecords({
+    jobs,
+    run: {
+      ...run,
+      base: await readBase(tools.git),
+      merge: plan.merge,
+      budgetMs: plan.budgetMs,
+      lineage: lineageFromEnv(process.env),
+    },
+  });
   stopOnCtrlC({
     controller,
     records: { dir: MACHINE_PATHS.runsDir, ids: items.map(({ record }) => record.id) },

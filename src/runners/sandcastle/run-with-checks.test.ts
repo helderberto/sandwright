@@ -3,6 +3,7 @@ import {
   failedChecksPrompt,
   runWithChecks,
   type CheckSession,
+  type Pass,
 } from './run-with-checks.ts';
 
 const TASK = 'Add a Development section to the README. Print <promise>COMPLETE</promise>.';
@@ -12,7 +13,7 @@ const scriptedSession = ({
   passes,
   checks,
 }: {
-  passes: readonly { iterations: number; commits: number; completed: boolean }[];
+  passes: readonly Pass[];
   checks: readonly { exitCode: number; output: string }[];
 }) => {
   const run = passes.reduce(
@@ -50,6 +51,28 @@ describe('runWithChecks', () => {
       prompt: checksPrompt({ task: TASK, checks: ['npm test', 'npm run lint'] }),
       maxIterations: 5,
     });
+  });
+
+  it('adds up the tokens each pass reported', async () => {
+    const session = scriptedSession({
+      passes: [
+        { iterations: 2, commits: 1, completed: true, usage: { inputTokens: 10, outputTokens: 2 } },
+        { iterations: 1, commits: 0, completed: true },
+        { iterations: 1, commits: 1, completed: true, usage: { inputTokens: 5, outputTokens: 1 } },
+      ],
+      checks: [
+        { exitCode: 1, output: 'FAIL' },
+        { exitCode: 1, output: 'FAIL' },
+        { exitCode: 0, output: 'ok' },
+      ],
+    });
+
+    const outcome = await runWithChecks({
+      session,
+      run: { task: TASK, checks: ['npm test'], maxIterations: 5 },
+    });
+
+    expect(outcome.usage).toEqual({ inputTokens: 15, outputTokens: 3 });
   });
 
   it('runs no checks when the agent never says it is done', async () => {

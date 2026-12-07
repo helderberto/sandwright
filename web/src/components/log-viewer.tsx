@@ -1,9 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useRunLog } from '@/hooks/use-run-log';
+import { logSteps } from '@/lib/log-steps';
+import { worktreePath } from '@/lib/run-facts';
 import type { RunRecord } from '@/lib/types';
+
+import { LogStepsView } from './log-steps-view';
 
 const NEAR_BOTTOM_PX = 24;
 
@@ -19,13 +24,19 @@ export const LogViewer = ({
   const live = run.status === 'running';
   const { lines, failed } = useRunLog({ id: run.id, live });
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const [raw, setRaw] = useState(false);
+  const worktree = worktreePath(run);
+  const steps = useMemo(
+    () => (lines === null ? [] : logSteps({ lines, worktree })),
+    [lines, worktree],
+  );
 
   useEffect(() => {
     const element = scrollerRef.current;
     if (follow && element !== null) {
       element.scrollTo({ top: element.scrollHeight });
     }
-  }, [follow, lines]);
+  }, [follow, lines, raw]);
 
   return (
     <section aria-label="Log" className="flex min-h-80 flex-1 flex-col">
@@ -38,15 +49,30 @@ export const LogViewer = ({
             </span>
           )}
         </h3>
-        <label className="flex items-center gap-2 text-xs text-muted-foreground">
-          Follow
-          <Switch
-            checked={follow}
-            onCheckedChange={onFollowChange}
-            aria-label="Follow the log"
-            aria-keyshortcuts="f"
-          />
-        </label>
+        <div className="flex items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-6 px-2 text-xs aria-pressed:bg-accent"
+            aria-pressed={raw}
+            title={raw ? 'Show the readable log' : 'Show the log as written'}
+            onClick={() => {
+              setRaw(!raw);
+            }}
+          >
+            Raw
+          </Button>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+            Follow
+            <Switch
+              checked={follow}
+              onCheckedChange={onFollowChange}
+              aria-label="Follow the log"
+              aria-keyshortcuts="f"
+            />
+          </label>
+        </div>
       </div>
       <div
         ref={scrollerRef}
@@ -76,9 +102,10 @@ export const LogViewer = ({
         {lines !== null && lines.length === 0 ? (
           <p className="text-[#b3a797]">Nothing logged yet.</p>
         ) : null}
-        {lines === null ? null : (
+        {lines !== null && raw ? (
           <pre className="break-words whitespace-pre-wrap">{lines.join('\n')}</pre>
-        )}
+        ) : null}
+        {lines !== null && !raw ? <LogStepsView steps={steps} /> : null}
       </div>
     </section>
   );

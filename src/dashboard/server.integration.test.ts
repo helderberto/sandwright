@@ -58,6 +58,11 @@ const record = ({
   prUrl: null,
   logPath: join(logsDir, 'fix-login-s1.log'),
   pid: process.pid,
+  issueUrl: null,
+  base: null,
+  batch: null,
+  lineage: null,
+  usage: null,
   ...overrides,
 });
 

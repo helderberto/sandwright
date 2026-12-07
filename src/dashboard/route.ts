@@ -6,12 +6,13 @@ export type Route =
   | { readonly kind: 'runs' }
   | { readonly kind: 'events' }
   | { readonly kind: 'log'; readonly id: string; readonly lines: number }
+  | { readonly kind: 'work'; readonly id: string }
   | { readonly kind: 'static'; readonly pathname: string }
   | { readonly kind: 'notFound' }
   | { readonly kind: 'badRequest' }
   | { readonly kind: 'methodNotAllowed' };
 
-const LOG_ROUTE = /^\/api\/runs\/([^/]+)\/log$/;
+const RUN_ROUTE = /^\/api\/runs\/([^/]+)\/(log|work)$/;
 
 // A page on another site can point a name it controls at 127.0.0.1; its requests carry that name.
 export const isAllowedHost = ({
@@ -50,11 +51,14 @@ const apiRoute = (url: URL): Route => {
   if (url.pathname === '/api/events') {
     return { kind: 'events' };
   }
-  const id = decode(LOG_ROUTE.exec(url.pathname)?.[1] ?? '');
+  const [, encoded = '', resource] = RUN_ROUTE.exec(url.pathname) ?? [];
+  const id = decode(encoded);
   if (id === null || !RUN_ID_PATTERN.test(id)) {
     return { kind: 'notFound' };
   }
-  return { kind: 'log', id, lines: lineCount(url.searchParams.get('lines')) };
+  return resource === 'work'
+    ? { kind: 'work', id }
+    : { kind: 'log', id, lines: lineCount(url.searchParams.get('lines')) };
 };
 
 export const routeRequest = ({

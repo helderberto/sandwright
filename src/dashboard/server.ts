@@ -14,6 +14,7 @@ import {
 } from './constants.ts';
 import { streamRuns } from './events.ts';
 import { readRunLog } from './read-run-log.ts';
+import { serveWork } from './serve-work.ts';
 import { isAllowedHost, routeRequest } from './route.ts';
 import { fileSize, sendAuth, sendError, sendFile, sendJson } from './respond.ts';
 import { INDEX_FILE, isAppRoute, staticPath } from './static-file.ts';
@@ -138,6 +139,8 @@ const handle = async ({
       return sendJson({ res, status: 200, body: { runs: await readRuns() } });
     case 'log':
       return serveLog({ res, options, route });
+    case 'work':
+      return serveWork({ res, options, id: route.id });
     case 'events': {
       const closed = new AbortController();
       req.once('close', () => closed.abort());
