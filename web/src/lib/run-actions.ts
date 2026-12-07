@@ -10,7 +10,7 @@ export type ResolveRuns = (ids: readonly string[], reason: string | null) => Pro
 export type ActOnRun = (request: ActionRequest) => Promise<ActionOutcome>;
 
 export interface BulkRequest {
-  readonly action: 'retry' | 'discard';
+  readonly action: 'continue' | 'retry' | 'discard';
   readonly ids: readonly string[];
 }
 
@@ -95,6 +95,7 @@ export const createAct = ({
       };
 
 const BULK = {
+  continue: { done: 'Continued', body: {} },
   retry: { done: 'Retried', body: {} },
   // The count was confirmed before: each discard goes through without a preview.
   discard: { done: 'Discarded', body: { confirm: true } },

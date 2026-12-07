@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 
@@ -7,10 +7,13 @@ export const ConfirmAction = ({
   label,
   question,
   onConfirm,
+  detail = null,
 }: {
   readonly label: string;
   readonly question: string;
   readonly onConfirm: () => Promise<void>;
+  // What it acts on, under the question.
+  readonly detail?: ReactNode;
 }) => {
   const id = useId();
   const [asking, setAsking] = useState(false);
@@ -20,6 +23,7 @@ export const ConfirmAction = ({
       <span id={id} className="text-sm">
         {question}
       </span>
+      {detail}
       <Button
         size="sm"
         variant="default"

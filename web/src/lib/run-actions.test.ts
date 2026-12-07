@@ -174,6 +174,20 @@ describe('createBulk', () => {
     expect(show).toHaveBeenCalledWith([{ kind: 'success', text: 'Retried 2 runs.' }]);
   });
 
+  it('continues each run, and sums up', async () => {
+    const fetchMock = vi.fn(async () => reply({ ok: true, message: 'Continuing' }));
+    vi.stubGlobal('fetch', fetchMock);
+    const show = vi.fn();
+
+    await createBulk({ token: TOKEN, show })?.({ action: 'continue', ids: ['a', 'b'] });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/runs/b/continue',
+      expect.objectContaining({ body: '{}' }),
+    );
+    expect(show).toHaveBeenCalledWith([{ kind: 'success', text: 'Continued 2 runs.' }]);
+  });
+
   it('discards each run for good: the count was confirmed', async () => {
     const fetchMock = vi.fn(async () => reply({ ok: true, message: 'Deleted' }));
     vi.stubGlobal('fetch', fetchMock);
