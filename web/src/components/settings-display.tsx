@@ -1,8 +1,14 @@
 import type { Display } from '@/hooks/use-display-settings';
+import type { PageSizeSetting } from '@/hooks/use-run-pages';
+import { PAGE_SIZES, parsePageSize } from '@/lib/page-runs';
 
 import { ChoiceField, SettingsGroup, SwitchField } from './settings-controls';
 
-export const SettingsDisplay = ({ display, changeDisplay }: Display) => (
+export const SettingsDisplay = ({
+  display,
+  changeDisplay,
+  pageSize,
+}: Display & { readonly pageSize: PageSizeSetting }) => (
   <SettingsGroup title="Display">
     <ChoiceField
       legend="Density"
@@ -24,6 +30,14 @@ export const SettingsDisplay = ({ display, changeDisplay }: Display) => (
       ]}
       onChange={(times) => {
         changeDisplay({ times });
+      }}
+    />
+    <ChoiceField
+      legend="Runs per page"
+      value={String(pageSize.size)}
+      choices={PAGE_SIZES.map((size) => ({ value: String(size), label: size }))}
+      onChange={(value) => {
+        pageSize.setSize(parsePageSize(value));
       }}
     />
     <SwitchField

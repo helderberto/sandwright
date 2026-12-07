@@ -136,6 +136,21 @@ describe('settings view', () => {
       expect(screen.getByText('dark-mode.md')).toBeInTheDocument();
     });
 
+    it('sets the runs per page, in the header menu too, and keeps it across a reload', async () => {
+      const { user, unmount } = render(<App />);
+
+      await user.click(group('Display').getByRole('radio', { name: '200' }));
+      await user.click(screen.getByRole('button', { name: /^Appearance:/ }));
+      expect(screen.getByRole('menuitemradio', { name: '200' })).toHaveAttribute(
+        'aria-checked',
+        'true',
+      );
+      await user.keyboard('{Escape}');
+
+      reload(unmount);
+      expect(group('Display').getByRole('radio', { name: '200' })).toBeChecked();
+    });
+
     it('keeps live updates paused across a reload', async () => {
       const { user, unmount } = render(<App />);
 

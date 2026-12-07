@@ -2,6 +2,7 @@ import { ArrowLeftIcon } from 'lucide-react';
 
 import type { Display } from '@/hooks/use-display-settings';
 import type { LiveRuns } from '@/hooks/use-live-runs';
+import type { PageSizeSetting } from '@/hooks/use-run-pages';
 import type { NotificationSettings } from '@/hooks/use-notification-settings';
 import { followLink } from '@/hooks/use-page';
 import type { Connection } from '@/hooks/use-runs';
@@ -24,6 +25,7 @@ export interface SettingsProps {
   readonly receivedAt: number | null;
   readonly notifications: NotificationSettings;
   readonly display: Display;
+  readonly pageSize: PageSizeSetting;
   readonly health: HealthPayload | null;
   readonly machine: MachinePayload;
   readonly lan: boolean;
@@ -47,7 +49,7 @@ export const SettingsView = (props: SettingsProps) => (
     />
     <SettingsLive live={props.live} connection={props.connection} receivedAt={props.receivedAt} />
     <SettingsNotifications settings={props.notifications} />
-    <SettingsDisplay {...props.display} />
+    <SettingsDisplay {...props.display} pageSize={props.pageSize} />
     <SettingsAbout health={props.health} machine={props.machine} lan={props.lan} />
   </main>
 );

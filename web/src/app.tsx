@@ -55,6 +55,7 @@ export const App = () => {
             connection={connection}
             receivedAt={receivedAt}
             notifications={notifications}
+            pageSize={pageSize}
             display={display}
             health={health}
             machine={rail.machine}
