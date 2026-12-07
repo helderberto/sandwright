@@ -1,1 +1,0 @@
-Pin a project to keep it at the top of the projects rail, with the pin button on its card. This browser keeps the pins. `[` and `]` step to the previous and next project, in the rail's order, and `0` selects all projects. Press `?` for the list. See [The projects rail](./docs/dashboard.md#the-projects-rail).

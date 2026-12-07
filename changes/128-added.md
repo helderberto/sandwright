@@ -1,1 +1,0 @@
-The dashboard shows long run histories in pages: the newest 50 finished runs, then 50 more with **Show more**. Running, queued and needs-attention runs always show, and search still finds every run. The display menu sets the page size to 50, 100, 200 or 500.
