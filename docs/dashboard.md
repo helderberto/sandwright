@@ -7,6 +7,8 @@ sandwright dashboard              # http://localhost:4477
 sandwright dashboard --port 8080  # another port
 sandwright dashboard --lan        # also open it on your phone, on the same Wi-Fi
 sandwright dashboard --watch      # restart by itself after you update sandwright
+sandwright dashboard pair         # pair your phone with a one-time code
+sandwright dashboard devices      # list paired devices; devices revoke <name|id> ends one
 ```
 
 It publishes a run only when you approve it over its reviewer. On this machine only, it can stop, retry, continue, discard, resolve and approve runs, through the same code as the commands. You can open it before, during or after a batch, in another terminal. Build its page once with `npm run dashboard:build` in the sandwright folder, and again after each update.
@@ -35,7 +37,7 @@ It publishes a run only when you approve it over its reviewer. On this machine o
     | Stopped or interrupted | `sandwright continue <id>` |
 
   - **Actions**, the ones the run allows now, as `allowedActions` lists: **Stop** and **Stop batch** for a queued or running run, **Retry**, **Continue** with 10 more passes, **Discard**, and **Approve anyway** for an issue run whose review did not pass. Discard takes two steps: the first lists the commits that would be lost and deletes nothing, and **Discard for good** deletes the branch, any leftover worktree and the run record. Remote branches and pull requests are never touched.
-  - **For the next pass**, for a run that **Continue** allows: a note box. **Continue with note** does what `sandwright continue <id> --note "…"` does: it continues the run with 10 more passes, and the next pass reads the note once. It's not a chat. The note can't be empty or longer than 2000 characters. Below the heading are the notes already sent to the run and its earlier tries, oldest first. The box goes through the write guard, so LAN mode hides it.
+  - **For the next pass**, for a run that **Continue** allows: a note box. **Continue with note** does what `sandwright continue <id> --note "…"` does: it continues the run with 10 more passes, and the next pass reads the note once. It's not a chat. The note can't be empty or longer than 2000 characters. Below the heading are the notes already sent to the run and its earlier tries, oldest first. The box goes through the write guard, so a paired device's page hides it.
   - **Resolve**, for a run that needs attention, with an optional reason, such as `fixed in 0.10.1`. The run leaves Needs attention and keeps its branch, as with `sandwright resolve`.
   - **Copy for Claude** copies one block to paste into Claude Code: the run id, the task, the repo, the branch, the error, the failed check if any, the last 80 log lines, the log path and the suggested commands. Secrets are masked as in the logs.
   - **Attempts**: every run of its task, newest first, each with its outcome, time, commits and pull request. A click opens that run's drawer. For a superseded run, what replaced it. [Needs attention](#needs-attention) explains both.
@@ -51,9 +53,9 @@ It publishes a run only when you approve it over its reviewer. On this machine o
   - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read. A finished run has no Follow switch, and one with no log says "No log: the run failed before its agent started".
 - **Needs attention rows act in one click.** Each row's recommended step is a button: **Continue**, **Retry** or **Resolve**, whichever [its error's action](#what-an-error-means) leads to. A run with no error retries if it failed, and continues otherwise. The **⋯** menu beside it holds the run's other allowed actions. Continue, Retry and Resolve act at once. **Discard** asks to confirm, then deletes without listing the commits first. The run leaves the list as soon as its action starts. If the action fails, the run comes back with the reason under its button.
 - **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error's cause and action, the raw error behind **Details**. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Continue all** or **Retry all**, whichever the group's error recommends, **Resolve all** and **Discard all** act on every run of the group that allows it, after you confirm the count, as in "Retry 3 runs?". Continue all and Retry all list the runs in their confirm. Resolve all takes one optional reason. Discard all deletes without listing the commits first.
-- **Triage mode steps through Needs attention one run at a time.** Press `t` on Needs attention, or **Triage** above its list. Each run shows on one screen: why it stopped and the recommended step, the reviewer's findings, the last 20 log lines, the files changed, and a note for the next pass. `c` continues, with the note if you typed one, `r` retries, `e` resolves, and `x` discards after you confirm. `n` skips to the next run, and `p` goes back. Buttons do the same, and on a phone triage fills the screen. After each action the next run opens, with a counter such as "3 of 10". When none are left, it says so and offers to go back. `Esc` leaves. Without the write guard, as on the LAN, triage shows the runs but no actions.
+- **Triage mode steps through Needs attention one run at a time.** Press `t` on Needs attention, or **Triage** above its list. Each run shows on one screen: why it stopped and the recommended step, the reviewer's findings, the last 20 log lines, the files changed, and a note for the next pass. `c` continues, with the note if you typed one, `r` retries, `e` resolves, and `x` discards after you confirm. `n` skips to the next run, and `p` goes back. Buttons do the same, and on a phone triage fills the screen. After each action the next run opens, with a counter such as "3 of 10". When none are left, it says so and offers to go back. `Esc` leaves. Without the write guard, as on a paired phone, triage shows the runs but no actions.
 - **Each action shows its result** in a toast at the bottom right. A refusal, such as resolving a run that's already resolved, shows its reason and stays until you dismiss it. A Resolve from a row's button offers **Undo** while its toast shows, for 5 seconds.
-- **All of these go through the write guard**, as the drawer's actions do, so LAN mode hides them.
+- **All of these go through the write guard**, as the drawer's actions do, so a paired device's page hides them.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/screenshots/dashboard-drawer-dark.png">
@@ -173,7 +175,7 @@ Hover or focus a card to show its actions button. Right-clicking the card, or pr
 | **Stop batch** | stops the project's newest live batch after you confirm, as `sandwright stop --batch` does | while a batch runs |
 | **Resolve n stale runs** | resolves its runs that have needed attention for over 24 hours since they ended, after a confirm that lists them | when it has any |
 
-Stop batch and Resolve go through the write guard, as the run actions do, so LAN mode hides them. You still start a batch from the terminal.
+Stop batch and Resolve go through the write guard, as the run actions do, so a paired device's page hides them. You still start a batch from the terminal.
 
 **Add a project**, at the foot of the rail, lists the steps to add another repo, each with a copy button: `cd <repo> && sandwright init`, then label its issues `agent-ready`, as in `gh issue edit <number> --add-label agent-ready`.
 
@@ -293,7 +295,7 @@ One function decides it: `triageRuns`, in `src/shared/`. The summary, the tab co
 
 ### Settings
 
-The gear in the header opens **Settings**, at `/settings`. The browser keeps each setting, and each applies at once. Nothing here writes to sandwright's config or touches a run: the view only sends `GET` requests.
+The gear in the header opens **Settings**, at `/settings`. The browser keeps each setting, and each applies at once. Nothing here writes to sandwright's config or touches a run. Only Devices sends anything but `GET`, and only on this machine.
 
 | Group | Holds |
 |---|---|
@@ -302,7 +304,8 @@ The gear in the header opens **Settings**, at `/settings`. The browser keeps eac
 | **Notifications** | when a run needs attention, when runs finish or a batch ends, and the chime. The browser asks for permission when you turn the first one on |
 | **Display** | density, comfortable or compact; times, relative such as "5m ago" or absolute; runs per page; and whether finished batches start collapsed |
 | **Install** | **Install app**, when the browser offers it, or on iOS how to add it to the Home Screen. See [Install it as an app](#install-it-as-an-app) |
-| **About** | the running and installed versions, whether the dashboard is local or on the LAN, the machine's `maxAgents` and run defaults, and each project's run defaults, with the file to edit for each |
+| **Devices** | on this machine only: **Pair a phone**, and each paired device with when it paired and was last seen, and **Revoke**. See [On your phone](#on-your-phone) |
+| **About** | the running and installed versions, whether this page is this machine or another device, the machine's `maxAgents` and run defaults, and each project's run defaults, with the file to edit for each |
 
 While live updates are paused, notifications and the tab's title still follow the runs as they change.
 
@@ -347,7 +350,7 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 | `C` | continue it |
 | `x` | resolve it, with no reason |
 
-The run action keys act only when the run allows the action, and not in LAN mode. They don't ask first. Discard has no key: it takes the drawer's two steps.
+The run action keys act only when the run allows the action, and not on a paired device. They don't ask first. Discard has no key: it takes the drawer's two steps.
 
 In triage mode, the keys are its own: `c` continue, `r` retry, `e` resolve, `x` discard, `n` next run, `p` previous run, `Esc` leave. The other shortcuts wait until you leave.
 
@@ -392,32 +395,48 @@ To update:
 
 1. Pull sandwright and run `npm install`.
 2. Run `npm run dashboard:build`.
-3. Restart the dashboard: Ctrl-C, then `sandwright dashboard` again. With `--lan`, that makes a new token, so reopen the new link on your phone.
+3. Restart the dashboard: Ctrl-C, then `sandwright dashboard` again. Paired phones stay paired.
 
 With `--watch`, step 3 happens by itself. The dashboard checks every two seconds whether the installed version or `web/dist` changed, and restarts on the same port.
 
-With `--lan` it keeps the same token, so open pages reconnect on their own, your phone's included. Without `--watch`, nothing restarts by itself.
+Open pages reconnect on their own, your phone's included. Without `--watch`, nothing restarts by itself.
 
 ### On your phone
 
-`sandwright dashboard --lan` prints one link for this machine and one for each name your phone can reach it by:
+`sandwright dashboard --lan` listens on your network too, and prints the addresses your phone can reach it by:
 
 ```text
-Dashboard (this machine): http://localhost:4477/?token=…
-On your phone (same Wi-Fi): http://my-mac.local:4477/?token=…
-                            http://192.168.1.20:4477/?token=…
+Dashboard (this machine): http://localhost:4477/
+On your phone (same Wi-Fi): http://my-mac.local:4477/
+On your phone (same Wi-Fi): http://192.168.1.20:4477/
 ```
 
-Open the `.local` link, or the IP one if your phone doesn't find `.local` names. The layout fits a phone, down to 390 pixels wide: runs stack, and a run opens full width.
+These links carry no key. A phone gets in by pairing once:
+
+1. On the machine, run `sandwright dashboard pair`, or open [Settings](#settings) and choose **Pair a phone**. It shows a six-digit code, such as `482-913`, and a QR code.
+2. On the phone, scan the QR code, or open the `.local` address and type the code. Use the IP address if your phone doesn't find `.local` names.
+3. The phone shows **Pair this device**, with the code filled in and a name for the device. Tap **Pair**.
+
+The code works once, for 5 minutes, and only while its pairing window is open. Five wrong codes close the window: open a new one for a new code. `sandwright dashboard pair` keeps its window open until the phone pairs, the code expires, or you press Ctrl-C. The QR code holds the address and the code, never a key that lasts.
+
+Each paired device gets its own session for 30 days, kept in a cookie. Restarts don't end it. When it expires, or you revoke it, the phone shows **Pair this device** again.
+
+```bash
+sandwright dashboard devices              # each paired device: name, id, paired, last seen
+sandwright dashboard devices --json       # the same, for scripts
+sandwright dashboard devices revoke iPhone   # end one device's session, by name or id
+```
+
+Settings on the machine lists the same devices, with **Revoke**. Revoking ends that session at once, the open page's live updates included. The first time, macOS may ask whether to allow incoming connections for `node`.
+
+The layout fits a phone, down to 390 pixels wide: runs stack, and a run opens full width.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/screenshots/dashboard-phone-dark.png">
   <img alt="The dashboard on a phone: the plan limit banner, the summary in two columns, the tabs, the Project menu and search, then the first batch's runs" src="./assets/screenshots/dashboard-phone-light.png" width="390">
 </picture>
 
-Each start makes a new token, so old links stop working. A restart by `--watch` keeps it. A page opened without a valid link shows "Open the link sandwright printed in the terminal". The first time, macOS may ask whether to allow incoming connections for `node`.
-
-Anyone on the network with the link can see run names, branches and logs. Use it on a network you trust, and don't share the link. They still can't start, stop, publish or resolve a run: in LAN mode the dashboard only reads.
+A paired device sees run names, branches and logs, over plain HTTP. It can't start, stop, publish or resolve a run: only this machine writes. Use `--lan` on a network you trust.
 
 ### Install it as an app
 
@@ -443,7 +462,7 @@ Browsers run a service worker only on HTTPS or on `localhost`. `--lan` serves pl
 - Safari on iOS adds it to the Home Screen the same way, with the same limits.
 - Notifications may stay off, as in a tab.
 
-Each `--lan` start makes a new token, so after a restart reopen the new link before adding the app again. A restart by `--watch` keeps the token, and the app keeps working.
+A restart keeps your phone paired, so the app keeps working.
 
 ## Accessibility
 
@@ -501,6 +520,10 @@ flowchart LR
 | `POST /api/runs/<id>/retry` | body `{}`: the same answers, with the new run's `pid` and `logPath` |
 | `POST /api/runs/<id>/continue` | body `{ "iterations": 10 }` or `{}`, up to 100: the same answers as retry |
 | `POST /api/runs/<id>/discard` | body `{ "confirm": true }` deletes. Without it, a preview: `{ "ok": true, "applied": false, "commits": ["a1b2c3d Add login"], "message" }` |
+| `POST /api/pair` | body `{ "code": "482-913", "name": "iPhone" }`: a 200 with the session cookie, a 401 for a wrong code, or a 410 when no window is open. Open to other devices |
+| `POST /api/pairing` | body `{}`: opens a pairing window, `{ "code", "links", "qr", "expiresAt" }`, with the QR code as SVG. This machine only, and only with `--lan` |
+| `GET /api/devices` | `{ "lan": true, "devices": [{ "id", "name", "pairedAt", "lastSeenAt" }] }`. This machine only |
+| `POST /api/devices/<id>/revoke` | body `{}`: `{ "ok": true, "name" }`, or a 404. This machine only |
 | `POST /api/runs/<id>/approve` | body `{}`: opens the pull request of a run whose review did not pass, and resolves it. The same answers as resolve |
 
 A `POST` must pass the write guard below. Any other method gets a 405.
@@ -509,7 +532,7 @@ A `POST` must pass the write guard below. Any other method gets a 405.
 
 - **Local by default.** The server listens on `127.0.0.1` only, and answers only requests addressed to `localhost` or `127.0.0.1` on its port. A website that points its own name at your machine gets a 403.
 - **Writes behind a guard.** It publishes only a run you approve over its reviewer. It can stop, retry, continue, discard, resolve, unresolve and approve runs, through the same code as the commands, and only when each request passes every check:
-  - It's a `POST`, and the dashboard isn't in LAN mode. With `--lan`, every write answers 403, so the phone page has no action buttons.
+  - It's a `POST` from this machine: a loopback connection addressed to `localhost` or `127.0.0.1`. A paired device's writes answer 403, so its page has no action buttons.
   - Its `Origin` is exactly `http://localhost:<port>` or `http://127.0.0.1:<port>`.
   - It carries the token made on each start, in the `X-Sandwright-CSRF` header. The server puts the token in the page it sends, so only the dashboard's own page knows it. After a restart, reload the page.
   - Its body is JSON, at most 4 KiB, with only the keys the action takes.
@@ -517,23 +540,29 @@ A `POST` must pass the write guard below. Any other method gets a 405.
 - **Strict headers.** A content security policy allows only the dashboard's own scripts, styles and connections, with no framing and no forms.
 - **The service worker** is one of the dashboard's own scripts, under `/assets/`. When the browser loads it as a worker, the server adds `Service-Worker-Allowed: /`, so it covers the whole dashboard. It changes no other header. It caches only the shell, never the page, which carries the write token, nor the API.
 - **Masked tokens.** Errors, log lines and pass prompts pass through the same redaction as the rest of sandwright, which masks the agent's tokens and common token shapes. A secret in another shape can still show, so treat logs as sensitive.
-- **LAN mode is opt-in**, behind a token made on each start:
+- **LAN mode is opt-in.** Other devices get in only with a session from pairing:
 
 ```mermaid
 sequenceDiagram
-    participant T as Terminal
+    participant T as This machine
     participant P as Phone
     participant S as Dashboard server
-    T->>T: sandwright dashboard --lan<br/>prints links with a fresh token
-    P->>S: GET /?token=…
-    S-->>P: 302 to /, Set-Cookie: sandwright_token (HttpOnly, SameSite=Strict)
-    P->>S: GET /, /api/runs, /api/events with the cookie
-    S-->>P: 200
-    P->>S: a request without the cookie or a valid token
-    S-->>P: 401
+    T->>S: sandwright dashboard pair, or Pair a phone in Settings
+    S-->>T: a six-digit code, for 5 minutes, once
+    P->>S: GET / with no session
+    S-->>P: the app, which shows Pair this device
+    P->>S: POST /api/pair with the code and a name
+    S-->>P: 200, Set-Cookie: sandwright_session (HttpOnly, SameSite=Strict, Path=/, Max-Age 30 days)
+    P->>S: GET /api/runs, /api/events with the cookie
+    S-->>P: 200, or 401 once the session expires or is revoked
 ```
 
-The link is plain HTTP, so someone reading traffic on the same network could see the token. That's why LAN mode can't write. [ADR 0009](./adr/0009-dashboard-lan-mode.md) explains that trade-off, [ADR 0008](./adr/0008-local-dashboard-server.md) why the dashboard is a separate local server, and [ADR 0014](./adr/0014-dashboard-write-guard.md) the write guard.
+  - The session token is random, and only its SHA-256 hash is stored, in `~/.local/state/sandwright/devices.json`, mode 600. The open pairing window keeps only a hash of its code, in `pairing.json` beside it. Expired sessions are removed.
+  - Without a session, another device gets the app's files, which hold no data, and a 401 from every API route but `POST /api/pair`.
+  - Pairing takes JSON only, so another site's form can't post a code. Opening a window, listing and revoking devices are this machine's alone, behind the write guard.
+  - Codes, session tokens and their hashes never reach a log, a run record or MCP.
+
+The session cookie travels in plain HTTP, so someone reading traffic on the same network could copy it. That's why a paired device can't write. [ADR 0016](./adr/0016-device-sessions-and-pairing.md) explains pairing and device sessions, [ADR 0009](./adr/0009-dashboard-lan-mode.md) the LAN trade-off, [ADR 0008](./adr/0008-local-dashboard-server.md) why the dashboard is a separate local server, and [ADR 0014](./adr/0014-dashboard-write-guard.md) the write guard.
 
 ## Work on it
 

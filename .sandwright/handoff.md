@@ -9,7 +9,7 @@
 
 ## Next
 
-1. docs/dashboard.md, changes/164-changed.md, commands docs.
+1. Nothing left but final checks (lint, typecheck, tests).
 
 ## Decisions
 
@@ -17,6 +17,8 @@
 - Store uses sync fs, so a read-check-write can't interleave between requests (no parallel wrong-code guesses).
 - Session expiry is fixed at 30 days from pairing, matching the cookie's Max-Age.
 - App shell is served to unpaired devices so the React Pair screen can load; data stays behind the session.
+
+- Docs: docs/dashboard.md (On your phone, Settings, API, Security), architecture.md, commands-and-runs.md, changes/164-changed.md.
 
 ## Tried and dropped
 
