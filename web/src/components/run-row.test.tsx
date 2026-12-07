@@ -11,7 +11,7 @@ const renderRow = (run: RunRecord) =>
   render(
     <TooltipProvider>
       <ul>
-        <RunRow run={run} now={now} last={false} selected={false} onOpen={() => {}} />
+        <RunRow run={run} now={now} last={false} selected={false} showModel onOpen={() => {}} />
       </ul>
     </TooltipProvider>,
   );

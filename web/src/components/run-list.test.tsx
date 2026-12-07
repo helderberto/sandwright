@@ -33,4 +33,16 @@ describe('RunList', () => {
       'resumed',
     );
   });
+
+  it('hides the Model column while every run shares a model', () => {
+    render(listOf([makeRun({ id: 'a' }), makeRun({ id: 'b' })]));
+
+    expect(screen.queryByText('Model')).toBeNull();
+  });
+
+  it('shows the Model column when models differ', () => {
+    render(listOf([makeRun({ id: 'a' }), makeRun({ id: 'b', model: 'claude-sonnet-5-5' })]));
+
+    expect(screen.getByText('Model')).toBeDefined();
+  });
 });
