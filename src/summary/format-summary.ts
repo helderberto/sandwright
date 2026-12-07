@@ -1,5 +1,5 @@
 import { basename } from 'node:path';
-import type { Job, Outcome } from '#/shared';
+import { explainError, type Job, type Outcome, type RunBudget } from '#/shared';
 
 export interface RunReport {
   readonly job: Pick<Job, 'brief' | 'branch' | 'issue'>;
@@ -16,12 +16,21 @@ const status = (outcome: Outcome | Error) => {
   return outcome.completed ? 'done' : 'incomplete';
 };
 
-const detail = (outcome: Outcome | Error) => {
-  if (outcome instanceof Error && outcome.name === 'TimeoutError') {
-    return 'budget exceeded';
-  }
+interface Known {
+  readonly budget: RunBudget | null;
+  readonly prUrl: string | null;
+}
+
+// A known error as its cause and action. An unknown one stays as it was raised.
+const explained = ({ error, known }: { error: Error; known: Known }) => {
+  const message = error.name === 'TimeoutError' ? 'Budget exceeded' : error.message;
+  const cause = explainError({ error: message, ...known });
+  return cause.explanation === null ? message : `${cause.title}. ${cause.action}`;
+};
+
+const detail = ({ outcome, known }: { outcome: Outcome | Error; known: Known }) => {
   if (outcome instanceof Error) {
-    return outcome.message;
+    return explained({ error: outcome, known });
   }
   const commits = `${outcome.commits} ${outcome.commits === 1 ? 'commit' : 'commits'}`;
   return outcome.failedCheck === undefined
@@ -32,28 +41,30 @@ const detail = (outcome: Outcome | Error) => {
 const label = (job: RunReport['job']) =>
   job.issue === null ? basename(job.brief) : `#${job.issue.number}`;
 
-const published = (pr: RunReport['pr']) => {
+const published = ({ pr, known }: { pr: RunReport['pr']; known: Known }) => {
   if (pr === undefined) {
     return [];
   }
-  return [pr instanceof Error ? `not published: ${pr.message}` : pr];
+  return [pr instanceof Error ? `not published: ${explained({ error: pr, known })}` : pr];
 };
 
-const merged = (merge: RunReport['merge']) => {
+const merged = ({ merge, known }: { merge: RunReport['merge']; known: Known }) => {
   if (merge === undefined) {
     return [];
   }
-  return [merge instanceof Error ? `not merged: ${merge.message}` : merge];
+  return [merge instanceof Error ? `not merged: ${explained({ error: merge, known })}` : merge];
 };
 
-export const formatSummary = (reports: readonly RunReport[]) =>
-  reports.map(({ job, outcome, pr, merge }) =>
-    [
+// budget: the batch's, so a run it stopped says how long it was and where it was set.
+export const formatSummary = (reports: readonly RunReport[], budget: RunBudget | null = null) =>
+  reports.map(({ job, outcome, pr, merge }) => {
+    const known = { budget, prUrl: typeof pr === 'string' ? pr : null };
+    return [
       status(outcome).padEnd(10),
       label(job),
       job.branch,
-      detail(outcome),
-      ...published(pr),
-      ...merged(merge),
-    ].join('  '),
-  );
+      detail({ outcome, known }),
+      ...published({ pr, known }),
+      ...merged({ merge, known }),
+    ].join('  ');
+  });

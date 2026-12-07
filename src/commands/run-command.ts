@@ -177,7 +177,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       : runItems({ items, limit: plan.parallel, since: run.now, context })
     ).finally(batch.end),
   );
-  console.log(formatSummary(reports).join('\n'));
+  console.log(formatSummary(reports, budget).join('\n'));
   if (reports.some(({ outcome }) => outcome instanceof Error && isSetupError(outcome.message))) {
     console.log(DOCTOR_HINT);
   }
