@@ -51,4 +51,4 @@ Your checks run the agent's version of your tests and scripts, so an agent can w
 
 ---
 
-Previous: [Give it tasks](./tasks.md) · Next: [Commands and runs](./commands-and-runs.md)
+Previous: [Give it tasks](./tasks.md) · Next: [Where you come in](./human-in-the-loop.md)

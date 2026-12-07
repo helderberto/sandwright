@@ -107,4 +107,4 @@ It removes each worktree with no uncommitted changes, unless a running batch is 
 
 ---
 
-Previous: [Check and merge](./check-and-merge.md) · Next: [Dashboard](./dashboard.md)
+Previous: [Where you come in](./human-in-the-loop.md) · Next: [Dashboard](./dashboard.md)

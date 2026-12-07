@@ -9,13 +9,14 @@ New here? Install sandwright and run your first task with the [Quick start](../R
 | 1 | [Concepts](./concepts.md) | learn the words, such as brief, run, batch and check, and follow a run from start to finish |
 | 2 | [Give it tasks](./tasks.md) | write briefs, and work through GitHub issues labelled `agent-ready` |
 | 3 | [Check and merge](./check-and-merge.md) | see how runs prove their work with your checks and land it, and keep a batch for review |
-| 4 | [Commands and runs](./commands-and-runs.md) | look up every command and option, and stop, retry, continue, discard or clean up a run |
-| 5 | [Dashboard](./dashboard.md) | watch runs live in a browser or on your phone, with notifications and shortcuts |
-| 6 | [Use sandwright from your coding agent](./mcp.md) | ask Claude Code or Codex about your runs, logs and diffs |
-| 7 | [Configuration](./configuration.md) | change settings, bring your skills, and choose a sandbox |
-| 8 | [Set up a project](./project-setup.md) | get a real repo installing, building and testing in the sandbox |
-| 9 | [Use sandwright with Sandcastle](./with-sandcastle.md) | move a `.sandcastle/main.ts` over, or run both |
-| 10 | [Sandbox and safety](./sandbox-and-safety.md) | know what an agent can reach, and where the walls stop |
+| 4 | [Where you come in](./human-in-the-loop.md) | see where you plan, gate and review, what needs you, and how to run several projects at once |
+| 5 | [Commands and runs](./commands-and-runs.md) | look up every command and option, and stop, retry, continue, discard or clean up a run |
+| 6 | [Dashboard](./dashboard.md) | watch runs live in a browser or on your phone, with notifications and shortcuts |
+| 7 | [Use sandwright from your coding agent](./mcp.md) | ask Claude Code or Codex about your runs, logs and diffs |
+| 8 | [Configuration](./configuration.md) | change settings, bring your skills, and choose a sandbox |
+| 9 | [Set up a project](./project-setup.md) | get a real repo installing, building and testing in the sandbox |
+| 10 | [Use sandwright with Sandcastle](./with-sandcastle.md) | move a `.sandcastle/main.ts` over, or run both |
+| 11 | [Sandbox and safety](./sandbox-and-safety.md) | know what an agent can reach, and where the walls stop |
 
 Stuck, or wondering about cost, servers or Windows? Start with the [FAQ](./faq.md), then `sandwright doctor`.
 

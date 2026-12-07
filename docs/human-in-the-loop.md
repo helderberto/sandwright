@@ -1,0 +1,103 @@
+# Where you come in
+
+You decide what gets built, set the gates it must pass, and review what comes back. Everything between those points runs without you: sandwright picks the ready tasks, runs agents in parallel sandboxes, checks their work and lands it. This page shows where your time goes, so you can run agents across several projects while doing your own work.
+
+## The flow, and your place in it
+
+You act before a batch and after it. While it runs, nothing needs you.
+
+```mermaid
+flowchart LR
+    subgraph before["Before: you"]
+        p[plan and<br/>write issues] --> g[read and label<br/>agent-ready or hitl]
+        s[set the gates:<br/>checks, CI, merge]
+        l[set the limits:<br/>parallel, budget, cap]
+    end
+    subgraph during["During: sandwright"]
+        r[pick ready issues] --> a[agents work<br/>in sandboxes]
+        a --> c{checks pass?}
+        c -- no --> a
+        c -- yes --> m[land: PR, merge]
+    end
+    subgraph after["After: you"]
+        n[needs attention:<br/>continue, retry, discard]
+        v[read what merged]
+    end
+    g --> r
+    s --> c
+    l --> r
+    a -- stuck or out of passes --> n
+    m --> v
+```
+
+## Your touchpoints
+
+| When | You | sandwright | How |
+|---|---|---|---|
+| Plan | Turn an idea into issues, each with acceptance criteria an agent can check | Nothing yet | Any way you like. Specs that split into issues work well, with blockers between them |
+| Pick the scope | Read each issue, then label it `agent-ready`, or `hitl` when a person must act first | Suggests labels. Labels only your issues and trusted authors' | `gh issue edit <n> --add-label agent-ready`, or `sandwright triage` |
+| Set the gates | Choose what work must pass before it lands | Runs the checks in the sandbox after the agent says it's done | `checks` in `.sandwright/config.json`. Required CI on your default branch. `--no-merge` to review everything |
+| Set the limits | Choose how much runs at once, and for how long | Queues runs, and stops them when time runs out | `--parallel`, `--budget`, `--daily-budget`, and `maxAgents` for the whole machine |
+| Start | Start a batch, or a watch that keeps going | Picks every open `agent-ready` issue whose blockers are closed | `sandwright run --issues`, or `sandwright run --issues --watch` |
+| While it runs | Nothing. Look in when you want | Works, retries failed checks, lands what passes | `sandwright dashboard`, with notifications on |
+| Held for you | Decide what happens to a run that stopped short | Keeps its branch, and says why | See [What needs you](#what-needs-you) |
+| Review | Read what merged, and undo what shouldn't have | Merged each run as one squash commit | The pull requests. `git revert <sha>` undoes one run |
+
+Picking the scope and setting the gates decide quality. An issue's text becomes the agent's instructions, so a vague issue gets vague work. Your checks are the only gate before a merge, unless you add required CI.
+
+## What needs you
+
+These are the runs that stop and wait. Everything else either landed or is still working.
+
+| What you see | Usual cause | Your move |
+|---|---|---|
+| Incomplete | It used every pass, often on a check that kept failing | Read the end of the log. Fix the issue's text, then `sandwright retry <id>`. Or `sandwright continue <id>` for more passes on the same branch |
+| Failed | The sandbox, setup or the agent errored | `sandwright doctor`, fix the cause, then `sandwright retry <id>` |
+| Stopped | The budget ran out, or you stopped it | `sandwright continue <id>` to pick up from its branch |
+| Interrupted | Its process died, such as when the machine slept | `sandwright continue <id>` |
+| Done, "not published" | Its branch changes `.github/` or adds something shaped like a secret | Read the branch, then push it and open the pull request yourself |
+| A pull request left open | It conflicts with something that merged first | `sandwright run --pr <n>` brings it up to date and tries again |
+| Work you don't want | Any of the above | `sandwright discard <id>` removes its branch and worktree |
+
+A run "not published" shows as done, so the dashboard doesn't count it as needing attention yet ([#76](https://github.com/helderberto/sandwright/issues/76)). Check the summary, or `sandwright runs`, for its reason.
+
+## Run several projects at once
+
+Your attention is the scarce part, so spend it at the edges of the day, not on watching runs.
+
+- **One dashboard for every repo.** `sandwright dashboard` shows runs from all your projects, with a Project menu to show one. `--lan` opens it on your phone.
+- **One cap for the machine.** `maxAgents` in `~/.config/sandwright/config.json` limits agents across every batch, so two projects don't overload the machine. Runs over the cap wait as queued.
+- **A watch per repo.** `sandwright run --issues --watch --daily-budget 3h` in each repo keeps working through ready issues as their blockers close, within a daily limit.
+- **A rhythm.** In the evening, read and label issues, then start the watches. In the morning, open Needs attention, and read what merged.
+
+```mermaid
+flowchart TB
+    e["Evening: label issues,<br/>start or keep watches"] --> w["Overnight: agents work<br/>in every repo, under maxAgents"]
+    w --> m["Morning: needs attention,<br/>then read what merged"]
+    m --> e
+```
+
+## What sandwright never does without you
+
+- Label someone else's issue. Triage only comments on it.
+- Push a branch that changes `.github/`, or adds what looks like a secret.
+- Start a batch. You run the command, or start a watch.
+- Give an agent GitHub access. Pushing and merging happen on your machine, with your `gh` login.
+
+## Coming next
+
+These move more of your touchpoints to where you already are, such as GitHub or your phone.
+
+| Issue | What changes for you |
+|---|---|
+| [#65](https://github.com/helderberto/sandwright/issues/65) | An agent that can't finish says why and stops, instead of using up its passes |
+| [#68](https://github.com/helderberto/sandwright/issues/68) | That agent asks on its issue, and your reply continues the run |
+| [#15](https://github.com/helderberto/sandwright/issues/15), [#69](https://github.com/helderberto/sandwright/issues/69) | A note for the next pass, from the terminal or the dashboard |
+| [#30](https://github.com/helderberto/sandwright/issues/30) | `sandwright resolve` clears a run you handled yourself from Needs attention |
+| [#31](https://github.com/helderberto/sandwright/issues/31), [#32](https://github.com/helderberto/sandwright/issues/32) | Stop, retry, continue and discard from the dashboard, behind a write guard |
+| [#63](https://github.com/helderberto/sandwright/issues/63) | Each pull request is retested against the latest main before it merges |
+| [#64](https://github.com/helderberto/sandwright/issues/64) | A batch checks main first, and doesn't start when its checks already fail |
+
+---
+
+Previous: [Check and merge](./check-and-merge.md) · Next: [Commands and runs](./commands-and-runs.md)
