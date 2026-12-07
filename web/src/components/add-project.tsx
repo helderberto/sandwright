@@ -10,15 +10,12 @@ const STEPS = [
 ] as const;
 
 // The rail's footer: how another repo joins it.
-export const AddProject = () => (
-  <section aria-labelledby="add-project" className="flex flex-col gap-2 border-t px-2 pt-3">
-    <h2
-      id="add-project"
-      className="text-xs font-medium tracking-wide text-muted-foreground uppercase"
-    >
+export const AddProject = ({ hasProjects }: { readonly hasProjects: boolean }) => (
+  <details open={!hasProjects} className="group/add border-t px-2 pt-3">
+    <summary className="cursor-pointer text-xs font-medium tracking-wide text-muted-foreground uppercase select-none">
       Add a project
-    </h2>
-    <ol className="flex flex-col gap-2 text-xs">
+    </summary>
+    <ol className="mt-2 flex flex-col gap-2 text-xs">
       {STEPS.map(({ text, command, name }) => (
         <li key={name} className="flex flex-col gap-1">
           <span>{text}</span>
@@ -31,5 +28,5 @@ export const AddProject = () => (
         </li>
       ))}
     </ol>
-  </section>
+  </details>
 );

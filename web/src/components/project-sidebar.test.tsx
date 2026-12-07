@@ -77,12 +77,12 @@ describe('ProjectSidebar', () => {
   describe('Rendering', () => {
     it('ends with how to add a project', () => {
       renderSidebar();
-      expect(within(nav()).getByRole('region', { name: 'Add a project' })).toBeInTheDocument();
+      expect(within(nav()).getByText('Add a project')).toBeInTheDocument();
     });
 
     it('drops Add a project when collapsed', () => {
       renderSidebar({ collapsed: true });
-      expect(within(nav()).queryByRole('region', { name: 'Add a project' })).toBeNull();
+      expect(within(nav()).queryByText('Add a project')).toBeNull();
     });
 
     it('shows the machine strip', () => {
@@ -97,7 +97,7 @@ describe('ProjectSidebar', () => {
         within(nav())
           .getAllByRole('heading')
           .map((heading) => heading.textContent),
-      ).toEqual(['Needs you', 'Idle', 'Add a project']);
+      ).toEqual(['Needs you', 'Idle']);
     });
 
     it('keeps Quiet projects collapsed behind their count', () => {
