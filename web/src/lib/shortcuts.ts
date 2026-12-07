@@ -134,6 +134,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { keys: ['n'], label: 'Notifications on or off' },
       { keys: ['m'], label: 'Sound on or off' },
       { keys: ['b'], label: 'Collapse or expand the projects rail' },
+      { keys: ['.'], label: 'Actions for the focused project card' },
       { keys: ['?'], label: 'Show these shortcuts' },
     ],
   },

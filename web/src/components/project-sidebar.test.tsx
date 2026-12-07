@@ -47,7 +47,8 @@ const renderSidebar = ({
     ...render(
       <ProjectSidebar
         runs={runs}
-        rail={{ machine: { maxAgents: 4, watches: [] }, collapsed, toggle }}
+        rail={{ machine: { maxAgents: 4, watches: [] }, readyIssues: {}, collapsed, toggle }}
+        writers={{ onAct: null, onResolve: null }}
         value={value}
         now={NOW}
         timeZone="UTC"
@@ -67,6 +68,16 @@ beforeEach(() => {
 
 describe('ProjectSidebar', () => {
   describe('Rendering', () => {
+    it('ends with how to add a project', () => {
+      renderSidebar();
+      expect(within(nav()).getByRole('region', { name: 'Add a project' })).toBeInTheDocument();
+    });
+
+    it('drops Add a project when collapsed', () => {
+      renderSidebar({ collapsed: true });
+      expect(within(nav()).queryByRole('region', { name: 'Add a project' })).toBeNull();
+    });
+
     it('shows the machine strip', () => {
       renderSidebar();
       expect(within(nav()).getByText('1 of 4 running')).toBeInTheDocument();
@@ -79,7 +90,7 @@ describe('ProjectSidebar', () => {
         within(nav())
           .getAllByRole('heading')
           .map((heading) => heading.textContent),
-      ).toEqual(['Needs you', 'Idle']);
+      ).toEqual(['Needs you', 'Idle', 'Add a project']);
     });
 
     it('keeps Quiet projects collapsed behind their count', () => {

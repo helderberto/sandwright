@@ -1,0 +1,59 @@
+import { useState, type ReactNode } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+
+export interface ConfirmRequest {
+  readonly question: string;
+  readonly detail: ReactNode;
+  readonly label: string;
+  readonly onConfirm: () => Promise<unknown>;
+}
+
+// Asks once more before a project action writes, and says what it touches.
+export const ProjectConfirm = ({
+  request,
+  onClose,
+}: {
+  readonly request: ConfirmRequest | null;
+  readonly onClose: () => void;
+}) => {
+  const [pending, setPending] = useState(false);
+  return (
+    <Dialog
+      open={request !== null}
+      onOpenChange={(open) => {
+        if (!open) {
+          onClose();
+        }
+      }}
+    >
+      {request === null ? null : (
+        <DialogContent>
+          <DialogTitle>{request.question}</DialogTitle>
+          <DialogDescription asChild>
+            <div>{request.detail}</div>
+          </DialogDescription>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" size="sm" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button
+              size="sm"
+              disabled={pending}
+              onClick={() => {
+                setPending(true);
+                void request.onConfirm().finally(() => {
+                  setPending(false);
+                  onClose();
+                });
+              }}
+            >
+              {request.label}
+            </Button>
+          </div>
+        </DialogContent>
+      )}
+    </Dialog>
+  );
+};

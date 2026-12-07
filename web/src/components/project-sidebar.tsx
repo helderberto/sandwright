@@ -8,7 +8,9 @@ import type { RunRecord } from '@/lib/types';
 import type { ViewState } from '@/lib/view-state';
 import { cn } from '@/lib/utils';
 
+import { AddProject } from './add-project';
 import { MachineStrip } from './machine-strip';
+import type { RailActions } from './project-actions';
 import { ProjectCard, RAIL_LINK } from './project-card';
 
 export const WIDE_QUERY = '(min-width: 768px)';
@@ -18,13 +20,13 @@ interface RailHandlers {
   readonly onAttention: (repo: string) => void;
 }
 
-const GroupList = ({
-  group,
-  rail,
-}: {
-  readonly group: ProjectGroup;
-  readonly rail: RailHandlers & { readonly value: string | null; readonly collapsed: boolean };
-}) => (
+interface RailProps extends RailHandlers {
+  readonly value: string | null;
+  readonly collapsed: boolean;
+  readonly actions: RailActions;
+}
+
+const GroupList = ({ group, rail }: { readonly group: ProjectGroup; readonly rail: RailProps }) => (
   <ul aria-label={rail.collapsed ? group.title : undefined} className="flex flex-col gap-1">
     {group.projects.map((project) => (
       <ProjectCard
@@ -32,6 +34,7 @@ const GroupList = ({
         project={project}
         current={rail.value === project.repo}
         collapsed={rail.collapsed}
+        actions={rail.actions}
         onChange={rail.onChange}
         onAttention={rail.onAttention}
       />
@@ -63,7 +66,7 @@ const QuietGroup = ({
   rail,
 }: {
   readonly group: ProjectGroup;
-  readonly rail: RailHandlers & { readonly value: string | null; readonly collapsed: boolean };
+  readonly rail: RailProps;
 }) => {
   const [open, setOpen] = useState(() =>
     group.projects.some((project) => project.repo === rail.value),
@@ -91,7 +94,8 @@ const QuietGroup = ({
 // Hidden with a single repo, since there is nothing to choose between, and on narrow screens.
 export const ProjectSidebar = ({
   runs,
-  rail: { machine, collapsed, toggle },
+  rail: { machine, readyIssues, collapsed, toggle },
+  writers,
   value,
   now,
   timeZone,
@@ -99,6 +103,7 @@ export const ProjectSidebar = ({
 }: {
   readonly runs: readonly RunRecord[];
   readonly rail: Rail;
+  readonly writers: Pick<RailActions, 'onAct' | 'onResolve'>;
   readonly value: string | null;
   readonly now: number;
   readonly timeZone?: string;
@@ -122,7 +127,8 @@ export const ProjectSidebar = ({
       onView({ project: repo, tab: 'attention' });
     },
   };
-  const rail = { ...handlers, value, collapsed };
+  const actions = { runs, now, readyIssues, ...writers };
+  const rail = { ...handlers, value, collapsed, actions };
   const ToggleIcon = collapsed ? PanelLeftOpenIcon : PanelLeftCloseIcon;
   const totals = railTotals(projects);
   return (
@@ -177,6 +183,7 @@ export const ProjectSidebar = ({
           </Section>
         ),
       )}
+      {collapsed ? null : <AddProject />}
     </nav>
   );
 };

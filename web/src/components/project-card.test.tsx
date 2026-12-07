@@ -32,6 +32,7 @@ const renderCard = (
           project={project}
           current={false}
           collapsed={options.collapsed ?? false}
+          actions={{ runs, now: NOW, readyIssues: {}, onAct: null, onResolve: null }}
           onChange={onChange}
           onAttention={onAttention}
         />

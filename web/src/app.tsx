@@ -124,6 +124,7 @@ export const App = () => {
           <ProjectSidebar
             runs={runs ?? []}
             rail={rail}
+            writers={{ onAct, onResolve }}
             value={project}
             now={now}
             onView={changeView}
