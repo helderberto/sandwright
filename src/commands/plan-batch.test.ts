@@ -8,7 +8,12 @@ const job = ({ branch, pull }: { branch: string; pull: number | null }) =>
     pull: pull === null ? null : { number: pull, url: '', branch },
   }) as Job;
 
-const stale = (pull: number): StalePull => ({ pull, base: 'main', reason: 'conflicts in a.ts' });
+const stale = (pull: number): StalePull => ({
+  pull,
+  base: 'main',
+  reason: 'conflicts in a.ts',
+  issues: [pull + 10],
+});
 
 const cli = (overrides: Partial<BatchCli> = {}): BatchCli => ({
   issues: [],

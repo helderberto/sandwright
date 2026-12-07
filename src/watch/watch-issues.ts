@@ -1,5 +1,6 @@
 import { setTimeout } from 'node:timers/promises';
 import { fetchIssues, type Issue } from '#/issues';
+import { busyIssues } from './busy-issues.ts';
 import { dayKey, msUntilNextDay, usedOn } from './daily-budget.ts';
 import { pickPulls } from './pick-pulls.ts';
 import { pickReady } from './pick-ready.ts';
@@ -71,19 +72,20 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
             stale: current.stale,
             head,
             running: numbersOf({ running: current.running, kind: 'pull' }),
+            busy: busyIssues(current.running.map(({ task }) => task)),
             attempts: current.pullAttempts,
           })
             .slice(0, Math.max(0, limit - current.running.length))
             .map((pick) =>
               launch({
-                task: { kind: 'pull', number: pick.stale.pull, head },
+                task: { kind: 'pull', number: pick.stale.pull, head, issues: pick.stale.issues },
                 work: () => catchUp.start(pick),
               }),
             );
     const running = [...current.running, ...pulls];
     const issues = pickReady({
       ready: await poll(),
-      running: numbersOf({ running, kind: 'issue' }),
+      running: busyIssues(running.map(({ task }) => task)),
       attempts: current.attempts,
     })
       .slice(0, Math.max(0, limit - running.length))

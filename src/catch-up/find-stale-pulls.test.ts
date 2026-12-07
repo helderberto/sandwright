@@ -64,7 +64,9 @@ describe('findStalePulls', () => {
       git: gitWith({ 'sandwright/12-b': ['src/a.ts', 'README.md'] }),
     });
 
-    expect(stale).toEqual([{ pull: 22, base: 'main', reason: 'conflicts in src/a.ts, README.md' }]);
+    expect(stale).toEqual([
+      { pull: 22, base: 'main', reason: 'conflicts in src/a.ts, README.md', issues: [12] },
+    ]);
   });
 
   it('finds those whose checks fail', async () => {
@@ -73,7 +75,7 @@ describe('findStalePulls', () => {
       git: gitWith({}),
     });
 
-    expect(stale).toEqual([{ pull: 21, base: 'main', reason: 'failing check test' }]);
+    expect(stale).toEqual([{ pull: 21, base: 'main', reason: 'failing check test', issues: [11] }]);
   });
 
   it('fetches the default branch once, and runs one git command at a time', async () => {

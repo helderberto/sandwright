@@ -8,7 +8,7 @@ const job = (pull: number | null) =>
 
 const context = (signal = new AbortController().signal) => ({ signal }) as RunContext;
 
-const stale = [{ pull: 21, base: 'main', reason: 'conflicts in src/a.ts' }];
+const stale = [{ pull: 21, base: 'main', reason: 'conflicts in src/a.ts', issues: [11] }];
 
 describe('catchingUp', () => {
   it('passes a finished catch-up through', async () => {
