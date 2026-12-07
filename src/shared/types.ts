@@ -22,6 +22,11 @@ export interface CliArgs {
   readonly keepAwake: false | null;
   // An existing branch to work on instead of a new one, for a single task.
   readonly branch: string | null;
+  // Keep checking GitHub for ready issues until the budget runs out or the watch is stopped.
+  readonly watch: boolean;
+  // Null when the flag isn't given.
+  readonly pollMs: number | null;
+  readonly dailyBudgetMs: number | null;
   // With --triage, a triage pass labels issues before the ready ones are read.
   readonly triage: boolean;
   // Open pull requests to adopt, with --pr.
