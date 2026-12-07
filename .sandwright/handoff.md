@@ -6,12 +6,13 @@
 
 ## Next
 
-1. Run and batch sums, `sandwright runs <id>` and MCP output.
+1. Done: `sandwright runs <id>` Cost row, MCP `estimatedCostUsd` on list_runs and get_run.
 2. Web: drawer, batch header, summary, with web-dom tests.
 3. `docs/dashboard.md`, `changes/151-added.md`.
 
 ## Decisions
 
+- Sums: `runCost`, `totalCost`, `formatCost`, `COST_LABEL` in `src/shared/run-cost.ts`, usable from web.
 - Cost comes from the stream, not `IterationResult`: Sandcastle doesn't expose it there, but `raw` events carry every stdout line.
 - `costUsd` is optional, absent when unknown, so old records and other agents show nothing.
 

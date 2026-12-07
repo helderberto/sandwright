@@ -27,6 +27,7 @@ export { isSandwrightBranch } from './is-sandwright-branch.ts';
 export { matchRunId } from './match-run-id.ts';
 export { PlanLimitError } from './plan-limit-error.ts';
 export { redact } from './redact.ts';
+export { COST_LABEL, formatCost, runCost, totalCost } from './run-cost.ts';
 export { redactHandoff, redactRecord } from './redact-record.ts';
 export { shortRunId } from './short-run-id.ts';
 export { statusLabel } from './status-label.ts';

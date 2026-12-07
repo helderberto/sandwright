@@ -84,7 +84,33 @@ describe('runSummary', () => {
       origin: null,
       earlierTries: 0,
       supersededBy: null,
+      estimatedCostUsd: null,
     });
+  });
+
+  it("sums the run's estimated cost over its passes", () => {
+    const pass = {
+      number: 1,
+      reason: 'first',
+      prompt: 'Fix it.',
+      startedAt: '2026-12-05T01:00:01.000Z',
+      endedAt: null,
+      ended: null,
+      contextSize: null,
+    } as const;
+    const run = runSummary(
+      {
+        ...record,
+        passes: [
+          { ...pass, costUsd: 0.5 },
+          { ...pass, number: 2, costUsd: 0.25 },
+        ],
+      },
+      ALONE,
+    );
+
+    expect(run.estimatedCostUsd).toBe(0.75);
+    expect(formatRun(run)).toContain(' · est. $0.75 at list price');
   });
 
   it("explains the error with the batch's budget", () => {

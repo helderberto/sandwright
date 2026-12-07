@@ -26,6 +26,27 @@ describe('formatRun', () => {
     expect(lines).toContain('Error    Not published: it proposes a change to a guarded path');
   });
 
+  it("adds the run's estimated cost, summed over its passes", () => {
+    const pass = {
+      number: 1,
+      reason: 'first',
+      prompt: 'Fix it.',
+      startedAt: '2026-12-05T09:30:02.000Z',
+      endedAt: null,
+      ended: null,
+      contextSize: null,
+    } as const;
+    const lines = formatRun({
+      ...record,
+      passes: [
+        { ...pass, costUsd: 0.5 },
+        { ...pass, number: 2, costUsd: 0.25 },
+      ],
+    });
+
+    expect(lines).toContain('Cost     $0.75, estimated, at list price');
+  });
+
   it("names a blocked run's error as what it needs", () => {
     const lines = formatRun({ ...record, status: 'blocked', error: 'Needs a token.' });
 
