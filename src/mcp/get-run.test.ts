@@ -49,6 +49,31 @@ describe('getRun', () => {
     expect(JSON.stringify(result)).not.toContain(value);
   });
 
+  it('returns the files the run changed, each path masked, inside the untrusted fence', async () => {
+    const value = ['plain', 'looking', 'value', '42'].join('-');
+    const diff = {
+      files: [{ path: `src/${value}.ts`, added: 12, removed: 3 }],
+      added: 12,
+      removed: 3,
+      compareUrl: 'https://github.com/me/app/compare/main...b',
+    };
+    const result = await getRun({
+      input: { id: record.id },
+      deps: fakeMcpDeps({
+        readRuns: async () => [{ ...record, diff }],
+        readSecrets: () => [value],
+      }),
+    });
+
+    const text = result.content[0]?.text ?? '';
+    expect(result.structuredContent).toMatchObject({
+      run: { diff: { ...diff, files: [{ path: 'src/***.ts', added: 12, removed: 3 }] } },
+    });
+    expect(text.indexOf('src/***.ts')).toBeGreaterThan(text.indexOf(UNTRUSTED_BEGIN));
+    expect(text.indexOf('src/***.ts')).toBeLessThan(text.indexOf(UNTRUSTED_END));
+    expect(JSON.stringify(result)).not.toContain(value);
+  });
+
   it("masks the secret values of the run's repo", async () => {
     const result = await getRun({
       input: { id: record.id },

@@ -4,11 +4,12 @@
 
 - `RunRecord.diff` (`RunDiff`: files with +/−, totals, compareUrl). Read on the host by `readDiff` (`src/run-state/read-diff.ts`) as each pass ends, via `trackRun`'s `readDiff` option, wired in `run-items.ts`. Parsed, redacted.
 
+- `sandwright runs <id>` prints a Diff link and a Files section; MCP get_run returns it masked. `diffUrl` in `#/shared`.
+
 ## Next
 
-1. `sandwright runs <id>` (`src/actions/format-run.ts`) and MCP get_run test.
-2. Dashboard drawer: `web/src/lib/types.ts`, new `run-diff.tsx` component in `run-sheet.tsx`; collapse after 15; link PR `/files` or compareUrl.
-3. `docs/dashboard.md`, `changes/147-added.md`.
+1. Dashboard drawer: `web/src/lib/types.ts`, new `run-diff.tsx` component in `run-sheet.tsx`; collapse after 15; link PR `/files` or compareUrl.
+2. `docs/dashboard.md`, `changes/147-added.md`.
 
 ## Decisions
 

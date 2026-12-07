@@ -69,6 +69,35 @@ describe('formatRun', () => {
     expect(lines.indexOf('Next.')).toBeLessThan(lines.indexOf('Set it.'));
   });
 
+  it('lists the files the run changed, with their counts, the total and the diff link', () => {
+    const token = ['sk', 'live', 'f'.repeat(24)].join('_');
+    const lines = formatRun({
+      ...record,
+      prUrl: 'https://github.com/me/app/pull/9',
+      diff: {
+        files: [
+          { path: 'src/login.ts', added: 12, removed: 3 },
+          { path: `docs/${token}.md`, added: 1, removed: 0 },
+        ],
+        added: 13,
+        removed: 3,
+        compareUrl: null,
+      },
+    });
+
+    expect(lines).toContain('Diff     https://github.com/me/app/pull/9/files');
+    expect(lines.slice(-4)).toEqual([
+      '',
+      'Files changed, 2: +13 -3',
+      '  +12 -3  src/login.ts',
+      '  +1 -0  docs/***.md',
+    ]);
+  });
+
+  it('shows no files section for a run without a diff', () => {
+    expect(formatRun({ ...record, diff: null })).toHaveLength(5);
+  });
+
   it('shows no note section for a run without one', () => {
     expect(formatRun({ ...record, handoff: { note: '', failedCheck: null } })).toHaveLength(5);
   });

@@ -92,3 +92,4 @@ export type {
 } from './runner-types.ts';
 export type { DiffFile, RunDiff } from './diff-types.ts';
 export { githubRepoUrl } from './github-repo-url.ts';
+export { diffUrl } from './diff-url.ts';
