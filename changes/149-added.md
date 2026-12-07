@@ -1,0 +1,1 @@
+The dashboard shows your limits under the summary: each running batch's budget left, or that it runs until your plan limit, and each watch's daily budget used and left today. A limit nearly out shows in the queued colour, and one that ran out links to the runs it stopped. See [Limits](./docs/dashboard.md#limits).

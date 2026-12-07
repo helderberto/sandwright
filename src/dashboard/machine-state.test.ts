@@ -24,8 +24,38 @@ describe('machineState', () => {
     expect(machineState({ maxAgents: 4, defaults, batches: [watch()], isAlive: alive })).toEqual({
       maxAgents: 4,
       defaults,
-      watches: [{ batchId: '20261207-0900', nextCheckAt: '2026-12-07T09:05:00.000Z' }],
+      watches: [
+        {
+          batchId: '20261207-0900',
+          nextCheckAt: '2026-12-07T09:05:00.000Z',
+          repo: '/home/me/app',
+          dailyBudgetMs: null,
+        },
+      ],
     });
+  });
+
+  it('reads the daily budget and the repo from the arguments the watch started with', () => {
+    const batch = watch({
+      argv: ['run', '--issues', '--watch', '--daily-budget', '2h', '--repo', 'api'],
+    });
+    expect(
+      machineState({ maxAgents: null, defaults: {}, batches: [batch], isAlive: alive }).watches[0],
+    ).toMatchObject({ repo: '/home/me/app/api', dailyBudgetMs: 2 * 60 * 60 * 1000 });
+  });
+
+  it('reads the daily budget from arguments kept without the run command', () => {
+    const batch = watch({ argv: ['--issues', '--watch', '--daily-budget', '2h'] });
+    expect(
+      machineState({ maxAgents: null, defaults: {}, batches: [batch], isAlive: alive }).watches[0],
+    ).toMatchObject({ dailyBudgetMs: 2 * 60 * 60 * 1000 });
+  });
+
+  it('reads no daily budget from arguments it cannot parse', () => {
+    const batch = watch({ argv: ['--daily-budget', 'soon'] });
+    expect(
+      machineState({ maxAgents: null, defaults: {}, batches: [batch], isAlive: alive }).watches[0],
+    ).toMatchObject({ repo: '/home/me/app', dailyBudgetMs: null });
   });
 
   it.each([

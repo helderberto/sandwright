@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 
 import { KeyHints } from '@/components/key-hints';
+import { LimitsLine } from '@/components/limits-line';
 import { ProjectSidebar } from '@/components/project-sidebar';
 import { PageNotices } from '@/components/page-notices';
 import { RunFilters } from '@/components/run-filters';
@@ -132,6 +133,9 @@ export const RunsPage = (props: RunsPageProps) => {
           <div className="flex min-w-0 flex-1 flex-col gap-6">
             {blocked ? <ErrorState unauthorized={connection === 'unauthorized'} /> : null}
             {blocked ? null : <SummaryStrip runs={projectRuns} now={now} choice={summaryWindow} />}
+            {blocked ? null : (
+              <LimitsLine runs={runs} watches={rail.machine.watches} now={now} onOpen={openRun} />
+            )}
             <Tabs hidden={blocked} value={tab} onValueChange={changeTab} className="gap-4">
               <RunToolbar
                 query={query}

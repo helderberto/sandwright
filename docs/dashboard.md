@@ -16,6 +16,7 @@ It publishes a run only when you approve it over its reviewer. On this machine o
 ### What's on the page
 
 - **The summary** counts runs that are running, queued, done, and need attention, and gives the landed rate. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, what the runs needing attention are, and how many merged of how many finished. [The summary window](#the-summary-window) says which runs it counts.
+- **Limits**, under the summary, shows the time limits you set, across every project. [Limits](#limits) explains each line.
 - **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, a link to its pull request, and the start of its error when it has one. While a run is running, it also shows its phase and, while the agent works, its latest step, as [Phases](#phases) explains. A queued run says what it waits for.
 - **The origin label** beside a run's title says what started it: **Issue**, **Brief**, **PR** for a `--pr` adoption, **Watch**, **Retry**, **Continue** or **Resume**. A retry, continue or resume wins over what it repeats, so a retry of a watched issue says Retry. Runs from before origins were recorded show no label.
 - **The tabs** filter by All, Running, Finished and Needs attention. **Reviews** lists the runs a reviewer read, as [the Reviews tab](#the-reviews-tab) explains. **The search** matches names, branches, repos and issues, and the start of a run's short id. Each row shows its short id with a copy button, and the copy-command buttons use it.
@@ -77,6 +78,24 @@ The picker over the summary sets the time it covers: **1h**, **24h**, **7d** or 
 - **Landed** is the share of those runs that merged, out of those that finished. Merged means done in a batch run with [`--merge`](./check-and-merge.md), as the project cards count them. It shows the two counts beside it, as "3 merged of 4 finished", and "–" when nothing finished.
 
 The summary follows the project filter. The choice is kept in the link, as `?window=`, and in this browser, for links without one.
+
+### Limits
+
+The Limits box under the summary shows one line per limit, with its project. It counts every project, whichever one you filter, and hides when there is no limit to show.
+
+| Limit | Line |
+|---|---|
+| A running batch with a `--budget` | "1h 20m of 2h 00m left" |
+| A running batch without one | "No time limit: runs until your plan limit" |
+| A watch with a `--daily-budget` | "45m 00s of 2h 00m used today, 1h 15m left" |
+| A batch whose budget ran out | "Budget ran out, stopped 2 runs", with a link to each run it stopped |
+| A watch that used its daily budget | "Daily budget used up, waits for tomorrow" |
+
+A limit with under 10% left shows in the queued colour. One that ran out shows in the needs-attention colour. A ran-out batch stays until you resolve the runs it stopped.
+
+A watch's time today is what its finished runs took, counted on the day each finished, as the watch counts it. Running runs count once they finish. A watch without `--daily-budget` shows no daily line.
+
+It reads what `sandwright run` already writes: the batch's budget in each run record, and the watch's `--daily-budget` from the arguments its batch file keeps.
 
 ### The projects rail
 

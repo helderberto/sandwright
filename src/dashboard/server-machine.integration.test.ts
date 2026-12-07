@@ -42,7 +42,14 @@ describe('dashboard machine', () => {
     const state = {
       maxAgents: 3,
       defaults: { parallel: 2 },
-      watches: [{ batchId: '20261207-0900', nextCheckAt: '2026-12-07T09:05:00.000Z' }],
+      watches: [
+        {
+          batchId: '20261207-0900',
+          nextCheckAt: '2026-12-07T09:05:00.000Z',
+          repo: '/home/me/app',
+          dailyBudgetMs: 7_200_000,
+        },
+      ],
     };
     const port = await start(tempDir, { readMachine: async () => state });
 
