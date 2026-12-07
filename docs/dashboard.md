@@ -24,7 +24,7 @@ It publishes a run only when you approve it over its reviewer. On this machine o
 - **Long histories come in pages.** The list shows the newest 50 finished runs, and **Show more** adds 50 more. Running, queued and needs-attention runs always show. The tabs and search apply first, so a search finds a run beyond the first page. The tab counts and the summary ignore the page limit. The header's display menu, or the Display group in [Settings](#settings), sets the page size: 50, 100, 200 or 500 runs, kept in the browser.
 - **The projects rail**, or **the Project menu** on a narrow screen, shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path. A link to a repo with no runs says so, with a link to all projects. [The projects rail](#the-projects-rail) says what else it shows.
 - **The Origin menu** shows the runs of one origin. Like the project, it narrows the runs, the summary and the tab counts, and is kept in the link, as `?origin=retry`. Runs without an origin show only under All origins.
-- **A run's drawer** opens on click. It shows what you need to judge the run:
+- **A run's drawer** opens on click. Its header links the run's issue on GitHub. It shows what you need to judge the run:
   - **The error**, as its cause and one recommended action, from [the table of causes](#what-an-error-means). **Details** opens the raw error, and a button copies all of it.
   - **Next step**, for a run that needs attention: the command to run, with a copy button, and `sandwright discard <id>`. It offers only what the run allows, as `sandwright runs` lists:
 
@@ -38,7 +38,7 @@ It publishes a run only when you approve it over its reviewer. On this machine o
   - **For the next pass**, for a run that **Continue** allows: a note box. **Continue with note** does what `sandwright continue <id> --note "…"` does: it continues the run with 10 more passes, and the next pass reads the note once. It's not a chat. The note can't be empty or longer than 2000 characters. Below the heading are the notes already sent to the run and its earlier tries, oldest first. The box goes through the write guard, so LAN mode hides it.
   - **Resolve**, for a run that needs attention, with an optional reason, such as `fixed in 0.10.1`. The run leaves Needs attention and keeps its branch, as with `sandwright resolve`.
   - **Copy for Claude** copies one block to paste into Claude Code: the run id, the task, the repo, the branch, the error, the failed check if any, the last 80 log lines, the log path and the suggested commands. Secrets are masked as in the logs.
-  - **Earlier tries** of its task, each with its outcome and time, and for a superseded run, what replaced it. [Needs attention](#needs-attention) explains both.
+  - **Attempts**: every run of its task, newest first, each with its outcome, time, commits and pull request. A click opens that run's drawer. For a superseded run, what replaced it. [Needs attention](#needs-attention) explains both.
   - **Links:** its issue, its pull request once it exists, and its worktree path with a copy button.
   - **Work so far:** each commit's subject, and the files changed and lines added and removed, against the branch the run started from. It refreshes while the run is running.
   - **Batch:** the run's place in its batch, as in "2 of 8", whether it merges when its checks pass or waits for review, the batch's budget left, and the run it retries or continues, which opens on click.
@@ -260,7 +260,7 @@ An error the table doesn't know shows as written, with Retry as its action.
 
 Needs attention shows each task once, so it lists only what needs you. A task is an issue, or a brief, in one repo. A retry, a continue or a resume is another try at the same task.
 
-- **Only the latest try.** A task's latest run needs attention when it failed, was incomplete or blocked, stopped or was interrupted, and isn't resolved. Its row says how many tries came before, as in "3 earlier tries". Its drawer lists them under **Earlier tries**, each with its outcome and time, and opens one on click.
+- **Only the latest try.** A task's latest run needs attention when it failed, was incomplete or blocked, stopped or was interrupted, and isn't resolved. Its row says how many tries came before, as in "3 earlier tries". Its drawer lists them with the run itself under **Attempts**, each with its outcome, time, commits and pull request, and opens one on click.
 - **Superseded runs leave on their own.** A run is superseded once a later run of its task is done, or once its issue is known to be closed. It no longer needs attention, and shows in All and Finished with a **Superseded** badge. Its drawer links what replaced it: that run, and its pull request when it has one.
 - **A task with a run still going** has nothing in Needs attention. Its earlier tries wait for that run to end.
 
