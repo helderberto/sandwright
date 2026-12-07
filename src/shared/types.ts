@@ -150,6 +150,14 @@ export interface RunLineage {
   readonly runId: string;
 }
 
+// A run sandwright resume started after its batch's process ended without finishing.
+export interface RunResume {
+  // How many times in a row this task was resumed.
+  readonly count: number;
+  // From the old process's last word to the resume.
+  readonly gapMs: number;
+}
+
 export interface RunPass {
   // 1-based, in the order the run started them.
   readonly number: number;
@@ -185,6 +193,7 @@ export interface RunRecord {
   readonly base: RunBase | null;
   readonly batch: RunBatch | null;
   readonly lineage: RunLineage | null;
+  readonly resume: RunResume | null;
   readonly usage: Usage | null;
   // Set by sandwright resolve: the run was handled, so it no longer needs attention.
   readonly resolvedAt: string | null;

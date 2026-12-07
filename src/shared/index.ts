@@ -27,6 +27,7 @@ export type {
   RunBatch,
   RunDefaults,
   RunLineage,
+  RunResume,
   RunContext,
   RunPass,
   RunPlan,

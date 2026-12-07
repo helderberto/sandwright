@@ -43,3 +43,6 @@ export const START_LOCK_ENV = 'SANDWRIGHT_START_LOCK';
 
 // How a retry or continue tells the run it spawns which run it comes from.
 export const LINEAGE_ENV = 'SANDWRIGHT_LINEAGE';
+
+// How sandwright resume tells the run it spawns how often its task was resumed, and after what gap.
+export const RESUME_ENV = 'SANDWRIGHT_RESUME';

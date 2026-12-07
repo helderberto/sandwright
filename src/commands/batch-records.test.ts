@@ -21,6 +21,7 @@ const run = {
   merge: true,
   budgetMs: 60 * 60 * 1000,
   lineage: null,
+  resume: null,
 };
 
 describe('batchRecords', () => {

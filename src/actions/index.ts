@@ -6,6 +6,7 @@ export { createActionDeps } from './create-action-deps.ts';
 export { discardRun } from './discard-run.ts';
 export { formatRuns } from './format-runs.ts';
 export { lineageFromEnv } from './lineage.ts';
+export { resumeEnv, resumeFromEnv } from './resume-env.ts';
 export {
   parseContinueArgs,
   parseDiscardArgs,

@@ -66,6 +66,7 @@ const leftovers = async (tempDir: string) => {
           base: null,
           batch: null,
           lineage: null,
+          resume: null,
         },
       }),
       status: 'running',

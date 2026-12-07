@@ -1,4 +1,4 @@
-import { lineageFromEnv } from '#/actions';
+import { lineageFromEnv, resumeFromEnv } from '#/actions';
 import { batchStamp } from '#/job';
 import type { RunPlan, SetupPaths } from '#/shared';
 import type { RunReport } from '#/summary';
@@ -60,6 +60,7 @@ const runIssue = async ({
       merge: context.landing.merge,
       budgetMs: plan.budgetMs,
       lineage: lineageFromEnv(process.env),
+      resume: resumeFromEnv(process.env),
     },
   });
   if (item === undefined) {

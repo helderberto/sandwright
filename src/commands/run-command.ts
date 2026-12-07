@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { styleText } from 'node:util';
-import { holdStartLock, lineageFromEnv, startLockFromEnv } from '#/actions';
+import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
 import { checkCopyPaths, findBriefs, loadConfig, resolvePlan } from '#/config';
 import { DOCTOR_HINT, isSetupError } from '#/doctor';
 import { createExec, createHostGit } from '#/exec';
@@ -81,6 +81,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       merge: plan.merge,
       budgetMs: plan.budgetMs,
       lineage: lineageFromEnv(process.env),
+      resume: resumeFromEnv(process.env),
     },
   });
   stopOnCtrlC({
