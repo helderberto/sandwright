@@ -55,7 +55,7 @@ const issueJob = async ({
   context: PlanContext;
 }) => {
   const { plan, stamp, paths, gh, git } = context;
-  const ref = { number: issue.number, title: issue.title, url: issue.url };
+  const ref = { number: issue.number, title: issue.title, url: issue.url, areas: issue.areas };
   if (pull === undefined) {
     const promptArgs = issuePromptArgs({ issue, spec });
     return buildJob({

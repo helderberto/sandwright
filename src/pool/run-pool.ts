@@ -22,8 +22,8 @@ interface PoolOptions<T, H> {
   readonly limit: number;
   // What keeps an item from starting beside the running ones, or null when nothing does.
   readonly hold?: (item: T, running: readonly T[]) => H | null;
-  // Told each time an item, with a free slot, waits on a new holder.
-  readonly onHold?: (item: T, holder: H) => void;
+  // Told each time an item, with a free slot, waits on a new holder. Awaited before the pool waits.
+  readonly onHold?: (item: T, holder: H) => Promise<void>;
 }
 
 const toError = (error: unknown) => (error instanceof Error ? error : new Error(String(error)));
@@ -54,16 +54,18 @@ export const runPool = async <T, R, H = never>(
       ),
     }));
 
-  const report = (state: PoolState<T, R, H>): PoolState<T, R, H> => {
+  const report = async (state: PoolState<T, R, H>): Promise<PoolState<T, R, H>> => {
     const held = holdsOf(state).flatMap(({ index, item, holder }) =>
       holder === null ? [] : [{ index, item, holder }],
     );
-    held
-      .filter(
-        ({ index, holder }) =>
-          !sameHolder(state.held.find(([known]) => known === index)?.[1], holder),
-      )
-      .forEach(({ item, holder }) => onHold?.(item, holder));
+    await Promise.all(
+      held
+        .filter(
+          ({ index, holder }) =>
+            !sameHolder(state.held.find(([known]) => known === index)?.[1], holder),
+        )
+        .map(async ({ item, holder }) => onHold?.(item, holder)),
+    );
     return { ...state, held: held.map(({ index, holder }) => [index, holder] as const) };
   };
 
@@ -81,7 +83,7 @@ export const runPool = async <T, R, H = never>(
     if (running.length === 0) {
       return done;
     }
-    const waiting = free ? report(state) : state;
+    const waiting = free ? await report(state) : state;
     const finished = await Promise.race(running.map(({ settled }) => settled));
     return step({
       ...waiting,
