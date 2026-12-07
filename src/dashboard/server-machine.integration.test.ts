@@ -31,12 +31,17 @@ const start = async (tempDir: string, overrides: Partial<DashboardOptions> = {})
 
 describe('dashboard machine', () => {
   it('reports no cap and no watches when it knows of none', async ({ tempDir }) => {
-    expect(await machine(await start(tempDir))).toEqual({ maxAgents: null, watches: [] });
+    expect(await machine(await start(tempDir))).toEqual({
+      maxAgents: null,
+      defaults: {},
+      watches: [],
+    });
   });
 
-  it('reports the cap and the live watches it reads', async ({ tempDir }) => {
+  it('reports the cap, the defaults and the live watches it reads', async ({ tempDir }) => {
     const state = {
       maxAgents: 3,
+      defaults: { parallel: 2 },
       watches: [{ batchId: '20261207-0900', nextCheckAt: '2026-12-07T09:05:00.000Z' }],
     };
     const port = await start(tempDir, { readMachine: async () => state });
