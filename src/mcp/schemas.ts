@@ -69,3 +69,11 @@ export const DOCTOR_INPUT = {
       "A repo to check too, by path. Default: the server's working folder, if it is a git repo.",
     ),
 };
+
+export const RUN_PROMPT_ARGS = {
+  run: z
+    .string()
+    .min(1)
+    .max(MAX_ID_LENGTH)
+    .describe('The run: its id, its name, or its issue number, such as #42.'),
+};
