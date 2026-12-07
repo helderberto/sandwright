@@ -8,13 +8,16 @@ export const REFUSAL = {
   changelog:
     '`CHANGELOG.md` is written at release. Write `changes/<issue>-<section>.md` with the entry instead.',
   github:
-    '`.github/` changes are refused at publish. Leave CI as it is: write the change it needs into your final message.',
+    '`.github/` changes are refused at publish. Leave CI as it is. End your final message with the exact change in a `<proposal>` block, for a person to apply.',
   suppressions:
     '`eslint-suppressions.json` holds old violations only. Fix what ESLint reports instead.',
   eslintDisable: '`eslint-disable` is not allowed. Fix what ESLint reports instead.',
   secret:
     'The content holds a token-shaped secret. Build fake secrets in tests from parts, such as `["sk", "live", "f".repeat(24)].join("_")`.',
 } as const;
+
+// The paths the guard refuses an agent's edit to, whatever the task asks.
+export const GUARDED_PATHS = ['.github/', 'CHANGELOG.md', 'eslint-suppressions.json'] as const;
 
 // The staged hook's folder in the Claude home.
 export const GUARD_DIR = '.sandwright-guard';

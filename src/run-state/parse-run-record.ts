@@ -194,6 +194,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     waitingFor: parseWait(value.waitingFor),
     reviews: parseReviews(value.reviews),
     reviewModel: stringOrNull(value.reviewModel),
+    proposal: stringOrNull(value.proposal),
   };
 };
 

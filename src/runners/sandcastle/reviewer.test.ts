@@ -74,6 +74,25 @@ describe('runReviewer', () => {
     expect(exec.mock.calls.at(-1)?.[0]).toBe(reviewCommand('claude-sonnet-5-5'));
   });
 
+  it("gives the reviewer the agent's proposal for a guarded path", async () => {
+    const exec = fakeExec();
+
+    await runReviewer({
+      exec,
+      log: async () => {},
+      review: {
+        task: 'Add a README section',
+        base: 'abc123',
+        model: 'claude-sonnet-5-5',
+        proposal: 'Set `timeout-minutes: 30` in `.github/workflows/ci.yml`.',
+      },
+    });
+
+    expect(exec.mock.calls.at(-1)?.[1]?.stdin ?? '').toContain(
+      '<untrusted-proposal>\nSet `timeout-minutes: 30` in `.github/workflows/ci.yml`.',
+    );
+  });
+
   it('logs the reviewer, what it printed, and its verdict', async () => {
     const log = vi.fn<(text: string) => Promise<void>>(async () => {});
 

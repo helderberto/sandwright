@@ -54,6 +54,19 @@ describe('publishDone', () => {
     expect(create?.[0].at(-1)).toContain('Round 1: approve');
   });
 
+  it('holds a run with a proposal, pushing nothing', async () => {
+    const fakes = tools([]);
+    const save = vi.fn(async () => {});
+
+    await expect(
+      publishDone(
+        { record: { ...done, proposal: 'Edit CI' }, merge: false },
+        { ...fakes, secrets: [], save },
+      ),
+    ).rejects.toThrow('it proposes a change to a guarded path');
+    expect(fakes.git.mock.calls.some(([args]) => args[0] === 'push')).toBe(false);
+  });
+
   it('pushes to the pull request it already has, opening no second one', async () => {
     const fakes = tools([{ number: 9, url, state: 'OPEN' }]);
 

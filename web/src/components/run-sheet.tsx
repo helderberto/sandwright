@@ -22,6 +22,7 @@ import { RunDetails } from './run-details';
 import { RunFailure } from './run-failure';
 import { RunLinks } from './run-links';
 import { RunPasses } from './run-passes';
+import { RunProposal } from './run-proposal';
 import { RunResolve } from './run-resolve';
 import { RunReviews } from './run-reviews';
 import { RunTimeline } from './run-timeline';
@@ -60,6 +61,7 @@ const RunBody = ({
       <ResolvedReason run={run} className="text-sm" />
       <RunTries run={run} now={now} onOpen={onOpen} />
       <RunLinks run={run} />
+      <RunProposal run={run} />
       <RunWorkSection run={run} />
       <RunBatch run={run} now={now} onOpen={onOpen} />
       <RunDetails run={run} now={now} />

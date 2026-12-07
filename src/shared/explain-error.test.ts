@@ -60,6 +60,18 @@ describe('explainError', () => {
     });
   });
 
+  it('holds a run whose reviewer approved a proposal for a guarded path', () => {
+    expect(
+      explainError({
+        error:
+          'Not published: it proposes a change to a guarded path: apply the proposal to the branch, then push it yourself',
+      }),
+    ).toMatchObject({
+      title: 'Held for your review',
+      action: 'Apply its proposal to the branch, then push it yourself',
+    });
+  });
+
   it('sends a run the reviewer never approved to its findings', () => {
     expect(explainError({ error: 'Review not passed' })).toMatchObject({
       title: 'Review not passed',

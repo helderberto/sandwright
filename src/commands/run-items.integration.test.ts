@@ -69,4 +69,59 @@ describe('runItems', () => {
     );
     expect(landed).toHaveBeenCalledWith([record.id]);
   });
+
+  it('ends an approved run with a proposal as done and not published, keeping the proposal', async ({
+    tempDir,
+  }) => {
+    const issueJob = { ...job, issue: { number: 7, title: 'CI timeout' }, review: true };
+    const proposal = 'Set `timeout-minutes: 30` in `.github/workflows/ci.yml`.';
+    const save = vi.fn<(record: RunRecord) => Promise<void>>(async () => {});
+    const gh = vi.fn<(args: readonly string[]) => Promise<string>>(async () => '');
+    const git = vi.fn<(args: readonly string[]) => Promise<string>>(async () => '');
+    const record = queuedRecord({
+      job: issueJob,
+      run: {
+        batchId: '20261205-0930',
+        pid: 4242,
+        now: since,
+        base: null,
+        batch: null,
+        lineage: null,
+        resume: null,
+        origin: 'issue',
+      },
+    });
+
+    const [report] = await runItems({
+      items: [{ job: issueJob, record }],
+      limit: 1,
+      since,
+      context: {
+        runner: async () => ({
+          commits: 2,
+          completed: true,
+          reviews: [{ verdict: 'approve', findings: [] }],
+          proposal,
+        }),
+        signal: new AbortController().signal,
+        save,
+        controlDir: join(tempDir, 'control'),
+        landing: { tools: { gh, git }, secrets: [], merge: true },
+        slots: { dir: join(tempDir, 'slots'), max: null },
+        landed: vi.fn(),
+        pause: { path: join(tempDir, 'pauses', 'claude.json') },
+      },
+    });
+
+    expect(report?.pr).toBeInstanceOf(Error);
+    expect(gh).not.toHaveBeenCalled();
+    expect(git.mock.calls.some(([args]) => args[0] === 'push')).toBe(false);
+    expect(save).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        status: 'done',
+        proposal,
+        error: expect.stringMatching(/^Not published: it proposes a change to a guarded path/),
+      }),
+    );
+  });
 });

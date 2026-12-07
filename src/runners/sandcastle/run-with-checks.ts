@@ -29,6 +29,8 @@ export interface Pass {
   readonly commits: number;
   readonly completed: boolean;
   readonly usage?: Usage;
+  // A change to a guarded path the agent proposed in its final message.
+  readonly proposal?: string | null;
 }
 
 // The part of a sandbox the loop needs: an agent pass, and a command run in the same sandbox.
@@ -38,7 +40,7 @@ export interface CheckSession {
   // The diff of what the agent committed on its branch.
   readonly diff: () => Promise<string>;
   // What a read-only reviewer printed about the branch.
-  readonly review: () => Promise<string>;
+  readonly review: (proposal: string | null) => Promise<string>;
 }
 
 const secretFound = async ({
@@ -88,6 +90,7 @@ export const runWithChecks = ({
     commits,
     usage,
     reviews,
+    proposal,
   }: {
     reason: PassReason;
     prompt: string;
@@ -95,6 +98,7 @@ export const runWithChecks = ({
     commits: number;
     usage: Usage | undefined;
     reviews: readonly Review[];
+    proposal: string | null;
   }): Promise<Outcome> => {
     const result = await trackPass({ reason, prompt }, () =>
       session.run({ prompt, maxIterations: left }),
@@ -104,6 +108,7 @@ export const runWithChecks = ({
       usage: addUsage(usage, result.usage),
       ...reviewed(reviews),
     };
+    const latest = result.proposal ?? proposal;
     if (!result.completed) {
       return { ...total, completed: false };
     }
@@ -121,15 +126,21 @@ export const runWithChecks = ({
         left: remaining,
         ...total,
         reviews,
+        proposal: latest,
       });
     }
     if (!run.review) {
       return { ...total, completed: true };
     }
-    const review = await trackReview(async () => parseReview(await session.review()));
+    const review = await trackReview(async () => parseReview(await session.review(latest)));
     const rounds = [...reviews, review];
     if (review.verdict === REVIEW_VERDICT.approve) {
-      return { ...total, completed: true, reviews: rounds };
+      return {
+        ...total,
+        completed: true,
+        reviews: rounds,
+        ...(latest === null ? {} : { proposal: latest }),
+      };
     }
     if (rounds.length >= REVIEW_ROUNDS || remaining < 1) {
       return { ...total, completed: false, reviews: rounds, reviewNotPassed: true };
@@ -144,6 +155,7 @@ export const runWithChecks = ({
       left: remaining,
       ...total,
       reviews: rounds,
+      proposal: latest,
     });
   };
   const findings = run.findings ?? [];
@@ -158,5 +170,6 @@ export const runWithChecks = ({
     commits: 0,
     usage: undefined,
     reviews: [],
+    proposal: null,
   });
 };

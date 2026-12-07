@@ -65,6 +65,15 @@ const CAUSES: readonly Cause[] = [
     }),
   },
   {
+    pattern: /it proposes a change to a guarded path/,
+    explain: () => ({
+      title: 'Held for your review',
+      explanation:
+        'Its reviewer approved a change it proposes to a path agents may not edit, such as .github/.',
+      action: 'Apply its proposal to the branch, then push it yourself',
+    }),
+  },
+  {
     pattern: /it changes \.github\/|looks like a secret/,
     explain: () => ({
       title: 'Held for your review',

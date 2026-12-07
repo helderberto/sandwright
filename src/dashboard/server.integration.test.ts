@@ -3,7 +3,7 @@ import { get, type IncomingHttpHeaders } from 'node:http';
 import { join } from 'node:path';
 import { writeRunRecord } from '#/run-state';
 import type { RunRecord } from '#/shared';
-import { it } from '#/test-support';
+import { fakeRun, it } from '#/test-support';
 import { startDashboard, type Dashboard } from './server.ts';
 
 interface Reply {
@@ -35,52 +35,17 @@ const request = ({
     }).on('error', reject);
   });
 
-const record = ({
-  logsDir,
-  ...overrides
-}: Partial<RunRecord> & { logsDir: string }): RunRecord => ({
-  id: 'sandwright-fix-login-s1',
-  batchId: 's1',
-  name: 'fix-login',
-  repo: '/home/me/app',
-  branch: 'sandwright/fix-login-s1',
-  brief: '/home/me/app/.sandwright/briefs/fix-login.md',
-  model: 'claude-opus-5-5',
-  sandbox: 'bwrap',
-  maxIterations: 10,
-  issue: null,
-  status: 'done',
-  queuedAt: '2026-12-05T09:30:00.000Z',
-  startedAt: '2026-12-05T09:30:01.000Z',
-  finishedAt: '2026-12-05T10:00:00.000Z',
-  commits: 2,
-  error: null,
-  prUrl: null,
-  logPath: join(logsDir, 'fix-login-s1.log'),
-  pid: process.pid,
-  issueUrl: null,
-  base: null,
-  batch: null,
-  lineage: null,
-  resume: null,
-  origin: null,
-  usage: null,
-  resolvedAt: null,
-  resolvedReason: null,
-  resumesAt: null,
-  currentPass: null,
-  passes: [],
-  phase: null,
-  phaseSince: null,
-  phaseDetail: null,
-  timeline: [],
-  lastActivityAt: null,
-  activity: null,
-  waitingFor: null,
-  reviews: [],
-  reviewModel: null,
-  ...overrides,
-});
+const record = ({ logsDir, ...overrides }: Partial<RunRecord> & { logsDir: string }): RunRecord =>
+  fakeRun({
+    repo: '/home/me/app',
+    brief: '/home/me/app/.sandwright/briefs/fix-login.md',
+    queuedAt: '2026-12-05T09:30:00.000Z',
+    startedAt: '2026-12-05T09:30:01.000Z',
+    finishedAt: '2026-12-05T10:00:00.000Z',
+    logPath: join(logsDir, 'fix-login-s1.log'),
+    pid: process.pid,
+    ...overrides,
+  });
 
 const setup = async (tempDir: string) => {
   const dirs = {

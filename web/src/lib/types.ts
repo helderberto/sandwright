@@ -121,6 +121,7 @@ export interface RunRecord {
   readonly waitingFor: RunWait | null;
   readonly reviews: readonly RunReview[];
   readonly reviewModel: string | null;
+  readonly proposal: string | null;
   // Served by the dashboard, not stored: what the run allows right now.
   readonly allowedActions: readonly RunAction[];
   // Served by the dashboard, not stored: where the run stands among the runs of its task.

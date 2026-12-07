@@ -31,12 +31,17 @@ export const runReviewer = async ({
 }: {
   exec: SandboxExec;
   log: (text: string) => Promise<void>;
-  review: { task: string; base: string; model: string };
+  review: { task: string; base: string; model: string; proposal?: string | null };
 }) => {
   await log(`\nsandwright: review by ${review.model}\n`);
   const diff = await exec(reviewDiffCommand(review.base));
   const agents = await exec(AGENTS_COMMAND);
-  const prompt = reviewerPrompt({ task: review.task, diff: diff.stdout, agents: agents.stdout });
+  const prompt = reviewerPrompt({
+    task: review.task,
+    diff: diff.stdout,
+    agents: agents.stdout,
+    proposal: review.proposal ?? null,
+  });
   const result = await exec(reviewCommand(review.model), { stdin: prompt });
   await log(result.stdout);
   await log(reviewLog(parseReview(result.stdout)));

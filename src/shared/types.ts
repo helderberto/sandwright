@@ -107,6 +107,8 @@ export interface Outcome {
   readonly reviews?: readonly Review[];
   // The reviewer still asked for changes when its rounds or the passes ran out.
   readonly reviewNotPassed?: boolean;
+  // A change to a guarded path the reviewer approved, for a person to apply. Holds the run unpublished.
+  readonly proposal?: string;
 }
 
 // The agent vendor's plan limit stopped a pass. resetAt is null when the agent gave no time.
@@ -236,6 +238,9 @@ export interface RunRecord {
   readonly reviews: readonly RunReview[];
   // The reviewer's model. Null when the run has no reviewer, and in records written before it.
   readonly reviewModel: string | null;
+  // A change to a guarded path the reviewer approved, for a person to apply. Agent text: untrusted.
+  // Null without one, and in records written before proposals were.
+  readonly proposal: string | null;
 }
 
 // One earlier try at a run's task.

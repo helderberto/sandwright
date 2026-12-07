@@ -6,6 +6,7 @@ export { takeStopRequests, watchControl, writeStopRequest } from './control.ts';
 export { createActionDeps } from './create-action-deps.ts';
 export { discardRun } from './discard-run.ts';
 export { expandRunId } from './expand-run-id.ts';
+export { formatRun } from './format-run.ts';
 export { formatRuns, runsJson } from './format-runs.ts';
 export { isSandwrightRun } from './is-sandwright-run.ts';
 export { lineageFromEnv } from './lineage.ts';

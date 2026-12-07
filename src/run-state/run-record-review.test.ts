@@ -53,4 +53,28 @@ describe('run records, with reviews', () => {
       }),
     ).toMatchObject({ status: 'incomplete', commits: 2, error: 'Review not passed' });
   });
+
+  it('keeps an approved proposal in the record of a done run', () => {
+    const proposal = 'Set `timeout-minutes: 30` in `.github/workflows/ci.yml`.';
+
+    expect(
+      finishedRecord({
+        record: runRecord({ status: 'running' }),
+        outcome: { commits: 1, completed: true, proposal },
+        aborted: false,
+        now: '2026-12-05T10:00:00.000Z',
+      }),
+    ).toMatchObject({ status: 'done', proposal });
+  });
+
+  it('has no proposal when the run made none', () => {
+    const record = finishedRecord({
+      record: runRecord({ status: 'running' }),
+      outcome: { commits: 1, completed: true },
+      aborted: false,
+      now: '2026-12-05T10:00:00.000Z',
+    });
+
+    expect(record.proposal).toBeNull();
+  });
 });
