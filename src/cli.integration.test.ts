@@ -34,6 +34,7 @@ describe('cli', () => {
     ['doctor', '--help'],
     ['clean', '--help'],
     ['runs', '--help'],
+    ['status', '--help'],
     ['stop', '--help'],
     ['retry', '-h'],
     ['continue', '--help'],

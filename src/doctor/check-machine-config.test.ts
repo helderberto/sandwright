@@ -40,6 +40,19 @@ describe('checkMachineConfig', () => {
     ).toMatchObject({ status: 'ok', detail: '~/.config/sandwright/config.json is valid' });
   });
 
+  it('shows the machine-wide agent cap when one is set', () => {
+    expect(
+      checkMachineConfig({
+        load: { found: true, config: { maxAgents: 3, defaults: {} }, error: null },
+        path: PATH,
+        home: HOME,
+      }),
+    ).toMatchObject({
+      status: 'ok',
+      detail: '~/.config/sandwright/config.json is valid, at most 3 agents at once',
+    });
+  });
+
   it('passes without a file, since it is optional', () => {
     expect(
       checkMachineConfig({
