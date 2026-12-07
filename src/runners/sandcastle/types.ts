@@ -7,6 +7,8 @@ export interface Pass {
   readonly usage?: Usage;
   // A change to a guarded path the agent proposed in its final message.
   readonly proposal?: string | null;
+  // Why the agent can't finish, from its <blocked> line. Absent or null when it isn't blocked.
+  readonly blocked?: string | null;
   // The agent's context grew past the limit, so the pass ended for a fresh agent to carry on.
   readonly handoff?: boolean;
   // The agent's last context size in tokens. Absent or null when it reports none.

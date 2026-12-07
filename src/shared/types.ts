@@ -128,6 +128,8 @@ export interface Outcome {
   readonly proposal?: string;
   // The fail-first step's last result. Absent when the step was skipped.
   readonly failFirst?: FailFirstResult;
+  // What the agent said it needs to finish, when it stopped as blocked. Agent text: untrusted.
+  readonly blocked?: string;
 }
 
 // The agent vendor's plan limit stopped a pass. resetAt is null when the agent gave no time.

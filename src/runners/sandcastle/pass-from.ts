@@ -1,0 +1,25 @@
+import { BLOCKED_SIGNAL, COMPLETE_SIGNAL, parseBlocked } from './parse-blocked.ts';
+import { parseProposal } from './parse-proposal.ts';
+import { lastContextSize, sumUsage } from './sum-usage.ts';
+import type { Pass } from './types.ts';
+
+type Iteration = Parameters<typeof sumUsage>[0][number] &
+  Parameters<typeof lastContextSize>[0][number];
+
+interface PassResult {
+  readonly iterations: readonly Iteration[];
+  readonly commits: readonly unknown[];
+  readonly completionSignal?: string;
+  readonly stdout: string;
+}
+
+// What a Sandcastle run tells the loop about the pass.
+export const passFrom = (result: PassResult): Pass => ({
+  iterations: result.iterations.length,
+  commits: result.commits.length,
+  completed: result.completionSignal === COMPLETE_SIGNAL,
+  usage: sumUsage(result.iterations),
+  proposal: parseProposal(result.stdout),
+  blocked: result.completionSignal === BLOCKED_SIGNAL ? parseBlocked(result.stdout) : null,
+  contextSize: lastContextSize(result.iterations),
+});

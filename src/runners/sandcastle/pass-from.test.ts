@@ -1,0 +1,37 @@
+import { BLOCKED_SIGNAL, COMPLETE_SIGNAL } from './parse-blocked.ts';
+import { passFrom } from './pass-from.ts';
+
+const result = (completionSignal: string | undefined, stdout: string) => ({
+  iterations: [{ contextWindow: { tokens: 900 } }],
+  commits: [{ sha: 'a' }, { sha: 'b' }],
+  completionSignal,
+  stdout,
+});
+
+describe('passFrom', () => {
+  it('is completed when the agent printed the completion signal', () => {
+    expect(passFrom(result(COMPLETE_SIGNAL, 'Done.'))).toEqual({
+      iterations: 1,
+      commits: 2,
+      completed: true,
+      usage: undefined,
+      proposal: null,
+      blocked: null,
+      contextSize: 900,
+    });
+  });
+
+  it('is blocked, with the reason, when the agent printed <blocked>', () => {
+    expect(passFrom(result(BLOCKED_SIGNAL, '<blocked> Needs a token.'))).toMatchObject({
+      completed: false,
+      blocked: 'Needs a token.',
+    });
+  });
+
+  it('is neither when its iterations ran out', () => {
+    expect(passFrom(result(undefined, 'Working.'))).toMatchObject({
+      completed: false,
+      blocked: null,
+    });
+  });
+});

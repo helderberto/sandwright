@@ -96,6 +96,10 @@ export const runWithChecks = ({
     };
     const latest = result.proposal ?? proposal;
     const remaining = left - result.iterations;
+    if (typeof result.blocked === 'string') {
+      await end({ ended: PASS_END.blocked });
+      return { ...counted, completed: false, blocked: result.blocked };
+    }
     if (result.handoff === true) {
       await end({ ended: PASS_END.handoff });
       if (handoffs >= HANDOFF_CAP || remaining < 1) {
