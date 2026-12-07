@@ -8,6 +8,7 @@
 - Actions go through `useQuickActs`, now with an optional `note`, so the write guard applies. They are null without a token.
 - Shortcuts dialog group, `docs/dashboard.md`, and `changes/148-added.md`.
 - Web tests all pass. Lint and typecheck are clean.
+- Fixed typecheck: the `TriageRun` test review fixture lacked `at`.
 
 ## Next
 

@@ -13,6 +13,7 @@ const RUN = makeRun({
   reviews: [
     {
       round: 1,
+      at: '2026-12-07T10:00:00Z',
       verdict: 'changes',
       findings: [{ file: 'src/a.ts', line: 3, problem: 'Off by one.' }],
     },
