@@ -8,6 +8,12 @@ describe('runThen', () => {
     );
   });
 
+  it('gives the output of a command that exits without reading stdin', async () => {
+    await expect(runThen({ command: 'echo ignored', stdin: 'x'.repeat(1 << 20) })).resolves.toBe(
+      'ignored\n',
+    );
+  });
+
   it('gives the output of a command that fails', async () => {
     await expect(runThen({ command: 'echo partial; exit 3', stdin: '' })).resolves.toBe(
       'partial\n',
