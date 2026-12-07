@@ -17,6 +17,26 @@ const External = ({ href, children }: { readonly href: string; readonly children
   </a>
 );
 
+// What the run works on, for the drawer's header: its issue, linked, or its brief.
+export const RunSubject = ({ run }: { readonly run: RunRecord }) => {
+  if (run.issue === null) {
+    return 'brief';
+  }
+  const text = `issue #${run.issue.number}`;
+  return run.issueUrl === null ? (
+    text
+  ) : (
+    <a
+      href={run.issueUrl}
+      target="_blank"
+      rel="noreferrer"
+      className="rounded-sm text-primary underline-offset-4 hover:underline"
+    >
+      {text}
+    </a>
+  );
+};
+
 export const RunLinks = ({ run }: { readonly run: RunRecord }) => (
   <dl className="flex flex-col">
     {run.issue === null || run.issueUrl === null ? null : (
