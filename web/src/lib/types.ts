@@ -3,7 +3,8 @@ export type RunStatus =
 
 export type Sandbox = 'seatbelt' | 'bwrap';
 
-export type RunAction = 'stop' | 'stopBatch' | 'retry' | 'continue' | 'discard';
+export type RunAction =
+  'stop' | 'stopBatch' | 'retry' | 'continue' | 'discard' | 'resolve' | 'unresolve';
 
 export interface RunIssue {
   readonly number: number;

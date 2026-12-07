@@ -123,7 +123,7 @@ describe('dashboard server', () => {
     const reply = await at(dashboard, '/api/runs');
 
     expect(JSON.parse(reply.body)).toMatchObject({
-      runs: [{ allowedActions: ['continue', 'retry', 'discard'] }],
+      runs: [{ allowedActions: ['continue', 'retry', 'discard', 'resolve'] }],
     });
   });
 
