@@ -19,11 +19,22 @@ It only reads. It never starts, stops or publishes a run, so you can open it bef
 - **The tabs** filter by All, Running, Finished and Needs attention. **The search** matches names, branches, repos and issues.
 - **The Project menu** shows one repo's runs, and appears when more than one repo has runs. It lists each repo by folder name, such as `corpore`, with enough of the path to tell two same-named repos apart. The runs, the summary and the tab counts follow it, and the tabs and search still apply. The choice is kept in the link, as `?project=` with the repo's path, so a reload or a saved link opens on it.
 - **A run's drawer** opens on click. It shows what you need to judge the run, and only reads:
+  - **The error**, with a button that copies all of it.
+  - **Next step**, for a run that needs attention: the command to run, with a copy button, and `sandwright discard <id>`. It offers only what the run allows, as `sandwright runs` lists:
+
+    | The run | Suggests |
+    |---|---|
+    | Failed: the sandbox, copy, setup or prompt broke before its agent started | `sandwright retry <id>`: infra, fix the cause, then retry |
+    | Incomplete: its checks failed, or it ran out of passes | `sandwright continue <id>` |
+    | Stopped or interrupted | `sandwright continue <id>` |
+
+  - **Copy for Claude** copies one block to paste into Claude Code: the run id, the task, the repo, the branch, the error, the failed check if any, the last 80 log lines, the log path and the suggested commands. Secrets are masked as in the logs.
   - **Links:** its issue, its pull request once it exists, and its worktree path with a copy button.
   - **Work so far:** each commit's subject, and the files changed and lines added and removed, against the branch the run started from. It refreshes while the run is running.
   - **Batch:** the run's place in its batch, as in "2 of 8", whether it merges when its checks pass or waits for review, the batch's budget left, and the run it retries or continues.
   - **Details:** its branch, repo, brief and log paths, model, times and process, and the tokens its agent used, when the agent reports them.
-  - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read.
+  - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read. A finished run has no Follow switch, and one with no log says "No log: the run failed before its agent started".
+- **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`.
 
 <img alt="A run's drawer beside the list: links, work so far, batch, details, and its log as steps" src="./assets/screenshots/dashboard-drawer-dark.png">
 
@@ -99,6 +110,7 @@ Anyone on the network with the link can see run names, branches and logs. Use it
 
 - **Color is never the only signal.** Each status has its own icon and label as well as its color.
 - **Contrast.** Text meets WCAG AA in every palette, light and dark, and a test checks it. Status dots keep 3:1.
+- **Copy buttons** are reached with Tab and announce "Copied".
 - **Keyboard.** Everything works without a mouse, with a visible focus ring, and the shortcuts above for speed. The drawer and dialogs trap focus and close on `Esc`.
 - **Screen readers.** Controls have labels, shortcuts are announced with `aria-keyshortcuts`, and status changes are announced politely.
 - **Motion.** Pulsing dots and counting numbers stop when your system asks for reduced motion.
@@ -128,7 +140,7 @@ flowchart LR
 | Request | Answer |
 |---|---|
 | `GET /api/health` | `{ "ok": true, "version": "…" }` |
-| `GET /api/runs` | `{ "runs": [...] }`, newest first |
+| `GET /api/runs` | `{ "runs": [...] }`, newest first, each with the `allowedActions` it allows now |
 | `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |
 | `GET /api/runs/<id>/work` | `{ "work": { "baseBranch", "commits": [{ "sha", "subject" }], "files", "added", "removed" } }`, masked, or `{ "work": null }` when git can't tell |
 | `GET /api/events` | server-sent events: `runs` with the full list on connect and on every change |
