@@ -98,21 +98,18 @@ const failureLines = (failure: Failure) => {
   return 'passing' in failure ? notFailingFirst(failure) : commandFailed(failure);
 };
 
-export const failedChecksPrompt = ({
-  task,
-  checks,
-  failure,
-}: {
-  task: string;
-  checks: readonly string[];
-  failure: Failure;
-}) =>
-  [
-    checksPrompt({ task, checks }).trimEnd(),
-    '',
-    '## A check failed',
-    '',
-    ...failureLines(failure),
-    'sandwright runs every check again after that.',
-    '',
-  ].join('\n');
+// Why the last pass ended, for the From sandwright section.
+export const failedCheckLines = (failure: Failure) => [
+  ...failureLines(failure),
+  'sandwright runs every check again after that.',
+];
+
+// What the record keeps of a failure: a command's output, or what the step found.
+export const failureOutput = (failure: Failure) => {
+  if ('file' in failure) {
+    return `${failure.file}:${failure.line} adds what looks like a secret`;
+  }
+  return 'passing' in failure
+    ? `These tests pass without the change: ${failure.passing.join(', ')}`
+    : tail(failure.output);
+};

@@ -10,13 +10,15 @@ import {
   type TrackPass,
   type TrackPassEnd,
   type TrackReview,
+  type Earlier,
   type Usage,
 } from '#/shared';
-import { failedChecksPrompt, checksPrompt } from './checks-prompt.ts';
-import { HANDOFF_CAP, handoffPrompt, withNoteAsk } from './handoff-prompt.ts';
+import { checksPrompt, failedCheckLines, failureOutput, type Failure } from './checks-prompt.ts';
+import { earlierLines } from './earlier-lines.ts';
+import { carryOnPrompt, contextLines, HANDOFF_CAP, withNoteAsk } from './handoff-prompt.ts';
 import { commandFailed, failFirstResult, notFailingFirst, secretFound } from './find-failure.ts';
 import { parseReview } from './parse-review.ts';
-import { reviewChangesPrompt } from './review-prompt.ts';
+import { findingsLines } from './review-prompt.ts';
 import { addUsage } from './sum-usage.ts';
 import type { CheckSession } from './types.ts';
 
@@ -45,10 +47,14 @@ export const runWithChecks = ({
     findings?: readonly ReviewFinding[];
     // A context limit is set: a pass past it hands off to a fresh agent.
     handoff?: boolean;
+    // What the run or attempt before this one left, for the first pass.
+    earlier?: Earlier;
   };
 }): Promise<Outcome> => {
   const reviewed = (reviews: readonly Review[]) => (run.review ? { reviews } : {});
-  const asked = (prompt: string) => (run.handoff === true ? withNoteAsk(prompt) : prompt);
+  const asked = (prompt: string) => withNoteAsk({ prompt, limit: run.handoff === true });
+  const carryOn = ({ note, from }: { note: string; from: readonly string[] }) =>
+    carryOnPrompt({ task: run.task, checks: run.checks, note, from });
   const pass = async ({
     reason,
     prompt: unasked,
@@ -72,8 +78,17 @@ export const runWithChecks = ({
     const result = await trackPass({ reason, prompt }, () =>
       session.run({ prompt, maxIterations: left }),
     );
-    const end = (ended: PassEndReason) =>
-      trackPassEnd({ ended, contextSize: result.contextSize ?? null });
+    const state = await session.handoff();
+    const end = ({ ended, failure = null }: { ended: PassEndReason; failure?: Failure | null }) =>
+      trackPassEnd({
+        ended,
+        contextSize: result.contextSize ?? null,
+        handoff: {
+          note: state.note,
+          failedCheck:
+            failure === null ? null : { command: failure.command, output: failureOutput(failure) },
+        },
+      });
     const counted = {
       commits: commits + result.commits,
       usage: addUsage(usage, result.usage),
@@ -82,13 +97,13 @@ export const runWithChecks = ({
     const latest = result.proposal ?? proposal;
     const remaining = left - result.iterations;
     if (result.handoff === true) {
-      await end(PASS_END.handoff);
+      await end({ ended: PASS_END.handoff });
       if (handoffs >= HANDOFF_CAP || remaining < 1) {
         return { ...counted, completed: false };
       }
       return pass({
         reason: PASS_REASON.handoff,
-        prompt: handoffPrompt({ ...run, state: await session.handoff() }),
+        prompt: carryOn({ note: state.note, from: contextLines(state) }),
         left: remaining,
         handoffs: handoffs + 1,
         ...counted,
@@ -97,7 +112,7 @@ export const runWithChecks = ({
       });
     }
     if (!result.completed) {
-      await end(PASS_END.outOfPasses);
+      await end({ ended: PASS_END.outOfPasses });
       return { ...counted, completed: false };
     }
     const checkFailure =
@@ -107,14 +122,14 @@ export const runWithChecks = ({
     const tested = failFirstResult(tests);
     const total = { ...counted, ...(tested === null ? {} : { failFirst: tested }) };
     const failure = checkFailure ?? notFailingFirst({ tests, result: tested });
-    await end(failure === null ? PASS_END.done : PASS_END.checkFailed);
+    await end({ ended: failure === null ? PASS_END.done : PASS_END.checkFailed, failure });
     if (failure !== null) {
       if (remaining < 1) {
         return { ...total, completed: false, failedCheck: failure.command };
       }
       return pass({
         reason: PASS_REASON.checkFailed,
-        prompt: failedChecksPrompt({ task: run.task, checks: run.checks, failure }),
+        prompt: carryOn({ note: state.note, from: failedCheckLines(failure) }),
         left: remaining,
         handoffs,
         ...counted,
@@ -123,11 +138,13 @@ export const runWithChecks = ({
       });
     }
     if (!run.review) {
+      await session.dropNote();
       return { ...total, completed: true };
     }
     const review = await trackReview(async () => parseReview(await session.review(latest)));
     const rounds = [...reviews, review];
     if (review.verdict === REVIEW_VERDICT.approve) {
+      await session.dropNote();
       return {
         ...total,
         completed: true,
@@ -140,11 +157,7 @@ export const runWithChecks = ({
     }
     return pass({
       reason: PASS_REASON.reviewChanges,
-      prompt: reviewChangesPrompt({
-        task: run.task,
-        checks: run.checks,
-        findings: review.findings,
-      }),
+      prompt: carryOn({ note: state.note, from: findingsLines(review.findings) }),
       left: remaining,
       handoffs,
       ...counted,
@@ -153,13 +166,20 @@ export const runWithChecks = ({
     });
   };
   const findings = run.findings ?? [];
+  const { earlier } = run;
+  const sections = [
+    ...(earlier === undefined ? [] : [earlierLines(earlier)]),
+    ...(findings.length === 0 ? [] : [findingsLines(findings)]),
+  ];
   return pass({
-    ...(findings.length === 0
-      ? { reason: PASS_REASON.first, prompt: checksPrompt({ task: run.task, checks: run.checks }) }
-      : {
-          reason: PASS_REASON.reviewChanges,
-          prompt: reviewChangesPrompt({ task: run.task, checks: run.checks, findings }),
-        }),
+    reason: findings.length === 0 ? PASS_REASON.first : PASS_REASON.reviewChanges,
+    prompt:
+      sections.length === 0
+        ? checksPrompt({ task: run.task, checks: run.checks })
+        : carryOn({
+            note: earlier?.note ?? '',
+            from: sections.flatMap((lines, index) => (index === 0 ? lines : ['', ...lines])),
+          }),
     left: run.maxIterations,
     handoffs: 0,
     commits: 0,

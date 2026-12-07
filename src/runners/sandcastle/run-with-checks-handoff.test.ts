@@ -1,5 +1,6 @@
 import type { PassStart, TrackPass, TrackPassEnd } from '#/shared';
-import { HANDOFF_CAP, HANDOFF_NOTE } from './handoff-prompt.ts';
+import { HANDOFF_NOTE } from '#/shared';
+import { HANDOFF_CAP } from './handoff-prompt.ts';
 import { runWithChecks } from './run-with-checks.ts';
 import { scriptedSession, TASK, trackReview } from './scripted-session.ts';
 
@@ -43,8 +44,8 @@ describe('runWithChecks, handing off a full context', () => {
     expect(outcome).toEqual({ commits: 3, completed: true });
     expect(track.started.mock.calls.map(([pass]) => pass.reason)).toEqual(['first', 'handoff']);
     expect(track.trackPassEnd.mock.calls.map(([end]) => end)).toEqual([
-      { ended: 'handoff', contextSize: 150_000 },
-      { ended: 'done', contextSize: 60_000 },
+      { ended: 'handoff', contextSize: 150_000, handoff: { note: state.note, failedCheck: null } },
+      { ended: 'done', contextSize: 60_000, handoff: { note: '', failedCheck: null } },
     ]);
     const prompt = session.run.mock.calls[1]?.[0].prompt ?? '';
     expect(prompt).toContain(TASK);
@@ -83,7 +84,9 @@ describe('runWithChecks, handing off a full context', () => {
 
     expect(outcome).toEqual({ commits: 2 * (HANDOFF_CAP + 1), completed: false });
     expect(session.run).toHaveBeenCalledTimes(HANDOFF_CAP + 1);
-    expect(track.trackPassEnd).toHaveBeenLastCalledWith({ ended: 'handoff', contextSize: 150_000 });
+    expect(track.trackPassEnd).toHaveBeenLastCalledWith(
+      expect.objectContaining({ ended: 'handoff', contextSize: 150_000 }),
+    );
   });
 
   it('asks each pass to commit after each step and keep the handoff note', async () => {
@@ -96,12 +99,14 @@ describe('runWithChecks, handing off a full context', () => {
     expect(prompt).toContain(HANDOFF_NOTE);
   });
 
-  it('asks nothing about a handoff when the limit is off', async () => {
+  it('asks for the note, but not a commit after each step, when the limit is off', async () => {
     const session = scriptedSession({ passes: [done], checks: [{ exitCode: 0, output: 'ok' }] });
 
     await runWithChecks({ session, run, ...tracking() });
 
-    expect(session.run.mock.calls[0]?.[0].prompt).not.toContain(HANDOFF_NOTE);
+    const prompt = session.run.mock.calls[0]?.[0].prompt ?? '';
+    expect(prompt).toContain(HANDOFF_NOTE);
+    expect(prompt).not.toContain('Commit after each step');
   });
 });
 
@@ -119,8 +124,12 @@ describe('runWithChecks, recording why each pass ended', () => {
     await runWithChecks({ session, run, ...track });
 
     expect(track.trackPassEnd.mock.calls.map(([end]) => end)).toEqual([
-      { ended: 'check-failed', contextSize: 60_000 },
-      { ended: 'done', contextSize: null },
+      {
+        ended: 'check-failed',
+        contextSize: 60_000,
+        handoff: { note: '', failedCheck: { command: 'npm test', output: 'FAIL' } },
+      },
+      { ended: 'done', contextSize: null, handoff: { note: '', failedCheck: null } },
     ]);
   });
 
@@ -133,6 +142,8 @@ describe('runWithChecks, recording why each pass ended', () => {
 
     await runWithChecks({ session, run, ...track });
 
-    expect(track.trackPassEnd).toHaveBeenCalledWith({ ended: 'out-of-passes', contextSize: null });
+    expect(track.trackPassEnd).toHaveBeenCalledWith(
+      expect.objectContaining({ ended: 'out-of-passes', contextSize: null }),
+    );
   });
 });
