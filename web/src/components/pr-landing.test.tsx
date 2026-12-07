@@ -8,7 +8,7 @@ describe('PrLanding', () => {
   it('links a merged pull request with its number and state as text', () => {
     render(<PrLanding landing={{ kind: 'merged', number: 84, url }} />);
 
-    const link = screen.getByRole('link', { name: 'Pull request #84 merged' });
+    const link = screen.getByRole('link', { name: 'PR #84 merged' });
     expect(link.getAttribute('href')).toBe(url);
     expect(link.textContent).toBe('#84 merged');
   });
@@ -16,7 +16,7 @@ describe('PrLanding', () => {
   it('says an open pull request is open', () => {
     render(<PrLanding landing={{ kind: 'open', number: 84, url }} />);
 
-    expect(screen.getByRole('link', { name: 'Pull request #84 open' })).toBeDefined();
+    expect(screen.getByRole('link', { name: 'PR #84 open' })).toBeDefined();
   });
 
   it('says why a pull request was not merged', () => {
@@ -26,8 +26,14 @@ describe('PrLanding', () => {
       />,
     );
 
-    const link = screen.getByRole('link', { name: 'Pull request #84 not merged' });
+    const link = screen.getByRole('link', { name: 'PR #84 not merged' });
     expect(link.title).toBe('Not merged: it conflicts in a.ts');
+  });
+
+  it('names a pull request without a number by its visible text', () => {
+    render(<PrLanding landing={{ kind: 'open', number: null, url }} />);
+
+    expect(screen.getByRole('link', { name: 'PR open' })).toHaveTextContent('PR open');
   });
 });
 

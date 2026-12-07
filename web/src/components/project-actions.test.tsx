@@ -5,6 +5,7 @@ import type { RunRecord } from '@/lib/types';
 import { makeRun } from '@/test-support/make-run';
 import { render, screen, within } from '@/test-support/testing-library';
 
+import { AnnounceContext } from './announce-context';
 import { ProjectActions, type RailActions } from './project-actions';
 
 const NOW = Date.parse('2026-12-07T12:00:00.000Z');
@@ -50,7 +51,17 @@ const renderActions = (runs: readonly RunRecord[], overrides: Partial<RailAction
     onResolve,
     ...overrides,
   };
-  return { onAct, onResolve, ...render(<Harness actions={actions} />) };
+  const announce = vi.fn();
+  return {
+    onAct,
+    onResolve,
+    announce,
+    ...render(
+      <AnnounceContext value={announce}>
+        <Harness actions={actions} />
+      </AnnounceContext>,
+    ),
+  };
 };
 
 const openMenu = async (user: ReturnType<typeof render>['user']) => {
@@ -106,14 +117,14 @@ describe('ProjectActions', () => {
 
   describe('User Interactions', () => {
     it('copies the run command', async () => {
-      const { user } = renderActions([]);
+      const { user, announce } = renderActions([]);
 
       await user.click(within(await openMenu(user)).getByRole('menuitem', { name: /run command/ }));
 
       expect(await navigator.clipboard.readText()).toBe(
         'cd /code/corpore && sandwright run --issues',
       );
-      expect(screen.getByRole('status')).toHaveTextContent('Copied');
+      expect(announce).toHaveBeenCalledWith('Copied');
     });
 
     it('copies the watch command', async () => {

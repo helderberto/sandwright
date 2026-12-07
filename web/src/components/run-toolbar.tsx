@@ -62,6 +62,7 @@ export const RunToolbar = ({
         <Input
           ref={searchRef}
           type="search"
+          name="search"
           aria-keyshortcuts="/"
           value={query}
           placeholder="Search name, branch, repo, issue"

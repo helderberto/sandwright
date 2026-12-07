@@ -408,7 +408,13 @@ Anyone on the network with the link can see run names, branches and logs. Use it
 - **Contrast.** Text meets WCAG AA in every palette, light and dark, and a test checks it. Status dots keep 3:1.
 - **Copy buttons** are reached with Tab and announce "Copied".
 - **Keyboard.** Everything works without a mouse, with a visible focus ring, and the shortcuts above for speed. The drawer and dialogs trap focus and close on `Esc`.
-- **Screen readers.** Controls have labels, shortcuts are announced with `aria-keyshortcuts`, and status changes are announced politely.
+- **Screen readers.** Controls have labels, shortcuts are announced with `aria-keyshortcuts`, and status changes are announced politely. One hidden live region speaks what matters, such as a run finishing or needing attention, once. Rows have no live region of their own, so a busy list stays quiet. A pull request link is named with what it shows, such as "PR #84 open".
+
+Check it with Lighthouse, in its default mobile mode, against a running dashboard:
+
+```bash
+npx lighthouse http://localhost:4477 --only-audits=label-content-name-mismatch,meta-description --view
+```
 - **Motion.** Pulsing dots and counting numbers stop when your system asks for reduced motion.
 - **Small screens.** It works down to 390 pixels wide, and the key hints only show on desktops with a keyboard.
 

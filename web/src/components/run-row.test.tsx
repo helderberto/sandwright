@@ -155,7 +155,7 @@ describe('RunRow', () => {
     const url = 'https://github.com/me/my-app/pull/84';
     renderRow(makeRun({ prUrl: url }), { kind: 'merged', number: 84, url });
 
-    const links = screen.getAllByRole('link', { name: 'Pull request #84 merged' });
+    const links = screen.getAllByRole('link', { name: 'PR #84 merged' });
     expect(links.map((link) => link.textContent)).toEqual(['#84 merged', '#84 merged']);
   });
 });
