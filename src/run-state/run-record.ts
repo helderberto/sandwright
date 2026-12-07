@@ -7,6 +7,7 @@ import {
   type RunBase,
   type RunBatch,
   type RunLineage,
+  type RunOrigin,
   type RunRecord,
   type RunResume,
 } from '#/shared';
@@ -38,6 +39,7 @@ export const queuedRecord = ({
     batch: RunBatch | null;
     lineage: RunLineage | null;
     resume: RunResume | null;
+    origin: RunOrigin;
   };
 }): RunRecord => ({
   id: runId(job.branch),
@@ -64,6 +66,7 @@ export const queuedRecord = ({
   batch: run.batch,
   lineage: run.lineage,
   resume: run.resume,
+  origin: run.origin,
   usage: null,
   resolvedAt: null,
   resolvedReason: null,

@@ -84,6 +84,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       base: await readBase(tools.git),
       merge: plan.merge,
       budget,
+      watch: false,
       lineage: lineageFromEnv(process.env),
       resume: resumeFromEnv(process.env),
     },

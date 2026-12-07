@@ -26,6 +26,7 @@ const record = (overrides: Partial<RunRecord>): RunRecord => ({
   batch: null,
   lineage: null,
   resume: null,
+  origin: null,
   usage: null,
   resolvedAt: null,
   resolvedReason: null,

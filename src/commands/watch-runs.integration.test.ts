@@ -98,6 +98,7 @@ describe('watchRuns', () => {
       expect.objectContaining({
         batchId: '20261206-1950',
         issue: { number: 7, title: 'Add watch' },
+        origin: 'watch',
       }),
     );
   });

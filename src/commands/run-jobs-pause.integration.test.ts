@@ -45,6 +45,7 @@ const itemFor = ({ name, batch }: { name: string; batch: string }) => ({
       batch: null,
       lineage: null,
       resume: null,
+      origin: 'brief',
     },
   }),
 });

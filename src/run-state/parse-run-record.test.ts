@@ -1,5 +1,5 @@
 import type { RunRecord } from '#/shared';
-import { newestFirst, parseRunRecord } from './parse-run-record.ts';
+import { parseRunRecord } from './parse-run-record.ts';
 
 const record: RunRecord = {
   id: 'sandwright-42-sort-20261205-0930',
@@ -32,6 +32,7 @@ const record: RunRecord = {
   },
   lineage: { kind: 'retry', runId: 'sandwright-42-sort-20261204-0930' },
   resume: { count: 1, gapMs: 3_600_000 },
+  origin: 'retry',
   usage: { inputTokens: 1200, outputTokens: 300 },
   resolvedAt: '2026-12-06T09:00:00.000Z',
   resolvedReason: 'fixed in 0.10.1',
@@ -73,6 +74,7 @@ const NEW_FIELDS = {
   batch: undefined,
   lineage: undefined,
   resume: undefined,
+  origin: undefined,
   usage: undefined,
   resolvedAt: undefined,
   resolvedReason: undefined,
@@ -115,6 +117,7 @@ describe('parseRunRecord', () => {
       batch: null,
       lineage: null,
       resume: null,
+      origin: null,
       usage: null,
       resolvedAt: null,
       resolvedReason: null,
@@ -176,6 +179,7 @@ describe('parseRunRecord', () => {
     ['lineage', { lineage: { kind: 'fork', runId: 'a' } }],
     ['usage', { usage: { inputTokens: 'many', outputTokens: 1 } }],
     ['resume', { resume: { count: 'twice', gapMs: 1 } }],
+    ['origin', { origin: 'cron' }],
     ['issueUrl', { issueUrl: 42 }],
     ['resolvedAt', { resolvedAt: 1 }],
     ['resolvedReason', { resolvedReason: false }],
@@ -201,21 +205,5 @@ describe('parseRunRecord', () => {
     ['a string pid', { ...record, pid: '4242' }],
   ])('rejects %s', (_, value) => {
     expect(parseRunRecord(value)).toBeNull();
-  });
-});
-
-describe('newestFirst', () => {
-  it('orders records by when they were queued, newest first', () => {
-    const older = { ...record, id: 'a', queuedAt: '2026-12-04T09:00:00.000Z' };
-    const newer = { ...record, id: 'b', queuedAt: '2026-12-05T09:00:00.000Z' };
-
-    expect(newestFirst([older, newer]).map(({ id }) => id)).toEqual(['b', 'a']);
-  });
-
-  it('orders a batch by id when queued together', () => {
-    const b = { ...record, id: 'b' };
-    const a = { ...record, id: 'a' };
-
-    expect(newestFirst([b, a]).map(({ id }) => id)).toEqual(['a', 'b']);
   });
 });

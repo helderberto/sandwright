@@ -61,6 +61,7 @@ const runIssue = async ({
       base: await readBase(context.landing.tools.git),
       merge: context.landing.merge,
       budget: watch.budget,
+      watch: true,
       lineage: lineageFromEnv(process.env),
       resume: resumeFromEnv(process.env),
     },
