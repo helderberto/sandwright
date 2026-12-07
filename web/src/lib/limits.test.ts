@@ -86,6 +86,20 @@ describe('limits', () => {
     });
   });
 
+  it('leaves out the time limit of a watch run without a budget, its daily budget holds it', () => {
+    const run = live({ batchId: 'w1', repo: '/code/web' });
+    expect(limits({ runs: [run], watches: [watch()], now: NOW })).toEqual([
+      expect.objectContaining({ kind: 'watch', batchId: 'w1' }),
+    ]);
+  });
+
+  it('says a watch run without a budget or a daily budget runs until the plan limit', () => {
+    const run = live({ batchId: 'w1', repo: '/code/web' });
+    expect(limits({ runs: [run], watches: [watch({ dailyBudgetMs: null })], now: NOW })).toEqual([
+      expect.objectContaining({ kind: 'batch', level: 'none' }),
+    ]);
+  });
+
   it('marks a budget under a tenth left as nearly out', () => {
     const [limit] = limits({
       runs: [live({ batch: budgeted(11 * MINUTE) })],

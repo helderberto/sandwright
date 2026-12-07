@@ -38,7 +38,15 @@ const batchText = ({ left, budget }: { left: number; budget: RunBatch['budget'] 
     ? `${formatDuration(left)} left`
     : `${formatDuration(left)} of ${formatDuration(budget.ms)} left`;
 
-const batchLimit = ({ runs, now }: { runs: readonly RunRecord[]; now: number }): Limit | null => {
+const batchLimit = ({
+  runs,
+  now,
+  dailyBudgeted,
+}: {
+  runs: readonly RunRecord[];
+  now: number;
+  dailyBudgeted: ReadonlySet<string>;
+}): Limit | null => {
   const [first] = runs;
   const batch = runs.find((run) => run.batch !== null)?.batch ?? null;
   if (first === undefined || batch === null) {
@@ -49,7 +57,7 @@ const batchLimit = ({ runs, now }: { runs: readonly RunRecord[]; now: number }):
   const left = budgetLeft({ batch, now });
   const base = { kind: 'batch', batchId: first.batchId, project: projectName(first.repo) } as const;
   if (left === null) {
-    return isLive
+    return isLive && !dailyBudgeted.has(first.batchId)
       ? { ...base, level: 'none', text: 'No time limit: runs until your plan limit', stopped }
       : null;
   }
@@ -119,9 +127,14 @@ export const limits = ({
   runs: readonly RunRecord[];
   watches: readonly MachineWatch[];
   now: number;
-}): readonly Limit[] => [
-  ...[...Map.groupBy(runs, (run) => run.batchId).values()].flatMap(
-    (batchRuns) => batchLimit({ runs: batchRuns, now }) ?? [],
-  ),
-  ...watches.flatMap((watch) => watchLimit({ watch, runs, now }) ?? []),
-];
+}): readonly Limit[] => {
+  const dailyBudgeted = new Set(
+    watches.filter((watch) => watch.dailyBudgetMs !== null).map((watch) => watch.batchId),
+  );
+  return [
+    ...[...Map.groupBy(runs, (run) => run.batchId).values()].flatMap(
+      (batchRuns) => batchLimit({ runs: batchRuns, now, dailyBudgeted }) ?? [],
+    ),
+    ...watches.flatMap((watch) => watchLimit({ watch, runs, now }) ?? []),
+  ];
+};
