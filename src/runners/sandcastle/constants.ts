@@ -6,3 +6,8 @@ export const SETUP_TIMEOUT_MS = 10 * MINUTE_IN_MS;
 export const IDLE_TIMEOUT_SECONDS = 30 * MINUTE_IN_SECONDS;
 // A monorepo's node_modules can take minutes to copy while other runs work.
 export const COPY_TIMEOUT_MS = 10 * MINUTE_IN_MS;
+
+// Claude's context window, and the long one a model id ending in [1m] asks for.
+export const CONTEXT_WINDOW = 200_000;
+export const LONG_CONTEXT_WINDOW = 1_000_000;
+export const LONG_CONTEXT_SUFFIX = '[1m]';
