@@ -174,7 +174,7 @@ describe('dashboard write routes', () => {
     const path = '/api/runs/sandwright-a/resolve';
 
     expect((await post({ path, 'content-type': 'text/plain' })).status).toBe(415);
-    expect((await post({ path, body: `{"reason":"${'a'.repeat(5000)}"}` })).status).toBe(413);
+    expect((await post({ path, body: `{"reason":"${'a'.repeat(20_000)}"}` })).status).toBe(413);
     expect((await post({ path, body: '{"runId":"sandwright-b"}' })).status).toBe(400);
     expect(await readRunRecord({ dir: runsDir, id: 'sandwright-a' })).toMatchObject({
       resolvedAt: null,

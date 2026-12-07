@@ -15,6 +15,7 @@ import type { WriteAction } from './route.ts';
 export interface WriteBody {
   readonly reason?: string | null;
   readonly iterations?: number;
+  readonly note?: string;
   readonly confirm?: boolean;
 }
 
@@ -34,7 +35,7 @@ export const performWrite = ({ action, id, body }: WriteRequest, deps: ActionDep
     case 'retry':
       return retryRun({ runId: id }, deps);
     case 'continue':
-      return continueRun({ runId: id, iterations: body.iterations }, deps);
+      return continueRun({ runId: id, iterations: body.iterations, note: body.note }, deps);
     case 'discard':
       return discardRun({ runId: id, confirm: body.confirm ?? false }, deps);
     case 'resolve':
