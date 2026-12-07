@@ -101,6 +101,7 @@ Triage options:
 
 Run actions:
   --iterations <n>     continue: most agent passes for the new run (default: 10)
+  --note "<text>"      continue: guidance for its next pass, after the task (2000 characters at most)
   --yes                discard: do it. Without it, discard only prints the commits it would lose
   --batch <batch-id>   resolve: every run of the batch that needs attention
   --failed-before <t>  resolve: every failed run that ended longer ago than 2h, 30m or 90s
@@ -129,6 +130,8 @@ Examples:
   sandwright stop --batch 20261205-0930         Stop every run of that batch, like Ctrl-C
   sandwright retry <run-id>                     Try a failed run again from scratch
   sandwright continue <run-id> --iterations 5   Give an incomplete run five more passes
+  sandwright continue <run-id> --note "The fixture is stale"
+                                                Tell its next pass what you learned
   sandwright discard <run-id> --yes             Delete its local branch and record
   sandwright resolve --failed-before 2h --reason "fixed in 0.10.1"
                                                 Clear failures a released fix handled

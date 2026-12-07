@@ -45,6 +45,7 @@ const record = (overrides: Partial<RunRecord>): RunRecord => ({
   proposal: null,
   failFirst: null,
   handoff: null,
+  note: null,
   ...overrides,
 });
 

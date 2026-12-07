@@ -1,38 +1,12 @@
-import { fakeExec, runRecord } from '#/test-support';
+import { continueDeps as deps, runRecord } from '#/test-support';
 import { continueRun } from './continue-run.ts';
 
 const branch = 'sandwright/fix-login-20261205-0930';
 const id = runRecord().id;
-const exists = { [`rev-parse --verify -q refs/heads/${branch}`]: 'abc123\n' };
 const main = 'worktree /home/me/app\nHEAD 111\nbranch refs/heads/main';
 const leftoverPath = `/home/me/app/.sandcastle/worktrees/${id}`;
 const leftover = `worktree ${leftoverPath}\nHEAD 222\nbranch refs/heads/${branch}`;
 const logPath = `/home/me/.local/state/sandwright/logs/continue-20261205-110203-${id}.log`;
-
-const deps = ({
-  record = runRecord({ status: 'incomplete' }),
-  worktrees = [main],
-  branchExists = true,
-}: {
-  record?: ReturnType<typeof runRecord>;
-  worktrees?: readonly string[];
-  branchExists?: boolean;
-} = {}) => {
-  const git = fakeExec({
-    ...(branchExists ? exists : {}),
-    'worktree list --porcelain': worktrees.join('\n\n'),
-  });
-  return {
-    readRecord: vi.fn(async () => record),
-    git: vi.fn(() => git),
-    logsDir: '/home/me/.local/state/sandwright/logs',
-    spawnRun: vi.fn(async () => 5150),
-    lockStart: vi.fn(async (): Promise<string | null> => `/control/${id}.starting`),
-    unlockStart: vi.fn(async () => {}),
-    fileExists: () => true,
-    now: () => new Date('2026-12-05T11:02:03.000Z'),
-  };
-};
 
 describe('continueRun', () => {
   it('starts a run on the same branch, with more iterations, to pick up where it stopped', async () => {

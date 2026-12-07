@@ -3,7 +3,7 @@ import { DEFAULT_EXTRA_ITERATIONS } from './constants.ts';
 const USAGE = {
   stop: 'Usage: sandwright stop <run-id>, or sandwright stop --batch <batch-id>',
   retry: 'Usage: sandwright retry <run-id>',
-  continue: 'Usage: sandwright continue <run-id> [--iterations <n>]',
+  continue: 'Usage: sandwright continue <run-id> [--iterations <n>] [--note <text>]',
   discard: 'Usage: sandwright discard <run-id> [--yes]',
   runs: 'Usage: sandwright runs [<run-id> | --json | --next [--json]]',
 } as const;
@@ -41,14 +41,30 @@ const parseIterations = (value: string | undefined) => {
   return n;
 };
 
-export const parseContinueArgs = (argv: readonly string[]) => {
-  const at = argv.indexOf('--iterations');
+// The value after a flag, and the arguments without the two. Undefined value: the flag is absent.
+const takeOption = ({ argv, flag }: { argv: readonly string[]; flag: string }) => {
+  const at = argv.indexOf(flag);
   if (at === -1) {
-    return { runId: onlyId({ argv, usage: USAGE.continue }), iterations: DEFAULT_EXTRA_ITERATIONS };
+    return { value: undefined, rest: argv };
   }
-  const iterations = parseIterations(argv[at + 1]);
-  const rest = [...argv.slice(0, at), ...argv.slice(at + 2)];
-  return { runId: onlyId({ argv: rest, usage: USAGE.continue }), iterations };
+  const value = argv[at + 1];
+  if (value === undefined) {
+    throw new Error(USAGE.continue);
+  }
+  return { value, rest: [...argv.slice(0, at), ...argv.slice(at + 2)] };
+};
+
+// The note goes first: its text may look like any flag.
+export const parseContinueArgs = (argv: readonly string[]) => {
+  const note = takeOption({ argv, flag: '--note' });
+  const at = note.rest.indexOf('--iterations');
+  const iterations = at === -1 ? DEFAULT_EXTRA_ITERATIONS : parseIterations(note.rest[at + 1]);
+  const rest = at === -1 ? note.rest : [...note.rest.slice(0, at), ...note.rest.slice(at + 2)];
+  return {
+    runId: onlyId({ argv: rest, usage: USAGE.continue }),
+    iterations,
+    ...(note.value === undefined ? {} : { note: note.value }),
+  };
 };
 
 export const parseDiscardArgs = (argv: readonly string[]) => {

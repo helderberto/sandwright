@@ -22,6 +22,7 @@ const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
     failFirst: true,
     testFiles: [],
     testCommand: null,
+    notes: 'issue-and-pr',
   }),
   checkCopyPaths: async () => {},
   findBriefs: async () => ['/home/me/app/.sandwright/briefs/a.md'],

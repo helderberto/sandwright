@@ -1,3 +1,4 @@
+import { createNotes } from '#/notes';
 import { join } from 'node:path';
 import { createActionDeps, type SpawnRunInput } from '#/actions';
 import { newBatch, readBatch, trackBatch, writeBatchSync } from '#/batches';
@@ -103,6 +104,12 @@ const killedBatch = async (tempDir: string) => {
       landing: { tools: { gh: fakeExec({}), git: fakeExec({}) }, secrets: [], merge: false },
       slots: { dir: dirs.slotsDir, max: null },
       landed: batch.landed,
+      notes: createNotes({
+        mode: 'off',
+        tools: { gh: vi.fn(), git: vi.fn() },
+        secrets: [],
+        warn: vi.fn(),
+      }),
       pause: { path: join(tempDir, 'pauses', 'claude.json') },
     },
   });

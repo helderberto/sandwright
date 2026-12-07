@@ -1,3 +1,4 @@
+import type { NotesMode } from '#/notes';
 import type { RunDefaults } from '#/shared';
 
 export interface MachineConfig {
@@ -22,6 +23,8 @@ export interface ProjectConfig {
   readonly testFiles: readonly string[];
   // Runs test files given as {files}. Null until loaded, then the project's test script, if any.
   readonly testCommand: string | null;
+  // Where sandwright posts a run's notes: the issue and the pull request, the pull request only, or nowhere.
+  readonly notes: NotesMode;
 }
 
 export interface TriageConfig {

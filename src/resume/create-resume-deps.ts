@@ -8,6 +8,7 @@ export type ResumeActions = Pick<
   ActionDeps,
   | 'readRecord'
   | 'readRecords'
+  | 'writeRecord'
   | 'inspectProcess'
   | 'git'
   | 'logsDir'

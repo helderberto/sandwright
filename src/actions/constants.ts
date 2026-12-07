@@ -52,3 +52,6 @@ export const LINEAGE_ENV = 'SANDWRIGHT_LINEAGE';
 
 // How sandwright resume tells the run it spawns how often its task was resumed, and after what gap.
 export const RESUME_ENV = 'SANDWRIGHT_RESUME';
+
+// The longest note sandwright continue takes, in characters: guidance, not a second brief.
+export const NOTE_CAP = 2000;

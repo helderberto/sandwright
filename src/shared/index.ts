@@ -60,7 +60,13 @@ export type {
 } from './types.ts';
 export { FAIL_FIRST_LABEL, failFirstAnswer, failFirstLine } from './fail-first-line.ts';
 export type { FailFirst, FailFirstResult } from './fail-first-types.ts';
-export type { Earlier, EarlierEnd, FailedCheckOutput, RunHandoff } from './handoff-types.ts';
+export type {
+  Earlier,
+  EarlierEnd,
+  FailedCheckOutput,
+  RunHandoff,
+  RunNote,
+} from './handoff-types.ts';
 export type { ContextLimit, PassEnd, PassEndReason, RunPass } from './pass-types.ts';
 export type { AreaHolder, AreaWait, HeldArea, LimitWait, RunWait } from './wait-types.ts';
 export type { BudgetSource, ErrorCause, RunBudget } from './cause-types.ts';
