@@ -5,7 +5,7 @@ interface Server {
 }
 
 export interface SuperviseOptions {
-  // Starts the server, on the same port and token each time.
+  // Starts the server, on the same port each time.
   readonly start: () => Promise<Server>;
   // What the install looks like now: a change restarts the server.
   readonly readStamp: () => Promise<string>;

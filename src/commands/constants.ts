@@ -201,6 +201,10 @@ export const MACHINE_PATHS = {
   usageFile: join(home, '.local', 'state', 'sandwright', 'usage.json'),
   // Each repo's agent-ready issues in run order, as a watch or sandwright runs --next last read them.
   queuesDir: join(home, '.local', 'state', 'sandwright', 'queues'),
+  // Each paired device, with only a hash of its session token. Mode 600.
+  devicesFile: join(home, '.local', 'state', 'sandwright', 'devices.json'),
+  // The open pairing window, with only a hash of its code. Mode 600.
+  pairingFile: join(home, '.local', 'state', 'sandwright', 'pairing.json'),
 } as const;
 
 // How often --watch checks GitHub for ready issues, without --poll.

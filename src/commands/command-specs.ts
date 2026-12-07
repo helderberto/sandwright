@@ -51,8 +51,9 @@ export const COMMAND_SPECS: readonly CommandSpec[] = [
   },
   {
     name: 'dashboard',
-    usage: 'sandwright dashboard [--port <n>] [--lan] [--watch]',
-    flags: ['--port', '--lan', '--watch'],
+    usage:
+      'sandwright dashboard [--port <n>] [--lan] [--watch] | pair [--port <n>] | devices [--json] | devices revoke <name|id>',
+    flags: ['--port', '--lan', '--watch', '--json'],
     runIds: false,
     example: 'sandwright dashboard --lan',
   },

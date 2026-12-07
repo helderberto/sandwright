@@ -6,7 +6,10 @@ export {
   pairDevice,
   revokeDevice,
 } from './device-access.ts';
+export { awaitPairing } from './await-pairing.ts';
+export type { PairingEnd } from './await-pairing.ts';
 export { readPairing } from './device-store.ts';
+export { deviceViews, formatDevices } from './format-devices.ts';
 export { sessionCookie } from './device-sessions.ts';
 export { pairLinks, qrSvg, qrText } from './pair-link.ts';
 export { formatCode, isOpen } from './pairing-window.ts';

@@ -38,8 +38,6 @@ const send = ({
     req.end(body);
   });
 
-const LAN_TOKEN = ['lan', 'f'.repeat(24)].join('-');
-
 const setup = async ({ tempDir, lan = false }: { tempDir: string; lan?: boolean }) => {
   const dirs = {
     runsDir: join(tempDir, 'runs'),
@@ -53,17 +51,24 @@ const setup = async ({ tempDir, lan = false }: { tempDir: string; lan?: boolean 
     port: 0,
     version: '9.9.9',
     ...dirs,
-    lan: lan ? { token: LAN_TOKEN, hostnames: ['localhost', '127.0.0.1'] } : null,
+    lan: lan
+      ? {
+          hostnames: ['localhost', '127.0.0.1', 'my-mac.local'],
+          devices: {
+            devicesFile: join(tempDir, 'devices.json'),
+            pairingFile: join(tempDir, 'pairing.json'),
+          },
+        }
+      : null,
   });
   onTestFinished(() => dashboard.close());
   const { port } = dashboard;
-  const host = `localhost:${port}`;
-  const cookie = `sandwright_token=${LAN_TOKEN}`;
-  const page = await send({ port, method: 'GET', path: '/', headers: { host, cookie } });
+  // Another device reaches the dashboard by the machine's LAN name.
+  const host = lan ? `my-mac.local:${port}` : `localhost:${port}`;
+  const page = await send({ port, method: 'GET', path: '/', headers: { host } });
   const csrf = /name="sandwright-csrf" content="([^"]+)"/.exec(page.body)?.[1] ?? '';
   const headers = {
     host,
-    cookie,
     origin: `http://${host}`,
     'content-type': 'application/json',
     'x-sandwright-csrf': csrf,
@@ -181,21 +186,20 @@ describe('dashboard write routes', () => {
     });
   });
 
-  it('answers 403 to every write route in LAN mode, token or not', async ({ tempDir }) => {
+  it('answers 403 to every write route from another device in LAN mode', async ({ tempDir }) => {
     const { runsDir, post } = await setup({ tempDir, lan: true });
     await failed(runsDir);
 
     expect((await post({ path: '/api/runs/sandwright-a/resolve' })).status).toBe(403);
     expect((await post({ path: '/api/runs/sandwright-a/unresolve' })).status).toBe(403);
-    expect((await post({ path: '/api/runs/sandwright-a/resolve', cookie: undefined })).status).toBe(
-      403,
-    );
     expect(await readRunRecord({ dir: runsDir, id: 'sandwright-a' })).toMatchObject({
       resolvedAt: null,
     });
   });
 
-  it('keeps the write token out of the page in LAN mode', async ({ tempDir }) => {
+  it('keeps the write token out of the page another device gets in LAN mode', async ({
+    tempDir,
+  }) => {
     const { page } = await setup({ tempDir, lan: true });
 
     expect(page.status).toBe(200);

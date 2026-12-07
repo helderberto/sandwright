@@ -48,12 +48,10 @@ describe('lanHostnames', () => {
 });
 
 describe('dashboardUrls', () => {
-  it('gives a link for this machine and one per LAN name, each with the token', () => {
-    expect(
-      dashboardUrls({ port: 4477, token: 'abc', hostname: 'my-mac', addresses: ['192.168.1.20'] }),
-    ).toEqual({
-      local: 'http://localhost:4477/?token=abc',
-      lan: ['http://my-mac.local:4477/?token=abc', 'http://192.168.1.20:4477/?token=abc'],
+  it('gives a link for this machine and one per LAN name, the .local name first', () => {
+    expect(dashboardUrls({ port: 4477, hostname: 'my-mac', addresses: ['192.168.1.20'] })).toEqual({
+      local: 'http://localhost:4477/',
+      lan: ['http://my-mac.local:4477/', 'http://192.168.1.20:4477/'],
     });
   });
 });

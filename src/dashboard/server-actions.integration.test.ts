@@ -15,8 +15,6 @@ const AUTHOR = {
   GIT_COMMITTER_EMAIL: 't@t',
 };
 
-const LAN_TOKEN = ['lan', 'f'.repeat(24)].join('-');
-
 const send = ({
   port,
   path,
@@ -62,18 +60,25 @@ const setup = async ({
     port: 0,
     version: '9.9.9',
     ...dirs,
-    lan: lan ? { token: LAN_TOKEN, hostnames: ['localhost'] } : null,
+    lan: lan
+      ? {
+          hostnames: ['localhost', '127.0.0.1', 'my-mac.local'],
+          devices: {
+            devicesFile: join(tempDir, 'devices.json'),
+            pairingFile: join(tempDir, 'pairing.json'),
+          },
+        }
+      : null,
     publishRun,
   });
   onTestFinished(() => dashboard.close());
   const { port } = dashboard;
-  const host = `localhost:${port}`;
-  const cookie = `sandwright_token=${LAN_TOKEN}`;
-  const page = await send({ port, path: '/', headers: { host, cookie } });
+  // In LAN mode, the request comes from another device, by the machine's LAN name.
+  const host = lan ? `my-mac.local:${port}` : `localhost:${port}`;
+  const page = await send({ port, path: '/', headers: { host } });
   const csrf = /name="sandwright-csrf" content="([^"]+)"/.exec(page.text)?.[1] ?? '';
   const headers = {
     host,
-    cookie,
     origin: `http://${host}`,
     'content-type': 'application/json',
     'x-sandwright-csrf': csrf,
@@ -211,7 +216,7 @@ describe('dashboard run action routes', () => {
     `/api/runs/${id}/retry`,
     `/api/runs/${id}/continue`,
     `/api/runs/${id}/discard`,
-  ])('refuses %s in LAN mode', async (path, { tempDir }) => {
+  ])('refuses %s from another device in LAN mode', async (path, { tempDir }) => {
     const { controlDir, post, save } = await setup({ tempDir, lan: true });
     await save(runRecord({ status: 'running', pid: process.pid }));
 

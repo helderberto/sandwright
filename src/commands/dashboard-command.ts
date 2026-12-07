@@ -4,8 +4,8 @@ import { loadMachineConfig } from '#/config';
 import {
   dashboardUrls,
   DIST_DIR,
-  generateToken,
   lanAddresses,
+  lanHostname,
   lanHostnames,
   machineState,
   parseDashboardArgs,
@@ -16,7 +16,8 @@ import { isProcessAlive } from '#/run-state';
 import { readQueues } from '#/queue';
 import { readUsage } from '#/usage';
 import { machineSecrets } from './agent-secrets.ts';
-import { DASHBOARD_TOKEN_ENV, watchDashboard } from './dashboard-watch.ts';
+import { devicesCommand, pairCommand } from './dashboard-devices.ts';
+import { watchDashboard } from './dashboard-watch.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { packageVersion } from './package-version.ts';
 import { publishApproved } from './publish-approved.ts';
@@ -34,11 +35,14 @@ const readMachine = async () => {
   });
 };
 
-// Under --watch, the supervising process hands down its token, so a restart keeps it.
-const lanAccess = (token = process.env[DASHBOARD_TOKEN_ENV] ?? generateToken()) => {
+const DEVICE_FILES = {
+  devicesFile: MACHINE_PATHS.devicesFile,
+  pairingFile: MACHINE_PATHS.pairingFile,
+};
+
+const lanAccess = () => {
   const interfaces = networkInterfaces();
   return {
-    token,
     name: hostname(),
     addresses: lanAddresses(interfaces),
     hostnames: lanHostnames({ hostname: hostname(), interfaces }),
@@ -47,29 +51,47 @@ const lanAccess = (token = process.env[DASHBOARD_TOKEN_ENV] ?? generateToken()) 
 
 type LanAccess = ReturnType<typeof lanAccess>;
 
-// The token goes to this terminal only: never to a log or a run record.
+// Plain addresses: a phone pairs with a one-time code before it gets in.
 const printLan = ({ access, port }: { access: LanAccess; port: number }) => {
-  const urls = dashboardUrls({
-    port,
-    token: access.token,
-    hostname: access.name,
-    addresses: access.addresses,
-  });
+  const urls = dashboardUrls({ port, hostname: access.name, addresses: access.addresses });
   console.log(`Dashboard (this machine): ${urls.local}`);
   urls.lan.forEach((url) => console.log(`On your phone (same Wi-Fi): ${url}`));
   console.log(
-    'Warning: anyone on this network with the link can see run names, branches and logs. Ctrl-C stops it.',
+    'Pair your phone first: sandwright dashboard pair, or Pair a phone in Settings on this machine.',
+  );
+  console.log(
+    'Warning: paired devices see run names, branches and logs, over plain HTTP. Ctrl-C stops it.',
   );
 };
 
+const untilStopped = () => {
+  const stopping = new AbortController();
+  process.once('SIGINT', () => stopping.abort());
+  process.once('SIGTERM', () => stopping.abort());
+  return stopping.signal;
+};
+
 export const dashboardCommand = async (argv: string[]) => {
+  const [first, ...rest] = argv;
+  if (first === 'pair') {
+    const access = lanAccess();
+    return pairCommand({
+      argv: rest,
+      files: DEVICE_FILES,
+      hosts: [lanHostname(access.name), ...access.addresses],
+      signal: untilStopped(),
+    });
+  }
+  if (first === 'devices') {
+    return devicesCommand({ argv: rest, files: DEVICE_FILES });
+  }
   const { port, lan, watch } = parseDashboardArgs(argv);
   if (watch) {
     return watchDashboard({ port, lan });
   }
   const access = lan ? lanAccess() : null;
   const dashboard = await startDashboard({
-    lan: access === null ? null : { token: access.token, hostnames: access.hostnames },
+    lan: access === null ? null : { hostnames: access.hostnames, devices: DEVICE_FILES },
     port,
     runsDir: MACHINE_PATHS.runsDir,
     logsDir: MACHINE_PATHS.logsDir,

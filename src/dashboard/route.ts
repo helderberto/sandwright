@@ -1,5 +1,6 @@
 import { RUN_ID_PATTERN } from '#/run-state';
 import { ALLOWED_HOSTNAMES, LOG_LINES } from './constants.ts';
+import { deviceRoute, type DeviceRoute } from './device-route.ts';
 
 export type Route =
   | { readonly kind: 'health' }
@@ -13,7 +14,8 @@ export type Route =
   | { readonly kind: 'notFound' }
   | { readonly kind: 'badRequest' }
   | { readonly kind: 'methodNotAllowed' }
-  | { readonly kind: 'action'; readonly action: WriteAction; readonly id: string };
+  | { readonly kind: 'action'; readonly action: WriteAction; readonly id: string }
+  | DeviceRoute;
 
 export type WriteAction = (typeof WRITE_ACTIONS)[number] | 'stopBatch';
 
@@ -116,6 +118,13 @@ export const routeRequest = ({
   method: string | undefined;
   url: string | undefined;
 }): Route => {
+  const device =
+    url?.startsWith('/') === true
+      ? deviceRoute({ method, pathname: new URL(url, 'http://localhost').pathname })
+      : null;
+  if (device !== null) {
+    return device;
+  }
   if (method === 'POST' && url?.startsWith('/') === true) {
     return actionRoute(url);
   }
