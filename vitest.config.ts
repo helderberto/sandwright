@@ -29,7 +29,7 @@ export default mergeConfig(
         {
           extends: true,
           resolve: { alias: { '@': fileURLToPath(new URL('./web/src', import.meta.url)) } },
-          test: { name: 'web', include: ['web/src/**/*.test.ts'] },
+          test: { name: 'web', include: ['web/src/**/*.test.{ts,tsx}'] },
         },
       ],
     },
