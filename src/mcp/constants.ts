@@ -1,5 +1,3 @@
-import { RUN_STATUS } from '#/shared';
-
 export const SERVER_NAME = 'sandwright';
 
 export const SERVER_INSTRUCTIONS =
@@ -15,13 +13,6 @@ export const UNTRUSTED_BEGIN = '<<<untrusted-data';
 export const UNTRUSTED_END = 'untrusted-data>>>';
 
 export const NEEDS_ATTENTION = 'needs_attention';
-
-// Runs that ended without finishing their work.
-export const ATTENTION_STATUSES: readonly string[] = [
-  RUN_STATUS.failed,
-  RUN_STATUS.incomplete,
-  RUN_STATUS.interrupted,
-];
 
 export const RUN_LIMIT = { default: 20, max: 100 } as const;
 

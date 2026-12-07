@@ -193,6 +193,7 @@ export const App = () => {
         }}
         onResolve={onResolve}
         onAct={onAct}
+        onOpen={openRun}
       />
       <Toasts toasts={toaster.toasts} onDismiss={toaster.dismiss} />
     </TooltipProvider>
