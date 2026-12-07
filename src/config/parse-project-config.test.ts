@@ -12,6 +12,7 @@ describe('parseProjectConfig', () => {
     failFirst: true,
     testFiles: DEFAULT_TEST_FILES,
     testCommand: null,
+    notes: 'issue-and-pr',
   };
 
   it('reads setup commands, files to copy, env and run defaults', () => {
@@ -175,6 +176,16 @@ describe('parseProjectConfig', () => {
   it('does not let a project raise the machine-wide agent cap', () => {
     expect(() => parseProjectConfig({ maxAgents: 8 })).toThrow(
       '.sandwright/config.json: unknown key "maxAgents"',
+    );
+  });
+
+  it.each(['issue-and-pr', 'pr-only', 'off'])('reads notes set to %s', (notes) => {
+    expect(parseProjectConfig({ notes })).toEqual({ ...EMPTY, notes });
+  });
+
+  it('refuses another notes value', () => {
+    expect(() => parseProjectConfig({ notes: 'loud' })).toThrow(
+      'notes must be one of issue-and-pr, pr-only, off',
     );
   });
 });

@@ -33,6 +33,7 @@ describe('resolvePlan', () => {
         failFirst: true,
         testFiles: [],
         testCommand: null,
+        notes: 'issue-and-pr' as const,
       },
     });
 
@@ -59,6 +60,7 @@ describe('resolvePlan', () => {
       failFirst: true,
       testFiles: ['**/*.test.ts'],
       testCommand: 'npm test -- {files}',
+      notes: 'issue-and-pr' as const,
     };
     const machine = { defaults: {} };
 
@@ -85,6 +87,7 @@ describe('resolvePlan', () => {
         failFirst: true,
         testFiles: [],
         testCommand: null,
+        notes: 'issue-and-pr' as const,
       },
     });
 
@@ -102,6 +105,7 @@ describe('resolvePlan', () => {
       failFirst: true,
       testFiles: [],
       testCommand: null,
+      notes: 'issue-and-pr' as const,
     };
 
     expect(resolvePlan({ cli, machine: { defaults: {} }, project }).merge).toBe(true);
@@ -128,6 +132,7 @@ describe('resolvePlan', () => {
       failFirst: true,
       testFiles: [],
       testCommand: null,
+      notes: 'issue-and-pr' as const,
     };
     const machine = { defaults: {} };
 
@@ -161,6 +166,7 @@ describe('resolvePlan', () => {
         failFirst: true,
         testFiles: [],
         testCommand: null,
+        notes: 'issue-and-pr' as const,
       },
     });
 

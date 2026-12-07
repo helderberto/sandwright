@@ -15,6 +15,7 @@ const config = (copyToWorktree: readonly string[] = []): ProjectConfig => ({
   failFirst: true,
   testFiles: [],
   testCommand: null,
+  notes: 'issue-and-pr',
 });
 
 const deps = (overrides: Partial<Parameters<typeof checkProject>[0]> = {}) => ({

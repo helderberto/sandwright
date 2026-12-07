@@ -26,6 +26,7 @@ describe('loadConfig', () => {
         failFirst: true,
         testFiles: DEFAULT_TEST_FILES,
         testCommand: null,
+        notes: 'issue-and-pr',
       },
     });
   });
@@ -44,6 +45,7 @@ describe('loadConfig', () => {
         failFirst: true,
         testFiles: DEFAULT_TEST_FILES,
         testCommand: null,
+        notes: 'issue-and-pr',
       },
     });
   });
