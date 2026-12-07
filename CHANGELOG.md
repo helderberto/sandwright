@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-07
+
+### Added
+
+- A pass hands off to a fresh agent when its context fills up. Set `contextLimit` in `defaults`, in either config, or pass `--context-limit` to `sandwright run`: a token count such as `200000`, or a share of the model's window such as `"70%"`. Past it, sandwright ends the pass, and the next one starts clean with the task, the agent's handoff note, the run's commits and `git status`. Agents are asked to commit after each step and keep that note, so a stop loses little. A handoff doesn't count against `--iterations`, and a run makes at most 5. Each pass's record now holds why it ended and its final context size, and the dashboard names a handoff pass. Off by default. See [Context handoff](./docs/concepts.md#context-handoff).
+- Priority labels set which ready issues run first: `priority:high`, then unlabelled, then `priority:low`, with the issue number breaking ties. Blocked issues still wait, and a watch reads the labels again at each check.
+
+`sandwright runs --next` (`--json` for scripts) shows that order, and blocked issues with what they wait for. The dashboard shows the same list as Up next.
+
+`sandwright doctor` prints the command that creates the labels when they're missing. `sandwright triage` may suggest a priority, but never sets one. See [Priority](./docs/tasks.md#priority-which-ready-issues-run-first).
+- Area labels keep issues that touch the same code from running at the same time. Label issues `area:<name>`, such as `area:dashboard`. In a batch or a watch, two issues that share an area never run together: the second waits. In a batch the dashboard shows it queued with "waits for area:dashboard (#119)", while an issue from another area takes the free slot. Issues without an area run as before. See [Keep issues in the same area apart](./docs/tasks.md#keep-issues-in-the-same-area-apart).
+- The checks are guarded: an agent can't pass by weakening what checks it. The guard refuses its edits to `.sandwright/config.json` and to the configs of the tools your checks run, such as `vitest.config.*`, `eslint.config.*` or `tsconfig*.json`, and tells it to propose the change instead. A branch that changes one of them, or a `package.json` script a check runs, is held as "not published" for you to read and push. List more paths in `checkGuard` in `.sandwright/config.json`. Tests and dependencies stay open. See [Guarded checks](./docs/check-and-merge.md#guarded-checks).
+- A run's new tests must fail without its change. Once the checks pass, sandwright runs the test files the run added or changed on the default branch's code, and at least one must fail there. If they all pass, the run gets another pass that names them. The drawer, the summary and the pull request show the result, such as "New tests fail without the change: yes (3 of 4 failed on the default branch)". Set `testFiles` and `testCommand` in `.sandwright/config.json` to choose the tests and how they run, or `"failFirst": false` to turn the step off. Runs that add no tests, and issues labelled `refactor`, skip it. See [New tests must fail first](./docs/check-and-merge.md#new-tests-must-fail-first).
+
 ## [0.24.0] - 2026-12-07
 
 ### Added
@@ -305,7 +319,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.24.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.25.0...HEAD
+[0.25.0]: https://github.com/helderberto/sandwright/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/helderberto/sandwright/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/helderberto/sandwright/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/helderberto/sandwright/compare/v0.21.0...v0.22.0
