@@ -60,6 +60,7 @@ describe('resolving from the dashboard', () => {
 
       await user.type(screen.getByLabelText('Reason (optional)'), 'fixed');
       await user.click(screen.getByRole('button', { name: 'Resolve all 2' }));
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
 
       expect(await screen.findByRole('alert')).toHaveTextContent('bb is already resolved.');
       expect(screen.getByText('Resolved a: it no longer needs attention.')).toBeInTheDocument();

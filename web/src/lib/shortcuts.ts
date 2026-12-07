@@ -13,7 +13,11 @@ export type ShortcutAction =
   | 'cycle-theme'
   | 'toggle-notifications'
   | 'toggle-sound'
-  | 'help';
+  | 'help'
+  | RunShortcut;
+
+// Each runs on the selected run, when it allows the action and the page can write.
+export type RunShortcut = 'stop' | 'retry' | 'continue' | 'resolve';
 
 export interface KeyInput {
   readonly key: string;
@@ -47,6 +51,10 @@ const KEYS: Readonly<Record<string, ShortcutAction>> = {
   n: 'toggle-notifications',
   m: 'toggle-sound',
   '?': 'help',
+  s: 'stop',
+  r: 'retry',
+  C: 'continue',
+  x: 'resolve',
 };
 
 export const actionFor = (input: KeyInput): ShortcutAction | null => {
@@ -105,6 +113,16 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { keys: ['f'], label: 'Follow the log on or off' },
       { keys: ['c'], label: 'Copy the branch' },
       { keys: ['p'], label: 'Open the pull request' },
+    ],
+  },
+  {
+    // Discard has no key: it deletes work, so it takes the drawer's two steps.
+    title: 'Run actions',
+    items: [
+      { keys: ['s'], label: 'Stop the selected run' },
+      { keys: ['r'], label: 'Retry it' },
+      { keys: ['C'], label: 'Continue it' },
+      { keys: ['x'], label: 'Resolve it' },
     ],
   },
   {

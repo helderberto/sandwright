@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 
-import { moveCursor, type ShortcutAction } from '@/lib/shortcuts';
+import type { ActOnRun, ResolveRuns } from '@/lib/run-actions';
+import { moveCursor, type RunShortcut, type ShortcutAction } from '@/lib/shortcuts';
 import { nextPreference, type ThemePreference } from '@/lib/theme';
 import type { RunRecord } from '@/lib/types';
 
@@ -22,7 +23,23 @@ export interface DashboardControls {
   readonly toggleFollow: () => void;
   readonly setHelpOpen: (open: boolean) => void;
   readonly announce: (message: string) => void;
+  // Null when the page can't write, as in LAN mode.
+  readonly act: ActOnRun | null;
+  readonly resolve: ResolveRuns | null;
 }
+
+// Each key acts only when the selected run allows it, as its drawer's buttons do.
+const runShortcut = (controls: DashboardControls, action: RunShortcut) => () => {
+  const { cursor, act, resolve } = controls;
+  if (cursor === null || !cursor.allowedActions.includes(action)) {
+    return;
+  }
+  if (action === 'resolve') {
+    void resolve?.([cursor.id], null);
+    return;
+  }
+  void act?.({ action, id: cursor.id, body: {} });
+};
 
 // What each key does on the dashboard. Returns false for keys it leaves to the browser.
 const perform = (controls: DashboardControls, action: ShortcutAction): boolean => {
@@ -87,6 +104,10 @@ const perform = (controls: DashboardControls, action: ShortcutAction): boolean =
     help: () => {
       controls.setHelpOpen(true);
     },
+    stop: runShortcut(controls, 'stop'),
+    retry: runShortcut(controls, 'retry'),
+    continue: runShortcut(controls, 'continue'),
+    resolve: runShortcut(controls, 'resolve'),
   };
   actions[action]?.();
   return true;
