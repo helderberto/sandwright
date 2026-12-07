@@ -69,6 +69,7 @@ describe('project filter', () => {
 
   describe('User Interactions', () => {
     it('filters runs, summary counts and tab counts', async () => {
+      window.history.replaceState(null, '', '/?window=all');
       const { user } = render(<App />);
       await user.selectOptions(screen.getByRole('combobox', { name: 'Project' }), 'corpore');
 

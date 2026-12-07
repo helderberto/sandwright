@@ -5,6 +5,7 @@ const FULL: ViewState = {
   tab: 'attention',
   query: 'login & co',
   run: 'run-1',
+  window: '7d',
 };
 
 describe('parseView', () => {
@@ -18,7 +19,13 @@ describe('parseView', () => {
       tab: 'running',
       query: 'login',
       run: 'r1',
+      window: null,
     });
+  });
+
+  it('reads the summary window', () => {
+    expect(parseView('?window=1h').window).toBe('1h');
+    expect(parseView('?window=1y').window).toBeNull();
   });
 
   it('falls back to defaults on bad values', () => {
@@ -37,6 +44,10 @@ describe('toQuery', () => {
 
   it('writes only what differs from the default', () => {
     expect(toQuery({ ...DEFAULT_VIEW, project: '/code/web' })).toBe('?project=%2Fcode%2Fweb');
+  });
+
+  it('writes the summary window once picked', () => {
+    expect(toQuery({ ...DEFAULT_VIEW, window: '24h' })).toBe('?window=24h');
   });
 
   it('round trips with parseView', () => {
