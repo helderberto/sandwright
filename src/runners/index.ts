@@ -1,1 +1,1 @@
-export { createSandcastleRunner } from './sandcastle/index.ts';
+export { createSandcastleAsker, createSandcastleRunner } from './sandcastle/index.ts';

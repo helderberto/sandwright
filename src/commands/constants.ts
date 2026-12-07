@@ -14,6 +14,7 @@ export const COMMAND = {
   retry: 'retry',
   continue: 'continue',
   discard: 'discard',
+  triage: 'triage',
 } as const;
 
 export const HELP_ARGS = ['--help', '-h', 'help'] as const;
@@ -27,6 +28,8 @@ Usage:
                                    open agent-ready issue whose blockers are closed. An issue
                                    with an open pull request from a sandwright/ branch continues it
   sandwright run --pr <n...>       Continue these open pull requests, on their own branches
+  sandwright triage                An agent judges open unlabelled issues: agent-ready, hitl or
+                                   unclear. Labels only yours and trusted authors' (--dry-run)
   sandwright dashboard             Watch runs live in the browser (--lan: from your phone too)
   sandwright doctor                Check this machine, and the current repo, are ready to run
   sandwright clean                 Remove worktrees that stopped runs left behind (a plan, until --yes)
@@ -50,6 +53,7 @@ Run options:
   --merge              Merge runs that finish and pass their checks: issue runs on GitHub,
                        brief runs into the branch the repo has checked out (default: on)
   --no-merge           Leave every run on its branch, for you to review
+  --triage             With --issues: run a triage pass first, then pick the ready issues
   --adopt-any          --issues: continue an issue's open pull request from any branch,
                        not only a sandwright/ one
 
@@ -68,6 +72,10 @@ Clean options:
   --force              Also remove worktrees with uncommitted changes
   --branches           Also delete sandwright/ branches merged into the default branch
 
+Triage options:
+  --repo <path>        Repo to triage (default: current folder)
+  --dry-run            Print each decision, changing nothing on GitHub
+
 Run actions:
   --iterations <n>     continue: most agent passes for the new run (default: 10)
   --yes                discard: do it. Without it, discard only prints the commits it would lose
@@ -81,6 +89,8 @@ Examples:
   sandwright run --pr 686                       Pick up a stalled pull request where it stopped
   sandwright run --repo ~/code/app --model claude-sonnet-5-5
   sandwright run --issues --no-merge            Every ready issue, as draft pull requests for you
+  sandwright triage --dry-run                   See what triage would label, changing nothing
+  sandwright run --issues --triage              Label what an agent can finish, then run it
   sandwright dashboard                          Open http://localhost:4477 to watch runs
   sandwright dashboard --lan                    Open the printed link on your phone, same Wi-Fi
   sandwright doctor                             Check your setup, with a fix for each problem

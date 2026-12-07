@@ -111,6 +111,9 @@ const parseTokens = ({
       cwd,
     });
   }
+  if (arg === '--triage') {
+    return parseTokens({ tokens: rest, args: { ...args, triage: true }, cwd });
+  }
   if (arg === '--adopt-any') {
     return parseTokens({ tokens: rest, args: { ...args, adoptAny: true }, cwd });
   }
@@ -155,6 +158,7 @@ export const parseRunArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: stri
       issues: null,
       keepAwake: null,
       branch: null,
+      triage: false,
       pulls: null,
       adoptAny: false,
     },
@@ -162,6 +166,9 @@ export const parseRunArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: stri
   });
   if (args.briefs.length > 0 && args.issues !== null) {
     throw new Error('Pass brief files or --issues, not both');
+  }
+  if (args.triage && args.issues?.length !== 0) {
+    throw new Error('--triage needs --issues, with no issue numbers');
   }
   if (
     args.pulls !== null &&
