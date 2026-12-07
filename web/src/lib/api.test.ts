@@ -5,6 +5,7 @@ import {
   fetchHealth,
   fetchLog,
   fetchMachine,
+  fetchProjects,
   fetchRuns,
   fetchWork,
   HttpError,
@@ -69,6 +70,23 @@ describe('fetchMachine', () => {
       maxAgents: null,
       watches: [],
     });
+  });
+});
+
+describe('fetchProjects', () => {
+  it('maps each repo to its ready issues link', async () => {
+    const url = 'https://github.com/acme/corpore/issues';
+    const projects = [
+      { repo: '/code/corpore', readyIssuesUrl: url },
+      { repo: '/code/domus', readyIssuesUrl: null },
+    ];
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ projects }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(fetchProjects(new AbortController().signal)).resolves.toEqual({
+      '/code/corpore': url,
+    });
+    expect(fetchMock).toHaveBeenCalledWith('/api/projects', expect.anything());
   });
 });
 

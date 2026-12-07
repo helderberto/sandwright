@@ -2,6 +2,8 @@ import type {
   HealthPayload,
   LogPayload,
   MachinePayload,
+  ProjectsPayload,
+  ReadyIssues,
   RunRecord,
   RunsPayload,
   RunWork,
@@ -12,6 +14,7 @@ export const RUNS_URL = '/api/runs';
 export const EVENTS_URL = '/api/events';
 export const HEALTH_URL = '/api/health';
 export const MACHINE_URL = '/api/machine';
+export const PROJECTS_URL = '/api/projects';
 export const LOG_LINES = 400;
 
 export class HttpError extends Error {
@@ -73,3 +76,11 @@ export const fetchMachine = async (signal: AbortSignal): Promise<MachinePayload>
     watches: Array.isArray(body.watches) ? body.watches : NO_MACHINE.watches,
   };
 };
+
+// Only repos with a GitHub remote get a link.
+export const fetchProjects = async (signal: AbortSignal): Promise<ReadyIssues> =>
+  Object.fromEntries(
+    (await getJson<ProjectsPayload>(PROJECTS_URL, signal)).projects.flatMap(
+      ({ repo, readyIssuesUrl }) => (readyIssuesUrl === null ? [] : [[repo, readyIssuesUrl]]),
+    ),
+  );

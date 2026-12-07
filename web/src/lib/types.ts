@@ -151,3 +151,11 @@ export interface HealthPayload {
   readonly installed: string;
   readonly outdated: boolean;
 }
+
+// Mirrors /api/projects: where each repo's agent-ready issues are, when on GitHub.
+export interface ProjectsPayload {
+  readonly projects: readonly { readonly repo: string; readonly readyIssuesUrl: string | null }[];
+}
+
+// A repo's path to its agent-ready issues on GitHub.
+export type ReadyIssues = Readonly<Record<string, string>>;

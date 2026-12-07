@@ -81,6 +81,22 @@ Clicking **Needs you** opens the project on the Needs attention tab.
 
 The button at the top, or `b`, collapses the rail to its badges, about 4rem wide. Each badge counts its runs needing you, or else its agents running. The browser keeps the choice.
 
+#### Project actions
+
+Hover or focus a card to show its actions button. Right-clicking the card, or pressing `.` on it, opens the same menu. The menu shows only the actions that apply:
+
+| Action | Does | Shown |
+|---|---|---|
+| **Copy run command** | copies `cd <repo> && sandwright run --issues` | always |
+| **Copy watch command** | copies the same with `--watch` | always |
+| **Open ready issues** | opens the repo's open `agent-ready` issues on GitHub, found from its `origin` remote | when `origin` is on GitHub |
+| **Stop batch** | stops the project's newest live batch after you confirm, as `sandwright stop --batch` does | while a batch runs |
+| **Resolve n stale runs** | resolves its runs that have needed attention for over 24 hours since they ended, after a confirm that lists them | when it has any |
+
+Stop batch and Resolve go through the write guard, as the run actions do, so LAN mode hides them. You still start a batch from the terminal.
+
+**Add a project**, at the foot of the rail, lists the steps to add another repo, each with a copy button: `cd <repo> && sandwright init`, then label its issues `agent-ready`, as in `gh issue edit <number> --add-label agent-ready`.
+
 ### View URLs
 
 The page's address holds what you're looking at, so a reload keeps it and a link opens the same view on another machine, or on your phone with `--lan`:
@@ -199,6 +215,7 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 | `n` | notifications on or off |
 | `m` | sound on or off |
 | `b` | collapse or expand the projects rail |
+| `.` | open the focused project card's actions |
 | `[`, `]` | previous project, next project, in the rail's order |
 | `0` | all projects |
 | `s` | stop the selected run |
@@ -307,6 +324,7 @@ flowchart LR
 |---|---|
 | `GET /api/health` | `{ "ok": true, "version": "…", "installed": "…", "outdated": false }`: the running version, the installed one, and whether they differ |
 | `GET /api/machine` | `{ "maxAgents": 4, "watches": [{ "batchId", "nextCheckAt" }] }`: the machine's agent cap, or `null`, and each live watch with its next check for ready issues |
+| `GET /api/projects` | `{ "projects": [{ "repo", "readyIssuesUrl" }] }`: each repo with runs, and the link to its open `agent-ready` issues from its `origin` remote, or `null` when `origin` isn't on GitHub |
 | `GET /api/runs` | `{ "runs": [...] }`, newest first, each with the `allowedActions` it allows now, and its `triage`: whether it needs `attention`, its `earlier` tries, and what it's `supersededBy` |
 | `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |
 | `GET /api/runs/<id>/work` | `{ "work": { "baseBranch", "commits": [{ "sha", "subject" }], "files", "added", "removed" } }`, masked, or `{ "work": null }` when git can't tell |

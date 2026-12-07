@@ -1,54 +1,16 @@
-import { EyeIcon, PauseIcon, type LucideIcon } from 'lucide-react';
-import type { MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
 
-import type { ProjectState } from '@/lib/project-card';
 import type { ProjectActivity } from '@/lib/projects';
 import { cn } from '@/lib/utils';
 import { DEFAULT_VIEW, toQuery } from '@/lib/view-state';
 
 import { OutcomeStrip } from './outcome-strip';
 import { PinButton } from './pin-button';
-import { PulseDot } from './status-badge';
+import { ProjectActions, type RailActions } from './project-actions';
+import { Pill, PILL, PILLS } from './project-pill';
 
 export const RAIL_LINK =
   'flex min-w-0 rounded-md text-sm transition-colors duration-150 hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground';
-
-interface PillStyle {
-  readonly label: string;
-  readonly className: string;
-  readonly icon: LucideIcon | null;
-}
-
-const PILLS: Readonly<Record<ProjectState, PillStyle>> = {
-  running: {
-    label: 'Running',
-    className: 'text-status-running bg-status-running/10 border-status-running/25',
-    icon: null,
-  },
-  queued: {
-    label: 'Queued',
-    className: 'text-status-queued bg-status-queued/10 border-status-queued/25',
-    icon: null,
-  },
-  paused: {
-    label: 'Paused',
-    className: 'text-status-queued bg-status-queued/10 border-status-queued/25',
-    icon: PauseIcon,
-  },
-  watching: {
-    label: 'Watching',
-    className: 'text-status-done bg-status-done/10 border-status-done/25',
-    icon: EyeIcon,
-  },
-  attention: {
-    label: 'Needs you',
-    className: 'text-status-failed bg-status-failed/10 border-status-failed/25',
-    icon: null,
-  },
-  idle: { label: 'Idle', className: 'text-muted-foreground bg-muted border-border', icon: null },
-};
-
-const PILL = 'inline-flex h-5 shrink-0 items-center gap-1 rounded-full border px-2 text-xs';
 
 const projectHref = (repo: string): string => toQuery({ ...DEFAULT_VIEW, project: repo });
 
@@ -58,22 +20,6 @@ const attentionHref = (repo: string): string =>
 const navigate = (go: () => void) => (event: MouseEvent) => {
   event.preventDefault();
   go();
-};
-
-const Pill = ({ state }: { readonly state: ProjectState }) => {
-  const pill = PILLS[state];
-  const Icon = pill.icon;
-  return (
-    <span className={cn(PILL, pill.className)}>
-      {state === 'running' ? (
-        <span role="img" aria-label="Live" className="inline-flex">
-          <PulseDot />
-        </span>
-      ) : null}
-      {Icon === null ? null : <Icon className="size-3" aria-hidden="true" />}
-      {pill.label}
-    </span>
-  );
 };
 
 // What the collapsed rail counts on a badge: runs needing you, else agents running.
@@ -113,6 +59,7 @@ export const ProjectCard = ({
   project,
   current,
   collapsed,
+  actions,
   pinned,
   onChange,
   onAttention,
@@ -121,6 +68,7 @@ export const ProjectCard = ({
   readonly project: ProjectActivity;
   readonly current: boolean;
   readonly collapsed: boolean;
+  readonly actions: RailActions;
   readonly pinned: boolean;
   readonly onChange: (repo: string) => void;
   readonly onAttention: (repo: string) => void;
@@ -128,8 +76,15 @@ export const ProjectCard = ({
 }) => {
   const count = badgeCount(project);
   const needsYou = project.state === 'attention';
+  const [menuOpen, setMenuOpen] = useState(false);
+  const openMenu = (event: { preventDefault: () => void }) => {
+    if (!collapsed) {
+      event.preventDefault();
+      setMenuOpen(true);
+    }
+  };
   return (
-    <li className="group relative shrink-0">
+    <li className="group relative shrink-0" onContextMenu={openMenu}>
       <a
         href={projectHref(project.repo)}
         title={project.repo}
@@ -145,6 +100,11 @@ export const ProjectCard = ({
         onClick={navigate(() => {
           onChange(project.repo);
         })}
+        onKeyDown={(event) => {
+          if (event.key === '.') {
+            openMenu(event);
+          }
+        }}
       >
         {collapsed ? (
           <CollapsedCard project={project} />
@@ -181,13 +141,23 @@ export const ProjectCard = ({
         </a>
       ) : null}
       {collapsed ? null : (
-        <PinButton
-          label={project.label}
-          pinned={pinned}
-          onClick={() => {
-            onPin(project.repo);
-          }}
-        />
+        <>
+          <span className="absolute right-9 bottom-2">
+            <ProjectActions
+              project={project}
+              actions={actions}
+              open={menuOpen}
+              onOpenChange={setMenuOpen}
+            />
+          </span>
+          <PinButton
+            label={project.label}
+            pinned={pinned}
+            onClick={() => {
+              onPin(project.repo);
+            }}
+          />
+        </>
       )}
     </li>
   );

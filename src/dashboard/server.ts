@@ -10,6 +10,7 @@ import { health } from './health.ts';
 import { NO_MACHINE_STATE, type MachineState } from './machine-state.ts';
 import { readRunLog } from './read-run-log.ts';
 import { serveStatic } from './serve-static.ts';
+import { serveProjects } from './serve-projects.ts';
 import { serveWork } from './serve-work.ts';
 import { serveWrite } from './serve-write.ts';
 import { isAllowedHost, routeRequest } from './route.ts';
@@ -128,6 +129,8 @@ const handle = async ({
         status: 200,
         body: await (options.readMachine?.() ?? NO_MACHINE_STATE),
       });
+    case 'projects':
+      return serveProjects({ res, runsDir: options.runsDir });
     case 'runs':
       return sendJson({ res, status: 200, body: { runs: await readRuns() } });
     case 'log':

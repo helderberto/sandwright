@@ -8,7 +8,9 @@ import type { RunRecord } from '@/lib/types';
 import type { ViewState } from '@/lib/view-state';
 import { cn } from '@/lib/utils';
 
+import { AddProject } from './add-project';
 import { MachineStrip } from './machine-strip';
+import type { RailActions } from './project-actions';
 import { ProjectCard, RAIL_LINK } from './project-card';
 
 export const WIDE_QUERY = '(min-width: 768px)';
@@ -23,6 +25,7 @@ interface RailView extends RailHandlers {
   readonly value: string | null;
   readonly collapsed: boolean;
   readonly pins: readonly string[];
+  readonly actions: RailActions;
 }
 
 const GroupList = ({ group, rail }: { readonly group: ProjectGroup; readonly rail: RailView }) => (
@@ -33,6 +36,7 @@ const GroupList = ({ group, rail }: { readonly group: ProjectGroup; readonly rai
         project={project}
         current={rail.value === project.repo}
         collapsed={rail.collapsed}
+        actions={rail.actions}
         pinned={rail.pins.includes(project.repo)}
         onChange={rail.onChange}
         onAttention={rail.onAttention}
@@ -88,7 +92,8 @@ const QuietGroup = ({ group, rail }: { readonly group: ProjectGroup; readonly ra
 // Hidden with a single repo, since there is nothing to choose between, and on narrow screens.
 export const ProjectSidebar = ({
   runs,
-  rail: { machine, collapsed, toggle, pins, togglePin },
+  rail: { machine, readyIssues, collapsed, toggle, pins, togglePin },
+  writers,
   value,
   now,
   timeZone,
@@ -96,6 +101,7 @@ export const ProjectSidebar = ({
 }: {
   readonly runs: readonly RunRecord[];
   readonly rail: Rail;
+  readonly writers: Pick<RailActions, 'onAct' | 'onResolve'>;
   readonly value: string | null;
   readonly now: number;
   readonly timeZone?: string;
@@ -120,7 +126,8 @@ export const ProjectSidebar = ({
     },
     onPin: togglePin,
   };
-  const rail = { ...handlers, value, collapsed, pins };
+  const actions = { runs, now, readyIssues, ...writers };
+  const rail = { ...handlers, value, collapsed, pins, actions };
   const ToggleIcon = collapsed ? PanelLeftOpenIcon : PanelLeftCloseIcon;
   const totals = railTotals(projects);
   return (
@@ -175,6 +182,7 @@ export const ProjectSidebar = ({
           </Section>
         ),
       )}
+      {collapsed ? null : <AddProject />}
     </nav>
   );
 };

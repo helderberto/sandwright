@@ -39,11 +39,13 @@ const renderSidebar = (pins: readonly string[]) => {
         runs={RUNS}
         rail={{
           machine: { maxAgents: 4, watches: [] },
+          readyIssues: {},
           collapsed: false,
           toggle: vi.fn(),
           pins,
           togglePin,
         }}
+        writers={{ onAct: null, onResolve: null }}
         value={null}
         now={NOW}
         timeZone="UTC"
@@ -69,7 +71,7 @@ describe('Pinned projects in the rail', () => {
     it('lists pinned projects first, out of their groups', () => {
       renderSidebar([WEB]);
 
-      expect(headings()).toEqual(['Pinned', 'Needs you']);
+      expect(headings()).toEqual(['Pinned', 'Needs you', 'Add a project']);
       expect(within(nav()).getByRole('button', { name: 'Pin web' })).toHaveAttribute(
         'aria-pressed',
         'true',
@@ -106,7 +108,7 @@ describe('Pinned projects in the dashboard', () => {
 
     render(<App />);
 
-    expect(headings()).toEqual(['Pinned', 'Needs you']);
+    expect(headings()).toEqual(['Pinned', 'Needs you', 'Add a project']);
   });
 
   it('steps through projects in the rail order with ] and [, and 0 selects all', async () => {

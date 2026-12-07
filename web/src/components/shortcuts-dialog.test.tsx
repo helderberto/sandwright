@@ -13,6 +13,14 @@ describe('ShortcutsDialog', () => {
     });
   });
 
+  it("lists the key that opens a focused project card's actions", () => {
+    render(<ShortcutsDialog open onOpenChange={() => undefined} />);
+
+    const group = within(screen.getByRole('region', { name: 'Dashboard' }));
+    expect(group.getByText('Actions for the focused project card')).toBeInTheDocument();
+    expect(group.getByText('.')).toBeInTheDocument();
+  });
+
   it('lists the keys that step through projects', () => {
     render(<ShortcutsDialog open onOpenChange={() => undefined} />);
 
