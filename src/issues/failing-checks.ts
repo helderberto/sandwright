@@ -1,5 +1,6 @@
 import type { Exec } from '#/exec';
-import { FAILED_CONCLUSIONS, LOG_TAIL_LINES } from './constants.ts';
+import { ACTIONS_JOB, FAILED_CONCLUSIONS, LOG_TAIL_LINES } from './constants.ts';
+import { rerunUnstarted } from './rerun-unstarted.ts';
 import type { FailingCheck } from './types.ts';
 
 // GitHub's statusCheckRollup mixes check runs, from Actions or apps, with commit statuses.
@@ -13,8 +14,6 @@ export interface RawCheck {
   readonly targetUrl?: string;
 }
 
-const ACTIONS_JOB = /\/actions\/runs\/\d+\/job\/(\d+)/;
-
 const tailOf = (text: string) => text.trimEnd().split('\n').slice(-LOG_TAIL_LINES).join('\n');
 
 const logTail = async ({ gh, url }: { gh: Exec; url: string }) => {
@@ -26,7 +25,15 @@ const logTail = async ({ gh, url }: { gh: Exec; url: string }) => {
   return gh(['run', 'view', '--job', job, '--log-failed']).then(tailOf, () => fallback);
 };
 
-export const fetchFailingChecks = ({
+const stillFailing = async ({ gh, rollup }: { gh: Exec; rollup: readonly RawCheck[] }) => {
+  const failed = rollup.filter((check) =>
+    FAILED_CONCLUSIONS.includes(check.conclusion ?? check.state ?? ''),
+  );
+  const rerun = await Promise.all(failed.map((check) => rerunUnstarted({ gh, check })));
+  return failed.filter((_, i) => !rerun[i]);
+};
+
+export const fetchFailingChecks = async ({
   gh,
   rollup,
 }: {
@@ -34,10 +41,8 @@ export const fetchFailingChecks = ({
   rollup: readonly RawCheck[];
 }): Promise<readonly FailingCheck[]> =>
   Promise.all(
-    rollup
-      .filter((check) => FAILED_CONCLUSIONS.includes(check.conclusion ?? check.state ?? ''))
-      .map(async (check) => ({
-        name: check.name ?? check.context ?? 'check',
-        tail: await logTail({ gh, url: check.detailsUrl ?? check.targetUrl ?? '' }),
-      })),
+    (await stillFailing({ gh, rollup })).map(async (check) => ({
+      name: check.name ?? check.context ?? 'check',
+      tail: await logTail({ gh, url: check.detailsUrl ?? check.targetUrl ?? '' }),
+    })),
   );
