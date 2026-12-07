@@ -13,7 +13,7 @@ import { RunsPanel } from '@/components/runs-panel';
 import { ShortcutsDialog } from '@/components/shortcuts-dialog';
 import { Toasts } from '@/components/toasts';
 import { ErrorState, ListSkeleton } from '@/components/states';
-import { SummarySkeleton, SummaryStrip } from '@/components/summary-strip';
+import { SummaryStrip } from '@/components/summary-strip';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { UpdateBanner, VersionFooter } from '@/components/version-notice';
@@ -47,7 +47,7 @@ export const App = () => {
   const onResolve = createResolve(writer);
   const onAct = createAct(writer);
   const onBulk = createBulk(writer);
-  const [view, changeView] = useViewState();
+  const [view, changeView, summaryWindow] = useViewState();
   const { tab, query, project } = view;
   const wide = useMediaQuery(WIDE_QUERY);
   const [cursorId, setCursorId] = useState<string | null>(view.run);
@@ -131,8 +131,7 @@ export const App = () => {
           />
           <div className="flex min-w-0 flex-1 flex-col gap-6">
             {blocked ? <ErrorState unauthorized={connection === 'unauthorized'} /> : null}
-            {!blocked && runs === null ? <SummarySkeleton /> : null}
-            {runs === null ? null : <SummaryStrip runs={projectRuns ?? runs} now={now} />}
+            {blocked ? null : <SummaryStrip runs={projectRuns} now={now} choice={summaryWindow} />}
             <Tabs hidden={blocked} value={tab} onValueChange={changeTab} className="gap-4">
               <RunToolbar
                 query={query}
