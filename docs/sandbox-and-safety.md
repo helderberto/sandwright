@@ -23,10 +23,10 @@ Before Claude Code runs a tool, a `PreToolUse` hook checks it. sandwright passes
 
 | Tool | Refused |
 |---|---|
-| `Bash` | `--no-verify`, `git push`, `gh`, and `rm -rf` on a path outside the worktree |
+| `Bash` | `--no-verify`, `git push`, `gh`, `rm -rf` on a path outside the worktree, and writes to `CHANGELOG.md`, `.github/` or `eslint-suppressions.json`: redirection, `tee`, `sed -i`, `perl -i`, `cp`, `mv`, `rm`, `install`, `ln`, `git checkout` or `git restore`, and an inline `python -c` or `node -e` script that names one |
 | `Edit`, `Write`, `MultiEdit` | writes to `CHANGELOG.md`, `.github/` or `eslint-suppressions.json`, an added `eslint-disable`, and a token-shaped string |
 
-The hooks are guardrails, not walls: an agent can write a script that does what a refused call would. The checks at publish stay the final gate. The hook needs `node` in the sandbox. Without it, the hook can't run, and only the publish checks remain.
+The hooks are guardrails, not walls: an agent can write a script that does what a refused call would. The shell guard is best effort, since no command filter is complete. The checks at publish stay the gate: sandwright holds a branch that changes `.github/`. The hook needs `node` in the sandbox. Without it, the hook can't run, and only the publish checks remain.
 
 A repo's own `.claude/settings.json` hooks also run in the sandbox, without a trust prompt, since `claude -p` asks none. A repo you run sandwright on can run commands that way, so treat its committed settings as code that runs.
 
