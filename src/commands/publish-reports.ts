@@ -44,6 +44,15 @@ const mergeClean = async ({
   return mergePullRequest({ gh: tools.gh, url });
 };
 
+// A person applies the proposal to the branch, the same way as a branch that changes .github/.
+const held = (report: LandingReport) => {
+  const brief = report.job.issue === null;
+  const error = new Error(
+    `it proposes a change to a guarded path: apply the proposal to the branch, then ${brief ? 'merge' : 'push'} it yourself`,
+  );
+  return brief ? { ...report, merge: error } : { ...report, pr: error };
+};
+
 const landOne = async ({ report, landing }: { report: LandingReport; landing: Landing }) => {
   const { tools, secrets, merge } = landing;
   const { branch, issue, pull } = report.job;
@@ -51,6 +60,10 @@ const landOne = async ({ report, landing }: { report: LandingReport; landing: La
     return report;
   }
   const reviews = report.outcome instanceof Error ? [] : (report.outcome.reviews ?? []);
+  const proposed = report.outcome instanceof Error ? undefined : report.outcome.proposal;
+  if (proposed !== undefined) {
+    return held(report);
+  }
   if (issue === null) {
     return merge
       ? {
