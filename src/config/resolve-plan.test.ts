@@ -16,6 +16,7 @@ const cli = {
   pulls: null,
   adoptAny: false,
   ignoreBlockers: false,
+  skipPreflight: false,
 };
 
 describe('resolvePlan', () => {

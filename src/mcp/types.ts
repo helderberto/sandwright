@@ -1,3 +1,4 @@
+import type { ActionResult, Discarded, StartedRun } from '#/actions';
 import type { CheckResult } from '#/doctor';
 import type { Exec } from '#/exec';
 import type { RunRecord, RunStatus } from '#/shared';
@@ -59,4 +60,39 @@ export interface DoctorInput {
 export type ToolHandler<Input> = (input: {
   readonly input: Input;
   readonly deps: McpDeps;
+}) => Promise<ToolResult>;
+
+export interface BatchIdInput {
+  readonly batchId: string;
+}
+
+export interface ContinueInput extends RunIdInput {
+  readonly iterations?: number;
+  readonly note?: string;
+}
+
+export interface DiscardInput extends RunIdInput {
+  readonly confirm?: boolean;
+}
+
+// The actions in #/actions, bound to this machine's state, so each write tool runs against fakes.
+export interface McpActions {
+  readonly stopRun: (input: { readonly runId: string }) => Promise<ActionResult>;
+  readonly stopBatch: (input: BatchIdInput) => Promise<ActionResult>;
+  readonly retryRun: (input: { readonly runId: string }) => Promise<ActionResult<StartedRun>>;
+  readonly continueRun: (input: {
+    readonly runId: string;
+    readonly iterations?: number;
+    readonly note?: string;
+  }) => Promise<ActionResult<StartedRun>>;
+  readonly discardRun: (input: {
+    readonly runId: string;
+    readonly confirm: boolean;
+  }) => Promise<ActionResult<Discarded>>;
+}
+
+export type WriteToolHandler<Input> = (input: {
+  readonly input: Input;
+  readonly deps: McpDeps;
+  readonly actions: McpActions;
 }) => Promise<ToolResult>;

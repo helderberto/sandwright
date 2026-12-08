@@ -55,10 +55,10 @@ const seed = async (home: string) => {
   });
 };
 
-const connect = async (home: string) => {
+const connect = async (home: string, flags: readonly string[] = []) => {
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args: [BIN, 'mcp'],
+    args: [BIN, 'mcp', ...flags],
     env: { PATH: process.env.PATH ?? '', HOME: home, NODE_OPTIONS: '' },
     cwd: home,
     stderr: 'pipe',
@@ -156,6 +156,34 @@ describe('sandwright mcp', () => {
           text: expect.stringContaining(skill.asks[index]?.body ?? 'missing ask'),
         });
       });
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('acts on runs with --allow-actions, refusing and previewing as the CLI does', async ({
+    tempDir,
+  }) => {
+    await seed(tempDir);
+    const client = await connect(tempDir, ['--allow-actions']);
+
+    try {
+      const stop = await client.callTool({
+        name: 'stop_run',
+        arguments: { id: 'sandwright-fix-login-s1' },
+      });
+      const discard = await client.callTool({
+        name: 'discard_run',
+        arguments: { id: 'sandwright-dark-mode-s2' },
+      });
+      const branches = await git(join(tempDir, 'app'), ['branch', '--list', 'sandwright/*']);
+
+      expect(stop.isError).toBeFalsy();
+      expect(stop.structuredContent).toMatchObject({ ok: false });
+      expect(textOf(stop)).toContain('Nothing to stop');
+      expect(discard.structuredContent).toMatchObject({ ok: true, applied: false });
+      expect(textOf(discard)).toContain('Add dark mode');
+      expect(branches.stdout).toContain('sandwright/dark-mode-s2');
     } finally {
       await client.close();
     }

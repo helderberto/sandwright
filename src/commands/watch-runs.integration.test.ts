@@ -35,7 +35,15 @@ const plan = (repo: string): RunPlan => ({
   env: {},
 });
 
-const watchIn = ({ tempDir, gh }: { tempDir: string; gh: ReturnType<typeof fakeExec> }) => {
+const watchIn = ({
+  tempDir,
+  gh,
+  budget,
+}: {
+  tempDir: string;
+  gh: ReturnType<typeof fakeExec>;
+  budget?: AbortSignal;
+}) => {
   const controller = new AbortController();
   const save = vi.fn<(record: RunRecord) => Promise<void>>(async () => {});
   const warn = vi.fn();
@@ -71,6 +79,7 @@ const watchIn = ({ tempDir, gh }: { tempDir: string; gh: ReturnType<typeof fakeE
       runner,
       updater: vi.fn(async () => {}),
       signal: controller.signal,
+      ...(budget === undefined ? {} : { budget }),
       save,
       controlDir: join(tempDir, 'control'),
       landing: { tools: { gh, git: fakeExec({}) }, secrets: [], merge: false },
@@ -136,5 +145,18 @@ describe('watchRuns', () => {
     expect(await done).toEqual([]);
     expect(runner).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('#7'));
+  });
+
+  it('starts nothing once the budget has run out', async ({ tempDir }) => {
+    const gh = fakeExec({
+      [`issue list --state open --limit 300 --json ${FIELDS}`]: JSON.stringify([issue]),
+      [PULLS]: '[]',
+      [`issue view 7 --json ${FIELDS}`]: JSON.stringify(issue),
+    });
+
+    const { done, runner } = watchIn({ tempDir, gh, budget: AbortSignal.abort() });
+
+    expect(await done).toEqual([]);
+    expect(runner).not.toHaveBeenCalled();
   });
 });

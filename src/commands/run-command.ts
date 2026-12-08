@@ -24,6 +24,7 @@ import { notify } from './notify.ts';
 import { namedIssues } from './named-issues.ts';
 import { planBatch } from './plan-batch.ts';
 import { planJobs } from './plan-jobs.ts';
+import { budgetClock, preflightBatch } from './preflight-batch.ts';
 import { checkReplies } from './reply-runs.ts';
 import { runItems } from './run-items.ts';
 import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
@@ -69,6 +70,11 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
   if (!cli.watch && jobs.length === 0) {
     console.log('No open agent-ready issues with every blocker closed.');
     return 0;
+  }
+  const { signal, runs } = budgetClock({ signal: controller.signal, budgetMs: plan.budgetMs });
+  const checked = { jobs, stamp, skip: cli.skipPreflight };
+  if (!(await preflightBatch({ batch: checked, run: { secrets, git: tools.git, signal } }))) {
+    return 1;
   }
   const lineage = lineageFromEnv(process.env);
   const carried = await carriedJobs({
@@ -118,11 +124,6 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     warn: console.warn,
   });
   process.prependOnceListener('SIGINT', batch.stop);
-  const signal =
-    plan.budgetMs === null
-      ? controller.signal
-      : AbortSignal.any([controller.signal, AbortSignal.timeout(plan.budgetMs)]);
-
   const save = batch.save(createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn }));
   await pruneRunRecords({ dir: MACHINE_PATHS.runsDir }).catch(() => []);
   await Promise.all(items.map(({ record }) => save(record)));
@@ -141,7 +142,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
   const context = {
     runner: catchingUp({ runner, stale }),
     updater: createSandcastleUpdater(secrets),
-    signal,
+    ...runs,
     save,
     controlDir: MACHINE_PATHS.controlDir,
     landing: { tools, secrets: Object.values(secrets), merge: plan.merge },

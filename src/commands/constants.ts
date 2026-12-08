@@ -84,6 +84,7 @@ Run options:
   --adopt-any          --issues: continue an issue's open pull request from any branch,
                        not only a sandwright/ one
   --ignore-blockers    --issues <n...>: run the issues named even when a blocker is open
+  --skip-preflight     Start without first running the checks on the base branch
 
 Dashboard options:
   --port <n>           Port (default: 4477)
@@ -206,6 +207,9 @@ export const MACHINE_PATHS = {
   // The open pairing window, with only a hash of its code. Mode 600.
   pairingFile: join(home, '.local', 'state', 'sandwright', 'pairing.json'),
 } as const;
+
+// A run the budget catches mid-pass may finish it for this long, then stops and keeps its branch.
+export const BUDGET_GRACE_MS = 15 * 60 * 1000;
 
 // How often --watch checks GitHub for ready issues, without --poll.
 export const DEFAULT_POLL_MS = 5 * 60 * 1000;
