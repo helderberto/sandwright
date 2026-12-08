@@ -3,6 +3,7 @@ import { createElement as h } from 'react';
 
 import { initialState } from './select.ts';
 import { StatusApp } from './status-app.ts';
+import type { RunRecord } from '#/run-view';
 import type { Snapshot } from './types.ts';
 
 interface Streams {
@@ -12,6 +13,7 @@ interface Streams {
 
 interface RunStatusAppOptions {
   readonly read: () => Promise<Snapshot>;
+  readonly readLog: (run: RunRecord) => Promise<readonly string[]>;
   readonly color: boolean;
   readonly pollMs: number;
   readonly streams?: Streams;
@@ -20,6 +22,7 @@ interface RunStatusAppOptions {
 // Draws the view on the terminal's alternate screen until q, or Ctrl-C.
 export const runStatusApp = async ({
   read,
+  readLog,
   color,
   pollMs,
   streams = process,
@@ -30,6 +33,7 @@ export const runStatusApp = async ({
     h(StatusApp, {
       initial: initialState({ snapshot, width: streams.stdout.columns }),
       read,
+      readLog,
       pollMs,
       color,
       onQuit: () => quit.resolve(undefined),

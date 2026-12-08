@@ -1,7 +1,8 @@
 import { loadMachineConfig } from '#/config';
-import { DEFAULT_PORT } from '#/dashboard';
+import { DEFAULT_PORT, LOG_LINES, readRunLog } from '#/dashboard';
 import { readPauses } from '#/pause';
 import { readQueues } from '#/queue';
+import type { RunRecord } from '#/run-view';
 import { isProcessAlive, readRunRecords } from '#/run-state';
 import {
   formatStatusReport,
@@ -17,6 +18,7 @@ import {
 } from '#/status';
 import { runStatusApp, type Snapshot, viewRuns } from '#/status-app';
 import { readUsage } from '#/usage';
+import { machineSecrets } from './agent-secrets.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { useColor } from './use-color.ts';
 
@@ -129,9 +131,19 @@ const readSnapshot = async (): Promise<Snapshot> => {
   };
 };
 
+// The selected run's log, masked. A log outside the logs folder reads as empty.
+const readLog = async (run: RunRecord): Promise<readonly string[]> =>
+  (await readRunLog({
+    logPath: run.logPath,
+    logsDir: MACHINE_PATHS.logsDir,
+    count: LOG_LINES.max,
+    secrets: machineSecrets([run.repo]),
+  })) ?? [];
+
 const interactive = () =>
   runStatusApp({
     read: readSnapshot,
+    readLog,
     color: useColor({ isTTY: process.stdout.isTTY, env: process.env }),
     pollMs: POLL_MS,
   });
