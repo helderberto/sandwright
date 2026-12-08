@@ -6,7 +6,11 @@ import { makeRun, triaged } from '#/test-support';
 
 import { initialState } from './select.ts';
 import { StatusApp } from './status-app.ts';
-import type { Snapshot } from './types.ts';
+import type { ActionOutcome, Snapshot } from './types.ts';
+
+const unexpectedAct = async (): Promise<ActionOutcome> => {
+  throw new Error('no action expected');
+};
 
 const NOW = Date.parse('2026-01-10T12:00:00.000Z');
 const POLL_MS = 1000;
@@ -37,6 +41,7 @@ const start = (readLog: (run: RunRecord) => Promise<readonly string[]>) => {
       initial: initialState({ snapshot, width: 120 }),
       read,
       readLog,
+      act: unexpectedAct,
       pollMs: POLL_MS,
       color: false,
       onQuit: () => undefined,

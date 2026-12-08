@@ -1,3 +1,4 @@
+import { act, acted, next, submit } from './act.ts';
 import { eventForKey, layoutOf } from './key-map.ts';
 import { onLog, scrollLog, toggleFollow } from './log-scroll.ts';
 import { projectList, visibleRuns } from './select.ts';
@@ -61,7 +62,9 @@ const onKeyEvent = ({ state, event }: { state: ViewState; event: KeyEvent }): Vi
     case 'search':
       return { ...state, overlay: 'search' };
     case 'erase':
-      return search({ state, query: state.query.slice(0, -1) });
+      return state.overlay === 'note'
+        ? { ...state, note: state.note.slice(0, -1) }
+        : search({ state, query: state.query.slice(0, -1) });
     case 'clearSearch':
       return { ...search({ state, query: '' }), overlay: null };
     case 'help':
@@ -74,6 +77,12 @@ const onKeyEvent = ({ state, event }: { state: ViewState; event: KeyEvent }): Vi
       return toggleFollow(state);
     case 'scroll':
       return scrollLog({ state, by: event.by });
+    case 'act':
+      return act({ state, action: event.action });
+    case 'submit':
+      return submit(state);
+    case 'next':
+      return next(state);
     case 'quit':
       return { ...state, quit: true };
   }
@@ -81,14 +90,20 @@ const onKeyEvent = ({ state, event }: { state: ViewState; event: KeyEvent }): Vi
 
 const isText = (name: string) => [...name].length === 1;
 
-const onKey = ({ state, name }: { state: ViewState; name: string }): ViewState => {
+const typeText = ({ state, text }: { state: ViewState; text: string }): ViewState => {
+  if (state.overlay === 'note') {
+    return { ...state, note: state.note + text };
+  }
+  return state.overlay === 'search' ? search({ state, query: state.query + text }) : state;
+};
+
+const onKey = ({ state: before, name }: { state: ViewState; name: string }): ViewState => {
+  const state = { ...before, notice: null };
   const event = eventForKey({ state, name });
   if (event !== null) {
     return onKeyEvent({ state, event });
   }
-  return state.overlay === 'search' && isText(name)
-    ? search({ state, query: state.query + name })
-    : state;
+  return isText(name) ? typeText({ state, text: name }) : state;
 };
 
 const onTick = ({ state, snapshot }: { state: ViewState; snapshot: Snapshot }): ViewState => {
@@ -112,6 +127,8 @@ export const reduce = (state: ViewState, event: ViewEvent): ViewState => {
       return onTick({ state, snapshot: event.snapshot });
     case 'resize':
       return onResize({ state, width: event.width });
+    case 'acted':
+      return acted({ state, result: event.result });
     case 'log':
       return onLog({ state, runId: event.runId, lines: event.lines });
     default:

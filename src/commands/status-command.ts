@@ -16,8 +16,9 @@ import {
   statusReport,
   watchStatus,
 } from '#/status';
-import { runStatusApp, type Snapshot, viewRuns } from '#/status-app';
+import { performAction, runStatusApp, type Snapshot, viewRuns } from '#/status-app';
 import { readUsage } from '#/usage';
+import { actionDeps } from './action-deps.ts';
 import { machineSecrets } from './agent-secrets.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { useColor } from './use-color.ts';
@@ -144,6 +145,7 @@ const interactive = () =>
   runStatusApp({
     read: readSnapshot,
     readLog,
+    act: (request) => performAction(request, actionDeps()),
     color: useColor({ isTTY: process.stdout.isTTY, env: process.env }),
     pollMs: POLL_MS,
   });

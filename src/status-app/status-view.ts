@@ -47,5 +47,5 @@ export const StatusView = ({ state, color }: ViewProps) =>
     { flexDirection: 'column', width: state.width },
     h(Header, { state }),
     h(Body, { state, color }),
-    h(Footer, { state }),
+    h(Footer, { state, color }),
   );

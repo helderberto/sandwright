@@ -47,5 +47,8 @@ export const initialState = ({
     log: null,
     follow: false,
     logTop: 0,
+    note: '',
+    pending: null,
+    notice: null,
   };
 };

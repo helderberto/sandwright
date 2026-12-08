@@ -3,6 +3,11 @@ import { EventEmitter } from 'node:events';
 import { makeRun, triaged } from '#/test-support';
 
 import { runStatusApp } from './run-status-app.ts';
+import type { ActionOutcome } from './types.ts';
+
+const unexpectedAct = async (): Promise<ActionOutcome> => {
+  throw new Error('no action expected');
+};
 
 class FakeStdout extends EventEmitter {
   readonly columns = 120;
@@ -53,6 +58,7 @@ describe('runStatusApp', () => {
     const done = runStatusApp({
       read,
       readLog: async () => [],
+      act: unexpectedAct,
       color: false,
       pollMs: 60_000,
       streams,

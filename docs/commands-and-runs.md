@@ -246,7 +246,7 @@ sandwright resolve --failed-before 2h --reason "fixed in 0.10.1"  # failures fro
 
 ## How things stand
 
-On a terminal, `sandwright status` opens an interactive view of your runs. In a pipe, or with `--once`, it prints one screen: what's running and in which phase, what needs you and why, each repo's queue with its blocked issues, the agent cap and any plan-limit pause, your plan usage when [`sandwright statusline`](./configuration.md#show-your-claude-plan-usage) recorded it, and the dashboard's address when it's up. It reads the same run state as the [dashboard](./dashboard.md), and never changes it.
+On a terminal, `sandwright status` opens an interactive view of your runs. In a pipe, or with `--once`, it prints one screen: what's running and in which phase, what needs you and why, each repo's queue with its blocked issues, the agent cap and any plan-limit pause, your plan usage when [`sandwright statusline`](./configuration.md#show-your-claude-plan-usage) recorded it, and the dashboard's address when it's up. It reads the same run state as the [dashboard](./dashboard.md). Only the interactive view's action keys change it.
 
 ```bash
 sandwright status          # the interactive view on a terminal, one screen in a pipe
@@ -275,6 +275,17 @@ flowchart LR
 - Under 100 columns, the projects pane hides, and `p` picks a project.
 - Text an agent wrote, such as an error, a finding or a log line, is shown with terminal control sequences removed, so it can't move the cursor or change the terminal.
 - It reads the runs again every second, and keeps the selected run when others come and go.
+- Single keys act on the selected run, through the same code as [`sandwright continue`, `retry`, `resolve`, `stop` and `discard`](#manage-runs). `c` asks for a one-line note for the next pass; `enter` alone continues without one. `x` names the run and asks you to confirm with `y`. The others act at once.
+- What the action said shows in the footer. When it fails (the run moved on, or its process is gone), the error shows there and the run stays where it was.
+- `n` jumps to the next run that needs you, so triage is a loop: read, act, `n`. When none are left, the footer says so.
+
+```mermaid
+flowchart LR
+  A[read the run] --> B[c, r, e, s or x]
+  B --> C[n: next run that needs you]
+  C --> A
+  C --> D[Nothing else needs you.]
+```
 
 | Key | Does |
 |---|---|
@@ -286,7 +297,13 @@ flowchart LR
 | `p` | Pick a project, under 100 columns |
 | `f` | Follow the open run's log as it grows, or stop |
 | `u`/`d`, PgUp/PgDn | Scroll the log. Scrolling stops following, and the log stays put as it grows |
-| `esc` | Close the run, the picker or the help |
+| `c` | Continue the run, with an optional note for its next pass |
+| `r` | Retry the run from scratch |
+| `e` | Resolve the run: it leaves Needs attention |
+| `s` | Stop the run |
+| `x` | Discard the run's branch and record, after `y` confirms |
+| `n` | Jump to the next run that needs you |
+| `esc` | Close the run, the picker or the help, or cancel the note or the confirm |
 | `?` | Show or hide the keys |
 | `q`, Ctrl-C | Quit |
 

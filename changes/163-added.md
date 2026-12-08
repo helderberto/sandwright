@@ -1,0 +1,1 @@
+In the interactive `sandwright status`, single keys act on the selected run: `c` continue, with an optional one-line note for the next pass, `r` retry, `e` resolve, `s` stop, and `x` discard, after a confirm that names the run. `n` jumps to the next run that needs you, and says so when none are left. A failed action shows its error in the footer, and the run stays where it was.

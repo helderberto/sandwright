@@ -4,7 +4,7 @@ import { createElement as h } from 'react';
 import { initialState } from './select.ts';
 import { StatusApp } from './status-app.ts';
 import type { RunRecord } from '#/run-view';
-import type { Snapshot } from './types.ts';
+import type { ActionOutcome, ActionRequest, Snapshot } from './types.ts';
 
 interface Streams {
   readonly stdout: NodeJS.WriteStream;
@@ -14,6 +14,7 @@ interface Streams {
 interface RunStatusAppOptions {
   readonly read: () => Promise<Snapshot>;
   readonly readLog: (run: RunRecord) => Promise<readonly string[]>;
+  readonly act: (request: ActionRequest) => Promise<ActionOutcome>;
   readonly color: boolean;
   readonly pollMs: number;
   readonly streams?: Streams;
@@ -23,6 +24,7 @@ interface RunStatusAppOptions {
 export const runStatusApp = async ({
   read,
   readLog,
+  act,
   color,
   pollMs,
   streams = process,
@@ -34,6 +36,7 @@ export const runStatusApp = async ({
       initial: initialState({ snapshot, width: streams.stdout.columns }),
       read,
       readLog,
+      act,
       pollMs,
       color,
       onQuit: () => quit.resolve(undefined),
