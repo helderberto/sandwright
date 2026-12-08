@@ -5,7 +5,10 @@ const launch = {
   bin: "/Users/me/it's/sandwright/bin/sandwright.js",
   path: '/opt/node/bin:/usr/bin:/bin',
   logPath: '/Users/me/.local/state/sandwright/logs/service.log',
+  watch: false,
 };
+
+const SANDWRIGHT = `'/opt/node/bin/node' '/Users/me/it'\\''s/sandwright/bin/sandwright.js'`;
 
 describe('servicePath', () => {
   it.each([
@@ -35,6 +38,16 @@ describe('launchdPlist', () => {
     );
   });
 
+  it('starts sandwright watch beside the dashboard when projects are set', () => {
+    expect(launchdPlist({ ...launch, watch: true })).toContain(
+      `<string>${SANDWRIGHT} resume --yes; ${SANDWRIGHT} watch &amp; exec ${SANDWRIGHT} dashboard</string>`,
+    );
+  });
+
+  it('starts no watch when no projects are set', () => {
+    expect(plist).not.toContain(' watch');
+  });
+
   it('escapes what XML would read as markup', () => {
     expect(launchdPlist({ ...launch, path: '/a&b' })).toContain('<string>/a&amp;b</string>');
   });
@@ -50,6 +63,16 @@ describe('systemdUnit', () => {
     expect(unit).toContain(
       `ExecStart="/opt/node/bin/node" "/Users/me/it's/sandwright/bin/sandwright.js" dashboard`,
     );
+  });
+
+  it('starts sandwright watch beside the dashboard when projects are set', () => {
+    expect(systemdUnit({ ...launch, watch: true })).toContain(
+      `ExecStart=/bin/sh -c '"/opt/node/bin/node" "/Users/me/it'\\''s/sandwright/bin/sandwright.js" watch & exec "/opt/node/bin/node" "/Users/me/it'\\''s/sandwright/bin/sandwright.js" dashboard'`,
+    );
+  });
+
+  it('starts no watch when no projects are set', () => {
+    expect(unit).not.toContain(' watch');
   });
 
   it('starts at login with the PATH sandwright had', () => {

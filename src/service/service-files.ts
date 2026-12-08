@@ -17,10 +17,12 @@ const shellQuote = (text: string) => `'${text.replaceAll("'", "'\\''")}'`;
 const xml = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-// launchd runs one program: a shell runs resume, then becomes the dashboard.
-export const launchdPlist = ({ node, bin, path, logPath }: ServiceLaunch) => {
+// launchd runs one program: a shell runs resume, starts the watch, then becomes the dashboard.
+// The watch shares the job, so launchd stops it with the dashboard.
+export const launchdPlist = ({ node, bin, path, logPath, watch }: ServiceLaunch) => {
   const sandwright = `${shellQuote(node)} ${shellQuote(bin)}`;
-  const script = `${sandwright} resume --yes; exec ${sandwright} dashboard`;
+  const watching = watch ? `${sandwright} watch & ` : '';
+  const script = `${sandwright} resume --yes; ${watching}exec ${sandwright} dashboard`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -50,15 +52,19 @@ export const launchdPlist = ({ node, bin, path, logPath }: ServiceLaunch) => {
 };
 
 // The leading - on ExecStartPre: a resume that fails still lets the dashboard start.
-export const systemdUnit = ({ node, bin, path }: ServiceLaunch) => {
+// With projects, a shell starts the watch, then becomes the dashboard: the unit stops both.
+export const systemdUnit = ({ node, bin, path, watch }: ServiceLaunch) => {
   const sandwright = `"${node}" "${bin}"`;
+  const start = watch
+    ? `/bin/sh -c ${shellQuote(`${sandwright} watch & exec ${sandwright} dashboard`)}`
+    : `${sandwright} dashboard`;
   return `[Unit]
 Description=sandwright: resume batches a restart cut short, then serve the dashboard
 
 [Service]
 Environment="PATH=${path}"
 ExecStartPre=-${sandwright} resume --yes
-ExecStart=${sandwright} dashboard
+ExecStart=${start}
 Restart=on-failure
 
 [Install]
