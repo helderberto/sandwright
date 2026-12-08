@@ -36,10 +36,10 @@ describe('reviewOnMain', () => {
     });
 
     const commands = exec.mock.calls.map(([command]) => command);
+    const diff = commands.findIndex((command) => command.startsWith('git diff --no-ext-diff'));
     expect(commands.indexOf(MERGE)).toBeGreaterThanOrEqual(0);
-    expect(commands.indexOf(MERGE)).toBeLessThan(
-      commands.findIndex((command) => command.startsWith('git diff --no-ext-diff')),
-    );
+    expect(commands.indexOf(MERGE)).toBeLessThan(diff);
+    expect(commands[diff]).toContain("git merge-base HEAD 'refs/remotes/origin/main'");
   });
 
   it('reviews the branch as it is when the default branch cannot be fetched', async () => {

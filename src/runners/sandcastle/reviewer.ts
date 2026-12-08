@@ -14,10 +14,10 @@ export const reviewCommand = (model: string) =>
   `claude -p --model ${quote(model)} --tools '' --strict-mcp-config --output-format text`;
 
 // Against the default branch, so a continued run's earlier commits count too.
-export const reviewDiffCommand = (base: string) =>
+export const reviewDiffCommand = (base: string, main?: string) =>
   [
     'git diff --no-ext-diff --no-textconv --no-color',
-    `"$(git merge-base HEAD "$(git symbolic-ref --quiet refs/remotes/origin/HEAD || echo main)" 2>/dev/null || echo ${base})"`,
+    `"$(git merge-base HEAD ${main === undefined ? '"$(git symbolic-ref --quiet refs/remotes/origin/HEAD || echo main)"' : quote(main)} 2>/dev/null || echo ${base})"`,
     'HEAD',
     `-- . ':(exclude)${HANDOFF_NOTE}'`,
   ].join(' ');
@@ -42,10 +42,10 @@ export const runReviewer = async ({
 }: {
   exec: SandboxExec;
   log: (text: string) => Promise<void>;
-  review: { task: string; base: string; model: string; proposal?: string | null };
+  review: { task: string; base: string; main?: string; model: string; proposal?: string | null };
 }) => {
   await log(`\nsandwright: review by ${review.model}\n`);
-  const diff = await exec(reviewDiffCommand(review.base));
+  const diff = await exec(reviewDiffCommand(review.base, review.main));
   const agents = await exec(AGENTS_COMMAND);
   const ask = async (files: readonly HeadFile[]) => {
     const prompt = reviewerPrompt({

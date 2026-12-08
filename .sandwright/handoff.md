@@ -6,6 +6,7 @@
 - `reviewOnMain` (runners/sandcastle): fetches main on the host, catches up, then reviews. Wired into sandcastle-runner.
 - Reviewer prompt: a criterion the default branch already meets is not a finding. Optional "Files at HEAD" section, framed as `untrusted-file`.
 - `runReviewer`: on `changes` naming files, asks once more with those files at HEAD (capped 20 KB each).
+- Review diff base: `reviewOnMain` passes the fetched main ref as `review.main`; `reviewDiffCommand` diffs against `merge-base HEAD <main>`, falling back to the run base.
 - changes/193-fixed.md.
 
 ## Next
@@ -24,5 +25,5 @@
 
 ## Open questions
 
-- `reviewDiffCommand` still diffs against origin/HEAD, falling back to local `main`. With no origin/HEAD, that may differ from the ref catch-up merged.
+- Without a fetched main, `reviewDiffCommand` still diffs against origin/HEAD, falling back to local `main`, then the run base.
 - The recheck costs a second reviewer call on every `changes` verdict that names a file.

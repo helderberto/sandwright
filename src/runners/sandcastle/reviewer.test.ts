@@ -21,6 +21,15 @@ describe('reviewDiffCommand', () => {
     expect(command).toContain('|| echo abc123');
   });
 
+  it('diffs against the fetched default branch when given one', () => {
+    const command = reviewDiffCommand('abc123', 'refs/remotes/origin/main');
+
+    expect(command).toContain(
+      `"$(git merge-base HEAD 'refs/remotes/origin/main' 2>/dev/null || echo abc123)"`,
+    );
+    expect(command).not.toContain('refs/remotes/origin/HEAD');
+  });
+
   it('leaves out the handoff note, which never merges', () => {
     expect(
       reviewDiffCommand('abc123').endsWith("HEAD -- . ':(exclude).sandwright/handoff.md'"),

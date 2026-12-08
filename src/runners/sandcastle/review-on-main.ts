@@ -17,19 +17,20 @@ export const reviewOnMain = async ({
   run: { checks: readonly string[]; log: Reviewing['log']; review: Reviewing['review'] };
 }) => {
   const base = await sandbox.fetchMain().catch(() => null);
-  if (base !== null) {
-    await catchUpWithMain({
-      session: {
-        exec: async (command) => {
-          await run.log(`\nsandwright: before review: ${command}\n`);
-          const result = await sandbox.exec(command);
-          const output = `${result.stdout}${result.stderr}`;
-          await run.log(`${output}\nsandwright: exit ${result.exitCode}: ${command}\n`);
-          return { exitCode: result.exitCode, output };
-        },
-      },
-      run: { base, checks: run.checks },
-    });
+  if (base === null) {
+    return runReviewer({ exec: sandbox.exec, log: run.log, review: run.review });
   }
-  return runReviewer({ exec: sandbox.exec, log: run.log, review: run.review });
+  await catchUpWithMain({
+    session: {
+      exec: async (command) => {
+        await run.log(`\nsandwright: before review: ${command}\n`);
+        const result = await sandbox.exec(command);
+        const output = `${result.stdout}${result.stderr}`;
+        await run.log(`${output}\nsandwright: exit ${result.exitCode}: ${command}\n`);
+        return { exitCode: result.exitCode, output };
+      },
+    },
+    run: { base, checks: run.checks },
+  });
+  return runReviewer({ exec: sandbox.exec, log: run.log, review: { ...run.review, main: base } });
 };
