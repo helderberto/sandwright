@@ -1,6 +1,6 @@
 import { useState, type MouseEvent } from 'react';
 
-import type { ProjectActivity } from '@/lib/projects';
+import type { ProjectActivity } from '#/run-view';
 import { cn } from '@/lib/utils';
 import { DEFAULT_VIEW, toQuery } from '@/lib/view-state';
 

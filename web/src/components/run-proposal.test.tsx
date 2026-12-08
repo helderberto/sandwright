@@ -1,4 +1,4 @@
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { render, screen } from '@/test-support/testing-library';
 
 import { RunProposal } from './run-proposal';

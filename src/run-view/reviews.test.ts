@@ -1,7 +1,7 @@
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
-import { filterReviews, groupByFile, reviewRow, reviewState } from './reviews';
-import type { ReviewFinding, RunReview } from './types';
+import { filterReviews, groupByFile, reviewRow, reviewState } from './reviews.ts';
+import type { ReviewFinding, RunReview } from './types.ts';
 
 const finding: ReviewFinding = { file: 'src/a.ts', line: 3, problem: 'Off by one' };
 const changes: RunReview = {

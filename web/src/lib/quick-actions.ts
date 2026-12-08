@@ -1,6 +1,6 @@
 import { explainError, type CauseStep } from '#/shared';
 
-import type { RunTab } from './runs';
+import type { RunTab } from '#/run-view';
 import type { RunRecord } from './types';
 
 export type QuickAction = CauseStep | 'discard';

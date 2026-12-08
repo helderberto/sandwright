@@ -1,4 +1,4 @@
-import { formatClock } from './plan-limit';
+import { formatClock } from '#/run-view';
 import type { PlanUsage, UsageWindow } from './types';
 
 // Mirrors USAGE_STALE_MS in src/usage/constants.ts.

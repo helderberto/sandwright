@@ -1,5 +1,5 @@
-import { formatDuration } from '@/lib/format';
-import { PHASE_LABELS } from '@/lib/run-progress';
+import { formatDuration } from '#/run-view';
+import { PHASE_LABELS } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 // Each phase lasts until the next begins. The last runs until the run ends, or until now.

@@ -1,6 +1,6 @@
-import { formatDuration, formatRelative } from './format';
-import { budgetLeft } from './run-facts';
-import { isActive, needsAttention } from './runs';
+import { formatDuration, formatRelative } from '#/run-view';
+import { budgetLeft } from '#/run-view';
+import { isActive, needsAttention } from '#/run-view';
 import type { IssueQueue, MachineWatch, RunRecord } from './types';
 
 export interface BatchProgress {

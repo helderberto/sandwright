@@ -1,4 +1,4 @@
-import type { RunPhase, RunRecord } from './types';
+import type { RunPhase, RunRecord } from './types.ts';
 
 const MINUTE = 60_000;
 const QUIET_AFTER_MS = 5 * MINUTE;

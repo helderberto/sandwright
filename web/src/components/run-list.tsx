@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { startsCollapsed } from '@/lib/batch-header';
 import { landingState } from '@/lib/landing';
 import type { ActOnRun } from '@/lib/run-actions';
-import type { Batch } from '@/lib/runs';
+import type { Batch } from '#/run-view';
 import type { QuickActs } from '@/hooks/use-quick-acts';
 import type { IssueQueue, MachineWatch } from '@/lib/types';
 import { cn } from '@/lib/utils';

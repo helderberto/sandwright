@@ -1,5 +1,5 @@
 import { taskAttempts } from '@/lib/attempts';
-import { formatRelative } from '@/lib/format';
+import { formatRelative } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 

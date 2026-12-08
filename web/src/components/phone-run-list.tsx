@@ -1,5 +1,5 @@
 import { TAP } from '@/lib/phone';
-import { repoName, runTitle } from '@/lib/runs';
+import { repoName, runTitle } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 

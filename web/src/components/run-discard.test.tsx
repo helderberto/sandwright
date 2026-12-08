@@ -1,5 +1,5 @@
 import type { ActionOutcome } from '@/lib/run-actions';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { render, screen, within } from '@/test-support/render';
 
 import { RunDiscard } from './run-discard';

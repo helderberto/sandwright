@@ -2,7 +2,7 @@ import { App } from '@/app';
 import { RAIL_KEY } from '@/hooks/use-rail-collapsed';
 import { useRuns } from '@/hooks/use-runs';
 import type { RunRecord } from '@/lib/types';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { render, screen, within } from '@/test-support/render';
 
 import { ProjectSidebar, WIDE_QUERY } from './project-sidebar';

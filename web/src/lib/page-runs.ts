@@ -1,4 +1,4 @@
-import { isActive, needsAttention } from './runs';
+import { isActive, needsAttention } from '#/run-view';
 import type { RunRecord } from './types';
 
 export const PAGE_SIZES = [50, 100, 200, 500] as const;

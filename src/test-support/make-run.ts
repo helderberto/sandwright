@@ -1,6 +1,6 @@
 import { triageRuns } from '#/shared';
 
-import type { RunRecord } from '@/lib/types';
+import type { RunRecord } from '#/run-view';
 
 const baseRun = (overrides: Partial<RunRecord>): Omit<RunRecord, 'triage'> => ({
   id: 'run-1',

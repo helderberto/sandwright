@@ -1,4 +1,4 @@
-import { formatRelative } from '@/lib/format';
+import { formatRelative } from '#/run-view';
 import type { IssueQueue, QueueEntry } from '@/lib/types';
 import { cn } from '@/lib/utils';
 

@@ -5,13 +5,13 @@ import {
   outcomeStrip,
   type RunOutcome,
   type ProjectState,
-} from './project-card';
-import { livePins } from './pins';
-import { listProjects, type Project } from './project-labels';
+} from './project-card.ts';
+import { livePins } from './live-pins.ts';
+import { listProjects, type Project } from './project-labels.ts';
 
 export { listProjects };
-import { isActive, summarize } from './runs';
-import type { MachineWatch, RunRecord } from './types';
+import { isActive, summarize } from './runs.ts';
+import type { MachineWatch, RunRecord } from './types.ts';
 
 export interface BatchProgress {
   readonly finished: number;

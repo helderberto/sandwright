@@ -24,11 +24,11 @@ import { useRunPages } from '@/hooks/use-run-pages';
 import { usePageWriters } from '@/hooks/use-page-writers';
 import { useViewState } from '@/hooks/use-view-state';
 import { useTriageMode } from '@/hooks/use-triage-mode';
-import { filterByProject, listProjects, railOrder } from '@/lib/projects';
+import { filterByProject, listProjects, railOrder } from '#/run-view';
 import { missingProject } from '@/lib/missing-project';
 import { filterByOrigin } from '@/lib/origins';
 import { shownOnTab } from '@/lib/quick-actions';
-import { filterRuns, isRunTab, RUN_TABS, tabCounts, type RunTab } from '@/lib/runs';
+import { filterRuns, isRunTab, RUN_TABS, tabCounts, type RunTab } from '#/run-view';
 import type { RunsPageProps } from '@/runs-page-props';
 
 export const RunsPage = (props: RunsPageProps) => {

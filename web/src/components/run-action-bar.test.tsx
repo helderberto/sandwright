@@ -1,5 +1,5 @@
 import type { RunAction } from '@/lib/types';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { render, screen } from '@/test-support/render';
 
 import { RunActionBar } from './run-action-bar';

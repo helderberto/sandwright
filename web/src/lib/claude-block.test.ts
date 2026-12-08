@@ -1,6 +1,6 @@
 import { shortRunId } from '#/shared';
 
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
 import { claudeBlock, CLAUDE_LOG_LINES } from './claude-block';
 

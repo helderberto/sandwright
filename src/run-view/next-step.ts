@@ -1,6 +1,6 @@
 import { shortRunId } from '#/shared';
 
-import type { RunAction, RunRecord, RunStatus } from './types';
+import type { RunAction, RunRecord, RunStatus } from './types.ts';
 
 export interface NextStep {
   readonly hint: string;

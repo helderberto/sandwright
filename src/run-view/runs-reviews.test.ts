@@ -1,6 +1,6 @@
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
-import { filterRuns, tabCounts } from './runs';
+import { filterRuns, tabCounts } from './runs.ts';
 
 describe('the Reviews tab', () => {
   it('lists every reviewed run, and counts the reviews in progress', () => {

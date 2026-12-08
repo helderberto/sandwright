@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { useProjectLinks } from '@/hooks/use-project-links';
 import { describeDefaults } from '@/lib/run-defaults';
-import { repoName } from '@/lib/runs';
+import { repoName } from '#/run-view';
 import type { MachinePayload } from '@/lib/machine-types';
 import type { HealthPayload, RunDefaults } from '@/lib/types';
 

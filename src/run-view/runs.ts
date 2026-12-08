@@ -1,7 +1,7 @@
 import { shortRunId } from '#/shared';
 
-import { reviewState } from './reviews';
-import type { RunRecord, RunStatus } from './types';
+import { reviewState } from './reviews.ts';
+import type { RunRecord, RunStatus } from './types.ts';
 
 export type RunTab = 'all' | 'running' | 'finished' | 'attention' | 'reviews';
 

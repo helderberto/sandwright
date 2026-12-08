@@ -1,4 +1,4 @@
-import type { RunTab } from './runs';
+import type { RunTab } from '#/run-view';
 
 export type CursorAction = 'next' | 'previous' | 'first' | 'last';
 

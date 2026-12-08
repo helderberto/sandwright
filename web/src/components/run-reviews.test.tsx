@@ -1,5 +1,5 @@
 import type { RunReview } from '@/lib/types';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { render, screen, within } from '@/test-support/testing-library';
 
 import { RunReviews } from './run-reviews';

@@ -1,4 +1,4 @@
-import type { RunRecord } from './types';
+import type { RunRecord } from './types.ts';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;

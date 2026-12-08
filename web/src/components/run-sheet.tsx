@@ -11,7 +11,7 @@ import {
 import { useRunLog } from '@/hooks/use-run-log';
 import { useRunWork } from '@/hooks/use-run-work';
 import type { ActOnRun, ResolveRuns } from '@/lib/run-actions';
-import { repoName, runTitle } from '@/lib/runs';
+import { repoName, runTitle } from '#/run-view';
 import { sentNotes } from '@/lib/sent-notes';
 import type { RunNote, RunRecord } from '@/lib/types';
 

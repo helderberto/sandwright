@@ -8,7 +8,7 @@ import type { QuickRequest } from '@/hooks/use-quick-acts';
 import { swipeOf } from '@/lib/gesture';
 import { TAP } from '@/lib/phone';
 import { QUICK_LABELS, quickActions } from '@/lib/quick-actions';
-import { repoName, runTitle } from '@/lib/runs';
+import { repoName, runTitle } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 

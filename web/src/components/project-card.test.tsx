@@ -1,6 +1,6 @@
-import { projectsFrom } from '@/lib/projects';
+import { projectsFrom } from '#/run-view';
 import type { MachineWatch, RunRecord } from '@/lib/types';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { render, screen } from '@/test-support/render';
 
 import { ProjectCard } from './project-card';

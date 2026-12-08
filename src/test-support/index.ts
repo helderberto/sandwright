@@ -3,3 +3,4 @@ export { it } from './fixtures.ts';
 export { runRecord } from './run-record.ts';
 export { fakeMcpActions, fakeMcpDeps, fakeRun } from './mcp-fakes.ts';
 export { continueDeps } from './continue-fakes.ts';
+export { makeRun, runById, triaged } from './make-run.ts';

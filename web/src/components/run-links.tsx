@@ -1,6 +1,6 @@
 import { ExternalLinkIcon } from 'lucide-react';
 
-import { worktreePath } from '@/lib/run-facts';
+import { worktreePath } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 import { Path, Row } from './detail-row';
