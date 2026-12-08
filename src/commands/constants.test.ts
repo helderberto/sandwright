@@ -52,6 +52,10 @@ describe('USAGE', () => {
     expect(USAGE).toContain('--ignore-blockers');
   });
 
+  it('documents starting a batch without its preflight', () => {
+    expect(USAGE).toContain('--skip-preflight');
+  });
+
   it('documents the status line that records plan usage', () => {
     expect(USAGE).toContain('sandwright statusline');
     expect(USAGE).toContain('--then');

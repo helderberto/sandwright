@@ -6,13 +6,14 @@ import { performWrite } from './perform-write.ts';
 import { readBody } from './read-body.ts';
 import { sendJson } from './respond.ts';
 import type { WriteAction } from './route.ts';
-import { guardWrite } from './write-guard.ts';
+import type { WriteRefusal } from './write-guard.ts';
 
 export interface WriteContext {
-  readonly port: number;
-  readonly csrfToken: string;
-  readonly lan: boolean;
+  // The write guard's answer for this request: the machine's own, or a paired device's.
+  readonly refusal: WriteRefusal | null;
   readonly deps: ActionDeps;
+  // Runs once the action went through, as recording the device that took it.
+  readonly onDone?: () => void;
 }
 
 // Guard, then body, then the action. A refusal from the action is a 409 with its reason.
@@ -27,7 +28,7 @@ export const serveWrite = async ({
   route: { readonly action: WriteAction; readonly id: string };
   context: WriteContext;
 }) => {
-  const refusal = guardWrite({ ...context, headers: req.headers });
+  const { refusal } = context;
   if (refusal !== null) {
     return sendJson({ res, status: refusal.status, body: { error: refusal.error } });
   }
@@ -40,5 +41,8 @@ export const serveWrite = async ({
     return sendJson({ res, status: 400, body: { error: 'Bad request' } });
   }
   const result = await performWrite({ action: route.action, id: route.id, body }, context.deps);
+  if (result.ok) {
+    context.onDone?.();
+  }
   return sendJson({ res, status: result.ok ? 200 : 409, body: result });
 };

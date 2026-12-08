@@ -35,7 +35,7 @@ sandwright queue rm <batch-id>                    # drop a queued batch
 sandwright queue run                              # run the queued batches one at a time
 sandwright service install                        # at each login: resume, then the dashboard
 sandwright service uninstall                      # remove the login service
-sandwright mcp                                    # serve runs to your coding agent, read-only
+sandwright mcp [--allow-actions]                  # serve runs to your coding agent, read-only unless allowed
 sandwright statusline [--then "<command>"]        # your Claude Code status line: records plan usage
 sandwright completion <bash|zsh|fish>             # tab-complete commands, flags and run ids
 ```
@@ -52,7 +52,7 @@ Colour and symbols show only on a terminal. With `NO_COLOR` set, or output piped
 |---|---|---|
 | `--repo <path>` | current folder | The repo the agents work on. `doctor` and `clean` take it too |
 | `--parallel <n>` | `2` | How many runs go at once in this batch. `maxAgents` also caps the whole machine: see [Cap agents across batches](#cap-agents-across-batches) |
-| `--budget <2h\|30m\|90s\|none>` | none | Time limit for the whole batch. Runs still going are stopped, and their branches kept. Without one, it runs until every task is done |
+| `--budget <2h\|30m\|90s\|none>` | none | Time limit for the whole batch. Once it runs out, no run starts, and runs still going get 15 minutes to finish. See [The budget](#the-budget). Without one, it runs until every task is done |
 | `--watch` | off | With `--issues` and no numbers: keep checking GitHub for ready issues, and run each one found, until the budget runs out or you stop it. See [Watch for ready issues](./tasks.md#watch-for-ready-issues) |
 | `--poll <10m\|90s>` | `5m` | With `--watch`: how often it checks GitHub |
 | `--daily-budget <4h\|30m>` | none | With `--watch`: most agent time per day, added up across runs. Once spent, no run starts until the next day |
@@ -65,8 +65,41 @@ Colour and symbols show only on a terminal. With `NO_COLOR` set, or output piped
 | `--triage` | off | With `--issues` and no numbers: [triage](./tasks.md#let-an-agent-triage) open issues first, then pick the ready ones |
 | `--review`, `--no-review` | review | Have a [reviewer agent](./check-and-merge.md#review) approve each run after its checks pass, or skip it |
 | `--merge`, `--no-merge` | merge | [Merge runs](./check-and-merge.md) that finish and pass their checks, or leave every run on its branch for you |
+| `--skip-preflight` | preflight | Start the batch without first running its checks on the base branch. For checks known to be flaky. See [Preflight](#preflight) |
 
 Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C ends every run as stopped and keeps their branches, but exits at once: what finished isn't published and no summary is printed. To stop a batch and still get both, run `sandwright stop --batch <batch-id>` from another terminal. To stop just one, see [Manage runs](#manage-runs).
+
+## The budget
+
+`--budget` starts with the batch. When it runs out:
+
+- No new run starts. A run still waiting for a slot ends as **not started**. It did no work and keeps no branch, so its issue stays ready, and the next batch runs it as new.
+- A run already working gets up to 15 minutes more, to finish its pass. Past that it stops as over budget, and keeps its branch for `sandwright continue`.
+- The summary lists runs that didn't start after the others, apart from runs that were stopped. A run that didn't start doesn't fail the batch, and doesn't need your attention.
+
+```mermaid
+flowchart LR
+  out[Budget runs out] --> queued{Run started?}
+  queued -- no --> ns[Not started: ready for the next batch]
+  queued -- yes --> pass{Done within 15 minutes?}
+  pass -- yes --> ends[Ends as usual]
+  pass -- no --> stopped[Stopped, branch kept]
+```
+
+## Preflight
+
+Before a batch starts its runs, sandwright runs the project's checks once on the base branch, in the same sandbox and setup the runs get, with no agent. A check that already fails there would fail every run, and each run would spend its passes on a failure that isn't its own.
+
+```mermaid
+flowchart LR
+  plan[Plan the batch] --> pre[Run the checks on the base branch]
+  pre -->|all pass| runs[Start the runs]
+  pre -->|one fails| stop[Print the check and its output, start no run]
+```
+
+When a check fails, the batch starts no run and exits non-zero. It prints the check, the end of its output, and that the failure is in the project or the sandbox, not in a task. Fix it on the base branch, or pass `--skip-preflight` to start anyway.
+
+The preflight counts toward `--budget`. Its log is saved like a run's, as `preflight-<batch-id>.log` in `~/.local/state/sandwright/logs/`. A `--watch` batch skips it.
 
 ## Keep the machine awake
 

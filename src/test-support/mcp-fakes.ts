@@ -1,5 +1,5 @@
 import type { RunRecord } from '#/shared';
-import type { McpDeps } from '#/mcp';
+import type { McpActions, McpDeps } from '#/mcp';
 
 const unexpected = (name: string) => () => {
   throw new Error(`${name} was not expected in this test`);
@@ -63,5 +63,15 @@ export const fakeMcpDeps = (overrides: Partial<McpDeps> = {}): McpDeps => ({
   git: unexpected('git'),
   doctor: unexpected('doctor'),
   readSecrets: () => [],
+  ...overrides,
+});
+
+// For tests: actions that fail loudly unless a test gives them.
+export const fakeMcpActions = (overrides: Partial<McpActions> = {}): McpActions => ({
+  stopRun: unexpected('stopRun'),
+  stopBatch: unexpected('stopBatch'),
+  retryRun: unexpected('retryRun'),
+  continueRun: unexpected('continueRun'),
+  discardRun: unexpected('discardRun'),
   ...overrides,
 });

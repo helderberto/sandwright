@@ -6,6 +6,7 @@ import {
   OctagonXIcon,
   PauseIcon,
   SquareIcon,
+  TimerOffIcon,
   UnplugIcon,
   type LucideIcon,
 } from 'lucide-react';
@@ -85,5 +86,13 @@ export const STATUS_STYLES: Readonly<Record<RunStatus, StatusStyle>> = {
     text: 'text-status-interrupted',
     dot: 'bg-status-interrupted',
     tint: 'bg-status-interrupted/10 border-status-interrupted/25',
+  },
+  // Shares queued's colour: its task waits for the next batch. Its label and mark tell them apart.
+  'not-started': {
+    label: 'Not started',
+    icon: TimerOffIcon,
+    text: 'text-status-queued',
+    dot: 'bg-status-queued',
+    tint: 'bg-status-queued/10 border-status-queued/25',
   },
 };
