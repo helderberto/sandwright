@@ -8,12 +8,12 @@
 - Summary: not-started rows last, status `not started`. `failedCount` ignores them. Triage: never attention, and doesn't hide the run before it.
 - Dashboard status style for `not-started` (queued colours, TimerOff icon).
 - Docs: `docs/commands-and-runs.md#the-budget`; `changes/66-changed.md`.
-- `web/src/app-pages.test.tsx` timed out in full `npm test` (host load avg 180-270). Interactions now use `fireEvent` (userEvent clicks/typing took 1-3s on 100+ rows); fixture is 101 finished runs, not 120.
+- `web/src/app-pages.test.tsx` timed out in full `npm test` (host load avg 180-270). Interactions now use `fireEvent` (userEvent clicks/typing took 1-3s on 100+ rows); fixture is 101 finished runs, not 120. Show more split into two one-click tests; the end-of-list and settings tests use 51 finished runs. Each test renders only the rows its assertions need.
 - AC3 (`--issues` ready again): readiness is the `agent-ready` label, not run records. Tests: `publish-reports-not-started.test.ts` (no PR, no label edit), `create-notes-not-started.test.ts` (no comment, no blocked label). Notes no longer post a "running" comment for a not-started record.
 
 ## Next
 
-- Nothing required; full `npm test` passed after the fix. If app-pages times out again under host load, the cost is RunRow render in jsdom (tooltips, copy buttons, badges per row), not queries.
+- Nothing required; full `npm test` passed after the fix. If app-pages times out again under host load, the cost is RunRow render in jsdom spread over React reconcile and jsdom DOM work, no single hotspot (CPU profile via node:inspector in a scratch test). Tooltip mock gave no gain. React.memo on RunRow would need stable landing/onOpen props upstream.
 
 ## Decisions
 
@@ -28,6 +28,8 @@
 - Unit test for runJobs needs `vi.mock` of `#/actions` and `#/pause` (ES module exports, fs polling).
 - Raising the timeout: forbidden by the testing rules.
 - `hidden: true` on role queries: queries cost ~100ms, render and re-render cost ~1-3s, so no gain.
+
+- Full `npm test` under load avg ~240 once failed 8 web-dom files this branch never touched, plus `run-jobs.integration` "machine-wide slot" (328ms, unreproducible alone or in the integration project). Next full run passed.
 
 ## Open questions
 
