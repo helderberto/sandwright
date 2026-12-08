@@ -19,6 +19,7 @@ describe('COMMAND', () => {
       unresolve: 'unresolve',
       resume: 'resume',
       service: 'service',
+      watch: 'watch',
       triage: 'triage',
       statusline: 'statusline',
       completion: 'completion',

@@ -39,7 +39,7 @@ export const installService = async (input: ServiceInput, tools: ServiceTools) =
     await tools.systemctl(['--user', 'daemon-reload']);
     await tools.systemctl(['--user', 'enable', SYSTEMD_UNIT]);
   }
-  return `Installed ${path}. At each login: sandwright resume --yes, then the dashboard. Its output: ${input.launch.logPath}`;
+  return `Installed ${path}. At each login: sandwright resume --yes, then the dashboard${input.launch.watch ? ' and sandwright watch' : ''}. Its output: ${input.launch.logPath}`;
 };
 
 // Unloading fails when the service isn't running: that's fine, the file goes anyway.

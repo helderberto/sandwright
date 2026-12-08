@@ -1,5 +1,6 @@
 import type { BatchQueue } from '#/batch-queue';
 import type { BatchFile } from '#/batches';
+import { projectId, type ProjectStatus } from '#/projects';
 import { parseRunArgs } from '#/plan';
 import type { RunDefaults } from '#/shared';
 import type { IssueQueue } from '#/queue';
@@ -21,8 +22,15 @@ export interface MachineState {
   readonly usage: PlanUsage | null;
   // Each repo's agent-ready issues, as a watch or sandwright runs --next last saved them.
   readonly queues: readonly IssueQueue[];
+  // The projects sandwright watch covers, each with what its watch does now.
+  readonly projects: readonly MachineProject[];
   // Each repo's batches waiting in sandwright queue.
   readonly batchQueues: readonly BatchQueue[];
+}
+
+export interface MachineProject extends ProjectStatus {
+  // Names the project in its pause and resume routes.
+  readonly id: string;
 }
 
 export const NO_MACHINE_STATE: MachineState = {
@@ -31,6 +39,7 @@ export const NO_MACHINE_STATE: MachineState = {
   watches: [],
   usage: null,
   queues: [],
+  projects: [],
   batchQueues: [],
 };
 
@@ -53,6 +62,7 @@ export const machineState = ({
   isAlive,
   usage,
   queues,
+  projects = [],
   batchQueues,
 }: {
   maxAgents: number | null;
@@ -61,6 +71,7 @@ export const machineState = ({
   isAlive: (pid: number) => boolean;
   usage: PlanUsage | null;
   queues: readonly IssueQueue[];
+  projects?: readonly ProjectStatus[];
   batchQueues: readonly BatchQueue[];
 }): MachineState => ({
   maxAgents,
@@ -73,5 +84,6 @@ export const machineState = ({
     .map((batch) => ({ batchId: batch.id, nextCheckAt: batch.nextCheckAt, ...watchArgs(batch) })),
   usage,
   queues,
+  projects: projects.map((project) => ({ ...project, id: projectId(project.repo) })),
   batchQueues,
 });

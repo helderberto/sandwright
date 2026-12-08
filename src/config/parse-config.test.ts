@@ -13,6 +13,35 @@ describe('parseMachineConfig', () => {
     });
   });
 
+  it('reads the watched projects, each with its own budget and parallel runs', () => {
+    expect(
+      parseMachineConfig({
+        projects: [{ repo: '~/app', dailyBudget: '6h', parallel: 2 }, { repo: '/me/api' }],
+      }),
+    ).toEqual({
+      projects: [
+        { repo: '~/app', dailyBudgetMs: 6 * 60 * 60 * 1000, parallel: 2 },
+        { repo: '/me/api', dailyBudgetMs: null, parallel: null },
+      ],
+      defaults: {},
+    });
+  });
+
+  it('refuses a project without a repo', () => {
+    expect(() => parseMachineConfig({ projects: [{ parallel: 2 }] })).toThrow(
+      'config.json: projects[0].repo must be a non-empty string',
+    );
+  });
+
+  it('refuses projects that are not a list, and unknown project keys', () => {
+    expect(() => parseMachineConfig({ projects: {} })).toThrow(
+      'config.json: projects must be a list',
+    );
+    expect(() => parseMachineConfig({ projects: [{ repo: '/a', budget: '1h' }] })).toThrow(
+      'config.json: unknown key "budget"',
+    );
+  });
+
   it('treats a missing file as empty', () => {
     expect(parseMachineConfig(undefined)).toEqual({ defaults: {} });
   });

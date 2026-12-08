@@ -179,6 +179,12 @@ describe('parseProjectConfig', () => {
     );
   });
 
+  it('keeps the list of watched projects to the machine file', () => {
+    expect(() => parseProjectConfig({ projects: [{ repo: '/me/app' }] })).toThrow(
+      '.sandwright/config.json: projects belongs in ~/.config/sandwright/config.json',
+    );
+  });
+
   it.each(['issue-and-pr', 'pr-only', 'off'])('reads notes set to %s', (notes) => {
     expect(parseProjectConfig({ notes })).toEqual({ ...EMPTY, notes });
   });

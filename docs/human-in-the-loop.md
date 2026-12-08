@@ -79,12 +79,14 @@ Your attention is the scarce part, so spend it at the edges of the day, not on w
 
 - **One dashboard for every repo.** `sandwright dashboard` shows runs from all your projects, with a projects sidebar to show one, or a Project menu on a phone. `--lan` opens it on your phone.
 - **One cap for the machine.** `maxAgents` in `~/.config/sandwright/config.json` limits agents across every batch, so two projects don't overload the machine. Runs over the cap wait as queued.
-- **A watch per repo.** `sandwright run --issues --watch --daily-budget 3h` in each repo keeps working through ready issues as their blockers close, within a daily limit.
-- **A rhythm.** In the evening, read and label issues, then start the watches. In the morning, open Needs attention, and read what merged.
+- **One watch for every repo.** List your repos once with `sandwright watch add <path>`, then run `sandwright watch`. It watches each listed project in one process, with the same rules as `sandwright run --issues --watch`: blockers, priority labels and areas, each project within its own `dailyBudget`. A project whose repo is gone, or whose `gh` fails, is reported and skipped, and the others keep going. `sandwright watch --list` shows each project's state.
+- **In the background, across logins.** With `projects` set, `sandwright service install` starts `sandwright watch` at each login, beside the dashboard. Label an issue `agent-ready` from your phone, and a run starts within the poll interval, 5 minutes by default.
+- **Pause one project.** The dashboard rail lists each watched project: watching, paused, or budget spent for today. Pause stops new runs there until you resume it. Running ones finish.
+- **A rhythm.** In the evening, read and label issues. In the morning, open Needs attention, and read what merged.
 
 ```mermaid
 flowchart TB
-    e["Evening: label issues,<br/>start or keep watches"] --> w["Overnight: agents work<br/>in every repo, under maxAgents"]
+    e["Evening: label issues"] --> w["Overnight: agents work<br/>in every repo, under maxAgents"]
     w --> m["Morning: needs attention,<br/>then read what merged"]
     m --> e
 ```

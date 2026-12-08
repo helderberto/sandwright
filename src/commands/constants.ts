@@ -18,6 +18,7 @@ export const COMMAND = {
   unresolve: 'unresolve',
   resume: 'resume',
   service: 'service',
+  watch: 'watch',
   triage: 'triage',
   statusline: 'statusline',
   completion: 'completion',
@@ -40,6 +41,8 @@ Usage:
                                    unclear. Labels only yours and trusted authors' (--dry-run,
                                    --json)
   sandwright run --issues --watch  Keep picking up ready issues until the budget runs out or Ctrl-C
+  sandwright watch                 Watch every project in projects (config.json) in one process.
+                                   add <path> / rm <path> edit the list, --list shows each state
   sandwright dashboard             Watch runs live in the browser (--lan: from your phone too)
   sandwright doctor                Check this machine, and the current repo, are ready to run
   sandwright clean                 Remove worktrees that stopped runs left behind (a plan, until --yes)
@@ -62,7 +65,8 @@ Usage:
                                    sandwright queue lists them, queue rm <batch-id> drops one
   sandwright queue run             Run the queued batches one at a time, each when the last ends
   sandwright resume                Pick up batches a restart or crash cut short (--yes: don't ask)
-  sandwright service install       At each login, resume batches and start the dashboard
+  sandwright service install       At each login, resume batches and start the dashboard, and
+                                   sandwright watch when projects are set
                                    (launchd on macOS, systemd on Linux). uninstall removes it
   sandwright statusline            Your Claude Code status line: records plan usage for the
                                    dashboard (--then "<command>": show your own line instead)

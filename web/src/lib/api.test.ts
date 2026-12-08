@@ -72,6 +72,15 @@ describe('fetchMachine', () => {
           blocked: [],
         },
       ],
+      projects: [
+        {
+          id: '0123456789ab',
+          repo: '/code/app',
+          state: 'paused',
+          dailyBudgetMs: null,
+          parallel: 2,
+        },
+      ],
       batchQueues: [
         {
           repo: '/code/app',
@@ -96,6 +105,7 @@ describe('fetchMachine', () => {
       watches: [],
       usage: null,
       queues: [],
+      projects: [],
       batchQueues: [],
     });
   });

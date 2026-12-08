@@ -6,13 +6,12 @@ import { checkCopyPaths, findBriefs, loadConfig, resolveBudget, resolvePlan } fr
 import { batchStamp } from '#/job';
 import { createNotes } from '#/notes';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
-import { pausePath } from '#/pause';
 import { parseRunArgs } from '#/plan';
+import { isProjectPaused } from '#/projects';
 import { queueSaver } from '#/queue';
 import { batchRunIdsSync, createSaveRecord, pruneRunRecords, readRunRecord } from '#/run-state';
 import { createSandcastleAsker, createSandcastleRunner, createSandcastleUpdater } from '#/runners';
-import { agentLogin } from './agent-env.ts';
-import { enterSandboxEnv, prepareAgents } from './agent-setup.ts';
+import { agentPause, enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
 import { batchSummary } from './batch-summary.ts';
 import { checkAdopted } from './check-adopted.ts';
@@ -32,7 +31,13 @@ import { triagePass } from './triage-pass.ts';
 import { watchRuns } from './watch-runs.ts';
 
 // queued: called once this run's records are written, so a retry or continue may start again.
-const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promise<void> }) => {
+export const runBatch = async ({
+  argv,
+  queued,
+}: {
+  argv: string[];
+  queued: () => Promise<void>;
+}) => {
   const cli = parseRunArgs({ argv, cwd: process.cwd() });
   const config = await loadConfig({ machinePath: MACHINE_PATHS.configFile, repo: cli.repo });
   const briefs =
@@ -154,13 +159,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
       secrets: Object.values(secrets),
       warn: console.warn,
     }),
-    pause: {
-      path: pausePath({
-        dir: MACHINE_PATHS.pausesDir,
-        agent: 'claude',
-        login: agentLogin(secrets),
-      }),
-    },
+    pause: agentPause(secrets),
   };
   const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
   if (cli.watch) {
@@ -183,6 +182,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
             onNextCheck: batch.nextCheck,
             onQueue: queueSaver({ dir: MACHINE_PATHS.queuesDir, repo: plan.repo }),
             onCheck: checkReplies(tools.gh),
+            paused: () => isProjectPaused({ dir: MACHINE_PATHS.controlDir, repo: plan.repo }),
           },
           context,
         })

@@ -1,0 +1,75 @@
+import { useState } from 'react';
+
+import { setProjectWatch } from '@/lib/project-watch';
+import type { MachineProject, WatchState } from '@/lib/machine-types';
+
+const LABELS: Readonly<Record<WatchState, string>> = {
+  watching: 'watching',
+  paused: 'paused',
+  'budget spent': 'budget spent for today',
+  'not watching': 'not watching',
+};
+
+const nameOf = (repo: string) => repo.split('/').filter(Boolean).at(-1) ?? repo;
+
+const Row = ({
+  project,
+  token,
+}: {
+  readonly project: MachineProject;
+  readonly token: string | null;
+}) => {
+  // Shown at once after a click, until the next machine check brings the real state.
+  const [paused, setPaused] = useState<boolean | null>(null);
+  const state: WatchState = paused === null ? project.state : paused ? 'paused' : 'watching';
+  const isPaused = state === 'paused';
+  const name = nameOf(project.repo);
+  const toggle = async (writeToken: string) => {
+    const ok = await setProjectWatch({
+      id: project.id,
+      action: isPaused ? 'resume' : 'pause',
+      token: writeToken,
+    });
+    if (ok) {
+      setPaused(!isPaused);
+    }
+  };
+  return (
+    <li className="flex items-center gap-2 px-2 py-1 text-sm" title={project.repo}>
+      <span className="min-w-0 flex-1 truncate">{name}</span>
+      <span className="text-xs text-muted-foreground">{LABELS[state]}</span>
+      {token === null ? null : (
+        <button
+          type="button"
+          aria-label={`${isPaused ? 'Resume' : 'Pause'} ${name}`}
+          className="rounded-md px-2 py-0.5 text-xs hover:bg-muted"
+          onClick={() => {
+            void toggle(token);
+          }}
+        >
+          {isPaused ? 'Resume' : 'Pause'}
+        </button>
+      )}
+    </li>
+  );
+};
+
+// Each project sandwright watch covers. Pausing stops new runs there; running ones go on.
+export const WatchedProjects = ({
+  projects,
+  token,
+}: {
+  readonly projects: readonly MachineProject[];
+  readonly token: string | null;
+}) => (
+  <section className="flex flex-col gap-1">
+    <h2 className="px-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+      Watch
+    </h2>
+    <ul aria-label="Watched projects" className="flex flex-col">
+      {projects.map((project) => (
+        <Row key={project.id} project={project} token={token} />
+      ))}
+    </ul>
+  </section>
+);

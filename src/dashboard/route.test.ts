@@ -54,6 +54,20 @@ describe('routeRequest', () => {
     });
   });
 
+  it.each(['pause', 'resume'] as const)('routes a POST to %s a project', (action) => {
+    expect(routeRequest({ method: 'POST', url: `/api/projects/0123456789ab/${action}` })).toEqual({
+      kind: 'projectAction',
+      action,
+      id: '0123456789ab',
+    });
+  });
+
+  it('answers 404 for a project id of another shape', () => {
+    expect(routeRequest({ method: 'POST', url: '/api/projects/..%2Fetc/pause' })).toEqual({
+      kind: 'notFound',
+    });
+  });
+
   it.each(['/api/batches/a%20b/stop', '/api/batches/..%2Fetc/stop'])(
     'finds no batch to stop at %s',
     (url) => {

@@ -9,6 +9,7 @@ const launch = (home: string) => ({
   bin: '/opt/sandwright/bin/sandwright.js',
   path: '/opt/node/bin:/usr/bin',
   logPath: join(home, '.local', 'state', 'sandwright', 'logs', 'service.log'),
+  watch: false,
 });
 
 const tools = () => ({

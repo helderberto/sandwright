@@ -17,6 +17,7 @@ import { isProcessAlive } from '#/run-state';
 import { readQueues } from '#/queue';
 import { readUsage } from '#/usage';
 import { machineSecrets } from './agent-secrets.ts';
+import { projectStatusesNow } from './machine-projects.ts';
 import { devicesCommand, pairCommand } from './dashboard-devices.ts';
 import { watchDashboard } from './dashboard-watch.ts';
 import { MACHINE_PATHS } from './constants.ts';
@@ -33,6 +34,7 @@ const readMachine = async () => {
     isAlive: isProcessAlive,
     usage: await readUsage(MACHINE_PATHS.usageFile),
     queues: await readQueues(MACHINE_PATHS.queuesDir),
+    projects: await projectStatusesNow().catch(() => []),
     batchQueues: await readBatchQueues({
       dir: MACHINE_PATHS.batchQueueDir,
       isAlive: isProcessAlive,

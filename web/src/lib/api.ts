@@ -73,6 +73,7 @@ export const NO_MACHINE: MachinePayload = {
   watches: [],
   usage: null,
   queues: [],
+  projects: [],
   batchQueues: [],
 };
 
@@ -88,6 +89,7 @@ export const fetchMachine = async (signal: AbortSignal): Promise<MachinePayload>
     watches: Array.isArray(body.watches) ? body.watches : NO_MACHINE.watches,
     usage: typeof body.usage === 'object' && body.usage !== null ? body.usage : NO_MACHINE.usage,
     queues: Array.isArray(body.queues) ? body.queues : NO_MACHINE.queues,
+    projects: Array.isArray(body.projects) ? body.projects : NO_MACHINE.projects,
     batchQueues: Array.isArray(body.batchQueues) ? body.batchQueues : NO_MACHINE.batchQueues,
   };
 };

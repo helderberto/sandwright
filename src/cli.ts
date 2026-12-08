@@ -23,6 +23,7 @@ import {
   triageCommand,
   unresolveCommand,
   USAGE,
+  watchCommand,
 } from '#/commands';
 
 const isHelp = (arg: string) => HELP_ARGS.some((help) => help === arg);
@@ -85,6 +86,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.completion) {
     return completionCommand(rest);
+  }
+  if (command === COMMAND.watch) {
+    return watchCommand(rest);
   }
   if (command === COMMAND.queue) {
     return queueCommand(rest);

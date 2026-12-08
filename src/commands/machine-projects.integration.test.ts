@@ -1,0 +1,66 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { pauseProject } from '#/projects';
+import { MACHINE_PATHS } from './constants.ts';
+import { listedProjects, projectStatusesNow } from './machine-projects.ts';
+
+vi.mock('./constants.ts', async (importOriginal) => {
+  const { mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join: joinPath } = await import('node:path');
+  const actual = await importOriginal<typeof import('./constants.ts')>();
+  const home = mkdtempSync(joinPath(tmpdir(), 'machine-projects-'));
+  const state = joinPath(home, '.local', 'state', 'sandwright');
+  return {
+    ...actual,
+    MACHINE_PATHS: {
+      ...actual.MACHINE_PATHS,
+      home,
+      configFile: joinPath(home, '.config', 'sandwright', 'config.json'),
+      controlDir: joinPath(state, 'control'),
+      batchesDir: joinPath(state, 'batches'),
+    },
+  };
+});
+
+const { home } = MACHINE_PATHS;
+
+const writeConfig = (config: unknown) => {
+  mkdirSync(dirname(MACHINE_PATHS.configFile), { recursive: true });
+  writeFileSync(MACHINE_PATHS.configFile, JSON.stringify(config));
+};
+
+describe('listedProjects', () => {
+  it('expands ~ in each repo to the home folder', () => {
+    const projects = listedProjects({
+      projects: [{ repo: '~/work/app', dailyBudgetMs: null, parallel: 2 }],
+      defaults: {},
+    });
+
+    expect(projects).toEqual([
+      { repo: join(home, 'work', 'app'), dailyBudgetMs: null, parallel: 2 },
+    ]);
+  });
+
+  it('lists none when the machine file has no projects', () => {
+    expect(listedProjects({ defaults: {} })).toEqual([]);
+  });
+});
+
+describe('projectStatusesNow', () => {
+  it('reports a paused project as paused, and one with no live watch as not watching', async () => {
+    writeConfig({ projects: [{ repo: '~/one' }, { repo: '~/two' }] });
+    await pauseProject({
+      dir: MACHINE_PATHS.controlDir,
+      repo: join(home, 'one'),
+      now: new Date('2026-12-08T10:00:00Z'),
+    });
+
+    const statuses = await projectStatusesNow();
+
+    expect(statuses.map(({ repo, state }) => ({ repo, state }))).toEqual([
+      { repo: join(home, 'one'), state: 'paused' },
+      { repo: join(home, 'two'), state: 'not watching' },
+    ]);
+  });
+});

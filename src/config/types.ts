@@ -7,7 +7,16 @@ export interface MachineConfig {
   readonly keepAwake?: boolean;
   // The most agents running at once across every batch on the machine. Unset means no cap.
   readonly maxAgents?: number;
+  // The projects sandwright watch covers, in the machine file only.
+  readonly projects?: readonly WatchedProject[];
   readonly defaults: Partial<RunDefaults>;
+}
+
+export interface WatchedProject {
+  readonly repo: string;
+  // Null means no daily cap, or the run defaults' parallel.
+  readonly dailyBudgetMs: number | null;
+  readonly parallel: number | null;
 }
 
 export interface ProjectConfig {

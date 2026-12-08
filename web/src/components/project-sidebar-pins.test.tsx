@@ -44,6 +44,7 @@ const renderSidebar = (pins: readonly string[]) => {
             watches: [],
             usage: null,
             queues: [],
+            projects: [],
             batchQueues: [],
           },
           readyIssues: {},

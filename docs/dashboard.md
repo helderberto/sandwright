@@ -163,6 +163,10 @@ Clicking **Needs you** opens the project on the Needs attention tab.
 
 The button at the top, or `b`, collapses the rail to its badges, about 4rem wide. Each badge counts its runs needing you, or else its agents running. The browser keeps the choice.
 
+#### Watched projects
+
+With [`projects`](./configuration.md) set, the rail ends with **Watch**: each project `sandwright watch` covers, and its state. That's watching, paused, budget spent for today, or not watching. **Pause** stops new runs in that project until you press **Resume**. Runs already going finish. Pause and Resume sit behind the same write guard as run actions, on this machine only.
+
 #### Project actions
 
 Hover or focus a card to show its actions button. Right-clicking the card, or pressing `.` on it, opens the same menu. The menu shows only the actions that apply:

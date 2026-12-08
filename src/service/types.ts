@@ -4,4 +4,6 @@ export interface ServiceLaunch {
   readonly bin: string;
   readonly path: string;
   readonly logPath: string;
+  // Projects are set: sandwright watch starts beside the dashboard.
+  readonly watch: boolean;
 }

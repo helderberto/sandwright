@@ -54,6 +54,7 @@ const renderSidebar = ({
             watches: [],
             usage: null,
             queues: [],
+            projects: [],
             batchQueues: [],
           },
           readyIssues: {},

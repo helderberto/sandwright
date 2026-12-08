@@ -9,8 +9,15 @@ export { checkCopyPaths } from './check-copy-paths.ts';
 export { expandHome } from './expand-home.ts';
 export { findBriefs } from './find-briefs.ts';
 export { loadConfig, loadMachineConfig, loadProjectConfig } from './load-config.ts';
+export { parseMachineConfig } from './parse-config.ts';
 export { readEnvFile } from './read-env-file.ts';
 export { resolveBudget } from './resolve-budget.ts';
 export { resolvePlan } from './resolve-plan.ts';
 export { sandboxFor } from './sandbox-for.ts';
-export type { LoadedConfig, MachineConfig, ProjectConfig, TriageConfig } from './types.ts';
+export type {
+  LoadedConfig,
+  MachineConfig,
+  ProjectConfig,
+  TriageConfig,
+  WatchedProject,
+} from './types.ts';

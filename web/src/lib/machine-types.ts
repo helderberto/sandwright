@@ -1,5 +1,16 @@
 import type { IssueQueue, MachineWatch, PlanUsage, RunDefaults } from './types';
 
+// Mirrors MachineProject in src/dashboard/machine-state.ts: a project sandwright watch covers.
+export type WatchState = 'watching' | 'paused' | 'budget spent' | 'not watching';
+
+export interface MachineProject {
+  readonly id: string;
+  readonly repo: string;
+  readonly state: WatchState;
+  readonly dailyBudgetMs: number | null;
+  readonly parallel: number | null;
+}
+
 // Mirrors QueuedBatch and BatchQueue in src/batch-queue/types.ts: batches sandwright queue holds.
 export interface QueuedBatch {
   readonly id: string;
@@ -21,5 +32,6 @@ export interface MachinePayload {
   readonly watches: readonly MachineWatch[];
   readonly usage: PlanUsage | null;
   readonly queues: readonly IssueQueue[];
+  readonly projects: readonly MachineProject[];
   readonly batchQueues: readonly BatchQueue[];
 }

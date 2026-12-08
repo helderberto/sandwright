@@ -30,6 +30,7 @@ export const fixtureOptions = ({
     watches: [],
     usage: null,
     queues: [],
+    projects: [],
     batchQueues: [],
   }),
 });

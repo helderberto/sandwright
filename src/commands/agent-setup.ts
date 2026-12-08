@@ -4,7 +4,8 @@ import { expandHome, PROJECT_ENV_FILE, readEnvFile, type MachineConfig } from '#
 import { withDoctorHint } from '#/doctor';
 import { prepareHost, sandboxPath, versionManagerAccess } from '#/host-setup';
 import { SANDBOX, type RunPlan } from '#/shared';
-import { agentEnv } from './agent-env.ts';
+import { pausePath } from '#/pause';
+import { agentEnv, agentLogin } from './agent-env.ts';
 import { MACHINE_PATHS, SEATBELT_TMPDIR } from './constants.ts';
 
 // Setup problems doctor checks end with a pointer to it.
@@ -68,3 +69,8 @@ export const enterSandboxEnv = (plan: RunPlan) => {
   }
   process.env.PATH = sandboxPath({ env: process.env, home: MACHINE_PATHS.home });
 };
+
+// Where the agent's plan limit pause lives, shared by every batch on its login.
+export const agentPause = (secrets: Readonly<Record<string, string>>) => ({
+  path: pausePath({ dir: MACHINE_PATHS.pausesDir, agent: 'claude', login: agentLogin(secrets) }),
+});
