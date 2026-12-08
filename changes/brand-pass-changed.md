@@ -1,1 +1,0 @@
-The dashboard follows the brand more closely: Clay marks only the main action, links, focus and the live dot, interrupted runs use Dune instead of violet, empty states carry the mark, buttons answer hover and press, and the app installs with its own icon.
