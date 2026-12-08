@@ -15,6 +15,7 @@ import { serveLog } from './serve-log.ts';
 import { serveStatic } from './serve-static.ts';
 import { serveProjects } from './serve-projects.ts';
 import { serveWork } from './serve-work.ts';
+import { serveProjectWrite } from './serve-project-write.ts';
 import { serveWrite } from './serve-write.ts';
 import { isAllowedHost, routeRequest } from './route.ts';
 import { sendError, sendJson } from './respond.ts';
@@ -159,6 +160,11 @@ const handle = async ({
       const deps = createActionDeps({ runsDir, controlDir, logsDir, publishRun });
       const context = { port, csrfToken, lan: !local, deps };
       return serveWrite({ req, res, route, context });
+    }
+    case 'projectAction': {
+      const context = { port, csrfToken, lan: !local, controlDir: options.controlDir };
+      const readMachine = options.readMachine ?? (async () => NO_MACHINE_STATE);
+      return serveProjectWrite({ req, res, route, context: { ...context, readMachine } });
     }
     case 'pair':
     case 'openPairing':

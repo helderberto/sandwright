@@ -1,3 +1,4 @@
+import { PROJECT_ID_PATTERN } from '#/projects';
 import { RUN_ID_PATTERN } from '#/run-state';
 import { ALLOWED_HOSTNAMES, LOG_LINES } from './constants.ts';
 import { deviceRoute, type DeviceRoute } from './device-route.ts';
@@ -15,6 +16,7 @@ export type Route =
   | { readonly kind: 'badRequest' }
   | { readonly kind: 'methodNotAllowed' }
   | { readonly kind: 'action'; readonly action: WriteAction; readonly id: string }
+  | { readonly kind: 'projectAction'; readonly action: ProjectAction; readonly id: string }
   | DeviceRoute;
 
 export type WriteAction = (typeof WRITE_ACTIONS)[number] | 'stopBatch';
@@ -28,6 +30,10 @@ const WRITE_ACTIONS = [
   'discard',
   'approve',
 ] as const;
+
+export type ProjectAction = 'pause' | 'resume';
+
+const PROJECT_ACTION_ROUTE = /^\/api\/projects\/([^/]+)\/(pause|resume)$/;
 
 const RUN_ROUTE = /^\/api\/runs\/([^/]+)\/(log|work)$/;
 
@@ -100,8 +106,21 @@ const matchAction = (pathname: string): { encoded: string; action: WriteAction |
   return { encoded, action: isAction(action) ? action : null };
 };
 
+const projectActionRoute = (pathname: string): Route | null => {
+  const [, id = '', action] = PROJECT_ACTION_ROUTE.exec(pathname) ?? [];
+  if (action !== 'pause' && action !== 'resume') {
+    return null;
+  }
+  return PROJECT_ID_PATTERN.test(id) ? { kind: 'projectAction', action, id } : { kind: 'notFound' };
+};
+
 const actionRoute = (url: string): Route => {
-  const { encoded, action } = matchAction(new URL(url, 'http://localhost').pathname);
+  const pathname = new URL(url, 'http://localhost').pathname;
+  const project = projectActionRoute(pathname);
+  if (project !== null) {
+    return project;
+  }
+  const { encoded, action } = matchAction(pathname);
   if (action === null) {
     return { kind: 'methodNotAllowed' };
   }

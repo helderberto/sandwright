@@ -1,3 +1,4 @@
+import { projectId } from '#/projects';
 import { newBatch, type BatchFile } from '#/batches';
 import type { IssueQueue } from '#/queue';
 import { machineState } from './machine-state.ts';
@@ -57,7 +58,24 @@ describe('machineState', () => {
       ],
       usage,
       queues: [queue],
+      projects: [],
     });
+  });
+
+  it('names each watched project by an id for its pause and resume routes', () => {
+    const project = { repo: '/me/app', state: 'paused', dailyBudgetMs: null, parallel: 2 } as const;
+
+    expect(
+      machineState({
+        maxAgents: null,
+        defaults: {},
+        batches: [],
+        isAlive: alive,
+        usage: null,
+        queues: [],
+        projects: [project],
+      }).projects,
+    ).toEqual([{ ...project, id: projectId('/me/app') }]);
   });
 
   it('reads the daily budget and the repo from the arguments the watch started with', () => {
