@@ -29,7 +29,7 @@ sandwright resolve --failed-before <time>         # every failed run that ended 
 sandwright unresolve <run-id>                     # the run needs attention again
 sandwright clean [--branches] [--force] [--yes]   # remove what stopped runs left behind
 sandwright resume [--yes]                         # pick up batches a restart or crash cut short
-sandwright service install                        # at each login: resume, then the dashboard
+sandwright service install                        # at each login: resume, then the dashboard (and sandwright watch)
 sandwright service uninstall                      # remove the login service
 sandwright mcp                                    # serve runs to your coding agent, read-only
 sandwright statusline [--then "<command>"]        # your Claude Code status line: records plan usage
@@ -106,7 +106,7 @@ flowchart LR
 
 ### Resume at login
 
-`sandwright service install` adds a login service: a launchd agent on macOS, in `~/Library/LaunchAgents/dev.sandwright.agent.plist`, or a systemd user unit on Linux, in `~/.config/systemd/user/sandwright.service`. At each login it runs `sandwright resume --yes`, then starts the dashboard. It keeps the `PATH` you installed it with, and writes its output to `~/.local/state/sandwright/logs/service.log`. `sandwright service uninstall` removes it, and `sandwright doctor` shows whether it's installed.
+`sandwright service install` adds a login service: a launchd agent on macOS, in `~/Library/LaunchAgents/dev.sandwright.agent.plist`, or a systemd user unit on Linux, in `~/.config/systemd/user/sandwright.service`. At each login it runs `sandwright resume --yes`, then starts the dashboard. When the machine config lists [`projects`](./configuration.md), it also starts `sandwright watch` beside it, and stops it with the dashboard. Install again after you first add projects. It keeps the `PATH` you installed it with, and writes its output to `~/.local/state/sandwright/logs/service.log`. `sandwright service uninstall` removes it, and `sandwright doctor` shows whether it's installed.
 
 ## Cap agents across batches
 
