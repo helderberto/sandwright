@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-08
+
+### Added
+
+- A paired phone can act on runs that need you: continue (with a note), retry, resolve and stop, over the LAN, through the write guard. Discard and starting work stay on the machine. The run's details say which device acted, as "Continued from iPhone", and revoking a device stops its writes at once. On a phone, or under 640 pixels wide, the dashboard opens on Needs you, one run per screen, with the recommended step as a large button. Swipe right for that step or left to resolve, each undoable for 5 seconds. A tab bar at the bottom switches between Needs you, Running and All, and pulling down refreshes.
+
+### Fixed
+
+- `sandwright run --pr` adopts a pull request whose branch is still checked out in a leftover worktree. It reuses the worktree, caught up to the remote branch. It refuses only when a live run holds the branch, or the worktree holds uncommitted changes or unpushed commits, and says which.
+
 ## [0.34.0] - 2026-12-08
 
 ### Changed
@@ -396,7 +406,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.34.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.35.0...HEAD
+[0.35.0]: https://github.com/helderberto/sandwright/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/helderberto/sandwright/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/helderberto/sandwright/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/helderberto/sandwright/compare/v0.31.0...v0.32.0

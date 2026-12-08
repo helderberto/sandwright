@@ -1,1 +1,0 @@
-`sandwright run --pr` adopts a pull request whose branch is still checked out in a leftover worktree. It reuses the worktree, caught up to the remote branch. It refuses only when a live run holds the branch, or the worktree holds uncommitted changes or unpushed commits, and says which.
