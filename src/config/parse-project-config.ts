@@ -117,6 +117,9 @@ const parseNotes = (value: unknown): NotesMode => {
 export const parseProjectConfig = (value: unknown): ProjectConfig => {
   rejectAccessWidening(value);
   const raw = asRecord({ file: PROJECT_FILE, path: '', value });
+  if (raw.projects !== undefined) {
+    throw new Error(`${PROJECT_FILE}: projects belongs in ~/.config/sandwright/config.json`);
+  }
   rejectUnknownKeys({
     file: PROJECT_FILE,
     raw,

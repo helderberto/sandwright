@@ -1,83 +1,23 @@
 import { parseBudget, parseContextLimit, parseSandbox } from '#/plan';
 import type { RunDefaults } from '#/shared';
 import { MACHINE_FILE } from './constants.ts';
+import {
+  asRecord,
+  parseBoolean,
+  parseCount,
+  parseString,
+  rejectUnknownKeys,
+} from './parse-fields.ts';
+import { parseProjects } from './parse-projects.ts';
 import type { MachineConfig } from './types.ts';
 
-type Raw = Record<string, unknown>;
-
-export const isRecord = (value: unknown): value is Raw =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-export const asRecord = ({
-  file,
-  path,
-  value,
-}: {
-  file: string;
-  path: string;
-  value: unknown;
-}): Raw => {
-  if (value === undefined) {
-    return {};
-  }
-  if (!isRecord(value)) {
-    throw new Error(`${file}: ${path || 'the file'} must be an object`);
-  }
-  return value;
-};
-
-export const rejectUnknownKeys = ({
-  file,
-  raw,
-  allowed,
-}: {
-  file: string;
-  raw: Raw;
-  allowed: readonly string[];
-}) => {
-  for (const key of Object.keys(raw)) {
-    if (!allowed.includes(key)) {
-      throw new Error(`${file}: unknown key "${key}"`);
-    }
-  }
-};
-
-export const parseString = ({
-  file,
-  path,
-  value,
-}: {
-  file: string;
-  path: string;
-  value: unknown;
-}) => {
-  if (typeof value !== 'string' || value.trim() === '') {
-    throw new Error(`${file}: ${path} must be a non-empty string`);
-  }
-  return value;
-};
-
-export const parseBoolean = ({
-  file,
-  path,
-  value,
-}: {
-  file: string;
-  path: string;
-  value: unknown;
-}) => {
-  if (typeof value !== 'boolean') {
-    throw new Error(`${file}: ${path} must be true or false`);
-  }
-  return value;
-};
-
-const parseCount = ({ file, path, value }: { file: string; path: string; value: unknown }) => {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
-    throw new Error(`${file}: ${path} must be a whole number of 1 or more`);
-  }
-  return value;
-};
+export {
+  asRecord,
+  isRecord,
+  parseBoolean,
+  parseString,
+  rejectUnknownKeys,
+} from './parse-fields.ts';
 
 const DEFAULT_KEYS = [
   'parallel',
@@ -138,7 +78,14 @@ export const parseDefaults = ({
   };
 };
 
-const MACHINE_KEYS = ['skillsDir', 'sandbox', 'keepAwake', 'maxAgents', 'defaults'] as const;
+const MACHINE_KEYS = [
+  'skillsDir',
+  'sandbox',
+  'keepAwake',
+  'maxAgents',
+  'projects',
+  'defaults',
+] as const;
 
 export const parseMachineConfig = (value: unknown): MachineConfig => {
   const raw = asRecord({ file: MACHINE_FILE, path: '', value });
@@ -159,6 +106,7 @@ export const parseMachineConfig = (value: unknown): MachineConfig => {
       : {
           maxAgents: parseCount({ file: MACHINE_FILE, path: 'maxAgents', value: raw.maxAgents }),
         }),
+    ...(raw.projects === undefined ? {} : { projects: parseProjects(raw.projects) }),
     defaults: {
       ...parseDefaults({ file: MACHINE_FILE, value: raw.defaults }),
       ...(raw.sandbox === undefined
