@@ -1,8 +1,8 @@
-export { generateToken } from './auth.ts';
 export { DEFAULT_PORT, DIST_DIR, LOG_LINES } from './constants.ts';
 export { machineState } from './machine-state.ts';
 export type { MachineState } from './machine-state.ts';
-export { dashboardUrls, lanAddresses, lanHostnames } from './lan-hosts.ts';
+export { dashboardUrls, lanAddresses, lanHostname, lanHostnames } from './lan-hosts.ts';
+export { parseDevicesArgs, parsePairArgs } from './parse-device-args.ts';
 export { readRunLog } from './read-run-log.ts';
 export { parseDashboardArgs } from './parse-dashboard-args.ts';
 export type { DashboardArgs } from './parse-dashboard-args.ts';

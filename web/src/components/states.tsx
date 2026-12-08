@@ -1,4 +1,4 @@
-import { LockKeyholeIcon, ServerOffIcon } from 'lucide-react';
+import { ServerOffIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -70,32 +70,19 @@ export const NoProjectRuns = ({
   </EmptyPanel>
 );
 
-export const ErrorState = ({ unauthorized }: { readonly unauthorized: boolean }) =>
-  unauthorized ? (
-    <Panel>
-      <LockKeyholeIcon className="size-8 text-status-incomplete" aria-hidden="true" />
-      <h2 className="mt-4 text-lg font-semibold">
-        Open the link sandwright printed in the terminal
-      </h2>
-      <p className="mt-2 max-w-md text-sm text-pretty text-muted-foreground">
-        This dashboard is shared on your network and needs its key. The link from{' '}
-        <code className="font-mono text-[0.8125rem]">sandwright dashboard --lan</code> carries it;
-        open it once in this browser. The page checks again when you come back to it.
-      </p>
-    </Panel>
-  ) : (
-    <Panel>
-      <ServerOffIcon className="size-8 text-status-failed" aria-hidden="true" />
-      <h2 className="mt-4 text-lg font-semibold">Can’t reach the dashboard server</h2>
-      <p className="mt-2 max-w-md text-sm text-pretty text-muted-foreground">
-        The page keeps retrying every few seconds. If the server stopped, start it again from a
-        terminal:
-      </p>
-      <div className="mt-5">
-        <Command>sandwright dashboard</Command>
-      </div>
-    </Panel>
-  );
+export const ErrorState = () => (
+  <Panel>
+    <ServerOffIcon className="size-8 text-status-failed" aria-hidden="true" />
+    <h2 className="mt-4 text-lg font-semibold">Can’t reach the dashboard server</h2>
+    <p className="mt-2 max-w-md text-sm text-pretty text-muted-foreground">
+      The page keeps retrying every few seconds. If the server stopped, start it again from a
+      terminal:
+    </p>
+    <div className="mt-5">
+      <Command>sandwright dashboard</Command>
+    </div>
+  </Panel>
+);
 
 export const ListSkeleton = () => (
   <div className="rounded-xl border bg-surface p-4" role="status" aria-label="Loading runs">

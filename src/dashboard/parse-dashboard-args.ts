@@ -2,7 +2,7 @@ import { DEFAULT_PORT } from './constants.ts';
 
 const MAX_PORT = 65_535;
 
-const parsePort = (value: string | undefined) => {
+export const parsePort = (value: string | undefined) => {
   const port = Number(value);
   if (value === undefined || !Number.isInteger(port) || port < 1 || port > MAX_PORT) {
     throw new Error(`--port needs a number from 1 to ${MAX_PORT}, got ${value ?? 'nothing'}`);

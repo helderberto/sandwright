@@ -120,7 +120,7 @@ export const RunsPage = (props: RunsPageProps) => {
             onView={changeView}
           />
           <div className="flex min-w-0 flex-1 flex-col gap-6">
-            {blocked ? <ErrorState unauthorized={connection === 'unauthorized'} /> : null}
+            {blocked ? <ErrorState /> : null}
             {blocked ? null : <SummaryStrip runs={projectRuns} now={now} choice={summaryWindow} />}
             {blocked ? null : (
               <LimitsLine runs={runs} watches={rail.machine.watches} now={now} onOpen={openRun} />

@@ -1,6 +1,7 @@
 import { AnnounceContext } from '@/components/announce-context';
 import { DisplayContext } from '@/components/display-context';
 import { Header } from '@/components/header';
+import { PairDevice } from '@/components/pair-device';
 import { SettingsView } from '@/components/settings-view';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useAnnouncement } from '@/hooks/use-announcement';
@@ -57,7 +58,13 @@ export const App = () => {
             pageSize={pageSize}
             install={install}
           />
-          {page === 'settings' ? (
+          {connection === 'unauthorized' ? (
+            <PairDevice
+              onPaired={() => {
+                window.location.replace('/');
+              }}
+            />
+          ) : page === 'settings' ? (
             <SettingsView
               theme={theme}
               live={live}
@@ -69,6 +76,7 @@ export const App = () => {
               health={health}
               machine={rail.machine}
               lan={readCsrfToken() === null}
+              writeToken={readCsrfToken()}
               install={install}
             />
           ) : (

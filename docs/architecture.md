@@ -117,9 +117,9 @@ flowchart LR
 - Records older than seven days are deleted when a run starts.
 - `/api/events` sends every run again whenever the folder changes, checked once a second.
 - The server answers on `127.0.0.1` only, and refuses a request whose `Host` isn't `localhost` or `127.0.0.1` on its port, so a web page can't reach it through a name it points at your machine.
-- With `--lan`, it listens on every interface and also answers to the machine's `.local` name and LAN addresses. Every request then needs the token printed at start, from the link or from the cookie the link sets ([ADR 0009](./adr/0009-dashboard-lan-mode.md)).
+- With `--lan`, it listens on every interface and also answers to the machine's `.local` name and LAN addresses. Another device needs a session, which pairing with a one-time code gives it ([ADR 0016](./adr/0016-device-sessions-and-pairing.md)).
 - A log is read only through the record that names it, and only inside the logs folder. Its lines are masked like `gh` errors.
-- Writes, such as stop, retry, discard and resolve, call `#/actions`. Each must be a loopback `POST` with the exact `Origin` and the per-start token the server puts in the page, and a small JSON body. With `--lan`, every write is refused ([ADR 0014](./adr/0014-dashboard-write-guard.md)).
+- Writes, such as stop, retry, discard and resolve, call `#/actions`. Each must be a loopback `POST` with the exact `Origin` and the per-start token the server puts in the page, and a small JSON body. A paired device's writes are refused ([ADR 0014](./adr/0014-dashboard-write-guard.md)).
 
 ## Acting on a run
 

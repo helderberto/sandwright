@@ -24,17 +24,16 @@ export const lanHostnames = ({
   interfaces: Interfaces;
 }): readonly string[] => [...ALLOWED_HOSTNAMES, lanHostname(hostname), ...lanAddresses(interfaces)];
 
+// Plain addresses: another device pairs before it gets in.
 export const dashboardUrls = ({
   port,
-  token,
   hostname,
   addresses,
 }: {
   port: number;
-  token: string;
   hostname: string;
   addresses: readonly string[];
 }) => {
-  const url = (host: string) => `http://${host}:${port}/?token=${encodeURIComponent(token)}`;
+  const url = (host: string) => `http://${host}:${port}/`;
   return { local: url('localhost'), lan: [lanHostname(hostname), ...addresses].map(url) };
 };

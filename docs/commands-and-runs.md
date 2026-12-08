@@ -12,6 +12,9 @@ sandwright run --issues --watch [options]         # keep picking up ready issues
 sandwright triage [--repo <path>] [--dry-run] [--json]  # an agent labels issues it can finish
 sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
 sandwright dashboard [--port <n>] [--lan] [--watch] # watch runs in the browser, or on your phone
+sandwright dashboard pair [--port <n>]            # pair a phone with a one-time code
+sandwright dashboard devices [--json]             # list paired devices
+sandwright dashboard devices revoke <name|id>     # end one device's session
 sandwright runs [<run-id>] [--json]               # list recent runs and their ids, or show one
 sandwright runs --next [--json]                   # ready issues in the order they'll run, and blocked ones
 sandwright status [--json | --watch]              # what runs, what needs you, queue, limits, dashboard

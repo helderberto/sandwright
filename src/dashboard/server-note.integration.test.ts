@@ -5,8 +5,6 @@ import { readRunRecord, writeRunRecord } from '#/run-state';
 import { it, runRecord } from '#/test-support';
 import { startDashboard } from './server.ts';
 
-const LAN_TOKEN = ['lan', 'f'.repeat(24)].join('-');
-
 const id = runRecord().id;
 
 const send = ({
@@ -48,13 +46,21 @@ const setup = async ({ tempDir, lan = false }: { tempDir: string; lan?: boolean 
     port: 0,
     version: '9.9.9',
     ...dirs,
-    lan: lan ? { token: LAN_TOKEN, hostnames: ['localhost'] } : null,
+    lan: lan
+      ? {
+          hostnames: ['localhost', '127.0.0.1', 'my-mac.local'],
+          devices: {
+            devicesFile: join(tempDir, 'devices.json'),
+            pairingFile: join(tempDir, 'pairing.json'),
+          },
+        }
+      : null,
   });
   onTestFinished(() => dashboard.close());
   const { port } = dashboard;
-  const host = `localhost:${port}`;
-  const cookie = `sandwright_token=${LAN_TOKEN}`;
-  const page = await send({ port, path: '/', headers: { host, cookie } });
+  // In LAN mode, the request comes from another device, by the machine's LAN name.
+  const host = lan ? `my-mac.local:${port}` : `localhost:${port}`;
+  const page = await send({ port, path: '/', headers: { host } });
   const csrf = /name="sandwright-csrf" content="([^"]+)"/.exec(page.text)?.[1] ?? '';
   const postNote = async ({ note, token = csrf }: { note: string; token?: string }) => {
     const reply = await send({
@@ -62,7 +68,6 @@ const setup = async ({ tempDir, lan = false }: { tempDir: string; lan?: boolean 
       path: `/api/runs/${id}/continue`,
       headers: {
         host,
-        cookie,
         origin: `http://${host}`,
         'content-type': 'application/json',
         'x-sandwright-csrf': token,
@@ -111,7 +116,7 @@ describe('the continue route, with a note', () => {
     expect(await savedNote()).toBeNull();
   });
 
-  it('refuses a note in LAN mode, where the write guard is off', async ({ tempDir }) => {
+  it('refuses a note from another device in LAN mode', async ({ tempDir }) => {
     const { postNote, savedNote } = await setup({ tempDir, lan: true });
 
     const reply = await postNote({ note: 'Use the v2 API' });

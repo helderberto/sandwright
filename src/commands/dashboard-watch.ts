@@ -1,21 +1,24 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { DIST_DIR, generateToken, superviseDashboard } from '#/dashboard';
+import { DIST_DIR, superviseDashboard } from '#/dashboard';
 import { installStamp } from './install-stamp.ts';
-
-export const DASHBOARD_TOKEN_ENV = 'SANDWRIGHT_DASHBOARD_TOKEN';
 
 const WATCH_MS = 2000;
 
 // A new process each time, so a restart runs the code installed now, not the code in memory.
-// The token goes through the environment: never on a command line others can list.
-const spawnDashboard = ({ port, token }: { port: number; token: string | null }) => {
-  const lan = token === null ? [] : ['--lan'];
-  const env = token === null ? process.env : { ...process.env, [DASHBOARD_TOKEN_ENV]: token };
+// Paired devices keep their sessions: those live in the state folder, not the process.
+const spawnDashboard = ({ port, lan }: { port: number; lan: boolean }) => {
   const child = spawn(
     process.execPath,
-    [...process.execArgv, process.argv[1] ?? '', 'dashboard', '--port', String(port), ...lan],
-    { stdio: 'inherit', env },
+    [
+      ...process.execArgv,
+      process.argv[1] ?? '',
+      'dashboard',
+      '--port',
+      String(port),
+      ...(lan ? ['--lan'] : []),
+    ],
+    { stdio: 'inherit' },
   );
   return Promise.resolve({
     close: async () => {
@@ -28,13 +31,12 @@ const spawnDashboard = ({ port, token }: { port: number; token: string | null })
 };
 
 export const watchDashboard = async ({ port, lan }: { port: number; lan: boolean }) => {
-  const token = lan ? generateToken() : null;
   const stopping = new AbortController();
   const stop = () => stopping.abort();
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
   await superviseDashboard({
-    start: () => spawnDashboard({ port, token }),
+    start: () => spawnDashboard({ port, lan }),
     readStamp: () => installStamp({ distDir: DIST_DIR }),
     intervalMs: WATCH_MS,
     signal: stopping.signal,

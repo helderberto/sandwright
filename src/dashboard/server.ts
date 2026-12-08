@@ -3,18 +3,22 @@ import type { AddressInfo } from 'node:net';
 import { allowedActions, createActionDeps, type ActionDeps } from '#/actions';
 import { isProcessAlive, readRunRecords, runsSignature } from '#/run-state';
 import { createRedact, redactRecord, triageRuns } from '#/shared';
-import { authorize, generateToken } from './auth.ts';
+import { checkSession, type DeviceFiles } from '#/devices';
+import { generateToken } from './auth.ts';
 import { BIND_HOST, LAN_BIND_HOST, PING_MS, POLL_MS, SECURITY_HEADERS } from './constants.ts';
 import { streamRuns } from './events.ts';
 import { health } from './health.ts';
 import { NO_MACHINE_STATE, type MachineState } from './machine-state.ts';
-import { readRunLog } from './read-run-log.ts';
+import { isLocal, remoteRule } from './remote-access.ts';
+import { serveDeviceRoute } from './serve-device-route.ts';
+import { serveLog } from './serve-log.ts';
 import { serveStatic } from './serve-static.ts';
 import { serveProjects } from './serve-projects.ts';
 import { serveWork } from './serve-work.ts';
 import { serveWrite } from './serve-write.ts';
 import { isAllowedHost, routeRequest } from './route.ts';
-import { sendAuth, sendError, sendJson } from './respond.ts';
+import { sendError, sendJson } from './respond.ts';
+import { sessionSignal } from './session-signal.ts';
 import { isWorkerScript } from './static-file.ts';
 
 export interface DashboardOptions {
@@ -29,8 +33,9 @@ export interface DashboardOptions {
   readonly installedVersion?: () => Promise<string>;
   readonly pollMs?: number;
   readonly pingMs?: number;
-  // Set by --lan: listen on every interface, and let in only requests with the token.
-  readonly lan?: { readonly token: string; readonly hostnames: readonly string[] } | null;
+  // Set by --lan: listen on every interface. Other devices need a session, from pairing.
+  readonly lan?: { readonly hostnames: readonly string[]; readonly devices: DeviceFiles } | null;
+  readonly now?: () => number;
   // The agent's secret values sandwright knows for these repos, only ever to mask them.
   readonly readSecrets?: (repos: readonly string[]) => readonly string[];
   // The agent cap and live watches, for the control rail.
@@ -59,34 +64,6 @@ export interface Dashboard {
   readonly close: () => Promise<void>;
 }
 
-const serveLog = async ({
-  res,
-  options,
-  route,
-}: {
-  res: ServerResponse;
-  options: DashboardOptions;
-  route: { id: string; lines: number };
-}) => {
-  const records = await readRunRecords({ dir: options.runsDir });
-  const record = records.find(({ id }) => id === route.id);
-  // Only a log a record names, and only inside the logs folder, whatever the record says.
-  const lines =
-    record === undefined
-      ? null
-      : await readRunLog({
-          logPath: record.logPath,
-          logsDir: options.logsDir,
-          count: route.lines,
-          secrets: (options.readSecrets ?? noSecrets)([record.repo]),
-        });
-  if (lines === null) {
-    sendError({ res, status: 404 });
-    return;
-  }
-  sendJson({ res, status: 200, body: { lines } });
-};
-
 const handle = async ({
   req,
   res,
@@ -108,20 +85,22 @@ const handle = async ({
     sendError({ res, status: 403 });
     return;
   }
-  // LAN mode never writes, and says so before asking for its token.
-  if (lan !== null && req.method === 'POST') {
-    sendError({ res, status: 403 });
-    return;
-  }
-  const decision =
-    lan === null || req.url === undefined
-      ? ({ kind: 'allow' } as const)
-      : authorize({ token: lan.token, url: req.url, cookie: req.headers.cookie });
-  if (decision.kind !== 'allow') {
-    sendAuth({ res, decision, api: req.url?.startsWith('/api') === true });
-    return;
-  }
   const route = routeRequest({ method: req.method, url: req.url });
+  const now = options.now ?? Date.now;
+  const local =
+    lan === null ||
+    isLocal({ remoteAddress: req.socket.remoteAddress, host: req.headers.host, port });
+  // Another device never writes, and says so before asking for its session.
+  const rule = local ? 'open' : remoteRule(route.kind);
+  if (rule === 'forbidden') {
+    return sendError({ res, status: 403 });
+  }
+  const session = () =>
+    lan === null ||
+    checkSession({ files: lan.devices, cookie: req.headers.cookie, now: now() }) !== null;
+  if (rule === 'session' && !session()) {
+    return sendJson({ res, status: 401, body: { error: 'Unauthorized' } });
+  }
   const readRuns = () => readMaskedRuns(options);
   switch (route.kind) {
     case 'health':
@@ -149,7 +128,18 @@ const handle = async ({
         pollMs: options.pollMs ?? POLL_MS,
         pingMs: options.pingMs ?? PING_MS,
       };
-      return streamRuns({ res, sources, signal: AbortSignal.any([closed.signal, signal]) });
+      const open = AbortSignal.any([closed.signal, signal]);
+      // A revoked device's stream ends at the next check, not when it reconnects.
+      const live =
+        rule === 'session'
+          ? sessionSignal({
+              check: session,
+              ms: sources.pollMs,
+              signal: open,
+              onEnd: () => res.end(),
+            })
+          : open;
+      return streamRuns({ res, sources, signal: live });
     }
     case 'static':
       // The worker's script lives in /assets/, yet it serves the whole dashboard.
@@ -162,14 +152,19 @@ const handle = async ({
         res,
         distDir: options.distDir,
         pathname: route.pathname,
-        csrfToken: lan === null ? csrfToken : null,
+        csrfToken: local ? csrfToken : null,
       });
     case 'action': {
       const { runsDir, controlDir, logsDir, publishRun } = options;
       const deps = createActionDeps({ runsDir, controlDir, logsDir, publishRun });
-      const context = { port, csrfToken, lan: lan !== null, deps };
+      const context = { port, csrfToken, lan: !local, deps };
       return serveWrite({ req, res, route, context });
     }
+    case 'pair':
+    case 'openPairing':
+    case 'devices':
+    case 'revokeDevice':
+      return serveDeviceRoute({ req, res, route, context: { lan, port, csrfToken, now } });
     case 'methodNotAllowed':
       res.setHeader('Allow', 'GET');
       return sendJson({ res, status: 405, body: { error: 'Method not allowed' } });

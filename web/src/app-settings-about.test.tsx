@@ -67,14 +67,14 @@ describe('about settings', () => {
       expect(about().queryByRole('switch')).not.toBeInTheDocument();
     });
 
-    it('says the dashboard is on the LAN, read-only, without the write token', () => {
+    it('says this page is another device, read-only, without the write token', () => {
       serve();
       render(<App />);
 
-      expect(about().getByText('On the LAN, read-only')).toBeInTheDocument();
+      expect(about().getByText('Another device, read-only')).toBeInTheDocument();
     });
 
-    it('says the dashboard is local with the write token', () => {
+    it('says this page is this machine with the write token', () => {
       serve();
       const meta = document.createElement('meta');
       meta.name = CSRF_META;
@@ -82,7 +82,7 @@ describe('about settings', () => {
       document.head.append(meta);
       render(<App />);
 
-      expect(about().getByText('Local, this machine only')).toBeInTheDocument();
+      expect(about().getByText('This machine')).toBeInTheDocument();
     });
   });
 
