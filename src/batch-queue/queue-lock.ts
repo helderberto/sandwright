@@ -38,26 +38,44 @@ const create = async ({ path, pid }: { path: string; pid: number }) => {
   }
 };
 
-// A lock whose runner is gone, or that can't be read, is taken over.
-export const takeQueueLock = async ({
-  path,
-  pid,
-  isAlive,
-}: {
-  path: string;
-  pid: number;
-  isAlive: (pid: number) => boolean;
-}): Promise<LockResult> => {
-  await mkdir(dirname(path), { recursive: true });
-  if (await create({ path, pid })) {
-    return { ok: true };
-  }
-  const holder = await lockHolder({ path, isAlive });
+interface LockRequest {
+  readonly path: string;
+  readonly pid: number;
+  readonly isAlive: (pid: number) => boolean;
+}
+
+// Runs with the takeover lock held, so no other runner removes the lock this one creates.
+const takeOver = async (request: LockRequest): Promise<LockResult> => {
+  const holder = await lockHolder(request);
   if (holder !== null) {
     return { ok: false, pid: holder };
   }
-  await rm(path, { force: true });
-  return (await create({ path, pid })) ? { ok: true } : takeQueueLock({ path, pid, isAlive });
+  await rm(request.path, { force: true });
+  return (await create(request))
+    ? { ok: true }
+    : { ok: false, pid: (await lockHolder(request)) ?? request.pid };
+};
+
+// A lock whose runner is gone, or that can't be read, is taken over.
+export const takeQueueLock = async (request: LockRequest): Promise<LockResult> => {
+  await mkdir(dirname(request.path), { recursive: true });
+  if (await create(request)) {
+    return { ok: true };
+  }
+  const holder = await lockHolder(request);
+  if (holder !== null) {
+    return { ok: false, pid: holder };
+  }
+  const takeover = { ...request, path: `${request.path}.takeover` };
+  const claimed = await takeQueueLock(takeover);
+  if (!claimed.ok) {
+    return claimed;
+  }
+  try {
+    return await takeOver(request);
+  } finally {
+    await releaseQueueLock(takeover.path);
+  }
 };
 
 export const releaseQueueLock = (path: string) => rm(path, { force: true });
