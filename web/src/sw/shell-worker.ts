@@ -1,4 +1,5 @@
 import { notificationTarget } from './notification-target';
+import { precacheShell } from './precache';
 import {
   dropOldShells,
   requestKind,
@@ -21,7 +22,7 @@ const deps = {
 };
 
 scope.addEventListener('install', (event) => {
-  event.waitUntil(scope.skipWaiting());
+  event.waitUntil(precacheShell(deps, scope.location.origin).then(async () => scope.skipWaiting()));
 });
 
 scope.addEventListener('activate', (event) => {

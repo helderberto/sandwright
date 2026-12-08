@@ -476,7 +476,7 @@ The dashboard installs as its own app, with its own window and icon, apart from 
 
 The **Install app** entry shows only when the browser offers an install. It's gone once the app is installed.
 
-The installed app opens at once: a service worker keeps the app shell, its scripts, styles, fonts and icons, in a cache. Run data never comes from that cache. The page itself, the API and the live connection always go to the network, so what you see is always current. When the dashboard isn't running, the app says "Can't reach sandwright on this machine", with the command to start it.
+The installed app opens at once: a service worker keeps the app shell, its scripts, styles, fonts and icons, in a cache. It caches every script on install, the screens that load on demand included, so Settings or a run opens offline too. Run data never comes from that cache. The page itself, the API and the live connection always go to the network, so what you see is always current. When the dashboard isn't running, the app says "Can't reach sandwright on this machine", with the command to start it.
 
 After `npm run dashboard:build`, the next load gets the new build and drops the old shell. A stale shell never shows new data in an old UI.
 
