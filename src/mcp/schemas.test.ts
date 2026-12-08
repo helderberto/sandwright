@@ -1,5 +1,8 @@
 import { z } from 'zod';
 import {
+  BATCH_ID_INPUT,
+  CONTINUE_INPUT,
+  DISCARD_INPUT,
   DOCTOR_INPUT,
   GET_DIFF_INPUT,
   LIST_RUNS_INPUT,
@@ -45,5 +48,23 @@ describe('tool input schemas', () => {
     expect(accepts(DOCTOR_INPUT, {})).toBe(true);
     expect(accepts(DOCTOR_INPUT, { repo: '/home/me/code/app' })).toBe(true);
     expect(accepts(DOCTOR_INPUT, { repo: 'x'.repeat(4097) })).toBe(false);
+  });
+
+  it('takes a batch id shaped like a run id', () => {
+    expect(accepts(BATCH_ID_INPUT, { batchId: '20261205-0930' })).toBe(true);
+    expect(accepts(BATCH_ID_INPUT, { batchId: '; rm -rf' })).toBe(false);
+  });
+
+  it('limits continue to 1 to 100 iterations and a note under the cap', () => {
+    expect(accepts(CONTINUE_INPUT, { id: 'r1', iterations: 100, note: 'Fix it.' })).toBe(true);
+    expect(accepts(CONTINUE_INPUT, { id: 'r1', iterations: 0 })).toBe(false);
+    expect(accepts(CONTINUE_INPUT, { id: 'r1', iterations: 101 })).toBe(false);
+    expect(accepts(CONTINUE_INPUT, { id: 'r1', note: 'a'.repeat(2001) })).toBe(false);
+  });
+
+  it('takes confirm for discard only as a boolean', () => {
+    expect(accepts(DISCARD_INPUT, { id: 'r1' })).toBe(true);
+    expect(accepts(DISCARD_INPUT, { id: 'r1', confirm: true })).toBe(true);
+    expect(accepts(DISCARD_INPUT, { id: 'r1', confirm: 'yes' })).toBe(false);
   });
 });

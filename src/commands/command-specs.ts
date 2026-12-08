@@ -74,8 +74,8 @@ export const COMMAND_SPECS: readonly CommandSpec[] = [
   },
   {
     name: 'mcp',
-    usage: 'sandwright mcp',
-    flags: [],
+    usage: 'sandwright mcp [--allow-actions]',
+    flags: ['--allow-actions'],
     runIds: false,
     example: 'claude mcp add sandwright -- sandwright mcp',
   },

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-08
+
+### Changed
+
+- A phone now pairs with the dashboard once, and stays paired across restarts. `sandwright dashboard pair`, or **Pair a phone** in Settings on the machine, shows a six-digit code and a QR code: the code works once, for 5 minutes, and five wrong tries close the window. The phone types it on **Pair this device** and gets its own session for 30 days. `sandwright dashboard devices` and Settings list paired devices, and `sandwright dashboard devices revoke <name|id>` or **Revoke** ends one at once. `--lan` no longer prints links with a token: old links stop working, so pair your phone instead. On this machine, the dashboard can act on runs with `--lan` too. See [Dashboard](./docs/dashboard.md#on-your-phone).
+- The dashboard follows the brand more closely: Clay marks only the main action, links, focus and the live dot, interrupted runs use Dune instead of violet, empty states carry the mark, buttons answer hover and press, and the app installs with its own icon.
+
 ## [0.30.0] - 2026-12-07
 
 ### Added
@@ -371,7 +378,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.30.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/helderberto/sandwright/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/helderberto/sandwright/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/helderberto/sandwright/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/helderberto/sandwright/compare/v0.27.0...v0.28.0
