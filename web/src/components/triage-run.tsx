@@ -2,7 +2,7 @@ import { useId } from 'react';
 
 import { useRunLog } from '@/hooks/use-run-log';
 import { QUICK_LABELS, recommendedStep } from '@/lib/quick-actions';
-import { repoName, runTitle } from '@/lib/runs';
+import { repoName, runTitle } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 import { RunChanges } from './run-changes';

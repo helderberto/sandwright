@@ -1,7 +1,7 @@
 import type { RunOrigin } from '#/shared';
 
 import { isRunOrigin } from './origins';
-import { isRunTab, type RunTab } from './runs';
+import { isRunTab, type RunTab } from '#/run-view';
 import { isSummaryWindow, type SummaryWindow } from './summary-window';
 
 export interface ViewState {

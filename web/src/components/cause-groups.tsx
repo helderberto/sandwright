@@ -1,7 +1,7 @@
-import { groupCommands, sameCauseGroups, type CauseGroup } from '@/lib/same-cause';
+import { groupCommands, sameCauseGroups, type CauseGroup } from '#/run-view';
 import { recommendedStep } from '@/lib/quick-actions';
 import type { ActOnRuns, ResolveRuns } from '@/lib/run-actions';
-import { runTitle } from '@/lib/runs';
+import { runTitle } from '#/run-view';
 import type { RunAction, RunRecord } from '@/lib/types';
 
 import { ConfirmAction } from './confirm-action';

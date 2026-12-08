@@ -1,4 +1,4 @@
-import type { RunRecord } from './types';
+import type { RunRecord } from './types.ts';
 
 export interface Project {
   readonly repo: string;

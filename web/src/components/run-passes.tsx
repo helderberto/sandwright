@@ -1,7 +1,7 @@
 import { ChevronRightIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { formatDuration } from '@/lib/format';
+import { formatDuration } from '#/run-view';
 import type { PassReason, RunPass, RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 

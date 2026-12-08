@@ -1,8 +1,8 @@
-import { formatRelative } from './format';
-import { earliestResume, formatClock } from './plan-limit';
-import { isActive, needsAttention, summarize } from './runs';
-import { causeKey } from './same-cause';
-import type { RunPhase, RunRecord } from './types';
+import { formatRelative } from './format.ts';
+import { earliestResume, formatClock } from './plan-limit.ts';
+import { isActive, needsAttention, summarize } from './runs.ts';
+import { causeKey } from './same-cause.ts';
+import type { RunPhase, RunRecord } from './types.ts';
 
 export type ProjectState = 'attention' | 'running' | 'queued' | 'paused' | 'watching' | 'idle';
 

@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 
 import type { ToastInput } from '@/lib/run-actions';
 import type { RunRecord } from '@/lib/types';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
 import { useQuickActs } from './use-quick-acts';
 

@@ -1,6 +1,6 @@
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
-import { pausedText, planLimitNotice, planStatus } from './plan-limit';
+import { pausedText, planLimitNotice, planStatus } from './plan-limit.ts';
 
 const paused = (resumesAt: string | null) =>
   makeRun({ status: 'paused', finishedAt: null, resumesAt });

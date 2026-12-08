@@ -1,4 +1,4 @@
-import type { RunBatch, RunRecord } from './types';
+import type { RunBatch, RunRecord } from './types.ts';
 
 const THOUSAND = 1000;
 const MILLION = THOUSAND * THOUSAND;

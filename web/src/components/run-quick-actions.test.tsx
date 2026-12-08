@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { QuickActs } from '@/hooks/use-quick-acts';
 import type { RunAction } from '@/lib/types';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { render, screen, within } from '@/test-support/testing-library';
 
 import { RunQuickActions } from './run-quick-actions';

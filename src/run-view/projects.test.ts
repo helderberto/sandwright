@@ -1,7 +1,7 @@
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
-import { badgeColor } from './project-card';
-import { filterByProject, groupProjects, projectsFrom, railOrder, railTotals } from './projects';
+import { badgeColor } from './project-card.ts';
+import { filterByProject, groupProjects, projectsFrom, railOrder, railTotals } from './projects.ts';
 
 const runsIn = (...repos: readonly string[]) =>
   repos.map((repo, index) => makeRun({ id: `run-${index}`, repo }));

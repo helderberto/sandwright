@@ -1,5 +1,5 @@
-import { formatDuration } from '@/lib/format';
-import { budgetLeft } from '@/lib/run-facts';
+import { formatDuration } from '#/run-view';
+import { budgetLeft } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 import { Row } from './detail-row';

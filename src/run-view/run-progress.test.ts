@@ -1,6 +1,6 @@
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
-import { phaseDetail, PHASE_LABELS, quietFor, waitText } from './run-progress';
+import { phaseDetail, PHASE_LABELS, quietFor, waitText } from './run-progress.ts';
 
 const now = Date.parse('2026-01-10T10:30:00.000Z');
 const minutesAgo = (minutes: number) => new Date(now - minutes * 60_000).toISOString();

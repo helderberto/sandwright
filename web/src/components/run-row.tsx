@@ -3,11 +3,11 @@ import { AlertCircleIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { errorExcerpt } from '@/lib/format';
+import { errorExcerpt } from '#/run-view';
 import type { QuickActs } from '@/hooks/use-quick-acts';
 import type { Landing } from '@/lib/landing';
-import { pausedText } from '@/lib/plan-limit';
-import { needsAttention, repoName, runTitle } from '@/lib/runs';
+import { pausedText } from '#/run-view';
+import { needsAttention, repoName, runTitle } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 

@@ -1,4 +1,4 @@
-import type { ReviewFinding, RunRecord, RunStatus } from './types';
+import type { ReviewFinding, RunRecord, RunStatus } from './types.ts';
 
 export type ReviewState = 'reviewing' | 'approved' | 'changes' | 'notPassed';
 

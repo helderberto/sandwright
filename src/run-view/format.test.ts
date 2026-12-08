@@ -1,6 +1,6 @@
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
-import { errorExcerpt, formatDuration, formatRelative, runDuration } from './format';
+import { errorExcerpt, formatDuration, formatRelative, runDuration } from './format.ts';
 
 describe('formatDuration', () => {
   it.each([

@@ -4,9 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import type { RunLog } from '@/hooks/use-run-log';
-import { logSteps } from '@/lib/log-steps';
-import { worktreePath } from '@/lib/run-facts';
-import { isActive } from '@/lib/runs';
+import { logSteps } from '#/run-view';
+import { worktreePath } from '#/run-view';
+import { isActive } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 import { LogStepsView } from './log-steps-view';

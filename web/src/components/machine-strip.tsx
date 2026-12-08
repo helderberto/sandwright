@@ -1,8 +1,8 @@
 import { PauseIcon } from 'lucide-react';
 
-import { formatRelative } from '@/lib/format';
+import { formatRelative } from '#/run-view';
 import { machineLoad, machineLoadText } from '@/lib/machine-load';
-import { planStatus } from '@/lib/plan-limit';
+import { planStatus } from '#/run-view';
 import { isUsageStale, usageText } from '@/lib/plan-usage';
 import type { PlanUsage, RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';

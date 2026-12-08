@@ -3,7 +3,7 @@ import { shortRunId } from '#/shared';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { Landing } from '@/lib/landing';
 import type { RunRecord } from '@/lib/types';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { render, screen } from '@/test-support/render';
 
 import { RunRow } from './run-row';

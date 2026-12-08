@@ -1,8 +1,8 @@
 import { shortRunId } from '#/shared';
 
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
-import { nextStep } from './next-step';
+import { nextStep } from './next-step.ts';
 
 const UNFINISHED = ['continue', 'retry', 'discard'] as const;
 const short = shortRunId('r1');

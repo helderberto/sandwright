@@ -1,6 +1,6 @@
 import { shortRunId } from '#/shared';
 
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
 import {
   attentionBreakdown,
@@ -14,7 +14,7 @@ import {
   summarize,
   tabCounts,
   totalCommits,
-} from './runs';
+} from './runs.ts';
 
 describe('needsAttention', () => {
   it('flags failed, incomplete, interrupted and stopped runs', () => {

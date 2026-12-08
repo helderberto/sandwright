@@ -1,7 +1,7 @@
 import type { LiveRuns } from '@/hooks/use-live-runs';
 import { useNow } from '@/hooks/use-now';
 import type { Connection } from '@/hooks/use-runs';
-import { formatRelative } from '@/lib/format';
+import { formatRelative } from '#/run-view';
 
 import { PausedNote } from './paused-note';
 import { SettingsGroup, SwitchField } from './settings-controls';

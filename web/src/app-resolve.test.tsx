@@ -1,6 +1,6 @@
 import { App } from '@/app';
 import { useRuns } from '@/hooks/use-runs';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { render, screen } from '@/test-support/testing-library';
 
 vi.mock('@/hooks/use-runs');

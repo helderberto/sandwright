@@ -1,6 +1,6 @@
 import { ChevronDownIcon } from 'lucide-react';
 
-import { REVIEW_LABELS, REVIEW_STATES, type ReviewState } from '@/lib/reviews';
+import { REVIEW_LABELS, REVIEW_STATES, type ReviewState } from '#/run-view';
 
 const isReviewState = (value: string): value is ReviewState =>
   REVIEW_STATES.some((state) => state === value);

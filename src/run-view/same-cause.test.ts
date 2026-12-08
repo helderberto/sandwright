@@ -1,8 +1,8 @@
 import { shortRunId } from '#/shared';
 
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
-import { causeKey, groupCommands, sameCauseGroups } from './same-cause';
+import { causeKey, groupCommands, sameCauseGroups } from './same-cause.ts';
 
 const failed = (id: string, error: string) =>
   makeRun({ id, status: 'failed', error, allowedActions: ['continue', 'retry', 'discard'] });

@@ -1,6 +1,6 @@
 import { CheckIcon, GitMergeIcon, OctagonXIcon, SquareIcon, type LucideIcon } from 'lucide-react';
 
-import { OUTCOME_LABELS, type Outcome, type RunOutcome } from '@/lib/project-card';
+import { OUTCOME_LABELS, type Outcome, type RunOutcome } from '#/run-view';
 
 // A shape per outcome besides its colour, so colour is never the only cue.
 const MARKS: Readonly<Record<Outcome, { readonly icon: LucideIcon; readonly color: string }>> = {

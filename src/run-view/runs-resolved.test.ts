@@ -1,6 +1,6 @@
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
-import { attentionBreakdown, matchesTab, needsAttention, summarize, tabCounts } from './runs';
+import { attentionBreakdown, matchesTab, needsAttention, summarize, tabCounts } from './runs.ts';
 
 const resolved = makeRun({ status: 'failed', resolvedAt: '2026-01-10T11:00:00.000Z' });
 

@@ -1,5 +1,5 @@
-import { formatDuration } from './format';
-import { budgetLeft } from './run-facts';
+import { formatDuration } from '#/run-view';
+import { budgetLeft } from '#/run-view';
 import type { MachineWatch, RunBatch, RunRecord } from './types';
 
 export type LimitLevel = 'none' | 'ok' | 'low' | 'out';

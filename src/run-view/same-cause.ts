@@ -1,5 +1,5 @@
-import { nextStep } from './next-step';
-import type { RunRecord } from './types';
+import { nextStep } from './next-step.ts';
+import type { RunRecord } from './types.ts';
 
 export interface CauseGroup {
   readonly error: string;

@@ -2,7 +2,7 @@ import { CirclePlayIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { formatRelative } from '@/lib/format';
+import { formatRelative } from '#/run-view';
 import type { ActOnRun } from '@/lib/run-actions';
 import type { RunNote, RunRecord } from '@/lib/types';
 

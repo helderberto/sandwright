@@ -1,4 +1,4 @@
-import { repoName } from './runs';
+import { repoName } from '#/run-view';
 import type { RunRecord } from './types';
 import { toQuery, type ViewState } from './view-state';
 

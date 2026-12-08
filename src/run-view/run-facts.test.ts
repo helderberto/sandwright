@@ -1,6 +1,6 @@
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
-import { budgetLeft, formatTokens, worktreePath } from './run-facts';
+import { budgetLeft, formatTokens, worktreePath } from './run-facts.ts';
 
 describe('worktreePath', () => {
   it('is where Sandcastle puts the branch, under the repo', () => {

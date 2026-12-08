@@ -1,7 +1,7 @@
 import { App } from '@/app';
 import { useRuns } from '@/hooks/use-runs';
 import { PAGE_SIZE_KEY } from '@/lib/page-runs';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { fireEvent, render, screen, within } from '@/test-support/testing-library';
 
 vi.mock('@/hooks/use-runs');

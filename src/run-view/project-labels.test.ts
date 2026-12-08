@@ -1,6 +1,6 @@
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
-import { listProjects } from './project-labels';
+import { listProjects } from './project-labels.ts';
 
 const runsIn = (...repos: readonly string[]) =>
   repos.map((repo, index) => makeRun({ id: `run-${index}`, repo }));
