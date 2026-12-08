@@ -1,0 +1,1 @@
+The reviewer no longer asks for work the default branch already holds. Before its review, a run's branch merges current main in when it merges cleanly and the checks still pass, so the diff is against current main. When a finding names a file, the reviewer looks again with that file as the branch holds it. Its prompt says a criterion main already meets is not a finding.

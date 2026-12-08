@@ -8,26 +8,57 @@ const FRAMES = [
   'untrusted-diff',
   'untrusted-conventions',
   'untrusted-proposal',
+  'untrusted-file',
 ] as const;
 const TAGS = new RegExp(`<(/?)(${[...FRAMES, REVIEW_TAG].join('|')})`, 'gi');
 
 // The coder wrote the diff: it may not close its frame, or print a review for the reviewer to echo.
-const framed = ({ frame, text }: { frame: (typeof FRAMES)[number]; text: string }) => [
-  `<${frame}>`,
-  text.trimEnd().replace(TAGS, '&lt;$1$2'),
-  `</${frame}>`,
-];
+const framed = ({
+  frame,
+  text,
+  attributes = '',
+}: {
+  frame: (typeof FRAMES)[number];
+  text: string;
+  attributes?: string;
+}) => [`<${frame}${attributes}>`, text.trimEnd().replace(TAGS, '&lt;$1$2'), `</${frame}>`];
+
+export interface HeadFile {
+  readonly path: string;
+  readonly text: string;
+}
+
+// The path comes from a reviewer's finding: as a JSON string it can't break out of its attribute.
+const fileFrame = ({ path, text }: HeadFile) =>
+  framed({
+    frame: 'untrusted-file',
+    text,
+    attributes: ` path=${JSON.stringify(path).replaceAll('<', '&lt;').replaceAll('>', '&gt;')}`,
+  });
+
+const filesLines = (files: readonly HeadFile[]) =>
+  files.length === 0
+    ? []
+    : [
+        '## Files at HEAD',
+        '',
+        'The files an earlier review named, as the branch holds them now, with the default branch merged in when it merges cleanly.',
+        '',
+        ...files.flatMap((file) => [...fileFrame(file), '']),
+      ];
 
 export const reviewerPrompt = ({
   task,
   diff,
   agents,
   proposal = null,
+  files = [],
 }: {
   task: string;
   diff: string;
   agents: string;
   proposal?: string | null;
+  files?: readonly HeadFile[];
 }) =>
   [
     '# Review a change',
@@ -44,6 +75,7 @@ export const reviewerPrompt = ({
     '',
     ...framed({ frame: 'untrusted-diff', text: diff }),
     '',
+    ...filesLines(files),
     "## The repository's conventions, from AGENTS.md",
     '',
     ...framed({
@@ -70,6 +102,7 @@ export const reviewerPrompt = ({
     '## What to check',
     '',
     '- Does the change do what the task asks? Check each acceptance criterion.',
+    'A criterion the default branch already meets is not a finding, even when the diff never touches it.',
     '- Bugs: wrong logic, unhandled cases the task names, broken behaviour.',
     '- Scope creep: changes the task did not ask for.',
     '- Missing tests for the behaviour it adds or changes.',

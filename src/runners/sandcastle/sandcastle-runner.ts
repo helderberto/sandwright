@@ -18,7 +18,7 @@ import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
 import { BLOCKED_SIGNAL, COMPLETE_SIGNAL } from './parse-blocked.ts';
 import { passFrom } from './pass-from.ts';
-import { runReviewer } from './reviewer.ts';
+import { fetchMainOf, reviewOnMain } from './review-on-main.ts';
 import { runWithChecks } from './run-with-checks.ts';
 import { readHandoff } from './read-handoff.ts';
 import { carriedEarlier } from './carried-earlier.ts';
@@ -139,10 +139,16 @@ const runChecked = async ({
         review: (proposal) =>
           abortable({
             signal,
-            work: runReviewer({
-              exec: (command, execOptions) => session.exec(command, execOptions),
-              log: (text) => log({ job, text }),
-              review: { task, base, model: job.reviewModel, proposal },
+            work: reviewOnMain({
+              sandbox: {
+                exec: (command, execOptions) => session.exec(command, execOptions),
+                fetchMain: fetchMainOf(job.repo),
+              },
+              run: {
+                checks: job.checks,
+                log: (text) => log({ job, text }),
+                review: { task, base, model: job.reviewModel, proposal },
+              },
             }),
           }),
         failFirst: () =>
