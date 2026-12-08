@@ -2,7 +2,7 @@ import { App } from '@/app';
 import { useRuns } from '@/hooks/use-runs';
 import { PAGE_SIZE_KEY } from '@/lib/page-runs';
 import { makeRun } from '@/test-support/make-run';
-import { render, screen, within } from '@/test-support/testing-library';
+import { fireEvent, render, screen, within } from '@/test-support/testing-library';
 
 vi.mock('@/hooks/use-runs');
 
@@ -77,13 +77,13 @@ describe('run pages', () => {
   });
 
   describe('User Interactions', () => {
-    it('shows 50 more with Show more, until none are hidden', async () => {
-      const { user } = render(<App />);
+    it('shows 50 more with Show more, until none are hidden', () => {
+      render(<App />);
 
-      await user.click(screen.getByRole('button', { name: /Show more/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Show more/ }));
       expect(rows()).toHaveLength(101);
 
-      await user.click(screen.getByRole('button', { name: /Show more/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Show more/ }));
       expect(rows()).toHaveLength(121);
       expect(screen.queryByRole('button', { name: /Show more/ })).not.toBeInTheDocument();
     });
@@ -98,16 +98,18 @@ describe('run pages', () => {
           .getAllByRole('menuitemradio')
           .map((item) => item.textContent),
       ).toEqual(['50', '100', '200', '500']);
-      await user.click(within(group).getByRole('menuitemradio', { name: '200' }));
+      fireEvent.click(within(group).getByRole('menuitemradio', { name: '200' }));
 
       expect(rows()).toHaveLength(121);
       expect(window.localStorage.getItem(PAGE_SIZE_KEY)).toBe('200');
     });
 
-    it('finds a run beyond the first page with search', async () => {
-      const { user } = render(<App />);
+    it('finds a run beyond the first page with search', () => {
+      render(<App />);
 
-      await user.type(screen.getByRole('searchbox', { name: 'Search runs' }), 'task-3.md');
+      fireEvent.change(screen.getByRole('searchbox', { name: 'Search runs' }), {
+        target: { value: 'task-3.md' },
+      });
 
       expect(screen.getByText('task-3.md')).toBeInTheDocument();
     });

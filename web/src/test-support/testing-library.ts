@@ -2,7 +2,7 @@ import { render as baseRender } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 
-export { screen, waitFor, within } from '@testing-library/react';
+export { fireEvent, screen, waitFor, within } from '@testing-library/react';
 
 export const render = (ui: ReactElement) => {
   const user = userEvent.setup();
