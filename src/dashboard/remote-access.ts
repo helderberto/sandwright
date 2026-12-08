@@ -32,7 +32,7 @@ const RULES: Readonly<Record<Route['kind'], RemoteRule>> = {
   events: 'session',
   log: 'session',
   work: 'session',
-  action: 'forbidden',
+  action: 'session',
   openPairing: 'forbidden',
   devices: 'forbidden',
   revokeDevice: 'forbidden',

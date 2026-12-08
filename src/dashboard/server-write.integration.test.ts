@@ -186,12 +186,14 @@ describe('dashboard write routes', () => {
     });
   });
 
-  it('answers 403 to every write route from another device in LAN mode', async ({ tempDir }) => {
+  it('answers 401 to every write route from an unpaired device in LAN mode', async ({
+    tempDir,
+  }) => {
     const { runsDir, post } = await setup({ tempDir, lan: true });
     await failed(runsDir);
 
-    expect((await post({ path: '/api/runs/sandwright-a/resolve' })).status).toBe(403);
-    expect((await post({ path: '/api/runs/sandwright-a/unresolve' })).status).toBe(403);
+    expect((await post({ path: '/api/runs/sandwright-a/resolve' })).status).toBe(401);
+    expect((await post({ path: '/api/runs/sandwright-a/unresolve' })).status).toBe(401);
     expect(await readRunRecord({ dir: runsDir, id: 'sandwright-a' })).toMatchObject({
       resolvedAt: null,
     });

@@ -15,13 +15,14 @@ const DEVICES = z.object({
       pairedAt: z.string(),
       lastSeenAt: z.string(),
       expiresAt: z.string(),
+      via: z.literal('remote').optional(),
     }),
   ),
 });
 
 const WINDOW = z.object({ codeHash: z.string(), expiresAt: z.string(), wrongTries: z.number() });
 
-const readJson = (path: string): unknown => {
+export const readJson = (path: string): unknown => {
   try {
     return JSON.parse(readFileSync(path, 'utf8'));
   } catch {
@@ -30,7 +31,7 @@ const readJson = (path: string): unknown => {
 };
 
 // A temp file renamed into place, readable by its owner only: it holds hashes of secrets.
-const writeJson = ({ path, value }: { path: string; value: unknown }) => {
+export const writeJson = ({ path, value }: { path: string; value: unknown }) => {
   mkdirSync(dirname(path), { recursive: true });
   const draft = join(dirname(path), `.${randomUUID()}.tmp`);
   writeFileSync(draft, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
