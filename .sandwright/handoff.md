@@ -8,10 +8,11 @@
 - Summary: not-started rows last, status `not started`. `failedCount` ignores them. Triage: never attention, and doesn't hide the run before it.
 - Dashboard status style for `not-started` (queued colours, TimerOff icon).
 - Docs: `docs/commands-and-runs.md#the-budget`; `changes/66-changed.md`.
+- `web/src/app-pages.test.tsx` timed out in full `npm test` (host load avg 180-270). Interactions now use `fireEvent` (userEvent clicks/typing took 1-3s on 100+ rows); fixture is 101 finished runs, not 120.
 
 ## Next
 
-- Nothing required. See open questions.
+- Rerun `npm test` when the host is less loaded. If app-pages still times out, the cost is RunRow render in jsdom (tooltips, copy buttons, badges per row), not queries.
 
 ## Decisions
 
@@ -23,6 +24,8 @@
 ## Tried and dropped
 
 - Unit test for runJobs needs `vi.mock` of `#/actions` and `#/pause` (ES module exports, fs polling).
+- Raising the timeout: forbidden by the testing rules.
+- `hidden: true` on role queries: queries cost ~100ms, render and re-render cost ~1-3s, so no gain.
 
 ## Open questions
 
