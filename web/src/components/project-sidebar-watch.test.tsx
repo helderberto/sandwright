@@ -1,6 +1,6 @@
 import type { MachineProject } from '@/lib/machine-types';
 import type { RunRecord } from '@/lib/types';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { render, screen, within } from '@/test-support/render';
 
 import { ProjectSidebar, WIDE_QUERY } from './project-sidebar';
