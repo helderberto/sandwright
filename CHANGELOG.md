@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-08
+
+### Added
+
+- `sandwright mcp --allow-actions` adds write tools, so the coding agent you talk to can act on what it finds: `stop_run`, `stop_batch`, `retry_run`, `continue_run`, with optional iterations and a note, and `discard_run`. Your client asks before each one. `discard_run` first shows what would be lost, and deletes only on a second call with `confirm: true`. Without the flag the server stays read-only. See [MCP](./docs/mcp.md#write-tools).
+
 ## [0.31.0] - 2026-12-08
 
 ### Changed
@@ -378,7 +384,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.31.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.32.0...HEAD
+[0.32.0]: https://github.com/helderberto/sandwright/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/helderberto/sandwright/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/helderberto/sandwright/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/helderberto/sandwright/compare/v0.28.0...v0.29.0
