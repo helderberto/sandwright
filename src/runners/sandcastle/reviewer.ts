@@ -1,6 +1,6 @@
-import { HANDOFF_NOTE, type Review } from '#/shared';
+import { HANDOFF_NOTE, REVIEW_VERDICT, type Review } from '#/shared';
 import { parseReview } from './parse-review.ts';
-import { reviewerPrompt } from './review-prompt.ts';
+import { reviewerPrompt, type HeadFile } from './review-prompt.ts';
 
 type SandboxExec = (
   command: string,
@@ -24,6 +24,16 @@ export const reviewDiffCommand = (base: string) =>
 
 const AGENTS_COMMAND = 'cat AGENTS.md 2>/dev/null || true';
 
+// Capped, so a large file can't crowd the diff out of the reviewer's context.
+const FILE_BYTES = 20_000;
+
+export const headFileCommand = (path: string) =>
+  `git show ${quote(`HEAD:${path}`)} 2>/dev/null | head -c ${FILE_BYTES}`;
+
+const namedFiles = (review: Review) => [
+  ...new Set(review.findings.map(({ file }) => file).filter((file) => file !== '')),
+];
+
 // A separate agent, in the same sandbox, that gets nothing from the coder's session.
 export const runReviewer = async ({
   exec,
@@ -37,16 +47,31 @@ export const runReviewer = async ({
   await log(`\nsandwright: review by ${review.model}\n`);
   const diff = await exec(reviewDiffCommand(review.base));
   const agents = await exec(AGENTS_COMMAND);
-  const prompt = reviewerPrompt({
-    task: review.task,
-    diff: diff.stdout,
-    agents: agents.stdout,
-    proposal: review.proposal ?? null,
-  });
-  const result = await exec(reviewCommand(review.model), { stdin: prompt });
-  await log(result.stdout);
-  await log(reviewLog(parseReview(result.stdout)));
-  return result.stdout;
+  const ask = async (files: readonly HeadFile[]) => {
+    const prompt = reviewerPrompt({
+      task: review.task,
+      diff: diff.stdout,
+      agents: agents.stdout,
+      proposal: review.proposal ?? null,
+      files,
+    });
+    const result = await exec(reviewCommand(review.model), { stdin: prompt });
+    await log(result.stdout);
+    const parsed = parseReview(result.stdout);
+    await log(reviewLog(parsed));
+    return { output: result.stdout, parsed };
+  };
+  const first = await ask([]);
+  const named = namedFiles(first.parsed);
+  if (first.parsed.verdict === REVIEW_VERDICT.approve || named.length === 0) {
+    return first.output;
+  }
+  // "The diff never touches X" may be wrong: main can already hold X. One more look, with X.
+  await log('\nsandwright: review again, with the files it named\n');
+  const files = await Promise.all(
+    named.map(async (path) => ({ path, text: (await exec(headFileCommand(path))).stdout })),
+  );
+  return (await ask(files)).output;
 };
 
 export const reviewLog = (review: Review) =>
