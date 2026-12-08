@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-08
+
+### Added
+
+- Before a batch starts its runs, sandwright runs the project's checks once on the base branch, in the same sandbox. When one fails, no run starts: it prints the check and the end of its output, and says the failure is in the project or the sandbox, not in a task. The preflight counts toward `--budget` and saves its log like a run's. Pass `--skip-preflight` to start anyway, for checks known to be flaky. See [Preflight](./docs/commands-and-runs.md#preflight).
+
 ## [0.32.0] - 2026-12-08
 
 ### Added
@@ -384,7 +390,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.32.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/helderberto/sandwright/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/helderberto/sandwright/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/helderberto/sandwright/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/helderberto/sandwright/compare/v0.29.0...v0.30.0
