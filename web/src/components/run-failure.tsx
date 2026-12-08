@@ -1,7 +1,7 @@
 import { AlertCircleIcon } from 'lucide-react';
 
 import { claudeBlock } from '@/lib/claude-block';
-import { nextStep, type NextStep } from '@/lib/next-step';
+import { nextStep, type NextStep } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 import { CopyButton } from './copy-button';

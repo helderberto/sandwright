@@ -1,6 +1,6 @@
-import { formatRelative } from '@/lib/format';
-import { REVIEW_LABELS, REVIEW_ROUNDS, type ReviewRow, type ReviewState } from '@/lib/reviews';
-import { runTitle } from '@/lib/runs';
+import { formatRelative } from '#/run-view';
+import { REVIEW_LABELS, REVIEW_ROUNDS, type ReviewRow, type ReviewState } from '#/run-view';
+import { runTitle } from '#/run-view';
 import { cn } from '@/lib/utils';
 
 const VERDICT_STYLES: Readonly<Record<ReviewState, string>> = {

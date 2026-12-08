@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { projectsFrom } from '@/lib/projects';
-import { makeRun } from '@/test-support/make-run';
+import { projectsFrom } from '#/run-view';
+import { makeRun } from '#/test-support';
 import { render, screen } from '@/test-support/testing-library';
 
 import { ProjectCard } from './project-card';

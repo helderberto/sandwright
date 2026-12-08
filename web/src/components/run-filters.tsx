@@ -1,5 +1,5 @@
 import { useMediaQuery } from '@/hooks/use-media-query';
-import type { Project } from '@/lib/project-labels';
+import type { Project } from '#/run-view';
 import type { ViewState } from '@/lib/view-state';
 
 import { OriginFilter } from './origin-filter';

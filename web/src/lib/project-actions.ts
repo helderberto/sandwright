@@ -1,4 +1,4 @@
-import { needsAttention } from './runs';
+import { needsAttention } from '#/run-view';
 import type { RunRecord } from './types';
 
 export const STALE_MS = 24 * 60 * 60 * 1000;

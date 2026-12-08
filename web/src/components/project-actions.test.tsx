@@ -2,7 +2,7 @@
 import { useState } from 'react';
 
 import type { RunRecord } from '@/lib/types';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { render, screen, within } from '@/test-support/testing-library';
 
 import { AnnounceContext } from './announce-context';

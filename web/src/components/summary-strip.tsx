@@ -4,8 +4,8 @@ import { COST_LABEL, formatCost, totalCost } from '#/shared';
 
 import { Skeleton } from '@/components/ui/skeleton';
 import type { SummaryWindowChoice } from '@/hooks/use-summary-window';
-import { formatDuration, runDuration } from '@/lib/format';
-import { attentionBreakdown, totalCommits } from '@/lib/runs';
+import { formatDuration, runDuration } from '#/run-view';
+import { attentionBreakdown, totalCommits } from '#/run-view';
 import {
   formatRate,
   runsInWindow,

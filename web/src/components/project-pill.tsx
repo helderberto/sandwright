@@ -1,6 +1,6 @@
 import { EyeIcon, PauseIcon, type LucideIcon } from 'lucide-react';
 
-import type { ProjectState } from '@/lib/project-card';
+import type { ProjectState } from '#/run-view';
 import { cn } from '@/lib/utils';
 
 import { PulseDot } from './status-badge';

@@ -1,7 +1,7 @@
 import { useRuns } from '@/hooks/use-runs';
 import type { RunRecord } from '@/lib/types';
 
-import { makeRun } from './make-run';
+import { makeRun } from '#/test-support';
 
 const TOKEN = ['csrf', 'f'.repeat(24)].join('-');
 

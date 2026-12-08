@@ -10,6 +10,7 @@ import {
   HELP_ARGS,
   initCommand,
   mcpCommand,
+  queueCommand,
   resolveCommand,
   resumeCommand,
   retryCommand,
@@ -84,6 +85,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.completion) {
     return completionCommand(rest);
+  }
+  if (command === COMMAND.queue) {
+    return queueCommand(rest);
   }
   if (command === COMMAND.unresolve) {
     return unresolveCommand(rest);

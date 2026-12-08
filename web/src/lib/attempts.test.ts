@@ -1,4 +1,4 @@
-import { makeRun, runById, triaged } from '@/test-support/make-run';
+import { makeRun, runById, triaged } from '#/test-support';
 
 import { taskAttempts } from './attempts';
 import type { RunRecord } from './types';

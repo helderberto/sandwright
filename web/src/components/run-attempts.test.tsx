@@ -1,4 +1,4 @@
-import { makeRun, runById, triaged } from '@/test-support/make-run';
+import { makeRun, runById, triaged } from '#/test-support';
 import { render, screen, within } from '@/test-support/render';
 
 import { RunAttempts } from './run-attempts';

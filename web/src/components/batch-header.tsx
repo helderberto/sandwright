@@ -9,7 +9,7 @@ import { formatBatchStart } from '@/lib/batch-start';
 import { formatTime } from '@/lib/display';
 import { waitingToLand } from '@/lib/landing';
 import type { ActOnRun } from '@/lib/run-actions';
-import { isActive, repoName, type Batch } from '@/lib/runs';
+import { isActive, repoName, type Batch } from '#/run-view';
 import type { IssueQueue, MachineWatch, RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 

@@ -2,7 +2,7 @@ import { App } from '@/app';
 import { WINDOW_KEY } from '@/hooks/use-summary-window';
 import { useRuns } from '@/hooks/use-runs';
 import type { RunRecord } from '@/lib/types';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { render, screen, within } from '@/test-support/testing-library';
 
 vi.mock('@/hooks/use-runs');

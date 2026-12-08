@@ -2,7 +2,7 @@ import { App } from '@/app';
 import { useRuns } from '@/hooks/use-runs';
 import { PINS_KEY } from '@/lib/pins';
 import type { RunRecord } from '@/lib/types';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { render, screen, within } from '@/test-support/render';
 
 import { ProjectSidebar, WIDE_QUERY } from './project-sidebar';
@@ -38,7 +38,14 @@ const renderSidebar = (pins: readonly string[]) => {
       <ProjectSidebar
         runs={RUNS}
         rail={{
-          machine: { maxAgents: 4, defaults: {}, watches: [], usage: null, queues: [] },
+          machine: {
+            maxAgents: 4,
+            defaults: {},
+            watches: [],
+            usage: null,
+            queues: [],
+            batchQueues: [],
+          },
           readyIssues: {},
           collapsed: false,
           toggle: vi.fn(),

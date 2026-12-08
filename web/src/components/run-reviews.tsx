@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { diffLink } from '@/lib/diff-link';
-import { groupByFile } from '@/lib/reviews';
+import { groupByFile } from '#/run-view';
 import type { ReviewFinding, RunRecord, RunReview } from '@/lib/types';
 import { cn } from '@/lib/utils';
 

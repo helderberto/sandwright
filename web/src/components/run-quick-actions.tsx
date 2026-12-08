@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { QuickActs } from '@/hooks/use-quick-acts';
 import { QUICK_LABELS, quickActions, type QuickAction } from '@/lib/quick-actions';
-import { runTitle } from '@/lib/runs';
+import { runTitle } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 import { ProjectConfirm, type ConfirmRequest } from './project-confirm';

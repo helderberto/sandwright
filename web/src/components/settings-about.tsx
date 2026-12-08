@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 
 import { useProjectLinks } from '@/hooks/use-project-links';
 import { describeDefaults } from '@/lib/run-defaults';
-import { repoName } from '@/lib/runs';
-import type { HealthPayload, MachinePayload, RunDefaults } from '@/lib/types';
+import { repoName } from '#/run-view';
+import type { MachinePayload } from '@/lib/machine-types';
+import type { HealthPayload, RunDefaults } from '@/lib/types';
 
 import { CopyButton } from './copy-button';
 import { SettingsGroup } from './settings-controls';

@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import type { QuickActs } from '@/hooks/use-quick-acts';
 import type { TriageMode as TriageState } from '@/hooks/use-triage-mode';
 import { QUICK_LABELS, quickActions, type QuickAction } from '@/lib/quick-actions';
-import { runTitle } from '@/lib/runs';
+import { runTitle } from '#/run-view';
 import { triageKey, type TriageMove } from '@/lib/triage-keys';
 import type { RunRecord } from '@/lib/types';
 

@@ -10,7 +10,7 @@ import {
   type DevicesPayload,
   type PairingWindow,
 } from '@/lib/devices';
-import { formatRelative } from '@/lib/format';
+import { formatRelative } from '#/run-view';
 
 import { SettingsGroup } from './settings-controls';
 

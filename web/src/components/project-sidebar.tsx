@@ -1,7 +1,7 @@
 import { LayersIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
-import { groupProjects, projectsFrom, railTotals, type ProjectGroup } from '@/lib/projects';
+import { groupProjects, projectsFrom, railTotals, type ProjectGroup } from '#/run-view';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import type { Rail } from '@/hooks/use-rail';
 import type { RunRecord } from '@/lib/types';
@@ -9,6 +9,7 @@ import type { ViewState } from '@/lib/view-state';
 import { cn } from '@/lib/utils';
 
 import { AddProject } from './add-project';
+import { BatchQueues } from './batch-queues';
 import { MachineStrip } from './machine-strip';
 import type { RailActions } from './project-actions';
 import { ProjectCard, RAIL_LINK } from './project-card';
@@ -145,6 +146,7 @@ export const ProjectSidebar = ({
               now={now}
               timeZone={timeZone}
             />
+            <BatchQueues queues={machine.batchQueues} />
           </div>
         )}
         <button

@@ -1,6 +1,6 @@
 import { shortRunId } from '#/shared';
 
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { render, screen, within } from '@/test-support/render';
 
 import { CauseGroups } from './cause-groups';

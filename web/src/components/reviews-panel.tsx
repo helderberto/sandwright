@@ -1,7 +1,7 @@
 import { SearchXIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { filterReviews, type ReviewState } from '@/lib/reviews';
+import { filterReviews, type ReviewState } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 import { ReviewList } from './review-list';

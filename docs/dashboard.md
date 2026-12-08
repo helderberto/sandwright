@@ -609,7 +609,7 @@ npm run dashboard:build    # build web/dist/ for sandwright dashboard to serve
 npm run docs:screenshots   # retake the screenshots in docs/assets/screenshots/
 ```
 
-The page's logic, such as grouping, filters, durations, notifications and shortcuts, lives in pure functions in `web/src/lib/`, with a test beside each. Components have tests beside them too, run in jsdom with Testing Library. `npm test` runs them with the rest. The run record's type is in `src/shared/types.ts`, and `web/src/lib/types.ts` mirrors it.
+The page's logic lives in pure functions, with a test beside each. What a terminal can show too, such as grouping by project, cause groups, the next step, run facts, progress and log steps, is in `src/run-view/`, imported as `#/run-view`. What only a browser needs, such as storage, theme, notifications and shortcuts, stays in `web/src/lib/`. Components have tests beside them too, run in jsdom with Testing Library. `npm test` runs them with the rest. The run record's type is in `src/shared/types.ts`, and `src/run-view/types.ts` mirrors the record the dashboard serves.
 
 When a change shows on the page, rerun `npm run docs:screenshots` and commit the images it changed. It takes each screenshot from sample runs in `scripts/screenshots/`, never your own runs, at a fixed clock, so an image changes only when the page does.
 

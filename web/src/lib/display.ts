@@ -1,4 +1,4 @@
-import { formatRelative } from './format';
+import { formatRelative } from '#/run-view';
 
 export type Density = 'comfortable' | 'compact';
 export type TimeFormat = 'relative' | 'absolute';

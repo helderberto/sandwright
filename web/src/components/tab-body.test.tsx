@@ -1,4 +1,4 @@
-import type { RunTab } from '@/lib/runs';
+import type { RunTab } from '#/run-view';
 import { render, screen } from '@/test-support/testing-library';
 
 import { TabBody } from './tab-body';

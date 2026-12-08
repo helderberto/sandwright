@@ -1,4 +1,5 @@
 import { ExecError } from '#/exec';
+import { fakeExec } from '#/test-support';
 import { planJobs } from './plan-jobs.ts';
 import { publishReports } from './publish-reports.ts';
 
@@ -191,14 +192,12 @@ describe('planJobs adopting open pull requests', () => {
   });
 
   it("says so when it can't fetch the pull request's branch", async () => {
-    const git = vi.fn(async () => {
-      throw new Error('git fetch failed: non-fast-forward');
-    });
+    const git = fakeExec({ 'worktree list --porcelain': '' });
 
     await expect(
       planJobs({ issues: [670], plan, stamp: 's2', paths, gh: adoptingGh(), git }),
     ).rejects.toThrow(
-      "Can't adopt PR #686: fetching sandwright/670-issue-670-s1 failed: git fetch failed: non-fast-forward",
+      "Can't adopt PR #686: fetching sandwright/670-issue-670-s1 failed: fetch origin sandwright/670-issue-670-s1:sandwright/670-issue-670-s1 failed",
     );
   });
 

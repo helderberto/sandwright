@@ -1,4 +1,4 @@
-import { livePins, PINS_KEY, readPins, togglePin, writePins, type PinStorage } from './pins';
+import { PINS_KEY, readPins, togglePin, writePins, type PinStorage } from './pins';
 
 const WEB = '/Users/me/code/web';
 const API = '/Users/me/code/api';
@@ -56,9 +56,5 @@ describe('pins', () => {
   it('pins a project at the end, and unpins a pinned one', () => {
     expect(togglePin([WEB], API)).toEqual([WEB, API]);
     expect(togglePin([WEB, API], WEB)).toEqual([API]);
-  });
-
-  it('drops pins of projects with no runs', () => {
-    expect(livePins({ pins: [WEB, API], repos: [API] })).toEqual([API]);
   });
 });

@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
 import { useTriageMode } from './use-triage-mode';
 

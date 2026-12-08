@@ -1,4 +1,4 @@
-import { isActive, summarize, type RunSummary } from './runs';
+import { isActive, summarize, type RunSummary } from '#/run-view';
 import type { RunRecord } from './types';
 
 export type SummaryWindow = '1h' | '24h' | '7d' | 'all';

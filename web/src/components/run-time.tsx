@@ -1,4 +1,4 @@
-import { formatDuration, runDuration } from '@/lib/format';
+import { formatDuration, runDuration } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 // Live elapsed time while running, the final duration once finished.
