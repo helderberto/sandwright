@@ -84,8 +84,8 @@ export const ErrorState = () => (
   </Panel>
 );
 
-export const ListSkeleton = () => (
-  <div className="rounded-xl border bg-surface p-4" role="status" aria-label="Loading runs">
+export const ListSkeleton = ({ label = 'Loading runs' }: { readonly label?: string }) => (
+  <div className="rounded-xl border bg-surface p-4" role="status" aria-label={label}>
     {[0, 1].map((batch) => (
       <div key={batch} className="mb-5 last:mb-0">
         <Skeleton className="mb-3 h-5 w-56" />
@@ -102,4 +102,11 @@ export const ListSkeleton = () => (
       </div>
     ))}
   </div>
+);
+
+// A screen's place while its chunk loads.
+export const ScreenSkeleton = ({ label }: { readonly label: string }) => (
+  <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+    <ListSkeleton label={label} />
+  </main>
 );

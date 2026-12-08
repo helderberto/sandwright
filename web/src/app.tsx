@@ -1,8 +1,15 @@
+import { Suspense } from 'react';
+
 import { AnnounceContext } from '@/components/announce-context';
 import { DisplayContext } from '@/components/display-context';
-import { Header } from '@/components/header';
-import { PairDevice } from '@/components/pair-device';
-import { SettingsView } from '@/components/settings-view';
+import {
+  LazyHeader,
+  LazyPairDevice,
+  LazyPhonePage,
+  LazyRunsPage,
+  LazySettingsView,
+} from '@/lazy-pages';
+import { ScreenSkeleton } from '@/components/states';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useAnnouncement } from '@/hooks/use-announcement';
 import { useAttentionBadge } from '@/hooks/use-attention-badge';
@@ -22,8 +29,6 @@ import { useTheme } from '@/hooks/use-theme';
 import { attentionCount } from '@/lib/notify';
 import { readCsrfToken } from '@/lib/run-actions';
 import { isThisMachine } from '@/lib/this-machine';
-import { PhonePage } from '@/phone-page';
-import { RunsPage } from '@/runs-page';
 
 // What every page shares: the live runs, notifications and settings. The URL picks the page.
 export const App = () => {
@@ -56,47 +61,57 @@ export const App = () => {
       <TooltipProvider>
         <DisplayContext value={display.display}>
           {phone ? null : (
-            <Header
-              connection={connection}
-              notifications={notifications}
-              theme={theme}
-              pageSize={pageSize}
-              install={install}
-            />
+            <Suspense fallback={null}>
+              <LazyHeader
+                connection={connection}
+                notifications={notifications}
+                theme={theme}
+                pageSize={pageSize}
+                install={install}
+              />
+            </Suspense>
           )}
           {connection === 'unauthorized' ? (
-            <PairDevice
-              onPaired={() => {
-                window.location.replace('/');
-              }}
-            />
+            <Suspense fallback={<ScreenSkeleton label="Loading pairing" />}>
+              <LazyPairDevice
+                onPaired={() => {
+                  window.location.replace('/');
+                }}
+              />
+            </Suspense>
           ) : page === 'settings' ? (
-            <SettingsView
-              theme={theme}
-              live={live}
-              connection={connection}
-              receivedAt={receivedAt}
-              notifications={notifications}
-              pageSize={pageSize}
-              display={display}
-              health={health}
-              machine={rail.machine}
-              lan={readCsrfToken() === null || !isThisMachine()}
-              writeToken={isThisMachine() ? readCsrfToken() : null}
-              install={install}
-            />
+            <Suspense fallback={<ScreenSkeleton label="Loading settings" />}>
+              <LazySettingsView
+                theme={theme}
+                live={live}
+                connection={connection}
+                receivedAt={receivedAt}
+                notifications={notifications}
+                pageSize={pageSize}
+                display={display}
+                health={health}
+                machine={rail.machine}
+                lan={readCsrfToken() === null || !isThisMachine()}
+                writeToken={isThisMachine() ? readCsrfToken() : null}
+                install={install}
+              />
+            </Suspense>
           ) : phone ? (
-            <PhonePage runs={live.runs ?? []} connection={connection} />
+            <Suspense fallback={<ScreenSkeleton label="Loading runs" />}>
+              <LazyPhonePage runs={live.runs ?? []} connection={connection} />
+            </Suspense>
           ) : (
-            <RunsPage
-              live={live}
-              connection={connection}
-              health={health}
-              rail={rail}
-              theme={theme}
-              notifications={notifications}
-              pageSize={pageSize.size}
-            />
+            <Suspense fallback={<ScreenSkeleton label="Loading runs" />}>
+              <LazyRunsPage
+                live={live}
+                connection={connection}
+                health={health}
+                rail={rail}
+                theme={theme}
+                notifications={notifications}
+                pageSize={pageSize.size}
+              />
+            </Suspense>
           )}
         </DisplayContext>
       </TooltipProvider>

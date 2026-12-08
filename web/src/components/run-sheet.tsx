@@ -1,4 +1,5 @@
 import { GitPullRequestIcon } from 'lucide-react';
+import { Suspense } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -8,85 +9,17 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { useRunLog } from '@/hooks/use-run-log';
-import { useRunWork } from '@/hooks/use-run-work';
 import type { ActOnRun, ResolveRuns } from '@/lib/run-actions';
 import { repoName, runTitle } from '#/run-view';
 import { sentNotes } from '@/lib/sent-notes';
-import type { RunNote, RunRecord } from '@/lib/types';
+import type { RunRecord } from '@/lib/types';
 
-import { LogViewer } from './log-viewer';
-import { ResolvedBadge, ResolvedReason } from './resolved-badge';
-import { RunActionBar } from './run-action-bar';
-import { RunBatch } from './run-batch';
-import { RunDeviceHistory } from './run-device-history';
-import { RunChanges } from './run-changes';
-import { RunDetails } from './run-details';
-import { RunFailure } from './run-failure';
-import { RunAttempts } from './run-attempts';
-import { RunLinks, RunSubject } from './run-links';
-import { RunHandoff } from './run-handoff';
-import { RunNextNote } from './run-next-note';
-import { RunPasses } from './run-passes';
-import { RunProposal } from './run-proposal';
-import { RunResolve } from './run-resolve';
-import { RunReviews } from './run-reviews';
-import { RunTimeline } from './run-timeline';
-import { RunTries, SupersededBadge } from './run-tries';
-import { RunWork } from './run-work';
+import { LazyRunBody } from './lazy-screens';
+import { ResolvedBadge } from './resolved-badge';
+import { RunSubject } from './run-links';
+import { SupersededBadge } from './run-tries';
+import { ListSkeleton } from './states';
 import { StatusBadge } from './status-badge';
-
-const RunWorkSection = ({ run }: { readonly run: RunRecord }) => {
-  const work = useRunWork({ id: run.id, live: run.status === 'running' });
-  return <RunWork work={work} />;
-};
-
-const RunBody = ({
-  run,
-  runs,
-  notes,
-  now,
-  follow,
-  onFollowChange,
-  onResolve,
-  onAct,
-  onOpen,
-}: {
-  readonly run: RunRecord;
-  readonly runs: readonly RunRecord[];
-  readonly notes: readonly RunNote[];
-  readonly now: number;
-  readonly follow: boolean;
-  readonly onFollowChange: (follow: boolean) => void;
-  readonly onResolve: ResolveRuns | null;
-  readonly onAct: ActOnRun | null;
-  readonly onOpen: (id: string) => void;
-}) => {
-  const log = useRunLog({ id: run.id, live: run.status === 'running' });
-  return (
-    <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-4 pb-6 sm:px-6">
-      <RunActionBar run={run} onAct={onAct} />
-      <RunNextNote run={run} notes={notes} now={now} onAct={onAct} />
-      <RunFailure run={run} lines={log.lines ?? []} />
-      <RunResolve run={run} onResolve={onResolve} />
-      <ResolvedReason run={run} className="text-sm" />
-      <RunTries run={run} onOpen={onOpen} />
-      <RunAttempts run={run} runs={runs} now={now} onOpen={onOpen} />
-      <RunLinks run={run} />
-      <RunProposal run={run} />
-      <RunHandoff run={run} />
-      <RunWorkSection run={run} />
-      <RunChanges key={run.id} run={run} />
-      <RunBatch run={run} now={now} onOpen={onOpen} />
-      <RunDeviceHistory run={run} now={now} />
-      <RunDetails run={run} now={now} />
-      <RunTimeline run={run} now={now} />
-      <RunPasses run={run} now={now} />
-      <RunReviews run={run} />
-      <LogViewer run={run} log={log} follow={follow} onFollowChange={onFollowChange} />
-    </div>
-  );
-};
 
 export const RunSheet = ({
   run,
@@ -147,17 +80,25 @@ export const RunSheet = ({
             {repoName(run.repo)} · <RunSubject run={run} />
           </SheetDescription>
         </SheetHeader>
-        <RunBody
-          run={run}
-          runs={runs}
-          notes={sentNotes({ run, runs })}
-          now={now}
-          follow={follow}
-          onFollowChange={onFollowChange}
-          onResolve={onResolve}
-          onAct={onAct}
-          onOpen={onOpen}
-        />
+        <Suspense
+          fallback={
+            <div className="px-5 py-4 sm:px-6">
+              <ListSkeleton label="Loading the run" />
+            </div>
+          }
+        >
+          <LazyRunBody
+            run={run}
+            runs={runs}
+            notes={sentNotes({ run, runs })}
+            now={now}
+            follow={follow}
+            onFollowChange={onFollowChange}
+            onResolve={onResolve}
+            onAct={onAct}
+            onOpen={onOpen}
+          />
+        </Suspense>
       </SheetContent>
     )}
   </Sheet>
