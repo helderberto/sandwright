@@ -18,3 +18,4 @@ export { statusCommand } from './status-command.ts';
 export { statuslineCommand } from './statusline-command.ts';
 export { stopCommand } from './stop-command.ts';
 export { triageCommand } from './triage-command.ts';
+export { watchCommand } from './watch-command.ts';

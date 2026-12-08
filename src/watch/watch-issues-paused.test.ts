@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import type { Exec } from '#/exec';
 import { watchIssues } from './watch-issues.ts';
 import type { PickedIssue } from './types.ts';
@@ -14,7 +15,7 @@ const raw = (number: number) => ({
 describe('watchIssues, paused', () => {
   it('starts nothing new while paused, leaves the running one alone, and starts again once resumed', async () => {
     const controller = new AbortController();
-    const gh = vi.fn<Exec>(async () =>
+    const gh: Mock<Exec> = vi.fn<Exec>(async () =>
       JSON.stringify(gh.mock.calls.length === 1 ? [raw(1)] : [raw(1), raw(2)]),
     );
     const stopped = vi.fn();

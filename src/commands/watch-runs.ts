@@ -23,6 +23,7 @@ interface WatchInput {
   readonly onNextCheck?: (at: string) => void;
   readonly onQueue?: (queue: ReadyQueue) => void;
   readonly onCheck?: () => Promise<readonly number[]>;
+  readonly paused?: () => Promise<boolean>;
 }
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -167,6 +168,7 @@ export const watchRuns = async ({
     ...(watch.onNextCheck === undefined ? {} : { onNextCheck: watch.onNextCheck }),
     ...(watch.onQueue === undefined ? {} : { onQueue: watch.onQueue }),
     ...(watch.onCheck === undefined ? {} : { onCheck: watch.onCheck }),
+    ...(watch.paused === undefined ? {} : { paused: watch.paused }),
   });
   return results.filter((result): result is RunReport => !(result instanceof Error));
 };

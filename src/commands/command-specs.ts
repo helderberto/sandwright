@@ -143,6 +143,13 @@ export const COMMAND_SPECS: readonly CommandSpec[] = [
     example: 'sandwright resume --yes',
   },
   {
+    name: 'watch',
+    usage: 'sandwright watch [add <path> | rm <path> | --list]',
+    flags: ['add', 'rm', '--list'],
+    runIds: false,
+    example: 'sandwright watch add ~/code/app',
+  },
+  {
     name: 'service',
     usage: 'sandwright service install | uninstall',
     flags: ['install', 'uninstall'],
