@@ -9,7 +9,7 @@ vi.mock('@/hooks/use-runs');
 const at = (minute: number): string =>
   new Date(Date.UTC(2026, 0, 10, 10) + minute * 60_000).toISOString();
 
-const DONE = Array.from({ length: 120 }, (_, index) =>
+const DONE = Array.from({ length: 101 }, (_, index) =>
   makeRun({
     id: `d${index}`,
     batchId: 'batch-1',
@@ -58,14 +58,14 @@ describe('run pages', () => {
 
       expect(rows()).toHaveLength(51);
       expect(screen.getByText('oldest-running.md')).toBeInTheDocument();
-      expect(screen.getByText('task-119.md')).toBeInTheDocument();
-      expect(screen.queryByText('task-69.md')).not.toBeInTheDocument();
+      expect(screen.getByText('task-100.md')).toBeInTheDocument();
+      expect(screen.queryByText('task-50.md')).not.toBeInTheDocument();
     });
 
     it('still counts every run in the tabs', () => {
       render(<App />);
 
-      expect(screen.getByRole('tab', { name: /All/ })).toHaveTextContent('121');
+      expect(screen.getByRole('tab', { name: /All/ })).toHaveTextContent('102');
     });
 
     it('starts from the stored page size', () => {
@@ -84,7 +84,7 @@ describe('run pages', () => {
       expect(rows()).toHaveLength(101);
 
       fireEvent.click(screen.getByRole('button', { name: /Show more/ }));
-      expect(rows()).toHaveLength(121);
+      expect(rows()).toHaveLength(102);
       expect(screen.queryByRole('button', { name: /Show more/ })).not.toBeInTheDocument();
     });
 
@@ -100,7 +100,7 @@ describe('run pages', () => {
       ).toEqual(['50', '100', '200', '500']);
       fireEvent.click(within(group).getByRole('menuitemradio', { name: '200' }));
 
-      expect(rows()).toHaveLength(121);
+      expect(rows()).toHaveLength(102);
       expect(window.localStorage.getItem(PAGE_SIZE_KEY)).toBe('200');
     });
 
