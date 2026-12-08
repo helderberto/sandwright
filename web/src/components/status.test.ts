@@ -15,4 +15,11 @@ describe('Clay discipline', () => {
   it('colours the Needs you pill with the failed tokens', () => {
     expect(PILLS.attention.className).toContain('status-failed');
   });
+
+  it('shows a run the budget never started in the queued colours, with its own label', () => {
+    expect(STATUS_STYLES['not-started']).toMatchObject({
+      label: 'Not started',
+      text: 'text-status-queued',
+    });
+  });
 });

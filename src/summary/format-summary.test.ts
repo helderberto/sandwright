@@ -1,3 +1,4 @@
+import { NotStartedError } from '#/shared';
 import { formatSummary } from './format-summary.ts';
 
 describe('formatSummary', () => {
@@ -21,6 +22,24 @@ describe('formatSummary', () => {
       'done        a.md  sandwright/a-s1  3 commits',
       'incomplete  b.md  sandwright/b-s1  1 commit',
       'failed      c.md  sandwright/c-s1  agent crashed',
+    ]);
+  });
+
+  it('lists runs the budget never started after the others, apart from stopped ones', () => {
+    const lines = formatSummary([
+      {
+        job: { brief: '/w/a.md', branch: 'sandwright/a-s1', issue: null },
+        outcome: new NotStartedError(),
+      },
+      {
+        job: { brief: '/w/b.md', branch: 'sandwright/b-s1', issue: null },
+        outcome: new DOMException('The operation was aborted due to timeout', 'TimeoutError'),
+      },
+    ]);
+
+    expect(lines).toEqual([
+      expect.stringContaining("failed      b.md  sandwright/b-s1  The batch's time budget ran out"),
+      'not started  a.md  sandwright/a-s1  The budget ran out before it started. The next batch runs it',
     ]);
   });
 

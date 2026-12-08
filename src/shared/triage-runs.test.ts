@@ -106,4 +106,16 @@ describe('triageRuns', () => {
 
     expect(triageRuns({ runs }).get('a')).toMatchObject({ attention: false, supersededBy: null });
   });
+
+  it('never holds a not-started run in Needs attention, nor lets it hide the run before', () => {
+    const runs = [
+      issueRun('b', { status: 'not-started', queuedAt: '2026-12-07T19:00:00.000Z' }),
+      issueRun('a', { status: 'stopped', queuedAt: '2026-12-07T14:55:00.000Z' }),
+    ];
+
+    const triage = triageRuns({ runs });
+
+    expect(triage.get('b')?.attention).toBe(false);
+    expect(triage.get('a')?.attention).toBe(true);
+  });
 });

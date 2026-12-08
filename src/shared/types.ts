@@ -48,6 +48,8 @@ export interface CliArgs {
   readonly adoptAny: boolean;
   // Run issues named with --issues even when a blocker is still open.
   readonly ignoreBlockers: boolean;
+  // Start the batch without first running its checks on the base branch.
+  readonly skipPreflight: boolean;
 }
 
 export interface RunPlan extends RunDefaults {
