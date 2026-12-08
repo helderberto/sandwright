@@ -1,9 +1,10 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { loadMachineConfig, parseMachineConfig, type WatchedProject } from '#/config';
+import { loadMachineConfig, parseMachineConfig } from '#/config';
 import { formatProjects, parseWatchArgs, withoutProject, withProject } from '#/projects';
 import { MACHINE_PATHS } from './constants.ts';
+import { projectArgv } from './project-argv.ts';
 import { listedProjects, liveWatches, projectStatusesNow } from './machine-projects.ts';
 import { runBatch } from './run-command.ts';
 import { watchProjects } from './watch-projects.ts';
@@ -32,15 +33,6 @@ const writeRaw = async (raw: Readonly<Record<string, unknown>>) => {
   await mkdir(dirname(MACHINE_PATHS.configFile), { recursive: true });
   await writeFile(MACHINE_PATHS.configFile, `${JSON.stringify(raw, null, 2)}\n`);
 };
-
-const projectArgv = ({ repo, dailyBudgetMs, parallel }: WatchedProject) => [
-  '--issues',
-  '--watch',
-  '--repo',
-  repo,
-  ...(dailyBudgetMs === null ? [] : ['--daily-budget', `${Math.round(dailyBudgetMs / 1000)}s`]),
-  ...(parallel === null ? [] : ['--parallel', String(parallel)]),
-];
 
 // A repo another process already watches, such as one sandwright resume restarted, stays with it.
 const watchAll = async () => {

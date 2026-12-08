@@ -2,6 +2,7 @@
 
 ## Done
 
+- Tests for review findings: `project-argv.test.ts` (argv round-trips through parseRunArgs, budget as seconds accepted), `machine-projects.integration.test.ts` (~ expansion, paused/not watching), `watch-command.integration.test.ts` (add, rm, --list, refusals). projectArgv moved to `src/commands/project-argv.ts`.
 - Screenshot fixture test expects `projects: []` from `readMachine`.
 
 - `projects` in machine config (`src/config/parse-projects.ts`), refused in a project's config.
