@@ -5,6 +5,7 @@
 - `src/batch-queue/`: per-repo batch files (store), O_EXCL lock with stale takeover, `runQueue` loop (continue waits on detached pid), `updateDefault` (fetch + ff-only when default checked out), arg parsing, list formatting. Unit + integration tests.
 - `sandwright queue [add|rm|run]` in `src/commands/queue-command.ts` + `queue-runner-deps.ts`; CLI integration test. USAGE, command spec, docs/commands-and-runs.md "Queue batches", changes/212-added.md.
 
+- Review fixes: stale-lock takeover guarded by a `<lock>.takeover` lock (same takeQueueLock, recursive, so a stale takeover file is taken over too); race test in `queue-lock-race.integration.test.ts`. `runForeground` rejects on non-zero exit so runQueue logs the failure; `queue-runner-deps.test.ts` covers it and startContinue's failure paths.
 - Dashboard: `/api/machine` carries `batchQueues` (`readBatchQueues`); `web/src/components/batch-queues.tsx` renders them under the machine strip in the project sidebar.
 
 ## Next
