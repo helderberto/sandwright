@@ -271,9 +271,9 @@ flowchart LR
 - A header shows the agents running against `maxAgents`, and how many runs need you.
 - The projects pane, on the left, lists every project after **All projects**, with how many runs need you in each. Moving over it shows only that project's runs and counts.
 - The runs pane shows the chosen project's runs, newest batch first, on four tabs: All, Running, Finished and Needs attention. It opens on Needs attention when a run needs you, else on All. Each run shows a status mark, its short id, its title and its status. The marks differ per status, so they read without colour, with `NO_COLOR` too.
-- `enter` on a run opens it below the list: its status, branch and error.
+- `enter` on a run opens it below the list: its status and branch, the reason it stopped, the recommended next step, the findings of its last review, and its log. The log is folded into steps, Setup, Agent, Checks and Review, with each tool call on one line. Only the open run's log is read, again each second.
 - Under 100 columns, the projects pane hides, and `p` picks a project.
-- Text an agent wrote, such as an error, is shown with terminal control sequences removed, so it can't move the cursor or change the terminal.
+- Text an agent wrote, such as an error, a finding or a log line, is shown with terminal control sequences removed, so it can't move the cursor or change the terminal.
 - It reads the runs again every second, and keeps the selected run when others come and go.
 
 | Key | Does |
@@ -284,6 +284,8 @@ flowchart LR
 | `1`–`4` | All, Running, Finished, Needs attention |
 | `/` | Search by name, branch, repo, issue or short id. `enter` keeps it, `esc` clears it |
 | `p` | Pick a project, under 100 columns |
+| `f` | Follow the open run's log as it grows, or stop |
+| `u`/`d`, PgUp/PgDn | Scroll the log. Scrolling stops following, and the log stays put as it grows |
 | `esc` | Close the run, the picker or the help |
 | `?` | Show or hide the keys |
 | `q`, Ctrl-C | Quit |
