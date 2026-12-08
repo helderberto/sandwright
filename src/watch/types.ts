@@ -58,6 +58,8 @@ export interface WatchOptions<R> {
   // Runs at each check, before the ready issues are read. It warns of its own failures.
   // The issues it returns run elsewhere, such as a continued blocked run: none starts here.
   readonly onCheck?: () => Promise<readonly number[]>;
+  // Asked before each check: true starts nothing new until it turns false. It never rejects.
+  readonly paused?: () => Promise<boolean>;
   // Told the agent-ready issues each poll found, in run order, so the dashboard can show Up next.
   readonly onQueue?: (queue: ReadyQueue) => void;
 }

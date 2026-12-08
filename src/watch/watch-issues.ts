@@ -114,10 +114,12 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
       return [...state.results, ...rest.map(({ result }) => result)];
     }
     const now = new Date();
-    const paused =
+    const spent =
       dailyBudgetMs !== null && usedOn({ usage: state.usage, day: dayKey(now) }) >= dailyBudgetMs;
+    // Paused, the running ones go on: only new starts wait.
+    const paused = spent || ((await options.paused?.()) ?? false);
     const launched = paused ? state : await launchAll(state);
-    const ms = paused ? msUntilNextDay(now) : pollMs;
+    const ms = spent ? msUntilNextDay(now) : pollMs;
     options.onNextCheck?.(new Date(now.getTime() + ms).toISOString());
     const event = await nextEvent({ ms, running: launched.running });
     if (event === null) {
