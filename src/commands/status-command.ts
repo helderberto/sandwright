@@ -2,7 +2,7 @@ import { loadMachineConfig } from '#/config';
 import { DEFAULT_PORT } from '#/dashboard';
 import { readPauses } from '#/pause';
 import { readQueues } from '#/queue';
-import { readRunRecords } from '#/run-state';
+import { isProcessAlive, readRunRecords } from '#/run-state';
 import {
   formatStatusReport,
   isQuitKey,
@@ -11,9 +11,11 @@ import {
   readStatus,
   SCREEN,
   screenFrame,
+  statusMode,
   statusReport,
   watchStatus,
 } from '#/status';
+import { runStatusApp, type Snapshot, viewRuns } from '#/status-app';
 import { readUsage } from '#/usage';
 import { MACHINE_PATHS } from './constants.ts';
 import { useColor } from './use-color.ts';
@@ -117,11 +119,33 @@ const watchLive = async () => {
   return 0;
 };
 
-// A pipe or a terminal without a keyboard can't redraw or take q, so --watch gives it one table.
+const readSnapshot = async (): Promise<Snapshot> => {
+  const config = await loadMachineConfig(MACHINE_PATHS.configFile).catch(() => null);
+  const records = await readRunRecords({ dir: MACHINE_PATHS.runsDir });
+  return {
+    runs: viewRuns({ records, isAlive: isProcessAlive }),
+    maxAgents: config?.maxAgents ?? null,
+    now: Date.now(),
+  };
+};
+
+const interactive = () =>
+  runStatusApp({
+    read: readSnapshot,
+    color: useColor({ isTTY: process.stdout.isTTY, env: process.env }),
+    pollMs: POLL_MS,
+  });
+
+const MODES = {
+  interactive,
+  summary: () => printSummary({ json: false }),
+  json: () => printSummary({ json: true }),
+  live: watchLive,
+  table: printTable,
+} as const;
+
 export const statusCommand = async (argv: string[]) => {
-  const { json, watch } = parseStatusArgs(argv);
-  if (!watch) {
-    return printSummary({ json });
-  }
-  return process.stdout.isTTY && process.stdin.isTTY ? watchLive() : printTable();
+  const args = parseStatusArgs(argv);
+  const tty = { stdout: process.stdout.isTTY === true, stdin: process.stdin.isTTY === true };
+  return MODES[statusMode({ args, tty })]();
 };

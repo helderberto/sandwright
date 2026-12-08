@@ -54,6 +54,16 @@ describe('sandwright status', () => {
     expect(result.stdout).not.toContain(ESCAPE);
   });
 
+  it('prints the same plain text with --once', async ({ tempDir }) => {
+    await seed(tempDir);
+
+    const piped = sandwright({ home: tempDir, args: ['status'] });
+    const once = sandwright({ home: tempDir, args: ['status', '--once'] });
+
+    expect(once.status).toBe(0);
+    expect(once.stdout).toBe(piped.stdout);
+  });
+
   it('prints the same as JSON with --json', async ({ tempDir }) => {
     await seed(tempDir);
 

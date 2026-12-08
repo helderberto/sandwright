@@ -6,7 +6,7 @@ describe('commandHelp', () => {
   it('shows the command’s usage and an example', () => {
     expect(commandHelp('status')).toBe(
       [
-        'Usage: sandwright status [--json | --watch]',
+        'Usage: sandwright status [--once | --json | --watch]',
         '',
         'Example:',
         '  sandwright status --json',
