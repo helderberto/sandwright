@@ -46,3 +46,12 @@ export type Asker = (request: { job: Job; prompt: string }, signal: AbortSignal)
 // Merges base, such as origin/main, into a finished job's branch in a fresh sandbox, and runs its
 // checks. A conflict or a failed check gets one agent pass. Throws the reason when it still fails.
 export type Updater = (input: { job: Job; base: string }, signal: AbortSignal) => Promise<void>;
+
+export interface PreflightFailure {
+  readonly command: string;
+  readonly output: string;
+}
+
+// Runs the job's checks once on the base branch, in a fresh sandbox, before a batch starts.
+// Resolves to the first check that fails, or null when they all pass.
+export type Preflight = (job: Job, signal: AbortSignal) => Promise<PreflightFailure | null>;
