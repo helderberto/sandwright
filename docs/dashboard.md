@@ -37,7 +37,7 @@ It publishes a run only when you approve it over its reviewer. On this machine o
     | Stopped or interrupted | `sandwright continue <id>` |
 
   - **Actions**, the ones the run allows now, as `allowedActions` lists: **Stop** and **Stop batch** for a queued or running run, **Retry**, **Continue** with 10 more passes, **Discard**, and **Approve anyway** for an issue run whose review did not pass. Discard takes two steps: the first lists the commits that would be lost and deletes nothing, and **Discard for good** deletes the branch, any leftover worktree and the run record. Remote branches and pull requests are never touched.
-  - **For the next pass**, for a run that **Continue** allows: a note box. **Continue with note** does what `sandwright continue <id> --note "…"` does: it continues the run with 10 more passes, and the next pass reads the note once. It's not a chat. The note can't be empty or longer than 2000 characters. Below the heading are the notes already sent to the run and its earlier tries, oldest first. The box goes through the write guard, so a paired device's page hides it.
+  - **For the next pass**, for a run that **Continue** allows: a note box. **Continue with note** does what `sandwright continue <id> --note "…"` does: it continues the run with 10 more passes, and the next pass reads the note once. It's not a chat. The note can't be empty or longer than 2000 characters. Below the heading are the notes already sent to the run and its earlier tries, oldest first. The box goes through the write guard. A paired phone can send it too.
   - **Resolve**, for a run that needs attention, with an optional reason, such as `fixed in 0.10.1`. The run leaves Needs attention and keeps its branch, as with `sandwright resolve`.
   - **Copy for Claude** copies one block to paste into Claude Code: the run id, the task, the repo, the branch, the error, the failed check if any, the last 80 log lines, the log path and the suggested commands. Secrets are masked as in the logs.
   - **Attempts**: every run of its task, newest first, each with its outcome, time, commits and pull request. A click opens that run's drawer. For a superseded run, what replaced it. [Needs attention](#needs-attention) explains both.
@@ -53,9 +53,9 @@ It publishes a run only when you approve it over its reviewer. On this machine o
   - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read. A finished run has no Follow switch, and one with no log says "No log: the run failed before its agent started".
 - **Needs attention rows act in one click.** Each row's recommended step is a button: **Continue**, **Retry** or **Resolve**, whichever [its error's action](#what-an-error-means) leads to. A run with no error retries if it failed, and continues otherwise. The **⋯** menu beside it holds the run's other allowed actions. Continue, Retry and Resolve act at once. **Discard** asks to confirm, then deletes without listing the commits first. The run leaves the list as soon as its action starts. If the action fails, the run comes back with the reason under its button.
 - **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error's cause and action, the raw error behind **Details**. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Continue all** or **Retry all**, whichever the group's error recommends, **Resolve all** and **Discard all** act on every run of the group that allows it, after you confirm the count, as in "Retry 3 runs?". Continue all and Retry all list the runs in their confirm. Resolve all takes one optional reason. Discard all deletes without listing the commits first.
-- **Triage mode steps through Needs attention one run at a time.** Press `t` on Needs attention, or **Triage** above its list. Each run shows on one screen: why it stopped and the recommended step, the reviewer's findings, the last 20 log lines, the files changed, and a note for the next pass. `c` continues, with the note if you typed one, `r` retries, `e` resolves, and `x` discards after you confirm. `n` skips to the next run, and `p` goes back. Buttons do the same, and on a phone triage fills the screen. After each action the next run opens, with a counter such as "3 of 10". When none are left, it says so and offers to go back. `Esc` leaves. Without the write guard, as on a paired phone, triage shows the runs but no actions.
+- **Triage mode steps through Needs attention one run at a time.** Press `t` on Needs attention, or **Triage** above its list. Each run shows on one screen: why it stopped and the recommended step, the reviewer's findings, the last 20 log lines, the files changed, and a note for the next pass. `c` continues, with the note if you typed one, `r` retries, `e` resolves, and `x` discards after you confirm. `n` skips to the next run, and `p` goes back. Buttons do the same, and on a phone triage fills the screen. After each action the next run opens, with a counter such as "3 of 10". When none are left, it says so and offers to go back. `Esc` leaves. A paired device gets continue, retry and resolve, never discard. Without the write guard, triage shows the runs but no actions.
 - **Each action shows its result** in a toast at the bottom right. A refusal, such as resolving a run that's already resolved, shows its reason and stays until you dismiss it. A Resolve from a row's button offers **Undo** while its toast shows, for 5 seconds.
-- **All of these go through the write guard**, as the drawer's actions do, so a paired device's page hides them.
+- **All of these go through the write guard**, as the drawer's actions do. A paired device's page offers only continue, retry and resolve.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/screenshots/dashboard-drawer-dark.png">
@@ -175,7 +175,7 @@ Hover or focus a card to show its actions button. Right-clicking the card, or pr
 | **Stop batch** | stops the project's newest live batch after you confirm, as `sandwright stop --batch` does | while a batch runs |
 | **Resolve n stale runs** | resolves its runs that have needed attention for over 24 hours since they ended, after a confirm that lists them | when it has any |
 
-Stop batch and Resolve go through the write guard, as the run actions do, so a paired device's page hides them. You still start a batch from the terminal.
+Stop batch and Resolve go through the write guard, as the run actions do. A paired device can't stop a batch: its Stop batch answers that the dashboard refused. You still start a batch from the terminal.
 
 **Add a project**, at the foot of the rail, lists the steps to add another repo, each with a copy button: `cd <repo> && sandwright init`, then label its issues `agent-ready`, as in `gh issue edit <number> --add-label agent-ready`.
 
@@ -429,14 +429,38 @@ sandwright dashboard devices revoke iPhone   # end one device's session, by name
 
 Settings on the machine lists the same devices, with **Revoke**. Revoking ends that session at once, the open page's live updates included. The first time, macOS may ask whether to allow incoming connections for `node`.
 
-The layout fits a phone, down to 390 pixels wide: runs stack, and a run opens full width.
+Under 640 pixels wide, or on a touch screen, the dashboard switches to a layout for one thumb. [Act from your phone](#act-from-your-phone) describes it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/screenshots/dashboard-phone-dark.png">
   <img alt="The dashboard on a phone: the plan limit banner, the summary in two columns, the tabs, the Project menu and search, then the first batch's runs" src="./assets/screenshots/dashboard-phone-light.png" width="390">
 </picture>
 
-A paired device sees run names, branches and logs, over plain HTTP. It can't start, stop, publish or resolve a run: only this machine writes. Use `--lan` on a network you trust.
+A paired device sees run names, branches and logs, over plain HTTP. It can continue, retry, resolve and stop a run, and nothing else: discarding, starting batches and changing config stay on this machine. Use `--lan` on a network you trust.
+
+### Act from your phone
+
+Under 640 pixels wide, or on a touch screen, the dashboard uses a layout for one thumb:
+
+- **It opens on Needs you.** One run fills the screen: its status, its title, why it stopped in one line, and a counter such as "1 of 3". The recommended step is a large button at the bottom. **Skip** moves to the next run.
+- **Swipe a card right** for its recommended step, **left** to resolve it. The buttons below the card do the same.
+- **Each step waits 5 seconds** before it's sent. A toast says what's coming, such as "Continuing #41 Fix login.", with **Undo**. Undo cancels it, and the run comes back.
+- **Add a note** opens the note box with the keyboard up, so you can dictate. The note goes with **Continue**.
+- **A tab bar at the bottom** switches between **Needs you**, **Running** and **All**. Tap a run in a list to open it.
+- **Pull down** from the top to refresh. The header shows the live connection: Live, Reconnecting or Offline. The gear opens Settings.
+
+Every button is at least 44 pixels each way, and nothing needs hover.
+
+```mermaid
+flowchart LR
+    card[Run card] -->|swipe right or big button| held[Held 5 s, toast with Undo]
+    card -->|swipe left or Resolve| held
+    held -->|Undo| card
+    held -->|5 s pass| sent[POST with session cookie and CSRF header]
+    sent --> next[Next run]
+```
+
+The run's details list what each device did, such as "Continued from iPhone". A paired device can continue, retry, resolve and stop, but never discard: a slip of the thumb shouldn't cost work. Revoking the device stops its writes at once.
 
 ### Install it as an app
 
@@ -532,7 +556,7 @@ A `POST` must pass the write guard below. Any other method gets a 405.
 
 - **Local by default.** The server listens on `127.0.0.1` only, and answers only requests addressed to `localhost` or `127.0.0.1` on its port. A website that points its own name at your machine gets a 403.
 - **Writes behind a guard.** It publishes only a run you approve over its reviewer. It can stop, retry, continue, discard, resolve, unresolve and approve runs, through the same code as the commands, and only when each request passes every check:
-  - It's a `POST` from this machine: a loopback connection addressed to `localhost` or `127.0.0.1`. A paired device's writes answer 403, so its page has no action buttons.
+  - It's a `POST` from this machine: a loopback connection addressed to `localhost` or `127.0.0.1`. Or it comes from a device paired on the LAN, for continue, retry, resolve or stop only: [Paired devices](#paired-devices) lists its checks.
   - Its `Origin` is exactly `http://localhost:<port>` or `http://127.0.0.1:<port>`.
   - It carries the token made on each start, in the `X-Sandwright-CSRF` header. The server puts the token in the page it sends, so only the dashboard's own page knows it. After a restart, reload the page.
   - Its body is JSON, at most 4 KiB, with only the keys the action takes.
@@ -562,7 +586,19 @@ sequenceDiagram
   - Pairing takes JSON only, so another site's form can't post a code. Opening a window, listing and revoking devices are this machine's alone, behind the write guard.
   - Codes, session tokens and their hashes never reach a log, a run record or MCP.
 
-The session cookie travels in plain HTTP, so someone reading traffic on the same network could copy it. That's why a paired device can't write. [ADR 0016](./adr/0016-device-sessions-and-pairing.md) explains pairing and device sessions, [ADR 0009](./adr/0009-dashboard-lan-mode.md) the LAN trade-off, [ADR 0008](./adr/0008-local-dashboard-server.md) why the dashboard is a separate local server, and [ADR 0014](./adr/0014-dashboard-write-guard.md) the write guard.
+#### Paired devices
+
+A device paired on the LAN may continue, retry, resolve and stop a run ([ADR 0017](./adr/0017-paired-devices-can-act.md)). Each write passes these checks:
+
+- Its session cookie belongs to a device paired on the LAN, read again on each request. A revoked or expired device gets a 401. A session from remote access stays read-only.
+- The action is one of the four. Discard, unresolve, approve, stopping a batch and anything else answer 403.
+- Its `Origin` is exactly the address the page came from, `http://<host>:<port>`.
+- It carries the device's own token in `X-Sandwright-CSRF`. The server derives it from the per-start token and the device's id, and puts it in the page only for a request with that device's session. Another device's token doesn't work, and a restart makes new ones.
+- Its body is JSON, as for this machine. Then the same action code runs.
+
+`/api/runs` offers a device only the actions it may take. Each action that goes through is kept in `device-actions.json`, beside `devices.json`, with the run, the action, the device's name and the time. The latest 500 are kept. Run records get rewritten while a run works, so this list lives apart.
+
+The session cookie travels in plain HTTP, so someone reading traffic on the same network could copy it. That's why a paired device can take only four small actions, each recorded with its name. [ADR 0016](./adr/0016-device-sessions-and-pairing.md) explains pairing and device sessions, [ADR 0009](./adr/0009-dashboard-lan-mode.md) the LAN trade-off, [ADR 0008](./adr/0008-local-dashboard-server.md) why the dashboard is a separate local server, [ADR 0014](./adr/0014-dashboard-write-guard.md) the write guard, and [ADR 0017](./adr/0017-paired-devices-can-act.md) what a paired device may do.
 
 ## Work on it
 
