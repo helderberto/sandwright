@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-08
+
+### Changed
+
+- When `--budget` runs out, runs still waiting for a slot no longer start and end as **not started**, not as stopped: their issues stay ready, and the next batch runs them as new. A run already working gets up to 15 minutes more to finish its pass, then stops and keeps its branch. The summary lists runs that didn't start apart from runs that were stopped. See [The budget](./docs/commands-and-runs.md#the-budget).
+
 ## [0.33.0] - 2026-12-08
 
 ### Added
@@ -390,7 +396,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.33.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.34.0...HEAD
+[0.34.0]: https://github.com/helderberto/sandwright/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/helderberto/sandwright/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/helderberto/sandwright/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/helderberto/sandwright/compare/v0.30.0...v0.31.0
