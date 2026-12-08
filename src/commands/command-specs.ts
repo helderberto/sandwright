@@ -38,6 +38,7 @@ export const COMMAND_SPECS: readonly CommandSpec[] = [
       '--triage',
       '--adopt-any',
       '--ignore-blockers',
+      '--skip-preflight',
     ],
     runIds: false,
     example: 'sandwright run --issues 42 43 --budget 1h',
