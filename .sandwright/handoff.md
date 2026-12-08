@@ -9,6 +9,7 @@
 - Dashboard status style for `not-started` (queued colours, TimerOff icon).
 - Docs: `docs/commands-and-runs.md#the-budget`; `changes/66-changed.md`.
 - `web/src/app-pages.test.tsx` timed out in full `npm test` (host load avg 180-270). Interactions now use `fireEvent` (userEvent clicks/typing took 1-3s on 100+ rows); fixture is 101 finished runs, not 120.
+- AC3 (`--issues` ready again): readiness is the `agent-ready` label, not run records. Tests: `publish-reports-not-started.test.ts` (no PR, no label edit), `create-notes-not-started.test.ts` (no comment, no blocked label). Notes no longer post a "running" comment for a not-started record.
 
 ## Next
 
@@ -20,6 +21,7 @@
 - Grace enforced at run level, not per pass: the runner keeps going up to 15 min, may start another pass. Avoided plumbing a wind-down signal into `run-with-checks`.
 - Changelog entry in `changes/`, per AGENTS.md, not `CHANGELOG.md`.
 - Landing (updater) now only stops on Ctrl-C, not the budget.
+- AC3 tests sit where a run could touch the issue (publish, notes), not in `fetchQueue`: it reads labels only.
 
 ## Tried and dropped
 
