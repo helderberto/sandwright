@@ -11,3 +11,6 @@ export const TAB_LABELS: Readonly<Record<StatusTab, string>> = {
   finished: 'Finished',
   attention: 'Needs attention',
 };
+
+// The run rows shown at once. The list scrolls to keep the selected run in view.
+export const RUN_ROWS = 15;
