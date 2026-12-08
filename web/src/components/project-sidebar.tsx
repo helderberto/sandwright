@@ -5,6 +5,7 @@ import { groupProjects, projectsFrom, railTotals, type ProjectGroup } from '@/li
 import { useMediaQuery } from '@/hooks/use-media-query';
 import type { Rail } from '@/hooks/use-rail';
 import type { RunRecord } from '@/lib/types';
+import { readCsrfToken } from '@/lib/run-actions';
 import type { ViewState } from '@/lib/view-state';
 import { cn } from '@/lib/utils';
 
@@ -12,6 +13,7 @@ import { AddProject } from './add-project';
 import { MachineStrip } from './machine-strip';
 import type { RailActions } from './project-actions';
 import { ProjectCard, RAIL_LINK } from './project-card';
+import { WatchedProjects } from './watched-projects';
 
 export const WIDE_QUERY = '(min-width: 768px)';
 
@@ -187,6 +189,9 @@ export const ProjectSidebar = ({
             <GroupList group={group} rail={rail} />
           </Section>
         ),
+      )}
+      {collapsed || machine.projects.length === 0 ? null : (
+        <WatchedProjects projects={machine.projects} token={readCsrfToken()} />
       )}
       {collapsed ? null : <AddProject hasProjects={projects.length > 0} />}
     </nav>
