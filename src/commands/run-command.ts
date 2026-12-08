@@ -3,7 +3,6 @@ import { newBatch, trackBatch } from '#/batches';
 import { catchingUp, findStalePulls } from '#/catch-up';
 import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
 import { checkCopyPaths, findBriefs, loadConfig, resolveBudget, resolvePlan } from '#/config';
-import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
 import { createNotes } from '#/notes';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
@@ -19,6 +18,7 @@ import { batchSummary } from './batch-summary.ts';
 import { checkAdopted } from './check-adopted.ts';
 import { carriedJobs } from './earlier-for.ts';
 import { failedCount } from './failed-count.ts';
+import { hostTools } from './host-tools.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
 import { namedIssues } from './named-issues.ts';
@@ -42,10 +42,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
   const budget = resolveBudget({ cli, ...config });
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
-  const tools = {
-    gh: createExec({ bin: 'gh', cwd: plan.repo }),
-    git: createHostGit(plan.repo),
-  };
+  const tools = hostTools(plan.repo);
   const runner = checkAdopted({ runner: createSandcastleRunner(secrets), git: tools.git });
   const stamp = batchStamp(new Date());
   enterSandboxEnv(plan);
