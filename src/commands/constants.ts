@@ -207,6 +207,9 @@ export const MACHINE_PATHS = {
   pairingFile: join(home, '.local', 'state', 'sandwright', 'pairing.json'),
 } as const;
 
+// A run the budget catches mid-pass may finish it for this long, then stops and keeps its branch.
+export const BUDGET_GRACE_MS = 15 * 60 * 1000;
+
 // How often --watch checks GitHub for ready issues, without --poll.
 export const DEFAULT_POLL_MS = 5 * 60 * 1000;
 
