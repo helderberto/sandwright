@@ -12,7 +12,7 @@
 
 ## Next
 
-- Rerun `npm test` when the host is less loaded. If app-pages still times out, the cost is RunRow render in jsdom (tooltips, copy buttons, badges per row), not queries.
+- Nothing required; full `npm test` passed after the fix. If app-pages times out again under host load, the cost is RunRow render in jsdom (tooltips, copy buttons, badges per row), not queries.
 
 ## Decisions
 
