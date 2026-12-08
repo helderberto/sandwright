@@ -1,10 +1,10 @@
-import { SearchXIcon, ServerOffIcon } from 'lucide-react';
+import { ServerOffIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import mark from '@/assets/mark.svg';
-import markDark from '@/assets/mark-dark.svg';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+
+import { EmptyPanel } from './empty-panel';
 
 const Panel = ({ children }: { readonly children: ReactNode }) => (
   <div className="flex flex-col items-center rounded-xl border border-dashed bg-surface/60 px-6 py-14 text-center animate-in fade-in-0 duration-500">
@@ -19,30 +19,26 @@ const Command = ({ children }: { readonly children: string }) => (
 );
 
 export const EmptyState = () => (
-  <Panel>
-    <img src={mark} alt="" className="size-14 dark:hidden" width={56} height={56} />
-    <img src={markDark} alt="" className="hidden size-14 dark:block" width={56} height={56} />
-    <h2 className="mt-5 text-lg font-semibold">No runs yet</h2>
-    <p className="mt-2 max-w-md text-sm text-pretty text-muted-foreground">
-      Each run is a Claude Code agent working on its own branch. Start a batch from a repo with your
-      briefs or GitHub issues and it shows up here as it goes.
-    </p>
-    <div className="mt-5 flex flex-wrap justify-center gap-2">
-      <Command>sandwright run</Command>
-      <Command>sandwright run --issues</Command>
-    </div>
-  </Panel>
+  <EmptyPanel heading="No runs yet">
+    Start a batch from a repo with <Command>sandwright run --issues</Command>.
+  </EmptyPanel>
+);
+
+export const NothingNeedsYou = () => (
+  <EmptyPanel heading="Nothing needs you">Every run landed or is still working.</EmptyPanel>
 );
 
 export const NoMatches = ({ onReset }: { readonly onReset: () => void }) => (
-  <Panel>
-    <SearchXIcon className="size-8 text-muted-foreground" aria-hidden="true" />
-    <h2 className="mt-4 text-base font-semibold">No runs match</h2>
-    <p className="mt-1.5 text-sm text-muted-foreground">Try another status or search.</p>
-    <Button variant="outline" size="sm" className="mt-4" onClick={onReset}>
-      Clear filters
-    </Button>
-  </Panel>
+  <EmptyPanel
+    heading="No runs match"
+    action={
+      <Button variant="outline" size="sm" onClick={onReset}>
+        Clear search and filters
+      </Button>
+    }
+  >
+    Try another status or search.
+  </EmptyPanel>
 );
 
 export const NoProjectRuns = ({
@@ -54,22 +50,24 @@ export const NoProjectRuns = ({
   readonly allHref: string;
   readonly onAll: () => void;
 }) => (
-  <Panel>
-    <SearchXIcon className="size-8 text-muted-foreground" aria-hidden="true" />
-    <h2 className="mt-4 text-base font-semibold">No runs in {name}</h2>
-    <p className="mt-1.5 text-sm text-muted-foreground">It has no runs from the last seven days.</p>
-    <Button asChild variant="outline" size="sm" className="mt-4">
-      <a
-        href={allHref}
-        onClick={(event) => {
-          event.preventDefault();
-          onAll();
-        }}
-      >
-        All projects
-      </a>
-    </Button>
-  </Panel>
+  <EmptyPanel
+    heading={`No runs in ${name}`}
+    action={
+      <Button asChild variant="outline" size="sm">
+        <a
+          href={allHref}
+          onClick={(event) => {
+            event.preventDefault();
+            onAll();
+          }}
+        >
+          All projects
+        </a>
+      </Button>
+    }
+  >
+    It has no runs from the last seven days.
+  </EmptyPanel>
 );
 
 export const ErrorState = () => (

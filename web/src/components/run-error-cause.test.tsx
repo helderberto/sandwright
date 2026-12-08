@@ -17,6 +17,15 @@ describe('RunErrorCause', () => {
     expect(screen.getByText(idle)).not.toBeVisible();
   });
 
+  it('sets the next step in foreground weight with an arrow, not Clay', () => {
+    render(<RunErrorCause run={makeRun({ status: 'failed', error: idle })} />);
+
+    const line = screen.getByText(/^Next:/).closest('p');
+    expect(line?.className).toContain('font-medium');
+    expect(line?.className).not.toMatch(/primary|clay|running/);
+    expect(line?.querySelector('svg')).not.toBeNull();
+  });
+
   it('shows the raw error behind Details', async () => {
     const { user } = render(<RunErrorCause run={makeRun({ status: 'failed', error: idle })} />);
 

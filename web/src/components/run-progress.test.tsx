@@ -14,6 +14,13 @@ describe('RunProgress', () => {
     expect(screen.getByText('Setting up')).toBeDefined();
   });
 
+  it('keeps the progress line off Clay', () => {
+    render(<RunProgress run={{ ...running, phase: 'setup' }} now={now} />);
+
+    expect(screen.getByText('Setting up').parentElement?.className).toContain('text-foreground');
+    expect(screen.getByText('Setting up').parentElement?.className).not.toContain('status-running');
+  });
+
   it('warns past half the idle limit, in words as well as colour', () => {
     render(
       <RunProgress

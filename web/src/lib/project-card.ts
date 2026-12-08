@@ -158,14 +158,12 @@ export const cardOf = ({
 
 // Theme tokens only, so every palette, High contrast included, colours the badges.
 export const BADGE_COLORS = [
-  'bg-status-running/15 text-status-running',
   'bg-status-done/15 text-status-done',
   'bg-status-incomplete/15 text-status-incomplete',
   'bg-status-failed/15 text-status-failed',
   'bg-status-stopped/15 text-status-stopped',
   'bg-status-interrupted/15 text-status-interrupted',
   'bg-status-queued/15 text-status-queued',
-  'bg-primary/15 text-primary',
 ] as const;
 
 const hash = (text: string): number =>

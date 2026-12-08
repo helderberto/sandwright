@@ -1,3 +1,5 @@
+import { ArrowRightIcon } from 'lucide-react';
+
 import { explainError } from '#/shared';
 
 import type { RunRecord } from '@/lib/types';
@@ -14,9 +16,11 @@ export const RunErrorCause = ({ run }: { readonly run: RunRecord }) => {
       {cause.explanation === null ? null : (
         <p className="text-foreground/80">{cause.explanation}</p>
       )}
-      <p>
-        <span className="font-medium">Next: </span>
-        <span>{cause.action}</span>
+      <p className="flex items-start gap-1.5 font-medium">
+        <ArrowRightIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+        <span>
+          Next: <span>{cause.action}</span>
+        </span>
       </p>
       {cause.explanation === null ? null : (
         <details className="text-xs">

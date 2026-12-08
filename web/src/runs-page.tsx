@@ -150,6 +150,7 @@ export const RunsPage = (props: RunsPageProps) => {
                   >
                     <RunsPanel
                       runs={runs}
+                      view={view}
                       pages={pages}
                       now={now}
                       cursorId={cursorOrRun}

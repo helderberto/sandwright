@@ -16,7 +16,7 @@ export const NotifyPrompt = ({ settings }: { readonly settings: NotificationSett
       aria-label="Notifications"
       className="flex items-center gap-3 rounded-xl border bg-surface py-2.5 pr-2.5 pl-4 text-sm animate-in fade-in-0 slide-in-from-top-1 duration-300"
     >
-      <BellRingIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+      <BellRingIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <p className="min-w-0 flex-1 text-pretty">
         Get notified when runs finish or need attention
         {hint === null ? null : <span className="block text-xs text-muted-foreground">{hint}</span>}

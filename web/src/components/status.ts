@@ -25,9 +25,9 @@ export const STATUS_STYLES: Readonly<Record<RunStatus, StatusStyle>> = {
   running: {
     label: 'Running',
     icon: null,
-    text: 'text-status-running',
+    text: 'text-foreground',
     dot: 'bg-status-running-dot',
-    tint: 'bg-status-running/10 border-status-running/25',
+    tint: 'bg-muted border-border',
   },
   queued: {
     label: 'Queued',
