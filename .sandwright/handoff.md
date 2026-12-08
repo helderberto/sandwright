@@ -31,7 +31,7 @@
 
 ## Open questions
 
-- `web/src/app-pages.test.tsx` times out near 5s on a loaded host (load avg ~200), on main too. Not touched.
+- `web/src/app-pages.test.tsx` and `app-triage-mode-actions.test.tsx` time out at 5s on this host (load avg ~205). Verified: main's `web/` fails the same (3 timeouts in app-pages). Host load, not this branch. Not touched: raising timeouts would weaken the check.
 
 - A project removed from `projects` keeps being resumed by `resume --yes` if its watch was cut short.
 - The rail hides itself with fewer than two projects with runs, so the Watch section hides too then.
