@@ -74,8 +74,18 @@ describe('dashboard server', () => {
 
     expect(JSON.parse(reply.body)).toEqual({
       runs: [
-        { ...newer, allowedActions: ['retry', 'discard'], triage: expect.any(Object) },
-        { ...older, allowedActions: ['retry', 'discard'], triage: expect.any(Object) },
+        {
+          ...newer,
+          allowedActions: ['retry', 'discard'],
+          triage: expect.any(Object),
+          deviceActions: [],
+        },
+        {
+          ...older,
+          allowedActions: ['retry', 'discard'],
+          triage: expect.any(Object),
+          deviceActions: [],
+        },
       ],
     });
   });

@@ -42,6 +42,8 @@ export const RUN_STATUS = {
   failed: 'failed',
   stopped: 'stopped',
   interrupted: 'interrupted',
+  // The batch's budget ran out before it started. Its task is ready for the next batch.
+  notStarted: 'not-started',
 } as const;
 
 // What started a run. Records written before origins have none.

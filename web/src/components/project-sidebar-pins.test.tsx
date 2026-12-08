@@ -45,6 +45,7 @@ const renderSidebar = (pins: readonly string[]) => {
             usage: null,
             queues: [],
             projects: [],
+            batchQueues: [],
           },
           readyIssues: {},
           collapsed: false,

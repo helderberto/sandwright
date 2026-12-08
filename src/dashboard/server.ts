@@ -1,14 +1,14 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { allowedActions, createActionDeps, type ActionDeps } from '#/actions';
-import { isProcessAlive, readRunRecords, runsSignature } from '#/run-state';
-import { createRedact, redactRecord, triageRuns } from '#/shared';
-import { checkSession, type DeviceFiles } from '#/devices';
+import { createActionDeps, type ActionDeps } from '#/actions';
+import { runsSignature } from '#/run-state';
+import { checkSession, recordDeviceAction, type DeviceAction, type DeviceFiles } from '#/devices';
 import { generateToken } from './auth.ts';
 import { BIND_HOST, LAN_BIND_HOST, PING_MS, POLL_MS, SECURITY_HEADERS } from './constants.ts';
 import { streamRuns } from './events.ts';
 import { health } from './health.ts';
 import { NO_MACHINE_STATE, type MachineState } from './machine-state.ts';
+import { readMaskedRuns } from './read-masked-runs.ts';
 import { isLocal, remoteRule } from './remote-access.ts';
 import { serveDeviceRoute } from './serve-device-route.ts';
 import { serveLog } from './serve-log.ts';
@@ -18,6 +18,8 @@ import { serveWork } from './serve-work.ts';
 import { serveProjectWrite } from './serve-project-write.ts';
 import { serveWrite } from './serve-write.ts';
 import { isAllowedHost, routeRequest } from './route.ts';
+import { writeContext } from './write-context.ts';
+import { pageCsrf } from './device-guard.ts';
 import { sendError, sendJson } from './respond.ts';
 import { sessionSignal } from './session-signal.ts';
 import { isWorkerScript } from './static-file.ts';
@@ -44,21 +46,6 @@ export interface DashboardOptions {
   // Opens the pull request of a run you approve over its reviewer.
   readonly publishRun?: ActionDeps['publishRun'];
 }
-
-const noSecrets = () => [];
-
-// Every record masked before it leaves: token shapes, and the secret values of its repo.
-const readMaskedRuns = async (options: DashboardOptions) => {
-  const records = await readRunRecords({ dir: options.runsDir });
-  const readSecrets = options.readSecrets ?? noSecrets;
-  const redact = createRedact(readSecrets([...new Set(records.map(({ repo }) => repo))]));
-  const triage = triageRuns({ runs: records });
-  return records.map((record) => ({
-    ...redactRecord({ record, redact }),
-    allowedActions: allowedActions(record, isProcessAlive),
-    triage: triage.get(record.id),
-  }));
-};
 
 export interface Dashboard {
   readonly port: number;
@@ -91,18 +78,20 @@ const handle = async ({
   const local =
     lan === null ||
     isLocal({ remoteAddress: req.socket.remoteAddress, host: req.headers.host, port });
-  // Another device never writes, and says so before asking for its session.
+  // Another device writes only as a paired device, and says so before asking for its session.
   const rule = local ? 'open' : remoteRule(route.kind);
   if (rule === 'forbidden') {
     return sendError({ res, status: 403 });
   }
-  const session = () =>
-    lan === null ||
-    checkSession({ files: lan.devices, cookie: req.headers.cookie, now: now() }) !== null;
+  const findDevice = () =>
+    lan === null
+      ? null
+      : checkSession({ files: lan.devices, cookie: req.headers.cookie, now: now() });
+  const session = () => lan === null || findDevice() !== null;
   if (rule === 'session' && !session()) {
     return sendJson({ res, status: 401, body: { error: 'Unauthorized' } });
   }
-  const readRuns = () => readMaskedRuns(options);
+  const readRuns = () => readMaskedRuns({ options, device: !local });
   switch (route.kind) {
     case 'health':
       return sendJson({ res, status: 200, body: await health(options) });
@@ -153,12 +142,16 @@ const handle = async ({
         res,
         distDir: options.distDir,
         pathname: route.pathname,
-        csrfToken: local ? csrfToken : null,
+        csrfToken: local ? csrfToken : pageCsrf({ device: findDevice(), csrfToken }),
       });
     case 'action': {
       const { runsDir, controlDir, logsDir, publishRun } = options;
       const deps = createActionDeps({ runsDir, controlDir, logsDir, publishRun });
-      const context = { port, csrfToken, lan: !local, deps };
+      const device = local ? null : findDevice();
+      const record = (entry: DeviceAction) =>
+        lan !== null && recordDeviceAction({ files: lan.devices, entry });
+      const info = { headers: req.headers, route, port, csrfToken, device };
+      const context = writeContext(info, { deps, now, record });
       return serveWrite({ req, res, route, context });
     }
     case 'projectAction': {

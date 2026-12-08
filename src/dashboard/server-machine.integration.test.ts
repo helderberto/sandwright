@@ -38,6 +38,7 @@ describe('dashboard machine', () => {
       usage: null,
       queues: [],
       projects: [],
+      batchQueues: [],
     });
   });
 
@@ -60,6 +61,7 @@ describe('dashboard machine', () => {
       },
       queues: [],
       projects: [],
+      batchQueues: [],
     };
     const port = await start(tempDir, { readMachine: async () => state });
 

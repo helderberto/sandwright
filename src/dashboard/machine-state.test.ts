@@ -1,5 +1,6 @@
 import { projectId } from '#/projects';
 import { newBatch, type BatchFile } from '#/batches';
+import type { BatchQueue } from '#/batch-queue';
 import type { IssueQueue } from '#/queue';
 import { machineState } from './machine-state.ts';
 
@@ -33,6 +34,19 @@ const queue: IssueQueue = {
   blocked: [],
 };
 
+const batchQueue: BatchQueue = {
+  repo: '/home/me/app',
+  runner: 4242,
+  batches: [
+    {
+      id: 'a1b2c3',
+      repo: '/home/me/app',
+      argv: ['run', '--pr', '7'],
+      addedAt: '2026-12-07T09:00:00.000Z',
+    },
+  ],
+};
+
 describe('machineState', () => {
   it('gives the agent cap, the run defaults, each live watch with its next check, the plan usage and the queues', () => {
     const defaults = { parallel: 3, model: 'claude-opus-5-5' };
@@ -44,6 +58,7 @@ describe('machineState', () => {
         isAlive: alive,
         usage,
         queues: [queue],
+        batchQueues: [batchQueue],
       }),
     ).toEqual({
       maxAgents: 4,
@@ -59,6 +74,7 @@ describe('machineState', () => {
       usage,
       queues: [queue],
       projects: [],
+      batchQueues: [batchQueue],
     });
   });
 
@@ -74,6 +90,7 @@ describe('machineState', () => {
         usage: null,
         queues: [],
         projects: [project],
+        batchQueues: [],
       }).projects,
     ).toEqual([{ ...project, id: projectId('/me/app') }]);
   });
@@ -90,6 +107,7 @@ describe('machineState', () => {
         isAlive: alive,
         usage: null,
         queues: [],
+        batchQueues: [],
       }).watches[0],
     ).toMatchObject({ repo: '/home/me/app/api', dailyBudgetMs: 2 * 60 * 60 * 1000 });
   });
@@ -104,6 +122,7 @@ describe('machineState', () => {
         isAlive: alive,
         usage: null,
         queues: [],
+        batchQueues: [],
       }).watches[0],
     ).toMatchObject({ dailyBudgetMs: 2 * 60 * 60 * 1000 });
   });
@@ -118,6 +137,7 @@ describe('machineState', () => {
         isAlive: alive,
         usage: null,
         queues: [],
+        batchQueues: [],
       }).watches[0],
     ).toMatchObject({ repo: '/home/me/app', dailyBudgetMs: null });
   });
@@ -135,6 +155,7 @@ describe('machineState', () => {
         isAlive: alive,
         usage: null,
         queues: [],
+        batchQueues: [],
       }).watches,
     ).toEqual([]);
   });
@@ -149,6 +170,7 @@ describe('machineState', () => {
         isAlive,
         usage: null,
         queues: [],
+        batchQueues: [],
       }).watches,
     ).toEqual([]);
     expect(isAlive).toHaveBeenCalledWith(4242);

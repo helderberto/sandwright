@@ -1,8 +1,9 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { Skill } from '#/skill';
-import { fakeMcpDeps, fakeRun } from '#/test-support';
+import { fakeMcpActions, fakeMcpDeps, fakeRun } from '#/test-support';
 import { createMcpServer } from './server.ts';
+import type { McpActions } from './types.ts';
 
 const record = fakeRun({ status: 'failed', error: 'Budget exceeded' });
 
@@ -21,9 +22,9 @@ const deps = fakeMcpDeps({
   readLog: async () => ['last line'],
 });
 
-const connect = async () => {
+const connect = async (actions: McpActions | null = null) => {
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-  const server = createMcpServer({ deps, version: '1.2.3', skill });
+  const server = createMcpServer({ deps, version: '1.2.3', skill, actions });
   const client = new Client({ name: 'test', version: '0.0.0' });
   await Promise.all([server.connect(serverSide), client.connect(clientSide)]);
   return { client, close: () => client.close() };
@@ -38,7 +39,7 @@ describe('createMcpServer', () => {
     await close();
   });
 
-  it('lists five read-only tools that reach nothing outside the machine', async () => {
+  it('lists only five read-only tools without actions', async () => {
     const { client, close } = await connect();
 
     const { tools } = await client.listTools();
@@ -107,6 +108,53 @@ describe('createMcpServer', () => {
     const result = await client.callTool({ name: 'list_runs', arguments: { limit: 1000 } });
 
     expect(result.isError).toBe(true);
+    await close();
+  });
+});
+
+describe('createMcpServer with actions allowed', () => {
+  it('adds write tools, each marked for the client to confirm', async () => {
+    const { client, close } = await connect(fakeMcpActions());
+
+    const { tools } = await client.listTools();
+    const writes = tools.filter((tool) => tool.annotations?.readOnlyHint === false);
+
+    expect(writes.map(({ name, annotations }) => [name, annotations?.destructiveHint])).toEqual([
+      ['stop_run', true],
+      ['stop_batch', true],
+      ['retry_run', false],
+      ['continue_run', false],
+      ['discard_run', true],
+    ]);
+    expect(tools).toHaveLength(10);
+    await close();
+  });
+
+  it("answers a write tool with the action's refusal, not an error", async () => {
+    const reason = 'It already ended: done. Nothing to stop.';
+    const { client, close } = await connect(
+      fakeMcpActions({ stopRun: async () => ({ ok: false, reason }) }),
+    );
+
+    const result = await client.callTool({ name: 'stop_run', arguments: { id: record.id } });
+
+    expect(result.isError).toBeFalsy();
+    expect(result.structuredContent).toEqual({ ok: false, reason });
+    await close();
+  });
+
+  it('only previews a discard unless confirm is true', async () => {
+    const discardRun = vi.fn<McpActions['discardRun']>(async () => ({
+      ok: true,
+      applied: false,
+      commits: [],
+      message: 'Would delete.',
+    }));
+    const { client, close } = await connect(fakeMcpActions({ discardRun }));
+
+    await client.callTool({ name: 'discard_run', arguments: { id: record.id } });
+
+    expect(discardRun).toHaveBeenCalledWith({ runId: record.id, confirm: false });
     await close();
   });
 });

@@ -134,7 +134,7 @@ const runPull = ({
     context: { ...context, runner: catchingUp({ runner: context.runner, stale: [pick.stale] }) },
   });
 
-// One ongoing batch: each ready issue runs as it's found, until the signal aborts.
+// One ongoing batch: each ready issue runs as it's found, until the signal or the budget aborts.
 export const watchRuns = async ({
   watch,
   context,
@@ -162,7 +162,10 @@ export const watchRuns = async ({
     limit: watch.plan.parallel,
     pollMs: watch.pollMs,
     dailyBudgetMs: watch.dailyBudgetMs,
-    signal: context.signal,
+    signal:
+      context.budget === undefined
+        ? context.signal
+        : AbortSignal.any([context.signal, context.budget]),
     warn: watch.warn,
     ...(watch.sleep === undefined ? {} : { sleep: watch.sleep }),
     ...(watch.onNextCheck === undefined ? {} : { onNextCheck: watch.onNextCheck }),

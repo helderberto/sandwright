@@ -21,6 +21,7 @@ export const liveWatches = async () =>
     isAlive: isProcessAlive,
     usage: null,
     queues: [],
+    batchQueues: [],
   }).watches;
 
 export const projectStatusesNow = async () => {

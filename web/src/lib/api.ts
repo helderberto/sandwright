@@ -74,6 +74,7 @@ export const NO_MACHINE: MachinePayload = {
   usage: null,
   queues: [],
   projects: [],
+  batchQueues: [],
 };
 
 // A server from before the control rail answers without these fields.
@@ -89,6 +90,7 @@ export const fetchMachine = async (signal: AbortSignal): Promise<MachinePayload>
     usage: typeof body.usage === 'object' && body.usage !== null ? body.usage : NO_MACHINE.usage,
     queues: Array.isArray(body.queues) ? body.queues : NO_MACHINE.queues,
     projects: Array.isArray(body.projects) ? body.projects : NO_MACHINE.projects,
+    batchQueues: Array.isArray(body.batchQueues) ? body.batchQueues : NO_MACHINE.batchQueues,
   };
 };
 

@@ -39,6 +39,7 @@ describe('fixtureOptions', () => {
       usage: null,
       queues: [],
       projects: [],
+      batchQueues: [],
     });
     expect(options.readSecrets?.(['/work/acme/storefront'])).toEqual([]);
   });

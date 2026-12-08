@@ -55,6 +55,7 @@ const renderSidebar = ({
             usage: null,
             queues: [],
             projects: [],
+            batchQueues: [],
           },
           readyIssues: {},
           collapsed,

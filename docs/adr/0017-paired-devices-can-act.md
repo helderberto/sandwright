@@ -17,4 +17,4 @@ So a device with a paired session may run a fixed set of actions over the LAN:
 
 This extends ADR 0014's loopback-only rule to paired devices on the LAN, for these four actions.
 
-Note, 2026-12-08: the dashboard can pause and resume a project's watch (#213), through the same write guard, with a pause file in the control folder. For now that's on this machine only. Paired devices get it with the other actions here, once those writes reach the LAN.
+Note, 2026-12-08: the dashboard can pause and resume a project's watch (#213), through the same write guard, with a pause file in the control folder. It stays on this machine: pausing a project is outside the four actions above, so a paired device can't do it yet.

@@ -12,7 +12,10 @@ export interface RunContext {
   readonly runner: Runner;
   // Brings a finished run's branch up to date with main before its pull request merges.
   readonly updater: Updater;
+  // Stops the batch at once, as Ctrl-C does.
   readonly signal: AbortSignal;
+  // Runs out at the batch's budget: no run starts after, and running ones get a grace.
+  readonly budget?: AbortSignal;
   readonly save: SaveRecord;
   readonly controlDir: string;
   readonly landing: Landing;
@@ -49,6 +52,7 @@ export const runItems = async ({
     items,
     limit,
     signal,
+    ...(context.budget === undefined ? {} : { budget: context.budget }),
     runner,
     save: context.notes.track({ save, pullOf: (runId) => pulls.get(runId) ?? null }),
     control: { dir: controlDir, since },

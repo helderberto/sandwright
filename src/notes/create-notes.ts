@@ -45,7 +45,8 @@ export const createNotes = (setup: NotesSetup) => {
 
   const syncRunning = async ({ record, merged }: { record: RunRecord; merged: boolean }) => {
     const issue = record.issue?.number;
-    if (!onIssue || issue === undefined || record.status === RUN_STATUS.queued) {
+    const unstarted: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.notStarted];
+    if (!onIssue || issue === undefined || unstarted.includes(record.status)) {
       return;
     }
     const body = runningComment({ record, merged });

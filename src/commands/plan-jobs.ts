@@ -15,7 +15,8 @@ import {
 } from '#/issues';
 import { buildJob } from '#/job';
 import { readBaseState } from '#/merge';
-import type { Job, RunPlan, SetupPaths } from '#/shared';
+import type { Job, RunPlan, RunRecord, SetupPaths } from '#/shared';
+import { adoptBranch } from './adopt-branch.ts';
 
 interface PlanContext {
   readonly plan: RunPlan;
@@ -23,25 +24,13 @@ interface PlanContext {
   readonly paths: SetupPaths;
   readonly gh: Exec;
   readonly git: Exec;
+  // The run records, so adoption refuses a branch a live run holds. None without it.
+  readonly records?: () => Promise<readonly RunRecord[]>;
 }
 
 const parentsOf = (issues: readonly Issue[]) => [
   ...new Set(issues.flatMap(({ parent }) => (parent === null ? [] : [parent]))),
 ];
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
-
-// The run works on the pull request's own branch, so the host needs it locally first.
-const fetchBranch = async ({ git, pull }: { git: Exec; pull: OpenPull }) => {
-  try {
-    await git(['fetch', 'origin', `${pull.branch}:${pull.branch}`]);
-  } catch (error) {
-    throw new Error(
-      `Can't adopt PR #${pull.number}: fetching ${pull.branch} failed: ${message(error)}`,
-      { cause: error },
-    );
-  }
-};
 
 const issueJob = async ({
   issue,
@@ -54,7 +43,7 @@ const issueJob = async ({
   spec: Spec | null;
   context: PlanContext;
 }) => {
-  const { plan, stamp, paths, gh, git } = context;
+  const { plan, stamp, paths, gh, git, records = async () => [] } = context;
   const ref = {
     number: issue.number,
     title: issue.title,
@@ -75,7 +64,7 @@ const issueJob = async ({
   }
   const [facts, baseState] = await Promise.all([
     fetchPullContext({ gh, pull }),
-    fetchBranch({ git, pull }).then(() => readBaseState({ git, branch: pull.branch })),
+    adoptBranch({ git, pull, records }).then(() => readBaseState({ git, branch: pull.branch })),
   ]);
   const pullContext = { ...facts, ...baseState };
   return buildJob({

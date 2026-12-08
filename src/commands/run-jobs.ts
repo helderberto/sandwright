@@ -2,19 +2,29 @@ import { STOP_REASON, takeStopRequests, watchControl } from '#/actions';
 import { afterPlanLimit } from './earlier-for.ts';
 import { runPastLimits, waitForResume, type PauseGate } from '#/pause';
 import { runPool } from '#/pool';
-import { trackRun, type ReadDiff, type SaveRecord, type TrackedRun } from '#/run-state';
+import {
+  notStartedRecord,
+  trackRun,
+  type ReadDiff,
+  type SaveRecord,
+  type TrackedRun,
+} from '#/run-state';
 import { withSlot, type Slots } from '#/slots';
-import { WAIT_REASON, type Job, type RunRecord, type Runner } from '#/shared';
+import { NotStartedError, WAIT_REASON, type Job, type RunRecord, type Runner } from '#/shared';
 import { areaHold } from './area-hold.ts';
+import { budgetGrace } from './budget-grace.ts';
+import { BUDGET_GRACE_MS } from './constants.ts';
 
 // Runs the batch's jobs in the pool, each once a machine-wide slot is free too.
 // An issue waits while another in the batch holds one of its areas.
 // Each job also stops alone, on a control request for its id.
+// Once the budget runs out, no run starts: a running one gets BUDGET_GRACE_MS to finish.
 // At the agent's plan limit, runs pause and queued runs wait, across every batch, until it resets.
 export const runJobs = async ({
   items,
   limit,
   signal,
+  budget,
   runner,
   save,
   control,
@@ -25,6 +35,7 @@ export const runJobs = async ({
   items: readonly { job: Job; record: RunRecord }[];
   limit: number;
   signal: AbortSignal;
+  budget?: AbortSignal;
   runner: Runner;
   save: SaveRecord;
   control: { dir: string; since: string; intervalMs?: number };
@@ -40,6 +51,7 @@ export const runJobs = async ({
     runIds: entries.map(({ record }) => record.id),
     onStop: stopRun,
   });
+  const grace = budgetGrace({ budget, ms: BUDGET_GRACE_MS });
   // The pool starts the first ones at once: the rest wait for --parallel.
   await Promise.all(
     items
@@ -62,30 +74,37 @@ export const runJobs = async ({
         // A request can land between polls: check once more before the job starts.
         const stops = await takeStopRequests({ ...control, runIds: [record.id] }).catch(() => []);
         stops.forEach(stopRun);
-        const jobSignal = AbortSignal.any([signal, stop.signal]);
+        const waitSignal = AbortSignal.any([signal, stop.signal, ...(budget ? [budget] : [])]);
+        const jobSignal = AbortSignal.any([signal, stop.signal, grace.signal]);
         // Stopped while it waits, the run still starts, to record the stop.
-        await waitForResume({ gate: pause, signal: jobSignal }).catch(() => {});
+        await waitForResume({ gate: pause, signal: waitSignal }).catch(() => {});
         return withSlot(
           {
             slots,
             holder: { pid: process.pid, runId: record.id },
-            signal: jobSignal,
+            signal: waitSignal,
             onWait: () =>
               save({
                 ...record,
                 waitingFor: { reason: WAIT_REASON.machine, limit: slots.max ?? 0 },
               }),
           },
-          () =>
-            trackRun({ record, save, signal: jobSignal, readDiff }, (trackers, track) =>
+          async () => {
+            if (budget?.aborted === true) {
+              await save(notStartedRecord({ record, now: new Date().toISOString() }));
+              return new NotStartedError();
+            }
+            return trackRun({ record, save, signal: jobSignal, readDiff }, (trackers, track) =>
               runPastLimits({ gate: pause, signal: jobSignal, track }, (resumed) =>
                 runner(resumed ? afterPlanLimit(job) : job, { signal: jobSignal, ...trackers }),
               ),
-            ),
+            );
+          },
         );
       },
     );
   } finally {
     watcher.close();
+    grace.clear();
   }
 };

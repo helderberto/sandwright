@@ -38,6 +38,7 @@ export const COMMAND_SPECS: readonly CommandSpec[] = [
       '--triage',
       '--adopt-any',
       '--ignore-blockers',
+      '--skip-preflight',
     ],
     runIds: false,
     example: 'sandwright run --issues 42 43 --budget 1h',
@@ -73,8 +74,8 @@ export const COMMAND_SPECS: readonly CommandSpec[] = [
   },
   {
     name: 'mcp',
-    usage: 'sandwright mcp',
-    flags: [],
+    usage: 'sandwright mcp [--allow-actions]',
+    flags: ['--allow-actions'],
     runIds: false,
     example: 'claude mcp add sandwright -- sandwright mcp',
   },
@@ -162,6 +163,14 @@ export const COMMAND_SPECS: readonly CommandSpec[] = [
     flags: ['--then'],
     runIds: false,
     example: 'sandwright statusline --then "$HOME/.claude/statusline.sh"',
+  },
+  {
+    name: 'queue',
+    usage:
+      'sandwright queue [--repo <path>] | add --issues <n...> | add --pr <n...> | add --continue <run-id> | rm <batch-id> | run',
+    flags: ['add', 'rm', 'run', '--issues', '--pr', '--continue', '--repo'],
+    runIds: false,
+    example: 'sandwright queue add --issues 160 161',
   },
   {
     name: 'completion',

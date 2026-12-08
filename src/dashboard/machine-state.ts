@@ -1,3 +1,4 @@
+import type { BatchQueue } from '#/batch-queue';
 import type { BatchFile } from '#/batches';
 import { projectId, type ProjectStatus } from '#/projects';
 import { parseRunArgs } from '#/plan';
@@ -23,6 +24,8 @@ export interface MachineState {
   readonly queues: readonly IssueQueue[];
   // The projects sandwright watch covers, each with what its watch does now.
   readonly projects: readonly MachineProject[];
+  // Each repo's batches waiting in sandwright queue.
+  readonly batchQueues: readonly BatchQueue[];
 }
 
 export interface MachineProject extends ProjectStatus {
@@ -37,6 +40,7 @@ export const NO_MACHINE_STATE: MachineState = {
   usage: null,
   queues: [],
   projects: [],
+  batchQueues: [],
 };
 
 // The watch's daily budget is kept only in the arguments it started with.
@@ -59,6 +63,7 @@ export const machineState = ({
   usage,
   queues,
   projects = [],
+  batchQueues,
 }: {
   maxAgents: number | null;
   defaults: Partial<RunDefaults>;
@@ -67,6 +72,7 @@ export const machineState = ({
   usage: PlanUsage | null;
   queues: readonly IssueQueue[];
   projects?: readonly ProjectStatus[];
+  batchQueues: readonly BatchQueue[];
 }): MachineState => ({
   maxAgents,
   defaults,
@@ -79,4 +85,5 @@ export const machineState = ({
   usage,
   queues,
   projects: projects.map((project) => ({ ...project, id: projectId(project.repo) })),
+  batchQueues,
 });

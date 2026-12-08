@@ -31,7 +31,15 @@ const renderSidebar = ({
     <ProjectSidebar
       runs={RUNS}
       rail={{
-        machine: { maxAgents: null, defaults: {}, watches: [], usage: null, queues: [], projects },
+        machine: {
+          maxAgents: null,
+          defaults: {},
+          watches: [],
+          usage: null,
+          queues: [],
+          projects,
+          batchQueues: [],
+        },
         readyIssues: {},
         collapsed,
         toggle: vi.fn(),

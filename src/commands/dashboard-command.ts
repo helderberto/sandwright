@@ -1,4 +1,5 @@
 import { hostname, networkInterfaces } from 'node:os';
+import { readBatchQueues } from '#/batch-queue';
 import { readBatches } from '#/batches';
 import { loadMachineConfig } from '#/config';
 import {
@@ -34,6 +35,10 @@ const readMachine = async () => {
     usage: await readUsage(MACHINE_PATHS.usageFile),
     queues: await readQueues(MACHINE_PATHS.queuesDir),
     projects: await projectStatusesNow().catch(() => []),
+    batchQueues: await readBatchQueues({
+      dir: MACHINE_PATHS.batchQueueDir,
+      isAlive: isProcessAlive,
+    }),
   });
 };
 

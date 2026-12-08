@@ -23,6 +23,7 @@ describe('COMMAND', () => {
       triage: 'triage',
       statusline: 'statusline',
       completion: 'completion',
+      queue: 'queue',
     });
   });
 });
@@ -35,6 +36,7 @@ describe('USAGE', () => {
     expect(USAGE).toContain('~/.local/state/sandwright/batches/');
     expect(USAGE).toContain('~/.local/state/sandwright/usage.json');
     expect(USAGE).toContain('~/.local/state/sandwright/queues/');
+    expect(USAGE).toContain('~/.local/state/sandwright/batch-queue/');
   });
 
   it('documents the note continue takes', () => {
@@ -49,6 +51,10 @@ describe('USAGE', () => {
 
   it('documents running named issues whatever their blockers', () => {
     expect(USAGE).toContain('--ignore-blockers');
+  });
+
+  it('documents starting a batch without its preflight', () => {
+    expect(USAGE).toContain('--skip-preflight');
   });
 
   it('documents the status line that records plan usage', () => {

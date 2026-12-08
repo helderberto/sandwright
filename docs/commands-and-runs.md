@@ -29,9 +29,13 @@ sandwright resolve --failed-before <time>         # every failed run that ended 
 sandwright unresolve <run-id>                     # the run needs attention again
 sandwright clean [--branches] [--force] [--yes]   # remove what stopped runs left behind
 sandwright resume [--yes]                         # pick up batches a restart or crash cut short
+sandwright queue add --issues <n...>              # queue a batch for this repo (--pr <n...>, --continue <run-id>)
+sandwright queue [--repo <path>]                  # list the queued batches, next first
+sandwright queue rm <batch-id>                    # drop a queued batch
+sandwright queue run                              # run the queued batches one at a time
 sandwright service install                        # at each login: resume, then the dashboard (and sandwright watch)
 sandwright service uninstall                      # remove the login service
-sandwright mcp                                    # serve runs to your coding agent, read-only
+sandwright mcp [--allow-actions]                  # serve runs to your coding agent, read-only unless allowed
 sandwright statusline [--then "<command>"]        # your Claude Code status line: records plan usage
 sandwright completion <bash|zsh|fish>             # tab-complete commands, flags and run ids
 ```
@@ -48,7 +52,7 @@ Colour and symbols show only on a terminal. With `NO_COLOR` set, or output piped
 |---|---|---|
 | `--repo <path>` | current folder | The repo the agents work on. `doctor` and `clean` take it too |
 | `--parallel <n>` | `2` | How many runs go at once in this batch. `maxAgents` also caps the whole machine: see [Cap agents across batches](#cap-agents-across-batches) |
-| `--budget <2h\|30m\|90s\|none>` | none | Time limit for the whole batch. Runs still going are stopped, and their branches kept. Without one, it runs until every task is done |
+| `--budget <2h\|30m\|90s\|none>` | none | Time limit for the whole batch. Once it runs out, no run starts, and runs still going get 15 minutes to finish. See [The budget](#the-budget). Without one, it runs until every task is done |
 | `--watch` | off | With `--issues` and no numbers: keep checking GitHub for ready issues, and run each one found, until the budget runs out or you stop it. See [Watch for ready issues](./tasks.md#watch-for-ready-issues) |
 | `--poll <10m\|90s>` | `5m` | With `--watch`: how often it checks GitHub |
 | `--daily-budget <4h\|30m>` | none | With `--watch`: most agent time per day, added up across runs. Once spent, no run starts until the next day |
@@ -61,8 +65,41 @@ Colour and symbols show only on a terminal. With `NO_COLOR` set, or output piped
 | `--triage` | off | With `--issues` and no numbers: [triage](./tasks.md#let-an-agent-triage) open issues first, then pick the ready ones |
 | `--review`, `--no-review` | review | Have a [reviewer agent](./check-and-merge.md#review) approve each run after its checks pass, or skip it |
 | `--merge`, `--no-merge` | merge | [Merge runs](./check-and-merge.md) that finish and pass their checks, or leave every run on its branch for you |
+| `--skip-preflight` | preflight | Start the batch without first running its checks on the base branch. For checks known to be flaky. See [Preflight](#preflight) |
 
 Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C ends every run as stopped and keeps their branches, but exits at once: what finished isn't published and no summary is printed. To stop a batch and still get both, run `sandwright stop --batch <batch-id>` from another terminal. To stop just one, see [Manage runs](#manage-runs).
+
+## The budget
+
+`--budget` starts with the batch. When it runs out:
+
+- No new run starts. A run still waiting for a slot ends as **not started**. It did no work and keeps no branch, so its issue stays ready, and the next batch runs it as new.
+- A run already working gets up to 15 minutes more, to finish its pass. Past that it stops as over budget, and keeps its branch for `sandwright continue`.
+- The summary lists runs that didn't start after the others, apart from runs that were stopped. A run that didn't start doesn't fail the batch, and doesn't need your attention.
+
+```mermaid
+flowchart LR
+  out[Budget runs out] --> queued{Run started?}
+  queued -- no --> ns[Not started: ready for the next batch]
+  queued -- yes --> pass{Done within 15 minutes?}
+  pass -- yes --> ends[Ends as usual]
+  pass -- no --> stopped[Stopped, branch kept]
+```
+
+## Preflight
+
+Before a batch starts its runs, sandwright runs the project's checks once on the base branch, in the same sandbox and setup the runs get, with no agent. A check that already fails there would fail every run, and each run would spend its passes on a failure that isn't its own.
+
+```mermaid
+flowchart LR
+  plan[Plan the batch] --> pre[Run the checks on the base branch]
+  pre -->|all pass| runs[Start the runs]
+  pre -->|one fails| stop[Print the check and its output, start no run]
+```
+
+When a check fails, the batch starts no run and exits non-zero. It prints the check, the end of its output, and that the failure is in the project or the sandbox, not in a task. Fix it on the base branch, or pass `--skip-preflight` to start anyway.
+
+The preflight counts toward `--budget`. Its log is saved like a run's, as `preflight-<batch-id>.log` in `~/.local/state/sandwright/logs/`. A `--watch` batch skips it.
 
 ## Keep the machine awake
 
@@ -107,6 +144,39 @@ flowchart LR
 ### Resume at login
 
 `sandwright service install` adds a login service: a launchd agent on macOS, in `~/Library/LaunchAgents/dev.sandwright.agent.plist`, or a systemd user unit on Linux, in `~/.config/systemd/user/sandwright.service`. At each login it runs `sandwright resume --yes`, then starts the dashboard. When the machine config lists [`projects`](./configuration.md), it also starts `sandwright watch` beside it, and stops it with the dashboard. Install again after you first add projects. It keeps the `PATH` you installed it with, and writes its output to `~/.local/state/sandwright/logs/service.log`. `sandwright service uninstall` removes it, and `sandwright doctor` shows whether it's installed.
+
+## Queue batches
+
+To line up batches, such as "#164, then #176, then the TUI tickets", queue them. Each repo has its own queue, and one runner works through it, one batch at a time:
+
+```bash
+sandwright queue add --issues 164                 # a batch of issues, with any run option
+sandwright queue add --pr 686 --no-merge          # a batch of pull requests
+sandwright queue add --continue hpc5m0 --iterations 5  # a continue, with its options
+sandwright queue                                  # the batches still waiting, next first
+sandwright queue rm a1b2c3                        # drop one by its batch id
+sandwright queue run                              # run them, then exit once the queue is empty
+```
+
+`--repo <path>` picks the repo whose queue it is. The default is the current folder.
+
+```mermaid
+flowchart LR
+  A[queue add] --> F[batch file]
+  F --> R[queue run]
+  R --> U[update the default branch]
+  U --> B[run the batch]
+  B -- ends --> R
+```
+
+- `queue add` checks the batch's options before it queues anything, so a typo never waits in line.
+- Each batch is a file in `~/.local/state/sandwright/batch-queue/`, in a folder per repo. The runner holds a lock file beside that folder. A second `queue run` for the same repo exits and names the pid that holds the lock. A lock whose runner is gone is taken over.
+- The runner takes the oldest batch off the queue and fetches the default branch. If the default branch is checked out, it fast-forwards it too. Then it runs the batch in its own terminal, so Ctrl-C reaches it as usual.
+- A queued `--continue` starts a detached run, so the runner waits for that run's process to end before the next batch.
+- A batch that fails, or a default branch that can't fast-forward, is logged, and the next batch goes on.
+- The runner never runs `npm ci` or any install in the checkout sandwright runs from. Runs install their own dependencies in their worktree.
+- The runner exits once the queue is empty. A batch queued after that waits for the next `queue run`.
+- The dashboard lists each repo's waiting batches under the machine strip, with the runner's pid, or the command to start one.
 
 ## Cap agents across batches
 

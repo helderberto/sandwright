@@ -3,7 +3,6 @@ import { newBatch, trackBatch } from '#/batches';
 import { catchingUp, findStalePulls } from '#/catch-up';
 import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
 import { checkCopyPaths, findBriefs, loadConfig, resolveBudget, resolvePlan } from '#/config';
-import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
 import { createNotes } from '#/notes';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
@@ -18,11 +17,13 @@ import { batchSummary } from './batch-summary.ts';
 import { checkAdopted } from './check-adopted.ts';
 import { carriedJobs } from './earlier-for.ts';
 import { failedCount } from './failed-count.ts';
+import { hostTools } from './host-tools.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
 import { namedIssues } from './named-issues.ts';
 import { planBatch } from './plan-batch.ts';
 import { planJobs } from './plan-jobs.ts';
+import { budgetClock, preflightBatch } from './preflight-batch.ts';
 import { checkReplies } from './reply-runs.ts';
 import { runItems } from './run-items.ts';
 import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
@@ -47,10 +48,7 @@ export const runBatch = async ({
   const budget = resolveBudget({ cli, ...config });
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
-  const tools = {
-    gh: createExec({ bin: 'gh', cwd: plan.repo }),
-    git: createHostGit(plan.repo),
-  };
+  const tools = hostTools(plan.repo);
   const runner = checkAdopted({ runner: createSandcastleRunner(secrets), git: tools.git });
   const stamp = batchStamp(new Date());
   enterSandboxEnv(plan);
@@ -77,6 +75,11 @@ export const runBatch = async ({
   if (!cli.watch && jobs.length === 0) {
     console.log('No open agent-ready issues with every blocker closed.');
     return 0;
+  }
+  const { signal, runs } = budgetClock({ signal: controller.signal, budgetMs: plan.budgetMs });
+  const checked = { jobs, stamp, skip: cli.skipPreflight };
+  if (!(await preflightBatch({ batch: checked, run: { secrets, git: tools.git, signal } }))) {
+    return 1;
   }
   const lineage = lineageFromEnv(process.env);
   const carried = await carriedJobs({
@@ -126,11 +129,6 @@ export const runBatch = async ({
     warn: console.warn,
   });
   process.prependOnceListener('SIGINT', batch.stop);
-  const signal =
-    plan.budgetMs === null
-      ? controller.signal
-      : AbortSignal.any([controller.signal, AbortSignal.timeout(plan.budgetMs)]);
-
   const save = batch.save(createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn }));
   await pruneRunRecords({ dir: MACHINE_PATHS.runsDir }).catch(() => []);
   await Promise.all(items.map(({ record }) => save(record)));
@@ -149,7 +147,7 @@ export const runBatch = async ({
   const context = {
     runner: catchingUp({ runner, stale }),
     updater: createSandcastleUpdater(secrets),
-    signal,
+    ...runs,
     save,
     controlDir: MACHINE_PATHS.controlDir,
     landing: { tools, secrets: Object.values(secrets), merge: plan.merge },
