@@ -19,6 +19,7 @@ import { LogViewer } from './log-viewer';
 import { ResolvedBadge, ResolvedReason } from './resolved-badge';
 import { RunActionBar } from './run-action-bar';
 import { RunBatch } from './run-batch';
+import { RunDeviceHistory } from './run-device-history';
 import { RunChanges } from './run-changes';
 import { RunDetails } from './run-details';
 import { RunFailure } from './run-failure';
@@ -77,6 +78,7 @@ const RunBody = ({
       <RunWorkSection run={run} />
       <RunChanges key={run.id} run={run} />
       <RunBatch run={run} now={now} onOpen={onOpen} />
+      <RunDeviceHistory run={run} now={now} />
       <RunDetails run={run} now={now} />
       <RunTimeline run={run} now={now} />
       <RunPasses run={run} now={now} />

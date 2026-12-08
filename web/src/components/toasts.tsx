@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
 import type { Toast } from '@/hooks/use-toasts';
+import { TAP } from '@/lib/phone';
 import { cn } from '@/lib/utils';
 
 const SUCCESS_MS = 5000;
@@ -10,9 +11,11 @@ const SUCCESS_MS = 5000;
 const ToastItem = ({
   toast,
   onDismiss,
+  phone,
 }: {
   readonly toast: Toast;
   readonly onDismiss: (id: number) => void;
+  readonly phone: boolean;
 }) => {
   const error = toast.kind === 'error';
 
@@ -41,7 +44,7 @@ const ToastItem = ({
         <Button
           variant="outline"
           size="sm"
-          className="-my-1"
+          className={cn('-my-1', phone && TAP)}
           onClick={() => {
             toast.undo?.();
             onDismiss(toast.id);
@@ -54,7 +57,7 @@ const ToastItem = ({
         variant="ghost"
         size="icon-sm"
         aria-label="Dismiss"
-        className="-mt-1 -mr-1"
+        className={cn('-mt-1 -mr-1', phone && TAP)}
         onClick={() => {
           onDismiss(toast.id);
         }}
@@ -69,16 +72,22 @@ const ToastItem = ({
 export const Toasts = ({
   toasts,
   onDismiss,
+  phone = false,
 }: {
   readonly toasts: readonly Toast[];
   readonly onDismiss: (id: number) => void;
+  // Above the phone's tab bar, with buttons big enough for a thumb.
+  readonly phone?: boolean;
 }) => (
   <ul
     aria-label="Notifications"
-    className="fixed right-4 bottom-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 md:bottom-14"
+    className={cn(
+      'fixed right-4 bottom-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 md:bottom-14',
+      phone && 'bottom-20 md:bottom-20',
+    )}
   >
     {toasts.map((toast) => (
-      <ToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />
+      <ToastItem key={toast.id} toast={toast} onDismiss={onDismiss} phone={phone} />
     ))}
   </ul>
 );
