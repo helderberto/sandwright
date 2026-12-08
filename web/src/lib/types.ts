@@ -209,15 +209,6 @@ export interface RunDefaults {
   readonly reviewModel: string | null;
 }
 
-// Mirrors /api/machine: the agent cap, the machine's run defaults, the live watches, plan usage and queues.
-export interface MachinePayload {
-  readonly maxAgents: number | null;
-  readonly defaults: Partial<RunDefaults>;
-  readonly watches: readonly MachineWatch[];
-  readonly usage: PlanUsage | null;
-  readonly queues: readonly IssueQueue[];
-}
-
 export interface HealthPayload {
   readonly ok: true;
   readonly version: string;

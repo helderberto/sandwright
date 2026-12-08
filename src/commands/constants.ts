@@ -21,6 +21,7 @@ export const COMMAND = {
   triage: 'triage',
   statusline: 'statusline',
   completion: 'completion',
+  queue: 'queue',
 } as const;
 
 export const HELP_ARGS = ['--help', '-h', 'help'] as const;
@@ -56,6 +57,10 @@ Usage:
   sandwright resolve <run-id...>   Mark runs handled: they leave Needs attention, keeping everything
                                    (--batch <batch-id>, --failed-before <time>, --reason "<text>")
   sandwright unresolve <run-id>    Undo resolve: the run needs attention again
+  sandwright queue add --issues <n...>
+                                   Queue a batch for this repo (--pr <n...>, --continue <run-id>).
+                                   sandwright queue lists them, queue rm <batch-id> drops one
+  sandwright queue run             Run the queued batches one at a time, each when the last ends
   sandwright resume                Pick up batches a restart or crash cut short (--yes: don't ask)
   sandwright service install       At each login, resume batches and start the dashboard
                                    (launchd on macOS, systemd on Linux). uninstall removes it
@@ -171,6 +176,7 @@ After a run:
   Batches: ~/.local/state/sandwright/batches/, each batch's plan, for sandwright resume.
   Plan usage: ~/.local/state/sandwright/usage.json, from sandwright statusline. Numbers only.
   Up next: ~/.local/state/sandwright/queues/, each repo's ready issues as last checked.
+  Batch queue: ~/.local/state/sandwright/batch-queue/, each repo's batches waiting their turn.
   A run's id is its branch with - for /. Nothing sandwright stop, retry, continue, discard
   or resolve does touches a remote branch.
 
@@ -202,6 +208,8 @@ export const MACHINE_PATHS = {
   usageFile: join(home, '.local', 'state', 'sandwright', 'usage.json'),
   // Each repo's agent-ready issues in run order, as a watch or sandwright runs --next last read them.
   queuesDir: join(home, '.local', 'state', 'sandwright', 'queues'),
+  // Each repo's batches waiting their turn, one file per batch, and the lock its runner holds.
+  batchQueueDir: join(home, '.local', 'state', 'sandwright', 'batch-queue'),
   // Each paired device, with only a hash of its session token. Mode 600.
   devicesFile: join(home, '.local', 'state', 'sandwright', 'devices.json'),
   // The open pairing window, with only a hash of its code. Mode 600.

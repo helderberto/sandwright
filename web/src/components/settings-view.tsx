@@ -8,7 +8,8 @@ import type { NotificationSettings } from '@/hooks/use-notification-settings';
 import { followLink } from '@/hooks/use-page';
 import type { Connection } from '@/hooks/use-runs';
 import type { ThemePreference } from '@/lib/theme';
-import type { HealthPayload, MachinePayload } from '@/lib/types';
+import type { MachinePayload } from '@/lib/machine-types';
+import type { HealthPayload } from '@/lib/types';
 
 import { SettingsAbout } from './settings-about';
 import { SettingsAppearance } from './settings-appearance';

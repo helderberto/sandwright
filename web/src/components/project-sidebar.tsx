@@ -9,6 +9,7 @@ import type { ViewState } from '@/lib/view-state';
 import { cn } from '@/lib/utils';
 
 import { AddProject } from './add-project';
+import { BatchQueues } from './batch-queues';
 import { MachineStrip } from './machine-strip';
 import type { RailActions } from './project-actions';
 import { ProjectCard, RAIL_LINK } from './project-card';
@@ -145,6 +146,7 @@ export const ProjectSidebar = ({
               now={now}
               timeZone={timeZone}
             />
+            <BatchQueues queues={machine.batchQueues} />
           </div>
         )}
         <button
