@@ -84,6 +84,7 @@ Run options:
   --adopt-any          --issues: continue an issue's open pull request from any branch,
                        not only a sandwright/ one
   --ignore-blockers    --issues <n...>: run the issues named even when a blocker is open
+  --skip-preflight     Start without first running the checks on the base branch
 
 Dashboard options:
   --port <n>           Port (default: 4477)

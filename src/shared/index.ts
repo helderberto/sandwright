@@ -84,6 +84,8 @@ export type {
   CheckStart,
   PassReason,
   PassStart,
+  Preflight,
+  PreflightFailure,
   Runner,
   RunContext,
   TrackActivity,

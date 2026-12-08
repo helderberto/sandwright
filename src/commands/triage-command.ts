@@ -21,6 +21,7 @@ export const triageCommand = async (argv: string[]) => {
     pulls: null,
     adoptAny: false,
     ignoreBlockers: false,
+    skipPreflight: false,
     watch: false,
     pollMs: null,
     dailyBudgetMs: null,

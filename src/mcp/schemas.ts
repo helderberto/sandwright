@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { LOG_LINES } from '#/dashboard';
+import { DEFAULT_EXTRA_ITERATIONS, NOTE_CAP } from '#/actions';
+import { ITERATIONS_MAX, LOG_LINES } from '#/dashboard';
 import { RUN_ID_PATTERN } from '#/run-state';
 import { RUN_STATUS } from '#/shared';
 import {
@@ -67,6 +68,42 @@ export const DOCTOR_INPUT = {
     .optional()
     .describe(
       "A repo to check too, by path. Default: the server's working folder, if it is a git repo.",
+    ),
+};
+
+export const BATCH_ID_INPUT = {
+  batchId: z
+    .string()
+    .min(1)
+    .max(MAX_ID_LENGTH)
+    .regex(RUN_ID_PATTERN, 'A batch id: letters, digits, dots, dashes and underscores')
+    .describe("The batch id, as list_runs returns it in a run's batchId."),
+};
+
+export const CONTINUE_INPUT = {
+  id: runId,
+  iterations: z
+    .number()
+    .int()
+    .min(1)
+    .max(ITERATIONS_MAX)
+    .optional()
+    .describe(`How many more agent passes the run gets. Default ${DEFAULT_EXTRA_ITERATIONS}.`),
+  note: z
+    .string()
+    .min(1)
+    .max(NOTE_CAP)
+    .optional()
+    .describe("Guidance from the user for the agent's next pass, in their words."),
+};
+
+export const DISCARD_INPUT = {
+  id: runId,
+  confirm: z
+    .boolean()
+    .optional()
+    .describe(
+      'Leave out to see what would be lost. true deletes it: only after the user saw that and agreed.',
     ),
 };
 

@@ -1,14 +1,13 @@
 import { ALLOW_ACTIONS, USAGE } from './constants.ts';
 
-export type McpArgs = Readonly<Record<string, never>>;
+export interface McpArgs {
+  readonly allowActions: boolean;
+}
 
 export const parseMcpArgs = (argv: readonly string[]): McpArgs => {
-  const [flag] = argv;
-  if (flag === undefined) {
-    return {};
+  const unknown = argv.find((flag) => flag !== ALLOW_ACTIONS);
+  if (unknown !== undefined) {
+    throw new Error(`Unknown mcp option: ${unknown}. ${USAGE}`);
   }
-  if (flag === ALLOW_ACTIONS) {
-    throw new Error(`${ALLOW_ACTIONS} is not available yet: write tools come in a later release.`);
-  }
-  throw new Error(`Unknown mcp option: ${flag}. ${USAGE}`);
+  return { allowActions: argv.includes(ALLOW_ACTIONS) };
 };

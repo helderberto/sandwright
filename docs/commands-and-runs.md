@@ -31,7 +31,7 @@ sandwright clean [--branches] [--force] [--yes]   # remove what stopped runs lef
 sandwright resume [--yes]                         # pick up batches a restart or crash cut short
 sandwright service install                        # at each login: resume, then the dashboard
 sandwright service uninstall                      # remove the login service
-sandwright mcp                                    # serve runs to your coding agent, read-only
+sandwright mcp [--allow-actions]                  # serve runs to your coding agent, read-only unless allowed
 sandwright statusline [--then "<command>"]        # your Claude Code status line: records plan usage
 sandwright completion <bash|zsh|fish>             # tab-complete commands, flags and run ids
 ```
@@ -61,6 +61,7 @@ Colour and symbols show only on a terminal. With `NO_COLOR` set, or output piped
 | `--triage` | off | With `--issues` and no numbers: [triage](./tasks.md#let-an-agent-triage) open issues first, then pick the ready ones |
 | `--review`, `--no-review` | review | Have a [reviewer agent](./check-and-merge.md#review) approve each run after its checks pass, or skip it |
 | `--merge`, `--no-merge` | merge | [Merge runs](./check-and-merge.md) that finish and pass their checks, or leave every run on its branch for you |
+| `--skip-preflight` | preflight | Start the batch without first running its checks on the base branch. For checks known to be flaky. See [Preflight](#preflight) |
 
 Each run's log is in `~/.local/state/sandwright/logs/`. Ctrl-C ends every run as stopped and keeps their branches, but exits at once: what finished isn't published and no summary is printed. To stop a batch and still get both, run `sandwright stop --batch <batch-id>` from another terminal. To stop just one, see [Manage runs](#manage-runs).
 
@@ -80,6 +81,21 @@ flowchart LR
   pass -- yes --> ends[Ends as usual]
   pass -- no --> stopped[Stopped, branch kept]
 ```
+
+## Preflight
+
+Before a batch starts its runs, sandwright runs the project's checks once on the base branch, in the same sandbox and setup the runs get, with no agent. A check that already fails there would fail every run, and each run would spend its passes on a failure that isn't its own.
+
+```mermaid
+flowchart LR
+  plan[Plan the batch] --> pre[Run the checks on the base branch]
+  pre -->|all pass| runs[Start the runs]
+  pre -->|one fails| stop[Print the check and its output, start no run]
+```
+
+When a check fails, the batch starts no run and exits non-zero. It prints the check, the end of its output, and that the failure is in the project or the sandbox, not in a task. Fix it on the base branch, or pass `--skip-preflight` to start anyway.
+
+The preflight counts toward `--budget`. Its log is saved like a run's, as `preflight-<batch-id>.log` in `~/.local/state/sandwright/logs/`. A `--watch` batch skips it.
 
 ## Keep the machine awake
 

@@ -15,6 +15,7 @@ describe('parseRunArgs', () => {
       pulls: null,
       adoptAny: false,
       ignoreBlockers: false,
+      skipPreflight: false,
     });
   });
 
@@ -55,6 +56,7 @@ describe('parseRunArgs', () => {
       pulls: null,
       adoptAny: false,
       ignoreBlockers: false,
+      skipPreflight: false,
     });
   });
 
@@ -73,6 +75,7 @@ describe('parseRunArgs', () => {
       pulls: null,
       adoptAny: false,
       ignoreBlockers: false,
+      skipPreflight: false,
     });
   });
 
@@ -103,6 +106,13 @@ describe('parseRunArgs', () => {
   it('reads --no-keep-awake, which takes no value', () => {
     expect(parseRunArgs({ argv: ['--no-keep-awake', 'a.md'], cwd: '/w' })).toMatchObject({
       keepAwake: false,
+      briefs: ['/w/a.md'],
+    });
+  });
+
+  it('reads --skip-preflight, which takes no value', () => {
+    expect(parseRunArgs({ argv: ['--skip-preflight', 'a.md'], cwd: '/w' })).toMatchObject({
+      skipPreflight: true,
       briefs: ['/w/a.md'],
     });
   });

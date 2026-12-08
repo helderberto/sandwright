@@ -21,3 +21,5 @@ Considered: a terminal UI. It would serve one person at one terminal and leave t
 Also considered: a plugin per agent. Each vendor's format would need its own code and upkeep, for the same five reads.
 
 Note, 2026-12-05: masking covers the agent's tokens and common token shapes, not every secret.
+
+Note, 2026-12-08: write tools now exist, superseding "Until then the flag is refused". `sandwright mcp --allow-actions` adds `stop_run`, `stop_batch`, `retry_run`, `continue_run` and `discard_run`, which call the same actions as the CLI and dashboard. Each is annotated for the client so it asks before acting, and returns a refusal as a result, not an error. Discard previews what would be lost unless called with `confirm: true`. Inputs are run ids, batch ids and fixed options, plus a capped `continue` note that goes into the run record, never a shell. Without the flag the server stays read-only.
