@@ -8,8 +8,8 @@ describe('formatBatches', () => {
       repo: REPO,
       runner: 4242,
       batches: [
-        { id: 'a1b2c3', argv: ['run', '--issues', '160', '161'], addedAt: '' },
-        { id: 'd4e5f6', argv: ['continue', 'hpc5m0'], addedAt: '' },
+        { id: 'a1b2c3', repo: REPO, argv: ['run', '--issues', '160', '161'], addedAt: '' },
+        { id: 'd4e5f6', repo: REPO, argv: ['continue', 'hpc5m0'], addedAt: '' },
       ],
     });
 
@@ -24,7 +24,7 @@ describe('formatBatches', () => {
     const lines = formatBatches({
       repo: REPO,
       runner: null,
-      batches: [{ id: 'a1b2c3', argv: ['run', '--pr', '7'], addedAt: '' }],
+      batches: [{ id: 'a1b2c3', repo: REPO, argv: ['run', '--pr', '7'], addedAt: '' }],
     });
 
     expect(lines[0]).toBe(`Queued for ${REPO}, no runner yet. Start one: sandwright queue run`);

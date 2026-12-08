@@ -1,8 +1,16 @@
 // One batch waiting in a repo's queue: the sandwright arguments that run it.
 export interface QueuedBatch {
   readonly id: string;
+  readonly repo: string;
   readonly argv: readonly string[];
   readonly addedAt: string;
+}
+
+// A repo's waiting batches, next first, and the pid of the runner working through them.
+export interface BatchQueue {
+  readonly repo: string;
+  readonly runner: number | null;
+  readonly batches: readonly QueuedBatch[];
 }
 
 export type LockResult = { readonly ok: true } | { readonly ok: false; readonly pid: number };

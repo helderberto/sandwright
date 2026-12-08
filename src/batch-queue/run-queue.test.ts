@@ -3,6 +3,7 @@ import type { QueuedBatch, QueueRunnerDeps } from './types.ts';
 
 const batch = ({ id, argv }: { id: string; argv: readonly string[] }): QueuedBatch => ({
   id,
+  repo: '/code/app',
   argv,
   addedAt: '2026-12-08T00:00:00.000Z',
 });

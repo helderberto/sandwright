@@ -143,6 +143,7 @@ flowchart LR
 - A batch that fails, or a default branch that can't fast-forward, is logged, and the next batch goes on.
 - The runner never runs `npm ci` or any install in the checkout sandwright runs from. Runs install their own dependencies in their worktree.
 - The runner exits once the queue is empty. A batch queued after that waits for the next `queue run`.
+- The dashboard lists each repo's waiting batches under the machine strip, with the runner's pid, or the command to start one.
 
 ## Cap agents across batches
 

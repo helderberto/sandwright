@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import { fetchMachine, fetchProjects, NO_MACHINE } from '@/lib/api';
-import type { MachinePayload, ReadyIssues } from '@/lib/types';
+import type { MachinePayload } from '@/lib/machine-types';
+import type { ReadyIssues } from '@/lib/types';
 
 import { usePins } from './use-pins';
 import { useRailCollapsed } from './use-rail-collapsed';

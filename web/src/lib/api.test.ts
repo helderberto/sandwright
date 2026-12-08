@@ -72,6 +72,13 @@ describe('fetchMachine', () => {
           blocked: [],
         },
       ],
+      batchQueues: [
+        {
+          repo: '/code/app',
+          runner: 4242,
+          batches: [{ id: 'a1b2c3', repo: '/code/app', argv: ['run'], addedAt: 't' }],
+        },
+      ],
     };
     const fetchMock = vi.fn().mockResolvedValue(Response.json(machine));
     vi.stubGlobal('fetch', fetchMock);
@@ -89,6 +96,7 @@ describe('fetchMachine', () => {
       watches: [],
       usage: null,
       queues: [],
+      batchQueues: [],
     });
   });
 });
