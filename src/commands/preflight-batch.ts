@@ -9,13 +9,20 @@ interface PreflightRun {
 }
 
 // Starts the budget's clock: the preflight and every run share it.
-export const budgetSignal = ({
+// Runs get the budget apart, so a queued one ends as not started.
+export const budgetClock = ({
   signal,
   budgetMs,
 }: {
   signal: AbortSignal;
   budgetMs: number | null;
-}) => (budgetMs === null ? signal : AbortSignal.any([signal, AbortSignal.timeout(budgetMs)]));
+}) => {
+  if (budgetMs === null) {
+    return { signal, runs: { signal } };
+  }
+  const budget = AbortSignal.timeout(budgetMs);
+  return { signal: AbortSignal.any([signal, budget]), runs: { signal, budget } };
+};
 
 // Its branch only held the base branch, so it goes once the checks end.
 export const preflightBatch = ({ batch, run }: { batch: PreflightBatch; run: PreflightRun }) => {

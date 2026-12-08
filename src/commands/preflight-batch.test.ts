@@ -1,5 +1,5 @@
 import type { Job } from '#/shared';
-import { budgetSignal, preflightBatch } from './preflight-batch.ts';
+import { budgetClock, preflightBatch } from './preflight-batch.ts';
 
 const preflight = vi.fn();
 
@@ -28,27 +28,29 @@ describe('preflightBatch', () => {
   });
 });
 
-describe('budgetSignal', () => {
+describe('budgetClock', () => {
   it('is the given signal without a budget', () => {
     const { signal } = new AbortController();
 
-    expect(budgetSignal({ signal, budgetMs: null })).toBe(signal);
+    expect(budgetClock({ signal, budgetMs: null })).toEqual({ signal, runs: { signal } });
   });
 
   it('aborts when the given signal does, under a budget', () => {
     const controller = new AbortController();
-    const signal = budgetSignal({ signal: controller.signal, budgetMs: 60_000 });
+    const { signal } = budgetClock({ signal: controller.signal, budgetMs: 60_000 });
 
     controller.abort(new Error('Stopped'));
 
     expect(signal.aborted).toBe(true);
   });
 
-  it('aborts once the budget runs out', async () => {
-    const signal = budgetSignal({ signal: new AbortController().signal, budgetMs: 1 });
+  it('gives runs the given signal and a budget apart, sharing one clock', async () => {
+    const given = new AbortController().signal;
+    const { signal, runs } = budgetClock({ signal: given, budgetMs: 1 });
 
     await new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true }));
 
-    expect(signal.aborted).toBe(true);
+    expect(runs.signal).toBe(given);
+    expect(runs.budget?.aborted).toBe(true);
   });
 });

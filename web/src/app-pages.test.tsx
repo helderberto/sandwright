@@ -2,22 +2,23 @@ import { App } from '@/app';
 import { useRuns } from '@/hooks/use-runs';
 import { PAGE_SIZE_KEY } from '@/lib/page-runs';
 import { makeRun } from '@/test-support/make-run';
-import { render, screen, within } from '@/test-support/testing-library';
+import { fireEvent, render, screen, within } from '@/test-support/testing-library';
 
 vi.mock('@/hooks/use-runs');
 
 const at = (minute: number): string =>
   new Date(Date.UTC(2026, 0, 10, 10) + minute * 60_000).toISOString();
 
-const DONE = Array.from({ length: 120 }, (_, index) =>
-  makeRun({
-    id: `d${index}`,
-    batchId: 'batch-1',
-    name: `task-${index}.md`,
-    status: 'done',
-    queuedAt: at(index),
-  }),
-);
+const finishedRuns = (count: number) =>
+  Array.from({ length: count }, (_, index) =>
+    makeRun({
+      id: `d${index}`,
+      batchId: 'batch-1',
+      name: `task-${index}.md`,
+      status: 'done',
+      queuedAt: at(index),
+    }),
+  );
 
 const RUNNING = makeRun({
   id: 'r1',
@@ -26,6 +27,14 @@ const RUNNING = makeRun({
   status: 'running',
   queuedAt: at(-60),
 });
+
+const showFinished = (count: number) => {
+  vi.mocked(useRuns).mockReturnValue({
+    runs: [RUNNING, ...finishedRuns(count)],
+    connection: 'live',
+    receivedAt: null,
+  });
+};
 
 const rows = () => within(screen.getByRole('tabpanel')).getAllByRole('listitem');
 
@@ -40,11 +49,7 @@ beforeEach(() => {
     vi.fn(() => new Promise(() => undefined)),
   );
   window.history.replaceState(null, '', '/');
-  vi.mocked(useRuns).mockReturnValue({
-    runs: [RUNNING, ...DONE],
-    connection: 'live',
-    receivedAt: null,
-  });
+  showFinished(101);
 });
 
 afterEach(() => {
@@ -58,14 +63,14 @@ describe('run pages', () => {
 
       expect(rows()).toHaveLength(51);
       expect(screen.getByText('oldest-running.md')).toBeInTheDocument();
-      expect(screen.getByText('task-119.md')).toBeInTheDocument();
-      expect(screen.queryByText('task-69.md')).not.toBeInTheDocument();
+      expect(screen.getByText('task-100.md')).toBeInTheDocument();
+      expect(screen.queryByText('task-50.md')).not.toBeInTheDocument();
     });
 
     it('still counts every run in the tabs', () => {
       render(<App />);
 
-      expect(screen.getByRole('tab', { name: /All/ })).toHaveTextContent('121');
+      expect(screen.getByRole('tab', { name: /All/ })).toHaveTextContent('102');
     });
 
     it('starts from the stored page size', () => {
@@ -77,18 +82,27 @@ describe('run pages', () => {
   });
 
   describe('User Interactions', () => {
-    it('shows 50 more with Show more, until none are hidden', async () => {
-      const { user } = render(<App />);
+    it('shows 50 more with Show more', () => {
+      render(<App />);
 
-      await user.click(screen.getByRole('button', { name: /Show more/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Show more/ }));
+
       expect(rows()).toHaveLength(101);
+      expect(screen.getByRole('button', { name: /Show more/ })).toBeInTheDocument();
+    });
 
-      await user.click(screen.getByRole('button', { name: /Show more/ }));
-      expect(rows()).toHaveLength(121);
+    it('drops Show more once none are hidden', () => {
+      showFinished(51);
+      render(<App />);
+
+      fireEvent.click(screen.getByRole('button', { name: /Show more/ }));
+
+      expect(rows()).toHaveLength(52);
       expect(screen.queryByRole('button', { name: /Show more/ })).not.toBeInTheDocument();
     });
 
     it('picks runs per page in the settings, and keeps the choice', async () => {
+      showFinished(51);
       const { user } = render(<App />);
 
       await user.click(screen.getByRole('button', { name: /Appearance/ }));
@@ -98,16 +112,18 @@ describe('run pages', () => {
           .getAllByRole('menuitemradio')
           .map((item) => item.textContent),
       ).toEqual(['50', '100', '200', '500']);
-      await user.click(within(group).getByRole('menuitemradio', { name: '200' }));
+      fireEvent.click(within(group).getByRole('menuitemradio', { name: '200' }));
 
-      expect(rows()).toHaveLength(121);
+      expect(rows()).toHaveLength(52);
       expect(window.localStorage.getItem(PAGE_SIZE_KEY)).toBe('200');
     });
 
-    it('finds a run beyond the first page with search', async () => {
-      const { user } = render(<App />);
+    it('finds a run beyond the first page with search', () => {
+      render(<App />);
 
-      await user.type(screen.getByRole('searchbox', { name: 'Search runs' }), 'task-3.md');
+      fireEvent.change(screen.getByRole('searchbox', { name: 'Search runs' }), {
+        target: { value: 'task-3.md' },
+      });
 
       expect(screen.getByText('task-3.md')).toBeInTheDocument();
     });

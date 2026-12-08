@@ -25,6 +25,7 @@ export { findSecret } from './find-secret.ts';
 export { findSecretInDiff } from './find-secret-in-diff.ts';
 export { isSandwrightBranch } from './is-sandwright-branch.ts';
 export { matchRunId } from './match-run-id.ts';
+export { NotStartedError } from './not-started-error.ts';
 export { PlanLimitError } from './plan-limit-error.ts';
 export { redact } from './redact.ts';
 export { COST_LABEL, formatCost, runCost, totalCost } from './run-cost.ts';

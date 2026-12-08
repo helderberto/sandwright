@@ -1,5 +1,12 @@
 import { basename } from 'node:path';
-import { explainError, failFirstLine, type Job, type Outcome, type RunBudget } from '#/shared';
+import {
+  explainError,
+  failFirstLine,
+  NotStartedError,
+  type Job,
+  type Outcome,
+  type RunBudget,
+} from '#/shared';
 
 export interface RunReport {
   readonly job: Pick<Job, 'brief' | 'branch' | 'issue'>;
@@ -10,6 +17,9 @@ export interface RunReport {
 }
 
 const status = (outcome: Outcome | Error) => {
+  if (outcome instanceof NotStartedError) {
+    return 'not started';
+  }
   if (outcome instanceof Error) {
     return 'failed';
   }
@@ -32,6 +42,9 @@ const explained = ({ error, known }: { error: Error; known: Known }) => {
 };
 
 const detail = ({ outcome, known }: { outcome: Outcome | Error; known: Known }) => {
+  if (outcome instanceof NotStartedError) {
+    return 'The budget ran out before it started. The next batch runs it';
+  }
   if (outcome instanceof Error) {
     return explained({ error: outcome, known });
   }
@@ -69,16 +82,21 @@ const merged = ({ merge, known }: { merge: RunReport['merge']; known: Known }) =
   return [merge instanceof Error ? `not merged: ${explained({ error: merge, known })}` : merge];
 };
 
+const notStarted = ({ outcome }: RunReport) => Number(outcome instanceof NotStartedError);
+
 // budget: the batch's, so a run it stopped says how long it was and where it was set.
+// Runs it never started come last, apart from the runs it stopped.
 export const formatSummary = (reports: readonly RunReport[], budget: RunBudget | null = null) =>
-  reports.map(({ job, outcome, pr, merge }) => {
-    const known = { budget, prUrl: typeof pr === 'string' ? pr : null };
-    return [
-      status(outcome).padEnd(10),
-      label(job),
-      job.branch,
-      detail({ outcome, known }),
-      ...published({ pr, known }),
-      ...merged({ merge, known }),
-    ].join('  ');
-  });
+  reports
+    .toSorted((a, b) => notStarted(a) - notStarted(b))
+    .map(({ job, outcome, pr, merge }) => {
+      const known = { budget, prUrl: typeof pr === 'string' ? pr : null };
+      return [
+        status(outcome).padEnd(10),
+        label(job),
+        job.branch,
+        detail({ outcome, known }),
+        ...published({ pr, known }),
+        ...merged({ merge, known }),
+      ].join('  ');
+    });
