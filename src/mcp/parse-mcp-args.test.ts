@@ -1,19 +1,23 @@
 import { parseMcpArgs } from './parse-mcp-args.ts';
 
 describe('parseMcpArgs', () => {
-  it('takes no options', () => {
-    expect(parseMcpArgs([])).toEqual({});
+  it('is read-only with no options', () => {
+    expect(parseMcpArgs([])).toEqual({ allowActions: false });
   });
 
-  it('refuses --allow-actions until write tools exist', () => {
-    expect(() => parseMcpArgs(['--allow-actions'])).toThrow(
-      '--allow-actions is not available yet: write tools come in a later release.',
-    );
+  it('allows actions with --allow-actions', () => {
+    expect(parseMcpArgs(['--allow-actions'])).toEqual({ allowActions: true });
   });
 
   it('refuses anything else, with the usage', () => {
     expect(() => parseMcpArgs(['--port', '1'])).toThrow(
-      'Unknown mcp option: --port. Usage: sandwright mcp',
+      'Unknown mcp option: --port. Usage: sandwright mcp [--allow-actions]',
+    );
+  });
+
+  it('refuses another option after --allow-actions', () => {
+    expect(() => parseMcpArgs(['--allow-actions', '--port'])).toThrow(
+      'Unknown mcp option: --port.',
     );
   });
 });

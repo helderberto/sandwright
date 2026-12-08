@@ -31,7 +31,7 @@ sandwright clean [--branches] [--force] [--yes]   # remove what stopped runs lef
 sandwright resume [--yes]                         # pick up batches a restart or crash cut short
 sandwright service install                        # at each login: resume, then the dashboard
 sandwright service uninstall                      # remove the login service
-sandwright mcp                                    # serve runs to your coding agent, read-only
+sandwright mcp [--allow-actions]                  # serve runs to your coding agent, read-only unless allowed
 sandwright statusline [--then "<command>"]        # your Claude Code status line: records plan usage
 sandwright completion <bash|zsh|fish>             # tab-complete commands, flags and run ids
 ```

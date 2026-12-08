@@ -1,5 +1,5 @@
 export { fakeExec } from './fake-exec.ts';
 export { it } from './fixtures.ts';
 export { runRecord } from './run-record.ts';
-export { fakeMcpDeps, fakeRun } from './mcp-fakes.ts';
+export { fakeMcpActions, fakeMcpDeps, fakeRun } from './mcp-fakes.ts';
 export { continueDeps } from './continue-fakes.ts';
