@@ -78,6 +78,7 @@ const SWITCHES = {
   '--adopt-any': { adoptAny: true },
   '--ignore-blockers': { ignoreBlockers: true },
   '--no-keep-awake': { keepAwake: false },
+  '--skip-preflight': { skipPreflight: true },
   '--watch': { watch: true },
 } as const satisfies Record<string, Partial<CliArgs>>;
 
@@ -166,6 +167,7 @@ export const parseRunArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: stri
       pulls: null,
       adoptAny: false,
       ignoreBlockers: false,
+      skipPreflight: false,
     },
     cwd,
   });

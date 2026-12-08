@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-08
+
+### Changed
+
+- When `--budget` runs out, runs still waiting for a slot no longer start and end as **not started**, not as stopped: their issues stay ready, and the next batch runs them as new. A run already working gets up to 15 minutes more to finish its pass, then stops and keeps its branch. The summary lists runs that didn't start apart from runs that were stopped. See [The budget](./docs/commands-and-runs.md#the-budget).
+
+## [0.33.0] - 2026-12-08
+
+### Added
+
+- Before a batch starts its runs, sandwright runs the project's checks once on the base branch, in the same sandbox. When one fails, no run starts: it prints the check and the end of its output, and says the failure is in the project or the sandbox, not in a task. The preflight counts toward `--budget` and saves its log like a run's. Pass `--skip-preflight` to start anyway, for checks known to be flaky. See [Preflight](./docs/commands-and-runs.md#preflight).
+
+## [0.32.0] - 2026-12-08
+
+### Added
+
+- `sandwright mcp --allow-actions` adds write tools, so the coding agent you talk to can act on what it finds: `stop_run`, `stop_batch`, `retry_run`, `continue_run`, with optional iterations and a note, and `discard_run`. Your client asks before each one. `discard_run` first shows what would be lost, and deletes only on a second call with `confirm: true`. Without the flag the server stays read-only. See [MCP](./docs/mcp.md#write-tools).
+
 ## [0.31.0] - 2026-12-08
 
 ### Changed
@@ -378,7 +396,10 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.31.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.34.0...HEAD
+[0.34.0]: https://github.com/helderberto/sandwright/compare/v0.33.0...v0.34.0
+[0.33.0]: https://github.com/helderberto/sandwright/compare/v0.32.0...v0.33.0
+[0.32.0]: https://github.com/helderberto/sandwright/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/helderberto/sandwright/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/helderberto/sandwright/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/helderberto/sandwright/compare/v0.28.0...v0.29.0

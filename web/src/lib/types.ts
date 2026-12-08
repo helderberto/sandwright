@@ -1,6 +1,8 @@
 import type { RunBudget, RunDiff, RunNote, RunOrigin, RunStatus, RunTriage } from '#/shared';
+import type { DeviceAction } from './device-types';
 
 export type { RunDiff, RunNote, RunStatus };
+export type { RunWork, WorkCommit, WorkPayload } from './work-types';
 
 export type Sandbox = 'seatbelt' | 'bwrap';
 
@@ -147,6 +149,7 @@ export interface RunRecord {
   readonly allowedActions: readonly RunAction[];
   // Served by the dashboard, not stored: where the run stands among the runs of its task.
   readonly triage: RunTriage;
+  readonly deviceActions?: readonly DeviceAction[];
 }
 
 export interface RunsPayload {
@@ -155,23 +158,6 @@ export interface RunsPayload {
 
 export interface LogPayload {
   readonly lines: readonly string[];
-}
-
-export interface WorkCommit {
-  readonly sha: string;
-  readonly subject: string;
-}
-
-export interface RunWork {
-  readonly baseBranch: string;
-  readonly commits: readonly WorkCommit[];
-  readonly files: number;
-  readonly added: number;
-  readonly removed: number;
-}
-
-export interface WorkPayload {
-  readonly work: RunWork | null;
 }
 
 export interface MachineWatch {

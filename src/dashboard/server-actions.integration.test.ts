@@ -216,11 +216,11 @@ describe('dashboard run action routes', () => {
     `/api/runs/${id}/retry`,
     `/api/runs/${id}/continue`,
     `/api/runs/${id}/discard`,
-  ])('refuses %s from another device in LAN mode', async (path, { tempDir }) => {
+  ])('refuses %s from an unpaired device in LAN mode', async (path, { tempDir }) => {
     const { controlDir, post, save } = await setup({ tempDir, lan: true });
     await save(runRecord({ status: 'running', pid: process.pid }));
 
-    expect((await post(path, '{"confirm":true}')).status).toBe(403);
+    expect((await post(path, '{"confirm":true}')).status).toBe(401);
     expect(existsSync(controlDir)).toBe(false);
   });
 });

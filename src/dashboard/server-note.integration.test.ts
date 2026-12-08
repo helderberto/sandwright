@@ -116,12 +116,12 @@ describe('the continue route, with a note', () => {
     expect(await savedNote()).toBeNull();
   });
 
-  it('refuses a note from another device in LAN mode', async ({ tempDir }) => {
+  it('refuses a note from an unpaired device in LAN mode', async ({ tempDir }) => {
     const { postNote, savedNote } = await setup({ tempDir, lan: true });
 
     const reply = await postNote({ note: 'Use the v2 API' });
 
-    expect(reply.status).toBe(403);
+    expect(reply.status).toBe(401);
     expect(await savedNote()).toBeNull();
   });
 });
