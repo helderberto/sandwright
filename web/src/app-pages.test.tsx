@@ -9,15 +9,16 @@ vi.mock('@/hooks/use-runs');
 const at = (minute: number): string =>
   new Date(Date.UTC(2026, 0, 10, 10) + minute * 60_000).toISOString();
 
-const DONE = Array.from({ length: 101 }, (_, index) =>
-  makeRun({
-    id: `d${index}`,
-    batchId: 'batch-1',
-    name: `task-${index}.md`,
-    status: 'done',
-    queuedAt: at(index),
-  }),
-);
+const finishedRuns = (count: number) =>
+  Array.from({ length: count }, (_, index) =>
+    makeRun({
+      id: `d${index}`,
+      batchId: 'batch-1',
+      name: `task-${index}.md`,
+      status: 'done',
+      queuedAt: at(index),
+    }),
+  );
 
 const RUNNING = makeRun({
   id: 'r1',
@@ -26,6 +27,14 @@ const RUNNING = makeRun({
   status: 'running',
   queuedAt: at(-60),
 });
+
+const showFinished = (count: number) => {
+  vi.mocked(useRuns).mockReturnValue({
+    runs: [RUNNING, ...finishedRuns(count)],
+    connection: 'live',
+    receivedAt: null,
+  });
+};
 
 const rows = () => within(screen.getByRole('tabpanel')).getAllByRole('listitem');
 
@@ -40,11 +49,7 @@ beforeEach(() => {
     vi.fn(() => new Promise(() => undefined)),
   );
   window.history.replaceState(null, '', '/');
-  vi.mocked(useRuns).mockReturnValue({
-    runs: [RUNNING, ...DONE],
-    connection: 'live',
-    receivedAt: null,
-  });
+  showFinished(101);
 });
 
 afterEach(() => {
@@ -77,18 +82,27 @@ describe('run pages', () => {
   });
 
   describe('User Interactions', () => {
-    it('shows 50 more with Show more, until none are hidden', () => {
+    it('shows 50 more with Show more', () => {
       render(<App />);
 
       fireEvent.click(screen.getByRole('button', { name: /Show more/ }));
+
       expect(rows()).toHaveLength(101);
+      expect(screen.getByRole('button', { name: /Show more/ })).toBeInTheDocument();
+    });
+
+    it('drops Show more once none are hidden', () => {
+      showFinished(51);
+      render(<App />);
 
       fireEvent.click(screen.getByRole('button', { name: /Show more/ }));
-      expect(rows()).toHaveLength(102);
+
+      expect(rows()).toHaveLength(52);
       expect(screen.queryByRole('button', { name: /Show more/ })).not.toBeInTheDocument();
     });
 
     it('picks runs per page in the settings, and keeps the choice', async () => {
+      showFinished(51);
       const { user } = render(<App />);
 
       await user.click(screen.getByRole('button', { name: /Appearance/ }));
@@ -100,7 +114,7 @@ describe('run pages', () => {
       ).toEqual(['50', '100', '200', '500']);
       fireEvent.click(within(group).getByRole('menuitemradio', { name: '200' }));
 
-      expect(rows()).toHaveLength(102);
+      expect(rows()).toHaveLength(52);
       expect(window.localStorage.getItem(PAGE_SIZE_KEY)).toBe('200');
     });
 
