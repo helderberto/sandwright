@@ -2,6 +2,7 @@
 
 ## Done
 
+- Web test timeouts were host load: rerun at load ~11, `npm run test:web` 1181/1181 pass. Typecheck and lint clean.
 - Tests for review findings: `project-argv.test.ts` (argv round-trips through parseRunArgs, budget as seconds accepted), `machine-projects.integration.test.ts` (~ expansion, paused/not watching), `watch-command.integration.test.ts` (add, rm, --list, refusals). projectArgv moved to `src/commands/project-argv.ts`.
 - Screenshot fixture test expects `projects: []` from `readMachine`.
 
@@ -31,7 +32,6 @@
 
 ## Open questions
 
-- `web/src/app-pages.test.tsx` and `app-triage-mode-actions.test.tsx` time out at 5s on this host (load avg ~205). Verified: main's `web/` fails the same (3 timeouts in app-pages). Host load, not this branch. Not touched: raising timeouts would weaken the check.
 
 - A project removed from `projects` keeps being resumed by `resume --yes` if its watch was cut short.
 - The rail hides itself with fewer than two projects with runs, so the Watch section hides too then.
