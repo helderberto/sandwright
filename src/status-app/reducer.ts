@@ -1,4 +1,5 @@
 import { eventForKey, layoutOf } from './key-map.ts';
+import { onLog, scrollLog, toggleFollow } from './log-scroll.ts';
 import { projectList, visibleRuns } from './select.ts';
 import type { KeyEvent, Snapshot, ViewEvent, ViewState } from './types.ts';
 
@@ -69,6 +70,10 @@ const onKeyEvent = ({ state, event }: { state: ViewState; event: KeyEvent }): Vi
       return { ...state, overlay: 'picker' };
     case 'close':
       return close(state);
+    case 'follow':
+      return toggleFollow(state);
+    case 'scroll':
+      return scrollLog({ state, by: event.by });
     case 'quit':
       return { ...state, quit: true };
   }
@@ -107,6 +112,8 @@ export const reduce = (state: ViewState, event: ViewEvent): ViewState => {
       return onTick({ state, snapshot: event.snapshot });
     case 'resize':
       return onResize({ state, width: event.width });
+    case 'log':
+      return onLog({ state, runId: event.runId, lines: event.lines });
     default:
       return onKeyEvent({ state, event });
   }

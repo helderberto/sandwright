@@ -1,6 +1,6 @@
 import { activeBindings, eventForKey, KEY_MAP } from './key-map.ts';
 
-const WIDE = { overlay: null, focus: 'runs', width: 120 } as const;
+const WIDE = { overlay: null, focus: 'runs', width: 120, open: false } as const;
 const NARROW = { ...WIDE, width: 80 };
 
 describe('eventForKey', () => {
@@ -37,6 +37,7 @@ describe('activeBindings', () => {
           overlay: scope === 'projects' || scope === 'runs' ? null : scope,
           focus: scope === 'projects' ? 'projects' : 'runs',
           width,
+          open: true,
         }).flatMap((binding) => binding.keys.map((key) => key.name));
         return names.filter((name, i) => names.indexOf(name) !== i);
       }),

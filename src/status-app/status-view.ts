@@ -34,7 +34,9 @@ const Body = ({ state, color }: ViewProps) => {
       Box,
       { flexDirection: 'column', flexGrow: 1 },
       h(RunsPane, { state, color, focused: state.focus === 'runs' }),
-      run === null ? null : h(RunPane, { run, color }),
+      run === null
+        ? null
+        : h(RunPane, { run, color, log: state.log, follow: state.follow, logTop: state.logTop }),
     ),
   );
 };

@@ -10,6 +10,8 @@ const NO_KEY = {
   tab: false,
   backspace: false,
   delete: false,
+  pageUp: false,
+  pageDown: false,
 } as Key;
 
 describe('keyName', () => {
@@ -20,6 +22,8 @@ describe('keyName', () => {
     expect(keyName({ input: '', key: { ...NO_KEY, upArrow: true } })).toBe('up');
     expect(keyName({ input: '', key: { ...NO_KEY, downArrow: true } })).toBe('down');
     expect(keyName({ input: '', key: { ...NO_KEY, delete: true } })).toBe('backspace');
+    expect(keyName({ input: '', key: { ...NO_KEY, pageUp: true } })).toBe('pageup');
+    expect(keyName({ input: '', key: { ...NO_KEY, pageDown: true } })).toBe('pagedown');
   });
 
   it('gives the character typed otherwise', () => {

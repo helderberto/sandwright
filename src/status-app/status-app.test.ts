@@ -23,12 +23,15 @@ const snapshot: Snapshot = { runs: triaged([docs, sort]), maxAgents: 2, now: NOW
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
-const start = (read: () => Promise<Snapshot>) => {
+const noLog = async (): Promise<readonly string[]> => [];
+
+const start = (read: () => Promise<Snapshot>, readLog = noLog) => {
   const onQuit = vi.fn<() => void>();
   const app = render(
     h(StatusApp, {
       initial: initialState({ snapshot, width: 120 }),
       read,
+      readLog,
       pollMs: POLL_MS,
       color: false,
       onQuit,

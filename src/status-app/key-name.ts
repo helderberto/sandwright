@@ -8,6 +8,8 @@ const NAMED: readonly (readonly [keyof Key, string])[] = [
   ['downArrow', 'down'],
   ['backspace', 'backspace'],
   ['delete', 'backspace'],
+  ['pageUp', 'pageup'],
+  ['pageDown', 'pagedown'],
 ];
 
 // The name the key map uses for what Ink read: a named key, else the character typed.

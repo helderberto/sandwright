@@ -1,0 +1,1 @@
+In the interactive `sandwright status`, an open run shows why it stopped, the recommended next step, its review findings and its log, folded into Setup, Agent, Checks and Review. `f` follows the log as it grows; `u`/`d` scroll back and forth, and the view stays put while you read.

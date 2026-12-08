@@ -50,7 +50,13 @@ describe('runStatusApp', () => {
       stdin: stdin as unknown as NodeJS.ReadStream,
     };
 
-    const done = runStatusApp({ read, color: false, pollMs: 60_000, streams });
+    const done = runStatusApp({
+      read,
+      readLog: async () => [],
+      color: false,
+      pollMs: 60_000,
+      streams,
+    });
     await vi.waitFor(() => expect(stdout.frames.join('')).toContain('docs'));
     stdin.type('q');
 
