@@ -17,7 +17,7 @@ sandwright dashboard devices [--json]             # list paired devices
 sandwright dashboard devices revoke <name|id>     # end one device's session
 sandwright runs [<run-id>] [--json]               # list recent runs and their ids, or show one
 sandwright runs --next [--json]                   # ready issues in the order they'll run, and blocked ones
-sandwright status [--json | --watch]              # what runs, what needs you, queue, limits, dashboard
+sandwright status [--once | --json | --watch]     # what runs, what needs you, queue, limits, dashboard
 sandwright stop <run-id>                          # stop one run, keep its branch
 sandwright stop --batch <batch-id>                # stop a whole batch
 sandwright retry <run-id>                         # the same task again, on a fresh branch
@@ -246,10 +246,11 @@ sandwright resolve --failed-before 2h --reason "fixed in 0.10.1"  # failures fro
 
 ## How things stand
 
-`sandwright status` prints one screen: what's running and in which phase, what needs you and why, each repo's queue with its blocked issues, the agent cap and any plan-limit pause, your plan usage when [`sandwright statusline`](./configuration.md#show-your-claude-plan-usage) recorded it, and the dashboard's address when it's up. It reads the same run state as the [dashboard](./dashboard.md), and never changes it.
+On a terminal, `sandwright status` opens an interactive view of your runs. In a pipe, or with `--once`, it prints one screen: what's running and in which phase, what needs you and why, each repo's queue with its blocked issues, the agent cap and any plan-limit pause, your plan usage when [`sandwright statusline`](./configuration.md#show-your-claude-plan-usage) recorded it, and the dashboard's address when it's up. It reads the same run state as the [dashboard](./dashboard.md), and never changes it.
 
 ```bash
-sandwright status          # one screen, then exit
+sandwright status          # the interactive view on a terminal, one screen in a pipe
+sandwright status --once   # one screen, then exit, on a terminal too
 sandwright status --json   # the same, for scripts
 sandwright status --watch  # a live table of runs by batch, redrawn in place. q or Ctrl-C quits
 ```
@@ -257,7 +258,37 @@ sandwright status --watch  # a live table of runs by batch, redrawn in place. q 
 - The queue is what a watch or `sandwright runs --next` last read from GitHub. `status` doesn't call GitHub.
 - The dashboard counts as up when it answers on its default port, 4477.
 - In `--watch`, runs are grouped by batch, newest first, with each run's status, task, repo, branch, time and commits. A run that needs you starts with `!`, in red on a terminal. A narrow terminal drops columns, branch first, then repo, commits and time, so a run never wraps. A pipe gets the table once, with every column.
-- `--once`, which printed the table and exited, still works as a hidden alias. It now prints the one screen.
+
+### The interactive view
+
+```mermaid
+flowchart LR
+  A[sandwright status] --> B{terminal, no --once?}
+  B -- yes --> C[interactive view]
+  B -- no --> D[one screen of text]
+```
+
+- A header shows the agents running against `maxAgents`, and how many runs need you.
+- The projects pane, on the left, lists every project after **All projects**, with how many runs need you in each. Moving over it shows only that project's runs and counts.
+- The runs pane shows the chosen project's runs, newest batch first, on four tabs: All, Running, Finished and Needs attention. It opens on Needs attention when a run needs you, else on All. Each run shows a status mark, its short id, its title and its status. The marks differ per status, so they read without colour, with `NO_COLOR` too.
+- `enter` on a run opens it below the list: its status, branch and error.
+- Under 100 columns, the projects pane hides, and `p` picks a project.
+- Text an agent wrote, such as an error, is shown with terminal control sequences removed, so it can't move the cursor or change the terminal.
+- It reads the runs again every second, and keeps the selected run when others come and go.
+
+| Key | Does |
+|---|---|
+| `j`/`k`, arrows | Move |
+| `enter` | Open the run, or go from the projects to the runs |
+| `tab` | Switch between the projects and the runs |
+| `1`–`4` | All, Running, Finished, Needs attention |
+| `/` | Search by name, branch, repo, issue or short id. `enter` keeps it, `esc` clears it |
+| `p` | Pick a project, under 100 columns |
+| `esc` | Close the run, the picker or the help |
+| `?` | Show or hide the keys |
+| `q`, Ctrl-C | Quit |
+
+The footer shows the keys that work where you are, from the same table as the help.
 
 ## JSON for scripts
 
@@ -309,11 +340,6 @@ The same flag means the same thing in every command. This table is the result of
 | `--batch <batch-id>` | `stop`, `resolve` | Every run of that batch |
 | `--iterations <n>` | `run`, `continue` | Most agent passes |
 
-Renamed, with the old spelling kept as a hidden alias:
-
-| Old | New |
-|---|---|
-| `status --once` | `status`: printing once is now the default |
 
 ## Clean up
 
