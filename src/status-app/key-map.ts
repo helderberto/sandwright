@@ -1,25 +1,6 @@
+import { ACTION_KEYS, PROMPT_KEYS } from './action-keys.ts';
 import { NARROW_COLUMNS, STATUS_TABS } from './constants.ts';
-import type { KeyEvent, ViewState } from './types.ts';
-
-export type Scope = 'projects' | 'runs' | 'picker' | 'help' | 'search';
-
-type Layout = 'wide' | 'narrow';
-
-interface Key {
-  readonly name: string;
-  readonly event: KeyEvent;
-}
-
-export interface KeyBinding {
-  readonly label: string;
-  readonly help: string;
-  readonly scopes: readonly Scope[];
-  // Only in this layout. Absent works in both.
-  readonly layout?: Layout;
-  // Only while a run is open.
-  readonly openOnly?: true;
-  readonly keys: readonly Key[];
-}
+import type { KeyBinding, KeyEvent, Layout, Scope, ViewState } from './types.ts';
 
 const PANES: readonly Scope[] = ['projects', 'runs'];
 
@@ -75,6 +56,8 @@ export const KEY_MAP: readonly KeyBinding[] = [
     ],
   },
   { label: '/', help: 'search', scopes: PANES, keys: [{ name: '/', event: { type: 'search' } }] },
+  ...ACTION_KEYS,
+  ...PROMPT_KEYS,
   {
     label: 'p',
     help: 'projects',
