@@ -14,3 +14,6 @@ export const TAB_LABELS: Readonly<Record<StatusTab, string>> = {
 
 // The run rows shown at once. The list scrolls to keep the selected run in view.
 export const RUN_ROWS = 15;
+
+// The log rows shown at once. u and d scroll half of them.
+export const LOG_ROWS = 12;

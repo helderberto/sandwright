@@ -13,6 +13,12 @@ export interface Snapshot {
   readonly now: number;
 }
 
+// The selected run's log, as the rows the run pane shows.
+export interface RunLog {
+  readonly runId: string;
+  readonly rows: readonly string[];
+}
+
 export interface ViewState extends Snapshot {
   readonly width: number;
   // The chosen repo. Null shows every project.
@@ -24,6 +30,10 @@ export interface ViewState extends Snapshot {
   readonly query: string;
   readonly open: boolean;
   readonly quit: boolean;
+  readonly log: RunLog | null;
+  readonly follow: boolean;
+  // The first log row in view.
+  readonly logTop: number;
 }
 
 export type KeyEvent =
@@ -37,10 +47,13 @@ export type KeyEvent =
   | { readonly type: 'help' }
   | { readonly type: 'picker' }
   | { readonly type: 'close' }
+  | { readonly type: 'follow' }
+  | { readonly type: 'scroll'; readonly by: 1 | -1 }
   | { readonly type: 'quit' };
 
 export type ViewEvent =
   | KeyEvent
   | { readonly type: 'key'; readonly name: string }
   | { readonly type: 'tick'; readonly snapshot: Snapshot }
+  | { readonly type: 'log'; readonly runId: string; readonly lines: readonly string[] }
   | { readonly type: 'resize'; readonly width: number };

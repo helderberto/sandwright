@@ -16,6 +16,8 @@ export interface KeyBinding {
   readonly scopes: readonly Scope[];
   // Only in this layout. Absent works in both.
   readonly layout?: Layout;
+  // Only while a run is open.
+  readonly openOnly?: true;
   readonly keys: readonly Key[];
 }
 
@@ -52,6 +54,25 @@ export const KEY_MAP: readonly KeyBinding[] = [
     help: 'tabs',
     scopes: PANES,
     keys: STATUS_TABS.map((tab, i) => ({ name: String(i + 1), event: { type: 'tab', tab } })),
+  },
+  {
+    label: 'f',
+    help: 'follow log',
+    scopes: ['runs'],
+    openOnly: true,
+    keys: [{ name: 'f', event: { type: 'follow' } }],
+  },
+  {
+    label: 'u/d',
+    help: 'scroll log',
+    scopes: ['runs'],
+    openOnly: true,
+    keys: [
+      { name: 'u', event: { type: 'scroll', by: -1 } },
+      { name: 'pageup', event: { type: 'scroll', by: -1 } },
+      { name: 'd', event: { type: 'scroll', by: 1 } },
+      { name: 'pagedown', event: { type: 'scroll', by: 1 } },
+    ],
   },
   { label: '/', help: 'search', scopes: PANES, keys: [{ name: '/', event: { type: 'search' } }] },
   {
@@ -112,19 +133,20 @@ export const scopeOf = (state: Pick<ViewState, 'overlay' | 'focus'>): Scope =>
 
 // The bindings that work where the view stands now, in table order.
 export const activeBindings = (
-  state: Pick<ViewState, 'overlay' | 'focus' | 'width'>,
+  state: Pick<ViewState, 'overlay' | 'focus' | 'width' | 'open'>,
 ): readonly KeyBinding[] =>
   KEY_MAP.filter(
     (binding) =>
       binding.scopes.includes(scopeOf(state)) &&
-      (binding.layout === undefined || binding.layout === layoutOf(state.width)),
+      (binding.layout === undefined || binding.layout === layoutOf(state.width)) &&
+      (binding.openOnly !== true || state.open),
   );
 
 export const eventForKey = ({
   state,
   name,
 }: {
-  readonly state: Pick<ViewState, 'overlay' | 'focus' | 'width'>;
+  readonly state: Pick<ViewState, 'overlay' | 'focus' | 'width' | 'open'>;
   readonly name: string;
 }): KeyEvent | null =>
   activeBindings(state)

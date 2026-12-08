@@ -44,5 +44,8 @@ export const initialState = ({
     overlay: null,
     open: false,
     quit: false,
+    log: null,
+    follow: false,
+    logTop: 0,
   };
 };
