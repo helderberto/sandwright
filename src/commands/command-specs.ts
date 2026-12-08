@@ -1,6 +1,6 @@
 import type { CompletionCommand } from '#/completion';
 
-// One command's help and completion. Hidden aliases, such as status --once, stay out of flags.
+// One command's help and completion. Hidden aliases stay out of flags.
 export interface CommandSpec extends CompletionCommand {
   readonly usage: string;
   readonly example: string;
@@ -88,8 +88,8 @@ export const COMMAND_SPECS: readonly CommandSpec[] = [
   },
   {
     name: 'status',
-    usage: 'sandwright status [--json | --watch]',
-    flags: ['--json', '--watch'],
+    usage: 'sandwright status [--once | --json | --watch]',
+    flags: ['--once', '--json', '--watch'],
     runIds: false,
     example: 'sandwright status --json',
   },

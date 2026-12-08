@@ -7,3 +7,4 @@ export { watchStatus } from './watch-status.ts';
 export { formatStatusReport } from './format-status-report.ts';
 export { statusReport } from './status-report.ts';
 export type { StatusReport } from './status-report.ts';
+export { statusMode } from './status-mode.ts';
