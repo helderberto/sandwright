@@ -2,6 +2,8 @@
 
 ## Done
 
+- Screenshot fixture test expects `projects: []` from `readMachine`.
+
 - `projects` in machine config (`src/config/parse-projects.ts`), refused in a project's config.
 - Service files start `sandwright watch` beside the dashboard when `projects` is set.
 - `watchIssues` takes `paused`; `run --issues --watch` reads a per-project pause file (`src/projects/project-pause.ts`, in the control folder).
@@ -27,6 +29,8 @@
 - Spawning a child `run` per project: not one process, and the fake-runner test can't reach it.
 
 ## Open questions
+
+- `web/src/app-pages.test.tsx` times out near 5s on a loaded host (load avg ~200), on main too. Not touched.
 
 - A project removed from `projects` keeps being resumed by `resume --yes` if its watch was cut short.
 - The rail hides itself with fewer than two projects with runs, so the Watch section hides too then.
