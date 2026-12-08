@@ -22,6 +22,7 @@ describe('COMMAND', () => {
       triage: 'triage',
       statusline: 'statusline',
       completion: 'completion',
+      queue: 'queue',
     });
   });
 });
@@ -34,6 +35,7 @@ describe('USAGE', () => {
     expect(USAGE).toContain('~/.local/state/sandwright/batches/');
     expect(USAGE).toContain('~/.local/state/sandwright/usage.json');
     expect(USAGE).toContain('~/.local/state/sandwright/queues/');
+    expect(USAGE).toContain('~/.local/state/sandwright/batch-queue/');
   });
 
   it('documents the note continue takes', () => {

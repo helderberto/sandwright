@@ -1,0 +1,1 @@
+`sandwright queue` lines batches up per repo: `queue add --issues 160 161` (or `--pr`, `--continue <run-id>`) queues one, `queue` lists them, `queue rm` drops one, and `queue run` runs them one at a time, each when the last ends. It updates the default branch before each batch and never reinstalls the checkout sandwright runs from.

@@ -29,6 +29,10 @@ sandwright resolve --failed-before <time>         # every failed run that ended 
 sandwright unresolve <run-id>                     # the run needs attention again
 sandwright clean [--branches] [--force] [--yes]   # remove what stopped runs left behind
 sandwright resume [--yes]                         # pick up batches a restart or crash cut short
+sandwright queue add --issues <n...>              # queue a batch for this repo (--pr <n...>, --continue <run-id>)
+sandwright queue [--repo <path>]                  # list the queued batches, next first
+sandwright queue rm <batch-id>                    # drop a queued batch
+sandwright queue run                              # run the queued batches one at a time
 sandwright service install                        # at each login: resume, then the dashboard
 sandwright service uninstall                      # remove the login service
 sandwright mcp                                    # serve runs to your coding agent, read-only
@@ -107,6 +111,38 @@ flowchart LR
 ### Resume at login
 
 `sandwright service install` adds a login service: a launchd agent on macOS, in `~/Library/LaunchAgents/dev.sandwright.agent.plist`, or a systemd user unit on Linux, in `~/.config/systemd/user/sandwright.service`. At each login it runs `sandwright resume --yes`, then starts the dashboard. It keeps the `PATH` you installed it with, and writes its output to `~/.local/state/sandwright/logs/service.log`. `sandwright service uninstall` removes it, and `sandwright doctor` shows whether it's installed.
+
+## Queue batches
+
+To line up batches, such as "#164, then #176, then the TUI tickets", queue them. Each repo has its own queue, and one runner works through it, one batch at a time:
+
+```bash
+sandwright queue add --issues 164                 # a batch of issues, with any run option
+sandwright queue add --pr 686 --no-merge          # a batch of pull requests
+sandwright queue add --continue hpc5m0 --iterations 5  # a continue, with its options
+sandwright queue                                  # the batches still waiting, next first
+sandwright queue rm a1b2c3                        # drop one by its batch id
+sandwright queue run                              # run them, then exit once the queue is empty
+```
+
+`--repo <path>` picks the repo whose queue it is. The default is the current folder.
+
+```mermaid
+flowchart LR
+  A[queue add] --> F[batch file]
+  F --> R[queue run]
+  R --> U[update the default branch]
+  U --> B[run the batch]
+  B -- ends --> R
+```
+
+- `queue add` checks the batch's options before it queues anything, so a typo never waits in line.
+- Each batch is a file in `~/.local/state/sandwright/batch-queue/`, in a folder per repo. The runner holds a lock file beside that folder. A second `queue run` for the same repo exits and names the pid that holds the lock. A lock whose runner is gone is taken over.
+- The runner takes the oldest batch off the queue and fetches the default branch. If the default branch is checked out, it fast-forwards it too. Then it runs the batch in its own terminal, so Ctrl-C reaches it as usual.
+- A queued `--continue` starts a detached run, so the runner waits for that run's process to end before the next batch.
+- A batch that fails, or a default branch that can't fast-forward, is logged, and the next batch goes on.
+- The runner never runs `npm ci` or any install in the checkout sandwright runs from. Runs install their own dependencies in their worktree.
+- The runner exits once the queue is empty. A batch queued after that waits for the next `queue run`.
 
 ## Cap agents across batches
 

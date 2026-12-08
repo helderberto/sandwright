@@ -157,6 +157,14 @@ export const COMMAND_SPECS: readonly CommandSpec[] = [
     example: 'sandwright statusline --then "$HOME/.claude/statusline.sh"',
   },
   {
+    name: 'queue',
+    usage:
+      'sandwright queue [--repo <path>] | add --issues <n...> | add --pr <n...> | add --continue <run-id> | rm <batch-id> | run',
+    flags: ['add', 'rm', 'run', '--issues', '--pr', '--continue', '--repo'],
+    runIds: false,
+    example: 'sandwright queue add --issues 160 161',
+  },
+  {
     name: 'completion',
     usage: 'sandwright completion <bash|zsh|fish>',
     flags: ['bash', 'zsh', 'fish'],
