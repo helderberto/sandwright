@@ -52,7 +52,8 @@ const triageTask = ({
 }) =>
   runs.map((run, i): [string, RunTriage] => {
     const supersededBy = supersession({ run, later: runs.slice(i + 1), isIssueClosed });
-    const latest = i === runs.length - 1;
+    // A run the budget never started isn't an attempt: the one before stays the latest.
+    const latest = runs.slice(i + 1).every(({ status }) => status === RUN_STATUS.notStarted);
     return [
       run.id,
       {

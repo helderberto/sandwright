@@ -1,3 +1,4 @@
+import { NotStartedError } from '#/shared';
 import { failedCount } from './failed-count.ts';
 
 const job = { brief: '/p.md', branch: 'sandwright/p-s1', issue: null };
@@ -12,5 +13,9 @@ describe('failedCount', () => {
         { job, outcome: { commits: 0, completed: false } },
       ]),
     ).toBe(2);
+  });
+
+  it('leaves out runs the budget never started', () => {
+    expect(failedCount([{ job, outcome: new NotStartedError() }])).toBe(0);
   });
 });

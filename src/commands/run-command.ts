@@ -121,10 +121,7 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
     warn: console.warn,
   });
   process.prependOnceListener('SIGINT', batch.stop);
-  const signal =
-    plan.budgetMs === null
-      ? controller.signal
-      : AbortSignal.any([controller.signal, AbortSignal.timeout(plan.budgetMs)]);
+  const budgetSignal = plan.budgetMs === null ? null : AbortSignal.timeout(plan.budgetMs);
 
   const save = batch.save(createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn }));
   await pruneRunRecords({ dir: MACHINE_PATHS.runsDir }).catch(() => []);
@@ -144,7 +141,8 @@ const runBatch = async ({ argv, queued }: { argv: string[]; queued: () => Promis
   const context = {
     runner: catchingUp({ runner, stale }),
     updater: createSandcastleUpdater(secrets),
-    signal,
+    signal: controller.signal,
+    ...(budgetSignal === null ? {} : { budget: budgetSignal }),
     save,
     controlDir: MACHINE_PATHS.controlDir,
     landing: { tools, secrets: Object.values(secrets), merge: plan.merge },
