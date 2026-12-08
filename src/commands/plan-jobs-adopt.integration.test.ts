@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHostGit } from '#/exec';
 import { it } from '#/test-support';
@@ -116,5 +116,54 @@ describe('planJobs adopting a pull request behind main', () => {
     const worktree = join(tempDir, 'worktree');
     git(host, ['worktree', 'add', '-q', worktree, BRANCH]);
     expect(git(worktree, ['rev-parse', 'origin/main'])).toBe(mainSha);
+  });
+
+  describe('with the branch in a leftover worktree', () => {
+    // An ended run's worktree, holding an untracked build folder, while the remote moved on.
+    const leftoverBehind = (tempDir: string) => {
+      const { host } = hostBehindUpstream(tempDir);
+      const upstream = join(tempDir, 'upstream');
+      const worktree = join(host, '.sandcastle', 'worktrees', 'sandwright-670-sort-s1');
+      git(host, ['fetch', '-q', 'origin', `${BRANCH}:${BRANCH}`]);
+      git(host, ['worktree', 'add', '-q', worktree, BRANCH]);
+      mkdirSync(join(worktree, '.build'));
+      writeFileSync(join(worktree, '.build', 'out.js'), 'built\n');
+      git(upstream, ['checkout', '-q', BRANCH]);
+      commitFile({ repo: upstream, file: 'notes.md', text: 'pushed by a person\n' });
+      return { host, worktree, remoteSha: git(upstream, ['rev-parse', BRANCH]) };
+    };
+
+    const adopt = (host: string) =>
+      planJobs({
+        issues: null,
+        pulls: [686],
+        plan: { ...plan, repo: host },
+        stamp: 's2',
+        paths,
+        gh,
+        git: createHostGit(host),
+      });
+
+    it('reuses a clean one, caught up to the remote, keeping its untracked files', async ({
+      tempDir,
+    }) => {
+      const { host, worktree, remoteSha } = leftoverBehind(tempDir);
+
+      const [job] = await adopt(host);
+
+      expect(job?.branch).toBe(BRANCH);
+      expect(git(worktree, ['rev-parse', 'HEAD'])).toBe(remoteSha);
+      expect(existsSync(join(worktree, '.build', 'out.js'))).toBe(true);
+    });
+
+    it('keeps one with uncommitted changes, and names it', async ({ tempDir }) => {
+      const { host, worktree } = leftoverBehind(tempDir);
+      writeFileSync(join(worktree, 'sort.ts'), 'half done\n');
+
+      await expect(adopt(host)).rejects.toThrow(
+        `sits in the leftover worktree ${worktree}, which holds 1 uncommitted change.`,
+      );
+      expect(git(worktree, ['status', '--porcelain', '--untracked-files=no'])).toBe(' M sort.ts\n');
+    });
   });
 });
