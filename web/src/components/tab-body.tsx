@@ -1,5 +1,5 @@
 import { ListChecksIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import type { ActOnRuns, ResolveRuns } from '@/lib/run-actions';
@@ -7,7 +7,8 @@ import type { RunTab } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 import { CauseGroups } from './cause-groups';
-import { ReviewsPanel } from './reviews-panel';
+import { LazyReviewsPanel } from './lazy-screens';
+import { ListSkeleton } from './states';
 
 // What a tab shows: Reviews its own list, Needs attention its cause groups above the run list.
 export const TabBody = ({
@@ -32,7 +33,11 @@ export const TabBody = ({
   readonly children: ReactNode;
 }) => {
   if (tab === 'reviews') {
-    return <ReviewsPanel runs={runs} now={now} onOpen={onOpen} />;
+    return (
+      <Suspense fallback={<ListSkeleton label="Loading reviews" />}>
+        <LazyReviewsPanel runs={runs} now={now} onOpen={onOpen} />
+      </Suspense>
+    );
   }
   return (
     <>
