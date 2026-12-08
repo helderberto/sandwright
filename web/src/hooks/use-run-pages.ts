@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { pageRuns, readPageSize, writePageSize, type PageSize } from '@/lib/page-runs';
-import { groupByBatch, type Batch } from '@/lib/runs';
+import { groupByBatch, type Batch } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 const storage = () => window.localStorage;

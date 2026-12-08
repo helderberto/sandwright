@@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react';
 
 import { Input } from '@/components/ui/input';
 import { TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { RUN_TABS, type RunTab } from '@/lib/runs';
+import { RUN_TABS, type RunTab } from '#/run-view';
 
 const TAB_LABELS: Readonly<Record<RunTab, string>> = {
   all: 'All',

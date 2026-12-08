@@ -7,8 +7,8 @@ import {
   shortRunId,
 } from '#/shared';
 
-import { formatDuration, runDuration } from '@/lib/format';
-import { formatTokens } from '@/lib/run-facts';
+import { formatDuration, runDuration } from '#/run-view';
+import { formatTokens } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 import { Path, Row } from './detail-row';

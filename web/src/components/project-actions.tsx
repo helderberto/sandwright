@@ -8,9 +8,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { liveBatch, runCommand, staleRuns, type LiveBatch } from '@/lib/project-actions';
-import { filterByProject } from '@/lib/projects';
+import { filterByProject } from '#/run-view';
 import type { ActOnRun, ResolveRuns } from '@/lib/run-actions';
-import { runTitle } from '@/lib/runs';
+import { runTitle } from '#/run-view';
 import type { ReadyIssues, RunRecord } from '@/lib/types';
 
 import { useAnnounce } from './announce-context';

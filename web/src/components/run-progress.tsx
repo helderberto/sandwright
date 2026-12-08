@@ -1,4 +1,4 @@
-import { PHASE_LABELS, phaseDetail, quietFor, waitText } from '@/lib/run-progress';
+import { PHASE_LABELS, phaseDetail, quietFor, waitText } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 const Running = ({ run, now }: { readonly run: RunRecord; readonly now: number }) => {

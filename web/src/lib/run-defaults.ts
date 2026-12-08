@@ -1,4 +1,4 @@
-import { formatDuration } from './format';
+import { formatDuration } from '#/run-view';
 import type { RunDefaults } from './types';
 
 export interface DefaultLine {

@@ -1,4 +1,4 @@
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
 import { limits } from './limits';
 import type { MachineWatch, RunBatch, RunRecord } from './types';

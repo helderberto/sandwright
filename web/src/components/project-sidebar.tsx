@@ -1,7 +1,7 @@
 import { LayersIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
-import { groupProjects, projectsFrom, railTotals, type ProjectGroup } from '@/lib/projects';
+import { groupProjects, projectsFrom, railTotals, type ProjectGroup } from '#/run-view';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import type { Rail } from '@/hooks/use-rail';
 import type { RunRecord } from '@/lib/types';

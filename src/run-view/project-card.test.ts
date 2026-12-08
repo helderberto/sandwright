@@ -1,7 +1,7 @@
-import { makeRun } from '@/test-support/make-run';
-import type { RunRecord } from '@/lib/types';
+import { makeRun } from '#/test-support';
+import type { RunRecord } from './types.ts';
 
-import { badgeColor, badgeLetters, BADGE_COLORS, cardOf, outcomeStrip } from './project-card';
+import { badgeColor, badgeLetters, BADGE_COLORS, cardOf, outcomeStrip } from './project-card.ts';
 
 const NOW = Date.parse('2026-12-07T12:00:00.000Z');
 

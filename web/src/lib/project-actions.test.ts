@@ -1,4 +1,4 @@
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
 import { liveBatch, runCommand, staleRuns } from './project-actions';
 

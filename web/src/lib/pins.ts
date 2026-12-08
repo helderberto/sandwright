@@ -35,12 +35,3 @@ export const writePins = (storage: StorageGetter, pins: readonly string[]): void
 
 export const togglePin = (pins: readonly string[], repo: string): readonly string[] =>
   pins.includes(repo) ? pins.filter((pin) => pin !== repo) : [...pins, repo];
-
-// A pin whose project has no runs isn't shown. It stays stored, for when the project has runs again.
-export const livePins = ({
-  pins,
-  repos,
-}: {
-  readonly pins: readonly string[];
-  readonly repos: readonly string[];
-}): readonly string[] => pins.filter((pin) => repos.includes(pin));

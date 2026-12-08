@@ -1,4 +1,4 @@
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
 import { missingProject } from './missing-project';
 import { DEFAULT_VIEW } from './view-state';

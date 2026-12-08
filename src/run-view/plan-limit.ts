@@ -1,4 +1,4 @@
-import type { RunRecord } from './types';
+import type { RunRecord } from './types.ts';
 
 const RETRY = 'every 15 minutes';
 

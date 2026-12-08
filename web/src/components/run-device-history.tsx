@@ -1,5 +1,5 @@
-import { formatRelative } from '@/lib/format';
-import type { DeviceActionName } from '@/lib/device-types';
+import { formatRelative } from '#/run-view';
+import type { DeviceActionName } from '@/lib/types';
 import type { RunRecord } from '@/lib/types';
 
 import { Row } from './detail-row';

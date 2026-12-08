@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import type { ActOnRuns, ResolveRuns } from '@/lib/run-actions';
-import type { RunTab } from '@/lib/runs';
+import type { RunTab } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 import { CauseGroups } from './cause-groups';

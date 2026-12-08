@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 import { render, screen } from '@/test-support/render';
 
 import { BatchHeader } from './batch-header';

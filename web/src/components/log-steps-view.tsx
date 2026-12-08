@@ -1,7 +1,7 @@
 import { ChevronRightIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import type { LogStep } from '@/lib/log-steps';
+import type { LogStep } from '#/run-view';
 import { cn } from '@/lib/utils';
 
 type ToolStep = Extract<LogStep, { kind: 'tool' }>;

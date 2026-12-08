@@ -1,4 +1,4 @@
-import { isActive } from './runs';
+import { isActive } from '#/run-view';
 import type { RunRecord } from './types';
 
 const NOT_MERGED = 'Not merged: ';

@@ -1,8 +1,8 @@
 import { redact } from '#/shared';
-import { logSteps } from './log-steps';
-import { nextStep } from './next-step';
-import { worktreePath } from './run-facts';
-import { runTitle } from './runs';
+import { logSteps } from '#/run-view';
+import { nextStep } from '#/run-view';
+import { worktreePath } from '#/run-view';
+import { runTitle } from '#/run-view';
 import type { RunRecord } from './types';
 
 export const CLAUDE_LOG_LINES = 80;

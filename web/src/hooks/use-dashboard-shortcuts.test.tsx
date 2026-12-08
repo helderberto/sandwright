@@ -2,7 +2,7 @@ import { renderHook } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 
 import type { RunAction, RunRecord } from '@/lib/types';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
 import { useDashboardShortcuts, type DashboardControls } from './use-dashboard-shortcuts';
 

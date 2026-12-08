@@ -1,6 +1,6 @@
 import { PauseIcon } from 'lucide-react';
 
-import { planLimitNotice } from '@/lib/plan-limit';
+import { planLimitNotice } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 export const PlanLimitBanner = ({ runs }: { readonly runs: readonly RunRecord[] }) => {

@@ -13,7 +13,7 @@ import { usePageWriters } from '@/hooks/use-page-writers';
 import type { Connection } from '@/hooks/use-runs';
 import { isPull } from '@/lib/gesture';
 import type { PhoneTab } from '@/lib/phone';
-import { filterRuns } from '@/lib/runs';
+import { filterRuns } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 const reload = () => {

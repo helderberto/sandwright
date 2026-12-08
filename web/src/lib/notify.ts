@@ -1,7 +1,7 @@
 import { shortRunId } from '#/shared';
 
-import { errorExcerpt } from './format';
-import { isActive, needsAttention, runTitle } from './runs';
+import { errorExcerpt } from '#/run-view';
+import { isActive, needsAttention, runTitle } from '#/run-view';
 import type { RunRecord } from './types';
 
 export interface RunEvent {

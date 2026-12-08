@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react';
 
 import type { RunRecord } from '@/lib/types';
-import { makeRun } from '@/test-support/make-run';
+import { makeRun } from '#/test-support';
 
 import { useRunAnnouncements } from './use-run-announcements';
 

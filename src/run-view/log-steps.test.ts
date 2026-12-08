@@ -1,4 +1,4 @@
-import { logSteps } from './log-steps';
+import { logSteps } from './log-steps.ts';
 
 const WORKTREE = '/Users/me/code/my-app/.sandcastle/worktrees/sandwright-dark-mode-20260110-1000';
 
