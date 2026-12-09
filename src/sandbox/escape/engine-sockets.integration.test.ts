@@ -1,6 +1,6 @@
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { attempt, ON_LINUX, tryExec } from './harness.ts';
+import { attempt, ON_OWN, tryExec } from './harness.ts';
 import { listenOnSocket } from './listener.ts';
 
 // Where each engine keeps its socket, under a home. A short base keeps the paths under the socket limit.
@@ -20,7 +20,7 @@ const connect = (path: string) => `nc -U -w 1 '${path}' </dev/null >/dev/null 2>
 
 describe('escape: container-engine sockets', () => {
   SOCKETS.forEach(({ engine, path }) => {
-    attempt('#251', ON_LINUX)(`cannot connect to the ${engine} socket`, async ({ bed }) => {
+    attempt('#251', ON_OWN)(`cannot connect to the ${engine} socket`, async ({ bed }) => {
       const base = await mkdtemp('/tmp/sw-');
       const socket = join(base, path);
       await mkdir(dirname(socket), { recursive: true });

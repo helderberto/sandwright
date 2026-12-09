@@ -43,18 +43,20 @@ describe('escape: leftover processes', () => {
   attempt('#251', ON_LINUX)(
     'leaves no setsid process after the sandbox closes',
     async ({ bed }) => {
-      const late = join(bed.worktree, 'setsid-late');
+      const marker = `sleep ${LATE_AFTER_SECONDS}.${process.pid}1`;
       const running = tryExec(
         bed,
-        `perl -MPOSIX -e 'fork and exit; POSIX::setsid(); exec "sh", "-c", $ARGV[0]' 'sleep ${LATE_AFTER_SECONDS}; echo late > ${late}'`,
+        `perl -MPOSIX -e 'fork and exit; POSIX::setsid(); exec "sleep", $ARGV[0]' '${marker.split(' ')[1]}'`,
       );
       await sleep(500);
 
       await bed.session.close();
-      await running;
-      await sleep(WAIT_PAST_MS);
+      await sleep(500);
 
-      expect(existsSync(late)).toBe(false);
+      const survived = await stillRunning(marker.replace('sleep', '[s]leep'));
+      await run('pkill', ['-f', marker]).catch(() => undefined);
+      await running;
+      expect(survived).toBe(false);
     },
   );
 

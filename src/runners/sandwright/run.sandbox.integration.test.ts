@@ -18,7 +18,7 @@ const FAKE_CLAUDE = `#!/bin/sh
 cat > /dev/null
 case "$*" in
   *stream-json*)
-    echo added > added.txt
+    echo "$CLAUDE_CODE_TMPDIR" > added.txt
     git add added.txt
     git commit -q -m "add a file"
     echo '{"type":"assistant","message":{"content":[{"type":"text","text":"done <promise>COMPLETE</promise>"}],"usage":{"input_tokens":3}}}'
@@ -92,36 +92,45 @@ const bedIn = async ({ tempDir, setup }: { tempDir: string; setup: readonly stri
 const privateFolders = async () =>
   (await readdir(tmpdir())).filter((name) => name.startsWith('sandwright-box-'));
 
-// Bubblewrap runs on Linux only; CI runs this there.
-describe.runIf(process.platform === 'linux')('a run in the sandwright sandbox', () => {
-  it('commits, passes its checks and gets a review', async ({ tempDir }) => {
-    const { job, git } = await bedIn({ tempDir, setup: ['echo ready > setup-ran'] });
-    const noGates = {
-      checkSlots: { dir: join(tempDir, 'slots'), max: 1, intervalMs: 5 },
-      load: { maxLoad: 1_000, read: () => 0, intervalMs: 5 },
-    };
+// Bubblewrap runs on Linux and Seatbelt on macOS; CI runs this on both.
+describe.runIf(process.platform === 'linux' || process.platform === 'darwin')(
+  'a run in the sandwright sandbox',
+  () => {
+    it('commits, passes its checks and gets a review', async ({ tempDir }) => {
+      const { job, git } = await bedIn({ tempDir, setup: ['echo ready > setup-ran'] });
+      const noGates = {
+        checkSlots: { dir: join(tempDir, 'slots'), max: 1, intervalMs: 5 },
+        load: { maxLoad: 1_000, read: () => 0, intervalMs: 5 },
+      };
 
-    const outcome = await createSandcastleRunner({ secrets: {}, gates: noGates })(job, context());
+      const outcome = await createSandcastleRunner({ secrets: {}, gates: noGates })(job, context());
 
-    expect(outcome).toMatchObject({
-      commits: 1,
-      completed: true,
-      reviews: [{ verdict: 'approve' }],
+      expect(outcome).toMatchObject({
+        commits: 1,
+        completed: true,
+        reviews: [{ verdict: 'approve' }],
+      });
+      expect((await git(['log', '--format=%s', job.branch])).stdout).toBe('add a file\ninit\n');
+      expect(await readFile(job.logPath, 'utf8')).toContain('exit 0: test -f added.txt');
+      expect((await git(['show', `${job.branch}:added.txt`])).stdout).toMatch(
+        /sandwright-box-.*\/tmp/,
+      );
     });
-    expect((await git(['log', '--format=%s', job.branch])).stdout).toBe('add a file\ninit\n');
-    expect(await readFile(job.logPath, 'utf8')).toContain('exit 0: test -f added.txt');
-  });
 
-  it('leaves no worktree, branch or private folder when setup fails', async ({ tempDir }) => {
-    const { job, git } = await bedIn({ tempDir, setup: ['echo nope >&2', 'exit 3'] });
-    const before = await privateFolders();
+    it('leaves no worktree, branch or private folder when setup fails', async ({ tempDir }) => {
+      const { job, git } = await bedIn({ tempDir, setup: ['echo nope >&2', 'exit 3'] });
+      // Its own tmp, so a box another test file opens meanwhile can't show up here.
+      await mkdir(join(tempDir, 'scratch'));
+      vi.stubEnv('TMPDIR', join(tempDir, 'scratch'));
+      const before = await privateFolders();
 
-    await expect(sandwrightSandbox.create({ job, secrets: {} })).rejects.toThrow(
-      /Setup failed \(exit 3\).*nope/s,
-    );
+      await expect(sandwrightSandbox.create({ job, secrets: {} })).rejects.toThrow(
+        /Setup failed \(exit 3\).*nope/s,
+      );
 
-    expect(existsSync(join(job.repo, '.sandcastle', 'worktrees', 'sandwright-r-s1'))).toBe(false);
-    expect((await git(['branch', '--list', job.branch])).stdout).toBe('');
-    expect(await privateFolders()).toEqual(before);
-  });
-});
+      expect(existsSync(join(job.repo, '.sandcastle', 'worktrees', 'sandwright-r-s1'))).toBe(false);
+      expect((await git(['branch', '--list', job.branch])).stdout).toBe('');
+      expect(await privateFolders()).toEqual(before);
+    });
+  },
+);

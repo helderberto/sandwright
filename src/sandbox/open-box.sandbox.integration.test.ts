@@ -22,8 +22,8 @@ const specFor = (worktree: string, argv: readonly string[]): RunSpec => ({
 
 const sh = (worktree: string, script: string) => specFor(worktree, ['sh', '-c', script]);
 
-// Bubblewrap runs on Linux only; CI runs these there.
-describe.runIf(process.platform === 'linux')('openBox', () => {
+// Bubblewrap runs on Linux and Seatbelt on macOS; CI runs these on both.
+describe.runIf(process.platform === 'linux' || process.platform === 'darwin')('openBox', () => {
   const open = async (tempDir: string) => {
     const worktree = join(tempDir, 'work');
     await mkdir(worktree);
