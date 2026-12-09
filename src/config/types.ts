@@ -1,5 +1,11 @@
 import type { NotesMode } from '#/notes';
 import type { RunDefaults } from '#/shared';
+import type { DASHBOARD_THEMES } from './constants.ts';
+
+export interface DashboardConfig {
+  // The palette for devices that haven't chosen one. Unset means workshop.
+  readonly theme?: (typeof DASHBOARD_THEMES)[number];
+}
 
 export interface MachineConfig {
   readonly skillsDir?: string;
@@ -7,6 +13,7 @@ export interface MachineConfig {
   readonly keepAwake?: boolean;
   // What the dashboard's header calls this machine, such as laptop or server. Unset means the hostname.
   readonly machineName?: string;
+  readonly dashboard?: DashboardConfig;
   // The most agents running at once across every batch on the machine. Unset means no cap.
   readonly maxAgents?: number;
   // The most runs executing their full checks at once across the machine. Unset means 1.

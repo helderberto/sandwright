@@ -9,6 +9,7 @@ import {
   parseString,
   rejectUnknownKeys,
 } from './parse-fields.ts';
+import { parseDashboard } from './parse-dashboard.ts';
 import { parseProjects } from './parse-projects.ts';
 import type { MachineConfig } from './types.ts';
 
@@ -88,6 +89,7 @@ const MACHINE_KEYS = [
   'sandbox',
   'keepAwake',
   'machineName',
+  'dashboard',
   'maxAgents',
   'maxChecks',
   'maxLoad',
@@ -119,6 +121,7 @@ export const parseMachineConfig = (value: unknown): MachineConfig => {
             value: raw.machineName,
           }),
         }),
+    ...(raw.dashboard === undefined ? {} : { dashboard: parseDashboard(raw.dashboard) }),
     ...(raw.maxAgents === undefined
       ? {}
       : {

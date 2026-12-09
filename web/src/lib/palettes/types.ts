@@ -41,7 +41,8 @@ export type PaletteId =
   | 'solarized'
   | 'gruvbox'
   | 'rose-pine'
-  | 'tokyo-night';
+  | 'tokyo-night'
+  | 'dracula';
 
 export interface Palette {
   readonly id: PaletteId;

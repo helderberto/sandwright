@@ -19,6 +19,7 @@ import { useHealth } from '@/hooks/use-health';
 import { useInstallPrompt } from '@/hooks/use-install-prompt';
 import { useLiveRuns } from '@/hooks/use-live-runs';
 import { useNotificationSettings } from '@/hooks/use-notification-settings';
+import { useDefaultPalette } from '@/hooks/use-palette';
 import { usePhoneLayout } from '@/hooks/use-phone-layout';
 import { navigate, runPagePath, usePage, useRunPageId } from '@/hooks/use-page';
 import { useRail } from '@/hooks/use-rail';
@@ -40,6 +41,7 @@ export const App = () => {
   const health = useHealth();
   const rail = useRail();
   const theme = useTheme();
+  useDefaultPalette(rail.machine.theme);
   const notifications = useNotificationSettings();
   const display = useDisplaySettings();
   const pageSize = usePageSize();

@@ -17,6 +17,8 @@ export interface MachineWatch {
 export interface MachineState {
   // The name the dashboard header shows for the machine it runs on.
   readonly machineName?: string;
+  // The palette devices that haven't chosen one start with.
+  readonly theme?: string;
   readonly maxAgents: number | null;
   readonly defaults: Partial<RunDefaults>;
   readonly watches: readonly MachineWatch[];
@@ -59,6 +61,7 @@ const watchArgs = (batch: BatchFile) => {
 
 export const machineState = ({
   machineName,
+  theme,
   maxAgents,
   defaults,
   batches,
@@ -69,6 +72,7 @@ export const machineState = ({
   batchQueues,
 }: {
   machineName?: string;
+  theme?: string;
   maxAgents: number | null;
   defaults: Partial<RunDefaults>;
   batches: readonly BatchFile[];
@@ -79,6 +83,7 @@ export const machineState = ({
   batchQueues: readonly BatchQueue[];
 }): MachineState => ({
   ...(machineName === undefined ? {} : { machineName }),
+  ...(theme === undefined ? {} : { theme }),
   maxAgents,
   defaults,
   watches: batches

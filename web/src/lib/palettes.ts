@@ -1,4 +1,5 @@
 import { CATPPUCCIN } from './palettes/catppuccin';
+import { DRACULA } from './palettes/dracula';
 import { GRAPHITE } from './palettes/graphite';
 import { GRUVBOX } from './palettes/gruvbox';
 import { HIGH_CONTRAST } from './palettes/high-contrast';
@@ -26,6 +27,7 @@ export const PALETTES: readonly Palette[] = [
   GRUVBOX,
   ROSE_PINE,
   TOKYO_NIGHT,
+  DRACULA,
 ];
 
 const paletteById = (id: PaletteId): Palette =>

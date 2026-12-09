@@ -56,6 +56,7 @@ describe('fetchHealth', () => {
 describe('fetchMachine', () => {
   it('reads the agent cap, the run defaults, the live watches and the plan usage', async () => {
     const machine = {
+      theme: 'dracula',
       maxAgents: 4,
       defaults: { parallel: 2 },
       watches: [{ batchId: 'b1', nextCheckAt: null }],

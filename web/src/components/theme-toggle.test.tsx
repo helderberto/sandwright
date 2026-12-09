@@ -35,6 +35,7 @@ describe('ThemeToggle', () => {
         'Gruvbox',
         'Rosé Pine',
         'Tokyo Night',
+        'Dracula',
       ]);
       items.forEach((item) => {
         expect(within(item).getByTestId('swatch')).toBeDefined();
@@ -45,7 +46,7 @@ describe('ThemeToggle', () => {
       const error = vi.spyOn(console, 'error');
       await openMenu();
 
-      expect(screen.getAllByTestId('swatch')).toHaveLength(9);
+      expect(screen.getAllByTestId('swatch')).toHaveLength(10);
       expect(error).not.toHaveBeenCalled();
     });
 

@@ -34,3 +34,17 @@ export const BRIEFS_DIR = '.sandwright/briefs';
 export const ACCESS_KEY_PATTERN = /mount|token|secret|password|api[_-]?key|credential/i;
 export const ENV_FILE_PATTERN = /^\.env(\..+)?$/;
 export const ENV_TEMPLATE_PATTERN = /\.(example|sample|template)$/;
+
+// The dashboard's palette ids. The dashboard's own list in web/src/lib/palettes.ts must match.
+export const DASHBOARD_THEMES = [
+  'workshop',
+  'graphite',
+  'high-contrast',
+  'nord',
+  'catppuccin',
+  'solarized',
+  'gruvbox',
+  'rose-pine',
+  'tokyo-night',
+  'dracula',
+] as const;
