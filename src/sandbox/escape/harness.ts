@@ -89,3 +89,5 @@ export const attempt = (openIssue: string | null, closedOn: readonly NodeJS.Plat
   openIssue === null || closedOn.includes(process.platform) ? it : it.fails;
 
 export const ON_LINUX: readonly NodeJS.Platform[] = ['linux'];
+// Both platforms run sandwright's own sandbox.
+export const ON_OWN: readonly NodeJS.Platform[] = ['linux', 'darwin'];
