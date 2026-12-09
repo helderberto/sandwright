@@ -61,5 +61,5 @@ describe('escape: leftover processes', () => {
   );
 
   // The seam gives no handle on the runner process, so a SIGKILL of it can't be sent from here.
-  it.skip('leaves no process after the runner gets SIGKILL (#251, needs the own adapter #246/#249)', () => {});
+  it.skip('leaves no process after the runner gets SIGKILL (#251, skipped: the Sandbox seam gives no handle on the runner process)', () => {});
 });
