@@ -1,9 +1,11 @@
-import type { AgentEvent } from '#/agents';
+import type { Agent, AgentEvent } from '#/agents';
 import { contextWatch } from './context-watch.ts';
 import { costWatch } from './cost-of.ts';
+import { failureWatch } from './failure-watch.ts';
 import type { Pass } from './types.ts';
 
 interface WatchedPassInput {
+  readonly agent: Pick<Agent, 'parseLine'>;
   // In tokens. Null means no limit: the pass only reads its context size.
   readonly limit: number | null;
   readonly signal: AbortSignal;
@@ -15,16 +17,19 @@ interface WatchedPassInput {
 
 // An agent pass that ends as a handoff once its context passes the limit, as a stop would end it.
 export const watchedPass = async ({
+  agent,
   limit,
   signal,
   run,
   commits,
 }: WatchedPassInput): Promise<Pass> => {
-  const watch = contextWatch(limit);
+  const watch = contextWatch(limit, agent.parseLine);
   const cost = costWatch();
+  const failure = failureWatch(agent.parseLine);
   const read = (event: AgentEvent) => {
     watch.read(event);
     cost.read(event);
+    failure.read(event);
   };
   const costUsd = () => {
     const total = cost.total();
@@ -32,6 +37,10 @@ export const watchedPass = async ({
   };
   try {
     const pass = await run({ signal: AbortSignal.any([signal, watch.signal]), read });
+    const failed = failure.message();
+    if (failed !== null) {
+      throw new Error(failed);
+    }
     return { ...pass, contextSize: pass.contextSize ?? watch.size(), ...costUsd() };
   } catch (error) {
     const crossed = watch.crossed();
