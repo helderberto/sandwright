@@ -27,6 +27,7 @@ export const claudeCode: Agent = {
     costUsd: costOf(line),
     failure: null,
   }),
+  sandboxEnv: (tmp) => ({ CLAUDE_CODE_TMPDIR: tmp }),
   loginKeys: LOGIN_KEYS,
   loginFiles: [],
   loginFix: (envFile) =>
