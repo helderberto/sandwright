@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHostGit } from '#/exec';
 import { updateWithMain } from '#/merge';
-import { it } from '#/test-support';
+import { gitEnv, it } from '#/test-support';
 import { publishReports } from './publish-reports.ts';
 
 const AUTHOR = {
@@ -14,7 +14,7 @@ const AUTHOR = {
 };
 
 const git = (cwd: string, args: readonly string[]) =>
-  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: { ...process.env, ...AUTHOR } });
+  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: gitEnv(AUTHOR) });
 
 const branchOf = (n: number) => `sandwright/${n}-s1`;
 

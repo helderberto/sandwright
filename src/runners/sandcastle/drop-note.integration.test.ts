@@ -1,4 +1,4 @@
-import { it } from '#/test-support';
+import { gitEnv, it } from '#/test-support';
 import { execFile } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -17,7 +17,7 @@ const sh = (dir: string, command: string) =>
   run('sh', ['-c', command], {
     cwd: dir,
     env: {
-      ...process.env,
+      ...gitEnv(),
       GIT_AUTHOR_NAME: 't',
       GIT_AUTHOR_EMAIL: 't@t',
       GIT_COMMITTER_NAME: 't',

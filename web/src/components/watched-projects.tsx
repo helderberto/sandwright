@@ -37,7 +37,10 @@ const Row = ({
   return (
     <li className="flex items-center gap-2 px-2 py-1 text-sm" title={project.repo}>
       <span className="min-w-0 flex-1 truncate">{name}</span>
-      <span className="text-xs text-muted-foreground">{LABELS[state]}</span>
+      <span className="text-xs text-muted-foreground">
+        {LABELS[state]}
+        {isPaused && project.healthIssue !== undefined ? `, issue #${project.healthIssue}` : ''}
+      </span>
       {token === null ? null : (
         <button
           type="button"

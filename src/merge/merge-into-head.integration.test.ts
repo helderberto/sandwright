@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHostGit } from '#/exec';
-import { it } from '#/test-support';
+import { gitEnv, it } from '#/test-support';
 import { mergeIntoHead } from './merge-into-head.ts';
 
 const AUTHOR = {
@@ -15,7 +15,7 @@ const AUTHOR = {
 const BRANCH = 'sandwright/readme-20261206-0930';
 
 const git = (cwd: string, args: readonly string[]) =>
-  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: { ...process.env, ...AUTHOR } });
+  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: gitEnv(AUTHOR) });
 
 const commitFile = ({ repo, text }: { repo: string; text: string }) => {
   writeFileSync(join(repo, 'README.md'), text);

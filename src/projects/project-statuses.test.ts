@@ -36,6 +36,22 @@ describe('projectStatuses', () => {
   });
 });
 
+describe('projectStatuses health issue', () => {
+  it('names the factory-health issue that holds a paused project', () => {
+    expect(
+      projectStatuses({
+        projects: [project('/a'), project('/b')],
+        watches: [watch('/a'), watch('/b')],
+        paused: ['/b'],
+        issues: [{ repo: '/b', issue: 77 }],
+      }).map(({ repo, healthIssue }) => [repo, healthIssue]),
+    ).toEqual([
+      ['/a', undefined],
+      ['/b', 77],
+    ]);
+  });
+});
+
 describe('budgetSpent', () => {
   it('is a daily budget with the next check at local midnight', () => {
     const midnight = new Date(2026, 11, 9).toISOString();

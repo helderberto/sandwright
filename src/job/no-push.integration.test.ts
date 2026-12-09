@@ -1,4 +1,4 @@
-import { it } from '#/test-support';
+import { gitEnv, it } from '#/test-support';
 import { execFile } from 'node:child_process';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -8,7 +8,7 @@ const git = (cwd: string, args: readonly string[]) =>
   promisify(execFile)('git', [...args], {
     cwd,
     env: {
-      ...process.env,
+      ...gitEnv(),
       ...NO_PUSH_GIT_ENV,
       GIT_AUTHOR_NAME: 't',
       GIT_AUTHOR_EMAIL: 't@t',

@@ -259,7 +259,18 @@ flowchart LR
   merge -->|no| failed["#84 not merged"]
 ```
 
-Failed, incomplete, blocked, stopped and interrupted runs count as **needs attention**, until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
+Failed, incomplete, blocked, stopped and interrupted runs count as **needs attention**, and so does a done run held back at publish. Its row gives the reason, and its drawer the next step:
+
+| Row label | Meaning | Next step |
+|---|---|---|
+| held: .github change | the branch changes `.github/` | read the branch, then push it yourself |
+| held: looks like a secret | the branch adds something shaped like a secret | read the branch, then push it yourself |
+| held: guarded change | the branch changes the checks, or proposes a change to a guarded path | read the branch, then push it yourself |
+| held: not published | the push or the pull request failed | read the branch, then push it yourself |
+| PR open: conflicts | the pull request conflicts with something merged first | `sandwright run --pr <n>` |
+| PR open: not merged | the merge failed for another reason | continue the run |
+
+They stay until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
 
 ### What an error means
 

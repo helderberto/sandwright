@@ -9,6 +9,8 @@ export interface MachineProject {
   readonly state: WatchState;
   readonly dailyBudgetMs: number | null;
   readonly parallel: number | null;
+  // The factory-health issue that paused the project, when one did.
+  readonly healthIssue?: number;
 }
 
 // Mirrors QueuedBatch and BatchQueue in src/batch-queue/types.ts: batches sandwright queue holds.

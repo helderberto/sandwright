@@ -12,6 +12,14 @@ describe('formatProjects', () => {
     );
   });
 
+  it('names the issue that holds a paused project', () => {
+    expect(
+      formatProjects([
+        { repo: '/me/app', state: 'paused', dailyBudgetMs: null, parallel: null, healthIssue: 77 },
+      ]),
+    ).toBe('paused        /me/app  issue #77');
+  });
+
   it('says how to add one when none are listed', () => {
     expect(formatProjects([])).toBe('No projects to watch. Add one: sandwright watch add <path>');
   });

@@ -7,9 +7,10 @@ const MINUTE = 60_000;
 const duration = (ms: number) =>
   ms % (60 * MINUTE) === 0 ? `${ms / (60 * MINUTE)}h` : `${Math.round(ms / MINUTE)}m`;
 
-const line = ({ repo, state, dailyBudgetMs, parallel }: ProjectStatus) =>
+const line = ({ repo, state, dailyBudgetMs, parallel, healthIssue }: ProjectStatus) =>
   [
     `${state.padEnd(STATE_WIDTH)}${repo}`,
+    ...(healthIssue === undefined ? [] : [`issue #${healthIssue}`]),
     ...(dailyBudgetMs === null ? [] : [`daily budget ${duration(dailyBudgetMs)}`]),
     ...(parallel === null ? [] : [`parallel ${parallel}`]),
   ].join('  ');

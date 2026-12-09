@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { writeHealth } from '#/health';
 import { pauseProject } from '#/projects';
 import { MACHINE_PATHS } from './constants.ts';
 import { listedProjects, projectStatusesNow } from './machine-projects.ts';
@@ -44,6 +45,23 @@ describe('listedProjects', () => {
 
   it('lists none when the machine file has no projects', () => {
     expect(listedProjects({ defaults: {} })).toEqual([]);
+  });
+});
+
+describe('projectStatusesNow health issue', () => {
+  it('names the factory-health issue behind a paused project', async () => {
+    writeConfig({ projects: [{ repo: '~/held' }] });
+    const repo = join(home, 'held');
+    await pauseProject({ dir: MACHINE_PATHS.controlDir, repo, now: new Date() });
+    await writeHealth({
+      dir: MACHINE_PATHS.controlDir,
+      repo,
+      state: { since: '2026-12-08T10:00:00Z', issue: 77 },
+    });
+
+    const [status] = await projectStatusesNow();
+
+    expect(status?.healthIssue).toBe(77);
   });
 });
 

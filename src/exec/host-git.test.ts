@@ -7,10 +7,12 @@ describe('createHostGit', () => {
   it('runs git in the repo with its hooks and fsmonitor turned off', () => {
     createHostGit('/home/me/app');
 
-    expect(createExec).toHaveBeenCalledWith({
-      bin: 'git',
-      cwd: '/home/me/app',
-      prefix: ['-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null'],
-    });
+    expect(createExec).toHaveBeenCalledWith(
+      expect.objectContaining({
+        bin: 'git',
+        cwd: '/home/me/app',
+        prefix: ['-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null'],
+      }),
+    );
   });
 });

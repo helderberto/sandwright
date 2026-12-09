@@ -44,28 +44,33 @@ const readRequest = async (path: string): Promise<ControlRequest | null | undefi
 };
 
 // Each run's request is taken once: read, then deleted. One from before the batch is stale.
+// One run at a time, with onTaken called as soon as its file is gone: a later check
+// that finds no file can rely on the stop having been reported.
 export const takeStopRequests = async ({
   dir,
   runIds,
   since,
+  onTaken,
 }: {
   dir: string;
   runIds: readonly string[];
   since: string;
-}): Promise<readonly string[]> => {
-  const found = await Promise.all(
-    runIds.map(async (runId) => {
-      const path = requestPath({ dir, runId });
-      const request = await readRequest(path);
-      if (request === undefined) {
-        return [];
-      }
-      await rm(path, { force: true });
-      return request !== null && request.requestedAt >= since ? [runId] : [];
-    }),
-  );
-  return found.flat();
-};
+  onTaken?: (runId: string) => void;
+}): Promise<readonly string[]> =>
+  runIds.reduce<Promise<readonly string[]>>(async (previous, runId) => {
+    const taken = await previous;
+    const path = requestPath({ dir, runId });
+    const request = await readRequest(path);
+    if (request === undefined) {
+      return taken;
+    }
+    await rm(path, { force: true });
+    if (request === null || request.requestedAt < since) {
+      return taken;
+    }
+    onTaken?.(runId);
+    return [...taken, runId];
+  }, Promise.resolve([]));
 
 // Polls for this batch's requests until closed. A failed poll waits for the next one.
 export const watchControl = ({
@@ -83,11 +88,19 @@ export const watchControl = ({
 }) => {
   const closed = new AbortController();
   const poll = async (): Promise<void> => {
-    const stops = await takeStopRequests({ dir, runIds, since }).catch(() => []);
+    await takeStopRequests({
+      dir,
+      runIds,
+      since,
+      onTaken: (runId) => {
+        if (!closed.signal.aborted) {
+          onStop(runId);
+        }
+      },
+    }).catch(() => []);
     if (closed.signal.aborted) {
       return;
     }
-    stops.forEach((runId) => onStop(runId));
     const waited = await sleep(intervalMs, true, { signal: closed.signal, ref: false }).catch(
       () => false,
     );

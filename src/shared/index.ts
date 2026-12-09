@@ -32,6 +32,7 @@ export { COST_LABEL, formatCost, runCost, totalCost } from './run-cost.ts';
 export { redactHandoff, redactRecord } from './redact-record.ts';
 export { shortRunId } from './short-run-id.ts';
 export { statusLabel } from './status-label.ts';
+export { isHeld } from './held-run.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
 export type {
   CliArgs,
@@ -99,3 +100,4 @@ export type { DiffFile, RunDiff } from './diff-types.ts';
 export { githubRepoUrl } from './github-repo-url.ts';
 export { diffUrl } from './diff-url.ts';
 export { isHeadless } from './is-headless.ts';
+export { repoGitEnvKeys, withoutRepoGitEnv } from './repo-git-env.ts';
