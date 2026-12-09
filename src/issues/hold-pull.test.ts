@@ -1,10 +1,11 @@
+import type { Exec } from '#/exec';
 import { holdPull } from './hold-pull.ts';
 
 const PR = 'https://github.com/me/app/pull/9';
 
 describe('holdPull', () => {
   it('makes the pull request a draft, then comments the checklist', async () => {
-    const gh = vi.fn(async () => '');
+    const gh = vi.fn<Exec>(async () => '');
 
     await holdPull({ gh, run: { pr: PR, criteria: ['Try it on a Mac'], secrets: [] } });
 

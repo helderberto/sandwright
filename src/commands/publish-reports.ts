@@ -2,6 +2,7 @@ import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
 import { holdPull, mergePullRequest, publishFollowUp, publishRun, publishToPull } from '#/issues';
 import { mergeIntoHead, readBaseState } from '#/merge';
+import { runId } from '#/run-state';
 import type { Job, MainCheck, RunRecord } from '#/shared';
 import type { RunReport } from '#/summary';
 import { holdForPerson } from './hold-for-person.ts';
@@ -175,7 +176,7 @@ const landOne = async <J extends LandingJob>({
       : settle(
           publishFollowUp({
             gh: tools.gh,
-            run: { issue, pr, criteria: needsYou, secrets, labels },
+            run: { issue, pr, runId: runId(branch), criteria: needsYou, secrets, labels },
           }),
         ).then((made) => ({ followUp: made }));
   if (!merge) {
