@@ -1,3 +1,4 @@
+import { parsePushMessage } from './push-message';
 import { notificationTarget } from './notification-target';
 import { precacheShell } from './precache';
 import {
@@ -50,4 +51,12 @@ const openOrFocus = async (url: string): Promise<WindowClient | null> => {
 scope.addEventListener('notificationclick', (event) => {
   event.notification.close();
   event.waitUntil(openOrFocus(notificationTarget(event.notification.data)));
+});
+
+// The morning report arrives while the dashboard is closed. A tap opens the Report view.
+scope.addEventListener('push', (event) => {
+  const { title, body, url } = parsePushMessage(event.data?.text() ?? null);
+  event.waitUntil(
+    scope.registration.showNotification(title, { body, tag: 'morning-report', data: { url } }),
+  );
 });

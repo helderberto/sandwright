@@ -2,7 +2,13 @@ import { recordFlaky } from '#/flaky';
 import type { Notes } from '#/notes';
 import type { PauseGate } from '#/pause';
 import { createHostGit } from '#/exec';
-import { publishedRecord, readDiff, type SaveRecord, type TrackedRun } from '#/run-state';
+import {
+  publishedRecord,
+  readDiff,
+  revertedRecord,
+  type SaveRecord,
+  type TrackedRun,
+} from '#/run-state';
 import type { Job, RunRecord, Runner, Updater } from '#/shared';
 import type { Slots } from '#/slots';
 import type { RunReport } from '#/summary';
@@ -143,11 +149,15 @@ export const runItems = async ({
       }
       const report = reports[i];
       const pr = report?.pr;
-      const record = publishedRecord({
-        record: finished.record,
-        pr,
-        merge: report?.merge,
-        mainCheck: report?.mainCheck,
+      const record = revertedRecord({
+        record: publishedRecord({
+          record: finished.record,
+          pr,
+          merge: report?.merge,
+          mainCheck: report?.mainCheck,
+        }),
+        check: report?.mainCheck,
+        at: new Date().toISOString(),
       });
       if (pr !== undefined) {
         await save(record);

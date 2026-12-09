@@ -6,7 +6,8 @@ import { openPairing } from '#/devices';
 import { cloudflareIdentity } from '#/remote';
 import { makeTestKey, signRs256 } from '#/test-support';
 import type { RemoteAccess } from './remote-gate.ts';
-import { startDashboard, type DashboardOptions } from './server.ts';
+import { startDashboard } from './server.ts';
+import type { DashboardOptions, PushControl } from './types.ts';
 
 export interface Reply {
   readonly status: number;
@@ -54,11 +55,13 @@ export const setup = async ({
   tempDir,
   remote,
   lan = false,
+  push,
   accessLog,
 }: {
   tempDir: string;
   remote: Omit<RemoteAccess, 'devices'> | null;
   lan?: boolean;
+  push?: PushControl;
   accessLog?: DashboardOptions['accessLog'];
 }) => {
   const files = {
@@ -76,6 +79,7 @@ export const setup = async ({
     controlDir: join(tempDir, 'control'),
     distDir,
     remote: remote === null ? null : { ...remote, devices: files },
+    ...(push === undefined ? {} : { push }),
     ...(accessLog === undefined ? {} : { accessLog }),
     lan: lan ? { hostnames: ['localhost', '127.0.0.1', 'my-mac.local'], devices: files } : null,
   });
@@ -88,15 +92,17 @@ export const cloudflare = async (
   extra: {
     readonly accessLog?: DashboardOptions['accessLog'];
     readonly readAllow?: () => Promise<readonly string[]>;
+    readonly push?: PushControl;
   } = {},
 ) => {
   const key = makeTestKey('k1');
   const fetcher = async () => Response.json({ keys: [key.jwk] });
   const check = cloudflareIdentity({ remote: CLOUDFLARE, fetcher });
-  const { accessLog, readAllow } = extra;
+  const { accessLog, readAllow, push } = extra;
   const base = await setup({
     tempDir,
     accessLog,
+    push,
     remote: { config: CLOUDFLARE, check, ...(readAllow === undefined ? {} : { readAllow }) },
   });
   const token = (login: string, over: Record<string, unknown> = {}) =>

@@ -6,6 +6,16 @@ describe('report in the machine file', () => {
     expect(parseMachineConfig({ report: { at: '7:30' } }).report).toEqual({ at: '7:30' });
   });
 
+  it('reads report.github, off unless set', () => {
+    expect(parseMachineConfig({ report: { at: '08:00', github: true } }).report).toEqual({
+      at: '08:00',
+      github: true,
+    });
+    expect(() => parseMachineConfig({ report: { at: '08:00', github: 'yes' } })).toThrow(
+      /report\.github/,
+    );
+  });
+
   it('has no report without the key', () => {
     expect(parseMachineConfig({}).report).toBeUndefined();
   });

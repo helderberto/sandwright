@@ -12,6 +12,8 @@ export interface DashboardConfig {
 export interface ReportConfig {
   // The local time of day the morning report goes out, such as "08:00".
   readonly at: string;
+  // Also comment the report on one pinned issue per project, updated each day. Unset means no.
+  readonly github?: boolean;
 }
 
 export interface MachineConfig {

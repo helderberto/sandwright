@@ -17,7 +17,7 @@ const section = ({
 
 // Short enough for a phone screen: one line per item, what needs you first.
 export const formatReport = (report: Report): string => {
-  const { merged, firstTry, costUsd } = report;
+  const { merged, reverted, firstTry, costUsd } = report;
   return [
     ...section({ name: 'Needs you', empty: 'nothing', lines: report.needsYou }),
     ...section({
@@ -25,6 +25,13 @@ export const formatReport = (report: Report): string => {
       empty: 'nothing',
       lines: merged.map(({ title, url }) => (url === null ? title : `${title} ${url}`)),
     }),
+    ...(reverted.length === 0
+      ? []
+      : section({
+          name: 'Reverted',
+          empty: 'nothing',
+          lines: reverted.map(({ title, url, reason }) => `${title}: ${reason} ${url}`),
+        })),
     ...section({ name: 'Flaky tests', empty: 'none', lines: report.flaky }),
     costUsd === null ? 'Cost: unknown' : `Cost: ${formatCost(costUsd)} (${COST_LABEL})`,
     firstTry.merged === 0

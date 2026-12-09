@@ -9,6 +9,7 @@ export { issuePromptFile } from './issue-prompt-file.ts';
 export { mergePullRequest } from './merge-pull-request.ts';
 export { postFindings } from './post-review.ts';
 export { postReplies } from './post-replies.ts';
+export { postReport } from './post-report.ts';
 export { reopenIssue } from './reopen-issue.ts';
 export { holdPull } from './hold-pull.ts';
 export { publishFollowUp } from './publish-follow-up.ts';

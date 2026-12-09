@@ -2,6 +2,7 @@ import type { NotificationSettings } from '@/hooks/use-notification-settings';
 
 import { permissionHint } from './notify-hint';
 import { SettingsGroup, SwitchField } from './settings-controls';
+import { SettingsReportPush } from './settings-report-push';
 
 export const SettingsNotifications = ({
   settings,
@@ -36,6 +37,7 @@ export const SettingsNotifications = ({
         checked={settings.soundOn}
         onChange={settings.setSound}
       />
+      <SettingsReportPush />
       {hint === null ? null : <p className="text-xs text-pretty text-muted-foreground">{hint}</p>}
     </SettingsGroup>
   );
