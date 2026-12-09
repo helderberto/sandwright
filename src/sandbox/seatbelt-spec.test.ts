@@ -33,7 +33,7 @@ describe('profileSpecOf', () => {
 
   it('writes the single files by real path', () => {
     expect(
-      profileSpecOf({ run, box, developerDir: null, real, proxyPort: null }).writableFiles,
+      profileSpecOf({ run, box, developerDir: null, real, proxyPort: 4123 }).writableFiles,
     ).toEqual(['/private/var/r/.git/refs/heads/b']);
   });
 
