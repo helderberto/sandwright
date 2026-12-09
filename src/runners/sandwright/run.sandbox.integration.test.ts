@@ -118,22 +118,34 @@ describe.runIf(process.platform === 'linux' || process.platform === 'darwin')(
       );
     });
 
-    it('opens the network for setup, locks it before the first command, and logs a refused host', async ({
+    it('runs setup through the proxy without the run secrets, locks the agent phase, and logs a refused host', async ({
       tempDir,
     }) => {
       const origin = createServer((socket) => socket.destroy());
       await new Promise<void>((resolve) => origin.listen(0, '127.0.0.1', resolve));
       const { port } = origin.address() as AddressInfo;
       const dial = `bash -c 'exec 3<>/dev/tcp/127.0.0.1/${port}'`;
-      const { job } = await bedIn({ tempDir, setup: [dial] });
+      const setup = [
+        'echo "token=[$SECRET_TOKEN]" > setup-env',
+        `${dial} || echo refused > setup-dial`,
+      ];
+      const { job } = await bedIn({ tempDir, setup });
       try {
-        const session = await sandwrightSandbox.create({ job, secrets: {} });
+        const session = await sandwrightSandbox.create({
+          job,
+          secrets: { SECRET_TOKEN: 'hunter2' },
+        });
         try {
+          const setupEnv = await session.exec('cat setup-env setup-dial');
+          const agentEnv = await session.exec('echo "token=[$SECRET_TOKEN]"');
           const dialed = await session.exec(`${dial}; echo rc=$?`);
           const refused = await session.exec(
             'curl -sS -m 5 -o /dev/null https://evil.example/ 2>&1',
           );
 
+          expect(setupEnv.stdout).toContain('token=[]');
+          expect(setupEnv.stdout).toContain('refused');
+          expect(agentEnv.stdout).toContain('token=[hunter2]');
           expect(dialed.stdout).not.toContain('rc=0');
           expect(refused.stdout).toContain('403');
           expect(session.network?.().blocked).toEqual(['evil.example']);

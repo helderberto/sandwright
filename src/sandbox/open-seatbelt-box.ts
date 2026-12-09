@@ -1,6 +1,5 @@
 import { homedir, release } from 'node:os';
-import { openHub } from './network-hub.ts';
-import type { HostEvent } from './proxy/index.ts';
+import { openHub, type ObservedHost } from './network-hub.ts';
 import { basename } from 'node:path';
 import { assertMounts } from './assert-mounts.ts';
 import { makePrivateDirs } from './private-dirs.ts';
@@ -28,7 +27,7 @@ const NO_CGROUPS =
 // Locked commands reach only the run's proxy, on one host loopback port the profile allows.
 export const openSeatbeltBox = async ({
   onHost,
-}: { onHost?: (event: HostEvent) => void } = {}): Promise<Box> => {
+}: { onHost?: (event: ObservedHost) => void } = {}): Promise<Box> => {
   await ensureSeatbelt(release());
   const developerDir = await developerDirOf();
   const dirs = makePrivateDirs();
@@ -44,7 +43,7 @@ export const openSeatbeltBox = async ({
     network: hub.report,
     run: async (spec, options = {}) => {
       assertMounts({ paths: spec.readOnly, home: homedir() });
-      const endpoint = spec.network.mode === 'open' ? null : await hub.endpointFor(spec.network);
+      const endpoint = await hub.endpointFor(spec.network);
       const proxyPort = endpoint !== null && 'port' in endpoint ? endpoint.port : null;
       const profile = buildProfile(
         profileSpecOf({ run: spec, box: dirs, developerDir, real: realPath, proxyPort }),
@@ -53,7 +52,7 @@ export const openSeatbeltBox = async ({
         env: spec.env,
         box: dirs,
         pathDirs: spec.pathDirs,
-        locked: proxyPort !== null,
+        locked: true,
         ...(proxyPort === null ? {} : { proxyPort }),
         platform: quirksEnv({ developerDir, tmp: dirs.tmp }),
       });

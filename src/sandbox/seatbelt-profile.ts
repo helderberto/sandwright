@@ -2,7 +2,6 @@ import { isAbsolute, normalize } from 'node:path';
 import { anchorsOf } from './anchors.ts';
 import {
   BASE_RULES,
-  DNS_SOCKET,
   ENGINE_SOCKETS,
   MACH_NAME,
   MACH_SERVICES,
@@ -26,14 +25,6 @@ const each = ({ values, wrap }: { values: readonly string[]; wrap: (value: strin
   values.map(wrap).join(' ');
 
 const networkRules = (network: NetworkRule): readonly string[] => {
-  if (network.kind === 'open') {
-    return [
-      '(allow network-outbound (remote ip))',
-      `(allow network-outbound (literal "${DNS_SOCKET}"))`,
-      '(allow network-bind (local ip "localhost:*"))',
-      '(allow network-inbound (local ip "localhost:*"))',
-    ];
-  }
   if (!Number.isInteger(network.port) || network.port < 1 || network.port > 65_535) {
     throw new Error(`${network.port} is not a port`);
   }

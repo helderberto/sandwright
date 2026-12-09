@@ -68,8 +68,8 @@ describe('baseSpec', () => {
     expect(built.worktree).toBe('/w');
   });
 
-  it('starts open, for setup', () => {
-    expect(spec().network).toEqual({ mode: 'open' });
+  it('leaves the network to the phase that runs it', () => {
+    expect(spec()).not.toHaveProperty('network');
   });
 
   it('sets no limits for a job with none', () => {
