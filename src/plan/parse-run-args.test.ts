@@ -102,7 +102,7 @@ describe('parseRunArgs', () => {
 
   it('rejects a sandbox it does not know, listing the ones it does', () => {
     expect(() => parseRunArgs({ argv: ['--sandbox', 'docker'], cwd: '/w' })).toThrow(
-      '--sandbox must be one of seatbelt, bwrap',
+      '--sandbox must be one of seatbelt, bwrap, sandwright',
     );
   });
 

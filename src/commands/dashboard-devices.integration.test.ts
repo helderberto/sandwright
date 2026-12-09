@@ -46,6 +46,21 @@ describe('devicesCommand', () => {
     expect(printed(log)).toContain('No paired devices.');
   });
 
+  it('tells the access log which device it revoked', async ({ tempDir }) => {
+    const files = filesIn(tempDir);
+    paired(files, 'iPhone');
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const record = vi.fn();
+
+    await devicesCommand({ argv: ['revoke', 'iPhone'], files, record });
+
+    expect(record).toHaveBeenCalledWith({
+      at: expect.any(String),
+      kind: 'revoked',
+      device: 'iPhone',
+    });
+  });
+
   it('fails on a device it does not know', async ({ tempDir }) => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 

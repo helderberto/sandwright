@@ -1,5 +1,6 @@
 import { SANDBOX, type SandboxKind } from '#/shared';
 import { BWRAP_SMOKE_ARGS, LINKS, MIN_MACOS, SANDBOX_EXEC } from './constants.ts';
+import { checkOwnSandbox } from './check-own-sandbox.ts';
 import { fail, ok } from './result.ts';
 import type { CheckResult, DoctorDeps } from './types.ts';
 
@@ -71,5 +72,9 @@ export const checkSandbox = ({
   sandbox,
   platform,
   ...deps
-}: SandboxDeps & { sandbox: SandboxKind; platform: NodeJS.Platform }): Promise<CheckResult> =>
-  sandbox === SANDBOX.seatbelt ? checkSeatbelt({ platform, ...deps }) : checkBwrap(deps);
+}: SandboxDeps & { sandbox: SandboxKind; platform: NodeJS.Platform }): Promise<CheckResult> => {
+  if (sandbox === SANDBOX.sandwright) {
+    return checkOwnSandbox({ platform, ...deps });
+  }
+  return sandbox === SANDBOX.seatbelt ? checkSeatbelt({ platform, ...deps }) : checkBwrap(deps);
+};

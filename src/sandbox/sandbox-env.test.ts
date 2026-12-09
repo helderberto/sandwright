@@ -1,0 +1,28 @@
+import { sandboxEnv } from './sandbox-env.ts';
+
+const box = { home: '/p/home', tmp: '/p/tmp', bin: '/p/bin' };
+
+describe('sandboxEnv', () => {
+  it('holds only the spec env plus the fixed HOME, TMPDIR and PATH', () => {
+    const env = sandboxEnv({ env: { A: '1' }, box, pathDirs: ['/opt/tool/bin'] });
+
+    expect(env).toEqual({
+      A: '1',
+      HOME: '/p/home',
+      TMPDIR: '/p/tmp',
+      PATH: '/p/bin:/opt/tool/bin:/usr/local/bin:/usr/bin:/bin',
+    });
+  });
+
+  it('lets a spec env not override the fixed three', () => {
+    const env = sandboxEnv({
+      env: { HOME: '/root', PATH: '/evil', TMPDIR: '/evil' },
+      box,
+      pathDirs: [],
+    });
+
+    expect(env.HOME).toBe('/p/home');
+    expect(env.TMPDIR).toBe('/p/tmp');
+    expect(env.PATH).toBe('/p/bin:/usr/local/bin:/usr/bin:/bin');
+  });
+});

@@ -1,4 +1,5 @@
-export const SANDBOX = { seatbelt: 'seatbelt', bwrap: 'bwrap' } as const;
+// seatbelt and bwrap run through Sandcastle. sandwright is sandwright's own sandbox module.
+export const SANDBOX = { seatbelt: 'seatbelt', bwrap: 'bwrap', sandwright: 'sandwright' } as const;
 
 export const SANDBOXES = Object.values(SANDBOX);
 

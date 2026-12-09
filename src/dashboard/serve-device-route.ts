@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { DeviceFiles } from '#/devices';
 import type { DeviceRoute } from './device-route.ts';
+import type { LogAccess } from './log-access.ts';
 import { sendJson } from './respond.ts';
 import { serveDevices, serveOpenPairing, servePair, serveRevoke } from './serve-devices.ts';
 import { guardWrite } from './write-guard.ts';
@@ -12,6 +13,7 @@ export interface DeviceRouteContext {
   readonly now: () => number;
   // The identity a tunnel verified, when the request came through one.
   readonly login: string | null;
+  readonly log: LogAccess;
 }
 
 const LAN_ONLY = 'Start the dashboard with --lan to pair a device.';
@@ -21,7 +23,7 @@ export const serveDeviceRoute = ({
   req,
   res,
   route,
-  context: { lan, port, csrfToken, now, login },
+  context: { lan, port, csrfToken, now, login, log },
 }: {
   req: IncomingMessage;
   res: ServerResponse;
@@ -38,6 +40,7 @@ export const serveDeviceRoute = ({
     hostnames: lan.hostnames,
     port,
     now,
+    log,
     ...(login === null ? {} : { login }),
   };
   if (route.kind === 'pair') {

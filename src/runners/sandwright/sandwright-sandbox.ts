@@ -1,0 +1,143 @@
+import { agentNamed } from '#/agents';
+import { createHostGit } from '#/exec';
+import { openBox, type Box, type RunSpec } from '#/sandbox';
+import { redact, type Job } from '#/shared';
+import type { AskRequest, Sandbox, SandboxSession, SandboxSpec } from '#/runners';
+import { runAgentPass } from './agent-pass.ts';
+import { SETUP_TIMEOUT_MS } from './constants.ts';
+import { hostTools } from './host-tools.ts';
+import { baseSpec } from './run-spec.ts';
+import { stageHome } from './stage-home.ts';
+import { closeWorktree, discardWorktree, openWorktree, type Worktree } from './worktree.ts';
+
+const SHELL = ['sh', '-c'] as const;
+
+const ERROR_TAIL_CHARS = 4_000;
+
+// The name and email a host's git would sign commits with, so the sandbox's git can too.
+const identityOf = async (repo: string) => {
+  const git = createHostGit(repo);
+  const read = (key: string) =>
+    git(['config', key]).then(
+      (value) => value.trim(),
+      () => '',
+    );
+  const [name, email] = await Promise.all([read('user.name'), read('user.email')]);
+  return {
+    ...(name === '' ? {} : { GIT_AUTHOR_NAME: name, GIT_COMMITTER_NAME: name }),
+    ...(email === '' ? {} : { GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_EMAIL: email }),
+  };
+};
+
+const runSetup = async ({
+  job,
+  box,
+  spec,
+}: {
+  job: Job;
+  box: Box;
+  spec: Omit<RunSpec, 'argv' | 'stdin'>;
+}) => {
+  if (job.setup.length === 0) {
+    return;
+  }
+  const result = await box.run(
+    { ...spec, argv: [...SHELL, job.setup.join(' && ')] },
+    { timeoutMs: SETUP_TIMEOUT_MS },
+  );
+  if (result.exitCode !== 0) {
+    const printed = `${result.stdout}\n${result.stderr}`.slice(-ERROR_TAIL_CHARS).trim();
+    throw new Error(redact(`Setup failed (exit ${result.exitCode}): ${printed}`));
+  }
+};
+
+const sessionOf = ({
+  job,
+  box,
+  worktree,
+  spec,
+}: {
+  job: Job;
+  box: Box;
+  worktree: Worktree;
+  spec: Omit<RunSpec, 'argv' | 'stdin'>;
+}): SandboxSession => {
+  const git = createHostGit(worktree.path);
+  const closeOnce = async () => {
+    box.close();
+    await closeWorktree({ job, path: worktree.path });
+  };
+  const closing = new Map<'once', Promise<void>>();
+  return {
+    exec: (command, options) =>
+      box.run({ ...spec, argv: [...SHELL, command], stdin: options?.stdin }),
+    run: async (request) => {
+      const head = (await git(['rev-parse', 'HEAD'])).trim();
+      return runAgentPass({
+        job,
+        request,
+        runCommand: ({ command, stdin, options }) =>
+          box.run({ ...spec, argv: [...SHELL, command], stdin }, options),
+        commits: async () => Number((await git(['rev-list', '--count', `${head}..HEAD`])).trim()),
+      });
+    },
+    // Closing twice is fine: a run's cleanup may close a session its abort already closed.
+    close: () => {
+      const once = closing.get('once') ?? closeOnce();
+      closing.set('once', once);
+      return once;
+    },
+  };
+};
+
+// The sandbox seam on sandwright's own sandbox module. Bubblewrap, on Linux.
+export const sandwrightSandbox: Sandbox = {
+  create: async ({ job, secrets }: SandboxSpec) => {
+    const agent = agentNamed(job.agent);
+    const worktree = await openWorktree(job);
+    try {
+      const box = await openBox();
+      try {
+        await stageHome({ job, home: box.home });
+        const spec = baseSpec({
+          job,
+          secrets,
+          worktree: worktree.path,
+          git: worktree.git,
+          tools: hostTools({
+            path: process.env.PATH ?? '',
+            agentBin:
+              agent
+                .headless({ prompt: '', model: job.model, settings: { extraArgs: [], config: {} } })
+                .command.split(' ')[0] ?? '',
+          }),
+          identity: await identityOf(job.repo),
+        });
+        await runSetup({ job, box, spec });
+        return sessionOf({ job, box, worktree, spec });
+      } catch (error) {
+        box.close();
+        throw error;
+      }
+    } catch (error) {
+      await discardWorktree({ job, worktree });
+      throw error;
+    }
+  },
+  ask: async ({ job, secrets, agent, settings, prompt, signal }: AskRequest) => {
+    const session = await sandwrightSandbox.create({ job, secrets });
+    try {
+      const run = await session.run({
+        agent,
+        settings,
+        prompt,
+        maxIterations: 1,
+        signal,
+        trackActivity: () => {},
+      });
+      return run.stdout;
+    } finally {
+      await session.close();
+    }
+  },
+};
