@@ -15,7 +15,7 @@ type WorktreeVerdict =
   | { readonly action: 'prune' }
   | { readonly action: 'keep'; readonly reason: WorktreeKept };
 
-// Sandcastle names a worktree's folder after its branch, with every / made a -.
+// A worktree's folder is named after its branch, with every / made a -.
 const folderOf = (branch: string) => branch.replaceAll('/', '-');
 
 const isLive = ({ worktree, live }: { worktree: WorktreeFact; live: readonly string[] }) =>

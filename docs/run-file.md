@@ -44,7 +44,7 @@ Each write replaces the file whole, so a reader never sees half of one. `updated
 
 ## Resume a run by hand
 
-The agent runs in a sandbox, which has its own home. When a pass ends, Sandcastle copies the agent's session to the host, under the repo's path. sandwright then copies it where the agent's own CLI looks for a session started in the worktree.
+The agent runs in a sandbox, which has its own home. When a pass ends, sandwright copies the agent's session out of the sandbox's home into yours, where the agent's own CLI looks for a session started in the worktree.
 
 For Claude Code that is `~/.claude/projects/<worktree path, every character but letters and digits as "-">/<sessionId>.jsonl`. So, in the worktree:
 

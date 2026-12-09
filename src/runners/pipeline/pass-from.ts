@@ -18,7 +18,7 @@ interface PassResult {
 const lastSession = (iterations: readonly Iteration[]) =>
   iterations.findLast(({ sessionId }) => sessionId !== undefined)?.sessionId;
 
-// What a Sandcastle run tells the loop about the pass.
+// What an agent run tells the loop about the pass.
 export const passFrom = (result: PassResult): Pass => {
   const replies = parseReplies(result.stdout);
   return {

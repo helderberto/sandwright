@@ -21,7 +21,7 @@ describe('buildJob, the fail-first step', () => {
     checks: [],
     copyToWorktree: [],
     env: {},
-    sandbox: 'seatbelt',
+    sandbox: 'sandwright',
     failFirst,
     labels: DEFAULT_LABEL_NAMES,
     settings: DEFAULT_SETTINGS,

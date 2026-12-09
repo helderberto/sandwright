@@ -2,7 +2,6 @@ import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { DEFAULT_SETTINGS } from '#/shared';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
 import { resolvePlan } from './resolve-plan.ts';
-import { sandboxFor } from './sandbox-for.ts';
 
 const cli = {
   briefs: ['/w/a.md'],
@@ -105,7 +104,7 @@ describe('resolvePlan', () => {
     ).toBeNull();
   });
 
-  it("runs with no time limit and in the platform's sandbox unless told otherwise", () => {
+  it("runs with no time limit and in sandwright's sandbox unless told otherwise", () => {
     const plan = resolvePlan({
       cli,
       machine: { defaults: {} },
@@ -125,7 +124,7 @@ describe('resolvePlan', () => {
       cores: 8,
     });
 
-    expect(plan).toMatchObject({ budgetMs: null, sandbox: sandboxFor(process.platform) });
+    expect(plan).toMatchObject({ budgetMs: null, sandbox: 'sandwright' });
   });
 
   it('merges finished runs unless told not to, so agents never wait on a person', () => {

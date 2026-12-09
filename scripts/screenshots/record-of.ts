@@ -37,7 +37,7 @@ export const recordOf = ({ logsDir, sample }: { logsDir: string; sample: Sample 
     brief: '',
     agent: 'claude-code',
     model: 'claude-opus-5-5',
-    sandbox: 'seatbelt',
+    sandbox: 'sandwright',
     maxIterations: 10,
     issue: { number: sample.issue, title: sample.title },
     status: 'done',

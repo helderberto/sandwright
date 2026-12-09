@@ -2,7 +2,7 @@ import { stopRecordsSync } from '#/run-state';
 
 const CTRL_C_REASON = 'Stopped with Ctrl-C';
 
-// Sandcastle's own SIGINT handler exits at once, so records are saved first, synchronously.
+// A SIGINT handler may exit at once, so records are saved first, synchronously.
 export const stopOnCtrlC = ({
   controller,
   records,

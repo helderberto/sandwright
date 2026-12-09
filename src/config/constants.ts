@@ -1,5 +1,4 @@
-import type { RunDefaults } from '#/shared';
-import { sandboxFor } from './sandbox-for.ts';
+import { SANDBOX, type RunDefaults } from '#/shared';
 
 export const BUILT_IN_DEFAULTS: RunDefaults = {
   agent: 'claude-code',
@@ -7,7 +6,7 @@ export const BUILT_IN_DEFAULTS: RunDefaults = {
   budgetMs: null,
   maxIterations: 10,
   model: 'claude-opus-5-5',
-  sandbox: sandboxFor(process.platform),
+  sandbox: SANDBOX.sandwright,
   merge: true,
   review: true,
   reviewModel: null,

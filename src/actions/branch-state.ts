@@ -4,7 +4,7 @@ import type { Exec } from '#/exec';
 
 export interface BranchState {
   readonly exists: boolean;
-  // Where the branch is checked out, if anywhere. A leftover is a worktree Sandcastle made.
+  // Where the branch is checked out, if anywhere. A leftover is a worktree a run made.
   readonly worktree: { readonly path: string; readonly leftover: boolean } | null;
 }
 

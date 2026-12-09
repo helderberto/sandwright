@@ -13,9 +13,9 @@ New here? Install sandwright and run your first task with the [Quick start](../R
 | 5 | [Commands and runs](./commands-and-runs.md) | look up every command and option, and stop, retry, continue, discard or clean up a run |
 | 6 | [Dashboard](./dashboard.md) | watch runs live in a browser or on your phone, with notifications and shortcuts |
 | 7 | [Use sandwright from your coding agent](./mcp.md) | ask Claude Code or Codex about your runs, logs and diffs |
-| 8 | [Configuration](./configuration.md) | change settings, bring your skills, and choose a sandbox |
+| 8 | [Configuration](./configuration.md) | change settings, bring your skills, and see how the sandbox starts |
 | 9 | [Set up a project](./project-setup.md) | get a real repo installing, building and testing in the sandbox |
-| 10 | [Use sandwright with Sandcastle](./with-sandcastle.md) | move a `.sandcastle/main.ts` over, or run both |
+| 10 | [Moving from Sandcastle](./with-sandcastle.md) | move a `.sandcastle/main.ts` over to sandwright |
 | 11 | [Sandbox and safety](./sandbox-and-safety.md) | know what an agent can reach, and where the walls stop |
 | 12 | [Run it on a server](./server.md) | keep every project running on a headless Linux host, with nobody logged in |
 
@@ -35,7 +35,7 @@ Each record states one decision and the reason for it.
 
 | ADR | Decision |
 |---|---|
-| [0001](./adr/0001-sandcastle-seatbelt-behind-runner-adapter.md) | Run agents in Sandcastle's Seatbelt sandbox, behind a runner adapter |
+| [0001](./adr/0001-sandcastle-seatbelt-behind-runner-adapter.md) | Run agents in Sandcastle's Seatbelt sandbox, behind a runner adapter (superseded: Sandcastle was removed) |
 | [0002](./adr/0002-skip-permission-prompts-inside-sandbox.md) | Skip permission prompts inside the sandbox |
 | [0003](./adr/0003-stage-claude-home-into-sandbox.md) | Copy a staged Claude home into the sandbox |
 | [0004](./adr/0004-separate-repo-from-agent-skills.md) | Keep sandwright in its own repo, apart from agent-skills |

@@ -63,7 +63,7 @@ Colour and symbols show only on a terminal. With `NO_COLOR` set, or output piped
 | `--review-agent <claude-code\|codex>` | the run's agent | The agent that reviews. See [Choose the reviewer](./configuration.md#choose-the-reviewer) |
 | `--agent <claude-code\|codex>` | `claude-code` | The coding agent for the run. See [Choose the agent](./configuration.md#choose-the-agent) |
 | `--model <id>` | `claude-opus-5-5` for `claude-code`, `gpt-5.1-codex-max` for `codex` | The agent's model |
-| `--sandbox <seatbelt\|bwrap>` | `seatbelt` on macOS, `bwrap` elsewhere | Which [sandbox](./configuration.md#choose-a-sandbox) contains the agents |
+| `--sandbox sandwright` | `sandwright` | The only [sandbox](./configuration.md#choose-a-sandbox), kept so old scripts keep working. `seatbelt`, `bwrap` and `sandcastle` are refused |
 | `--no-keep-awake` | kept awake | Let the machine sleep while the batch runs |
 | `--ignore-blockers` | off | With `--issues` and numbers: run the issues named even when a blocker is still open. Without it, a named issue with an open blocker is skipped, with a line such as `skipped #126: blocked by #73 (open)`, and the rest run. When every one is blocked, the command says so and exits non-zero |
 | `--fresh` | off | With `--issues`: start each issue on a new branch, though an earlier run kept one with commits. See [Continue a kept branch](./tasks.md#continue-a-kept-branch) |
@@ -368,7 +368,7 @@ The same flag means the same thing in every command. This table is the result of
 
 ## Clean up
 
-A run that crashes, or a laptop that sleeps mid-batch, can leave worktrees behind in `.sandcastle/worktrees/`. Sandcastle also keeps a run's worktree when it has uncommitted changes. `sandwright clean` lists them:
+A run that crashes, or a laptop that sleeps mid-batch, can leave worktrees behind in `.sandcastle/worktrees/`. A run also keeps its worktree when it has uncommitted changes. `sandwright clean` lists them:
 
 ```bash
 sandwright clean         # print what it would remove, changing nothing

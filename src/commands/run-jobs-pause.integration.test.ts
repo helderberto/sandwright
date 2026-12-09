@@ -25,7 +25,7 @@ const job = ({ name, batch }: { name: string; batch: string }) =>
     checks: [],
     copyToWorktree: [],
     env: {},
-    sandbox: 'bwrap',
+    sandbox: 'sandwright',
     promptArgs: {},
     issue: null,
     pull: null,

@@ -21,7 +21,7 @@ describe('buildJob, branchPrefix', () => {
       checks: [],
       copyToWorktree: [],
       env: {},
-      sandbox: 'seatbelt',
+      sandbox: 'sandwright',
       failFirst: null,
       labels: DEFAULT_LABEL_NAMES,
       settings: { ...DEFAULT_SETTINGS, branchPrefix: 'ai/' },

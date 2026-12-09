@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { AGENT, SANDBOX, type Job, type RunContext } from '#/shared';
 import { gitEnv, it } from '#/test-support';
-import { createSandcastleRunner } from '#/runners';
+import { createJobRunner } from '#/runners';
 import { sandwrightSandbox } from './sandwright-sandbox.ts';
 
 const trackPass: RunContext['trackPass'] = async (_, work) => work();
@@ -104,7 +104,7 @@ describe.runIf(process.platform === 'linux' || process.platform === 'darwin')(
         load: { maxLoad: 1_000, read: () => 0, intervalMs: 5 },
       };
 
-      const outcome = await createSandcastleRunner({ secrets: {}, gates: noGates })(job, context());
+      const outcome = await createJobRunner({ secrets: {}, gates: noGates })(job, context());
 
       expect(outcome).toMatchObject({
         commits: 1,

@@ -26,7 +26,7 @@ export const codex: Agent = {
     costUsd: null,
     failure: failureOf(line),
   }),
-  // Sandcastle reports no Codex session id yet, so a pass has none to keep.
+  // sandwright reads no Codex session id yet, so a pass has none to keep.
   keepSession: async () => {},
   networkHosts: ['api.openai.com', 'auth.openai.com', 'chatgpt.com'],
   sandboxEnv: () => ({}),

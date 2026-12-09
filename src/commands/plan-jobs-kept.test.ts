@@ -23,7 +23,7 @@ const plan = {
   checks: [],
   copyToWorktree: [],
   env: {},
-  sandbox: 'seatbelt',
+  sandbox: 'sandwright',
 } as const;
 const paths = {
   skillsDir: '/s',

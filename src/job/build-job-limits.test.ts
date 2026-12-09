@@ -20,7 +20,7 @@ describe('buildJob, the resource limits', () => {
     checks: [],
     copyToWorktree: [],
     env: {},
-    sandbox: 'seatbelt',
+    sandbox: 'sandwright',
     failFirst: null,
     labels: DEFAULT_LABEL_NAMES,
     settings: DEFAULT_SETTINGS,

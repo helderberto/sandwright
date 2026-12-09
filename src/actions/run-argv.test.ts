@@ -3,7 +3,7 @@ import { runArgv } from './run-argv.ts';
 
 describe('runArgv', () => {
   it('runs a brief again with the same repo, model, sandbox and iterations', () => {
-    expect(runArgv({ record: runRecord({ sandbox: 'seatbelt' }) })).toEqual([
+    expect(runArgv({ record: runRecord({ sandbox: 'sandwright' }) })).toEqual([
       'run',
       '/home/me/app/.sandwright/briefs/fix-login.md',
       '--repo',
@@ -13,7 +13,7 @@ describe('runArgv', () => {
       '--model',
       'claude-opus-5-5',
       '--sandbox',
-      'seatbelt',
+      'sandwright',
       '--iterations',
       '10',
     ]);

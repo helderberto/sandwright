@@ -25,7 +25,7 @@ const job = (name: string): Job => ({
   checks: [],
   copyToWorktree: [],
   env: { KEEP: 'yes' },
-  sandbox: 'bwrap',
+  sandbox: 'sandwright',
   promptArgs: {},
   issue: null,
   pull: null,

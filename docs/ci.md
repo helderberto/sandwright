@@ -12,7 +12,7 @@ A pull request that changes only `docs/**`, `changes/**` or Markdown files at th
 
 A job cancelled before it ran a step waited for a runner and never got one, often on macOS. When `sandwright run --pr` picks up the pull request, it reruns such a job once instead of handing it to the agent as a failure. See [Pick up an open pull request](./tasks.md#pick-up-an-open-pull-request).
 
-One failing run doesn't cancel the others, so you see every platform that breaks. The `test` jobs start no real sandbox: tests that mention `bwrap` or `seatbelt` only pass the name around. `npm test` skips the escape tests, which do start one.
+One failing run doesn't cancel the others, so you see every platform that breaks. The `test` jobs start no real sandbox: tests that mention Bubblewrap or Seatbelt only pass the name around. `npm test` skips the escape tests, which do start one.
 
 ## Escape tests
 

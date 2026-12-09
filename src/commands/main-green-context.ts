@@ -7,7 +7,7 @@ import { createExec, type Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
 import { DEFAULT_SETTINGS } from '#/shared';
 import { fetchQueue, mergePullRequest } from '#/issues';
-import { createSandcastlePreflight } from '#/runners';
+import { createJobPreflight } from '#/runners';
 import { actionDeps } from './action-deps.ts';
 import { checkGates } from './check-gates.ts';
 import { checkMain } from './check-main.ts';
@@ -57,7 +57,7 @@ export const mainGreenContext = ({
         blocking: () => blockingIssues({ gh: tools.gh, labels: config.project.labels }),
         mainGreen: mainGreenFor({
           checkMain: checkMain({
-            preflight: createSandcastlePreflight(secrets),
+            preflight: createJobPreflight(secrets),
             git: tools.git,
             slots: checkGates({ machine: config.machine }).checkSlots,
             signal,

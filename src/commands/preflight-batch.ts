@@ -1,5 +1,5 @@
 import type { Exec } from '#/exec';
-import { createSandcastlePreflight } from '#/runners';
+import { createJobPreflight } from '#/runners';
 import { passesPreflight, type PreflightBatch } from './preflight.ts';
 
 interface PreflightRun {
@@ -26,7 +26,7 @@ export const budgetClock = ({
 
 // Its branch only held the base branch, so it goes once the checks end.
 export const preflightBatch = ({ batch, run }: { batch: PreflightBatch; run: PreflightRun }) => {
-  const preflight = createSandcastlePreflight(run.secrets);
+  const preflight = createJobPreflight(run.secrets);
   return passesPreflight({
     batch,
     check: (job) =>

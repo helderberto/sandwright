@@ -3,7 +3,7 @@ import { budgetClock, preflightBatch } from './preflight-batch.ts';
 
 const preflight = vi.fn();
 
-vi.mock('#/runners', () => ({ createSandcastlePreflight: () => preflight }));
+vi.mock('#/runners', () => ({ createJobPreflight: () => preflight }));
 
 const job = { name: 'a', branch: 'sandwright/a-1', logPath: '/logs/a-1.log' } as Job;
 

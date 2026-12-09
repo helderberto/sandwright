@@ -4,8 +4,10 @@ import { createHostGit } from '#/exec';
 import { openBox, type Box, type RunSpec } from '#/sandbox';
 import { redact, type Job } from '#/shared';
 import type { AskRequest, Sandbox, SandboxSession, SandboxSpec } from '#/runners';
+import { linkInto } from './agent-install.ts';
 import { runAgentPass } from './agent-pass.ts';
 import { SETUP_TIMEOUT_MS } from './constants.ts';
+import { keepSessions } from './keep-sessions.ts';
 import { hostTools } from './host-tools.ts';
 import { hostLogLine, networkOf } from './network-of.ts';
 import { baseSpec } from './run-spec.ts';
@@ -79,13 +81,21 @@ const sessionOf = ({
       box.run({ ...spec, argv: [...SHELL, command], stdin: options?.stdin }),
     run: async (request) => {
       const head = (await git(['rev-parse', 'HEAD'])).trim();
-      return runAgentPass({
+      const result = await runAgentPass({
         job,
         request,
         runCommand: ({ command, stdin, options }) =>
           box.run({ ...spec, argv: [...SHELL, command], stdin }, options),
         commits: async () => Number((await git(['rev-list', '--count', `${head}..HEAD`])).trim()),
       });
+      await keepSessions({
+        result,
+        agent: request.agent,
+        job,
+        from: box.home,
+        log: (text) => appendFile(job.logPath, text),
+      });
+      return result;
     },
     // Closing twice is fine: a run's cleanup may close a session its abort already closed.
     close: () => {
@@ -115,18 +125,20 @@ export const sandwrightSandbox: Sandbox = {
       });
       try {
         await stageHome({ job, home: box.home });
+        const tools = hostTools({
+          path: process.env.PATH ?? '',
+          agentBin:
+            agent
+              .headless({ prompt: '', model: job.model, settings: { extraArgs: [], config: {} } })
+              .command.split(' ')[0] ?? '',
+        });
+        linkInto({ bin: box.bin, links: tools.links });
         const base = baseSpec({
           job,
           secrets,
           worktree: worktree.path,
           git: worktree.git,
-          tools: hostTools({
-            path: process.env.PATH ?? '',
-            agentBin:
-              agent
-                .headless({ prompt: '', model: job.model, settings: { extraArgs: [], config: {} } })
-                .command.split(' ')[0] ?? '',
-          }),
+          tools,
           identity: await identityOf(job.repo),
         });
         const spec = { ...base, env: { ...agent.sandboxEnv(box.tmp), ...base.env } };

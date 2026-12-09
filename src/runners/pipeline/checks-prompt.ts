@@ -37,7 +37,7 @@ const list = (checks: readonly string[]) =>
     ? '- none: only the secret scan'
     : checks.map((command) => `- \`${command}\``).join('\n');
 
-// Sandcastle fills {{KEY}} placeholders in a prompt: output from a check must not be filled in.
+// Output from a check must never be filled in as a {{KEY}} placeholder.
 export const inert = (text: string) => text.replaceAll('{{', '{ {').replaceAll('}}', '} }');
 
 export const tail = (output: string) =>

@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-// Where Sandcastle puts each run's worktree, relative to the repo.
+// Where each run's worktree sits, relative to the repo.
 export const WORKTREES_DIR = join('.sandcastle', 'worktrees');
 
 // The default branch, tried in order after origin/HEAD.

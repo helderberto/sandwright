@@ -3,11 +3,11 @@ import { join } from 'node:path';
 import { expandHome, PROJECT_ENV_FILE, readEnvFile, type MachineConfig } from '#/config';
 import { withDoctorHint } from '#/doctor';
 import { prepareHost, presentLoginFiles, sandboxPath, versionManagerAccess } from '#/host-setup';
-import { SANDBOX, type RunPlan } from '#/shared';
 import { pausePath } from '#/pause';
+import type { RunPlan } from '#/shared';
 import { agentNamed, type Agent } from '#/agents';
 import { agentEnv, agentLogin } from './agent-env.ts';
-import { MACHINE_PATHS, SEATBELT_TMPDIR } from './constants.ts';
+import { MACHINE_PATHS } from './constants.ts';
 
 // Setup problems doctor checks end with a pointer to it.
 const hinted = <T>(make: () => T): T => {
@@ -77,10 +77,7 @@ export const prepareAgents = async ({
   return { secrets, paths };
 };
 
-export const enterSandboxEnv = (plan: RunPlan) => {
-  if (plan.sandbox === SANDBOX.seatbelt) {
-    process.env.TMPDIR = SEATBELT_TMPDIR;
-  }
+export const enterSandboxEnv = () => {
   process.env.PATH = sandboxPath({ env: process.env, home: MACHINE_PATHS.home });
 };
 

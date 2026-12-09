@@ -21,7 +21,6 @@ export { settingsTable, withSettingsTable } from './settings-table.ts';
 export { resolveSettings } from './resolve-settings.ts';
 export { CONFIG_SCOPE, setConfigValue } from './set-config-file.ts';
 export { resolvePlan } from './resolve-plan.ts';
-export { sandboxFor } from './sandbox-for.ts';
 export type {
   DashboardConfig,
   LoadedConfig,

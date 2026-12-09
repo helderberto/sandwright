@@ -33,7 +33,7 @@ const ghWith = (number: number) =>
 const plan = (repo: string): RunPlan => ({
   parallel: 2,
   budgetMs: null,
-  sandbox: 'bwrap',
+  sandbox: 'sandwright',
   maxIterations: 10,
   agent: 'claude-code',
   model: 'claude-opus-5-5',

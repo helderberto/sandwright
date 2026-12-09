@@ -11,7 +11,7 @@ describe('describeDefaults', () => {
         maxIterations: 10,
         model: 'claude-opus-5-5',
         review: false,
-        sandbox: 'seatbelt',
+        sandbox: 'sandwright',
       }),
     ).toEqual([
       { label: 'Parallel', value: '3' },
@@ -21,7 +21,7 @@ describe('describeDefaults', () => {
       { label: 'Merge', value: 'yes' },
       { label: 'Review', value: 'no' },
       { label: 'Reviewer model', value: 'the run’s own' },
-      { label: 'Sandbox', value: 'seatbelt' },
+      { label: 'Sandbox', value: 'sandwright' },
     ]);
   });
 

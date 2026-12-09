@@ -28,7 +28,7 @@ interface State {
 export const WORKTREE_LABEL = '<worktree>';
 const FOLD_CHARS = 100;
 
-// Sandcastle logs a tool call as Name(args), for the tools it knows.
+// The log shows a tool call as Name(args), for the tools it knows.
 const TOOL_START = /^(Bash|WebSearch|WebFetch|Agent|Skill)\(/;
 const CHECK_START = /^sandwright: check: (.*)$/;
 const CHECK_EXIT = /^sandwright: exit (\d+): /;

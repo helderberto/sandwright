@@ -22,7 +22,7 @@ const job = {
   checks: [],
   copyToWorktree: [],
   env: {},
-  sandbox: 'bwrap',
+  sandbox: 'sandwright',
   promptArgs: {},
   issue: { number: 12, title: 'Issue 12', areas: [] },
   pull: null,

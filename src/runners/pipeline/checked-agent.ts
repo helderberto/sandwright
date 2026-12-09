@@ -9,7 +9,7 @@ interface AgentOptions {
   };
 }
 
-// Sandcastle sends config to claude as --settings: the stop hook checks before the agent says done,
+// The config goes to claude as --settings: the stop hook checks before the agent says done,
 // and the session hooks keep the run's context and note across a start or a compaction.
 export const checkedAgentOptions = ({
   agent,

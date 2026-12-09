@@ -64,9 +64,4 @@ export const MACHINE_PATHS = {
   pairingFile: join(home, '.local', 'state', 'sandwright', 'pairing.json'),
 } as const;
 
-export {
-  BUDGET_GRACE_MS,
-  DEFAULT_POLL_MS,
-  PULL_HOLD_POLL_MS,
-  SEATBELT_TMPDIR,
-} from './timing-constants.ts';
+export { BUDGET_GRACE_MS, DEFAULT_POLL_MS, PULL_HOLD_POLL_MS } from './timing-constants.ts';

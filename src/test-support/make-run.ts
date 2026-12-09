@@ -11,7 +11,7 @@ const baseRun = (overrides: Partial<RunRecord>): Omit<RunRecord, 'triage'> => ({
   brief: '/Users/me/code/my-app/.sandwright/briefs/dark-mode.md',
   agent: 'claude-code',
   model: 'claude-opus-5-5',
-  sandbox: 'seatbelt',
+  sandbox: 'sandwright',
   maxIterations: 10,
   issue: null,
   status: 'done',

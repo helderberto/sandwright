@@ -1,7 +1,10 @@
-// seatbelt and bwrap run through Sandcastle. sandwright is sandwright's own sandbox module.
-export const SANDBOX = { seatbelt: 'seatbelt', bwrap: 'bwrap', sandwright: 'sandwright' } as const;
+// sandwright's own sandbox module, the only one: Seatbelt on macOS, Bubblewrap on Linux.
+export const SANDBOX = { sandwright: 'sandwright' } as const;
 
 export const SANDBOXES = Object.values(SANDBOX);
+
+// Names of the sandboxes that ran through Sandcastle, which sandwright no longer has.
+export const REMOVED_SANDBOXES = ['seatbelt', 'bwrap', 'sandcastle'] as const;
 
 export const AGENT = { claudeCode: 'claude-code', codex: 'codex' } as const;
 

@@ -11,7 +11,7 @@ interface WatchedPassInput {
   readonly signal: AbortSignal;
   // Runs the agent with the pass's signal, sending each stream event to read.
   readonly run: (pass: { signal: AbortSignal; read: (event: AgentEvent) => void }) => Promise<Pass>;
-  // The commits the agent made in a pass cut short, which Sandcastle can't report.
+  // The commits the agent made in a pass cut short.
   readonly commits: () => Promise<number>;
 }
 

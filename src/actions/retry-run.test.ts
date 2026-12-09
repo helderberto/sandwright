@@ -48,7 +48,7 @@ describe('retryRun', () => {
         '--model',
         'claude-opus-5-5',
         '--sandbox',
-        'bwrap',
+        'sandwright',
         '--iterations',
         '10',
       ],

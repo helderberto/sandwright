@@ -3,15 +3,18 @@ import type { Agent } from '#/agents';
 import { worktreeOf, type Job } from '#/shared';
 
 // Keeping a session is a courtesy to whoever takes the run over: it never fails the run.
+// The sessions are copied out of the sandbox's private home before it goes.
 export const keepSessions = async ({
   result,
   agent,
   job,
+  from,
   log,
 }: {
   result: { readonly iterations: readonly { readonly sessionId?: string }[] };
   agent: Agent;
   job: Pick<Job, 'repo' | 'branch'>;
+  from: string;
   log: (text: string) => Promise<void>;
 }) => {
   const sessionIds = result.iterations.flatMap(({ sessionId }) =>
@@ -20,7 +23,7 @@ export const keepSessions = async ({
   await Promise.all(
     sessionIds.map((sessionId) =>
       agent
-        .keepSession({ sessionId, repo: job.repo, worktree: worktreeOf(job), home: homedir() })
+        .keepSession({ sessionId, worktree: worktreeOf(job), from, to: homedir() })
         .catch((error: unknown) =>
           log(
             `\nsandwright: could not keep session ${sessionId}: ${error instanceof Error ? error.message : String(error)}\n`,

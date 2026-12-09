@@ -14,7 +14,7 @@ const record: RunRecord = {
   brief: '',
   agent: 'claude-code',
   model: 'claude-opus-5-5',
-  sandbox: 'seatbelt',
+  sandbox: 'sandwright',
   maxIterations: 10,
   issue: { number: 42, title: 'Sort' },
   status: 'done',

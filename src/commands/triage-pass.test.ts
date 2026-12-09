@@ -7,7 +7,7 @@ import { triagePass } from './triage-pass.ts';
 const plan: RunPlan = {
   parallel: 2,
   budgetMs: null,
-  sandbox: 'seatbelt',
+  sandbox: 'sandwright',
   maxIterations: 10,
   agent: 'claude-code',
   model: 'claude-opus-5-5',

@@ -2,7 +2,7 @@
 
 A run starts from a fresh git worktree, in a sandbox that can't see your home folder. Whatever the project needs to install, build and test must reach it through `.sandwright/config.json`.
 
-These recipes come from running Sandcastle on a pnpm monorepo.
+These recipes come from running sandwright on a pnpm monorepo.
 
 Start with `sandwright init`, which creates the file and an example brief.
 
@@ -103,7 +103,7 @@ it.skipIf(process.env.SANDWRIGHT_SANDBOX === '1')('reads the process table', () 
 
 ## Temp folders on macOS
 
-Nothing to set. macOS caps socket paths at 104 characters, and Seatbelt's default temp folder pushes tools like tsx past it, so sandwright puts each sandbox's temp folder under `/private/tmp`.
+Nothing to set. macOS caps socket paths at 104 characters, so sandwright gives each sandbox a short private temp folder.
 
 ## GitHub issues
 
@@ -130,4 +130,4 @@ The built-in prompt tells the agent to follow the repo's own `AGENTS.md` or `CLA
 
 ---
 
-Previous: [Configuration](./configuration.md) · Next: [Use sandwright with Sandcastle](./with-sandcastle.md)
+Previous: [Configuration](./configuration.md) · Next: [Moving from Sandcastle](./with-sandcastle.md)

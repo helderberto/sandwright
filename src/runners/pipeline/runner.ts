@@ -17,7 +17,6 @@ import { asPlanLimit } from './claude-plan-limit.ts';
 import { checkTurn, loadTurn, type Gates } from './gates.ts';
 import { fillPrompt } from './fill-prompt.ts';
 import { BLOCKED_SIGNAL, COMPLETE_SIGNAL } from './parse-blocked.ts';
-import { keepSessions } from './keep-sessions.ts';
 import { passFrom } from './pass-from.ts';
 import { withRunLogin, writeBackRunLogin } from './run-login.ts';
 import { fetchMainOf, reviewOnMain } from './review-on-main.ts';
@@ -33,7 +32,7 @@ import { failFirstSteps } from './fail-first-steps.ts';
 // Run in the sandbox, so the diff never leaves it except as a file and line.
 const BRANCH_DIFF = 'git diff --no-ext-diff --no-textconv --no-color --unified=0';
 
-// Sandcastle may still run a prompt file's shell blocks, which a host can't know ahead.
+// The brief's placeholders are filled on the host.
 export const briefPrompt = async (job: Job) =>
   fillPrompt({ text: await readFile(job.brief, 'utf8'), args: job.promptArgs });
 
@@ -97,7 +96,6 @@ const runChecked = async ({
                 trackActivity: context.trackActivity,
                 read: watched.read,
               });
-              await keepSessions({ result, agent, job, log: (text) => log({ job, text }) });
               return passFrom(result);
             },
             commits: async () =>
