@@ -128,4 +128,13 @@ describe('restartStuck', () => {
 
     expect(runFresh).toHaveBeenCalled();
   });
+
+  it('keeps the pull request open when the restart marker cannot be posted', async () => {
+    const { calls, runFresh, deps } = setup({ commentFails: true });
+
+    await expect(restartStuck({ stale, deps })).rejects.toThrow('gh down');
+
+    expect(calls.some((call) => call.startsWith('pr close'))).toBe(false);
+    expect(runFresh).not.toHaveBeenCalled();
+  });
 });

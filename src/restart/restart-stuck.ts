@@ -60,7 +60,6 @@ export const restartStuck = async ({
     await markHitl({ gh, issue, reasons: [first, stale.reason], labels });
     return 'escalated';
   }
-  await closeStuckPull({ gh, number: stale.pull, reason: stale.reason });
   await gh([
     'issue',
     'comment',
@@ -68,6 +67,7 @@ export const restartStuck = async ({
     '--body',
     `${RESTART_MARKER}\nPull request #${stale.pull} was closed and this issue runs again from the current ${stale.base}.\n${REASON_PREFIX}${stale.reason}`,
   ]);
+  await closeStuckPull({ gh, number: stale.pull, reason: stale.reason });
   const record =
     records
       .filter((candidate) => candidate.branch === pull.branch)
