@@ -1,7 +1,8 @@
 import { expandRunId, formatRun, formatRuns, parseRunsArgs, runsJson } from '#/actions';
 import { loadProjectConfig } from '#/config';
 import { createExec } from '#/exec';
-import { writeQueue } from '#/queue';
+import { readQueues, writeQueue } from '#/queue';
+import { stuckChains } from '#/run-view';
 import { isProcessAlive, readRunRecords } from '#/run-state';
 import type { RunRecord } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
@@ -12,6 +13,7 @@ const nextIssues = async ({ json, repo }: { json: boolean; repo: string }) =>
     tools: {
       gh: createExec({ bin: 'gh', cwd: repo }),
       writeQueue: (queue) => writeQueue({ dir: MACHINE_PATHS.queuesDir, queue }),
+      records: () => readRunRecords({ dir: MACHINE_PATHS.runsDir }),
     },
     options: {
       repo,
@@ -41,7 +43,14 @@ const showRun = async ({
     console.log(JSON.stringify(run, null, 2));
     return 0;
   }
-  console.log(formatRun(record).join('\n'));
+  const queues = await readQueues(MACHINE_PATHS.queuesDir);
+  const stops = stuckChains({
+    blocked: queues.filter(({ repo }) => repo === record.repo).flatMap(({ blocked }) => blocked),
+    records: records.filter(({ repo }) => repo === record.repo),
+  })
+    .filter(({ blocker }) => blocker === record.issue?.number)
+    .map(({ text }) => text);
+  console.log(formatRun(record, stops).join('\n'));
   return 0;
 };
 
