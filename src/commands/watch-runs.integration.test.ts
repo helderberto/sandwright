@@ -1,7 +1,7 @@
 import { createNotes } from '#/notes';
 import { join } from 'node:path';
 import type { RunPlan, RunRecord } from '#/shared';
-import { fakeExec, it } from '#/test-support';
+import { fakeExec, it, runRecord } from '#/test-support';
 import { watchRuns } from './watch-runs.ts';
 
 const FIELDS = 'number,title,body,url,labels,blockedBy,parent';
@@ -42,10 +42,14 @@ const watchIn = ({
   tempDir,
   gh,
   budget,
+  git = fakeExec({}),
+  records,
 }: {
   tempDir: string;
   gh: ReturnType<typeof fakeExec>;
   budget?: AbortSignal;
+  git?: ReturnType<typeof fakeExec>;
+  records?: () => Promise<readonly RunRecord[]>;
 }) => {
   const controller = new AbortController();
   const save = vi.fn<(record: RunRecord) => Promise<void>>(async () => {});
@@ -85,7 +89,11 @@ const watchIn = ({
       ...(budget === undefined ? {} : { budget }),
       save,
       controlDir: join(tempDir, 'control'),
-      landing: { tools: { gh, git: fakeExec({}) }, secrets: [], merge: false },
+      landing: {
+        tools: { gh, git, ...(records === undefined ? {} : { records }) },
+        secrets: [],
+        merge: false,
+      },
       slots: { dir: join(tempDir, 'slots'), max: null },
       landed: vi.fn(),
       notes: createNotes({
@@ -161,5 +169,31 @@ describe('watchRuns', () => {
 
     expect(await done).toEqual([]);
     expect(runner).not.toHaveBeenCalled();
+  });
+
+  it('continues the branch an earlier run kept, as run --issues does', async ({ tempDir }) => {
+    const gh = fakeExec({
+      [`issue list --state open --limit 300 --json ${FIELDS}`]: JSON.stringify([issue]),
+      [PULLS]: '[]',
+      [`issue view 7 --json ${FIELDS}`]: JSON.stringify(issue),
+    });
+    const kept = runRecord({
+      id: 'earlier',
+      repo: tempDir,
+      branch: 'sandwright/7-add-watch-earlier',
+      issue: { number: 7, title: 'Add watch' },
+      status: 'stopped',
+      error: 'Budget exceeded',
+      commits: 3,
+    });
+    const git = fakeExec({
+      'worktree list --porcelain': '',
+      [`rev-parse --verify -q refs/heads/${kept.branch}`]: 'abc',
+    });
+
+    const { done } = watchIn({ tempDir, gh, git, records: async () => [kept] });
+    const reports = await done;
+
+    expect(reports.map(({ job }) => job.branch)).toEqual([kept.branch]);
   });
 });

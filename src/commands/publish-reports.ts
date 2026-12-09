@@ -1,7 +1,7 @@
 import type { Exec } from '#/exec';
 import { mergePullRequest, publishRun, publishToPull } from '#/issues';
 import { mergeIntoHead, readBaseState } from '#/merge';
-import type { Job } from '#/shared';
+import type { Job, RunRecord } from '#/shared';
 import type { RunReport } from '#/summary';
 
 type LandingJob = RunReport['job'] & Pick<Job, 'pull'>;
@@ -11,7 +11,12 @@ interface LandingReport<J extends LandingJob> extends RunReport {
 }
 
 export interface Landing<J extends LandingJob = LandingJob> {
-  readonly tools: { gh: Exec; git: Exec };
+  // records lets a watch continue the branch an earlier run kept.
+  readonly tools: {
+    gh: Exec;
+    git: Exec;
+    records?: () => Promise<readonly RunRecord[]>;
+  };
   readonly secrets: readonly string[];
   // Merge what finished: issue runs on GitHub, brief runs into the checked-out branch.
   readonly merge: boolean;
