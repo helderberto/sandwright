@@ -9,6 +9,35 @@ const issueRun = (id: string, overrides: Parameters<typeof runRecord>[0] = {}) =
     ...overrides,
   });
 
+describe('triageRuns, a run not published', () => {
+  it('needs attention when it is done but held back at publish', () => {
+    const held = runRecord({
+      id: 'h',
+      status: 'done',
+      error: 'Not published: it changes .github/workflows/ci.yml: review the branch',
+    });
+
+    expect(triageRuns({ runs: [held] }).get('h')?.attention).toBe(true);
+  });
+
+  it('does not once resolved', () => {
+    const held = runRecord({
+      id: 'h',
+      status: 'done',
+      error: 'Not published: it changes .github/',
+      resolvedAt: '2026-12-08T10:00:00.000Z',
+    });
+
+    expect(triageRuns({ runs: [held] }).get('h')?.attention).toBe(false);
+  });
+
+  it('does not for a done run without a publish error', () => {
+    expect(triageRuns({ runs: [runRecord({ id: 'd', status: 'done' })] }).get('d')?.attention).toBe(
+      false,
+    );
+  });
+});
+
 describe('triageRuns', () => {
   it('keeps the latest attempt of a task in Needs attention, and counts the earlier ones', () => {
     const runs = [
