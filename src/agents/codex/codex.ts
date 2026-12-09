@@ -1,4 +1,5 @@
 import type { Agent } from '#/agents';
+import { authStamp } from './auth-stamp.ts';
 import { activityOf, contextSizeOf } from './codex-line.ts';
 
 const LOGIN_KEYS = ['OPENAI_API_KEY'] as const;
@@ -23,7 +24,7 @@ export const codex: Agent = {
   // Sandcastle reports no Codex session id yet, so a pass has none to keep.
   keepSession: async () => {},
   loginKeys: LOGIN_KEYS,
-  loginFiles: [{ path: '.codex/auth.json', name: 'ChatGPT plan login' }],
+  loginFiles: [{ path: '.codex/auth.json', name: 'ChatGPT plan login', refreshedAt: authStamp }],
   loginFix: (envFile) =>
     `run codex login (codex login --device-auth with no browser, then keep cli_auth_credentials_store = "file"), or put OPENAI_API_KEY=<key> in ${envFile} and chmod 600 it`,
   hasLogin: (env) => LOGIN_KEYS.some((key) => Boolean(env[key])),

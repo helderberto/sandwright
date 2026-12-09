@@ -36,6 +36,9 @@ export interface LoginFile {
   // Relative to the home.
   readonly path: string;
   readonly name: string;
+  // Opts the file into write-back after a run. Gives when the content's login was last
+  // refreshed, or null when it is no usable login. Without it, the file stays as staged.
+  readonly refreshedAt?: (content: string) => Date | null;
 }
 
 export interface Agent {
