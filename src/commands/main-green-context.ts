@@ -5,7 +5,7 @@ import { revertRun } from '#/actions';
 import type { MachineConfig, ProjectConfig } from '#/config';
 import { createExec, type Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
-import { DEFAULT_SETTINGS } from '#/shared';
+import { DEFAULT_SETTINGS, type Job } from '#/shared';
 import { fetchQueue, mergePullRequest } from '#/issues';
 import { createJobPreflight } from '#/runners';
 import { actionDeps } from './action-deps.ts';
@@ -51,20 +51,23 @@ export const mainGreenContext = ({
   secrets: Readonly<Record<string, string>>;
   config: { machine: MachineConfig; project: Pick<ProjectConfig, 'labels'> };
   signal: AbortSignal;
-}) =>
-  merge
+}) => {
+  const check = checkMain({
+    preflight: createJobPreflight(secrets),
+    git: tools.git,
+    slots: checkGates({ machine: config.machine }).checkSlots,
+    signal,
+  });
+  return merge
     ? {
         blocking: () => blockingIssues({ gh: tools.gh, labels: config.project.labels }),
+        mainIsGreen: async (job: Job) => (await check(job)) === null,
         mainGreen: mainGreenFor({
-          checkMain: checkMain({
-            preflight: createJobPreflight(secrets),
-            git: tools.git,
-            slots: checkGates({ machine: config.machine }).checkSlots,
-            signal,
-          }),
+          checkMain: check,
           revert: (runId) => revertAndMerge({ runId, repo }),
           gh: tools.gh,
           secrets: Object.values(secrets),
         }),
       }
     : {};
+};
