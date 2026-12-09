@@ -133,6 +133,8 @@ export interface Outcome {
   readonly reviews?: readonly Review[];
   // The reviewer still asked for changes when its rounds or the passes ran out.
   readonly reviewNotPassed?: boolean;
+  // The pull request the review was posted on. Landing adopts it instead of opening another.
+  readonly pull?: PullRef;
   // A change to a guarded path the reviewer approved, for a person to apply. Holds the run unpublished.
   readonly proposal?: string;
   // The fail-first step's last result. Absent when the step was skipped.

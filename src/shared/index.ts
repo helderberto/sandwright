@@ -71,8 +71,12 @@ export type { ContextLimit, PassEnd, PassEndReason, RunPass } from './pass-types
 export type { AreaHolder, AreaWait, HeldArea, LimitWait, RunWait } from './wait-types.ts';
 export type { BudgetSource, CauseStep, ErrorCause, RunBudget } from './cause-types.ts';
 export type {
+  PostedReview,
+  PostReview,
+  Reply,
   Review,
   ReviewFinding,
+  ReviewPost,
   ReviewVerdict,
   RunReview,
   TrackReview,

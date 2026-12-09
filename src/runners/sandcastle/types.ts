@@ -1,4 +1,13 @@
-import type { Earlier, ReviewFinding, RunNote, Usage } from '#/shared';
+import type {
+  Earlier,
+  PassReason,
+  PostedReview,
+  Reply,
+  Review,
+  ReviewFinding,
+  RunNote,
+  Usage,
+} from '#/shared';
 
 export interface Pass {
   readonly iterations: number;
@@ -7,6 +16,8 @@ export interface Pass {
   readonly usage?: Usage;
   // A change to a guarded path the agent proposed in its final message.
   readonly proposal?: string | null;
+  // The author's answers to the review comments, from its <replies> block. Absent without one.
+  readonly replies?: readonly Reply[];
   // Why the agent can't finish, from its <blocked> line. Absent or null when it isn't blocked.
   readonly blocked?: string | null;
   // The agent's context grew past the limit, so the pass ended for a fresh agent to carry on.
@@ -62,4 +73,20 @@ export interface ChecksRun {
   readonly earlier?: Earlier;
   // The note sandwright continue gave, for the first pass only.
   readonly note?: RunNote;
+}
+
+// What one agent pass of the loop starts from: its prompt, what is left, and what the run holds so far.
+export interface PassInput {
+  readonly reason: PassReason;
+  readonly prompt: string;
+  readonly left: number;
+  readonly handoffs: number;
+  readonly commits: number;
+  readonly usage: Usage | undefined;
+  readonly reviews: readonly Review[];
+  readonly proposal: string | null;
+  // The review on the pull request the author answers, null when the review stayed in the sandbox.
+  readonly posted: PostedReview | null;
+  // The author's answers, carried over passes that end in a failed check or a handoff.
+  readonly replies: readonly Reply[];
 }
