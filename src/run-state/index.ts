@@ -15,6 +15,7 @@ export {
   runsSignature,
   writeRunRecord,
 } from './run-store.ts';
+export { revertedRecord } from './reverted-record.ts';
 export { createSaveRecord } from './save-record.ts';
 export { batchRunIdsSync, stopRecordsSync } from './stop-records-sync.ts';
 export { trackRun } from './track-run.ts';

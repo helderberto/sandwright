@@ -3,7 +3,7 @@ import type { Job } from '#/shared';
 import type { AskRequest } from '#/runners';
 import { repoEnvKeys } from './repo-env-keys.ts';
 import { sandcastleAgent } from './sandcastle-agent.ts';
-import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-options.ts';
+import { providerOf, sandboxEnv, toSandcastleOptions } from './sandcastle-options.ts';
 
 // An inline prompt reaches the agent as it is: Sandcastle fills placeholders only in prompt files.
 export const toAskOptions = ({ job, prompt }: { job: Job; prompt: string }) => {
@@ -32,7 +32,7 @@ export const askSandcastle = async ({
   const result = await run({
     ...toAskOptions({ job, prompt }),
     agent: sandcastleAgent({ agent, model: job.model, settings }),
-    sandbox: SANDBOX_PROVIDERS[job.sandbox]({
+    sandbox: providerOf(job.sandbox)({
       env: sandboxEnv({ job, secrets, blanked: repoEnvKeys(job.repo) }),
       mounts: options.mounts,
     }),

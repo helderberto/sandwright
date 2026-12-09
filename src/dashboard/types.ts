@@ -1,9 +1,18 @@
 import type { AccessEvent } from '#/access-log';
 import type { ActionDeps } from '#/actions';
 import type { DeviceFiles } from '#/devices';
+import type { PushSubscription } from '#/push';
+import type { StoredReport } from '#/report';
 import type { FollowUp } from '#/follow-ups';
 import type { MachineState } from './machine-state.ts';
 import type { RemoteAccess } from './remote-gate.ts';
+
+// What the dashboard asks of web push: the key a phone subscribes with, and where its subscription goes.
+export interface PushControl {
+  readonly publicKey: () => Promise<string>;
+  readonly subscribe: (subscription: PushSubscription) => Promise<void>;
+  readonly unsubscribe: (endpoint: string) => Promise<void>;
+}
 
 export interface DashboardOptions {
   readonly port: number;
@@ -28,6 +37,10 @@ export interface DashboardOptions {
   readonly readSecrets?: (repos: readonly string[]) => readonly string[];
   // The agent cap and live watches, for the control rail.
   readonly readMachine?: () => Promise<MachineState>;
+  // The morning reports kept on this machine, newest first.
+  readonly readReports?: () => Promise<readonly StoredReport[]>;
+  // Set when the machine can push the morning report to paired phones.
+  readonly push?: PushControl;
   // Opens the pull request of a run you approve over its reviewer.
   readonly publishRun?: ActionDeps['publishRun'];
   // Opens the fix issue when you report a follow-up's check as failed.

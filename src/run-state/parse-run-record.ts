@@ -13,11 +13,8 @@ import {
   type RunLineage,
   type RunOrigin,
   type RunPass,
-  type RunResume,
   type RunRecord,
-  type Usage,
   worktreeOf,
-  type FailFirstResult,
 } from '#/shared';
 import { RUN_ID_PATTERN } from './constants.ts';
 import { parseBase } from './parse-base.ts';
@@ -26,6 +23,8 @@ import { parseDiff } from './parse-diff.ts';
 import { parseHandoff } from './parse-handoff.ts';
 import { parseMainCheck } from './parse-main-check.ts';
 import { parseNote } from './parse-note.ts';
+import { parseFailFirst, parseResume, parseUsage } from './parse-counts.ts';
+import { parseRevert } from './parse-revert.ts';
 import { parseReviews } from './parse-reviews.ts';
 import { isPhase, parseTimeline } from './parse-timeline.ts';
 import { parseWait } from './parse-wait.ts';
@@ -82,21 +81,6 @@ const parseLineage = (value: unknown): RunLineage | null =>
 const isAgent = (value: unknown): value is AgentName => AGENTS.some((agent) => agent === value);
 
 const isOrigin = (value: unknown): value is RunOrigin => ORIGINS.includes(value);
-
-const parseResume = (value: unknown): RunResume | null =>
-  isObject(value) && isNumber(value.count) && isNumber(value.gapMs)
-    ? { count: value.count, gapMs: value.gapMs }
-    : null;
-
-const parseUsage = (value: unknown): Usage | null =>
-  isObject(value) && isNumber(value.inputTokens) && isNumber(value.outputTokens)
-    ? { inputTokens: value.inputTokens, outputTokens: value.outputTokens }
-    : null;
-
-const parseFailFirst = (value: unknown): FailFirstResult | null =>
-  isObject(value) && isNumber(value.failed) && isNumber(value.total)
-    ? { failed: value.failed, total: value.total }
-    : null;
 
 const isPass = (value: unknown): value is RunPass =>
   isObject(value) &&
@@ -205,6 +189,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     handoff: parseHandoff(value.handoff),
     note: parseNote(value.note),
     diff: parseDiff(value.diff),
+    revert: parseRevert(value.revert),
   };
 };
 

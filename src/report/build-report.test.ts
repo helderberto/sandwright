@@ -37,11 +37,20 @@ const followUp = makeRun({
   issue: { number: 8, title: 'Theme' },
   finishedAt: hoursAgo(1),
 });
+const reverted = makeRun({
+  id: 'r1',
+  status: 'done',
+  batch: MERGE,
+  issue: { number: 9, title: 'Cache' },
+  prUrl: 'https://github.com/o/r/pull/11',
+  finishedAt: hoursAgo(6),
+  revert: { url: 'https://github.com/o/r/pull/12', reason: 'npm test failed', at: hoursAgo(5) },
+});
 const old = makeRun({ id: 'old', status: 'done', batch: MERGE, finishedAt: hoursAgo(30) });
 
 describe('buildReport', () => {
   const report = buildReport({
-    runs: [merged, retried, failed, followUp, old],
+    runs: [merged, retried, failed, followUp, reverted, old],
     flaky: {
       '/repo': { 'a.test.ts': { sightings: [sighting('m1'), sighting('old')], issue: null } },
     },
@@ -64,6 +73,13 @@ describe('buildReport', () => {
     ]);
   });
 
+  it('lists a revert with its pull request and reason, not as a merge', () => {
+    expect(report.reverted).toEqual([
+      { title: '#9 Cache', url: 'https://github.com/o/r/pull/12', reason: 'npm test failed' },
+    ]);
+    expect(report.merged.map(({ title }) => title)).not.toContain('#9 Cache');
+  });
+
   it('lists flaky tests seen by a run in the window', () => {
     expect(report.flaky).toEqual(['a.test.ts']);
   });
@@ -77,6 +93,7 @@ describe('buildReport', () => {
     expect(buildReport({ runs: [], flaky: {}, pausedRepos: [], now: NOW })).toEqual({
       needsYou: [],
       merged: [],
+      reverted: [],
       flaky: [],
       costUsd: null,
       firstTry: { merged: 0, firstTry: 0 },

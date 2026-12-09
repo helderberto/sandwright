@@ -1,11 +1,9 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { createActionDeps } from '#/actions';
-import { runsSignature } from '#/run-state';
 import { recordDeviceAction, type DeviceAction } from '#/devices';
 import { generateToken } from './auth.ts';
-import { BIND_HOST, LAN_BIND_HOST, PING_MS, POLL_MS, SECURITY_HEADERS } from './constants.ts';
-import { streamRuns } from './events.ts';
+import { BIND_HOST, LAN_BIND_HOST, SECURITY_HEADERS } from './constants.ts';
 import { health } from './health.ts';
 import { NO_MACHINE_STATE } from './machine-state.ts';
 import { readMaskedRuns } from './read-masked-runs.ts';
@@ -13,8 +11,11 @@ import { accessLogger } from './log-access.ts';
 import { remoteRule } from './remote-access.ts';
 import { stillIn } from './remote-gate.ts';
 import { serveDeviceRoute } from './serve-device-route.ts';
+import { serveEvents } from './serve-events.ts';
 import { serveLog } from './serve-log.ts';
 import { serveStatic } from './serve-static.ts';
+import { serveFollowUps, serveReports } from './serve-feeds.ts';
+import { servePush } from './serve-push.ts';
 import { serveProjects } from './serve-projects.ts';
 import { serveWork } from './serve-work.ts';
 import { serveProjectWrite } from './serve-project-write.ts';
@@ -24,7 +25,6 @@ import { writeContext } from './write-context.ts';
 import { pageCsrf } from './device-guard.ts';
 import { deviceFor, requestAccess } from './request-access.ts';
 import { sendError, sendJson } from './respond.ts';
-import { sessionSignal } from './session-signal.ts';
 import { isWorkerScript } from './static-file.ts';
 import type { Dashboard, DashboardOptions } from './types.ts';
 
@@ -90,40 +90,28 @@ const handle = async ({
       });
     case 'projects':
       return serveProjects({ res, runsDir: options.runsDir });
+    case 'reports':
+      return serveReports({ res, options });
     case 'followUps':
-      return sendJson({
-        res,
-        status: 200,
-        body: { followUps: await (options.readFollowUps?.() ?? []) },
-      });
+      return serveFollowUps({ res, options });
     case 'runs':
       return sendJson({ res, status: 200, body: { runs: await readRuns() } });
     case 'log':
       return serveLog({ res, options, route });
     case 'work':
       return serveWork({ res, options, id: route.id });
-    case 'events': {
-      const closed = new AbortController();
-      req.once('close', () => closed.abort());
-      const sources = {
+    case 'events':
+      return serveEvents({
+        req,
+        res,
+        options,
+        signal,
+        session:
+          rule === 'session'
+            ? async () => session() && (await stillIn({ remote: options.remote, login }))
+            : null,
         readRuns,
-        signature: () => runsSignature(options.runsDir),
-        pollMs: options.pollMs ?? POLL_MS,
-        pingMs: options.pingMs ?? PING_MS,
-      };
-      const open = AbortSignal.any([closed.signal, signal]);
-      // A revoked device's stream ends at the next check, not when it reconnects.
-      const live =
-        rule === 'session'
-          ? sessionSignal({
-              check: async () => session() && (await stillIn({ remote: options.remote, login })),
-              ms: sources.pollMs,
-              signal: open,
-              onEnd: () => res.end(),
-            })
-          : open;
-      return streamRuns({ res, sources, signal: live });
-    }
+      });
     case 'static':
       // The worker's script lives in /assets/, yet it serves the whole dashboard.
       if (
@@ -151,6 +139,17 @@ const handle = async ({
       const context = { port, csrfToken, lan: !local, controlDir: options.controlDir };
       const readMachine = options.readMachine ?? (async () => NO_MACHINE_STATE);
       return serveProjectWrite({ req, res, route, context: { ...context, readMachine } });
+    }
+    case 'pushKey':
+    case 'pushSubscribe':
+    case 'pushUnsubscribe': {
+      const device = local ? null : findDevice();
+      return servePush({
+        req,
+        res,
+        route,
+        context: { push: options.push, port, csrfToken, device, login, log },
+      });
     }
     case 'pair':
     case 'openPairing':

@@ -65,15 +65,40 @@ A run "not published" shows as done, and counts as needing attention. Its row sa
 
 ## The morning report
 
-Set `report.at` in the machine file, such as `"report": { "at": "08:00" }`, and `sandwright watch` sends one short report a day from that local time, as a notification on the machine. It covers the last 24 hours across your projects, in this order:
+Set `report.at` in the machine file, such as `"report": { "at": "08:00" }`, and `sandwright watch` builds one short report a day from that local time. It covers the last 24 hours across your projects, in this order:
 
 1. Needs you: runs that ended short, follow-ups with criteria to check by hand, and paused projects.
 2. Merged, with each pull request's link.
-3. Flaky tests a run saw.
-4. Estimated cost, at list price.
-5. The first-try rate: the share of merges that needed one pass.
+3. Reverted: merges that turned main red and were [reverted](./check-and-merge.md#main-stays-green), each with the revert pull request and the check that failed. A reverted run is not counted as merged, nor in the first-try rate.
+4. Flaky tests a run saw.
+5. Estimated cost, at list price.
+6. The first-try rate: the share of merges that needed one pass.
 
-The last send is kept in `~/.local/state/sandwright/report.json`, so a restart doesn't repeat it, and a report missed while the machine was off goes out when the watch is back. Left out, no report is sent. Plan usage, a push to paired devices, a Report view in the dashboard and a GitHub issue per project are not part of it yet.
+The last send is kept in `~/.local/state/sandwright/report.json`, so a restart doesn't repeat it, and a report missed while the machine was off goes out when the watch is back. Left out, no report is sent.
+
+### Where it goes
+
+The report reaches you in up to four places. Each stands alone: one failing never stops the others.
+
+```mermaid
+flowchart LR
+    w[sandwright watch<br/>at report.at] --> k[keep the report<br/>on the machine]
+    k --> d[Report view<br/>in the dashboard]
+    w --> n[notification<br/>on the machine]
+    w --> p[web push to<br/>paired phones]
+    w --> g[comment on a pinned<br/>issue per project]
+```
+
+| Where | How | Needs |
+|---|---|---|
+| The dashboard's Report view | The last 7 reports, newest first, kept in `~/.local/state/sandwright/reports.json`. Open it from the newspaper icon in the header, or at `/report`. Read-only, so it also opens [from anywhere](./dashboard.md#from-anywhere) | Nothing |
+| A push to your phone | Turn on "Morning report on this device" in Settings, Notifications. The push says how many need you, merged and reverted, and a tap opens the Report view | A paired device, and the dashboard over HTTPS: `--remote`, or `localhost` on the machine |
+| A notification on the machine | The macOS notification centre | macOS |
+| A comment on a GitHub issue | `"report": { "at": "08:00", "github": true }` comments each project's own report on one issue titled "Sandwright morning report", opens and pins it on first use, and edits the same comment each day instead of opening new issues | `gh` signed in to the project's repo |
+
+The Report view is the one that always works. A headless Linux server has no desktop to notify, yet the report is kept before any other delivery is tried, so it is never lost: open the dashboard to read it.
+
+Web push keys live in `~/.local/state/sandwright/push-keys.json`, made on first use with mode 600 and never printed. `push.json` beside it holds each phone's subscription, also mode 600. A device you revoke stops getting pushes. sandwright posts only to a browser's own push service, such as Google, Mozilla, Apple or Microsoft, whatever a page sends.
 
 ## Criteria only you can check
 
