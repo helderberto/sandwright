@@ -31,6 +31,8 @@ describe('sandwright config', () => {
       'merge.method        "rebase"              project file',
       'merge.deleteBranch  true                  default',
       'labels.extra        []                    default',
+      'network.allow       []                    default',
+      'network.mode        "enforce"             default',
     ]);
   });
 
