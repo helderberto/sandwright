@@ -52,6 +52,7 @@ export { type CauseGroup, groupCommands, sameCauseGroups } from './same-cause.ts
 export { splitAttention } from './split-attention.ts';
 export type {
   AreaWait,
+  PullWait,
   DeviceAction,
   DeviceActionName,
   LimitWait,

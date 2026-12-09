@@ -1,0 +1,1 @@
+A run whose `area:*` labels overlap an open sandwright pull request now waits until that pull request merges or closes, and `runs` and the dashboard say which. A person's pull request never holds a run.
