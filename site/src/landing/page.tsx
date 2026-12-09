@@ -20,11 +20,6 @@ export function Page() {
         <Install />
       </main>
       <Footer />
-      <nav className="actionbar" aria-label="Quick actions">
-        <a className="btn btn--primary" href="#install">
-          Install sandwright
-        </a>
-      </nav>
     </>
   );
 }

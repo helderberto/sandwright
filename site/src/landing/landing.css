@@ -668,3 +668,24 @@
     margin-bottom: var(--s-5);
   }
 }
+
+@media (max-width: 639px) {
+  .nav__logo {
+    font-size: 17px;
+  }
+  .nav__bar .btn {
+    padding-inline: var(--s-4);
+  }
+  #how .card > p {
+    display: none;
+  }
+  #how .panel {
+    --p-h: 168px;
+  }
+  #how .steps > .card:nth-child(3) {
+    display: none;
+  }
+  #install .install-grid > div:last-child > :nth-child(n + 3) {
+    display: none;
+  }
+}

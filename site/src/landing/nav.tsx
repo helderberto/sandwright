@@ -70,7 +70,7 @@ export function Nav() {
         </nav>
         <div className="nav__actions">
           <a className="btn btn--primary" href="#install">
-            Install sandwright
+            Install
           </a>
         </div>
         <button className="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
