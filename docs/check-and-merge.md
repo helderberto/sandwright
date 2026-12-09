@@ -26,7 +26,7 @@ Parallel runs overload a machine fast, and checks that time out on a busy machin
 - **Load gate.** A run doesn't start its agent, or its checks, while the 1-minute load average is above `maxLoad` (default: the number of cores). It waits, says "Waiting for the load to drop", and goes on once the load falls.
 - **Workers per check.** sandwright sets `VITEST_MAX_WORKERS` and `JEST_WORKERS` in the sandbox to `checkWorkers` (default: cores ÷ `maxChecks`), so a check can't start more workers than its share. A key in the project's `env` wins.
 
-`sandwright doctor` warns when `maxAgents` × `checkWorkers` exceeds the cores.
+`sandwright doctor` warns when `maxChecks` × `checkWorkers` exceeds the cores.
 
 ```json
 { "maxAgents": 4, "maxChecks": 2, "maxLoad": 8, "checkWorkers": 4 }
