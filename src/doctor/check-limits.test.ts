@@ -36,6 +36,16 @@ describe('checkLimits', () => {
     });
   });
 
+  it('fails, with the fix, when limits are set and the user manager is not running', async () => {
+    const exec = execWith(answer('', false), answer(''));
+
+    expect(await checkLimits({ exec, platform: 'linux', uid: 1000, limited: true })).toMatchObject({
+      status: 'fail',
+      detail: expect.stringContaining('runs are refused'),
+      fix: expect.stringContaining('loginctl enable-linger'),
+    });
+  });
+
   it('warns when the manager does not hand cpu or memory to user scopes', async () => {
     const exec = execWith(answer(''), answer('pids\n'));
 

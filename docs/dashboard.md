@@ -499,7 +499,7 @@ Open `https://<hostname>/`, then on the machine run `sandwright dashboard pair` 
 
 #### The access log
 
-With `--remote`, the dashboard logs each refused request, each pairing and each revocation. A line holds the time, the kind, the reason, the identity if the tunnel verified one, and the peer address. It never holds a token, cookie, header value or pairing code.
+With `--remote`, the dashboard logs each refused request, each pairing and each revocation. A line holds the time, the kind, the reason, the identity if the tunnel verified one, and the peer. Behind a tunnel the socket is always loopback, so for a request with a verified identity the peer is the client: the `CF-Connecting-IP` address with Cloudflare Access, or the Tailscale login with Tailscale Serve. A value that isn't a plain address or identity, or any request without a verified identity, logs the socket address instead. It never holds a token, cookie, header value or pairing code.
 
 | Reason | Why the request was refused |
 |---|---|

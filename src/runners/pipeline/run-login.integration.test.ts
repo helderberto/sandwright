@@ -8,6 +8,13 @@ import { COMPLETE_SIGNAL } from './parse-blocked.ts';
 import { createRunner } from './runner.ts';
 import { trackPass, trackPassEnd, trackReview } from './scripted-session.ts';
 
+const jwt = (claims: object) =>
+  [
+    Buffer.from('{}').toString('base64url'),
+    Buffer.from(JSON.stringify(claims)).toString('base64url'),
+    's',
+  ].join('.');
+
 const login = ({
   refreshedAt,
   refresh,
@@ -19,7 +26,8 @@ const login = ({
 }) =>
   JSON.stringify({
     tokens: {
-      id_token: ['h', Buffer.from('{"sub":"u1"}').toString('base64url'), 's'].join('.'),
+      id_token: jwt({ sub: 'u1', exp: Date.parse(refreshedAt) / 1000 }),
+      access_token: jwt({ sub: 'u1', exp: Date.parse(refreshedAt) / 1000 }),
       refresh_token: [refresh, 'x'.repeat(12)].join('_'),
       account_id: account,
     },
@@ -204,6 +212,7 @@ describe('a run with a plan login', () => {
     expect(await readFile(join(home, '.codex', 'auth.json'), 'utf8')).toBe(STAGED);
     const log = await readFile(job.logPath, 'utf8');
     expect(log).toContain('could not write back the login files');
+    expect(log).toContain('besides the tokens');
     expect(log).not.toContain('other');
   });
 });

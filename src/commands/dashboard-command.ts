@@ -94,6 +94,7 @@ const remoteAccess = async () => {
   return {
     config: remote,
     check: identityCheckFor(remote),
+    provider: remote.provider,
     devices: DEVICE_FILES,
     readAllow: allowFromConfig(MACHINE_PATHS.configFile),
   };

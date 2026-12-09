@@ -1,19 +1,18 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import { userInfo } from 'node:os';
 import { promisify } from 'node:util';
 import { findOnPath } from './bwrap-path.ts';
 import { hasLimits, scopeCommand, scopeEnv, scopeUnit } from './scope-args.ts';
 import { withReason } from './scope-result.ts';
 import type { Limits, RunResult } from './types.ts';
-import { warnOnce } from './warn-once.ts';
 
 const run = promisify(execFile);
 
 export const SCOPE_PROBE_ARGS = ['--user', '--scope', '--quiet', '--', 'true'] as const;
 
-const NO_MANAGER =
-  "the user's systemd manager is not running, so runs have no CPU or memory limits. Run sandwright doctor for the fix";
+const NO_MANAGER = `the user's systemd manager is not running, so cpuQuota and memoryMax can't be enforced and the run is refused. Fix: loginctl enable-linger ${userInfo().username}, log in again, then run sandwright doctor. Or unset cpuQuota and memoryMax`;
 
 const hostEnv = () => scopeEnv({ env: {}, host: process.env, uid: process.getuid?.() ?? 0 });
 
@@ -41,8 +40,8 @@ export interface Launch {
   readonly unit: string | null;
 }
 
-// The launcher inside a per-command scope. Without the user manager it warns once and runs the
-// same jailed launcher with no limits: the jail never goes away, only the cgroup does.
+// The launcher inside a per-command scope. Limits that can't be enforced refuse the run: they
+// never fail open. With no limits set, the jailed launcher runs as is.
 export const launchOf = async ({
   boxId,
   limits,
@@ -60,8 +59,7 @@ export const launchOf = async ({
     return { bin, args, env, unit: null };
   }
   if (!(await managerRuns())) {
-    warnOnce({ key: 'no-user-manager', message: NO_MANAGER });
-    return { bin, args, env, unit: null };
+    throw new Error(NO_MANAGER);
   }
   const unit = scopeUnit({ boxId, runId: randomUUID().slice(0, 8) });
   return {

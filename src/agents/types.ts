@@ -41,9 +41,10 @@ export interface LoginFile {
   // Opts the file into write-back after a run. Gives when the content's login was last
   // refreshed, or null when it is no usable login. Without it, the file stays as staged.
   readonly refreshedAt?: (content: string) => Date | null;
-  // Whether the run's content is the host's own login, refreshed. A write-back that is not
-  // is refused. Without it, any newer valid content is accepted.
-  readonly sameLogin?: (input: { host: string; run: string }) => boolean;
+  // Why the run's content may not replace the host's login, or null when it is the host's own
+  // login, rotated. A refused write-back keeps the host file. Without it, any newer valid
+  // content is accepted. The reason never holds a token.
+  readonly loginRefusal?: (input: { host: string; run: string }) => string | null;
 }
 
 export interface Agent {

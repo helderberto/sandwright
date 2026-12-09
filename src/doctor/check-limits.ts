@@ -1,5 +1,5 @@
 import { SCOPE_PROBE_ARGS } from '#/sandbox';
-import { ok, warn } from './result.ts';
+import { fail, ok, warn } from './result.ts';
 import type { CheckResult, DoctorDeps } from './types.ts';
 
 const ID = 'limits';
@@ -15,14 +15,17 @@ const DELEGATE_FIX =
 const controllersFile = (uid: number) =>
   `/sys/fs/cgroup/user.slice/user-${uid}.slice/user@${uid}.service/cgroup.controllers`;
 
-// Without the user manager a run still starts jailed, but with no CPU or memory limit.
+// Without the user manager, a run with limits is refused. Without limits it starts jailed.
 export const checkLimits = async ({
   exec,
   platform,
   uid,
+  limited = false,
 }: Pick<DoctorDeps, 'exec'> & {
   platform: NodeJS.Platform;
   uid: number | null;
+  // cpuQuota or memoryMax is set, so a run can't start without the manager.
+  limited?: boolean;
 }): Promise<CheckResult> => {
   if (platform !== 'linux') {
     return ok({
@@ -32,6 +35,14 @@ export const checkLimits = async ({
     });
   }
   const probe = await exec({ bin: 'systemd-run', args: [...SCOPE_PROBE_ARGS] });
+  if (!probe.ok && limited) {
+    return fail({
+      id: ID,
+      label: LABEL,
+      detail: `cpuQuota or memoryMax is set but the user's systemd manager is not running, so runs are refused: ${probe.error}`,
+      fix: MANAGER_FIX,
+    });
+  }
   if (!probe.ok) {
     return warn({
       id: ID,

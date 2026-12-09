@@ -56,7 +56,7 @@ On Linux each command starts as `systemd-run --user --scope --unit=sandwright-<b
 
 After a failed run sandwright reads the scope's `Result`. `oom-kill` becomes the memory reason, and the scope is cleared.
 
-Without the user manager, sandwright warns once and runs the command jailed with no limits. `sandwright doctor` names the fix, and warns when the manager doesn't hand the `cpu` or `memory` controller to user scopes. macOS offers no cgroups, so nothing there holds a run to a memory ceiling.
+Without the user manager, a run with a limit set is refused, not started unlimited. The error names the fix, `loginctl enable-linger <user>`. With no limit set, nothing changes. `sandwright doctor` fails in that case, and warns when the manager doesn't hand the `cpu` or `memory` controller to user scopes. macOS offers no cgroups, so nothing there holds a run to a memory ceiling.
 
 ### On macOS: Seatbelt
 

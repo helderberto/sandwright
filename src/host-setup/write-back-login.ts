@@ -9,6 +9,9 @@ const LOCK_SUFFIX = '.sandwright-lock';
 const MAX_BYTES = 1_000_000;
 const CLOCK_SKEW_MS = 10 * 60 * 1000;
 
+// The only write-back error whose message is safe to log: it names a reason, never a token.
+export class LoginRefusedError extends Error {}
+
 const readHost = (path: string) => readFile(path, 'utf8').catch(() => null);
 
 const isNewer = ({
@@ -50,8 +53,16 @@ const writeBack = async ({
       if (!isNewer({ run, host, stamp })) {
         return false;
       }
-      if (file.sameLogin !== undefined && (host === null || !file.sameLogin({ host, run }))) {
-        throw new Error(`The run's ${file.name} is not the login on the host`);
+      const refusal =
+        file.loginRefusal === undefined
+          ? null
+          : host === null
+            ? 'the host has no login'
+            : file.loginRefusal({ host, run });
+      if (refusal !== null) {
+        throw new LoginRefusedError(
+          `The run's ${file.name} is not the login on the host: ${refusal}`,
+        );
       }
       await writePrivateFile({ path, content: run });
       return true;

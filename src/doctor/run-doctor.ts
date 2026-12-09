@@ -62,7 +62,13 @@ const specsFor = async ({
       id: 'limits',
       label: 'Run limits',
       optional: true,
-      run: () => checkLimits({ ...deps, platform: facts.platform, uid: facts.uid }),
+      run: () =>
+        checkLimits({
+          ...deps,
+          platform: facts.platform,
+          uid: facts.uid,
+          limited: defaults.cpuQuota !== undefined || defaults.memoryMb !== undefined,
+        }),
     },
     { id: 'user', label: 'User', optional: false, run: async () => checkUser({ uid: facts.uid }) },
     ...(agent.name === AGENT.claudeCode

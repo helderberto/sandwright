@@ -7,17 +7,22 @@ import { writeBackLoginFiles } from './write-back-login.ts';
 const AUTH: readonly LoginFile[] = codex.loginFiles;
 const PLAIN = { path: '.codex/plain.json', name: 'plain' };
 
-const ID_TOKEN = [
-  'h',
-  Buffer.from('{"sub":"u1","email":"me@example.com"}').toString('base64url'),
-  's',
-].join('.');
+const jwt = (claims: object) =>
+  [
+    Buffer.from('{}').toString('base64url'),
+    Buffer.from(JSON.stringify(claims)).toString('base64url'),
+    's',
+  ].join('.');
+
+const tokenAt = (refreshedAt: string) =>
+  jwt({ sub: 'u1', email: 'me@example.com', exp: Date.parse(refreshedAt) / 1000 });
 
 const login = ({ refreshedAt, refresh }: { refreshedAt: string; refresh: string }) =>
   JSON.stringify({
     auth_mode: 'chatgpt',
     tokens: {
-      id_token: ID_TOKEN,
+      id_token: tokenAt(refreshedAt),
+      access_token: tokenAt(refreshedAt),
       refresh_token: [refresh, 'x'.repeat(12)].join('_'),
       account_id: 'acct-1',
     },

@@ -19,6 +19,30 @@ describe('dashboard --remote with Tailscale Serve', () => {
     expect((await send({ port, headers: login('friend@example.com') })).status).toBe(403);
     expect((await send({ port, headers: { host: TAILNET_HOST } })).status).toBe(401);
   });
+
+  it('logs the Tailscale identity as the peer, and ignores a Cloudflare header', async ({
+    tempDir,
+  }) => {
+    const accessLog = vi.fn();
+    const { port } = await setup({
+      tempDir,
+      accessLog,
+      remote: {
+        config: { hostname: TAILNET_HOST, allow: ['you@example.com'] },
+        provider: 'tailscale-serve',
+        check: tailscaleIdentity,
+      },
+    });
+
+    await send({
+      port,
+      headers: { ...login('friend@example.com'), 'cf-connecting-ip': '203.0.113.7' },
+    });
+
+    expect(accessLog).toHaveBeenCalledWith(
+      expect.objectContaining({ login: 'friend@example.com', peer: 'friend@example.com' }),
+    );
+  });
 });
 
 describe('identity headers with remote off', () => {

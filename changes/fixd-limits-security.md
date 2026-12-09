@@ -1,0 +1,1 @@
+CPU and memory limits no longer fail open. Without the user's systemd manager, a run with `cpuQuota` or `memoryMax` set is refused, with the fix (`loginctl enable-linger <user>`), and `sandwright doctor` reports it as a failure.

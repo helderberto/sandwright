@@ -21,6 +21,48 @@ describe('dashboard --remote access log', () => {
     ]);
   });
 
+  it('logs the client address Cloudflare names for a verified identity', async ({ tempDir }) => {
+    const { events, accessLog } = logger();
+    const { port, as } = await cloudflare(tempDir, { accessLog });
+
+    await send({
+      port,
+      headers: { ...as('friend@example.com'), 'cf-connecting-ip': '203.0.113.7' },
+    });
+
+    expect(events()).toMatchObject([{ login: 'friend@example.com', peer: '203.0.113.7' }]);
+  });
+
+  it('never trusts the client address of a request with no verified identity', async ({
+    tempDir,
+  }) => {
+    const { events, accessLog } = logger();
+    const { port, token } = await cloudflare(tempDir, { accessLog });
+
+    await send({ port, headers: { host: HOST, 'cf-connecting-ip': '203.0.113.7' } });
+    await send({
+      port,
+      headers: {
+        host: HOST,
+        'cf-connecting-ip': '203.0.113.7',
+        'cf-access-jwt-assertion': `${token('you@example.com')}x`,
+      },
+    });
+
+    expect(events().map((each) => each.peer)).toEqual(['127.0.0.1', '127.0.0.1']);
+  });
+
+  it('logs the socket address when a verified request names no valid client address', async ({
+    tempDir,
+  }) => {
+    const { events, accessLog } = logger();
+    const { port, as } = await cloudflare(tempDir, { accessLog });
+
+    await send({ port, headers: { ...as('friend@example.com'), 'cf-connecting-ip': 'not an ip' } });
+
+    expect(events()).toMatchObject([{ peer: '127.0.0.1' }]);
+  });
+
   it('logs the verified identity that is off the list', async ({ tempDir }) => {
     const { events, accessLog } = logger();
     const { port, as } = await cloudflare(tempDir, { accessLog });
