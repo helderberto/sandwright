@@ -1,6 +1,6 @@
 import type { Agent } from '#/agents';
 import { authStamp } from './auth-stamp.ts';
-import { sameLogin } from './same-login.ts';
+import { loginRefusal } from './login-refusal.ts';
 import { activityOf, contextSizeOf, failureOf } from './codex-line.ts';
 
 const LOGIN_KEYS = ['OPENAI_API_KEY'] as const;
@@ -32,7 +32,7 @@ export const codex: Agent = {
   sandboxEnv: () => ({}),
   loginKeys: LOGIN_KEYS,
   loginFiles: [
-    { path: '.codex/auth.json', name: 'ChatGPT plan login', refreshedAt: authStamp, sameLogin },
+    { path: '.codex/auth.json', name: 'ChatGPT plan login', refreshedAt: authStamp, loginRefusal },
   ],
   loginFix: (envFile) =>
     `run codex login (codex login --device-auth with no browser, then keep cli_auth_credentials_store = "file"), or put OPENAI_API_KEY=<key> in ${envFile} and chmod 600 it`,

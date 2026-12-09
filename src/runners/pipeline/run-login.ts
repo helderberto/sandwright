@@ -1,6 +1,6 @@
 import { rm } from 'node:fs/promises';
 import { agentNamed, type Agent } from '#/agents';
-import { loginHomeOf, stageLoginFiles, writeBackLoginFiles } from '#/host-setup';
+import { LoginRefusedError, loginHomeOf, stageLoginFiles, writeBackLoginFiles } from '#/host-setup';
 import type { SandboxSession } from '#/runners';
 import type { Job } from '#/shared';
 
@@ -69,7 +69,8 @@ export const writeBackRunLogin = async ({
     if (written.length > 0) {
       await log(`\nsandwright: wrote back ${written.join(', ')}\n`);
     }
-  } catch {
-    await log('\nsandwright: could not write back the login files\n');
+  } catch (error) {
+    const why = error instanceof LoginRefusedError ? `: ${error.message}` : '';
+    await log(`\nsandwright: could not write back the login files${why}\n`);
   }
 };

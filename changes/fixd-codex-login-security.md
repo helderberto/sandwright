@@ -1,0 +1,1 @@
+A run's Codex login is written back to `~/.codex/auth.json` only when the refresh really rotated: a new refresh token, and well-formed `id_token` and `access_token` for the same account that expire later. Otherwise your file stays as it was, and the log says why.

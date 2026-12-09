@@ -1,5 +1,5 @@
 import { authStamp } from './auth-stamp.ts';
-import { sameLogin } from './same-login.ts';
+import { loginRefusal } from './login-refusal.ts';
 import { codex } from './codex.ts';
 
 describe('codex', () => {
@@ -84,7 +84,12 @@ describe('codex', () => {
 
   it('logs in with the file codex login writes, named with the plan it carries', () => {
     expect(codex.loginFiles).toEqual([
-      { path: '.codex/auth.json', name: 'ChatGPT plan login', refreshedAt: authStamp, sameLogin },
+      {
+        path: '.codex/auth.json',
+        name: 'ChatGPT plan login',
+        refreshedAt: authStamp,
+        loginRefusal,
+      },
     ]);
     expect(codex.loginFix('~/env')).toContain('codex login --device-auth');
   });
