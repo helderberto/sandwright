@@ -14,6 +14,7 @@ import type { Job, RunRecord, Runner, Updater } from '#/shared';
 import type { Slots } from '#/slots';
 import type { RunReport } from '#/summary';
 import { MACHINE_PATHS } from './constants.ts';
+import { pullHoldFor } from './pull-hold.ts';
 import { mainCheckFor, type MainGreen } from './main-check-for.ts';
 import { mergeOrder } from './merge-order.ts';
 import { publishReports, type Landing } from './publish-reports.ts';
@@ -105,6 +106,11 @@ export const runItems = async ({
     slots,
     pause,
     readRecords: () => readRunRecords({ dir: MACHINE_PATHS.runsDir }),
+    pullHold: pullHoldFor({
+      gh: landing.tools.gh,
+      current: landing.settings.branchPrefix,
+      records: landing.tools.records ?? (async () => []),
+    }),
     readDiff: (record) => readDiff({ git: createHostGit(record.repo), run: record }),
   });
   await recordFlakies({ items, tracked, context });

@@ -373,6 +373,23 @@ flowchart LR
 - Only the later run is asked to narrow its change, or to say in its handoff note that it should wait. The earlier run's prompt doesn't change.
 - A flag clears once either run stops running.
 
+## Overlapping pull requests
+
+Two runs on the same code area conflict at merge time when one already has an open pull request. Before a run starts, sandwright compares the issue's area labels (the `area` role in the labels mapping, `area:` by default) with those of the open sandwright pull requests. On an overlap, the run waits until that pull request merges or closes. `sandwright runs` and the dashboard show it as queued, "waits for area:dashboard (PR #1010)".
+
+```mermaid
+flowchart LR
+    r[run about to start] --> o{open sandwright PR<br/>shares an area?}
+    o -- no --> s[start]
+    o -- yes --> w["wait, queued:<br/>waits for area (PR #n)"]
+    w -- PR merges or closes --> o
+```
+
+- **Only sandwright's pull requests hold.** A pull request is sandwright's when its branch starts with a recorded prefix and a run record exists for it. A person's pull request never holds a run.
+- **Areas come from the run that made the pull request.** A run is never held by the pull request that closes its own issue.
+- **Rechecked every minute.** The wait holds a `--parallel` slot. A stop, or a failed read of GitHub, ends it and the run goes on.
+- This adds to the area holds between runs of one batch, which still apply.
+
 ## Make the gate stronger
 
 Your checks run the agent's version of your tests, so an agent can weaken them on its branch. [Guarded checks](#guarded-checks) hold back a change to the check config and scripts, not to the tests. For issue runs, the stronger gate is GitHub's: protect your default branch with required CI and allow auto-merge in the repo's settings. CI runs from `.github/`, which a run can't change, so a pull request only merges once your real pipeline passes. Start with low-risk tasks, and read what merged. [ADR 0012](./adr/0012-checks-in-the-loop-and-opt-in-merge.md) and [ADR 0013](./adr/0013-merge-by-default.md) explain the design.

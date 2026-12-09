@@ -22,4 +22,11 @@ export interface AreaWait extends HeldArea {
   readonly reason: typeof WAIT_REASON.area;
 }
 
-export type RunWait = LimitWait | AreaWait;
+export interface PullWait {
+  readonly reason: typeof WAIT_REASON.pull;
+  readonly area: string;
+  // The open sandwright pull request holding the area.
+  readonly pull: number;
+}
+
+export type RunWait = LimitWait | AreaWait | PullWait;
