@@ -51,6 +51,7 @@ flowchart LR
     commands --> job["#/job<br/>buildJob"]
     commands --> pool["#/pool<br/>runPool"]
     commands --> runners["#/runners<br/>createSandcastleRunner"]
+    runners --> agents["#/agents<br/>Agent, claudeCode"]
     commands --> summary["#/summary<br/>formatSummary"]
     commands --> runstate["#/run-state<br/>queuedRecord, trackRun, readRunRecords"]
     commands --> dashboard["#/dashboard<br/>startDashboard"]
@@ -85,6 +86,18 @@ The modules share types through `#/shared`, such as the sandbox-neutral `Job` an
 `#/issues` is the only module that talks to GitHub, and only from the host ([ADR 0006](./adr/0006-github-work-on-the-host.md)). Unless `--no-merge` is given, it also merges a finished issue run's pull request, or turns on auto-merge.
 
 `#/merge` holds what a branch must pass before it leaves the agent's hands, no change under `.github/` and no secret in its added lines, and merges a finished brief run into the repo's checked-out branch, aborting on a conflict ([ADR 0012](./adr/0012-checks-in-the-loop-and-opt-in-merge.md)).
+
+The runner, asker, updater and preflight talk to two seams of sandwright's own, not to Sandcastle ([ADR 0018](./adr/0018-own-agent-and-sandbox-layers.md)). An `Agent` in `#/agents` builds the headless command for a prompt and model, reads its output stream and checks its login, and `claudeCode` is the first. A `Sandbox` in `#/runners` creates a worktree's jail, runs a command or an agent pass in it, and tears it down. Sandcastle is the first `Sandbox`, and only `src/runners/sandcastle/sandcastle-*.ts` and `stream-logging.ts` import it.
+
+```mermaid
+flowchart LR
+    commands["#/commands"] --> logic["runner, asker, updater, preflight"]
+    logic --> agent{{"Agent<br/>headless, parseLine, hasLogin"}}
+    logic --> sandbox{{"Sandbox<br/>create, exec, run, close, ask"}}
+    agent -.-> claude["claudeCode<br/>src/agents/claude-code/"]
+    sandbox -.-> sc["sandcastleSandbox<br/>src/runners/sandcastle/"]
+    sc -.-> lib[("@ai-hero/sandcastle")]
+```
 
 The Sandcastle runner runs a project's `checks` in the run's sandbox after the completion signal, through a pure loop in `run-with-checks.ts` that sends a failure back as the agent's next pass.
 
