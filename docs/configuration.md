@@ -19,6 +19,12 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 `defaults` takes `agent` (`claude-code` or `codex`: see [Choose the agent](#choose-the-agent)), `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewModel`, the [reviewer](./check-and-merge.md#review)'s model, and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
 
+`cpuQuota` and `memoryMax`, in `defaults`, cap what each command of the [`sandwright` sandbox](#choose-a-sandbox) may use. `cpuQuota` is a percent of one core, so `200` is two cores. `memoryMax` is a size such as `"512M"` or `"4G"`. Unset, a run has no cap. A project's file wins over the machine file.
+
+On Linux each command runs in its own cgroup through `systemd-run --user --scope`, named `sandwright-<box id>-<run id>`. A command the kernel kills for passing `memoryMax` ends with the memory reason and a line in its output, not a plain failure. Without the user's systemd manager, sandwright warns once and runs the command jailed but with no limits. `sandwright doctor` says how to enable the manager.
+
+macOS has no cgroups: `cpuQuota` only lowers the run's priority, and `memoryMax` is not enforced. Other sandboxes ignore both. See [CPU and memory limits](./sandbox-and-safety.md#cpu-and-memory-limits).
+
 `machineName` names the machine in the dashboard's header, such as `"machineName": "laptop"`. Left out, it shows the hostname. Only the machine file may set it.
 
 `dashboard.theme` sets the [palette](./dashboard.md#appearance) devices start with until they pick their own, such as `"dashboard": { "theme": "dracula" }`. It is one of `workshop`, `graphite`, `high-contrast`, `nord`, `catppuccin`, `solarized`, `gruvbox`, `rose-pine`, `tokyo-night` or `dracula`. Left out, it is `workshop`. Only the machine file may set it.
