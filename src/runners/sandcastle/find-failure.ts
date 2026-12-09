@@ -63,5 +63,9 @@ export const notFailingFirst = ({
   result: FailFirstResult | null;
 }): Failure | null =>
   result?.failed === 0
-    ? { command: FAIL_FIRST_CHECK, passing: tests.map(({ file }) => file) }
+    ? {
+        command: FAIL_FIRST_CHECK,
+        passing: tests.filter(({ unloadable }) => unloadable !== true).map(({ file }) => file),
+        unloadable: tests.filter(({ unloadable }) => unloadable === true).map(({ file }) => file),
+      }
     : null;

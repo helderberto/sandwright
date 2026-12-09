@@ -81,4 +81,31 @@ describe('testsOnBase', () => {
 
     expect(tests).toEqual([]);
   });
+
+  it("marks a file that can't load on the base apart from one that fails an assertion", async ({
+    tempDir,
+  }) => {
+    const { repo, base } = repoWithRun(tempDir);
+    const reports = {
+      'src/add.test.mjs': { testResults: [{ assertionResults: [] }] },
+      'src/nothing.test.mjs': { testResults: [{ assertionResults: [{ status: 'failed' }] }] },
+    };
+    const runner = join(tempDir, 'report.mjs');
+    const script = `console.log(JSON.stringify(${JSON.stringify(reports)}[process.argv[2]]));`;
+    writeFileSync(runner, `${script}process.exit(1);\n`);
+
+    const tests = await testsOnBase({
+      exec: shell(repo),
+      log: async () => {},
+      run: {
+        base,
+        failFirst: { testFiles: ['**/*.test.*'], testCommand: `node ${runner} {files}` },
+      },
+    });
+
+    expect(tests).toEqual([
+      { file: 'src/add.test.mjs', failed: false, unloadable: true },
+      { file: 'src/nothing.test.mjs', failed: true },
+    ]);
+  });
 });
