@@ -1,0 +1,88 @@
+import { buildArgs } from './build-args.ts';
+import type { RunSpec, SystemLayout } from './types.ts';
+
+const spec: RunSpec = {
+  worktree: '/w/a',
+  env: { A: '1' },
+  allowHosts: [],
+  limits: {},
+  argv: ['echo', 'hi there'],
+  readOnly: ['/opt/tool'],
+  writable: ['/r/.git/objects'],
+  protectedPaths: [],
+  pathDirs: ['/opt/tool/bin'],
+};
+const layout: SystemLayout = {
+  dirs: ['/usr', '/etc'],
+  links: [{ path: '/bin', target: 'usr/bin' }],
+  resolvConfTarget: null,
+};
+const box = { home: '/p/home', tmp: '/p/tmp', bin: '/p/bin' };
+
+const args = (overrides: Partial<RunSpec> = {}) =>
+  buildArgs({ spec: { ...spec, ...overrides }, layout, box });
+
+const has = (list: readonly string[], ...run: string[]) =>
+  list.some((_, index) => run.every((part, offset) => list[index + offset] === part));
+
+describe('buildArgs', () => {
+  it('unshares everything, keeps the network until #248, and dies with the parent', () => {
+    const list = args();
+
+    expect(list.slice(0, 4)).toEqual([
+      '--unshare-all',
+      '--share-net',
+      '--die-with-parent',
+      '--new-session',
+    ]);
+  });
+
+  it('binds the system read-only and a fresh /proc, /dev and /tmp', () => {
+    const list = args();
+
+    expect(has(list, '--ro-bind', '/usr', '/usr')).toBe(true);
+    expect(has(list, '--symlink', 'usr/bin', '/bin')).toBe(true);
+    expect(has(list, '--proc', '/proc')).toBe(true);
+    expect(has(list, '--dev', '/dev')).toBe(true);
+    expect(has(list, '--tmpfs', '/tmp')).toBe(true);
+  });
+
+  it('binds toolchain read-only, and the worktree and writable paths read-write', () => {
+    const list = args();
+
+    expect(has(list, '--ro-bind', '/opt/tool', '/opt/tool')).toBe(true);
+    expect(has(list, '--bind', '/w/a', '/w/a')).toBe(true);
+    expect(has(list, '--bind', '/r/.git/objects', '/r/.git/objects')).toBe(true);
+  });
+
+  it('gives the private home and tmp, and the bin read-only', () => {
+    const list = args();
+
+    expect(has(list, '--bind', '/p/home', '/p/home')).toBe(true);
+    expect(has(list, '--bind', '/p/tmp', '/p/tmp')).toBe(true);
+    expect(has(list, '--ro-bind', '/p/bin', '/p/bin')).toBe(true);
+  });
+
+  it('keeps every env value out of the argv, which the host process list shows', () => {
+    const list = args({ env: { TOKEN: 'sekret-value' } });
+
+    expect(list.join(' ')).not.toContain('sekret-value');
+    expect(list).not.toContain('--setenv');
+  });
+
+  it('starts in the worktree and runs the command after the watcher', () => {
+    const list = args();
+    const split = list.indexOf('--');
+
+    expect(has(list, '--chdir', '/w/a')).toBe(true);
+    expect(list.slice(split + 1, split + 3)).toEqual(['sh', '-c']);
+    expect(list.slice(-3)).toEqual(['sandbox', 'echo', 'hi there']);
+  });
+
+  it('puts the protected paths after the writable binds that hold them', () => {
+    const list = args({ protectedPaths: ['/w/a/.git'] });
+
+    expect(list.lastIndexOf('/w/a/.git')).toBeGreaterThan(list.indexOf('--bind'));
+    expect(has(list, '--ro-bind', '/w/a/.git', '/w/a/.git')).toBe(true);
+  });
+});

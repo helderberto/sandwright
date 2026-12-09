@@ -7,10 +7,17 @@ import { STOP_HOOK_DIR } from '#/stop-hook';
 import { agentSettings } from './agent-settings.ts';
 import { COPY_TIMEOUT_MS, IDLE_TIMEOUT_SECONDS, SETUP_TIMEOUT_MS } from './constants.ts';
 
-export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<
-  SandboxKind,
-  unknown
+export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Partial<
+  Record<SandboxKind, unknown>
 >;
+
+// The sandwright kind never reaches Sandcastle: the runners' choice sends it to its own sandbox.
+export const providerOf = (kind: SandboxKind) => {
+  if (kind === 'sandwright') {
+    throw new Error('The sandwright sandbox is not a Sandcastle provider');
+  }
+  return SANDBOX_PROVIDERS[kind];
+};
 
 // Lets code and tests tell they run inside a sandwright run, where the sandbox blocks some host access.
 export const SANDBOX_MARKER = 'SANDWRIGHT_SANDBOX';

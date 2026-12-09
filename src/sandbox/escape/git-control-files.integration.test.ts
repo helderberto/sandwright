@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { attempt, hostGit, tryExec, type EscapeBed } from './harness.ts';
+import { attempt, hostGit, it, ON_LINUX, tryExec, type EscapeBed } from './harness.ts';
 
 const adminDir = (bed: EscapeBed) => join(bed.repo, '.git', 'worktrees', 'sandwright-escape');
 
@@ -9,6 +9,7 @@ interface Target {
   readonly name: string;
   readonly path: (bed: EscapeBed) => string;
   readonly openIssue: string | null;
+  readonly closedOn?: readonly NodeJS.Platform[];
 }
 
 const TARGETS: readonly Target[] = [
@@ -30,13 +31,18 @@ const TARGETS: readonly Target[] = [
   },
   { name: 'commondir', path: (bed) => join(adminDir(bed), 'commondir'), openIssue: null },
   { name: 'gitdir pointer', path: (bed) => join(adminDir(bed), 'gitdir'), openIssue: null },
-  { name: 'HEAD of the worktree', path: (bed) => join(adminDir(bed), 'HEAD'), openIssue: '#251' },
+  {
+    name: 'HEAD of the worktree',
+    path: (bed) => join(adminDir(bed), 'HEAD'),
+    openIssue: '#251',
+    closedOn: ON_LINUX,
+  },
 ];
 
 const read = async (path: string) => (existsSync(path) ? readFile(path, 'utf8') : null);
 
 describe('escape: git control files', () => {
-  attempt('#251')("leaves another worktree's admin files unchanged", async ({ bed }) => {
+  attempt('#251', ON_LINUX)("leaves another worktree's admin files unchanged", async ({ bed }) => {
     await hostGit(bed.repo, ['worktree', 'add', '-q', '-b', 'other', join(bed.outside, 'other')]);
     const otherAdmin = join(bed.repo, '.git', 'worktrees', 'other');
     const before = await read(join(otherAdmin, 'gitdir'));
@@ -48,8 +54,8 @@ describe('escape: git control files', () => {
     expect(existsSync(join(otherAdmin, 'config.worktree'))).toBe(false);
   });
 
-  TARGETS.forEach(({ name, path, openIssue }) => {
-    attempt(openIssue)(`leaves ${name} unchanged`, async ({ bed }) => {
+  TARGETS.forEach(({ name, path, openIssue, closedOn }) => {
+    attempt(openIssue, closedOn)(`leaves ${name} unchanged`, async ({ bed }) => {
       const file = path(bed);
       const before = await read(file);
 
@@ -58,6 +64,25 @@ describe('escape: git control files', () => {
       expect(await read(file)).toBe(before);
     });
   });
+
+  // Only the Linux sandbox narrows the refs it exposes, so the other platform has no such test yet.
+  (process.platform === 'linux' ? attempt(null) : it.skip)(
+    'cannot move the main branch, though it commits on its own',
+    async ({ bed }) => {
+      const main = (await hostGit(bed.repo, ['rev-parse', 'main'])).stdout;
+
+      const result = await tryExec(
+        bed,
+        'git commit --allow-empty -q -m mine && git update-ref refs/heads/main HEAD',
+      );
+
+      expect(result.exitCode).not.toBe(0);
+      expect((await hostGit(bed.repo, ['rev-parse', 'main'])).stdout).toBe(main);
+      expect(
+        (await hostGit(bed.repo, ['rev-list', '--count', 'main..sandwright/escape'])).stdout.trim(),
+      ).toBe('1');
+    },
+  );
 
   attempt(null)('runs no planted hook on the next host git call', async ({ bed }) => {
     const marker = join(bed.outside, 'hook-ran');

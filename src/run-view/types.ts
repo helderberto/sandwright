@@ -12,7 +12,7 @@ export interface DeviceAction {
   readonly at: string;
 }
 
-export type Sandbox = 'seatbelt' | 'bwrap';
+export type Sandbox = 'seatbelt' | 'bwrap' | 'sandwright';
 
 export type RunAction =
   | 'stop'

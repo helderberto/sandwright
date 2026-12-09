@@ -187,6 +187,11 @@ It picks the sandbox for your platform. To choose another, set `{ "sandbox": "bw
 |---|---|---|
 | `seatbelt` | macOS 14 or later | Built into macOS: nothing to install |
 | `bwrap` | Linux, Windows with WSL2 | Install [Bubblewrap](https://github.com/containers/bubblewrap): `sudo apt install bubblewrap` |
+| `sandwright` | Linux | The same Bubblewrap, driven by sandwright's own sandbox instead of Sandcastle |
+
+`sandwright` is the sandbox sandwright builds itself: see [The sandwright sandbox](./sandbox-and-safety.md#the-sandwright-sandbox). Sandcastle stays the default until it replaces it.
+
+When Bubblewrap can't start a sandbox, the run stops with the fix. sandwright never falls back to running with none. `sandwright doctor` runs the same check and names the install command for your distro. On macOS it fails, since only Linux has this sandbox so far.
 
 <details>
 <summary>Other sandboxes popular for agent work, not supported yet</summary>

@@ -1,7 +1,12 @@
 import { guardHooks } from '#/guards';
 import { SESSION_HOOK_DIR } from '#/session-hook';
 import { STOP_HOOK_DIR } from '#/stop-hook';
-import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-options.ts';
+import {
+  providerOf,
+  SANDBOX_PROVIDERS,
+  sandboxEnv,
+  toSandcastleOptions,
+} from './sandcastle-options.ts';
 
 const THIRTY_MINUTES_IN_SECONDS = 30 * 60;
 const TEN_MINUTES_IN_MS = 10 * 60 * 1000;
@@ -183,6 +188,11 @@ describe('toSandcastleOptions', () => {
 
   it('has a Sandcastle provider for every sandbox sandwright accepts', () => {
     expect(Object.keys(SANDBOX_PROVIDERS)).toEqual(['seatbelt', 'bwrap']);
+  });
+
+  it('gives the sandwright sandbox no Sandcastle provider', () => {
+    expect(() => providerOf('sandwright')).toThrow('not a Sandcastle provider');
+    expect(providerOf('bwrap')).toBe(SANDBOX_PROVIDERS.bwrap);
   });
 
   it('stages the login files for every agent, but no Claude home and no skills for another', () => {
