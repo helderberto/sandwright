@@ -1,3 +1,4 @@
+import { DECISION_NOTES, disagreementQuestion } from '#/shared';
 import { runRecord } from '#/test-support';
 import { blockedComment } from './blocked-comment.ts';
 import { blockedMarker } from './constants.ts';
@@ -11,6 +12,16 @@ describe('blockedComment', () => {
     expect(body).toContain(blockedMarker(record.id));
     expect(body).toContain('Which ʼcolorʼ should it use?');
     expect(body).toContain('Reply on this issue');
+  });
+
+  it('lists the one-word answers when the reviewer and the author disagree', () => {
+    const body = blockedComment({
+      record: { ...record, error: disagreementQuestion({ findings: [], replies: [], asked: [] }) },
+      secrets: [],
+    });
+
+    expect(body).toContain(`\`${DECISION_NOTES.keepAuthor}\``);
+    expect(body).toContain(`\`${DECISION_NOTES.followReviewer}\``);
   });
 
   it('withholds a reason line that looks like a secret', () => {

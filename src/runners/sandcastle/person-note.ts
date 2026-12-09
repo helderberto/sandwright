@@ -1,4 +1,4 @@
-import type { RunNote } from '#/shared';
+import { decisionBrief, type Decision, type RunNote } from '#/shared';
 import { inert } from './checks-prompt.ts';
 
 const framing = (note: RunNote) =>
@@ -15,7 +15,21 @@ const framing = (note: RunNote) =>
       ];
 
 // The task with the note sandwright continue gave, for the pass after it.
-export const withPersonNote = ({ task, note }: { task: string; note: RunNote | undefined }) =>
-  note === undefined
+export const withPersonNote = ({
+  task,
+  note,
+  decision,
+}: {
+  task: string;
+  note: RunNote | undefined;
+  decision?: Decision;
+}) => {
+  if (decision !== undefined) {
+    return [task.trimEnd(), '', '## The decision on the review', '', decisionBrief(decision)].join(
+      '\n',
+    );
+  }
+  return note === undefined
     ? task
     : [task.trimEnd(), '', ...framing(note), '', inert(note.text)].join('\n');
+};

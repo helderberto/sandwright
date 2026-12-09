@@ -13,6 +13,7 @@ import type { RunWait } from './wait-types.ts';
 import type { Settings } from './settings.ts';
 import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 import type { ContextLimit, RunPass } from './pass-types.ts';
+import type { Decision } from './disagreement.ts';
 import type { Earlier, RunHandoff, RunNote } from './handoff-types.ts';
 import type { RunDiff } from './diff-types.ts';
 import type { PullRef } from './pull-types.ts';
@@ -105,6 +106,8 @@ export interface Job {
   readonly earlier?: Earlier;
   // The note a continue gave, for this run's first pass. Absent without one.
   readonly note?: RunNote;
+  // The person's answer to a review that didn't converge, for this run's first pass and its reviewer.
+  readonly decision?: Decision;
 }
 
 export interface Usage {

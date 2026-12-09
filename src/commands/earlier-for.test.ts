@@ -1,4 +1,4 @@
-import type { RunRecord } from '#/shared';
+import { disagreementQuestion, type RunRecord } from '#/shared';
 import { runRecord } from '#/test-support';
 import { afterPlanLimit, carriedJobs, earlierFor } from './earlier-for.ts';
 
@@ -109,6 +109,40 @@ describe('carriedJobs', () => {
     });
 
     expect(carried).toMatchObject({ note });
+  });
+
+  it('gives a run continued after a disagreement the decision its note makes', async () => {
+    const note = { text: "Keep the author's approach.", addedAt: '2026-12-07T19:30:00.000Z' };
+    const read = reading({
+      'sandwright-fix-login-s1': runRecord({
+        status: 'blocked',
+        error: disagreementQuestion({ findings: [], replies: [], asked: [] }),
+        note,
+      }),
+    });
+
+    const [carried] = await carriedJobs({
+      jobs: [job],
+      lineage: { kind: 'continue', runId: 'sandwright-fix-login-s1' },
+      read,
+    });
+
+    expect(carried).toMatchObject({ decision: { kind: 'keep-author', text: note.text } });
+  });
+
+  it("gives an ordinary blocked run's note no decision", async () => {
+    const note = { text: 'Use blue.', addedAt: '2026-12-07T19:30:00.000Z' };
+    const read = reading({
+      'sandwright-fix-login-s1': runRecord({ status: 'blocked', error: 'Which color?', note }),
+    });
+
+    const [carried] = await carriedJobs({
+      jobs: [job],
+      lineage: { kind: 'continue', runId: 'sandwright-fix-login-s1' },
+      read,
+    });
+
+    expect(carried).not.toHaveProperty('decision');
   });
 
   it("doesn't give a retry the note, which was for the run's own next pass", async () => {

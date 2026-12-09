@@ -9,6 +9,7 @@ const FRAMES = [
   'untrusted-conventions',
   'untrusted-proposal',
   'untrusted-file',
+  'untrusted-decision',
 ] as const;
 const TAGS = new RegExp(`<(/?)(${[...FRAMES, REVIEW_TAG].join('|')})`, 'gi');
 
@@ -53,12 +54,15 @@ export const reviewerPrompt = ({
   agents,
   proposal = null,
   files = [],
+  decision = null,
 }: {
   task: string;
   diff: string;
   agents: string;
   proposal?: string | null;
   files?: readonly HeadFile[];
+  // A person's decision on an earlier disagreement between the reviewer and the author.
+  decision?: string | null;
 }) =>
   [
     '# Review a change',
@@ -99,6 +103,16 @@ export const reviewerPrompt = ({
       ? ['The agent proposed no change to a guarded path.']
       : framed({ frame: 'untrusted-proposal', text: proposal })),
     '',
+    ...(decision === null
+      ? []
+      : [
+          "## The person's decision",
+          '',
+          'An earlier review of this change did not converge, and a person settled it. Judge the change against their decision: do not raise a finding the decision overrules.',
+          '',
+          ...framed({ frame: 'untrusted-decision', text: decision }),
+          '',
+        ]),
     '## What to check',
     '',
     '- Does the change do what the task asks? Check each acceptance criterion.',

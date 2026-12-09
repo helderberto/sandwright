@@ -1,4 +1,5 @@
 import type {
+  Decision,
   Earlier,
   FlakyTest,
   PassReason,
@@ -85,6 +86,8 @@ export interface ChecksRun {
   readonly earlier?: Earlier;
   // The note sandwright continue gave, for the first pass only.
   readonly note?: RunNote;
+  // The person's answer to a review that didn't converge, for the first pass instead of the note.
+  readonly decision?: Decision;
   // The runs that change the same files as this one right now, read before each next pass.
   readonly overlaps?: () => Promise<readonly RunOverlap[]>;
 }
