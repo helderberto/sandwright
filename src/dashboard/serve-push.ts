@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { z } from 'zod';
 import type { Device } from '#/devices';
 import { isPushService } from '#/push';
+import type { LogAccess } from './log-access.ts';
 import { guardPush } from './push-guard.ts';
 import type { PushRoute } from './push-route.ts';
 import { readBody } from './read-body.ts';
@@ -50,9 +51,11 @@ export const servePush = async ({
     readonly port: number;
     readonly csrfToken: string;
     readonly device: Device | null;
+    readonly login: string | null;
+    readonly log: LogAccess;
   };
 }) => {
-  const { push, port, csrfToken, device } = context;
+  const { push, port, csrfToken, device, login, log } = context;
   if (push === undefined) {
     return sendJson({ res, status: 404, body: { error: 'Not found' } });
   }
@@ -61,6 +64,9 @@ export const servePush = async ({
   }
   const refusal = guardPush({ headers: req.headers, port, csrfToken, device });
   if (refusal !== null) {
+    if (refusal.status === 403) {
+      log({ kind: 'refused', reason: 'wrong origin', login });
+    }
     return sendJson({ res, status: refusal.status, body: { error: refusal.error } });
   }
   const body = parseJson(await readBody({ req, maxBytes: BODY_MAX_BYTES }));

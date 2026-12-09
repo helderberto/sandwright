@@ -1,4 +1,5 @@
 import { hostname, networkInterfaces } from 'node:os';
+import { ACCESS_LOG_SHOWN, readAccessLog } from '#/access-log';
 import { readBatchQueues } from '#/batch-queue';
 import { readBatches } from '#/batches';
 import { loadConfig, loadMachineConfig, resolveSettings } from '#/config';
@@ -20,6 +21,7 @@ import { identityCheckFor } from '#/remote';
 import { readUsage } from '#/usage';
 import { machineSecrets } from './agent-secrets.ts';
 import { projectStatusesNow } from './machine-projects.ts';
+import { accessLogCommand, allowFromConfig, journalAndFile } from './dashboard-access.ts';
 import { devicesCommand, pairCommand } from './dashboard-devices.ts';
 import { followUpsOf, openFixFor } from './dashboard-follow-ups.ts';
 import { watchDashboard } from './dashboard-watch.ts';
@@ -41,6 +43,9 @@ const readMachine = async () => {
     isAlive: isProcessAlive,
     usage: await readUsage(MACHINE_PATHS.usageFile),
     queues: await readQueues(MACHINE_PATHS.queuesDir),
+    refusals: readAccessLog({ file: MACHINE_PATHS.accessLogFile, limit: ACCESS_LOG_SHOWN }).filter(
+      (event) => event.kind === 'refused',
+    ),
     projects: await projectStatusesNow().catch(() => []),
     batchQueues: await readBatchQueues({
       dir: MACHINE_PATHS.batchQueueDir,
@@ -80,13 +85,18 @@ const printLan = ({ access, port }: { access: LanAccess; port: number }) => {
 
 const REMOTE_HINT = `--remote needs "remote" in ${MACHINE_PATHS.configFile}: see docs/dashboard.md`;
 
-// Reads the config on each start: a changed allow list takes effect when the dashboard restarts.
+// Starts from the config, then reads the allow list again on each request and open stream.
 const remoteAccess = async () => {
   const { remote } = await loadMachineConfig(MACHINE_PATHS.configFile);
   if (remote === undefined) {
     throw new Error(REMOTE_HINT);
   }
-  return { config: remote, check: identityCheckFor(remote), devices: DEVICE_FILES };
+  return {
+    config: remote,
+    check: identityCheckFor(remote),
+    devices: DEVICE_FILES,
+    readAllow: allowFromConfig(MACHINE_PATHS.configFile),
+  };
 };
 
 const printRemote = ({ hostname, count }: { hostname: string; count: number }) => {
@@ -125,7 +135,14 @@ export const dashboardCommand = async (argv: string[]) => {
     });
   }
   if (first === 'devices') {
-    return devicesCommand({ argv: rest, files: DEVICE_FILES });
+    return devicesCommand({
+      argv: rest,
+      files: DEVICE_FILES,
+      record: journalAndFile(MACHINE_PATHS.accessLogFile),
+    });
+  }
+  if (first === 'log') {
+    return accessLogCommand({ file: MACHINE_PATHS.accessLogFile });
   }
   const { port, lan, watch, remote } = parseDashboardArgs(argv);
   if (watch) {
@@ -136,6 +153,7 @@ export const dashboardCommand = async (argv: string[]) => {
   const dashboard = await startDashboard({
     lan: access === null ? null : { hostnames: access.hostnames, devices: DEVICE_FILES },
     remote: remoteSetup,
+    accessLog: journalAndFile(MACHINE_PATHS.accessLogFile),
     port,
     runsDir: MACHINE_PATHS.runsDir,
     logsDir: MACHINE_PATHS.logsDir,

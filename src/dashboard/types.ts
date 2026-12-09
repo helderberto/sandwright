@@ -1,3 +1,4 @@
+import type { AccessEvent } from '#/access-log';
 import type { ActionDeps } from '#/actions';
 import type { DeviceFiles } from '#/devices';
 import type { PushSubscription } from '#/push';
@@ -29,6 +30,8 @@ export interface DashboardOptions {
   readonly lan?: { readonly hostnames: readonly string[]; readonly devices: DeviceFiles } | null;
   // Set by --remote: reachable from anywhere, but only by a verified identity on the allow list. Loopback only.
   readonly remote?: RemoteAccess | null;
+  // Told of each refused remote request, pairing and revocation. Never given a token or header value.
+  readonly accessLog?: (event: AccessEvent) => void;
   readonly now?: () => number;
   // The agent's secret values sandwright knows for these repos, only ever to mask them.
   readonly readSecrets?: (repos: readonly string[]) => readonly string[];

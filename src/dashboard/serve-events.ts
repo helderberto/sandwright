@@ -20,7 +20,7 @@ export const serveEvents = ({
   options: DashboardOptions;
   signal: AbortSignal;
   // Set for a device that needs a session: the stream ends when the session does.
-  session: (() => boolean) | null;
+  session: (() => boolean | Promise<boolean>) | null;
   readRuns: () => Promise<readonly RunRecord[]>;
 }) => {
   const closed = new AbortController();

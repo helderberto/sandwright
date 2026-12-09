@@ -97,6 +97,13 @@ describe('fetchMachine', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/machine', expect.anything());
   });
 
+  it('reads the refused remote requests when the server sends them', async () => {
+    const refusals = [{ at: '2026-12-09T10:00:00.000Z', kind: 'refused', reason: 'bad token' }];
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ refusals })));
+
+    await expect(fetchMachine(new AbortController().signal)).resolves.toMatchObject({ refusals });
+  });
+
   it('reads no cap, no defaults, no watches, no usage and no queues from an older server', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ok: true, defaults: null })));
 

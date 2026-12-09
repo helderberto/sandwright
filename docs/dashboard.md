@@ -497,9 +497,28 @@ Serve adds the caller's `Tailscale-User-Login` header and strips any copy the cl
 
 Open `https://<hostname>/`, then on the machine run `sandwright dashboard pair` and type its code on the page. `sandwright dashboard devices` lists the remote devices with the LAN ones, and `devices revoke` ends one at once.
 
+#### The access log
+
+With `--remote`, the dashboard logs each refused request, each pairing and each revocation. A line holds the time, the kind, the reason, the identity if the tunnel verified one, and the peer address. It never holds a token, cookie, header value or pairing code.
+
+| Reason | Why the request was refused |
+|---|---|
+| `no identity` | The tunnel sent no identity |
+| `bad token` | The Cloudflare token failed its checks |
+| `identity off the list` | A verified identity not on `remote.allow` |
+| `wrong host` | The `Host` isn't the tunnel's `hostname` |
+| `wrong origin` | A write whose `Origin` isn't the tunnel's name |
+| `remote write` | A write, or device management, which a remote session never does |
+| `no session` | A listed identity from a device that hasn't paired |
+| `wrong code`, `no pairing window` | A pairing that failed |
+
+A device pairing logs `paired` with the identity its session is bound to. Revoking, from the dashboard or `devices revoke`, logs `revoked` with the device's name.
+
+The log is `~/.local/state/sandwright/access.log`, one JSON line per event. At 128 KiB it moves to `access.log.1`, which replaces the older one, so it holds at most twice that. Under a service, the same lines go to the journal. `sandwright dashboard log` prints the latest 50 events, and the rail shows the latest refusals under the machine strip.
+
 #### Limits
 
-- **Removing an identity.** The dashboard reads `remote.allow` at start. Removing an identity takes effect after you restart the dashboard. Until then, revoke that identity's devices with `devices revoke` to cut them off at once.
+- **Removing an identity.** The dashboard reads `remote.allow` from the config on each request, and every second for each open live-update stream. Removing an identity stops its requests at once and ends its open streams within a minute, with no restart. `devices revoke` still ends a device's session. A config that can't be read lets nobody in until you fix it.
 - **Cloudflare unreachable.** sandwright keeps the signing keys it fetched last. If Cloudflare can't be reached, it goes on using them, even past their hour, so tokens signed by those keys still verify.
 
 Under 640 pixels wide, or on a touch screen, the dashboard switches to a layout for one thumb. [Act from your phone](#act-from-your-phone) describes it.
@@ -604,7 +623,7 @@ flowchart LR
 | Request | Answer |
 |---|---|
 | `GET /api/health` | `{ "ok": true, "version": "…", "installed": "…", "outdated": false }`: the running version, the installed one, and whether they differ |
-| `GET /api/machine` | `{ "maxAgents": 4, "defaults": { … }, "watches": [{ "batchId", "nextCheckAt" }], "usage": { "recordedAt", "fiveHour", "sevenDay" }, "queues": [{ "repo", "checkedAt", "ready", "blocked" }] }`: the machine's agent cap, or `null`, the run `defaults` its config sets, each live watch with its next check for ready issues, and the Claude plan usage `sandwright statusline` last recorded, or `null`. Each window is `{ "usedPercentage", "resetsAt" }`, or `null`. `queues` holds each repo's agent-ready issues as last saved, for [Up next](#up-next) |
+| `GET /api/machine` | `{ "maxAgents": 4, "defaults": { … }, "watches": [{ "batchId", "nextCheckAt" }], "usage": { "recordedAt", "fiveHour", "sevenDay" }, "queues": [{ "repo", "checkedAt", "ready", "blocked" }] }`: the machine's agent cap, or `null`, the run `defaults` its config sets, each live watch with its next check for ready issues, and the Claude plan usage `sandwright statusline` last recorded, or `null`. Each window is `{ "usedPercentage", "resetsAt" }`, or `null`. `queues` holds each repo's agent-ready issues as last saved, for [Up next](#up-next). `refusals` holds the latest refused remote requests, from the [access log](#the-access-log) |
 | `GET /api/projects` | `{ "projects": [{ "repo", "readyIssuesUrl", "defaults" }] }`: each repo with runs, the link to its open `agent-ready` issues from its `origin` remote, or `null` when `origin` isn't on GitHub, and the run `defaults` its config sets, or `null` when its config can't be read |
 | `GET /api/runs` | `{ "runs": [...] }`, newest first, each with the `allowedActions` it allows now, and its `triage`: whether it needs `attention`, its `earlier` tries, and what it's `supersededBy` |
 | `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |

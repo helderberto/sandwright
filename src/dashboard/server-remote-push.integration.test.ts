@@ -33,7 +33,7 @@ describe('remote sessions and push', () => {
       subscribe: vi.fn(async () => {}),
       unsubscribe: vi.fn(async () => {}),
     };
-    const { port, as, pair } = await cloudflare(tempDir, push);
+    const { port, as, pair } = await cloudflare(tempDir, { push });
     const { cookie } = await pair('you@example.com');
     const headers = { ...as('you@example.com'), cookie, origin: `https://${HOST}` };
 
@@ -69,7 +69,7 @@ describe('remote sessions and push', () => {
       subscribe: vi.fn(async () => {}),
       unsubscribe: vi.fn(async () => {}),
     };
-    const { port, as, pair } = await cloudflare(tempDir, push);
+    const { port, as, pair } = await cloudflare(tempDir, { push });
     const { cookie } = await pair('you@example.com');
     const send2 = async (extra: Record<string, string>) =>
       (

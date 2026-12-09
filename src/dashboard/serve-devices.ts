@@ -14,6 +14,7 @@ import {
   type DeviceFiles,
 } from '#/devices';
 import { ALLOWED_HOSTNAMES } from './constants.ts';
+import type { LogAccess } from './log-access.ts';
 import { readBody } from './read-body.ts';
 import { sendJson } from './respond.ts';
 
@@ -25,6 +26,7 @@ export interface DeviceContext {
   readonly now: () => number;
   // Set when the pairing came through a tunnel: the session belongs to this identity.
   readonly login?: string;
+  readonly log: LogAccess;
 }
 
 const PAIR_BODY_MAX_BYTES = 1024;
@@ -72,10 +74,16 @@ export const servePair = async ({
     login: context.login,
   });
   if (outcome === 'paired' && token !== null) {
+    context.log({ kind: 'paired', login: context.login, device: body.data.name });
     res.setHeader('Set-Cookie', sessionCookie(token, { secure: context.login !== undefined }));
     return sendJson({ res, status: 200, body: { ok: true } });
   }
   const reply = PAIR_REPLIES[outcome === 'paired' ? 'closed' : outcome];
+  context.log({
+    kind: 'refused',
+    reason: outcome === 'wrong' ? 'wrong code' : 'no pairing window',
+    login: context.login,
+  });
   return sendJson({ res, status: reply.status, body: { error: reply.error } });
 };
 
@@ -124,6 +132,9 @@ export const serveRevoke = ({
   id: string;
 }) => {
   const found = revokeDevice({ files: context.files, ref: id });
+  if ('device' in found) {
+    context.log({ kind: 'revoked', device: found.device.name, login: context.login });
+  }
   return 'device' in found
     ? sendJson({ res, status: 200, body: { ok: true, name: found.device.name } })
     : sendJson({ res, status: 404, body: { error: 'Not found' } });

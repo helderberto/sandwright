@@ -7,12 +7,14 @@ import { BIND_HOST, LAN_BIND_HOST, SECURITY_HEADERS } from './constants.ts';
 import { health } from './health.ts';
 import { NO_MACHINE_STATE } from './machine-state.ts';
 import { readMaskedRuns } from './read-masked-runs.ts';
+import { accessLogger } from './log-access.ts';
 import { remoteRule } from './remote-access.ts';
+import { stillIn } from './remote-gate.ts';
 import { serveDeviceRoute } from './serve-device-route.ts';
 import { serveEvents } from './serve-events.ts';
 import { serveLog } from './serve-log.ts';
 import { serveStatic } from './serve-static.ts';
-import { redactReports } from './redact-reports.ts';
+import { serveFollowUps, serveReports } from './serve-feeds.ts';
 import { servePush } from './serve-push.ts';
 import { serveProjects } from './serve-projects.ts';
 import { serveWork } from './serve-work.ts';
@@ -52,22 +54,28 @@ const handle = async ({
     options,
   });
   const { refusal, source: lan, local, login } = access;
+  const now = options.now ?? Date.now;
+  const log = accessLogger({ options, now, peer: req.socket.remoteAddress });
   if (refusal !== null) {
+    if (refusal.reason !== undefined) {
+      log({ kind: 'refused', reason: refusal.reason, login });
+    }
     return refusal.error === null
       ? sendError({ res, status: refusal.status })
       : sendJson({ res, status: refusal.status, body: { error: refusal.error } });
   }
   const route = routeRequest({ method: req.method, url: req.url });
-  const now = options.now ?? Date.now;
   // Another device writes only as a paired device, and says so before asking for its session.
   const rule = local ? 'open' : remoteRule(route.kind);
   if (rule === 'forbidden') {
+    log({ kind: 'refused', reason: 'remote write', login });
     return sendError({ res, status: 403 });
   }
   const findDevice = () =>
     deviceFor({ source: lan, login, cookie: req.headers.cookie, now: now() });
   const session = () => lan === null || findDevice() !== null;
   if (rule === 'session' && !session()) {
+    log({ kind: 'refused', reason: 'no session', login });
     return sendJson({ res, status: 401, body: { error: 'Unauthorized' } });
   }
   const readRuns = () => readMaskedRuns({ options, device: !local });
@@ -83,17 +91,9 @@ const handle = async ({
     case 'projects':
       return serveProjects({ res, runsDir: options.runsDir });
     case 'reports':
-      return sendJson({
-        res,
-        status: 200,
-        body: { reports: redactReports((await options.readReports?.()) ?? []) },
-      });
+      return serveReports({ res, options });
     case 'followUps':
-      return sendJson({
-        res,
-        status: 200,
-        body: { followUps: await (options.readFollowUps?.() ?? []) },
-      });
+      return serveFollowUps({ res, options });
     case 'runs':
       return sendJson({ res, status: 200, body: { runs: await readRuns() } });
     case 'log':
@@ -106,7 +106,10 @@ const handle = async ({
         res,
         options,
         signal,
-        session: rule === 'session' ? session : null,
+        session:
+          rule === 'session'
+            ? async () => session() && (await stillIn({ remote: options.remote, login }))
+            : null,
         readRuns,
       });
     case 'static':
@@ -145,7 +148,7 @@ const handle = async ({
         req,
         res,
         route,
-        context: { push: options.push, port, csrfToken, device },
+        context: { push: options.push, port, csrfToken, device, login, log },
       });
     }
     case 'pair':
@@ -156,7 +159,7 @@ const handle = async ({
         req,
         res,
         route,
-        context: { lan, port, csrfToken, now, login },
+        context: { lan, port, csrfToken, now, login, log },
       });
     case 'methodNotAllowed':
       res.setHeader('Allow', 'GET');

@@ -10,4 +10,14 @@ export type IdentityCheck = (request: IdentityRequest) => Promise<string | null>
 
 export type Access =
   | { readonly kind: 'allowed'; readonly login: string }
-  | { readonly kind: 'refused'; readonly status: 401 | 403 };
+  | {
+      readonly kind: 'refused';
+      readonly status: 401;
+      readonly reason: 'no identity' | 'bad token';
+    }
+  | {
+      readonly kind: 'refused';
+      readonly status: 403;
+      readonly reason: 'identity off the list';
+      readonly login: string;
+    };
