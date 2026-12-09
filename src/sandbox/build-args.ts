@@ -55,7 +55,7 @@ export const buildArgs = ({
   ...bind('--bind', box.home),
   ...bind('--bind', box.tmp),
   ...bind('--ro-bind', box.bin),
-  ...(socket === null ? [] : bind('--ro-bind', socket.slice(0, socket.lastIndexOf('/')))),
+  ...(socket === null ? [] : bind('--ro-bind', socket)),
   ...writeArgs(spec),
   ...staged.flatMap(({ dir, parent }) => ['--bind', dir, parent]),
   '--chdir',

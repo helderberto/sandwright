@@ -117,10 +117,11 @@ describe('buildArgs, locked', () => {
     expect(locked).not.toContain('--share-net');
   });
 
-  it('binds the proxy socket folder read-only and starts the bridge before the command', () => {
+  it('binds only its own proxy socket, read-only, and starts the bridge before the command', () => {
     const script = locked[locked.indexOf('-c') + 1] ?? '';
 
-    expect(has(locked, '--ro-bind', '/p/net', '/p/net')).toBe(true);
+    expect(has(locked, '--ro-bind', socket, socket)).toBe(true);
+    expect(locked).not.toContain('/p/net');
     expect(script).toContain("node '/p/bin/net-bridge.cjs' 3128 '/p/net/proxy-0.sock'");
     expect(script.endsWith('exec "$@"')).toBe(true);
   });
