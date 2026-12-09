@@ -75,6 +75,7 @@ export const runWithChecks = ({
         ended,
         contextSize: result.contextSize ?? null,
         ...(result.costUsd === undefined ? {} : { costUsd: result.costUsd }),
+        ...(result.sessionId === undefined ? {} : { sessionId: result.sessionId }),
         handoff: {
           note: state.note,
           failedCheck:

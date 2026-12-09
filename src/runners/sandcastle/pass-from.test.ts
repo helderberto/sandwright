@@ -35,3 +35,15 @@ describe('passFrom', () => {
     });
   });
 });
+
+describe('passFrom, the agent session', () => {
+  const iterations = [{ sessionId: 'first' }, { sessionId: 'last' }, {}];
+
+  it("is the latest iteration's that has one", () => {
+    expect(passFrom({ ...result(undefined, ''), iterations }).sessionId).toBe('last');
+  });
+
+  it('is absent when no iteration has one', () => {
+    expect(passFrom(result(undefined, ''))).not.toHaveProperty('sessionId');
+  });
+});

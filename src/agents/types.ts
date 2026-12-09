@@ -39,5 +39,12 @@ export interface Agent {
   };
   readonly parseLine: (line: string) => AgentLine;
   // Whether the env holds what the agent needs to log in.
+  // Puts a finished pass's session where the agent's own CLI resumes it from the worktree.
+  readonly keepSession: (input: {
+    sessionId: string;
+    repo: string;
+    worktree: string;
+    home: string;
+  }) => Promise<void>;
   readonly hasLogin: (env: Readonly<Record<string, string | undefined>>) => boolean;
 }

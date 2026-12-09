@@ -15,6 +15,8 @@ export interface PassEnd {
   readonly costUsd?: number;
   // What the pass hands on. Absent when the runner read none.
   readonly handoff?: RunHandoff;
+  // The agent's session in the pass's last iteration. Absent when the agent reports none.
+  readonly sessionId?: string;
 }
 
 export interface RunPass {
