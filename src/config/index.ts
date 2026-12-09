@@ -6,6 +6,7 @@ export {
   PROJECT_FILE,
   PROJECT_GITIGNORE,
 } from './constants.ts';
+export { capLimits } from './cap-limits.ts';
 export { checkCopyPaths } from './check-copy-paths.ts';
 export { expandHome } from './expand-home.ts';
 export { findBriefs } from './find-briefs.ts';

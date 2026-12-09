@@ -50,6 +50,8 @@ What an agent in it can reach:
 | `memoryMax` | Enforced: `MemoryMax` on the scope, swap off | Not enforced |
 | Killed for memory | The run ends with the `memory` reason | Never |
 
+The machine config's limits are a ceiling. A project's `.sandwright/config.json` may set lower ones, never higher: a higher value is capped to the machine's, with a log line.
+
 On Linux each command starts as `systemd-run --user --scope --unit=sandwright-<box id>-<run id>`, so one scope holds the jail and its whole tree. The unit carries the box's id, so `systemctl --user` can find or stop a stuck run from outside. The scope never replaces Bubblewrap, and the user bus variables stop at `env -u` before the jail starts.
 
 After a failed run sandwright reads the scope's `Result`. `oom-kill` becomes the memory reason, and the scope is cleared.
