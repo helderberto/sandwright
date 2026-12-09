@@ -54,6 +54,7 @@ export const keepingAwake = async <T>(
   {
     enabled,
     platform,
+    headless,
     pid,
     spawn = spawnInhibitor,
     log,
@@ -61,6 +62,8 @@ export const keepingAwake = async <T>(
   }: {
     enabled: boolean;
     platform: NodeJS.Platform;
+    // A server has no sleep to prevent.
+    headless: boolean;
     pid: number;
     spawn?: SpawnInhibitor;
     log: (message: string) => void;
@@ -68,7 +71,7 @@ export const keepingAwake = async <T>(
   },
   task: () => Promise<T>,
 ): Promise<T> => {
-  const command = enabled ? inhibitorCommand({ platform, pid }) : null;
+  const command = enabled && !headless ? inhibitorCommand({ platform, pid }) : null;
   if (command === null) {
     return task();
   }

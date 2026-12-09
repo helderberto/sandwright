@@ -10,12 +10,15 @@ interface ServiceInput {
   readonly platform: NodeJS.Platform;
   readonly home: string;
   readonly uid: number | null;
+  readonly user: string;
+  readonly headless: boolean;
   readonly launch: ServiceLaunch;
 }
 
 interface ServiceTools {
   readonly launchctl: Exec;
   readonly systemctl: Exec;
+  readonly loginctl: Exec;
 }
 
 const pathFor = ({ platform, home }: ServiceInput) => {
@@ -28,6 +31,14 @@ const pathFor = ({ platform, home }: ServiceInput) => {
 
 const ignore = () => '';
 
+// Lingering keeps the user's systemd service running with nobody logged in.
+const lingerNote = async ({ user }: ServiceInput, { loginctl }: ServiceTools) =>
+  loginctl(['enable-linger', user]).then(
+    () => ' Lingering is on: it keeps running with nobody logged in.',
+    () =>
+      ` Lingering needs sudo, so it keeps running only while you are logged in. Run: sudo loginctl enable-linger ${user}`,
+  );
+
 // launchd loads the agents in LaunchAgents at login, so nothing runs before then.
 export const installService = async (input: ServiceInput, tools: ServiceTools) => {
   const path = pathFor(input);
@@ -39,7 +50,9 @@ export const installService = async (input: ServiceInput, tools: ServiceTools) =
     await tools.systemctl(['--user', 'daemon-reload']);
     await tools.systemctl(['--user', 'enable', SYSTEMD_UNIT]);
   }
-  return `Installed ${path}. At each login: sandwright resume --yes, then the dashboard${input.launch.watch ? ' and sandwright watch' : ''}. Its output: ${input.launch.logPath}`;
+  const lingering =
+    input.platform === 'linux' && input.headless ? await lingerNote(input, tools) : '';
+  return `Installed ${path}. At each login: sandwright resume --yes, then the dashboard${input.launch.watch ? ' and sandwright watch' : ''}. Its output: ${input.launch.logPath}${lingering}`;
 };
 
 // Unloading fails when the service isn't running: that's fine, the file goes anyway.
