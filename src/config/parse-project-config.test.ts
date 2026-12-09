@@ -15,6 +15,16 @@ describe('parseProjectConfig', () => {
     notes: 'issue-and-pr',
   };
 
+  it('reads the agent to use, and rejects one it does not support', () => {
+    expect(parseProjectConfig({ defaults: { agent: 'codex' } })).toEqual({
+      ...EMPTY,
+      defaults: { agent: 'codex' },
+    });
+    expect(() => parseProjectConfig({ defaults: { agent: 'gemini' } })).toThrow(
+      'defaults.agent must be one of claude-code, codex',
+    );
+  });
+
   it('reads setup commands, files to copy, env and run defaults', () => {
     const raw = {
       setup: ['cp .env.example .env'],

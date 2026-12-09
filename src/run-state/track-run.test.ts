@@ -8,6 +8,7 @@ const record: RunRecord = {
   repo: '/home/me/app',
   branch: 'sandwright/fix-login-s1',
   brief: '/home/me/app/.sandwright/briefs/fix-login.md',
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   sandbox: 'seatbelt',
   maxIterations: 10,

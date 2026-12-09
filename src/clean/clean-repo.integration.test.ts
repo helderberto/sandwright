@@ -53,6 +53,7 @@ const leftovers = async (tempDir: string) => {
           repo,
           branch: 'sandwright/live-1010',
           brief: 'b.md',
+          agent: 'claude-code',
           model: 'm',
           sandbox: 'bwrap',
           maxIterations: 1,

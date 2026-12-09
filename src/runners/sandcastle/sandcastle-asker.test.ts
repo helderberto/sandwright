@@ -5,6 +5,7 @@ const job = {
   repo: '/w/repo',
   brief: '',
   branch: 'sandwright/triage-12-s1',
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   maxIterations: 10,
   logPath: '/logs/triage-12-s1.log',

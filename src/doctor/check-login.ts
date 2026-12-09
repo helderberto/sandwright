@@ -1,5 +1,6 @@
 import { PROJECT_ENV_FILE } from '#/config';
-import { LOGIN_KEYS, SHARED_MODE_BITS } from './constants.ts';
+import type { Agent } from '#/agents';
+import { SHARED_MODE_BITS } from './constants.ts';
 import { displayPath } from './display-path.ts';
 import { fail, ok, warn } from './result.ts';
 import type { CheckResult, DoctorDeps, EnvSource } from './types.ts';
@@ -14,6 +15,7 @@ interface Source {
 }
 
 interface LoginInput extends Pick<DoctorDeps, 'readEnvFile' | 'fileMode'> {
+  readonly agent: Agent;
   // The project's .sandwright/.env, or null outside a repo.
   readonly projectEnvFile: string | null;
   readonly machineEnvFile: string;
@@ -60,7 +62,7 @@ const octal = (mode: number | null) => ((mode ?? 0) & 0o777).toString(8);
 // Same precedence as a run, key by key: project file, machine file, shell. Never the value.
 export const checkLogin = async (input: LoginInput): Promise<CheckResult> => {
   const sources = sourcesOf(input);
-  const found = LOGIN_KEYS.flatMap((key) => {
+  const found = input.agent.loginKeys.flatMap((key) => {
     const source = sources.find(({ env }) => Boolean(env[key]));
     return source === undefined ? [] : [`${key} from ${source.name}`];
   });
@@ -68,8 +70,8 @@ export const checkLogin = async (input: LoginInput): Promise<CheckResult> => {
     return fail({
       id: ID,
       label: LABEL,
-      detail: `no ${LOGIN_KEYS.join(' or ')} in ${sources.map(({ name }) => name).join(', ')}`,
-      fix: `run claude setup-token, put CLAUDE_CODE_OAUTH_TOKEN=<token> in ${displayPath({ path: input.machineEnvFile, home: input.home })}, then chmod 600 it`,
+      detail: `no ${input.agent.loginKeys.join(' or ')} in ${sources.map(({ name }) => name).join(', ')}`,
+      fix: input.agent.loginFix(displayPath({ path: input.machineEnvFile, home: input.home })),
     });
   }
   const detail = found.join(', ');

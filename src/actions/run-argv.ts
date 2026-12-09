@@ -1,4 +1,4 @@
-import type { RunRecord } from '#/shared';
+import { runAgent, type RunRecord } from '#/shared';
 
 // The sandwright run arguments that start a record's task again, on a new branch or the one given.
 export const runArgv = ({
@@ -14,6 +14,8 @@ export const runArgv = ({
   ...(record.issue === null ? [record.brief] : ['--issues', String(record.issue.number)]),
   '--repo',
   record.repo,
+  '--agent',
+  runAgent(record),
   '--model',
   record.model,
   '--sandbox',

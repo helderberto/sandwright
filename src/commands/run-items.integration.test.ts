@@ -10,6 +10,7 @@ const job = {
   repo: '/home/me/app',
   brief: '/home/me/app/.sandwright/briefs/fix-login.md',
   branch: 'sandwright/fix-login-20261205-0930',
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   maxIterations: 10,
   logPath: '/home/me/.local/state/sandwright/logs/fix-login-20261205-0930.log',

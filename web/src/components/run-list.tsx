@@ -1,3 +1,4 @@
+import { runAgent } from '#/shared';
 import { OctagonXIcon } from 'lucide-react';
 import { useState } from 'react';
 
@@ -37,7 +38,7 @@ const ColumnHeads = ({ showModel }: { readonly showModel: boolean }) => (
   >
     <span>Run</span>
     <span>Status</span>
-    {showModel ? <span>Model</span> : null}
+    {showModel ? <span>Agent</span> : null}
     <span className="text-right">Time</span>
     <span className="text-right">Commits</span>
     <span className="text-center">PR</span>
@@ -157,8 +158,11 @@ export const RunList = ({
   readonly batchContext?: BatchContext;
 }) => {
   const showModel =
-    new Set([...attention, ...batches.flatMap((batch) => batch.runs)].map((run) => run.model))
-      .size > 1;
+    new Set(
+      [...attention, ...batches.flatMap((batch) => batch.runs)].map(
+        (run) => `${runAgent(run)} ${run.model}`,
+      ),
+    ).size > 1;
   return (
     <div className="rounded-xl border bg-surface p-2 pt-4 shadow-[0_1px_2px_rgb(30_26_23/0.04)] sm:p-4">
       <ColumnHeads showModel={showModel} />

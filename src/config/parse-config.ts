@@ -1,4 +1,4 @@
-import { parseBudget, parseContextLimit, parseSandbox } from '#/plan';
+import { parseAgent, parseBudget, parseContextLimit, parseSandbox } from '#/plan';
 import type { RunDefaults } from '#/shared';
 import { MACHINE_FILE } from './constants.ts';
 import {
@@ -20,6 +20,7 @@ export {
 } from './parse-fields.ts';
 
 const DEFAULT_KEYS = [
+  'agent',
   'parallel',
   'budget',
   'iterations',
@@ -40,6 +41,9 @@ export const parseDefaults = ({
   const raw = asRecord({ file, path: 'defaults', value });
   rejectUnknownKeys({ file, raw, allowed: DEFAULT_KEYS });
   return {
+    ...(raw.agent === undefined
+      ? {}
+      : { agent: parseAgent({ label: `${file}: defaults.agent`, value: raw.agent }) }),
     ...(raw.parallel === undefined
       ? {}
       : { parallel: parseCount({ file, path: 'defaults.parallel', value: raw.parallel }) }),

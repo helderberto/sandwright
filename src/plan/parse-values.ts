@@ -1,5 +1,5 @@
 import { DURATION_UNITS } from './constants.ts';
-import { SANDBOXES, type SandboxKind } from '#/shared';
+import { AGENTS, SANDBOXES, type AgentName, type SandboxKind } from '#/shared';
 
 export const parseDuration = (text: string) => {
   const match = text.match(/^(\d+)([hms])$/);
@@ -17,6 +17,15 @@ const isSandbox = (value: unknown): value is SandboxKind =>
 export const parseSandbox = ({ label, value }: { label: string; value: unknown }): SandboxKind => {
   if (!isSandbox(value)) {
     throw new Error(`${label} must be one of ${SANDBOXES.join(', ')}`);
+  }
+  return value;
+};
+
+const isAgent = (value: unknown): value is AgentName => AGENTS.some((agent) => agent === value);
+
+export const parseAgent = ({ label, value }: { label: string; value: unknown }): AgentName => {
+  if (!isAgent(value)) {
+    throw new Error(`${label} must be one of ${AGENTS.join(', ')}`);
   }
   return value;
 };

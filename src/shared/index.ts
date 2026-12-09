@@ -1,4 +1,7 @@
 export {
+  AGENT,
+  AGENTS,
+  type AgentName,
   BRANCH_PREFIX,
   CHECK_SCRIPTS,
   EARLIER_END,
@@ -28,6 +31,7 @@ export { matchRunId } from './match-run-id.ts';
 export { NotStartedError } from './not-started-error.ts';
 export { PlanLimitError } from './plan-limit-error.ts';
 export { redact } from './redact.ts';
+export { agentModel, runAgent } from './run-agent.ts';
 export { COST_LABEL, formatCost, runCost, totalCost } from './run-cost.ts';
 export { redactHandoff, redactRecord } from './redact-record.ts';
 export { shortRunId } from './short-run-id.ts';
@@ -42,7 +46,6 @@ export type {
   LineageKind,
   Outcome,
   PlanLimit,
-  PullRef,
   RunBase,
   RunBatch,
   RunDefaults,
@@ -96,6 +99,7 @@ export type {
   Updater,
 } from './runner-types.ts';
 export type { DiffFile, RunDiff } from './diff-types.ts';
+export type { PullRef } from './pull-types.ts';
 export { githubRepoUrl } from './github-repo-url.ts';
 export { diffUrl } from './diff-url.ts';
 export { isHeadless } from './is-headless.ts';

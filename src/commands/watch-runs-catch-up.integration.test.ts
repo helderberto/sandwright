@@ -72,6 +72,7 @@ const plan = (repo: string): RunPlan => ({
   budgetMs: null,
   sandbox: 'bwrap',
   maxIterations: 10,
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   merge: false,
   review: false,

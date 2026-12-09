@@ -1,4 +1,4 @@
-import type { RUN_ORIGIN, RUN_PHASE, RUN_STATUS, SANDBOX } from './constants.ts';
+import type { AgentName, RUN_ORIGIN, RUN_PHASE, RUN_STATUS, SANDBOX } from './constants.ts';
 import type { Review, ReviewFinding, RunReview } from './review-types.ts';
 import type { RunBudget } from './cause-types.ts';
 import type { RunWait } from './wait-types.ts';
@@ -6,10 +6,12 @@ import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 import type { ContextLimit, RunPass } from './pass-types.ts';
 import type { Earlier, RunHandoff, RunNote } from './handoff-types.ts';
 import type { RunDiff } from './diff-types.ts';
+import type { PullRef } from './pull-types.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
 export interface RunDefaults {
+  readonly agent: AgentName;
   readonly parallel: number;
   readonly budgetMs: number | null;
   readonly sandbox: SandboxKind;
@@ -73,18 +75,12 @@ export interface IssueRef {
   readonly refactor?: boolean;
 }
 
-// An open pull request a run works on, pushing to its branch instead of opening a new one.
-export interface PullRef {
-  readonly number: number;
-  readonly url: string;
-  readonly branch: string;
-}
-
 export interface Job {
   readonly name: string;
   readonly repo: string;
   readonly brief: string;
   readonly branch: string;
+  readonly agent: AgentName;
   readonly model: string;
   readonly maxIterations: number;
   readonly logPath: string;
@@ -204,6 +200,7 @@ export interface RunRecord {
   readonly repo: string;
   readonly branch: string;
   readonly brief: string;
+  readonly agent: AgentName | null;
   readonly model: string;
   readonly sandbox: SandboxKind;
   readonly maxIterations: number;

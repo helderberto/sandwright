@@ -1,4 +1,5 @@
-import type { CliArgs, RunPlan } from '#/shared';
+import { agentNamed } from '#/agents';
+import { AGENT, type CliArgs, type RunPlan } from '#/shared';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
 import type { LoadedConfig } from './types.ts';
 
@@ -6,19 +7,25 @@ export const resolvePlan = ({
   cli,
   machine,
   project,
-}: { cli: CliArgs } & LoadedConfig): RunPlan => ({
-  ...BUILT_IN_DEFAULTS,
-  ...machine.defaults,
-  ...project.defaults,
-  ...cli.overrides,
-  briefs: cli.briefs,
-  repo: cli.repo,
-  setup: project.setup,
-  checks: project.checks ?? [],
-  copyToWorktree: project.copyToWorktree,
-  env: project.env,
-  failFirst:
-    project.failFirst && project.testCommand !== null
-      ? { testFiles: project.testFiles, testCommand: project.testCommand }
-      : null,
-});
+}: { cli: CliArgs } & LoadedConfig): RunPlan => {
+  const chosen = { ...machine.defaults, ...project.defaults, ...cli.overrides };
+  const agent = chosen.agent ?? BUILT_IN_DEFAULTS.agent;
+  return {
+    ...BUILT_IN_DEFAULTS,
+    ...chosen,
+    agent,
+    model: chosen.model ?? agentNamed(agent).defaultModel,
+    // The reviewer runs on Claude, which a Codex run has no login for.
+    review: chosen.review ?? agent === AGENT.claudeCode,
+    briefs: cli.briefs,
+    repo: cli.repo,
+    setup: project.setup,
+    checks: project.checks ?? [],
+    copyToWorktree: project.copyToWorktree,
+    env: project.env,
+    failFirst:
+      project.failFirst && project.testCommand !== null
+        ? { testFiles: project.testFiles, testCommand: project.testCommand }
+        : null,
+  };
+};

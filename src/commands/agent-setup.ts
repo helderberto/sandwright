@@ -5,6 +5,7 @@ import { withDoctorHint } from '#/doctor';
 import { prepareHost, sandboxPath, versionManagerAccess } from '#/host-setup';
 import { SANDBOX, type RunPlan } from '#/shared';
 import { pausePath } from '#/pause';
+import { agentNamed, type Agent } from '#/agents';
 import { agentEnv, agentLogin } from './agent-env.ts';
 import { MACHINE_PATHS, SEATBELT_TMPDIR } from './constants.ts';
 
@@ -39,6 +40,7 @@ export const prepareAgents = async ({
 }) => {
   const secrets = hinted(() =>
     agentEnv({
+      agent: agentNamed(plan.agent),
       project: readEnvFile(join(plan.repo, PROJECT_ENV_FILE)),
       machine: readEnvFile(MACHINE_PATHS.envFile),
       host: process.env,
@@ -71,6 +73,16 @@ export const enterSandboxEnv = (plan: RunPlan) => {
 };
 
 // Where the agent's plan limit pause lives, shared by every batch on its login.
-export const agentPause = (secrets: Readonly<Record<string, string>>) => ({
-  path: pausePath({ dir: MACHINE_PATHS.pausesDir, agent: 'claude', login: agentLogin(secrets) }),
+export const agentPause = ({
+  agent,
+  secrets,
+}: {
+  agent: Agent;
+  secrets: Readonly<Record<string, string>>;
+}) => ({
+  path: pausePath({
+    dir: MACHINE_PATHS.pausesDir,
+    agent: agent.name,
+    login: agentLogin({ agent, env: secrets }),
+  }),
 });

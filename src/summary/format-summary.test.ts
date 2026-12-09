@@ -25,6 +25,17 @@ describe('formatSummary', () => {
     ]);
   });
 
+  it('names the agent that ran, when the report knows it', () => {
+    const [line] = formatSummary([
+      {
+        job: { brief: '/w/a.md', branch: 'sandwright/a-s1', issue: null, agent: 'codex' },
+        outcome: { commits: 3, completed: true },
+      },
+    ]);
+
+    expect(line).toBe('done        a.md (codex)  sandwright/a-s1  3 commits');
+  });
+
   it('lists runs the budget never started after the others, apart from stopped ones', () => {
     const lines = formatSummary([
       {

@@ -1,4 +1,5 @@
-import { claudeCode } from '#/agents';
+import { agentNamed } from '#/agents';
+import type { Asker, Job, Runner, Updater } from '#/shared';
 import {
   createAsker,
   createPreflight,
@@ -9,17 +10,30 @@ import {
 
 type Secrets = Readonly<Record<string, string>>;
 
-// Sandcastle is the sandbox and Claude Code the agent, until others join.
-const defaults = (secrets: Secrets) => ({ sandbox: sandcastleSandbox, agent: claudeCode, secrets });
+// Sandcastle is the sandbox. Each job brings its own agent.
+const defaults = ({ job, secrets }: { job: Job; secrets: Secrets }) => ({
+  sandbox: sandcastleSandbox,
+  agent: agentNamed(job.agent),
+  secrets,
+});
 
-export const createSandcastleAsker = (secrets: Secrets) => createAsker(defaults(secrets));
+export const createSandcastleAsker =
+  (secrets: Secrets): Asker =>
+  (request, signal) =>
+    createAsker(defaults({ job: request.job, secrets }))(request, signal);
 
 export const createSandcastlePreflight = (secrets: Secrets) =>
   createPreflight({ sandbox: sandcastleSandbox, secrets });
 
-export const createSandcastleRunner = (secrets: Secrets) => createRunner(defaults(secrets));
+export const createSandcastleRunner =
+  (secrets: Secrets): Runner =>
+  (job, context) =>
+    createRunner(defaults({ job, secrets }))(job, context);
 
-export const createSandcastleUpdater = (secrets: Secrets) => createUpdater(defaults(secrets));
+export const createSandcastleUpdater =
+  (secrets: Secrets): Updater =>
+  (request, signal) =>
+    createUpdater(defaults({ job: request.job, secrets }))(request, signal);
 
 export type {
   AgentRun,

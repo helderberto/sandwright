@@ -84,6 +84,37 @@ describe('runDoctor', () => {
     ]);
   });
 
+  it("checks the login of the machine config's agent, and skips the Claude Code check for Codex", async () => {
+    const results = await runDoctor({
+      deps: deps({
+        loadMachineConfig: async () => ({ defaults: { agent: 'codex' } }),
+        readEnvFile: () => ({ OPENAI_API_KEY: 'key' }),
+      }),
+      facts: facts(),
+    });
+
+    expect(results.find(({ id }) => id === 'login')).toMatchObject({
+      status: 'ok',
+      detail: 'OPENAI_API_KEY from .sandwright/.env',
+    });
+    expect(results.map(({ id }) => id)).not.toContain('claude');
+  });
+
+  it("lets the project's agent beat the machine's, and fails without that agent's login", async () => {
+    const base = await deps().loadProjectConfig('/home/me/app');
+    const results = await runDoctor({
+      deps: deps({
+        loadProjectConfig: async () => ({ ...base, defaults: { agent: 'codex' } }),
+      }),
+      facts: facts(),
+    });
+
+    expect(results.find(({ id }) => id === 'login')).toMatchObject({
+      status: 'fail',
+      detail: expect.stringContaining('no OPENAI_API_KEY'),
+    });
+  });
+
   it('checks every state folder a run writes to, the control folder too', async () => {
     const ensureWritableDir = vi.fn<DoctorDeps['ensureWritableDir']>(async () => {});
 

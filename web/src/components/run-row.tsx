@@ -1,4 +1,4 @@
-import { explainError, shortRunId } from '#/shared';
+import { agentModel, explainError, shortRunId } from '#/shared';
 import { AlertCircleIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
@@ -161,7 +161,7 @@ export const RunRow = ({
             <RunQuickActions run={run} quick={quick} />
           )}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums lg:hidden">
-            <span>{run.model}</span>
+            <span>{agentModel(run)}</span>
             <RunTime run={run} now={now} />
             {run.commits === null ? null : <span>{run.commits} commits</span>}
             <PrColumn landing={landing} />
@@ -174,7 +174,7 @@ export const RunRow = ({
         </div>
         {showModel ? (
           <span className="hidden truncate pt-0.5 text-sm text-muted-foreground lg:block">
-            {run.model}
+            {agentModel(run)}
           </span>
         ) : null}
         <span className="hidden pt-0.5 text-right text-sm tabular-nums lg:block">

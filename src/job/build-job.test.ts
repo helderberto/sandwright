@@ -20,6 +20,7 @@ describe('buildJob', () => {
     const plan = {
       repo: '/w/repo',
       maxIterations: 4,
+      agent: 'claude-code',
       model: 'claude-opus-5-5',
       budgetMs: 1000,
       parallel: 1,
@@ -46,6 +47,7 @@ describe('buildJob', () => {
       repo: '/w/repo',
       brief: '/w/briefs/a.md',
       branch: 'sandwright/a-s1',
+      agent: 'claude-code',
       model: 'claude-opus-5-5',
       maxIterations: 4,
       logPath: '/logs/a-s1.log',
@@ -70,6 +72,7 @@ describe('buildJob', () => {
     const plan = {
       repo: '/w/repo',
       maxIterations: 1,
+      agent: 'claude-code',
       model: 'm',
       budgetMs: null,
       parallel: 1,
@@ -113,6 +116,7 @@ describe('buildJob', () => {
     const plan = {
       repo: '/w/repo',
       maxIterations: 4,
+      agent: 'claude-code',
       model: 'claude-opus-5-5',
       budgetMs: null,
       parallel: 1,

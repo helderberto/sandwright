@@ -41,6 +41,7 @@ export const buildJob = (input: {
     repo: input.plan.repo,
     brief: input.brief,
     branch: input.pull?.branch ?? branchFor({ name, stamp: input.stamp }),
+    agent: input.plan.agent,
     model: input.plan.model,
     maxIterations: input.plan.maxIterations,
     logPath: join(input.paths.logsDir, `${name}-${input.stamp}.log`),
