@@ -103,7 +103,12 @@ export const cloudflare = async (
     tempDir,
     accessLog,
     push,
-    remote: { config: CLOUDFLARE, check, ...(readAllow === undefined ? {} : { readAllow }) },
+    remote: {
+      config: CLOUDFLARE,
+      provider: 'cloudflare-access',
+      check,
+      ...(readAllow === undefined ? {} : { readAllow }),
+    },
   });
   const token = (login: string, over: Record<string, unknown> = {}) =>
     signRs256({

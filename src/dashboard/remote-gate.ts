@@ -11,6 +11,8 @@ export interface RemoteAccess {
   // The allow list as the config holds it now, so a removed identity stops without a restart.
   readonly readAllow?: () => Promise<readonly string[]>;
   readonly check: IdentityCheck;
+  // Which tunnel verifies the identity. Unset, no client address is read from a header.
+  readonly provider?: RemoteConfig['provider'];
   readonly devices: DeviceFiles;
 }
 

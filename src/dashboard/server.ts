@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { createActionDeps } from '#/actions';
 import { recordDeviceAction, type DeviceAction } from '#/devices';
 import { generateToken } from './auth.ts';
+import { peerOf } from './client-address.ts';
 import { BIND_HOST, LAN_BIND_HOST, SECURITY_HEADERS } from './constants.ts';
 import { health } from './health.ts';
 import { NO_MACHINE_STATE } from './machine-state.ts';
@@ -55,7 +56,7 @@ const handle = async ({
   });
   const { refusal, source: lan, local, login } = access;
   const now = options.now ?? Date.now;
-  const log = accessLogger({ options, now, peer: req.socket.remoteAddress });
+  const log = accessLogger({ options, now, peer: peerOf({ req, remote: options.remote, login }) });
   if (refusal !== null) {
     if (refusal.reason !== undefined) {
       log({ kind: 'refused', reason: refusal.reason, login });
