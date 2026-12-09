@@ -5,6 +5,7 @@ export { formatClock, pausedText, planLimitNotice, planStatus } from './plan-lim
 export {
   type Outcome,
   OUTCOME_LABELS,
+  outcomeStrip,
   type ProjectState,
   type RunOutcome,
 } from './project-card.ts';
@@ -47,6 +48,7 @@ export {
   totalCommits,
 } from './runs.ts';
 export { type CauseGroup, groupCommands, sameCauseGroups } from './same-cause.ts';
+export { splitAttention } from './split-attention.ts';
 export type {
   AreaWait,
   DeviceAction,

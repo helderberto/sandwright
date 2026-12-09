@@ -10,6 +10,7 @@ import { parseRunArgs } from '#/plan';
 import { isProjectPaused } from '#/projects';
 import { queueSaver } from '#/queue';
 import { batchRunIdsSync, createSaveRecord, pruneRunRecords, readRunRecord } from '#/run-state';
+import { isHeadless } from '#/shared';
 import { createSandcastleAsker, createSandcastleRunner, createSandcastleUpdater } from '#/runners';
 import { agentPause, enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
@@ -140,6 +141,7 @@ export const runBatch = async ({
   const awake = {
     enabled: keepAwakeFor({ cli: cli.keepAwake, machine: config.machine.keepAwake }),
     platform: process.platform,
+    headless: isHeadless({ platform: process.platform, env: process.env }),
     pid: process.pid,
     log: console.log,
     warn: (message: string) => console.log(styleText('dim', message)),

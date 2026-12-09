@@ -34,4 +34,30 @@ describe('checkService', () => {
 
     expect(result).toMatchObject({ status: 'ok', detail: 'not available on this platform' });
   });
+
+  it('warns on a headless host: nothing resumes a batch there without it', async () => {
+    const result = await checkService({
+      platform: 'linux',
+      home: '/home/me',
+      exists: async () => false,
+      headless: true,
+    });
+
+    expect(result).toMatchObject({
+      status: 'warn',
+      detail: 'not installed: the watch and dashboard stop when nobody is logged in',
+      fix: 'sandwright service install',
+    });
+  });
+
+  it('passes on a headless host once it is installed', async () => {
+    const result = await checkService({
+      platform: 'linux',
+      home: '/home/me',
+      exists: async () => true,
+      headless: true,
+    });
+
+    expect(result).toMatchObject({ status: 'ok' });
+  });
 });

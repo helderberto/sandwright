@@ -1,15 +1,17 @@
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { makeRun } from '#/test-support';
+import type { RunRecord } from '@/lib/types';
 import { render, screen } from '@/test-support/render';
 
 import { RunsPanel } from './runs-panel';
 
-const pages = { batches: [], hidden: 0, showMore: vi.fn() };
+const pages = { attention: [], batches: [], ids: [], hidden: 0, showMore: vi.fn() };
 
-const panel = (view: { tab: 'all' | 'attention'; query: string }) => (
+const panel = (view: { tab: 'all' | 'attention'; query: string }, attention: RunRecord[] = []) => (
   <RunsPanel
     runs={[makeRun({})]}
     view={view}
-    pages={pages}
+    pages={{ ...pages, attention }}
     now={0}
     cursorId={null}
     missingProject={null}
@@ -36,5 +38,15 @@ describe('RunsPanel', () => {
     render(panel({ tab: 'all', query: '' }));
 
     expect(screen.getByRole('heading', { name: 'No runs match' })).toBeInTheDocument();
+  });
+
+  it('lists the Needs attention section when only it has runs', () => {
+    render(
+      <TooltipProvider>
+        {panel({ tab: 'all', query: '' }, [makeRun({ status: 'failed' })])}
+      </TooltipProvider>,
+    );
+
+    expect(screen.getByRole('region', { name: 'Needs attention' })).toBeInTheDocument();
   });
 });

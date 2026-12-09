@@ -40,7 +40,7 @@ Through WSL2, with Bubblewrap installed (`sudo apt install bubblewrap`). Run `sa
 
 ## Can I run it on a server, or overnight on my laptop?
 
-Yes. On Linux, run it as a regular user, since Claude Code refuses to skip permission prompts as root. On a laptop, sandwright keeps the machine from sleeping while a batch runs, but closing the lid on battery can still sleep it, so plug it in.
+Yes: [Run sandwright on a server](./server.md) covers a headless Linux host, kept running with nobody logged in. On Linux, run it as a regular user, since Claude Code refuses to skip permission prompts as root. On a laptop, sandwright keeps the machine from sleeping while a batch runs, but closing the lid on battery can still sleep it, so plug it in.
 
 ## What happens when a run doesn't finish?
 

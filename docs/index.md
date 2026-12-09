@@ -17,6 +17,7 @@ New here? Install sandwright and run your first task with the [Quick start](../R
 | 9 | [Set up a project](./project-setup.md) | get a real repo installing, building and testing in the sandbox |
 | 10 | [Use sandwright with Sandcastle](./with-sandcastle.md) | move a `.sandcastle/main.ts` over, or run both |
 | 11 | [Sandbox and safety](./sandbox-and-safety.md) | know what an agent can reach, and where the walls stop |
+| 12 | [Run it on a server](./server.md) | keep every project running on a headless Linux host, with nobody logged in |
 
 Stuck, or wondering about cost, servers or Windows? Start with the [FAQ](./faq.md), then `sandwright doctor`.
 

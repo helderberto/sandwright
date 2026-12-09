@@ -93,6 +93,7 @@ describe('keepingAwake', () => {
   const options = (spawn: SpawnInhibitor) => ({
     enabled: true,
     platform: 'darwin' as const,
+    headless: false,
     pid: 42,
     spawn,
     log: vi.fn(),
@@ -114,6 +115,15 @@ describe('keepingAwake', () => {
       'Keeping the machine awake until the batch ends (caffeinate)',
     );
     expect(child.kill).toHaveBeenCalled();
+  });
+
+  it('holds nothing on a headless host, which has no sleep to prevent', async () => {
+    const spawn = fakeSpawn(fakeChild());
+
+    const result = await keepingAwake({ ...options(spawn), headless: true }, async () => 'done');
+
+    expect(result).toBe('done');
+    expect(spawn).not.toHaveBeenCalled();
   });
 
   it('lets it sleep when the task fails too', async () => {

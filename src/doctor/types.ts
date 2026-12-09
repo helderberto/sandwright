@@ -60,6 +60,9 @@ export interface DoctorPaths {
 export interface DoctorFacts {
   readonly platform: NodeJS.Platform;
   readonly uid: number | null;
+  readonly user: string;
+  // A Linux host with no display: a server.
+  readonly headless: boolean;
   readonly nodeVersion: string;
   readonly hostEnv: EnvSource;
   readonly paths: DoctorPaths;

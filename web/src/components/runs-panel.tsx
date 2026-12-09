@@ -21,7 +21,7 @@ export const RunsPanel = ({
 }: {
   readonly runs: readonly RunRecord[] | null;
   readonly view: Pick<ViewState, 'tab' | 'query'>;
-  readonly pages: Pick<RunPages, 'batches' | 'hidden' | 'showMore'>;
+  readonly pages: Pick<RunPages, 'attention' | 'batches' | 'hidden' | 'showMore'>;
   readonly now: number;
   readonly cursorId: string | null;
   readonly onOpen: (id: string) => void;
@@ -38,7 +38,7 @@ export const RunsPanel = ({
   if (missingProject !== null) {
     return <NoProjectRuns {...missingProject} />;
   }
-  if (pages.batches.length === 0) {
+  if (pages.batches.length === 0 && pages.attention.length === 0) {
     if (view.tab === 'attention' && view.query === '') {
       return <NothingNeedsYou />;
     }
@@ -47,6 +47,7 @@ export const RunsPanel = ({
   return (
     <>
       <RunList
+        attention={pages.attention}
         batches={pages.batches}
         now={now}
         cursorId={cursorId}

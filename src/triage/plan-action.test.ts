@@ -52,8 +52,30 @@ describe('planAction', () => {
     });
 
     expect(action.label).toBeNull();
-    expect(action.comment).toContain('Missing: acceptance criteria');
+    expect(action.comment).toContain('Questions before an agent can take this issue');
+    expect(action.comment).toContain('acceptance criteria');
+    expect(action.comment).not.toContain('agent-ready');
   });
+
+  it.each(['owner', 'stranger'])(
+    'proposes criteria from the answers on an issue by %s, without labelling',
+    (author) => {
+      const action = planAction({
+        author,
+        trusted,
+        decision: {
+          verdict: 'unclear',
+          reason: 'Answered',
+          criteria: ['Sorts ascending', 'Has a test'],
+        },
+      });
+
+      expect(action.label).toBeNull();
+      expect(action.comment).toContain('Proposed acceptance criteria');
+      expect(action.comment).toContain('- [ ] Sorts ascending\n- [ ] Has a test');
+      expect(action.comment).toContain('`agent-ready`');
+    },
+  );
 
   it("marks its comments, and keeps the agent's reason from mentioning anyone", () => {
     const { comment } = planAction({

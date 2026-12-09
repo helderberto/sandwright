@@ -1,0 +1,1 @@
+The dashboard lists failed, incomplete, stopped and interrupted runs in a Needs attention section above the batches, on every tab but Finished. With a project chosen, an overview heads the page: a strip of recent outcomes, the current batch's progress, and open branches.
