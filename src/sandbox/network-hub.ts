@@ -4,6 +4,7 @@ import {
   BRIDGE_FILE,
   BRIDGE_SCRIPT,
   startProxy,
+  type Endpoint,
   type HostEvent,
   type Proxy,
 } from './proxy/index.ts';
@@ -16,12 +17,17 @@ type Locked = Exclude<Network, { mode: 'open' }>;
 export const openHub = ({
   dirs,
   onHost,
+  loopback = false,
 }: {
   dirs: { readonly net: string; readonly bin: string };
   onHost?: (event: HostEvent) => void;
+  // Listens on a host loopback port, for a sandbox that can't bind a socket in. No bridge then.
+  loopback?: boolean;
 }) => {
-  writeFileSync(join(dirs.bin, BRIDGE_FILE), BRIDGE_SCRIPT);
-  const proxies = new Map<string, Promise<{ socket: string; proxy: Proxy }>>();
+  if (!loopback) {
+    writeFileSync(join(dirs.bin, BRIDGE_FILE), BRIDGE_SCRIPT);
+  }
+  const proxies = new Map<string, Promise<Proxy>>();
   const reached = new Set<string>();
   const blocked = new Set<string>();
   const record = (event: HostEvent) => {
@@ -29,28 +35,26 @@ export const openHub = ({
     onHost?.(event);
   };
   return {
-    // The socket of the proxy that enforces this network, started on first use.
-    socketFor: async (network: Locked): Promise<string> => {
+    // The endpoint of the proxy that enforces this network, started on first use.
+    endpointFor: async (network: Locked): Promise<Endpoint> => {
       const key = JSON.stringify(network);
       const started =
         proxies.get(key) ??
-        (async () => {
-          const socket = join(dirs.net, `proxy-${proxies.size}.sock`);
-          const proxy = await startProxy({
-            policy: { allow: network.allow, mode: network.mode },
-            listen: { socket },
-            onHost: record,
-          });
-          return { socket, proxy };
-        })();
+        startProxy({
+          policy: { allow: network.allow, mode: network.mode },
+          listen: loopback
+            ? { loopback: true }
+            : { socket: join(dirs.net, `proxy-${proxies.size}.sock`) },
+          onHost: record,
+        });
       proxies.set(key, started);
-      return (await started).socket;
+      return (await started).endpoint;
     },
     report: () => ({ reached: [...reached], blocked: [...blocked] }),
     close: () => {
       proxies.forEach((started) => {
         void started.then(
-          ({ proxy }) => proxy.close(),
+          (proxy) => proxy.close(),
           () => {},
         );
       });

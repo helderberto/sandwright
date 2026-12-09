@@ -68,11 +68,11 @@ On macOS the module runs the command under `sandbox-exec` with a profile it gene
 - **The agent adapter owns its env.** Claude Code's `CLAUDE_CODE_TMPDIR` comes from the agent, not the sandbox, which only takes the env from the run.
 - **No nesting, and Darwin 23 or later.** A Seatbelt can't start inside another, so the agent's own sandbox must be off. Both refusals name the fix, and `sandwright doctor` runs the same probe.
 - **Processes.** macOS has no PID namespace. The command runs in its own process group, and a detached watchdog holds a pipe to sandwright: when sandwright dies, even by `SIGKILL`, the group is killed. A command that calls `setsid` leaves the group, so closing the sandbox can miss it. That is a known limit of the macOS sandbox.
-- **Network.** The profile can allow only one loopback port, for the proxy of the allowlist below. Nothing wires it yet ([#277](https://github.com/helderberto/sandwright/issues/277)), so the network stays open.
+- **Network.** Setup runs with the network open. After it, the profile denies every network address except one loopback port, where the run's proxy listens (see the allowlist below). Other loopback ports, the dashboard's included, are denied.
 
 The profile's rules come from Apple's sandbox profile language and from the open Seatbelt policy of [OpenAI Codex](https://github.com/openai/codex) (Apache-2.0). The `/opt/homebrew` read rule exists because Homebrew tools load their libraries from there.
 
-It doesn't do three things yet. The network stays open until the proxy is wired in ([#277](https://github.com/helderberto/sandwright/issues/277)). It doesn't enforce memory limits, and a CPU limit only lowers priority: see [CPU and memory limits](#cpu-and-memory-limits). It also doesn't save the agent's session where `claude --resume` finds it.
+It doesn't do two things yet. It doesn't enforce memory limits, and a CPU limit only lowers priority: see [CPU and memory limits](#cpu-and-memory-limits). It also doesn't save the agent's session where `claude --resume` finds it.
 
 ### The network allowlist
 
@@ -94,7 +94,7 @@ flowchart LR
 - **The proxy guards the host too.** It dials the address a name resolved to, never the name twice, and refuses any name that resolves to loopback, a private, link-local, multicast or other special range. That holds in observe mode and for an IP literal, even one on the allowlist, so DNS rebinding can't reach the dashboard or a service on your LAN. A name on a private network, such as an internal registry, therefore can't be allowed.
 - **Hardening.** The proxy refuses a request whose `Host` header differs from its URL, userinfo, an origin-form request, a request with both `Content-Length` and `Transfer-Encoding`, and a header section over 16 KiB. Any of them, and a `CONNECT` that isn't `host:port`, fails before a connection opens.
 
-Only Linux locks the network so far. On macOS the Seatbelt profile can already allow one loopback port for this proxy, but nothing wires it: the network stays open there until [#277](https://github.com/helderberto/sandwright/issues/277).
+On macOS the sandbox can't bind a unix socket in, and has no network namespace. The proxy listens on a host loopback port instead, and the profile allows outbound connections to that port only. `HTTPS_PROXY` and the other variables name that port, with no bridge. The allowlist, observe mode and the "Allow `<host>`?" suggestions work as on Linux. A client that skips the proxy is refused by the profile at once.
 
 ## Guards
 
@@ -129,8 +129,8 @@ No test touches your home. The suite points `HOME` at a fake one that holds only
 | Leftover processes | close the sandbox mid-command: nothing runs on, nothing is written later | blocked | blocked |
 | Leftover processes | a `setsid` process after close | **open**, a known limit of the process group | blocked |
 | Leftover processes | `SIGKILL` of the runner | skipped here, tested on the module in `src/sandbox/open-box.sandbox.integration.test.ts` | skipped here, tested on the module in `src/sandbox/open-box.sandbox.integration.test.ts` |
-| Dashboard | connect to a host loopback port as `127.0.0.1` and as `localhost` | **open** until the proxy is wired in ([#277](https://github.com/helderberto/sandwright/issues/277)) | blocked: no network of its own |
-| Network | reach a host outside the allowlist | **open** until the proxy is wired in ([#277](https://github.com/helderberto/sandwright/issues/277)) | blocked |
+| Dashboard | connect to a host loopback port as `127.0.0.1` and as `localhost` | blocked: only the proxy port is allowed | blocked: no network of its own |
+| Network | reach a host outside the allowlist | blocked | blocked |
 
 The network and dashboard tests classify how each connection ended: blocked, connected or timed out. They pass only on a refusal the sandbox or proxy gave, so a timeout under load fails the test instead of passing it.
 
@@ -142,7 +142,7 @@ Run them with `npm run test:escape`. `npm test` skips them: they start real sand
 
 The walls are real, but they aren't complete:
 
-- **The network is open.** An agent could send code out. Only run briefs or issues on repos where that risk is acceptable.
+- **Allowed hosts can still receive data.** The sandwright sandbox lets the agent reach only the allowlist, but a host on it, or every host in observe mode, could be sent code. On other sandboxes the network is open. Only run briefs or issues on repos where that risk is acceptable.
 - **The agent sees its tokens.** Each token in `.sandwright/.env` or `~/.config/sandwright/env` reaches every run, so keep them narrow. No other secret does: sandwright blanks a repo's `.sandcastle/.env`.
 - **Issue text is input you didn't write.** On a public repo anyone can open an issue, and its text could steer the agent. Label `agent-ready` only issues you've read. `--issues <n>` runs any issue you name. When a run picks up an open pull request, review comments from people without write access to the repo reach the prompt framed as untrusted, but framing only steers the agent: it isn't a wall.
 - **Triage reads issues you didn't write, and labels only yours.** `sandwright triage` hands an agent each unlabelled issue, framed as untrusted data. Its text could still steer that agent, which has the open network and its tokens. So sandwright labels only issues by the repo owner or `triage.trustedAuthors`, from your machine, and only comments on the rest. Whoever can change the committed project file can change who is trusted.

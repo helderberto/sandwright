@@ -118,38 +118,37 @@ describe.runIf(process.platform === 'linux' || process.platform === 'darwin')(
       );
     });
 
-    it.runIf(process.platform === 'linux')(
-      'opens the network for setup, locks it before the first command, and logs a refused host',
-      async ({ tempDir }) => {
-        const origin = createServer((socket) => socket.destroy());
-        await new Promise<void>((resolve) => origin.listen(0, '127.0.0.1', resolve));
-        const { port } = origin.address() as AddressInfo;
-        const dial = `bash -c 'exec 3<>/dev/tcp/127.0.0.1/${port}'`;
-        const { job } = await bedIn({ tempDir, setup: [dial] });
+    it('opens the network for setup, locks it before the first command, and logs a refused host', async ({
+      tempDir,
+    }) => {
+      const origin = createServer((socket) => socket.destroy());
+      await new Promise<void>((resolve) => origin.listen(0, '127.0.0.1', resolve));
+      const { port } = origin.address() as AddressInfo;
+      const dial = `bash -c 'exec 3<>/dev/tcp/127.0.0.1/${port}'`;
+      const { job } = await bedIn({ tempDir, setup: [dial] });
+      try {
+        const session = await sandwrightSandbox.create({ job, secrets: {} });
         try {
-          const session = await sandwrightSandbox.create({ job, secrets: {} });
-          try {
-            const dialed = await session.exec(`${dial}; echo rc=$?`);
-            const refused = await session.exec(
-              'curl -sS -m 5 -o /dev/null https://evil.example/ 2>&1',
-            );
-
-            expect(dialed.stdout).not.toContain('rc=0');
-            expect(refused.stdout).toContain('403');
-            expect(session.network?.().blocked).toEqual(['evil.example']);
-          } finally {
-            await session.close();
-          }
-          await vi.waitFor(async () =>
-            expect(await readFile(job.logPath, 'utf8')).toContain(
-              'sandwright: blocked host evil.example. To allow it, add "evil.example" to network.allow.',
-            ),
+          const dialed = await session.exec(`${dial}; echo rc=$?`);
+          const refused = await session.exec(
+            'curl -sS -m 5 -o /dev/null https://evil.example/ 2>&1',
           );
+
+          expect(dialed.stdout).not.toContain('rc=0');
+          expect(refused.stdout).toContain('403');
+          expect(session.network?.().blocked).toEqual(['evil.example']);
         } finally {
-          origin.close();
+          await session.close();
         }
-      },
-    );
+        await vi.waitFor(async () =>
+          expect(await readFile(job.logPath, 'utf8')).toContain(
+            'sandwright: blocked host evil.example. To allow it, add "evil.example" to network.allow.',
+          ),
+        );
+      } finally {
+        origin.close();
+      }
+    });
 
     it('leaves no worktree, branch or private folder when setup fails', async ({ tempDir }) => {
       const { job, git } = await bedIn({ tempDir, setup: ['echo nope >&2', 'exit 3'] });

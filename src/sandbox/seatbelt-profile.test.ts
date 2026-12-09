@@ -101,6 +101,7 @@ describe('buildProfile', () => {
 
     expect(text).not.toContain('(remote ip))');
     expect(text).toContain('(allow network-outbound (remote ip "localhost:4123"))');
+    expect(text).not.toContain('mDNSResponder');
   });
 
   it('refuses a root that is relative or is the whole disk', () => {
