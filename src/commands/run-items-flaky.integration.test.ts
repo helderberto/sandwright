@@ -8,6 +8,7 @@ import { runItems } from './run-items.ts';
 
 const job = {
   name: 'fix-login',
+  agent: 'claude-code',
   repo: '/home/me/app',
   brief: '/home/me/app/.sandwright/briefs/fix-login.md',
   branch: 'sandwright/fix-login-20261205-0930',
