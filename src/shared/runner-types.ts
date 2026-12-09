@@ -1,7 +1,8 @@
 import type { PASS_REASON } from './constants.ts';
 import type { PassEnd } from './pass-types.ts';
 import type { TrackReview } from './review-types.ts';
-import type { Job, Outcome } from './types.ts';
+import type { Outcome } from './outcome-types.ts';
+import type { Job } from './types.ts';
 
 export type PassReason = (typeof PASS_REASON)[keyof typeof PASS_REASON];
 

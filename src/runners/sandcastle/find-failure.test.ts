@@ -1,3 +1,4 @@
+import { FLAKY_HOW } from '#/shared';
 import { commandFailed, failFirstResult, notFailingFirst } from './find-failure.ts';
 import { scriptedSession } from './scripted-session.ts';
 
@@ -12,11 +13,45 @@ describe('commandFailed', () => {
     });
 
     await expect(commandFailed({ session, checks: ['lint', 'test', 'build'] })).resolves.toEqual({
-      command: 'test',
-      exitCode: 1,
-      output: 'boom',
+      failure: { command: 'test', exitCode: 1, output: 'boom' },
+      flaky: [],
     });
     expect(session.exec).toHaveBeenCalledTimes(2);
+  });
+
+  it('goes on past a check whose failure is flaky, and keeps the flaky tests', async () => {
+    const flaky = [{ file: 'src/a.test.ts', how: FLAKY_HOW.passedAlone }];
+    const session = scriptedSession({
+      passes: [],
+      checks: [
+        { exitCode: 1, output: 'FAIL src/a.test.ts' },
+        { exitCode: 0, output: 'ok' },
+      ],
+      flakies: [flaky],
+    });
+
+    await expect(commandFailed({ session, checks: ['test', 'lint'] })).resolves.toEqual({
+      failure: null,
+      flaky,
+    });
+    expect(session.exec).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops at a failure that is the branch, after a flaky one', async () => {
+    const flaky = [{ file: 'src/a.test.ts', how: FLAKY_HOW.passedAlone }];
+    const session = scriptedSession({
+      passes: [],
+      checks: [
+        { exitCode: 1, output: 'FAIL src/a.test.ts' },
+        { exitCode: 1, output: 'lint error' },
+      ],
+      flakies: [flaky, null],
+    });
+
+    const found = await commandFailed({ session, checks: ['test', 'lint'] });
+
+    expect(found.failure?.command).toBe('lint');
+    expect(found.flaky).toEqual(flaky);
   });
 });
 

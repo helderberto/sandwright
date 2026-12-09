@@ -5,6 +5,7 @@ export {
   BRANCH_PREFIX,
   CHECK_SCRIPTS,
   EARLIER_END,
+  FLAKY_HOW,
   HANDOFF_NOTE,
   PASS_END,
   PASS_REASON,
@@ -42,7 +43,6 @@ export type {
   IssueRef,
   Job,
   LineageKind,
-  Outcome,
   PlanLimit,
   RunBase,
   RunBatch,
@@ -63,6 +63,8 @@ export type {
 export { FAIL_FIRST_LABEL, failFirstAnswer, failFirstLine } from './fail-first-line.ts';
 export type { CliArgs } from './cli-types.ts';
 export type { FailFirst, FailFirstResult } from './fail-first-types.ts';
+export type { Outcome } from './outcome-types.ts';
+export type { FlakyHow, FlakyTest } from './flaky-types.ts';
 export type {
   Earlier,
   EarlierEnd,
