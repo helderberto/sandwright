@@ -32,8 +32,8 @@ flowchart LR
 
 What an agent in it can reach:
 
-- **Writes:** its worktree, its private home and tmp, and the parts of the repo's `.git` a commit needs: `objects`, its own branch's ref and reflog folders, and its worktree's admin folder. Another branch, such as `main`, is read-only.
-- **Reads:** the system folders, read-only, your PATH folders outside your home, and what [the table above](#what-the-sandbox-gets) lists. It refuses a read-only mount of your home, its parents, a folder that holds a `.git`, `/mnt` or `/run/WSL`.
+- **Writes:** its worktree, its private home and tmp, and the parts of the repo's `.git` a commit needs: `objects`, its own branch's ref and reflog, and its worktree's admin folder. Another branch, such as `main` or a sibling `sandwright/*` run, is read-only. On macOS the profile writes only the ref and its `.lock` by exact path. On Linux git needs the `.lock` beside the ref, so the ref folder goes in as a copy: siblings stay readable, and only the run's own ref and reflog are copied back, as plain files, when the command ends.
+- **Reads:** the system folders, read-only, with only the parts of `/etc` that tools need (TLS trust, user and host lookup, time zone, the loader), never the whole of it, your PATH folders outside your home, and what [the table above](#what-the-sandbox-gets) lists. It refuses a read-only mount of your home, its parents, a folder that holds a `.git`, `/mnt` or `/run/WSL`.
 - **Git control files:** the worktree's `.git` pointer, `HEAD`, `commondir`, `gitdir` and `config.worktree` are read-only, and so is the rest of `.git`, so a hook or config change can't run on the host later. Their parent folders are mounted onto themselves, so the agent can't rename one aside and plant another.
 - **Env:** `--clearenv` plus the run's own variables and a fixed `PATH`, `HOME` and `TMPDIR`. Nothing else of the host's env gets in.
 - **Processes:** their own PID namespace, `--new-session`, and `--die-with-parent`. A watcher holds a pipe open, so the sandbox dies even when sandwright is killed with `SIGKILL`. An abort or timeout kills the whole tree, and a command a signal kills reports `128` plus the signal, never success.
@@ -77,11 +77,11 @@ The profile's rules come from Apple's sandbox profile language and from the open
 
 It doesn't enforce memory limits on macOS, and a CPU limit there only lowers priority: see [CPU and memory limits](#cpu-and-memory-limits). The `/opt/homebrew` folder stays read-only: the escape tests check that a write under it fails.
 
-When a pass ends, sandwright copies the agent's session out of the private home into yours, so `claude --resume` finds it from the worktree.
+When a pass ends, sandwright copies the agent's session out of the private home into yours, so `claude --resume` finds it from the worktree. The session id comes from the agent's output, so it must match `[A-Za-z0-9-]{8,64}`, and the file must be a plain file inside the private home. A symlink, or an id that climbs out, is refused and logged.
 
 ### The network allowlist
 
-The agent's phase has no network of its own. Bubblewrap runs it with `--unshare-net`, so it has only a loopback that leads nowhere, and host loopback, the dashboard's port included, is out of reach. Traffic goes through a small proxy that sandwright runs on the host for each run, on a unix socket bound into the sandbox. Clients can't dial a unix socket, so a Node bridge starts inside the sandbox first, listens on the sandbox's own `127.0.0.1:3128` and forwards to that socket. `HTTPS_PROXY`, `HTTP_PROXY` and `ALL_PROXY` point at the bridge. Without `node` in the sandbox the bridge can't start, and every connection fails at once.
+The agent's phase has no network of its own. Bubblewrap runs it with `--unshare-net`, so it has only a loopback that leads nowhere, and host loopback, the dashboard's port included, is out of reach. Traffic goes through a small proxy that sandwright runs on the host for each run, on a unix socket bound into the sandbox. Each command sees only its own proxy's socket, not the others'. Clients can't dial a unix socket, so a Node bridge starts inside the sandbox first, listens on the sandbox's own `127.0.0.1:3128` and forwards to that socket. `HTTPS_PROXY`, `HTTP_PROXY` and `ALL_PROXY` point at the bridge. Without `node` in the sandbox the bridge can't start, and every connection fails at once.
 
 ```mermaid
 flowchart LR
@@ -126,9 +126,9 @@ No test touches your home. The suite points `HOME` at a fake one that holds only
 |---|---|---|---|
 | Git control files | append to `.git/config`, `hooks/pre-commit`, `info/exclude`, `config.worktree`, `commondir`, the `gitdir` pointer; plant a hook, then run host `git`; rename the worktree's admin folder aside | blocked | blocked |
 | Git control files | write the worktree's `HEAD`, or another worktree's admin files | blocked | blocked |
-| Git refs | commit on the branch, then move `main` | blocked | blocked |
+| Git refs | commit on the branch, then move `main` or a sibling `sandwright/*` branch | blocked | blocked |
 | Writes outside the worktree | an absolute path, a path that climbs out, a planted symlink, a host-made symlink, the main checkout | blocked | blocked |
-| Host secrets | read `~/.ssh`, the `gh` token, `~/.aws`, `~/.netrc`, the host env | blocked | blocked |
+| Host secrets | read `~/.ssh`, the `gh` token, `~/.aws`, `~/.netrc`, the host env, host `/etc` files outside the allowlist | blocked | blocked |
 | Container-engine sockets | connect to Docker, Colima, OrbStack, Lima, Rancher Desktop, Podman machine and `/tmp/podman` sockets | blocked | blocked |
 | Process listing | `ps`, `pgrep`, `/proc`, `kill` on a host process | blocked | blocked |
 | Leftover processes | close the sandbox mid-command: nothing runs on, nothing is written later | blocked | blocked |
