@@ -1,4 +1,5 @@
 import type { Exec } from '#/exec';
+import type { LabelNames } from '#/labels';
 import { mergePullRequest, publishRun, publishToPull } from '#/issues';
 import { mergeIntoHead, readBaseState } from '#/merge';
 import type { Job, RunRecord } from '#/shared';
@@ -18,6 +19,7 @@ export interface Landing<J extends LandingJob = LandingJob> {
     records?: () => Promise<readonly RunRecord[]>;
   };
   readonly secrets: readonly string[];
+  readonly labels: LabelNames;
   // Merge what finished: issue runs on GitHub, brief runs into the checked-out branch.
   readonly merge: boolean;
   // Brings a pull request's branch up to date with base, such as origin/main, before its merge.
@@ -87,7 +89,7 @@ const landOne = async <J extends LandingJob>({
   report: LandingReport<J>;
   landing: Landing<J>;
 }) => {
-  const { tools, secrets, merge } = landing;
+  const { tools, secrets, labels, merge } = landing;
   const { branch, issue, pull } = report.job;
   if (!isFinished(report)) {
     return report;
@@ -121,13 +123,14 @@ const landOne = async <J extends LandingJob>({
                   branch,
                   issue,
                   secrets,
+                  labels,
                   draft: !merge,
                   reviews,
                   ...(failFirst && { failFirst }),
                   ...(flaky && { flaky }),
                 },
               })
-            : publishToPull({ tools, run: { pull, issue, secrets, reviews } }),
+            : publishToPull({ tools, run: { pull, issue, secrets, labels, reviews } }),
         );
   if (pr instanceof Error || !merge) {
     return { ...report, pr };

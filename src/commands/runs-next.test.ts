@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import type { IssueQueue } from '#/queue';
 import { runsNext } from './runs-next.ts';
@@ -37,7 +38,11 @@ const next = ({
 }: {
   json: boolean;
   writeQueue?: (queue: IssueQueue) => Promise<void>;
-}) => runsNext({ tools: { gh, writeQueue }, options: { repo: '/code/app', json, now: NOW } });
+}) =>
+  runsNext({
+    tools: { gh, writeQueue },
+    options: { repo: '/code/app', labels: DEFAULT_LABEL_NAMES, json, now: NOW },
+  });
 
 describe('runsNext', () => {
   it('lists ready issues in run order, then blocked ones with what they wait for', async () => {

@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { createNotes } from '#/notes';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -67,6 +68,8 @@ const git: Exec = async (args) => {
   return answers[args[0] ?? ''] ?? '';
 };
 
+const noCommands = { setup: [], beforeRun: [], afterRun: [], checks: [] };
+
 const plan = (repo: string): RunPlan => ({
   parallel: 2,
   budgetMs: null,
@@ -78,12 +81,10 @@ const plan = (repo: string): RunPlan => ({
   review: false,
   reviewModel: null,
   failFirst: null,
+  labels: DEFAULT_LABEL_NAMES,
   briefs: [],
   repo,
-  setup: [],
-  beforeRun: [],
-  afterRun: [],
-  checks: [],
+  ...noCommands,
   copyToWorktree: [],
   env: {},
 });
@@ -136,13 +137,14 @@ const watchIn = ({
       signal: controller.signal,
       save,
       controlDir: join(tempDir, 'control'),
-      landing: { tools: { gh, git }, secrets: [], merge: false },
+      landing: { tools: { gh, git }, secrets: [], labels: DEFAULT_LABEL_NAMES, merge: false },
       slots,
       landed: vi.fn(),
       notes: createNotes({
         mode: 'off',
         tools: { gh: vi.fn(), git: vi.fn() },
         secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
         warn: vi.fn(),
       }),
       pause: { path: join(tempDir, 'pauses', 'claude.json') },

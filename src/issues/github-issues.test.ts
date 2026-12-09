@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { fetchIssues, fetchOpenBlockers, fetchQueue, fetchSpec } from './github-issues.ts';
 
 const raw = (overrides: Record<string, unknown>) => ({
@@ -22,7 +23,7 @@ describe('fetchIssues', () => {
       ]),
     );
 
-    const issues = await fetchIssues({ gh, numbers: [] });
+    const issues = await fetchIssues({ gh, numbers: [], labels: DEFAULT_LABEL_NAMES });
 
     expect(issues).toEqual([
       {
@@ -63,7 +64,7 @@ describe('fetchIssues', () => {
       ]),
     );
 
-    const [issue] = await fetchIssues({ gh, numbers: [] });
+    const [issue] = await fetchIssues({ gh, numbers: [], labels: DEFAULT_LABEL_NAMES });
 
     expect(issue?.areas).toEqual(['dashboard', 'hooks']);
   });
@@ -76,7 +77,7 @@ describe('fetchIssues', () => {
       ]),
     );
 
-    const issues = await fetchIssues({ gh, numbers: [] });
+    const issues = await fetchIssues({ gh, numbers: [], labels: DEFAULT_LABEL_NAMES });
 
     expect(issues.map(({ refactor }) => refactor)).toEqual([true, undefined]);
   });
@@ -86,7 +87,7 @@ describe('fetchIssues', () => {
       JSON.stringify(raw({ number: Number(args[2]), labels: [] })),
     );
 
-    const issues = await fetchIssues({ gh, numbers: [12, 7] });
+    const issues = await fetchIssues({ gh, numbers: [12, 7], labels: DEFAULT_LABEL_NAMES });
 
     expect(issues.map(({ number }) => number)).toEqual([7, 12]);
     expect(gh).toHaveBeenCalledWith([
@@ -116,7 +117,7 @@ describe('fetchIssues by priority', () => {
       ]),
     );
 
-    const issues = await fetchIssues({ gh, numbers: [] });
+    const issues = await fetchIssues({ gh, numbers: [], labels: DEFAULT_LABEL_NAMES });
 
     expect(issues.map(({ number }) => number)).toEqual([3, 5, 2, 4, 1]);
   });
@@ -133,7 +134,7 @@ describe('fetchIssues by priority', () => {
       ]),
     );
 
-    const issues = await fetchIssues({ gh, numbers: [] });
+    const issues = await fetchIssues({ gh, numbers: [], labels: DEFAULT_LABEL_NAMES });
 
     expect(issues.map(({ number }) => number)).toEqual([2]);
   });
@@ -159,7 +160,7 @@ describe('fetchQueue', () => {
       ]),
     );
 
-    const queue = await fetchQueue({ gh });
+    const queue = await fetchQueue({ gh, labels: DEFAULT_LABEL_NAMES });
 
     expect(queue.ready).toMatchObject([
       { number: 2, priority: 'high', blockers: [] },

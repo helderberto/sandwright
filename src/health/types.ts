@@ -10,6 +10,6 @@ export interface Streak {
 export interface HealthState {
   // Runs that ended before this don't count toward a streak.
   readonly since: string;
-  // The open factory-health issue that holds the project paused. Null when none does.
+  // The open health-labelled issue that holds the project paused. Null when none does.
   readonly issue: number | null;
 }

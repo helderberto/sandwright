@@ -1,4 +1,4 @@
-import { BLOCKED_LABEL } from '#/issues';
+import { DEFAULT_LABEL_NAMES, type LabelNames } from '#/labels';
 import type { Exec } from '#/exec';
 import { runRecord } from '#/test-support';
 import { blockedMarker } from './constants.ts';
@@ -21,11 +21,20 @@ const fakeGitHub = (found = '') =>
     return args.includes('.id') ? '42\n' : '';
   });
 
-const finish = async ({ gh, record = blocked }: { gh: Exec; record?: typeof blocked }) => {
+const finish = async ({
+  gh,
+  record = blocked,
+  labels = DEFAULT_LABEL_NAMES,
+}: {
+  gh: Exec;
+  record?: typeof blocked;
+  labels?: LabelNames;
+}) => {
   const notes = createNotes({
     mode: 'issue-and-pr',
     tools: { gh, git: vi.fn<Exec>(async () => '') },
     secrets: [],
+    labels,
     warn: vi.fn(),
   });
   await notes.finish({ record, merged: false });
@@ -47,7 +56,13 @@ describe('createNotes: a blocked run', () => {
     expect(posted[0]).toContain(REASON);
     expect(posted[0]).toContain(blockedMarker(blocked.id));
     expect(posted[0]).toContain('Reply on this issue');
-    expect(gh).toHaveBeenCalledWith(['issue', 'edit', '7', '--add-label', BLOCKED_LABEL]);
+    expect(gh).toHaveBeenCalledWith([
+      'issue',
+      'edit',
+      '7',
+      '--add-label',
+      DEFAULT_LABEL_NAMES.waiting,
+    ]);
   });
 
   it('creates the label before adding it, so a repo without it still gets it', async () => {
@@ -59,7 +74,7 @@ describe('createNotes: a blocked run', () => {
     const create = calls.findIndex((args) => args[0] === 'label' && args[1] === 'create');
     const add = calls.findIndex((args) => args.includes('--add-label'));
     expect(create).toBeGreaterThanOrEqual(0);
-    expect(calls[create]).toEqual(expect.arrayContaining([BLOCKED_LABEL, '--force']));
+    expect(calls[create]).toEqual(expect.arrayContaining([DEFAULT_LABEL_NAMES.waiting, '--force']));
     expect(create).toBeLessThan(add);
   });
 
@@ -69,7 +84,13 @@ describe('createNotes: a blocked run', () => {
     await finish({ gh });
 
     expect(bodies(gh)).toHaveLength(0);
-    expect(gh).toHaveBeenCalledWith(['issue', 'edit', '7', '--add-label', BLOCKED_LABEL]);
+    expect(gh).toHaveBeenCalledWith([
+      'issue',
+      'edit',
+      '7',
+      '--add-label',
+      DEFAULT_LABEL_NAMES.waiting,
+    ]);
   });
 
   it('asks nothing for a run that is not blocked', async () => {
@@ -77,6 +98,25 @@ describe('createNotes: a blocked run', () => {
 
     await finish({ gh, record: { ...blocked, status: 'incomplete', error: null } });
 
-    expect(gh).not.toHaveBeenCalledWith(['issue', 'edit', '7', '--add-label', BLOCKED_LABEL]);
+    expect(gh).not.toHaveBeenCalledWith([
+      'issue',
+      'edit',
+      '7',
+      '--add-label',
+      DEFAULT_LABEL_NAMES.waiting,
+    ]);
+  });
+});
+
+describe('createNotes: a blocked run with a mapped waiting label', () => {
+  it('creates and adds the mapped label', async () => {
+    const gh = fakeGitHub();
+
+    await finish({ gh, labels: { ...DEFAULT_LABEL_NAMES, waiting: 'paused' } });
+
+    expect(gh).toHaveBeenCalledWith(['issue', 'edit', '7', '--add-label', 'paused']);
+    expect(gh.mock.calls.map(([args]) => args)).toContainEqual(
+      expect.arrayContaining(['label', 'create', 'paused']),
+    );
   });
 });

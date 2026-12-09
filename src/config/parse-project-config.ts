@@ -17,6 +17,7 @@ import {
 } from './parse-config.ts';
 import type { ProjectConfig } from './types.ts';
 import { NOTES_MODE, NOTES_MODES, type NotesMode } from '#/notes';
+import { DEFAULT_LABEL_NAMES, LABEL_ROLES, type LabelNames } from '#/labels';
 import { SECRET_PATTERN } from '#/shared';
 
 const rejectAccessWidening = (value: unknown) => {
@@ -114,6 +115,20 @@ const parseNotes = (value: unknown): NotesMode => {
   return value;
 };
 
+const parseLabels = (value: unknown): LabelNames => {
+  const raw = asRecord({ file: PROJECT_FILE, path: 'labels', value });
+  rejectUnknownKeys({ file: PROJECT_FILE, raw, allowed: LABEL_ROLES });
+  return {
+    ...DEFAULT_LABEL_NAMES,
+    ...Object.fromEntries(
+      Object.entries(raw).map(([role, name]) => [
+        role,
+        parseString({ file: PROJECT_FILE, path: `labels.${role}`, value: name }),
+      ]),
+    ),
+  };
+};
+
 export const parseProjectConfig = (value: unknown): ProjectConfig => {
   rejectAccessWidening(value);
   const raw = asRecord({ file: PROJECT_FILE, path: '', value });
@@ -137,6 +152,7 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
       'testFiles',
       'testCommand',
       'notes',
+      'labels',
     ],
   });
   // Only checked here: the guard hook and the publish hold read it from the repo itself.
@@ -161,5 +177,6 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
         : parseList({ path: 'testFiles', value: raw.testFiles }),
     testCommand: parseTestCommand(raw.testCommand),
     notes: parseNotes(raw.notes),
+    labels: parseLabels(raw.labels),
   };
 };

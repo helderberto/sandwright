@@ -24,6 +24,7 @@ describe('COMMAND', () => {
       statusline: 'statusline',
       completion: 'completion',
       queue: 'queue',
+      labels: 'labels',
     });
   });
 });

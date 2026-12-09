@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { runRecord } from '#/test-support';
 import { publishApproved } from './publish-approved.ts';
 
@@ -30,7 +31,11 @@ describe('publishApproved', () => {
   it('opens the pull request with its review rounds, and merges nothing', async () => {
     const fakes = tools();
 
-    const pr = await publishApproved(notPassed, { ...fakes, secrets: [] });
+    const pr = await publishApproved(notPassed, {
+      ...fakes,
+      secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
+    });
 
     expect(pr).toBe(url);
     const create = fakes.gh.mock.calls.find(([args]) => args[1] === 'create');
@@ -40,7 +45,10 @@ describe('publishApproved', () => {
 
   it('throws when there are no commits to publish', async () => {
     await expect(
-      publishApproved({ ...notPassed, commits: 0 }, { ...tools(), secrets: [] }),
+      publishApproved(
+        { ...notPassed, commits: 0 },
+        { ...tools(), secrets: [], labels: DEFAULT_LABEL_NAMES },
+      ),
     ).rejects.toThrow('No commits to publish');
   });
 
@@ -52,8 +60,8 @@ describe('publishApproved', () => {
       }),
     };
 
-    await expect(publishApproved(notPassed, { ...fakes, secrets: [] })).rejects.toThrow(
-      'gh: not logged in',
-    );
+    await expect(
+      publishApproved(notPassed, { ...fakes, secrets: [], labels: DEFAULT_LABEL_NAMES }),
+    ).rejects.toThrow('gh: not logged in');
   });
 });

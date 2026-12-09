@@ -140,13 +140,17 @@ const planFreshJobs = async (input: {
   if (input.pulls !== null) {
     const pulls = await Promise.all(input.pulls.map((number) => fetchPull({ gh, number })));
     const numbers = pulls.flatMap(({ issues }) => issues.slice(0, 1));
-    return issueJobs({ issues: await fetchIssues({ gh, numbers }), pulls, context });
+    return issueJobs({
+      issues: await fetchIssues({ gh, numbers, labels: plan.labels }),
+      pulls,
+      context,
+    });
   }
   if (input.issues === null) {
     return plan.briefs.map((brief) => buildJob({ plan, brief, stamp, paths }));
   }
   const [issues, pulls] = await Promise.all([
-    fetchIssues({ gh, numbers: input.issues }),
+    fetchIssues({ gh, numbers: input.issues, labels: plan.labels }),
     pullsToAdopt({ context, adoptAny: input.adoptAny, branch: input.branch }),
   ]);
   return issueJobs({ issues, pulls, context });

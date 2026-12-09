@@ -2,7 +2,7 @@ import { triageJson } from './triage-json.ts';
 
 const result = {
   issue: { number: 7, title: 'Add search', body: 'A long body', author: 'me', answers: [] },
-  decision: { verdict: 'agent-ready' as const, reason: 'Clear scope', priority: 'high' as const },
+  decision: { verdict: 'ready' as const, reason: 'Clear scope', priority: 'high' as const },
   action: { label: 'agent-ready', comment: null },
 };
 
@@ -13,7 +13,7 @@ describe('triageJson', () => {
       results: [
         {
           issue: { number: 7, title: 'Add search', author: 'me' },
-          decision: { verdict: 'agent-ready', reason: 'Clear scope', priority: 'high' },
+          decision: { verdict: 'ready', reason: 'Clear scope', priority: 'high' },
           action: { label: 'agent-ready', comment: null },
         },
       ],

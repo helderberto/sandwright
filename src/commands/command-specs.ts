@@ -61,6 +61,13 @@ export const COMMAND_SPECS: readonly CommandSpec[] = [
     example: 'sandwright dashboard --lan',
   },
   {
+    name: 'labels',
+    usage: 'sandwright labels [--repo <path>] [--dry-run]',
+    flags: ['--repo', '--dry-run'],
+    runIds: false,
+    example: 'sandwright labels --dry-run',
+  },
+  {
     name: 'doctor',
     usage: 'sandwright doctor [--repo <path>] [--json]',
     flags: ['--repo', '--json'],

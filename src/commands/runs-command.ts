@@ -1,4 +1,5 @@
 import { expandRunId, formatRun, formatRuns, parseRunsArgs, runsJson } from '#/actions';
+import { loadProjectConfig } from '#/config';
 import { createExec } from '#/exec';
 import { writeQueue } from '#/queue';
 import { isProcessAlive, readRunRecords } from '#/run-state';
@@ -6,13 +7,18 @@ import type { RunRecord } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
 import { runsNext } from './runs-next.ts';
 
-const nextIssues = ({ json, repo }: { json: boolean; repo: string }) =>
+const nextIssues = async ({ json, repo }: { json: boolean; repo: string }) =>
   runsNext({
     tools: {
       gh: createExec({ bin: 'gh', cwd: repo }),
       writeQueue: (queue) => writeQueue({ dir: MACHINE_PATHS.queuesDir, queue }),
     },
-    options: { repo, json, now: new Date() },
+    options: {
+      repo,
+      labels: (await loadProjectConfig(repo)).labels,
+      json,
+      now: new Date(),
+    },
   });
 
 const showRun = async ({

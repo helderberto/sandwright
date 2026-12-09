@@ -44,6 +44,8 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 `checkGuard` lists more paths or globs that define the checks, such as `["scripts/check/**"]`. Agents may not change them, like the check config and the tool configs sandwright finds itself: see [Guarded checks](./check-and-merge.md#guarded-checks).
 
+`labels` maps a label role to the name your repo already uses, such as `{ "ready": "ai" }`. The roles, their default names and what each label means are in [Labels](./tasks.md#labels). `sandwright labels` creates them under your names.
+
 `notes` sets where sandwright posts a run's [notes](./tasks.md#notes-on-the-issue): `"issue-and-pr"` (the default) on the issue and the pull request, `"pr-only"`, or `"off"`.
 
 `copyToWorktree` lists files from your checkout that a run needs but can't make itself, such as `node_modules`. `env` sets plain variables in the sandbox.

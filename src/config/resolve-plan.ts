@@ -28,6 +28,7 @@ export const resolvePlan = ({
     checks: project.checks ?? [],
     copyToWorktree: project.copyToWorktree,
     env: { ...workerEnv(resolveCheckLimits({ machine, cores }).checkWorkers), ...project.env },
+    labels: project.labels,
     failFirst:
       project.failFirst && project.testCommand !== null
         ? { testFiles: project.testFiles, testCommand: project.testCommand }

@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { batchStamp, branchFor, buildJob } from './build-job.ts';
 import { NO_PUSH_GIT_ENV } from './constants.ts';
 
@@ -36,6 +37,7 @@ describe('buildJob', () => {
       env: { CI: '1' },
       sandbox: 'seatbelt',
       failFirst: null,
+      labels: DEFAULT_LABEL_NAMES,
     } as const;
     const paths = {
       skillsDir: '/s',
@@ -92,6 +94,7 @@ describe('buildJob', () => {
       env: {},
       sandbox: 'seatbelt',
       failFirst: null,
+      labels: DEFAULT_LABEL_NAMES,
     } as const;
     const paths = {
       skillsDir: '/s',
@@ -138,6 +141,7 @@ describe('buildJob', () => {
       env: {},
       sandbox: 'seatbelt',
       failFirst: null,
+      labels: DEFAULT_LABEL_NAMES,
     } as const;
     const paths = {
       skillsDir: '/s',

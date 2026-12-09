@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Mock } from 'vitest';
 import type { Exec } from '#/exec';
 import { watchIssues } from './watch-issues.ts';
@@ -66,6 +67,7 @@ const watch = (input: {
   const sleep = sleeper({ controller: input.controller, waits: input.waits });
   const warn = vi.fn();
   const done = watchIssues({
+    labels: DEFAULT_LABEL_NAMES,
     gh: input.gh,
     start: input.start,
     succeeded: (result) => result !== 'failed',
@@ -197,6 +199,7 @@ describe('watchIssues budgets', () => {
     });
 
     const results = await watchIssues({
+      labels: DEFAULT_LABEL_NAMES,
       gh: fake,
       start,
       succeeded: () => true,

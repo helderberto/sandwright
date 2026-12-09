@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { createNotes } from '#/notes';
 import { join } from 'node:path';
 import { queuedRecord } from '#/run-state';
@@ -60,13 +61,19 @@ describe('runItems', () => {
         signal: new AbortController().signal,
         save,
         controlDir: join(tempDir, 'control'),
-        landing: { tools: { gh: fakeExec({}), git: fakeExec({}) }, secrets: [], merge: false },
+        landing: {
+          tools: { gh: fakeExec({}), git: fakeExec({}) },
+          secrets: [],
+          labels: DEFAULT_LABEL_NAMES,
+          merge: false,
+        },
         slots: { dir: join(tempDir, 'slots'), max: null },
         landed,
         notes: createNotes({
           mode: 'off',
           tools: { gh: vi.fn(), git: vi.fn() },
           secrets: [],
+          labels: DEFAULT_LABEL_NAMES,
           warn: vi.fn(),
         }),
         pause: { path: join(tempDir, 'pauses', 'claude.json') },
@@ -117,13 +124,14 @@ describe('runItems', () => {
         signal: new AbortController().signal,
         save,
         controlDir: join(tempDir, 'control'),
-        landing: { tools: { gh, git }, secrets: [], merge: true },
+        landing: { tools: { gh, git }, secrets: [], labels: DEFAULT_LABEL_NAMES, merge: true },
         slots: { dir: join(tempDir, 'slots'), max: null },
         landed: vi.fn(),
         notes: createNotes({
           mode: 'off',
           tools: { gh: vi.fn(), git: vi.fn() },
           secrets: [],
+          labels: DEFAULT_LABEL_NAMES,
           warn: vi.fn(),
         }),
         pause: { path: join(tempDir, 'pauses', 'claude.json') },
@@ -174,13 +182,14 @@ describe('runItems', () => {
         signal: new AbortController().signal,
         save: vi.fn(async () => {}),
         controlDir: join(tempDir, 'control'),
-        landing: { tools: { gh, git }, secrets: [], merge: true },
+        landing: { tools: { gh, git }, secrets: [], labels: DEFAULT_LABEL_NAMES, merge: true },
         slots: { dir: join(tempDir, 'slots'), max: null },
         landed: vi.fn(),
         notes: createNotes({
           mode: 'issue-and-pr',
           tools: { gh, git },
           secrets: [],
+          labels: DEFAULT_LABEL_NAMES,
           warn: vi.fn(),
         }),
         pause: { path: join(tempDir, 'pauses', 'claude.json') },

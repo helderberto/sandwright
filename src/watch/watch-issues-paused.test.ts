@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Mock } from 'vitest';
 import type { Exec } from '#/exec';
 import { watchIssues } from './watch-issues.ts';
@@ -37,6 +38,7 @@ describe('watchIssues, paused', () => {
     });
 
     await watchIssues({
+      labels: DEFAULT_LABEL_NAMES,
       gh,
       start,
       succeeded: () => true,

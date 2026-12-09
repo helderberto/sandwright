@@ -1,5 +1,6 @@
 import type { Exec } from '#/exec';
 import { buildJob } from '#/job';
+import type { LabelNames } from '#/labels';
 import type { Asker, RunPlan, SetupPaths } from '#/shared';
 import { formatResult, triageIssues } from '#/triage';
 
@@ -19,7 +20,12 @@ export const triagePass = async ({
 }: {
   setup: { plan: RunPlan; paths: SetupPaths; asker: Asker; signal: AbortSignal };
   tools: { gh: Exec; git: Exec; log: (line: string) => void };
-  options: { trustedAuthors: readonly string[]; dryRun: boolean; stamp: string };
+  options: {
+    trustedAuthors: readonly string[];
+    labels: LabelNames;
+    dryRun: boolean;
+    stamp: string;
+  };
 }) => {
   const job = triageJob({ plan: setup.plan, paths: setup.paths, stamp: options.stamp });
   const ask = async (prompt: string) => {
@@ -32,7 +38,11 @@ export const triagePass = async ({
   };
   const results = await triageIssues({
     tools: { gh: tools.gh, ask },
-    options: { trustedAuthors: options.trustedAuthors, dryRun: options.dryRun },
+    options: {
+      trustedAuthors: options.trustedAuthors,
+      labels: options.labels,
+      dryRun: options.dryRun,
+    },
   });
   results.map(formatResult).forEach((line) => tools.log(line));
   return results;

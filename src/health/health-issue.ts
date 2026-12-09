@@ -1,6 +1,7 @@
 import { basename } from 'node:path';
 import type { Exec } from '#/exec';
-import { HEALTH_LABEL, STREAK } from './constants.ts';
+import { ensureLabel, type LabelNames } from '#/labels';
+import { STREAK } from './constants.ts';
 import type { Streak } from './types.ts';
 
 const body = ({ streak, repo }: { streak: Streak; repo: string }) =>
@@ -15,31 +16,26 @@ const body = ({ streak, repo }: { streak: Streak; repo: string }) =>
     'Fix the cause, then close this issue or resume the project in the dashboard. The watch restarts and counts again from there.',
   ].join('\n');
 
-// The one issue for the streak, labelled factory-health. Returns its number.
+// The one issue for the streak, labelled as the health label. Returns its number.
 export const openHealthIssue = async ({
   gh,
   streak,
   repo,
+  labels,
 }: {
   gh: Exec;
   streak: Streak;
   repo: string;
+  labels: LabelNames;
 }): Promise<number> => {
-  await gh([
-    'label',
-    'create',
-    HEALTH_LABEL,
-    '--force',
-    '--description',
-    'The factory is unhealthy',
-  ]);
+  const label = await ensureLabel({ gh, names: labels, role: 'health' });
   const output = await gh([
     'issue',
     'create',
     '--title',
     `Factory health: ${STREAK} runs in ${basename(repo)} failed the same way`,
     '--label',
-    HEALTH_LABEL,
+    label,
     '--body',
     body({ streak, repo }),
   ]);

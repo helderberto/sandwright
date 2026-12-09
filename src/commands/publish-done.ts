@@ -1,4 +1,5 @@
 import type { Exec } from '#/exec';
+import type { LabelNames } from '#/labels';
 import { publishedRecord, type SaveRecord } from '#/run-state';
 import type { PullRef, RunRecord } from '#/shared';
 import { publishReports } from './publish-reports.ts';
@@ -23,7 +24,19 @@ const text = (value: string | Error | undefined) =>
 // Lands a run that finished before a crash kept its batch from landing it.
 export const publishDone = async (
   { record, merge }: { record: RunRecord; merge: boolean },
-  { gh, git, secrets, save }: { gh: Exec; git: Exec; secrets: readonly string[]; save: SaveRecord },
+  {
+    gh,
+    git,
+    secrets,
+    labels,
+    save,
+  }: {
+    gh: Exec;
+    git: Exec;
+    secrets: readonly string[];
+    labels: LabelNames;
+    save: SaveRecord;
+  },
 ) => {
   const found = record.issue === null ? null : await existingPull({ gh, branch: record.branch });
   if (found !== null && found.state !== 'OPEN') {
@@ -46,6 +59,7 @@ export const publishDone = async (
     ],
     tools: { gh, git },
     secrets,
+    labels,
     merge,
   });
   await save(publishedRecord({ record, pr: report?.pr }));

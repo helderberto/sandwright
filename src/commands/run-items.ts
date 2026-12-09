@@ -57,6 +57,7 @@ const recordFlakies = ({
           dir: context.controlDir,
           repo: job.repo,
           gh: context.landing.tools.gh,
+          labels: context.landing.labels,
           run: { id: record.id, branch: job.branch, flaky },
         });
       } catch (error) {

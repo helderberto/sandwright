@@ -144,6 +144,7 @@ export const watchRuns = async ({
 }): Promise<readonly RunReport[]> => {
   const results = await watchIssues({
     gh: context.landing.tools.gh,
+    labels: watch.plan.labels,
     start: (pick) =>
       runIssue({ pick, watch, context }).catch((error: unknown) => {
         watch.warn(`Couldn't run #${pick.issue.number}: ${message(error)}`);

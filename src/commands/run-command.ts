@@ -1,4 +1,3 @@
-import { styleText } from 'node:util';
 import { agentNamed } from '#/agents';
 import { newBatch, trackBatch } from '#/batches';
 import { catchingUp, findStalePulls } from '#/catch-up';
@@ -6,12 +5,12 @@ import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '
 import { checkCopyPaths, findBriefs, loadConfig, resolveBudget, resolvePlan } from '#/config';
 import { batchStamp } from '#/job';
 import { createNotes } from '#/notes';
-import { keepAwakeFor, keepingAwake } from '#/keep-awake';
+import { keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
 import { queueSaver } from '#/queue';
 import { batchRunIdsSync, createSaveRecord, pruneRunRecords, readRunRecord } from '#/run-state';
-import { isHeadless } from '#/shared';
 import { createSandcastleAsker, createSandcastleUpdater } from '#/runners';
+import { awakeSetup } from './awake-setup.ts';
 import { agentPause, enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
 import { batchSummary } from './batch-summary.ts';
@@ -51,7 +50,8 @@ export const runBatch = async ({
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
   const tools = hostTools(plan.repo);
-  const runner = makeRunner({ secrets, machine: config.machine, tools, merge: plan.merge });
+  const { labels } = plan;
+  const runner = makeRunner({ secrets, machine: config.machine, tools, labels, merge: plan.merge });
   const stamp = batchStamp(new Date());
   enterSandboxEnv(plan);
   const controller = new AbortController();
@@ -60,7 +60,12 @@ export const runBatch = async ({
     await triagePass({
       setup: { plan, paths, asker: createSandcastleAsker(secrets), signal: controller.signal },
       tools: { ...tools, log: console.log },
-      options: { trustedAuthors: config.project.triage.trustedAuthors, dryRun: false, stamp },
+      options: {
+        trustedAuthors: config.project.triage.trustedAuthors,
+        labels,
+        dryRun: false,
+        stamp,
+      },
     });
   }
   const named = await namedIssues({ gh: tools.gh, cli });
@@ -70,12 +75,12 @@ export const runBatch = async ({
     deps: {
       planJobs: (input) => planJobs({ ...input, plan, stamp, paths, ...tools }),
       findStale: () => findStalePulls(tools),
-      checkReplies: checkReplies(tools.gh),
+      checkReplies: checkReplies({ gh: tools.gh, labels }),
       warn: console.warn,
     },
   });
   if (!cli.watch && jobs.length === 0) {
-    console.log('No open agent-ready issues with every blocker closed.');
+    console.log('No open ready issues with every blocker closed.');
     return 0;
   }
   const { signal, runs } = budgetClock({ signal: controller.signal, budgetMs: plan.budgetMs });
@@ -139,25 +144,19 @@ export const runBatch = async ({
   for (const { job, record } of items) {
     console.log(`start  ${job.branch}  id: ${record.id}  log: ${job.logPath}`);
   }
-  const awake = {
-    enabled: keepAwakeFor({ cli: cli.keepAwake, machine: config.machine.keepAwake }),
-    platform: process.platform,
-    headless: isHeadless({ platform: process.platform, env: process.env }),
-    pid: process.pid,
-    log: console.log,
-    warn: (message: string) => console.log(styleText('dim', message)),
-  };
+  const awake = awakeSetup({ cli: cli.keepAwake, machine: config.machine.keepAwake });
   const context = {
     runner: catchingUp({ runner, stale }),
     updater: createSandcastleUpdater(secrets),
     ...runs,
     save,
     controlDir: MACHINE_PATHS.controlDir,
-    landing: { tools, secrets: Object.values(secrets), merge: plan.merge },
+    landing: { tools, secrets: Object.values(secrets), labels, merge: plan.merge },
     slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
     landed: batch.landed,
     notes: createNotes({
       mode: config.project.notes,
+      labels,
       tools,
       secrets: Object.values(secrets),
       warn: console.warn,
@@ -184,8 +183,8 @@ export const runBatch = async ({
             warn: console.warn,
             onNextCheck: batch.nextCheck,
             onQueue: queueSaver({ dir: MACHINE_PATHS.queuesDir, repo: plan.repo }),
-            onCheck: checkReplies(tools.gh),
-            paused: projectHealth({ repo: plan.repo, gh: tools.gh }),
+            onCheck: checkReplies({ gh: tools.gh, labels }),
+            paused: projectHealth({ repo: plan.repo, gh: tools.gh, labels }),
           },
           context,
         })

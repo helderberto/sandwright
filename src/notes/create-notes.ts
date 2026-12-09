@@ -1,4 +1,4 @@
-import { BLOCKED_LABEL } from '#/issues';
+import { ensureLabel } from '#/labels';
 import { RUN_STATUS, type RunRecord } from '#/shared';
 import { cantGoOn } from './cant-go-on.ts';
 import { blockedComment } from './blocked-comment.ts';
@@ -17,7 +17,7 @@ const COMMIT_LIMIT = '20';
 // the Notes section of its pull request, and an evidence comment when it can't go on.
 // Comment ids and the last text sent live here, so an unchanged note costs no call.
 export const createNotes = (setup: NotesSetup) => {
-  const { mode, tools, secrets } = setup;
+  const { mode, tools, secrets, labels } = setup;
   const onIssue = mode === NOTES_MODE.issueAndPr;
   const commentIds = new Map<string, string>();
   const sent = new Map<string, string>();
@@ -115,18 +115,8 @@ export const createNotes = (setup: NotesSetup) => {
     if ((await findComment({ gh: tools.gh, at: { issue, marker } })) === null) {
       await postComment({ gh: tools.gh, at: { issue, body: blockedComment({ record, secrets }) } });
     }
-    // gh refuses a label the repo doesn't have. --force rewrites an existing one with the same values.
-    await tools.gh([
-      'label',
-      'create',
-      BLOCKED_LABEL,
-      '--force',
-      '--color',
-      'D93F0B',
-      '--description',
-      'A sandwright run waits for a reply',
-    ]);
-    await tools.gh(['issue', 'edit', String(issue), '--add-label', BLOCKED_LABEL]);
+    const label = await ensureLabel({ gh: tools.gh, names: labels, role: 'waiting' });
+    await tools.gh(['issue', 'edit', String(issue), '--add-label', label]);
   };
 
   return {

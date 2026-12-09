@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { buildJob } from './build-job.ts';
 
 describe('buildJob, the context limit', () => {
@@ -20,6 +21,7 @@ describe('buildJob, the context limit', () => {
     env: {},
     sandbox: 'seatbelt',
     failFirst: null,
+    labels: DEFAULT_LABEL_NAMES,
   } as const;
   const paths = {
     skillsDir: null,

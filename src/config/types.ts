@@ -1,3 +1,4 @@
+import type { LabelNames } from '#/labels';
 import type { NotesMode } from '#/notes';
 import type { RunDefaults } from '#/shared';
 
@@ -43,6 +44,8 @@ export interface ProjectConfig {
   readonly testCommand: string | null;
   // Where sandwright posts a run's notes: the issue and the pull request, the pull request only, or nowhere.
   readonly notes: NotesMode;
+  // The name each label role has in this repo.
+  readonly labels: LabelNames;
 }
 
 export interface TriageConfig {

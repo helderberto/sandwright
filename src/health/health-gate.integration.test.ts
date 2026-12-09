@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { join } from 'node:path';
 import type { Exec } from '#/exec';
 import { isProjectPaused, pauseProject, resumeProject } from '#/projects';
@@ -39,6 +40,7 @@ const setup = async ({ tempDir, errors }: { tempDir: string; errors: readonly st
     controlDir,
     runsDir,
     gh,
+    labels: DEFAULT_LABEL_NAMES,
     notify,
     warn: () => {},
     now: () => new Date('2026-12-05T11:00:00Z'),

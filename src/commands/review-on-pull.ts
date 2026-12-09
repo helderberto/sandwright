@@ -1,4 +1,5 @@
 import type { Exec } from '#/exec';
+import type { LabelNames } from '#/labels';
 import { postFindings, postReplies, publishRun } from '#/issues';
 import { checkBranch } from '#/merge';
 import { REVIEW_VERDICT, type Job, type PostReview, type PullRef } from '#/shared';
@@ -33,12 +34,14 @@ export const reviewOnPull =
     job,
     tools,
     secrets,
+    labels,
     merge,
     log,
   }: {
     job: Job;
     tools: { gh: Exec; git: Exec };
     secrets: readonly string[];
+    labels: LabelNames;
     merge: boolean;
     log: (text: string) => void;
   }): PostReview =>
@@ -59,6 +62,7 @@ export const reviewOnPull =
                   branch,
                   issue,
                   secrets,
+                  labels,
                   draft: true,
                   reviews: [],
                   ...(failFirst && { failFirst }),

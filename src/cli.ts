@@ -9,6 +9,7 @@ import {
   doctorCommand,
   HELP_ARGS,
   initCommand,
+  labelsCommand,
   mcpCommand,
   queueCommand,
   resolveCommand,
@@ -38,6 +39,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.init) {
     return initCommand();
+  }
+  if (command === COMMAND.labels) {
+    return labelsCommand(rest);
   }
   if (command === COMMAND.dashboard) {
     return dashboardCommand(rest);

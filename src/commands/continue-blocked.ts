@@ -1,6 +1,6 @@
 import { NOTE_CAP, type ActionResult, type StartedRun } from '#/actions';
 import type { Exec } from '#/exec';
-import { BLOCKED_LABEL } from '#/issues';
+import type { LabelNames } from '#/labels';
 import { findBlockedReply } from '#/notes';
 
 export interface ReplyNote {
@@ -28,11 +28,13 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 // The issues continued come back: a run started for one would race the continued one.
 export const continueBlocked = async ({
   gh,
+  labels,
   runs,
   log,
   warn,
 }: {
   gh: Exec;
+  labels: LabelNames;
   runs: BlockedRuns;
   log: (message: string) => void;
   warn: (message: string) => void;
@@ -42,7 +44,7 @@ export const continueBlocked = async ({
     if (found === null || (await runs.issueOf(found.runId)) !== issue) {
       return [];
     }
-    await gh(['issue', 'edit', String(issue), '--remove-label', BLOCKED_LABEL]);
+    await gh(['issue', 'edit', String(issue), '--remove-label', labels.waiting]);
     const result = await runs.resume({
       runId: found.runId,
       note: capped(found.reply.body),
@@ -68,7 +70,7 @@ export const continueBlocked = async ({
       '--json',
       'number,labels',
       '--jq',
-      `.[] | select(any(.labels[]; .name == "${BLOCKED_LABEL}")) | .number`,
+      `.[] | select(any(.labels[]; .name == "${labels.waiting}")) | .number`,
     ]);
     const issues = listed
       .split('\n')
