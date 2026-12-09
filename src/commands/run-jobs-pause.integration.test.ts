@@ -126,9 +126,12 @@ describe('runJobs at a plan limit', () => {
     tempDir,
   }) => {
     const limited = Promise.withResolvers<undefined>();
+    const quickStarted = Promise.withResolvers<undefined>();
     const { runner, calls } = scriptedRunner({
-      limited: limitOnce,
+      // A run that starts after the pause began counts as through it, and clears it.
+      limited: async (call, context) => (await quickStarted.promise, limitOnce(call, context)),
       quick: async () => {
+        quickStarted.resolve(undefined);
         await limited.promise;
         return { commits: 1, completed: true };
       },
@@ -155,9 +158,7 @@ describe('runJobs at a plan limit', () => {
     await expect(statuses(batch.done)).resolves.toEqual(['done', 'done', 'done']);
     expect(calls('limited')).toBe(2);
     expect(batch.last('limited')).toMatchObject({ resumesAt: null, passes: [{}, {}] });
-    const limitedJobs = runner.mock.calls
-      .map(([job]) => job)
-      .filter((job) => job.name === 'limited');
+    const limitedJobs = runner.mock.calls.map(([job]) => job).filter((j) => j.name === 'limited');
     expect(limitedJobs.map((job) => job.earlier?.ended)).toEqual([undefined, 'plan-limit']);
   });
 
