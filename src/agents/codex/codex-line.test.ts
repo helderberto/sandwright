@@ -1,4 +1,4 @@
-import { activityOf, contextSizeOf } from './codex-line.ts';
+import { activityOf, contextSizeOf, failureOf } from './codex-line.ts';
 
 const started = (item: object) => JSON.stringify({ type: 'item.started', item });
 const completed = (item: object) => JSON.stringify({ type: 'item.completed', item });
@@ -76,5 +76,28 @@ describe('contextSizeOf', () => {
   it('is null for any other line', () => {
     expect(contextSizeOf('{"type":"turn.started"}')).toBeNull();
     expect(contextSizeOf('nope')).toBeNull();
+  });
+});
+
+describe('failureOf', () => {
+  it("is Codex's message for a failed turn", () => {
+    const line = JSON.stringify({ type: 'turn.failed', error: { message: 'rate limited' } });
+
+    expect(failureOf(line)).toBe('rate limited');
+  });
+
+  it("is Codex's message for an error event", () => {
+    expect(failureOf(JSON.stringify({ type: 'error', message: 'stream broke' }))).toBe(
+      'stream broke',
+    );
+  });
+
+  it('says so when the event carries no message', () => {
+    expect(failureOf('{"type":"error"}')).toBe('Codex reported an error');
+  });
+
+  it('is null for any other line', () => {
+    expect(failureOf('{"type":"turn.started"}')).toBeNull();
+    expect(failureOf('nope')).toBeNull();
   });
 });

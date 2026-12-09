@@ -8,6 +8,6 @@ export const missingLabels = ({
   names: LabelNames;
   existing: readonly string[];
 }): readonly string[] =>
-  planLabels({ names, existing })
+  planLabels({ names, existing, extra: [] })
     .filter(({ kind }) => kind === 'create')
     .map(({ name }) => name);

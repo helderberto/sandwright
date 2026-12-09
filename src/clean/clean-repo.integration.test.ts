@@ -84,7 +84,7 @@ const branches = (repo: string) =>
 
 const worktreeList = (repo: string) => git(repo, ['worktree', 'list', '--porcelain']);
 
-const args = { branches: true, force: false, yes: false };
+const args = { branches: true, force: false, yes: false, prefix: 'sandwright/' };
 
 describe('cleanRepo', () => {
   it('only plans without --yes, and changes nothing', async ({ tempDir }) => {
@@ -147,6 +147,22 @@ describe('cleanRepo', () => {
     expect(existsSync(paths.live)).toBe(true);
     expect(branches(repo)).toContain('sandwright/live-1010');
     expect(branches(repo)).not.toContain('sandwright/dirty-1010');
+  });
+
+  it('cleans branches under the configured prefix and under one earlier runs used', async ({
+    tempDir,
+  }) => {
+    const { repo, runsDir } = await leftovers(tempDir);
+    git(repo, ['branch', 'ai/merged-1010']);
+    git(repo, ['branch', 'bot/merged-1010']);
+
+    const { plan } = await cleanRepo({ repo, runsDir, ...args, prefix: 'ai/' });
+
+    expect(plan.branches?.delete.map(({ name }) => name)).toEqual([
+      'ai/merged-1010',
+      'sandwright/clean-1010',
+      'sandwright/merged-1010',
+    ]);
   });
 
   it('leaves branches alone without --branches', async ({ tempDir }) => {

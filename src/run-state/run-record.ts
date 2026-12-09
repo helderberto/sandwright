@@ -22,6 +22,7 @@ type RecordedJob = Pick<
   | 'name'
   | 'repo'
   | 'branch'
+  | 'branchPrefix'
   | 'brief'
   | 'agent'
   | 'model'
@@ -66,6 +67,7 @@ export const queuedRecord = ({
   name: job.name,
   repo: job.repo,
   branch: job.branch,
+  ...(job.branchPrefix === undefined ? {} : { branchPrefix: job.branchPrefix }),
   brief: job.issue === null ? job.brief : '',
   agent: job.agent,
   model: job.model,

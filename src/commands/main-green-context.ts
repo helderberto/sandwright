@@ -5,6 +5,7 @@ import { revertRun } from '#/actions';
 import type { MachineConfig, ProjectConfig } from '#/config';
 import { createExec, type Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
+import { DEFAULT_SETTINGS } from '#/shared';
 import { fetchQueue, mergePullRequest } from '#/issues';
 import { createSandcastlePreflight } from '#/runners';
 import { actionDeps } from './action-deps.ts';
@@ -23,7 +24,7 @@ const revertAndMerge = async ({ runId, repo }: { runId: string; repo: string }) 
   if (!done.ok) {
     throw new Error(done.reason);
   }
-  await mergePullRequest({ gh, url: done.url });
+  await mergePullRequest({ gh, url: done.url, settings: DEFAULT_SETTINGS.merge });
   return done.url;
 };
 

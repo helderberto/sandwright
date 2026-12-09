@@ -1,7 +1,7 @@
 import { hostname, networkInterfaces } from 'node:os';
 import { readBatchQueues } from '#/batch-queue';
 import { readBatches } from '#/batches';
-import { loadMachineConfig, loadProjectConfig } from '#/config';
+import { loadConfig, loadMachineConfig, resolveSettings } from '#/config';
 import {
   dashboardUrls,
   DIST_DIR,
@@ -137,13 +137,19 @@ export const dashboardCommand = async (argv: string[]) => {
     readMachine,
     readReports: () => readReports(REPORTS_FILE),
     push: pushControl,
-    publishRun: async (record) =>
-      publishApproved(record, {
+    publishRun: async (record) => {
+      const { machine, project } = await loadConfig({
+        machinePath: MACHINE_PATHS.configFile,
+        repo: record.repo,
+      });
+      return publishApproved(record, {
         gh: createExec({ bin: 'gh', cwd: record.repo }),
         git: createHostGit(record.repo),
         secrets: machineSecrets([record.repo]),
-        labels: (await loadProjectConfig(record.repo)).labels,
-      }),
+        labels: project.labels,
+        settings: resolveSettings([machine.settings, project.settings]),
+      });
+    },
   });
   if (remoteSetup !== null) {
     console.log(`Dashboard (this machine): http://localhost:${dashboard.port}`);

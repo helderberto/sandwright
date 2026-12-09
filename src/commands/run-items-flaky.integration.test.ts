@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { readFlaky } from '#/flaky';
 import { createNotes } from '#/notes';
 import { queuedRecord } from '#/run-state';
-import { FLAKY_HOW, type Job } from '#/shared';
+import { FLAKY_HOW, type Job, DEFAULT_SETTINGS } from '#/shared';
 import { fakeExec, it } from '#/test-support';
 import { runItems } from './run-items.ts';
 
@@ -66,6 +66,7 @@ describe('runItems, flaky tests', () => {
           tools: { gh: fakeExec({}), git: fakeExec({}) },
           secrets: [],
           labels: DEFAULT_LABEL_NAMES,
+          settings: DEFAULT_SETTINGS,
           merge: false,
         },
         slots: { dir: join(tempDir, 'slots'), max: null },

@@ -1,3 +1,5 @@
+import { authStamp } from './auth-stamp.ts';
+import { sameLogin } from './same-login.ts';
 import { codex } from './codex.ts';
 
 describe('codex', () => {
@@ -35,6 +37,7 @@ describe('codex', () => {
       activity: null,
       contextSize: null,
       costUsd: null,
+      failure: null,
     });
   });
 
@@ -49,8 +52,20 @@ describe('codex', () => {
       activity: 'Running npm test',
       contextSize: null,
       costUsd: null,
+      failure: null,
     });
-    expect(codex.parseLine(turn)).toEqual({ activity: null, contextSize: 900, costUsd: null });
+    expect(codex.parseLine(turn)).toEqual({
+      activity: null,
+      contextSize: 900,
+      costUsd: null,
+      failure: null,
+    });
+  });
+
+  it('reports a failed turn', () => {
+    const failed = JSON.stringify({ type: 'turn.failed', error: { message: 'boom' } });
+
+    expect(codex.parseLine(failed).failure).toBe('boom');
   });
 
   it('leaves the model to its own config when none is set', () => {
@@ -61,7 +76,9 @@ describe('codex', () => {
   });
 
   it('logs in with the file codex login writes, named with the plan it carries', () => {
-    expect(codex.loginFiles).toEqual([{ path: '.codex/auth.json', name: 'ChatGPT plan login' }]);
+    expect(codex.loginFiles).toEqual([
+      { path: '.codex/auth.json', name: 'ChatGPT plan login', refreshedAt: authStamp, sameLogin },
+    ]);
     expect(codex.loginFix('~/env')).toContain('codex login --device-auth');
   });
 

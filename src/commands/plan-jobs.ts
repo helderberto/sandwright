@@ -16,7 +16,7 @@ import {
 import { buildJob } from '#/job';
 import { readBaseState } from '#/merge';
 import { earlierFrom } from '#/run-state';
-import type { Job, RunPlan, RunRecord, SetupPaths } from '#/shared';
+import { prefixesOf, type Job, type RunPlan, type RunRecord, type SetupPaths } from '#/shared';
 import { adoptBranch } from './adopt-branch.ts';
 import { keptRun } from './kept-branch.ts';
 
@@ -126,7 +126,18 @@ const pullsToAdopt = ({
   context: PlanContext;
   adoptAny: boolean;
   branch: string | null;
-}) => (branch === null ? fetchOpenPulls({ gh: context.gh, adoptAny }) : Promise.resolve([]));
+}) => {
+  if (branch !== null) {
+    return Promise.resolve([]);
+  }
+  return (context.records ?? (async () => []))().then((records) =>
+    fetchOpenPulls({
+      gh: context.gh,
+      adoptAny,
+      prefixes: prefixesOf({ current: context.plan.settings.branchPrefix, records }),
+    }),
+  );
+};
 
 const planFreshJobs = async (input: {
   issues: readonly number[] | null;

@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from '#/shared';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { ExecError } from '#/exec';
 import { adoptingGh, fakeExec, PULL_URL } from '#/test-support';
@@ -18,6 +19,7 @@ const plan = {
   reviewModel: null,
   failFirst: null,
   labels: DEFAULT_LABEL_NAMES,
+  settings: DEFAULT_SETTINGS,
   ...noCommands,
   copyToWorktree: [],
   env: {},
@@ -163,6 +165,7 @@ describe('planJobs adopting open pull requests', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: false,
     });
 

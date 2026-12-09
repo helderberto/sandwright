@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { setImmediate as tick } from 'node:timers/promises';
 import { createNotes } from '#/notes';
 import type { Runner, RunPlan } from '#/shared';
+import { DEFAULT_SETTINGS } from '#/shared';
 import { fakeExec, it } from '#/test-support';
 import type { RunContext } from './run-items.ts';
 import { watchProjects } from './watch-projects.ts';
@@ -41,6 +42,7 @@ const plan = (repo: string): RunPlan => ({
   reviewModel: null,
   failFirst: null,
   labels: DEFAULT_LABEL_NAMES,
+  settings: DEFAULT_SETTINGS,
   briefs: [],
   repo,
   setup: [],
@@ -78,6 +80,7 @@ const machine = ({ tempDir, runs }: { tempDir: string; runs: number }) => {
       tools: { gh: ghWith(number), git: fakeExec({}) },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: false,
     },
     slots: { dir: join(tempDir, 'slots'), max: 1, intervalMs: 5 },

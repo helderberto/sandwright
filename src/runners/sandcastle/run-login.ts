@@ -1,0 +1,67 @@
+import { rm } from 'node:fs/promises';
+import type { Agent } from '#/agents';
+import { loginHomeOf, stageLoginFiles, writeBackLoginFiles } from '#/host-setup';
+import type { SandboxSession } from '#/runners';
+import type { Job } from '#/shared';
+
+// Copies the agent's login files for this run alone. Without a host home, a run has none.
+const stageRunLogin = async ({ job, agent }: { job: Job; agent: Agent }) => {
+  if (job.loginHome !== undefined) {
+    await stageLoginFiles({
+      home: job.loginHome,
+      files: agent.loginFiles,
+      target: loginHomeOf(job),
+    });
+  }
+};
+
+// The staged login lives for this run alone, whichever way it ends.
+export const withRunLogin = async <T>({
+  job,
+  agent,
+  run,
+}: {
+  job: Job;
+  agent: Agent;
+  run: () => Promise<T>;
+}) => {
+  await stageRunLogin({ job, agent });
+  try {
+    return await run();
+  } finally {
+    await rm(loginHomeOf(job), { recursive: true, force: true });
+  }
+};
+
+// Any login file an agent can refresh may come back changed. The host keeps the newest.
+// A failure is logged and never fails the run, and never names a token.
+export const writeBackRunLogin = async ({
+  job,
+  agent,
+  session,
+  log,
+}: {
+  job: Job;
+  agent: Agent;
+  session: Pick<SandboxSession, 'exec'>;
+  log: (text: string) => Promise<void>;
+}) => {
+  if (job.loginHome === undefined) {
+    return;
+  }
+  try {
+    const written = await writeBackLoginFiles({
+      home: job.loginHome,
+      files: agent.loginFiles,
+      read: async (path) => {
+        const result = await session.exec(`cat "$HOME/${path}" 2>/dev/null`);
+        return result.exitCode === 0 ? result.stdout : null;
+      },
+    });
+    if (written.length > 0) {
+      await log(`\nsandwright: wrote back ${written.join(', ')}\n`);
+    }
+  } catch {
+    await log('\nsandwright: could not write back the login files\n');
+  }
+};

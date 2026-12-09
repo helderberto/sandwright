@@ -205,10 +205,16 @@ describe('parseRunArgs', () => {
     'refuses the branch name %s',
     (name) => {
       expect(() => parseRunArgs({ argv: ['a.md', '--branch', name], cwd: '/w' })).toThrow(
-        `Invalid branch "${name}": --branch takes a branch sandwright made, under sandwright/`,
+        `Invalid branch "${name}": --branch takes a branch sandwright made, under its branch prefix`,
       );
     },
   );
+
+  it('takes a branch under any prefix, which the run command checks against the config', () => {
+    expect(parseRunArgs({ argv: ['a.md', '--branch', 'ai/a-1'], cwd: '/w' })).toMatchObject({
+      branch: 'ai/a-1',
+    });
+  });
 
   it('refuses an issue run on the default branch', () => {
     expect(() => parseRunArgs({ argv: ['--issues', '5', '--branch', 'main'], cwd: '/w' })).toThrow(
