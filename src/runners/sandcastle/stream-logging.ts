@@ -1,6 +1,6 @@
 import type { AgentStreamEvent } from '@ai-hero/sandcastle';
 import type { Job, TrackActivity } from '#/shared';
-import { activityOf } from './agent-activity.ts';
+import { activityOf } from '#/agents';
 
 // Logs to the job's file. Each line the agent prints marks it active, and may name its latest step.
 export const streamLogging = ({

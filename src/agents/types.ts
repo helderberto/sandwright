@@ -1,0 +1,43 @@
+export type AgentEvent =
+  | {
+      readonly type: 'text';
+      readonly message: string;
+      readonly iteration: number;
+      readonly timestamp: Date;
+    }
+  | {
+      readonly type: 'toolCall';
+      readonly name: string;
+      readonly formattedArgs: string;
+      readonly iteration: number;
+      readonly timestamp: Date;
+    }
+  | {
+      readonly type: 'raw';
+      readonly line: string;
+      readonly iteration: number;
+      readonly timestamp: Date;
+    };
+
+export interface AgentSettings {
+  readonly extraArgs: readonly string[];
+  readonly config: Readonly<Record<string, unknown>>;
+}
+
+// What one line of an agent's output stream says. Null for what the line leaves out.
+export interface AgentLine {
+  readonly activity: string | null;
+  readonly contextSize: number | null;
+  readonly costUsd: number | null;
+}
+
+export interface Agent {
+  readonly name: string;
+  readonly headless: (input: { prompt: string; model: string; settings: AgentSettings }) => {
+    readonly command: string;
+    readonly stdin: string;
+  };
+  readonly parseLine: (line: string) => AgentLine;
+  // Whether the env holds what the agent needs to log in.
+  readonly hasLogin: (env: Readonly<Record<string, string | undefined>>) => boolean;
+}
