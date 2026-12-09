@@ -3,6 +3,7 @@ import type { ProfileSpec } from './seatbelt-types.ts';
 
 const spec = (over: Partial<ProfileSpec> = {}): ProfileSpec => ({
   writable: ['/w/a', '/r/.git/worktrees/a'],
+  writableFiles: [],
   readOnly: ['/opt/tools'],
   protectedPaths: ['/r/.git/worktrees/a/HEAD', '/w/a/.git'],
   machServices: [],
@@ -28,6 +29,24 @@ describe('buildProfile', () => {
     });
     expect(text).toContain('(allow file-write* (subpath (param "W0")))');
     expect(text).toContain('(allow file-read* (subpath (param "R0")))');
+  });
+
+  it('writes a single file and its .lock, never the folder around them', () => {
+    const { text, params } = buildProfile(spec({ writableFiles: ['/r/.git/refs/heads/a/b'] }));
+
+    expect(params.F0).toBe('/r/.git/refs/heads/a/b');
+    expect(params.L0).toBe('/r/.git/refs/heads/a/b.lock');
+    expect(text).toContain('(allow file-write* (literal (param "F0")) (literal (param "L0")))');
+    expect(text).not.toContain('/r/.git');
+  });
+
+  it('reads the few /etc files tools need, never the whole of it', () => {
+    const { text } = buildProfile(spec());
+
+    expect(text).toContain('(subpath "/private/etc/ssl")');
+    expect(text).toContain('(subpath "/private/etc/passwd")');
+    expect(text).not.toContain('(subpath "/private/etc")');
+    expect(text).not.toContain('(subpath "/etc")');
   });
 
   it('keeps a hostile folder name out of the rules', () => {

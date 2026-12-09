@@ -1,4 +1,5 @@
 import { buildArgs } from './build-args.ts';
+import type { StagedFolder } from './stage-files.ts';
 import type { RunSpec, SystemLayout } from './types.ts';
 
 const spec: RunSpec = {
@@ -13,19 +14,32 @@ const spec: RunSpec = {
   pathDirs: ['/opt/tool/bin'],
 };
 const layout: SystemLayout = {
-  dirs: ['/usr', '/etc'],
+  dirs: ['/usr'],
+  etc: ['/etc/ssl'],
   links: [{ path: '/bin', target: 'usr/bin' }],
   resolvConfTarget: null,
 };
 const box = { home: '/p/home', tmp: '/p/tmp', bin: '/p/bin' };
 
-const args = (overrides: Partial<RunSpec> = {}) =>
-  buildArgs({ spec: { ...spec, ...overrides }, layout, box, socket: null });
+const args = (overrides: Partial<RunSpec> = {}, staged: readonly StagedFolder[] = []) =>
+  buildArgs({ spec: { ...spec, ...overrides }, layout, box, socket: null, staged });
 
 const has = (list: readonly string[], ...run: string[]) =>
   list.some((_, index) => run.every((part, offset) => list[index + offset] === part));
 
 describe('buildArgs', () => {
+  it('binds a staged folder over its parent, after the read-only git folder', () => {
+    const list = args({ readOnly: ['/r/.git'] }, [
+      { dir: '/p/stage/0', parent: '/r/.git/refs/heads/sandwright' },
+    ]);
+
+    expect(has(list, '--bind', '/p/stage/0', '/r/.git/refs/heads/sandwright')).toBe(true);
+    expect(list.indexOf('/p/stage/0')).toBeGreaterThan(list.indexOf('/r/.git'));
+    expect(
+      has(list, '--bind', '/r/.git/refs/heads/sandwright', '/r/.git/refs/heads/sandwright'),
+    ).toBe(false);
+  });
+
   it('unshares everything, shares the network of a spec with no socket, and dies with the parent', () => {
     const list = args();
 
@@ -41,6 +55,8 @@ describe('buildArgs', () => {
     const list = args();
 
     expect(has(list, '--ro-bind', '/usr', '/usr')).toBe(true);
+    expect(has(list, '--ro-bind', '/etc/ssl', '/etc/ssl')).toBe(true);
+    expect(has(list, '--ro-bind', '/etc', '/etc')).toBe(false);
     expect(has(list, '--symlink', 'usr/bin', '/bin')).toBe(true);
     expect(has(list, '--proc', '/proc')).toBe(true);
     expect(has(list, '--dev', '/dev')).toBe(true);
@@ -101,10 +117,11 @@ describe('buildArgs, locked', () => {
     expect(locked).not.toContain('--share-net');
   });
 
-  it('binds the proxy socket folder read-only and starts the bridge before the command', () => {
+  it('binds only its own proxy socket, read-only, and starts the bridge before the command', () => {
     const script = locked[locked.indexOf('-c') + 1] ?? '';
 
-    expect(has(locked, '--ro-bind', '/p/net', '/p/net')).toBe(true);
+    expect(has(locked, '--ro-bind', socket, socket)).toBe(true);
+    expect(locked).not.toContain('/p/net');
     expect(script).toContain("node '/p/bin/net-bridge.cjs' 3128 '/p/net/proxy-0.sock'");
     expect(script.endsWith('exec "$@"')).toBe(true);
   });

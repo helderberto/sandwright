@@ -30,6 +30,7 @@ export const profileSpecOf = ({
   proxyPort: number | null;
 }): ProfileSpec => ({
   writable: [box.home, box.tmp, run.worktree, ...run.writable].map(real),
+  writableFiles: (run.writableFiles ?? []).map(real),
   readOnly: [...run.readOnly, box.bin, ...(developerDir === null ? [] : [developerDir])].map(real),
   protectedPaths: run.protectedPaths.map(real),
   machServices: [],

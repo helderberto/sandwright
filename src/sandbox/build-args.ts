@@ -1,4 +1,5 @@
 import { BRIDGE_FILE, BRIDGE_PORT } from './proxy/index.ts';
+import type { StagedFolder } from './stage-files.ts';
 import { systemArgs } from './system-args.ts';
 import type { RunSpec, SystemLayout } from './types.ts';
 import { writeArgs } from './write-args.ts';
@@ -31,11 +32,13 @@ export const buildArgs = ({
   layout,
   box,
   socket,
+  staged = [],
 }: {
   spec: RunSpec;
   layout: SystemLayout;
   box: Box;
   socket: string | null;
+  staged?: readonly StagedFolder[];
 }): readonly string[] => [
   '--unshare-all',
   ...(socket === null ? ['--share-net'] : []),
@@ -52,8 +55,9 @@ export const buildArgs = ({
   ...bind('--bind', box.home),
   ...bind('--bind', box.tmp),
   ...bind('--ro-bind', box.bin),
-  ...(socket === null ? [] : bind('--ro-bind', socket.slice(0, socket.lastIndexOf('/')))),
+  ...(socket === null ? [] : bind('--ro-bind', socket)),
   ...writeArgs(spec),
+  ...staged.flatMap(({ dir, parent }) => ['--bind', dir, parent]),
   '--chdir',
   spec.worktree,
   '--',

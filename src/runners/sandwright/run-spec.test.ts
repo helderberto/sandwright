@@ -14,6 +14,7 @@ const job = {
 const git = {
   readOnly: ['/r/.git'],
   writable: ['/r/.git/objects'],
+  writableFiles: ['/r/.git/refs/heads/b'],
   protectedPaths: ['/w/.git'],
 };
 
@@ -63,6 +64,7 @@ describe('baseSpec', () => {
     const built = spec();
 
     expect(built.writable).toEqual(['/r/.git/objects']);
+    expect(built.writableFiles).toEqual(['/r/.git/refs/heads/b']);
     expect(built.protectedPaths).toEqual(['/w/.git']);
     expect(built.pathDirs).toEqual(['/opt/node/bin']);
     expect(built.worktree).toBe('/w');

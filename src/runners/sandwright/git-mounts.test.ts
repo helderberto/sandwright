@@ -13,24 +13,22 @@ describe('gitMounts', () => {
     expect(mounts('sandwright/b').readOnly).toEqual(['/r/.git']);
   });
 
-  it("lets git write only objects, the branch's ref and reflog folders, and its own worktree folder", () => {
-    expect(mounts('sandwright/b').writable).toEqual([
-      '/r/.git/objects',
-      '/r/.git/refs/heads/sandwright',
-      '/r/.git/logs/refs/heads/sandwright',
-      '/r/.git/worktrees/b',
+  it('lets git write only objects and its own worktree folder as folders', () => {
+    expect(mounts('sandwright/b').writable).toEqual(['/r/.git/objects', '/r/.git/worktrees/b']);
+  });
+
+  it("lets git write the branch's own ref and reflog, and never a sibling's", () => {
+    expect(mounts('sandwright/b').writableFiles).toEqual([
+      '/r/.git/refs/heads/sandwright/b',
+      '/r/.git/logs/refs/heads/sandwright/b',
     ]);
   });
 
   it('keeps the other branches out of reach, so main stays put', () => {
-    const writable = mounts('sandwright/b').writable;
+    const { writable, writableFiles } = mounts('fix');
 
-    expect(writable).not.toContain('/r/.git/refs');
     expect(writable).not.toContain('/r/.git/refs/heads');
-  });
-
-  it('writes the heads folder itself for a branch with no slash', () => {
-    expect(mounts('fix').writable).toContain('/r/.git/refs/heads');
+    expect(writableFiles).toEqual(['/r/.git/refs/heads/fix', '/r/.git/logs/refs/heads/fix']);
   });
 
   it('protects the .git pointer and the worktree folder control files', () => {

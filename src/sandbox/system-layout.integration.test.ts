@@ -20,8 +20,22 @@ describe('probeSystem', () => {
 
     const layout = await probeSystem(tempDir);
 
-    expect(layout.dirs).toEqual(['/usr', '/etc']);
+    expect(layout.dirs).toEqual(['/usr']);
     expect(layout.links).toEqual([{ path: '/bin', target: 'usr/bin' }]);
+  });
+
+  it('binds only the allowed /etc entries the host has, never the whole folder', async ({
+    tempDir,
+  }) => {
+    await mkdir(join(tempDir, 'etc/ssl'), { recursive: true });
+    await writeFile(join(tempDir, 'etc/passwd'), 'root:x:0:0');
+    await writeFile(join(tempDir, 'etc/zzz-secret.env'), 'TOKEN=1');
+    await symlink('missing', join(tempDir, 'etc/localtime'));
+
+    const layout = await probeSystem(tempDir);
+
+    expect(layout.dirs).not.toContain('/etc');
+    expect(layout.etc).toEqual(['/etc/ssl', '/etc/passwd']);
   });
 
   it('skips what the host does not have', async ({ tempDir }) => {

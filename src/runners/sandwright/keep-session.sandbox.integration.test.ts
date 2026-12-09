@@ -12,8 +12,8 @@ const FAKE_CLAUDE = `#!/bin/sh
 cat > /dev/null
 dir="$HOME/.claude/projects/$(pwd | sed 's/[^a-zA-Z0-9]/-/g')"
 mkdir -p "$dir"
-echo '{"type":"user"}' > "$dir/sess-1.jsonl"
-echo '{"type":"result","session_id":"sess-1","usage":{"input_tokens":1,"output_tokens":1}}'
+echo '{"type":"user"}' > "$dir/sess-0001.jsonl"
+echo '{"type":"result","session_id":"sess-0001","usage":{"input_tokens":1,"output_tokens":1}}'
 `;
 
 describe.runIf(process.platform === 'linux' || process.platform === 'darwin')(
@@ -43,7 +43,7 @@ describe.runIf(process.platform === 'linux' || process.platform === 'darwin')(
       }
 
       const folder = worktreeOf(job).replaceAll(/[^a-zA-Z0-9]/g, '-');
-      expect(existsSync(join(home, '.claude', 'projects', folder, 'sess-1.jsonl'))).toBe(true);
+      expect(existsSync(join(home, '.claude', 'projects', folder, 'sess-0001.jsonl'))).toBe(true);
     });
   },
 );

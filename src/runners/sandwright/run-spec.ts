@@ -71,6 +71,7 @@ export const baseSpec = ({
     ...(job.checks.length === 0 ? [] : [STOP_HOOK_DIR]),
   ],
   writable: git.writable,
+  writableFiles: git.writableFiles,
   protectedPaths: git.protectedPaths,
   pathDirs: tools.pathDirs,
 });

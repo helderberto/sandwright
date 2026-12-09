@@ -106,6 +106,22 @@ describe.runIf(['linux', 'darwin'].includes(process.platform))('a locked box', (
     }
   });
 
+  it.runIf(process.platform === 'linux')(
+    "shows a command only its own proxy socket, not the other policies'",
+    async ({ tempDir }) => {
+      const { box, worktree } = await open(tempDir);
+      const net = join(dirname(box.tmp), 'net');
+      const other: Network = { mode: 'enforce', allow: ['other.example'] };
+      await box.run(specFor({ worktree, network: other, script: 'true' }));
+
+      const result = await box.run(
+        specFor({ worktree, network: ENFORCE, script: `ls '${net}'; echo done` }),
+      );
+
+      expect(result.stdout.split('\n').filter((line) => line.endsWith('.sock'))).toHaveLength(1);
+    },
+  );
+
   it('fails a host off the list at once, and reports it as a suggestion', async ({ tempDir }) => {
     const { box, worktree } = await open(tempDir);
     const started = Date.now();

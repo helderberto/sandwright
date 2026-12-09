@@ -1,6 +1,6 @@
-import { lstat, readlink, realpath } from 'node:fs/promises';
+import { lstat, readlink, realpath, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { SYSTEM_ENTRIES } from './constants.ts';
+import { ETC_ENTRIES, SYSTEM_ENTRIES } from './constants.ts';
 import type { SystemLayout } from './types.ts';
 
 type Entry =
@@ -28,6 +28,10 @@ const resolvConfTarget = async (root: string): Promise<string | null> => {
   return path.startsWith('/etc/') ? null : path;
 };
 
+// A symlink that dangles can't be bound, so only entries that resolve count.
+const etcEntry = async ({ root, path }: { root: string; path: string }) =>
+  (await stat(join(root, path)).catch(() => null)) === null ? [] : [path];
+
 // What the host's root looks like, so the sandbox's copy of it matches. `root` is for tests.
 export const probeSystem = async (root = '/'): Promise<SystemLayout> => {
   const entries = (await Promise.all(SYSTEM_ENTRIES.map((path) => entryOf({ root, path })))).filter(
@@ -38,6 +42,7 @@ export const probeSystem = async (root = '/'): Promise<SystemLayout> => {
     links: entries.flatMap((entry) =>
       entry.kind === 'link' ? [{ path: entry.path, target: entry.target }] : [],
     ),
+    etc: (await Promise.all(ETC_ENTRIES.map((path) => etcEntry({ root, path })))).flat(),
     resolvConfTarget: await resolvConfTarget(root),
   };
 };
