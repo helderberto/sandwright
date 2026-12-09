@@ -1,6 +1,6 @@
 import type { ShellDeps } from './shell-cache';
 
-// `npm run dashboard:build` writes this list. A screen loaded on demand must still open offline.
+// `pnpm dashboard:build` writes this list. A screen loaded on demand must still open offline.
 export const PRECACHE_FILE = 'precache.json';
 
 const readList = async ({ fetch }: ShellDeps, origin: string): Promise<readonly string[]> => {
