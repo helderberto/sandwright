@@ -9,6 +9,8 @@ export interface Pass {
   readonly proposal?: string | null;
   // Why the agent can't finish, from its <blocked> line. Absent or null when it isn't blocked.
   readonly blocked?: string | null;
+  // Criteria only a person can check, from the agent's <needs-you> block. Absent or empty when none.
+  readonly needsYou?: readonly string[];
   // The agent's context grew past the limit, so the pass ended for a fresh agent to carry on.
   readonly handoff?: boolean;
   // The agent's last context size in tokens. Absent or null when it reports none.

@@ -110,6 +110,8 @@ export interface Outcome {
   readonly failFirst?: FailFirstResult;
   // What the agent said it needs to finish, when it stopped as blocked. Agent text: untrusted.
   readonly blocked?: string;
+  // Criteria only a person can check. The run still finishes done; a follow-up issue lists them.
+  readonly needsYou?: readonly string[];
 }
 
 // The agent vendor's plan limit stopped a pass. resetAt is null when the agent gave no time.
@@ -228,6 +230,9 @@ export interface RunRecord {
   // A change to a guarded path the reviewer approved, for a person to apply. Agent text: untrusted.
   // Null without one, and in records written before proposals were.
   readonly proposal: string | null;
+  // Criteria only a person can check. The run is done; a follow-up issue holds them.
+  // Agent text: untrusted. Empty without any, and in records written before.
+  readonly needsYou: readonly string[];
   // The fail-first step's last result. Null when it was skipped, and in records written before it.
   readonly failFirst: FailFirstResult | null;
   // The latest handoff note, and the check that failed the latest pass. Agent text: untrusted.

@@ -205,6 +205,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     reviews: parseReviews(value.reviews),
     reviewModel: stringOrNull(value.reviewModel),
     proposal: stringOrNull(value.proposal),
+    needsYou: Array.isArray(value.needsYou) ? value.needsYou.filter(isString) : [],
     failFirst: parseFailFirst(value.failFirst),
     handoff: parseHandoff(value.handoff),
     note: parseNote(value.note),

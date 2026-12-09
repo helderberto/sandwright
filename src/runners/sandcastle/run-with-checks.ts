@@ -55,6 +55,7 @@ export const runWithChecks = ({
     usage,
     reviews,
     proposal,
+    needsYou = [],
   }: {
     reason: PassReason;
     prompt: string;
@@ -64,6 +65,7 @@ export const runWithChecks = ({
     usage: Usage | undefined;
     reviews: readonly Review[];
     proposal: string | null;
+    needsYou?: readonly string[];
   }): Promise<Outcome> => {
     const prompt = asked(unasked);
     const result = await trackPass({ reason, prompt }, () =>
@@ -87,6 +89,7 @@ export const runWithChecks = ({
       ...reviewed(reviews),
     };
     const latest = result.proposal ?? proposal;
+    const listed = result.needsYou?.length ? result.needsYou : needsYou;
     const remaining = left - result.iterations;
     if (typeof result.blocked === 'string') {
       await end({ ended: PASS_END.blocked });
@@ -105,6 +108,7 @@ export const runWithChecks = ({
         ...counted,
         reviews,
         proposal: latest,
+        needsYou: listed,
       });
     }
     if (!result.completed) {
@@ -136,11 +140,12 @@ export const runWithChecks = ({
         ...counted,
         reviews,
         proposal: latest,
+        needsYou: listed,
       });
     }
     if (!run.review) {
       await session.dropNote();
-      return { ...total, completed: true };
+      return { ...total, ...(listed.length > 0 && { needsYou: listed }), completed: true };
     }
     const review = await trackReview(async () => parseReview(await session.review(latest)));
     const rounds = [...reviews, review];
@@ -148,6 +153,7 @@ export const runWithChecks = ({
       await session.dropNote();
       return {
         ...total,
+        ...(listed.length > 0 && { needsYou: listed }),
         completed: true,
         reviews: rounds,
         ...(latest === null ? {} : { proposal: latest }),
@@ -166,6 +172,7 @@ export const runWithChecks = ({
       ...counted,
       reviews: rounds,
       proposal: latest,
+      needsYou: listed,
     });
   };
   const findings = run.findings ?? [];
