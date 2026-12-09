@@ -11,6 +11,7 @@ import type { ThemePreference } from '@/lib/theme';
 
 import { ConnectionIndicator } from './connection-indicator';
 import { InstallItems } from './install-items';
+import { MachineBadge } from './machine-badge';
 import { NotifyMenu } from './notify-menu';
 import { PageSizeItems } from './page-size-items';
 import { ThemeToggle } from './theme-toggle';
@@ -21,6 +22,7 @@ export const Header = ({
   theme,
   pageSize,
   install,
+  machineName,
 }: {
   readonly connection: Connection;
   readonly notifications: NotificationSettings;
@@ -30,6 +32,7 @@ export const Header = ({
   };
   readonly pageSize: PageSizeSetting;
   readonly install: InstallPrompt;
+  readonly machineName?: string;
 }) => (
   <header className="sticky top-0 z-40 bg-shell text-shell-foreground">
     <div className="mx-auto flex h-14 max-w-[120rem] items-center gap-3 px-4 sm:px-6">
@@ -45,6 +48,7 @@ export const Header = ({
       </a>
       <span className="hidden text-sm text-shell-muted sm:inline">Runs</span>
       <div className="ml-auto flex items-center gap-1.5">
+        <MachineBadge name={machineName} />
         <ConnectionIndicator connection={connection} />
         <NotifyMenu settings={notifications} />
         <ThemeToggle preference={theme.preference} setPreference={theme.setPreference}>

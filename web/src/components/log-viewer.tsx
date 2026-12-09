@@ -7,9 +7,12 @@ import type { RunLog } from '@/hooks/use-run-log';
 import { logSteps } from '#/run-view';
 import { worktreePath } from '#/run-view';
 import { isActive } from '#/run-view';
+import { filterByLevel, type LevelFilter } from '@/lib/log-level';
 import type { RunRecord } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 import { LogStepsView } from './log-steps-view';
+import { LogTools } from './log-tools';
 
 const NEAR_BOTTOM_PX = 24;
 
@@ -29,22 +32,33 @@ export const LogViewer = ({
   const { lines, failed } = log;
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [raw, setRaw] = useState(false);
+  const [wrap, setWrap] = useState(false);
+  const [level, setLevel] = useState<LevelFilter>('all');
   const worktree = worktreePath(run);
-  const steps = useMemo(
-    () => (lines === null ? [] : logSteps({ lines, worktree })),
-    [lines, worktree],
+  const shown = useMemo(
+    () => (lines === null ? null : filterByLevel({ lines, level })),
+    [lines, level],
   );
-
-  useEffect(() => {
+  const steps = useMemo(
+    () => (shown === null ? [] : logSteps({ lines: shown, worktree })),
+    [shown, worktree],
+  );
+  const scrollToEnd = () => {
     const element = scrollerRef.current;
-    if (follow && element !== null) {
+    if (element !== null) {
       element.scrollTo({ top: element.scrollHeight });
     }
-  }, [follow, lines, raw]);
+  };
+
+  useEffect(() => {
+    if (follow) {
+      scrollToEnd();
+    }
+  }, [follow, shown, raw]);
 
   return (
     <section aria-label="Log" className="flex min-h-80 flex-1 flex-col">
-      <div className="flex items-center justify-between gap-3 pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-2">
         <h3 className="text-sm font-semibold">
           Log
           {lines === null || lines.length === 0 ? null : (
@@ -80,12 +94,28 @@ export const LogViewer = ({
           )}
         </div>
       </div>
+      <div className="pb-2">
+        <LogTools
+          level={level}
+          onLevelChange={setLevel}
+          wrap={wrap}
+          onWrapChange={setWrap}
+          text={(shown ?? []).join('\n')}
+          onLatest={() => {
+            scrollToEnd();
+            onFollowChange(true);
+          }}
+        />
+      </div>
       <div
         ref={scrollerRef}
         tabIndex={0}
         role="log"
         aria-live={live && follow ? 'polite' : 'off'}
-        className="min-h-0 flex-1 overflow-auto rounded-lg bg-[#1e1a17] p-3 font-mono text-[0.75rem] leading-[1.6] text-[#e9e1d6] dark:bg-[#14110f]"
+        className={cn(
+          'min-h-0 flex-1 overflow-auto rounded-lg bg-[#1e1a17] p-3 font-mono text-[0.75rem] leading-[1.6] text-[#e9e1d6] dark:bg-[#14110f]',
+          wrap ? 'wrap-lines' : '[&_*]:break-normal [&_*]:whitespace-pre!',
+        )}
         onScroll={(event) => {
           const element = event.currentTarget;
           const atBottom =
@@ -111,7 +141,7 @@ export const LogViewer = ({
           </p>
         ) : null}
         {lines !== null && raw ? (
-          <pre className="break-words whitespace-pre-wrap">{lines.join('\n')}</pre>
+          <pre className="break-words whitespace-pre-wrap">{(shown ?? []).join('\n')}</pre>
         ) : null}
         {lines !== null && !raw ? <LogStepsView steps={steps} /> : null}
       </div>

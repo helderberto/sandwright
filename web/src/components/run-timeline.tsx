@@ -1,6 +1,9 @@
 import { formatDuration } from '#/run-view';
 import { PHASE_LABELS } from '#/run-view';
+import { timeZoneFor } from '@/lib/display';
 import type { RunRecord } from '@/lib/types';
+
+import { useDisplay } from './display-context';
 
 // Each phase lasts until the next begins. The last runs until the run ends, or until now.
 const phaseEnd = ({ run, index, now }: { run: RunRecord; index: number; now: number }) => {
@@ -12,6 +15,8 @@ const phaseEnd = ({ run, index, now }: { run: RunRecord; index: number; now: num
 };
 
 export const RunTimeline = ({ run, now }: { readonly run: RunRecord; readonly now: number }) => {
+  const { utc } = useDisplay();
+  const timeZone = timeZoneFor(utc);
   if (run.timeline.length === 0) {
     return null;
   }
@@ -26,7 +31,7 @@ export const RunTimeline = ({ run, now }: { readonly run: RunRecord; readonly no
             <span className="font-medium">{PHASE_LABELS[entry.phase]}</span>
             <time
               dateTime={entry.since}
-              title={new Date(entry.since).toLocaleTimeString()}
+              title={new Date(entry.since).toLocaleTimeString([], { timeZone })}
               className="ml-auto text-muted-foreground tabular-nums"
             >
               {formatDuration(phaseEnd({ run, index, now }) - Date.parse(entry.since))}

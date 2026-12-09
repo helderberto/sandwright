@@ -1,8 +1,19 @@
-import { DEFAULT_DISPLAY, formatTime, parseDisplay, serializeDisplay } from './display';
+import {
+  DEFAULT_DISPLAY,
+  formatStamp,
+  formatTime,
+  parseDisplay,
+  serializeDisplay,
+} from './display';
 
 describe('parseDisplay', () => {
   it('reads back what was serialized', () => {
-    const display = { density: 'compact', times: 'absolute', collapseFinished: true } as const;
+    const display = {
+      density: 'compact',
+      times: 'absolute',
+      collapseFinished: true,
+      utc: true,
+    } as const;
 
     expect(parseDisplay(serializeDisplay(display))).toEqual(display);
   });
@@ -30,5 +41,15 @@ describe('formatTime', () => {
     expect(formatTime({ iso, now, times: 'absolute' })).toBe(
       new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }),
     );
+  });
+
+  it('gives the date and time in UTC when asked', () => {
+    expect(formatTime({ iso, now, times: 'absolute', utc: true })).toBe('Dec 7, 2026, 10:00 AM');
+  });
+});
+
+describe('formatStamp', () => {
+  it('reads the same in UTC whatever the browser zone', () => {
+    expect(formatStamp({ iso: '2026-12-07T23:30:05.000Z', utc: true })).toBe('Dec 7, 23:30:05');
   });
 });

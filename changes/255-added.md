@@ -1,0 +1,1 @@
+The dashboard shows number tiles (running now, runs started, need attention, success rate, first-try rate), a Duration column beside Started, log tools (level filter, Wrap, Copy, Download, Latest), a UTC switch in Display settings, a machine badge in the header, and a full page per run at `/runs/<id>`. `machineName` in the machine config names the machine.

@@ -39,7 +39,8 @@ const ColumnHeads = ({ showModel }: { readonly showModel: boolean }) => (
     <span>Run</span>
     <span>Status</span>
     {showModel ? <span>Agent</span> : null}
-    <span className="text-right">Time</span>
+    <span>Started</span>
+    <span className="text-right">Duration</span>
     <span className="text-right">Commits</span>
     <span className="text-center">PR</span>
     <span />

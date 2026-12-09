@@ -52,6 +52,7 @@ describe('machineState', () => {
     const defaults = { parallel: 3, model: 'claude-opus-5-5' };
     expect(
       machineState({
+        machineName: 'laptop',
         maxAgents: 4,
         defaults,
         batches: [watch()],
@@ -61,6 +62,7 @@ describe('machineState', () => {
         batchQueues: [batchQueue],
       }),
     ).toEqual({
+      machineName: 'laptop',
       maxAgents: 4,
       defaults,
       watches: [
