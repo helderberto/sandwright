@@ -1,0 +1,25 @@
+import type { FailFirstResult } from './fail-first-types.ts';
+import type { FlakyTest } from './flaky-types.ts';
+import type { Review } from './review-types.ts';
+import type { Usage } from './types.ts';
+
+export interface Outcome {
+  readonly commits: number;
+  // Tokens the agent reported over its passes, when it reports any.
+  readonly usage?: Usage;
+  readonly completed: boolean;
+  // The check still failing when an agent that said it was done ran out of passes.
+  readonly failedCheck?: string;
+  // Each review round, in order, when the run was reviewed.
+  readonly reviews?: readonly Review[];
+  // The reviewer still asked for changes when its rounds or the passes ran out.
+  readonly reviewNotPassed?: boolean;
+  // A change to a guarded path the reviewer approved, for a person to apply. Holds the run unpublished.
+  readonly proposal?: string;
+  // The fail-first step's last result. Absent when the step was skipped.
+  readonly failFirst?: FailFirstResult;
+  // Test files the branch didn't touch that failed a check and then passed alone or failed on base.
+  readonly flaky?: readonly FlakyTest[];
+  // What the agent said it needs to finish, when it stopped as blocked. Agent text: untrusted.
+  readonly blocked?: string;
+}

@@ -2,7 +2,9 @@ import type { FailFirst } from '#/shared';
 import type { TestOnBase } from './types.ts';
 
 // Runs a command in the run's worktree, as the sandbox does.
-type Shell = (command: string) => Promise<{ exitCode: number; stdout: string; stderr: string }>;
+export type Shell = (
+  command: string,
+) => Promise<{ exitCode: number; stdout: string; stderr: string }>;
 
 // Writes each command and its output to the run's log.
 const logged =
@@ -34,10 +36,33 @@ const baseWorktree = async ({ exec, run, files }: { exec: Shell; run: Run; files
   return dir;
 };
 
-interface Run {
+export interface Run {
   readonly base: string;
   readonly failFirst: FailFirst;
 }
+
+// Each file run alone on the base commit's code, with the file itself over it.
+export const filesOnBase = async ({
+  exec,
+  run,
+  files,
+}: {
+  exec: Shell;
+  run: Run;
+  files: string[];
+}): Promise<readonly TestOnBase[]> => {
+  const dir = await baseWorktree({ exec, run, files });
+  try {
+    return await files.reduce<Promise<readonly TestOnBase[]>>(async (previous, file) => {
+      const done = await previous;
+      const command = run.failFirst.testCommand.replaceAll('{files}', quote(file));
+      const { exitCode } = await exec(`cd ${quote(dir)} && ${command}`);
+      return [...done, { file, failed: exitCode !== 0 }];
+    }, Promise.resolve([]));
+  } finally {
+    await exec(`git worktree remove --force ${quote(dir)}`);
+  }
+};
 
 // Each test file the run added or changed, run alone on the base commit's code.
 export const testsOnBase = async ({
@@ -50,18 +75,5 @@ export const testsOnBase = async ({
 }): Promise<readonly TestOnBase[]> => {
   const exec = logged(shell);
   const files = await changedTests({ exec, run });
-  if (files.length === 0) {
-    return [];
-  }
-  const dir = await baseWorktree({ exec, run, files });
-  try {
-    return await files.reduce<Promise<readonly TestOnBase[]>>(async (previous, file) => {
-      const done = await previous;
-      const command = run.failFirst.testCommand.replaceAll('{files}', quote(file));
-      const { exitCode } = await exec(`cd ${quote(dir)} && ${command}`);
-      return [...done, { file, failed: exitCode !== 0 }];
-    }, Promise.resolve([]));
-  } finally {
-    await exec(`git worktree remove --force ${quote(dir)}`);
-  }
+  return files.length === 0 ? [] : filesOnBase({ exec, run, files });
 };

@@ -1,5 +1,5 @@
 import type { RUN_ORIGIN, RUN_PHASE, RUN_STATUS, SANDBOX } from './constants.ts';
-import type { Review, ReviewFinding, RunReview } from './review-types.ts';
+import type { ReviewFinding, RunReview } from './review-types.ts';
 import type { RunBudget } from './cause-types.ts';
 import type { RunWait } from './wait-types.ts';
 import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
@@ -116,25 +116,6 @@ export interface Job {
 export interface Usage {
   readonly inputTokens: number;
   readonly outputTokens: number;
-}
-
-export interface Outcome {
-  readonly commits: number;
-  // Tokens the agent reported over its passes, when it reports any.
-  readonly usage?: Usage;
-  readonly completed: boolean;
-  // The check still failing when an agent that said it was done ran out of passes.
-  readonly failedCheck?: string;
-  // Each review round, in order, when the run was reviewed.
-  readonly reviews?: readonly Review[];
-  // The reviewer still asked for changes when its rounds or the passes ran out.
-  readonly reviewNotPassed?: boolean;
-  // A change to a guarded path the reviewer approved, for a person to apply. Holds the run unpublished.
-  readonly proposal?: string;
-  // The fail-first step's last result. Absent when the step was skipped.
-  readonly failFirst?: FailFirstResult;
-  // What the agent said it needs to finish, when it stopped as blocked. Agent text: untrusted.
-  readonly blocked?: string;
 }
 
 // The agent vendor's plan limit stopped a pass. resetAt is null when the agent gave no time.
