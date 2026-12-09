@@ -6,7 +6,7 @@ import { newBatch, readBatch, trackBatch, writeBatchSync } from '#/batches';
 import { resumeBatches } from '#/resume';
 import { createSaveRecord, queuedRecord, writeRunRecord } from '#/run-state';
 import type { Job, Outcome } from '#/shared';
-import { fakeExec, it, runRecord } from '#/test-support';
+import { fakeExec, it, runRecord, testLanding } from '#/test-support';
 import { runItems } from './run-items.ts';
 
 // No process has this pid: the batch's process was killed.
@@ -103,12 +103,7 @@ const killedBatch = async (tempDir: string) => {
       signal: controller.signal,
       save,
       controlDir: dirs.controlDir,
-      landing: {
-        tools: { gh: fakeExec({}), git: fakeExec({}) },
-        secrets: [],
-        labels: DEFAULT_LABEL_NAMES,
-        merge: false,
-      },
+      landing: testLanding({ tools: { gh: fakeExec({}), git: fakeExec({}) }, merge: false }),
       slots: { dir: dirs.slotsDir, max: null },
       landed: batch.landed,
       notes: createNotes({

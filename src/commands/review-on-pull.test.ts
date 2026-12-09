@@ -1,6 +1,7 @@
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import type { Job, PostedReview, Review } from '#/shared';
+import { DEFAULT_SETTINGS } from '#/shared';
 import { reviewOnPull } from './review-on-pull.ts';
 
 const BRANCH = 'sandwright/9-sort';
@@ -63,6 +64,7 @@ describe('reviewOnPull', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
       log,
     });
@@ -82,6 +84,7 @@ describe('reviewOnPull', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
       log,
     });
@@ -109,6 +112,7 @@ describe('reviewOnPull', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
       log,
     });
@@ -125,6 +129,7 @@ describe('reviewOnPull', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: false,
       log,
     });
@@ -141,6 +146,7 @@ describe('reviewOnPull', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
       log,
     });
@@ -159,6 +165,7 @@ describe('reviewOnPull', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
       log,
     });
@@ -175,6 +182,7 @@ describe('reviewOnPull', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
       log,
     });
@@ -197,6 +205,7 @@ describe('reviewOnPull', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
       log,
     });

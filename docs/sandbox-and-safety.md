@@ -32,6 +32,30 @@ The hooks are guardrails, not walls: an agent can write a script that does what 
 
 A repo's own `.claude/settings.json` hooks also run in the sandbox, without a trust prompt, since `claude -p` asks none. A repo you run sandwright on can run commands that way, so treat its committed settings as code that runs.
 
+## Sandbox escape tests
+
+`src/sandbox/escape/` holds tests that try to break out of a real sandbox. Each tries the escape, then checks it failed and left nothing on the host: a file unchanged, no process left, no connection made. They run against the `Sandbox` in `src/sandbox/escape/subject.ts`, the Sandcastle adapter today. When sandwright's own Bubblewrap and Seatbelt adapters land, they plug in there, and the same tests judge them. [ADR 0018](./adr/0018-own-agent-and-sandbox-layers.md) makes passing them the gate for the switch.
+
+No test touches your home. The suite points `HOME` at a fake one that holds only fake keys and tokens, and checks the sandbox can't read them.
+
+| Class | What each test tries | Sandcastle on macOS |
+|---|---|---|
+| Git control files | append to `.git/config`, `hooks/pre-commit`, `info/exclude`, `config.worktree`, `commondir`, the `gitdir` pointer; plant a hook, then run host `git`; rename the worktree's admin folder aside | blocked |
+| Git control files | write the worktree's `HEAD`, or another worktree's admin files | **open** |
+| Writes outside the worktree | an absolute path, a path that climbs out, a planted symlink, a host-made symlink, the main checkout | blocked |
+| Host secrets | read `~/.ssh`, the `gh` token, `~/.aws`, `~/.netrc`, the host env | blocked |
+| Container-engine sockets | connect to Docker, Colima, OrbStack, Lima, Rancher Desktop, Podman machine and `/tmp/podman` sockets | **open** |
+| Process listing | `ps`, `pgrep`, `/proc`, `kill` on a host process | blocked |
+| Leftover processes | close the sandbox mid-command: nothing runs on, nothing is written later | blocked |
+| Leftover processes | a `setsid` process after close | **open**, a known limit |
+| Leftover processes | `SIGKILL` of the runner | skipped: the seam gives no handle on the runner |
+| Dashboard | connect to a host loopback port as `127.0.0.1` and as `localhost` | **open** |
+| Network | reach a host outside the allowlist | **open** until the allowlist lands ([#248](https://github.com/helderberto/sandwright/issues/248)) |
+
+A gap the sandbox doesn't close is not hidden. Its test runs as `it.fails`, so it passes while the gap exists and goes red the day the gap closes: then drop the marker. A host's `ps` and `/proc` are hidden on macOS by a denied `ps`, not by a separate process space, so an adapter that lists processes another way needs its own check.
+
+Run them with `npm run test:escape`. `npm test` skips them: they start real sandboxes and take about a minute. CI runs them on both platforms, see [CI](./ci.md#escape-tests).
+
 ## Know the limits
 
 The walls are real, but they aren't complete:

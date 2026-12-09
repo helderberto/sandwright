@@ -10,6 +10,7 @@ import type {
 import type { ReviewFinding, RunReview } from './review-types.ts';
 import type { RunBudget } from './cause-types.ts';
 import type { RunWait } from './wait-types.ts';
+import type { Settings } from './settings.ts';
 import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 import type { ContextLimit, RunPass } from './pass-types.ts';
 import type { Earlier, RunHandoff, RunNote } from './handoff-types.ts';
@@ -49,6 +50,8 @@ export interface RunPlan extends RunDefaults {
   readonly failFirst: FailFirst | null;
   // The name each label role has in the repo.
   readonly labels: LabelNames;
+  // Branch prefix, pull request and merge style, and extra labels.
+  readonly settings: Settings;
 }
 
 export interface IssueRef {
@@ -85,6 +88,8 @@ export interface Job {
   readonly env: Readonly<Record<string, string>>;
   readonly sandbox: SandboxKind;
   readonly promptArgs: Readonly<Record<string, string>>;
+  // What branchPrefix was when the run was planned. Absent counts as the default.
+  readonly branchPrefix?: string;
   readonly issue: IssueRef | null;
   // The open pull request it adopted, whose branch it works on, or null for a fresh branch.
   readonly pull: PullRef | null;
@@ -180,6 +185,8 @@ export interface RunRecord {
   readonly name: string;
   readonly repo: string;
   readonly branch: string;
+  // The branchPrefix the run was made under. Absent in records from before the setting: the default.
+  readonly branchPrefix?: string;
   readonly brief: string;
   readonly agent: AgentName | null;
   readonly model: string;

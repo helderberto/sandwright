@@ -47,3 +47,5 @@ export type {
   SandboxSession,
   SandboxSpec,
 } from './sandbox-types.ts';
+
+export { sandcastleSandbox } from './sandcastle/index.ts';

@@ -1,6 +1,6 @@
 import type { Agent } from '#/agents';
 import { authStamp } from './auth-stamp.ts';
-import { activityOf, contextSizeOf } from './codex-line.ts';
+import { activityOf, contextSizeOf, failureOf } from './codex-line.ts';
 
 const LOGIN_KEYS = ['OPENAI_API_KEY'] as const;
 
@@ -20,6 +20,7 @@ export const codex: Agent = {
     activity: activityOf(line),
     contextSize: contextSizeOf(line),
     costUsd: null,
+    failure: failureOf(line),
   }),
   // Sandcastle reports no Codex session id yet, so a pass has none to keep.
   keepSession: async () => {},

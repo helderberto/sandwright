@@ -1,6 +1,7 @@
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import type { Asker, RunPlan, SetupPaths } from '#/shared';
+import { DEFAULT_SETTINGS } from '#/shared';
 import { triagePass } from './triage-pass.ts';
 
 const plan: RunPlan = {
@@ -15,6 +16,7 @@ const plan: RunPlan = {
   reviewModel: null,
   failFirst: null,
   labels: DEFAULT_LABEL_NAMES,
+  settings: DEFAULT_SETTINGS,
   briefs: [],
   repo: '/w/repo',
   setup: ['npm ci'],

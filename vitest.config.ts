@@ -23,8 +23,18 @@ export default mergeConfig(
           test: {
             name: 'integration',
             include: ['src/**/*.integration.test.ts', 'scripts/**/*.integration.test.ts'],
+            exclude: ['src/sandbox/escape/**'],
             testTimeout: 30_000,
             hookTimeout: 30_000,
+          },
+        },
+        {
+          extends: true,
+          test: {
+            name: 'escape',
+            include: ['src/sandbox/escape/**/*.integration.test.ts'],
+            testTimeout: 60_000,
+            hookTimeout: 60_000,
           },
         },
         {

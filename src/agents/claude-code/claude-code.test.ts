@@ -38,11 +38,13 @@ describe('claudeCode', () => {
       activity: 'Running npm test',
       contextSize: 10,
       costUsd: null,
+      failure: null,
     });
     expect(claudeCode.parseLine(result)).toEqual({
       activity: null,
       contextSize: null,
       costUsd: 0.5,
+      failure: null,
     });
   });
 

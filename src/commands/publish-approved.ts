@@ -1,6 +1,6 @@
 import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
-import type { RunRecord } from '#/shared';
+import type { RunRecord, Settings } from '#/shared';
 import { publishReports } from './publish-reports.ts';
 
 // Opens the pull request of a run you approved over its reviewer. It merges nothing.
@@ -11,7 +11,14 @@ export const publishApproved = async (
     git,
     secrets,
     labels,
-  }: { gh: Exec; git: Exec; secrets: readonly string[]; labels: LabelNames },
+    settings,
+  }: {
+    gh: Exec;
+    git: Exec;
+    secrets: readonly string[];
+    labels: LabelNames;
+    settings: Settings;
+  },
 ): Promise<string> => {
   const [report] = await publishReports({
     reports: [
@@ -23,6 +30,7 @@ export const publishApproved = async (
     tools: { gh, git },
     secrets,
     labels,
+    settings,
     merge: false,
   });
   if (report?.pr instanceof Error) {

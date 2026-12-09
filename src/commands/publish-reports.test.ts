@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from '#/shared';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { ExecError } from '#/exec';
 import { publishReports } from './publish-reports.ts';
@@ -26,6 +27,7 @@ describe('publishReports', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
     });
 
@@ -35,6 +37,7 @@ describe('publishReports', () => {
       'pr comment',
       'issue edit',
       'pr merge',
+      'api -X',
     ]);
   });
 
@@ -58,6 +61,7 @@ describe('publishReports', () => {
       tools: { gh, git: vi.fn(async () => '') },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: false,
     });
 
@@ -82,6 +86,7 @@ describe('publishReports', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
     });
 
@@ -112,6 +117,7 @@ describe('publishReports', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: false,
     });
 
@@ -134,6 +140,7 @@ describe('publishReports', () => {
       tools: { gh: vi.fn(), git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: false,
     });
 
@@ -157,6 +164,7 @@ describe('publishReports', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
     });
 
@@ -169,6 +177,7 @@ describe('publishReports', () => {
       'pr create',
       'issue edit',
       'pr merge',
+      'api -X',
     ]);
     expect(gh.mock.calls[0]?.[0]).not.toContain('--draft');
     expect(git.mock.calls.filter(([args]) => args[0] === 'merge')).toHaveLength(1);
@@ -199,6 +208,7 @@ describe('publishReports', () => {
       tools: { gh: vi.fn(), git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
     });
 

@@ -19,6 +19,7 @@ import type { ProjectConfig } from './types.ts';
 import { NOTES_MODE, NOTES_MODES, type NotesMode } from '#/notes';
 import { DEFAULT_LABEL_NAMES, LABEL_ROLES, type LabelNames } from '#/labels';
 import { SECRET_PATTERN } from '#/shared';
+import { parseSettings, SETTINGS_TOP_KEYS, settingsField } from './parse-settings.ts';
 
 const rejectAccessWidening = (value: unknown) => {
   if (typeof value === 'string' && SECRET_PATTERN.test(value)) {
@@ -127,14 +128,16 @@ const parseNotes = (value: unknown): NotesMode => {
 
 const parseLabels = (value: unknown): LabelNames => {
   const raw = asRecord({ file: PROJECT_FILE, path: 'labels', value });
-  rejectUnknownKeys({ file: PROJECT_FILE, raw, allowed: LABEL_ROLES });
+  rejectUnknownKeys({ file: PROJECT_FILE, raw, allowed: [...LABEL_ROLES, 'extra'] });
   return {
     ...DEFAULT_LABEL_NAMES,
     ...Object.fromEntries(
-      Object.entries(raw).map(([role, name]) => [
-        role,
-        parseString({ file: PROJECT_FILE, path: `labels.${role}`, value: name }),
-      ]),
+      Object.entries(raw)
+        .filter(([role]) => role !== 'extra')
+        .map(([role, name]) => [
+          role,
+          parseString({ file: PROJECT_FILE, path: `labels.${role}`, value: name }),
+        ]),
     ),
   };
 };
@@ -164,6 +167,7 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
       'notes',
       'labels',
       'holdPaths',
+      ...SETTINGS_TOP_KEYS,
     ],
   });
   // Only checked here: the guard hook and the publish hold read it from the repo itself.
@@ -190,5 +194,6 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
     notes: parseNotes(raw.notes),
     labels: parseLabels(raw.labels),
     holdPaths: parseHoldPaths(raw.holdPaths),
+    ...settingsField(parseSettings({ file: PROJECT_FILE, raw, shared: LABEL_ROLES })),
   };
 };

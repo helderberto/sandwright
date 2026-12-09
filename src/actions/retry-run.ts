@@ -1,6 +1,6 @@
 import { batchStamp, branchFor } from '#/job';
 import { runId as runIdOf } from '#/run-state';
-import type { RunRecord } from '#/shared';
+import { prefixOf, type RunRecord } from '#/shared';
 import { LIVE_STATUSES } from './constants.ts';
 import { loadRun } from './load-run.ts';
 import { runArgv } from './run-argv.ts';
@@ -14,7 +14,11 @@ type RetryDeps = Pick<
 
 // Branches are stamped by the minute: a run started now would land on this branch.
 const nextBranchTaken = async ({ record, deps }: { record: RunRecord; deps: RetryDeps }) => {
-  const branch = branchFor({ name: record.name, stamp: batchStamp(deps.now()) });
+  const branch = branchFor({
+    prefix: prefixOf(record),
+    name: record.name,
+    stamp: batchStamp(deps.now()),
+  });
   const exists = await deps
     .git(record.repo)(['rev-parse', '--verify', '-q', `refs/heads/${branch}`])
     .then(

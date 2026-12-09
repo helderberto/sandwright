@@ -8,7 +8,13 @@ import { parseMachineConfig } from './parse-config.ts';
 import { parseProjectConfig } from './parse-project-config.ts';
 import type { LoadedConfig, MachineConfig, ProjectConfig } from './types.ts';
 
-const readJson = async ({ path, label }: { path: string; label: string }): Promise<unknown> => {
+export const readJson = async ({
+  path,
+  label,
+}: {
+  path: string;
+  label: string;
+}): Promise<unknown> => {
   const text = await readFile(path, 'utf8').catch((error: NodeJS.ErrnoException) => {
     if (error.code === 'ENOENT') {
       return undefined;

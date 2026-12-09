@@ -1,12 +1,5 @@
 import { basename, extname, join } from 'node:path';
-import {
-  BRANCH_PREFIX,
-  type IssueRef,
-  type Job,
-  type PullRef,
-  type RunPlan,
-  type SetupPaths,
-} from '#/shared';
+import { type IssueRef, type Job, type PullRef, type RunPlan, type SetupPaths } from '#/shared';
 import { NO_PUSH_GIT_ENV } from './constants.ts';
 
 const slug = (text: string) =>
@@ -22,8 +15,15 @@ const nameFor = ({ brief, issue }: { brief: string; issue: IssueRef | null }) =>
 export const batchStamp = (date: Date) =>
   date.toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
 
-export const branchFor = ({ name, stamp }: { name: string; stamp: string }) =>
-  `${BRANCH_PREFIX}${name}-${stamp}`;
+export const branchFor = ({
+  prefix,
+  name,
+  stamp,
+}: {
+  prefix: string;
+  name: string;
+  stamp: string;
+}) => `${prefix}${name}-${stamp}`;
 
 export const buildJob = (input: {
   plan: RunPlan;
@@ -40,7 +40,10 @@ export const buildJob = (input: {
     name,
     repo: input.plan.repo,
     brief: input.brief,
-    branch: input.pull?.branch ?? branchFor({ name, stamp: input.stamp }),
+    branch:
+      input.pull?.branch ??
+      branchFor({ prefix: input.plan.settings.branchPrefix, name, stamp: input.stamp }),
+    branchPrefix: input.plan.settings.branchPrefix,
     agent: input.plan.agent,
     model: input.plan.model,
     maxIterations: input.plan.maxIterations,

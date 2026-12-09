@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from '#/shared';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { publishReports } from './publish-reports.ts';
 
@@ -34,6 +35,7 @@ describe('publishReports, with main moving', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
       update,
     });
@@ -60,6 +62,7 @@ describe('publishReports, with main moving', () => {
       },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
       update,
     });
@@ -82,6 +85,7 @@ describe('publishReports, with main moving', () => {
       },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
       update: vi.fn(async () => {
         throw reason;

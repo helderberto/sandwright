@@ -47,7 +47,10 @@ describe('mergeIntoHead', () => {
     const repo = repoWithRun(tempDir);
 
     await expect(
-      mergeIntoHead({ git: createHostGit(repo), run: { branch: BRANCH, secrets: [] } }),
+      mergeIntoHead({
+        git: createHostGit(repo),
+        run: { branch: BRANCH, secrets: [], prefixes: ['sandwright/'] },
+      }),
     ).resolves.toBe('merged into main');
     expect(git(repo, ['log', '-1', '--format=%s'])).toBe(`Merge ${BRANCH} (sandwright)\n`);
     expect(git(repo, ['show', 'HEAD:README.md'])).toBe('from the agent\n');
@@ -61,7 +64,10 @@ describe('mergeIntoHead', () => {
     const before = git(repo, ['rev-parse', 'HEAD']);
 
     await expect(
-      mergeIntoHead({ git: createHostGit(repo), run: { branch: BRANCH, secrets: [] } }),
+      mergeIntoHead({
+        git: createHostGit(repo),
+        run: { branch: BRANCH, secrets: [], prefixes: ['sandwright/'] },
+      }),
     ).rejects.toThrow("it doesn't merge cleanly into main");
     expect(git(repo, ['rev-parse', 'HEAD'])).toBe(before);
     expect(git(repo, ['status', '--porcelain'])).toBe('');

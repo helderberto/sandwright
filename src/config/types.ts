@@ -2,13 +2,21 @@ import type { LabelNames } from '#/labels';
 import type { NotesMode } from '#/notes';
 import type { RemoteConfig, RunDefaults } from '#/shared';
 import type { DASHBOARD_THEMES } from './constants.ts';
+import type { SettingsLayer } from './settings-types.ts';
 
 export interface DashboardConfig {
   // The palette for devices that haven't chosen one. Unset means workshop.
   readonly theme?: (typeof DASHBOARD_THEMES)[number];
 }
 
+export interface ReportConfig {
+  // The local time of day the morning report goes out, such as "08:00".
+  readonly at: string;
+}
+
 export interface MachineConfig {
+  // The morning report. Unset means none.
+  readonly report?: ReportConfig;
   readonly skillsDir?: string;
   // Keep the machine from sleeping while a batch runs. Unset means yes.
   readonly keepAwake?: boolean;
@@ -28,6 +36,8 @@ export interface MachineConfig {
   // Reach the dashboard from anywhere, behind a tunnel's login. Unset means this machine and the LAN only.
   readonly remote?: RemoteConfig;
   readonly defaults: Partial<RunDefaults>;
+  // The settings this file sets, by dotted key. See settings-schema.ts.
+  readonly settings?: SettingsLayer;
 }
 
 export interface WatchedProject {
@@ -59,6 +69,8 @@ export interface ProjectConfig {
   readonly labels: LabelNames;
   // A run that touches one of these, with criteria only a person can check, opens its PR as a draft.
   readonly holdPaths?: readonly string[];
+  // The settings this file sets, by dotted key. See settings-schema.ts.
+  readonly settings?: SettingsLayer;
 }
 
 export interface TriageConfig {

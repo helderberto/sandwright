@@ -25,6 +25,7 @@ export const claudeCode: Agent = {
     activity: activityOf(line),
     contextSize: contextSizeOf(line),
     costUsd: costOf(line),
+    failure: null,
   }),
   loginKeys: LOGIN_KEYS,
   loginFiles: [],

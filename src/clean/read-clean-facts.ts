@@ -1,7 +1,7 @@
 import { readdir, realpath } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { Exec } from '#/exec';
-import { BRANCH_PREFIX, FALLBACK_DEFAULT_BRANCHES, WORKTREES_DIR } from './constants.ts';
+import { FALLBACK_DEFAULT_BRANCHES, WORKTREES_DIR } from './constants.ts';
 import { parseWorktreeList, type ListedWorktree } from './parse-worktree-list.ts';
 import type { BranchFacts, RepoFacts, WorktreeFact } from './types.ts';
 
@@ -86,16 +86,35 @@ export const defaultBranch = async (git: Exec) => {
   return branch;
 };
 
-const branchNames = async ({ git, extra }: { git: Exec; extra: readonly string[] }) =>
+const branchNames = async ({
+  git,
+  extra,
+  prefixes,
+}: {
+  git: Exec;
+  extra: readonly string[];
+  prefixes: readonly string[];
+}) =>
   lines(
-    await git(['for-each-ref', '--format=%(refname)', ...extra, `${HEADS}${BRANCH_PREFIX}`]),
+    await git([
+      'for-each-ref',
+      '--format=%(refname)',
+      ...extra,
+      ...prefixes.map((prefix) => `${HEADS}${prefix}`),
+    ]),
   ).map((ref) => ref.slice(HEADS.length));
 
-const branchFacts = async (git: Exec): Promise<BranchFacts> => {
+const branchFacts = async ({
+  git,
+  prefixes,
+}: {
+  git: Exec;
+  prefixes: readonly string[];
+}): Promise<BranchFacts> => {
   const base = await defaultBranch(git);
   const [names, mergedIntoHead] = await Promise.all([
-    branchNames({ git, extra: [] }),
-    branchNames({ git, extra: ['--merged', 'HEAD'] }),
+    branchNames({ git, extra: [], prefixes }),
+    branchNames({ git, extra: ['--merged', 'HEAD'], prefixes }),
   ]);
   const branches = await Promise.all(
     names.map(async (name) => ({
@@ -107,15 +126,18 @@ const branchFacts = async (git: Exec): Promise<BranchFacts> => {
   return { defaultBranch: base.name, branches };
 };
 
-// What's in the repo: worktrees under .sandcastle/worktrees/ and, with branches, sandwright/ branches.
+// What's in the repo: worktrees under .sandcastle/worktrees/ and, with branches, sandwright's branches.
 export const readCleanFacts = async ({
   repo,
   git,
   branches,
+  prefixes,
 }: {
   repo: string;
   git: Exec;
   branches: boolean;
+  // Where sandwright's branches start, as prefixesOf lists them.
+  prefixes: readonly string[];
 }): Promise<RepoFacts> => {
   const dir = join(await realOrSame(repo), WORKTREES_DIR);
   const dirs = [dir, resolve(repo, WORKTREES_DIR)];
@@ -131,6 +153,6 @@ export const readCleanFacts = async ({
       isInside(entry) || entry.branch === null ? [] : [entry.branch],
     ),
     currentBranch: currentBranch === '' ? null : currentBranch,
-    branches: branches ? await branchFacts(git) : null,
+    branches: branches ? await branchFacts({ git, prefixes }) : null,
   };
 };

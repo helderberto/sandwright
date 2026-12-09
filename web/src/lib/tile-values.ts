@@ -1,4 +1,5 @@
 import { isActive, summarize } from '#/run-view';
+import { firstTry } from '#/shared';
 
 import { runsInWindow, type SummaryWindow } from './summary-window';
 import type { RunRecord } from './types';
@@ -22,12 +23,12 @@ export const tileValues = (options: {
 }): TileValues => {
   const inWindow = runsInWindow(options);
   const finished = inWindow.filter((run) => !isActive(run.status));
-  const merged = inWindow.filter((run) => run.status === 'done' && run.batch?.merge === true);
+  const first = firstTry(inWindow);
   return {
     running: summarize(options.runs).running,
     started: inWindow.length,
     attention: summarize(inWindow).attention,
     successRate: percent(inWindow.filter((run) => run.status === 'done').length, finished.length),
-    firstTryRate: percent(merged.filter((run) => run.passes.length <= 1).length, merged.length),
+    firstTryRate: percent(first.firstTry, first.merged),
   };
 };

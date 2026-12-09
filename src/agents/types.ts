@@ -29,6 +29,8 @@ export interface AgentLine {
   readonly activity: string | null;
   readonly contextSize: number | null;
   readonly costUsd: number | null;
+  // Why the agent says its turn failed, whatever its exit code.
+  readonly failure: string | null;
 }
 
 // A file the agent's own login writes under the home, such as a plan login.

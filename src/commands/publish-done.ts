@@ -1,7 +1,7 @@
 import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
 import { publishedRecord, type SaveRecord } from '#/run-state';
-import type { PullRef, RunRecord } from '#/shared';
+import type { PullRef, RunRecord, Settings } from '#/shared';
 import { publishReports } from './publish-reports.ts';
 
 interface FoundPull {
@@ -29,6 +29,7 @@ export const publishDone = async (
     git,
     secrets,
     labels,
+    settings,
     save,
     holdPaths,
   }: {
@@ -36,6 +37,7 @@ export const publishDone = async (
     git: Exec;
     secrets: readonly string[];
     labels: LabelNames;
+    settings: Settings;
     save: SaveRecord;
     holdPaths?: readonly string[];
   },
@@ -63,6 +65,7 @@ export const publishDone = async (
     tools: { gh, git },
     secrets,
     labels,
+    settings,
     merge,
     ...(holdPaths === undefined ? {} : { holdPaths }),
   });
