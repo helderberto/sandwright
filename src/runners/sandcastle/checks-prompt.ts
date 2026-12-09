@@ -20,10 +20,12 @@ export interface SecretFound {
   readonly line: number;
 }
 
-// Every test file the run added or changed passed on the default branch's code.
+// No test file the run added or changed failed an assertion on the default branch's code.
+// Each either passed or couldn't load there.
 export interface NotFailingFirst {
   readonly command: typeof FAIL_FIRST_CHECK;
   readonly passing: readonly string[];
+  readonly unloadable: readonly string[];
 }
 
 export type Failure = CheckFailure | SecretFound | NotFailingFirst;
@@ -103,9 +105,23 @@ const secretFound = (found: SecretFound) => [
   'Commit, and print the completion signal once no added line looks like a secret.',
 ];
 
+const files = (names: readonly string[]) => inert(names.map((file) => `\`${file}\``).join(', '));
+
+const cantLoad = (found: NotFailingFirst) => [
+  `These tests can't load on the default branch's code: ${files(found.unloadable)}.`,
+  'A test that fails there only for a missing import, export or helper proves nothing about behaviour.',
+  'Add a test that fails on behaviour, for example by keeping the new helper out of its imports,',
+  'or by driving the change through code the default branch already has.',
+];
+
 const notFailingFirst = (found: NotFailingFirst) => [
   "The checks passed, then sandwright ran your new and changed tests on the default branch's code.",
-  `These tests pass without your change: ${inert(found.passing.map((file) => `\`${file}\``).join(', '))}. Add or fix a test that fails without it.`,
+  ...(found.passing.length === 0
+    ? []
+    : [
+        `These tests pass without your change: ${files(found.passing)}. Add or fix a test that fails without it.`,
+      ]),
+  ...(found.unloadable.length === 0 ? [] : cantLoad(found)),
   '',
   "A test that passes without your change doesn't test it. Commit, and print the completion signal.",
 ];
@@ -128,7 +144,10 @@ export const failureOutput = (failure: Failure) => {
   if ('file' in failure) {
     return `${failure.file}:${failure.line} adds what looks like a secret`;
   }
-  return 'passing' in failure
-    ? `These tests pass without the change: ${failure.passing.join(', ')}`
-    : tail(failure.output);
+  if (!('passing' in failure)) {
+    return tail(failure.output);
+  }
+  return failure.passing.length === 0
+    ? `These tests can't load without the change: ${failure.unloadable.join(', ')}`
+    : `These tests pass without the change: ${failure.passing.join(', ')}`;
 };

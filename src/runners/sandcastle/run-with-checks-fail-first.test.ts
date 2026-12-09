@@ -53,6 +53,24 @@ describe('runWithChecks, the fail-first step', () => {
     );
   });
 
+  it('sends the run back when its tests only fail to load on the default branch', async () => {
+    const session = scriptedSession({
+      passes: [done, done],
+      checks: [ok, ok],
+      failFirsts: [
+        [{ file: 'src/a.test.ts', failed: false, unloadable: true }],
+        [{ file: 'src/a.test.ts', failed: true }],
+      ],
+    });
+
+    const outcome = await runWithChecks({ session, run, trackPass, trackReview, trackPassEnd });
+
+    expect(outcome).toMatchObject({ completed: true, failFirst: { failed: 1, total: 1 } });
+    expect(session.run.mock.calls[1]?.[0].prompt).toContain(
+      "These tests can't load on the default branch's code: `src/a.test.ts`.",
+    );
+  });
+
   it('ends incomplete, naming the step, when the passes run out', async () => {
     const session = scriptedSession({
       passes: [{ ...done, iterations: 5 }],
