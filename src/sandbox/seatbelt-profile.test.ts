@@ -40,6 +40,15 @@ describe('buildProfile', () => {
     expect(text).not.toContain('/r/.git');
   });
 
+  it('reads the few /etc files tools need, never the whole of it', () => {
+    const { text } = buildProfile(spec());
+
+    expect(text).toContain('(subpath "/private/etc/ssl")');
+    expect(text).toContain('(subpath "/private/etc/passwd")');
+    expect(text).not.toContain('(subpath "/private/etc")');
+    expect(text).not.toContain('(subpath "/etc")');
+  });
+
   it('keeps a hostile folder name out of the rules', () => {
     const hostile = '/w/")) (allow file-write* (subpath "/"';
 

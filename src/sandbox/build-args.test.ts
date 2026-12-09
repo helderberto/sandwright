@@ -14,7 +14,8 @@ const spec: RunSpec = {
   pathDirs: ['/opt/tool/bin'],
 };
 const layout: SystemLayout = {
-  dirs: ['/usr', '/etc'],
+  dirs: ['/usr'],
+  etc: ['/etc/ssl'],
   links: [{ path: '/bin', target: 'usr/bin' }],
   resolvConfTarget: null,
 };
@@ -54,6 +55,8 @@ describe('buildArgs', () => {
     const list = args();
 
     expect(has(list, '--ro-bind', '/usr', '/usr')).toBe(true);
+    expect(has(list, '--ro-bind', '/etc/ssl', '/etc/ssl')).toBe(true);
+    expect(has(list, '--ro-bind', '/etc', '/etc')).toBe(false);
     expect(has(list, '--symlink', 'usr/bin', '/bin')).toBe(true);
     expect(has(list, '--proc', '/proc')).toBe(true);
     expect(has(list, '--dev', '/dev')).toBe(true);

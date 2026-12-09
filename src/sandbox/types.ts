@@ -66,8 +66,10 @@ export interface Box {
 }
 
 export interface SystemLayout {
-  // Folders under the root to bind read-only, such as /usr and /etc.
+  // Folders under the root to bind read-only, such as /usr.
   readonly dirs: readonly string[];
+  // The parts of /etc to bind read-only, one by one. The rest of /etc stays out.
+  readonly etc: readonly string[];
   // Root entries that are symlinks on merged-/usr distros, with their targets.
   readonly links: readonly { readonly path: string; readonly target: string }[];
   // Where /etc/resolv.conf resolves, when that lies outside /etc. Null otherwise.

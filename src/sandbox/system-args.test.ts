@@ -2,13 +2,18 @@ import { systemArgs } from './system-args.ts';
 
 describe('systemArgs', () => {
   it('binds each system folder read-only', () => {
-    expect(systemArgs({ dirs: ['/usr', '/etc'], links: [], resolvConfTarget: null })).toEqual([
+    expect(
+      systemArgs({ dirs: ['/usr', '/lib'], etc: ['/etc/ssl'], links: [], resolvConfTarget: null }),
+    ).toEqual([
       '--ro-bind',
       '/usr',
       '/usr',
       '--ro-bind',
-      '/etc',
-      '/etc',
+      '/lib',
+      '/lib',
+      '--ro-bind',
+      '/etc/ssl',
+      '/etc/ssl',
     ]);
   });
 
@@ -16,6 +21,7 @@ describe('systemArgs', () => {
     expect(
       systemArgs({
         dirs: ['/usr'],
+        etc: [],
         links: [
           { path: '/bin', target: 'usr/bin' },
           { path: '/lib64', target: 'usr/lib64' },
@@ -37,11 +43,16 @@ describe('systemArgs', () => {
 
   it('binds a resolv.conf target outside /etc on its own', () => {
     expect(
-      systemArgs({ dirs: ['/etc'], links: [], resolvConfTarget: '/mnt/wsl/resolv.conf' }),
+      systemArgs({
+        dirs: [],
+        etc: ['/etc/resolv.conf'],
+        links: [],
+        resolvConfTarget: '/mnt/wsl/resolv.conf',
+      }),
     ).toEqual([
       '--ro-bind',
-      '/etc',
-      '/etc',
+      '/etc/resolv.conf',
+      '/etc/resolv.conf',
       '--ro-bind',
       '/mnt/wsl/resolv.conf',
       '/mnt/wsl/resolv.conf',
