@@ -72,6 +72,9 @@ describe('buildJob', () => {
       reviewModel: 'claude-opus-5-5',
       failFirst: null,
     });
+    expect(
+      buildJob({ plan, brief: '/w/briefs/a.md', stamp: 's1', paths: { ...paths, home: '/me' } }),
+    ).toMatchObject({ loginHome: '/me' });
   });
 
   it("works on an adopted pull request's own branch", () => {

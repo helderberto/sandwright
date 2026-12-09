@@ -30,7 +30,7 @@ const claudeHomeHook = (job: Job) =>
 
 // Whatever login files the agent's own login left, staged apart from the real home.
 const loginHomeHook = (job: Job) => ({
-  command: `cp -R '${loginHomeOf(job.claudeHome)}/.' "$HOME/"`,
+  command: `cp -R '${loginHomeOf(job)}/.' "$HOME/"`,
 });
 
 const claudeMounts = (job: Job) => {
@@ -64,7 +64,7 @@ export const toSandcastleOptions = (job: Job) => ({
   agent: agentSettings(job),
   mounts: [
     ...claudeMounts(job),
-    loginHomeOf(job.claudeHome),
+    loginHomeOf(job),
     ...job.toolchainMounts,
     SESSION_HOOK_DIR,
     ...(job.checks.length === 0 ? [] : [STOP_HOOK_DIR]),
