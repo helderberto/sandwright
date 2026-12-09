@@ -52,6 +52,7 @@ Each record states one decision and the reason for it.
 | [0015](./adr/0015-github-only-tracker-and-code-host.md) | Keep GitHub as the only tracker and code host, with no adapter until a project needs one |
 | [0016](./adr/0016-device-sessions-and-pairing.md) | Pair each device with a one-time code, give it a session you can revoke, and keep remote access outbound-only |
 | [0017](./adr/0017-paired-devices-can-act.md) | Let a paired device continue, retry, resolve or stop a run, on the LAN only |
+| [0018](./adr/0018-remote-sessions-are-read-only.md) | Keep a session that came through a tunnel read-only, behind a verified identity and a pairing code |
 
 ## Conventions
 

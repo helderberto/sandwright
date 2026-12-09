@@ -60,6 +60,20 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push rights.
 
+## Reach the dashboard from anywhere
+
+`remote` in the machine file sets up `sandwright dashboard --remote`: see [From anywhere](./dashboard.md#from-anywhere). Only the machine file may set it.
+
+| Key | Meaning |
+|---|---|
+| `provider` | `cloudflare-access` or `tailscale-serve` |
+| `hostname` | The public name the tunnel serves the dashboard under, with no port |
+| `allow` | The identities that may in, such as `["you@example.com"]`. Full identities only, no wildcards, and at least one |
+| `team` | Cloudflare only: your team name, from `<team>.cloudflareaccess.com` |
+| `audience` | Cloudflare only: the Access application's AUD tag |
+
+A file that breaks one of these rules fails to load, and `sandwright doctor` says why. Unset, `--remote` refuses to start.
+
 ## Skills
 
 Skills are optional. To give the agents yours, point `skillsDir` in `~/.config/sandwright/config.json` at a folder that Claude Code can load as a plugin, such as a clone of [agent-skills](https://github.com/helderberto/agent-skills):
