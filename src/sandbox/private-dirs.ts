@@ -1,0 +1,36 @@
+import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+export interface PrivateDirs {
+  readonly root: string;
+  readonly home: string;
+  readonly tmp: string;
+  readonly bin: string;
+  readonly remove: () => void;
+}
+
+// Fatal signals the host gets while a run lives: clean up, then die as the signal would have.
+const SIGNALS = ['SIGINT', 'SIGTERM'] as const;
+
+// One home, tmp and bin for a session, apart from the host's. Removed on close, exit and fatal signals.
+export const makePrivateDirs = (base = tmpdir()): PrivateDirs => {
+  const root = realpathSync(mkdtempSync(join(realpathSync(base), 'sandwright-box-')));
+  const [home, tmp, bin] = [join(root, 'home'), join(root, 'tmp'), join(root, 'bin')];
+  [home, tmp, bin].forEach((dir) => mkdirSync(dir));
+  const handlers = SIGNALS.map((signal) => ({
+    signal,
+    handler: () => {
+      remove();
+      process.kill(process.pid, signal);
+    },
+  }));
+  function remove() {
+    process.removeListener('exit', remove);
+    handlers.forEach(({ signal, handler }) => process.removeListener(signal, handler));
+    rmSync(root, { recursive: true, force: true });
+  }
+  process.on('exit', remove);
+  handlers.forEach(({ signal, handler }) => process.once(signal, handler));
+  return { root, home, tmp, bin, remove };
+};

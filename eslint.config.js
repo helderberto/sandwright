@@ -16,5 +16,23 @@ export default [
       'import-x/resolver-next': [createTypeScriptImportResolver({ project: 'web/tsconfig.json' })],
     },
   },
+  {
+    // The sandbox module takes plain data and knows no other sandwright module (ADR 0018).
+    files: ['src/sandbox/**/*.ts'],
+    ignores: ['src/sandbox/escape/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(#/|\\.\\./)',
+              message: 'src/sandbox imports nothing from other sandwright modules.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   { rules: { 'no-param-reassign': ['error', { props: true }] } },
 ];
