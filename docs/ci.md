@@ -4,7 +4,7 @@ Every pull request is checked, and every push to main can cut a release. Both wo
 
 ## Checks on a pull request
 
-`ci.yml` installs with `npm ci`. A `static` job runs typecheck, lint and the Prettier check, then builds the dashboard page, so a broken build fails the pull request instead of the release. None of them depends on the platform, so it runs once, on `ubuntu-latest`.
+`ci.yml` installs with `pnpm install --frozen-lockfile`, pnpm coming from `packageManager` in `package.json`. A `static` job runs typecheck, lint and the Prettier check, then builds the dashboard page, so a broken build fails the pull request instead of the release. None of them depends on the platform, so it runs once, on `ubuntu-latest`.
 
 The `test` jobs run every test, three times. `ubuntu-latest` runs two Node versions: `24.14`, the floor in `engines`, and the version `.tool-versions` pins, the same as on your machine. `macos-latest`, the main platform, runs only the `.tool-versions` one: the account has few macOS runners, and a batch of pull requests used to queue more macOS jobs than they could take. Each job has `timeout-minutes`, so a hung test ends in minutes, not hours.
 
@@ -12,11 +12,11 @@ A pull request that changes only `docs/**`, `changes/**` or Markdown files at th
 
 A job cancelled before it ran a step waited for a runner and never got one, often on macOS. When `sandwright run --pr` picks up the pull request, it reruns such a job once instead of handing it to the agent as a failure. See [Pick up an open pull request](./tasks.md#pick-up-an-open-pull-request).
 
-One failing run doesn't cancel the others, so you see every platform that breaks. The `test` jobs start no real sandbox: tests that mention Bubblewrap or Seatbelt only pass the name around. `npm test` skips the escape tests, which do start one.
+One failing run doesn't cancel the others, so you see every platform that breaks. The `test` jobs start no real sandbox: tests that mention Bubblewrap or Seatbelt only pass the name around. `pnpm test` skips the escape tests, which do start one.
 
 ## Escape tests
 
-The `escape` job runs `npm run test:escape` on `ubuntu-latest` and `macos-latest`. That project holds every test that starts a real sandbox: the escape tests, and the `*.sandbox.integration.test.ts` files that run a command or a whole run in sandwright's own sandbox, on Linux and macOS. It runs when a pull request changes `src/sandbox/` or `src/runners/`, and on every push to main, so the check before a merge is the check before a release. The `changes` job sets a `sandbox` output for that, and `ci` counts a skipped `escape` job as a pass. The Linux job installs Bubblewrap with `apt-get install -y bubblewrap`; macOS has Seatbelt built in. See [Sandbox escape tests](./sandbox-and-safety.md#sandbox-escape-tests).
+The `escape` job runs `pnpm test:escape` on `ubuntu-latest` and `macos-latest`. That project holds every test that starts a real sandbox: the escape tests, and the `*.sandbox.integration.test.ts` files that run a command or a whole run in sandwright's own sandbox, on Linux and macOS. It runs when a pull request changes `src/sandbox/` or `src/runners/`, and on every push to main, so the check before a merge is the check before a release. The `changes` job sets a `sandbox` output for that, and `ci` counts a skipped `escape` job as a pass. The Linux job installs Bubblewrap with `apt-get install -y bubblewrap`; macOS has Seatbelt built in. See [Sandbox escape tests](./sandbox-and-safety.md#sandbox-escape-tests).
 
 ## Releases on a push to main
 

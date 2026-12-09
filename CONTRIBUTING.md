@@ -7,10 +7,10 @@ sandwright is built for my own setup first, but fixes and ideas are welcome. Thi
 ```bash
 git clone git@github.com:helderberto/sandwright.git
 cd sandwright
-asdf install            # Node, as pinned in .tool-versions
-npm ci
-npm run hooks:install   # format and lint on commit, tests before push
-npm test
+asdf install            # Node and pnpm, as pinned in .tool-versions
+pnpm install --frozen-lockfile
+pnpm hooks:install   # format and lint on commit, tests before push
+pnpm test
 ```
 
 [Commands](./docs/commands.md) lists every script and git hook.

@@ -23,15 +23,14 @@ flowchart LR
 
 | Script | What it does |
 |---|---|
-| `npm run site:install` | Installs the site's packages with `npm ci` |
-| `npm run site:dev` | Serves the landing page and the docs with hot reload |
-| `npm run site:build` | Builds `site/dist/` |
-| `npm run site:check` | Typecheck, lint, format check and the site's tests |
+| `pnpm site:dev` | Serves the landing page and the docs with hot reload |
+| `pnpm site:build` | Builds `site/dist/` |
+| `pnpm site:check` | Typecheck, lint, format check and the site's tests |
 
 ## Deploy it
 
 Nothing deploys the site yet: no host, no domain, no CI step. To put it online, the owner picks a static host and:
 
-1. Points the host's root at `site`, with `npm ci` as the install command, `npm run build` as the build command and `dist` as the output folder.
+1. Points the host at the repo root, since `site` is a workspace package, with `pnpm install --frozen-lockfile` as the install command, `pnpm site:build` as the build command and `site/dist` as the output folder.
 2. Picks the domain, then adds the canonical link to `site/index.html` and the same domain to the Open Graph tags.
 3. Decides on analytics and a privacy page, if the site needs them. The site sets no cookies and loads nothing from other hosts.

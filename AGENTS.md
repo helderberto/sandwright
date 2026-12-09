@@ -44,7 +44,7 @@
 
 ## Commands
 
-Every tool runs through an npm script, never `npx`. [docs/commands.md](./docs/commands.md) lists them all, and [docs/ci.md](./docs/ci.md) covers CI and releases.
+Every tool runs through a pnpm script, never `npx` or `pnpm dlx`. [docs/commands.md](./docs/commands.md) lists them all, and [docs/ci.md](./docs/ci.md) covers CI and releases.
 
-- `npm test`, `npm run lint` and `npm run typecheck` before you finish a change
-- `npm run hooks:install`, once per clone
+- `pnpm test`, `pnpm lint` and `pnpm typecheck` before you finish a change
+- `pnpm hooks:install`, once per clone
