@@ -37,8 +37,26 @@ jobs:
             echo code=false >> "$GITHUB_OUTPUT"
           fi
 
-  check:
-    name: check (${{ matrix.os }}, Node ${{ matrix.node }})
+  # Typecheck, lint, format and build don't depend on the platform: one run is enough.
+  static:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run dashboard:build
+
+  test:
+    name: test (${{ matrix.os }}, Node ${{ matrix.node }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ matrix.os }}
@@ -61,21 +79,19 @@ jobs:
           node-version-file: ${{ matrix.node == '.tool-versions' && matrix.node || '' }}
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run format:check
       - run: npm test
-      - run: npm run dashboard:build
 
   # Passes when the checks pass or were skipped. Require this one if branch protection requires checks.
   ci:
-    needs: [changes, check]
+    needs: [changes, static, test]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - env:
           CHANGES: ${{ needs.changes.result }}
-          CHECK: ${{ needs.check.result }}
+          STATIC: ${{ needs.static.result }}
+          TEST: ${{ needs.test.result }}
         run: |
-          [ "$CHANGES" = success ] && { [ "$CHECK" = success ] || [ "$CHECK" = skipped ]; }
+          ok() { [ "$1" = success ] || [ "$1" = skipped ]; }
+          [ "$CHANGES" = success ] && ok "$STATIC" && ok "$TEST"
