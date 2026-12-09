@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       code: ${{ steps.diff.outputs.code }}
+      sandbox: ${{ steps.diff.outputs.sandbox }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'pull_request'
@@ -31,7 +32,15 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
             echo code=true >> "$GITHUB_OUTPUT"
-          elif git diff --name-only "$BASE...$HEAD" | grep -vE '^(docs/|changes/|[^/]+\.md$)' | grep -q .; then
+            echo sandbox=true >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git diff --name-only "$BASE...$HEAD" | grep -qE '^src/(sandbox|runners)/'; then
+            echo sandbox=true >> "$GITHUB_OUTPUT"
+          else
+            echo sandbox=false >> "$GITHUB_OUTPUT"
+          fi
+          if git diff --name-only "$BASE...$HEAD" | grep -vE '^(docs/|changes/|[^/]+\.md$)' | grep -q .; then
             echo code=true >> "$GITHUB_OUTPUT"
           else
             echo code=false >> "$GITHUB_OUTPUT"
@@ -81,9 +90,31 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  # Each test tries to escape a real sandbox. Runs when the sandbox or its adapters change, and on every push to main.
+  escape:
+    name: escape (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.sandbox == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+          cache: npm
+      - if: runner.os == 'Linux'
+        run: sudo apt-get install -y bubblewrap
+      - run: npm ci
+      - run: npm run test:escape
+
   # Passes when the checks pass or were skipped. Require this one if branch protection requires checks.
   ci:
-    needs: [changes, static, test]
+    needs: [changes, static, test, escape]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -92,6 +123,7 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           STATIC: ${{ needs.static.result }}
           TEST: ${{ needs.test.result }}
+          ESCAPE: ${{ needs.escape.result }}
         run: |
           ok() { [ "$1" = success ] || [ "$1" = skipped ]; }
-          [ "$CHANGES" = success ] && ok "$STATIC" && ok "$TEST"
+          [ "$CHANGES" = success ] && ok "$STATIC" && ok "$TEST" && ok "$ESCAPE"

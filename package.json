@@ -31,10 +31,11 @@
   "prettier": "@helderberto/prettier-config",
   "scripts": {
     "start": "node src/cli.ts",
-    "test": "vitest run",
+    "test": "vitest run --project unit --project integration --project web --project web-dom",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.release.json && tsc --noEmit -p web/tsconfig.json",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
+    "test:escape": "vitest run --project escape",
     "lint": "eslint .",
     "release:cut": "node scripts/release/main.ts",
     "lint:staged": "eslint --no-warn-ignored",
