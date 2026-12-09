@@ -8,9 +8,21 @@ import { COMPLETE_SIGNAL } from './parse-blocked.ts';
 import { createRunner } from './runner.ts';
 import { trackPass, trackPassEnd, trackReview } from './scripted-session.ts';
 
-const login = ({ refreshedAt, refresh }: { refreshedAt: string; refresh: string }) =>
+const login = ({
+  refreshedAt,
+  refresh,
+  account = 'acct-1',
+}: {
+  refreshedAt: string;
+  refresh: string;
+  account?: string;
+}) =>
   JSON.stringify({
-    tokens: { refresh_token: [refresh, 'x'.repeat(12)].join('_') },
+    tokens: {
+      id_token: ['h', Buffer.from('{"sub":"u1"}').toString('base64url'), 's'].join('.'),
+      refresh_token: [refresh, 'x'.repeat(12)].join('_'),
+      account_id: account,
+    },
     last_refresh: refreshedAt,
   });
 
@@ -145,5 +157,30 @@ describe('a run with a plan login', () => {
     const log = await readFile(job.logPath, 'utf8');
     expect(log).toContain('could not write back the login files');
     expect(log).not.toContain('rotated');
+  });
+
+  it('refuses, and says so without a token, a newer login for another account', async ({
+    tempDir,
+  }) => {
+    const { home, job } = await setup(tempDir);
+    const other = login({
+      refreshedAt: '2026-12-05T10:00:00Z',
+      refresh: 'other',
+      account: 'acct-2',
+    });
+    const { sandbox } = fakeSandbox({
+      commands: { 'git rev-parse HEAD': { stdout: 'abc\n' }, [READ_AUTH]: { stdout: other } },
+      passes: [finished],
+    });
+
+    await createRunner({ sandbox, agent: codex, secrets: {}, gates: gates(tempDir) })(
+      job,
+      context(),
+    );
+
+    expect(await readFile(join(home, '.codex', 'auth.json'), 'utf8')).toBe(STAGED);
+    const log = await readFile(job.logPath, 'utf8');
+    expect(log).toContain('could not write back the login files');
+    expect(log).not.toContain('other');
   });
 });

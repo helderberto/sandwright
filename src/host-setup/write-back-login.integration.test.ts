@@ -7,9 +7,20 @@ import { writeBackLoginFiles } from './write-back-login.ts';
 const AUTH: readonly LoginFile[] = codex.loginFiles;
 const PLAIN = { path: '.codex/plain.json', name: 'plain' };
 
+const ID_TOKEN = [
+  'h',
+  Buffer.from('{"sub":"u1","email":"me@example.com"}').toString('base64url'),
+  's',
+].join('.');
+
 const login = ({ refreshedAt, refresh }: { refreshedAt: string; refresh: string }) =>
   JSON.stringify({
-    tokens: { refresh_token: [refresh, 'x'.repeat(12)].join('_') },
+    auth_mode: 'chatgpt',
+    tokens: {
+      id_token: ID_TOKEN,
+      refresh_token: [refresh, 'x'.repeat(12)].join('_'),
+      account_id: 'acct-1',
+    },
     last_refresh: refreshedAt,
   });
 
@@ -83,12 +94,14 @@ describe('writeBackLoginFiles', () => {
     expect(await hostAuth(home)).toBe(OLD);
   });
 
-  it('repairs a host login that is no longer valid', async ({ tempDir: dir }) => {
+  it('throws, leaving a host login that is no login, as it was', async ({ tempDir: dir }) => {
     const home = await hostWith(dir, 'garbage');
 
-    await writeBackLoginFiles({ home, files: AUTH, read: async () => NEW });
+    await expect(writeBackLoginFiles({ home, files: AUTH, read: async () => NEW })).rejects.toThrow(
+      'is not the login on the host',
+    );
 
-    expect(await hostAuth(home)).toBe(NEW);
+    expect(await hostAuth(home)).toBe('garbage');
   });
 
   it('skips files that did not opt in', async ({ tempDir: dir }) => {

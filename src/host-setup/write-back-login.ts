@@ -46,8 +46,12 @@ const writeBack = async ({
   return withFileLock({
     lock: `${path}${LOCK_SUFFIX}`,
     work: async () => {
-      if (!isNewer({ run, host: await readHost(path), stamp })) {
+      const host = await readHost(path);
+      if (!isNewer({ run, host, stamp })) {
         return false;
+      }
+      if (file.sameLogin !== undefined && (host === null || !file.sameLogin({ host, run }))) {
+        throw new Error(`The run's ${file.name} is not the login on the host`);
       }
       await writePrivateFile({ path, content: run });
       return true;
@@ -57,6 +61,7 @@ const writeBack = async ({
 
 // Puts back the login files a run refreshed, so the host keeps the newest token.
 // Only a file whose own stamp is newer than the host's wins, and one run at a time decides.
+// A newer file for another login throws, with no token in the message.
 // Returns the names it wrote. Never names a token.
 export const writeBackLoginFiles = async ({
   home,
