@@ -6,3 +6,4 @@ docs/assets/
 eslint-suppressions.json
 web/dist/
 .claude/
+site/
