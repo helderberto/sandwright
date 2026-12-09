@@ -5,6 +5,8 @@ export interface MachineConfig {
   readonly skillsDir?: string;
   // Keep the machine from sleeping while a batch runs. Unset means yes.
   readonly keepAwake?: boolean;
+  // What the dashboard's header calls this machine, such as laptop or server. Unset means the hostname.
+  readonly machineName?: string;
   // The most agents running at once across every batch on the machine. Unset means no cap.
   readonly maxAgents?: number;
   // The most runs executing their full checks at once across the machine. Unset means 1.

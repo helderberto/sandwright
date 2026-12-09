@@ -9,7 +9,7 @@ Each setting lives in one place, chosen by whose it is:
 | File | Committed | Holds |
 |---|---|---|
 | `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `copyToWorktree`, `env`, run `defaults` and `triage` |
-| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch and your run `defaults` |
+| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `machineName`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch and your run `defaults` |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex (or its plan login, below), and `GH_TOKEN` only for briefs that call `gh` themselves |
 
@@ -18,6 +18,8 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 ## What each setting does
 
 `defaults` takes `agent` (`claude-code` or `codex`: see [Choose the agent](#choose-the-agent)), `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewModel`, the [reviewer](./check-and-merge.md#review)'s model, and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
+
+`machineName` names the machine in the dashboard's header, such as `"machineName": "laptop"`. Left out, it shows the hostname. Only the machine file may set it.
 
 `maxAgents` caps how many agents run at once across every `sandwright run` on the machine, such as `"maxAgents": 3`. It must be a whole number of 1 or more, and only the machine file may set it. Left out, nothing caps the total. `sandwright doctor` shows the cap when one is set.
 

@@ -15,6 +15,8 @@ export interface MachineWatch {
 
 // What the dashboard shows about the whole machine: the control rail and the About settings.
 export interface MachineState {
+  // The name the dashboard header shows for the machine it runs on.
+  readonly machineName?: string;
   readonly maxAgents: number | null;
   readonly defaults: Partial<RunDefaults>;
   readonly watches: readonly MachineWatch[];
@@ -56,6 +58,7 @@ const watchArgs = (batch: BatchFile) => {
 };
 
 export const machineState = ({
+  machineName,
   maxAgents,
   defaults,
   batches,
@@ -65,6 +68,7 @@ export const machineState = ({
   projects = [],
   batchQueues,
 }: {
+  machineName?: string;
   maxAgents: number | null;
   defaults: Partial<RunDefaults>;
   batches: readonly BatchFile[];
@@ -74,6 +78,7 @@ export const machineState = ({
   projects?: readonly ProjectStatus[];
   batchQueues: readonly BatchQueue[];
 }): MachineState => ({
+  ...(machineName === undefined ? {} : { machineName }),
   maxAgents,
   defaults,
   watches: batches
