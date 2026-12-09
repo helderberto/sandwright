@@ -87,6 +87,7 @@ const record: RunRecord = {
     removed: 3,
     compareUrl: 'https://github.com/me/app/compare/main...sandwright/fix-login',
   },
+  revert: null,
 };
 
 const NEW_FIELDS = {
@@ -114,6 +115,7 @@ const NEW_FIELDS = {
   proposal: undefined,
   note: undefined,
   diff: undefined,
+  revert: undefined,
 };
 
 describe('parseRunRecord', () => {
@@ -163,6 +165,7 @@ describe('parseRunRecord', () => {
       needsYou: [],
       note: null,
       diff: null,
+      revert: null,
     });
   });
 

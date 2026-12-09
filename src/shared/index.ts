@@ -109,6 +109,7 @@ export type {
 export type { DiffFile, RunDiff } from './diff-types.ts';
 export type { PullRef } from './pull-types.ts';
 export type { MainCheck } from './main-check-types.ts';
+export type { RunRevert } from './revert-types.ts';
 export { githubRepoUrl } from './github-repo-url.ts';
 export { diffUrl } from './diff-url.ts';
 export { isHeadless } from './is-headless.ts';

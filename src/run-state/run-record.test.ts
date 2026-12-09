@@ -90,6 +90,7 @@ describe('queuedRecord', () => {
       handoff: null,
       note: null,
       diff: null,
+      revert: null,
     });
   });
 

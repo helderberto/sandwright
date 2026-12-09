@@ -45,16 +45,26 @@ const needsYou = ({
 export const buildReport = ({ runs, flaky, pausedRepos, now }: ReportInput): Report => {
   const recent = runs.filter((run) => lastActivity(run) >= now - REPORT_WINDOW_MS);
   const recentIds = new Set(recent.map((run) => run.id));
-  const mergedRuns = recent.filter((run) => run.status === 'done' && run.batch?.merge === true);
+  const revertedRuns = runs.filter(
+    (run) => run.revert !== null && Date.parse(run.revert.at) >= now - REPORT_WINDOW_MS,
+  );
+  const mergedRuns = recent.filter(
+    (run) => run.status === 'done' && run.batch?.merge === true && run.revert === null,
+  );
   return {
     needsYou: needsYou({ all: runs, recent, pausedRepos }),
     merged: mergedRuns.map((run) => ({ title: runTitle(run), url: run.prUrl })),
+    reverted: revertedRuns.flatMap((run) =>
+      run.revert === null
+        ? []
+        : [{ title: runTitle(run), url: run.revert.url, reason: run.revert.reason }],
+    ),
     flaky: Object.values(flaky).flatMap((list) =>
       Object.entries(list)
         .filter(([, entry]) => entry.sightings.some(({ runId }) => recentIds.has(runId)))
         .map(([file]) => file),
     ),
     costUsd: totalCost(recent),
-    firstTry: firstTry(recent),
+    firstTry: firstTry(recent.filter((run) => run.revert === null)),
   };
 };

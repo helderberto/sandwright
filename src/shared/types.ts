@@ -15,6 +15,7 @@ import type { ContextLimit, RunPass } from './pass-types.ts';
 import type { Earlier, RunHandoff, RunNote } from './handoff-types.ts';
 import type { RunDiff } from './diff-types.ts';
 import type { PullRef } from './pull-types.ts';
+import type { RunRevert } from './revert-types.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
@@ -241,4 +242,6 @@ export interface RunRecord {
   // What the branch changed against its base, as of the latest pass's end.
   // Null before the first pass ends, when git can't tell, and in records written before.
   readonly diff: RunDiff | null;
+  // Set when keeping main green reverted this run's merge. Null otherwise, and in older records.
+  readonly revert: RunRevert | null;
 }
