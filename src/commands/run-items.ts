@@ -5,6 +5,7 @@ import { createHostGit } from '#/exec';
 import {
   publishedRecord,
   readDiff,
+  readRunRecords,
   revertedRecord,
   type SaveRecord,
   type TrackedRun,
@@ -12,6 +13,7 @@ import {
 import type { Job, RunRecord, Runner, Updater } from '#/shared';
 import type { Slots } from '#/slots';
 import type { RunReport } from '#/summary';
+import { MACHINE_PATHS } from './constants.ts';
 import { mainCheckFor, type MainGreen } from './main-check-for.ts';
 import { mergeOrder } from './merge-order.ts';
 import { publishReports, type Landing } from './publish-reports.ts';
@@ -102,6 +104,7 @@ export const runItems = async ({
     control: { dir: controlDir, since },
     slots,
     pause,
+    readRecords: () => readRunRecords({ dir: MACHINE_PATHS.runsDir }),
     readDiff: (record) => readDiff({ git: createHostGit(record.repo), run: record }),
   });
   await recordFlakies({ items, tracked, context });

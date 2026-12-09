@@ -1,6 +1,7 @@
 import type { PASS_REASON } from './constants.ts';
 import type { PassEnd } from './pass-types.ts';
 import type { PostReview, TrackReview } from './review-types.ts';
+import type { RunOverlap } from './overlaps.ts';
 import type { Outcome } from './outcome-types.ts';
 import type { Job } from './types.ts';
 
@@ -43,6 +44,8 @@ export interface RunContext {
   readonly trackActivity: TrackActivity;
   // Absent for a run with no pull request to review on.
   readonly postReview?: PostReview;
+  // The running runs that change the same files as this one. Absent when nothing compares them.
+  readonly overlaps?: () => Promise<readonly RunOverlap[]>;
 }
 
 export type Runner = (job: Job, context: RunContext) => Promise<Outcome>;

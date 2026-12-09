@@ -177,6 +177,8 @@ export interface RunRecord {
   readonly deviceActions?: readonly DeviceAction[];
   // Served by the dashboard, not stored: blocked issues waiting on this run, worded for a person.
   readonly stops?: readonly string[];
+  // Served by the dashboard, not stored: files another running run changed too, worded for a person.
+  readonly overlaps?: readonly string[];
 }
 
 export interface MachineWatch {

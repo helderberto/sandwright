@@ -1,10 +1,17 @@
-import { expandRunId, formatRun, formatRuns, parseRunsArgs, runsJson } from '#/actions';
+import {
+  expandRunId,
+  formatRun,
+  overlapRows,
+  formatRuns,
+  parseRunsArgs,
+  runsJson,
+} from '#/actions';
 import { loadProjectConfig } from '#/config';
 import { createExec } from '#/exec';
 import { readQueues, writeQueue } from '#/queue';
 import { stuckChains } from '#/run-view';
 import { isProcessAlive, readRunRecords } from '#/run-state';
-import type { RunRecord } from '#/shared';
+import { overlapText, overlapsOf, type RunRecord } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
 import { runsNext } from './runs-next.ts';
 
@@ -50,7 +57,10 @@ const showRun = async ({
   })
     .filter(({ blocker }) => blocker === record.issue?.number)
     .map(({ text }) => text);
-  console.log(formatRun(record, stops).join('\n'));
+  const overlaps = overlapsOf(records)
+    .filter(({ runId }) => runId === record.id)
+    .map(overlapText);
+  console.log([...formatRun(record, stops), ...overlapRows(overlaps)].join('\n'));
   return 0;
 };
 

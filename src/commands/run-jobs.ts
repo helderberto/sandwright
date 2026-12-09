@@ -15,6 +15,7 @@ import { NotStartedError, WAIT_REASON, type Job, type RunRecord, type Runner } f
 import { areaHold } from './area-hold.ts';
 import { budgetGrace } from './budget-grace.ts';
 import { BUDGET_GRACE_MS } from './constants.ts';
+import { overlapsFor } from './overlaps-for.ts';
 import { withHostHooks } from './host-hooks.ts';
 
 const withRunEnv = ({ job, runId, slot }: { job: Job; runId: string; slot: number }): Job => ({
@@ -39,6 +40,7 @@ export const runJobs = async ({
   slots,
   pause,
   readDiff,
+  readRecords,
   shellFor = createHostShell,
 }: {
   items: readonly { job: Job; record: RunRecord }[];
@@ -51,6 +53,8 @@ export const runJobs = async ({
   slots: Slots;
   pause: PauseGate;
   readDiff?: ReadDiff;
+  // The records of every run, to find the ones that change the same files.
+  readRecords?: () => Promise<readonly RunRecord[]>;
   shellFor?: typeof createHostShell;
 }): Promise<readonly (TrackedRun | Error)[]> => {
   const entries = items.map((item) => ({ ...item, stop: new AbortController() }));
@@ -115,7 +119,11 @@ export const runJobs = async ({
               () =>
                 trackRun({ record, save, signal: jobSignal, readDiff }, (trackers, track) =>
                   runPastLimits({ gate: pause, signal: jobSignal, track }, (resumed) =>
-                    runner(resumed ? afterPlanLimit(own) : own, { signal: jobSignal, ...trackers }),
+                    runner(resumed ? afterPlanLimit(own) : own, {
+                      signal: jobSignal,
+                      ...trackers,
+                      ...overlapsFor({ runId: record.id, readRecords }),
+                    }),
                   ),
                 ),
             );
