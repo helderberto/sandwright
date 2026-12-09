@@ -19,10 +19,14 @@ const pullJson = (branch: string) =>
 const setup = ({
   branch = 'sandwright/11-a',
   comments = [] as readonly string[],
+  others = [] as readonly string[],
+  commentFails = false,
   fresh = { ok: true, reason: '' },
 }: {
   branch?: string;
   comments?: readonly string[];
+  others?: readonly string[];
+  commentFails?: boolean;
   fresh?: { ok: boolean; reason: string };
 } = {}) => {
   const calls: string[] = [];
@@ -33,7 +37,18 @@ const setup = ({
       return pullJson(branch);
     }
     if (line.startsWith('issue view 11')) {
-      return JSON.stringify({ comments: comments.map((body) => ({ body })) });
+      return JSON.stringify({
+        comments: [
+          ...comments.map((body) => ({ body, author: { login: 'me' } })),
+          ...others.map((body) => ({ body, author: { login: 'stranger' } })),
+        ],
+      });
+    }
+    if (line === 'api user --jq .login') {
+      return 'me\n';
+    }
+    if (commentFails && line.startsWith('issue comment 11 --body <!--')) {
+      throw new Error('gh down');
     }
     return '';
   });
@@ -103,5 +118,14 @@ describe('restartStuck', () => {
     const hitl = calls.find((call) => call.startsWith('issue comment 11 --body sandwright'));
     expect(hitl).toContain('first reason');
     expect(hitl).toContain('conflicts in a.ts');
+  });
+
+  it('ignores a restart marker somebody else wrote', async () => {
+    const forged = '<!-- sandwright restart -->\nWhy: forged';
+    const { runFresh, deps } = setup({ others: [forged] });
+
+    await expect(restartStuck({ stale, deps })).resolves.toBe('restarted');
+
+    expect(runFresh).toHaveBeenCalled();
   });
 });

@@ -22,10 +22,12 @@ export interface RestartDeps {
 
 // The reason an earlier restart of the issue gave, or null when it was never restarted.
 const earlierReason = async ({ gh, issue }: { gh: Exec; issue: number }) => {
-  const { comments }: { comments: readonly { body: string }[] } = JSON.parse(
-    await gh(['issue', 'view', String(issue), '--json', 'comments']),
-  );
-  const body = comments.find((comment) => comment.body.includes(RESTART_MARKER))?.body;
+  const me = (await gh(['api', 'user', '--jq', '.login'])).trim();
+  const { comments }: { comments: readonly { body: string; author: { login: string } | null }[] } =
+    JSON.parse(await gh(['issue', 'view', String(issue), '--json', 'comments']));
+  const body = comments.find(
+    (comment) => comment.author?.login === me && comment.body.includes(RESTART_MARKER),
+  )?.body;
   if (body === undefined) {
     return null;
   }
