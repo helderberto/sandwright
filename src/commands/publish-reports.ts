@@ -1,6 +1,6 @@
 import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
-import { mergePullRequest, publishFollowUp, publishRun, publishToPull } from '#/issues';
+import { holdPull, mergePullRequest, publishFollowUp, publishRun, publishToPull } from '#/issues';
 import { mergeIntoHead, readBaseState } from '#/merge';
 import type { Job, MainCheck, RunRecord } from '#/shared';
 import type { RunReport } from '#/summary';
@@ -159,8 +159,15 @@ const landOne = async <J extends LandingJob>({
               })
             : publishToPull({ tools, run: { pull, issue, secrets, labels, reviews } }),
         );
-  if (pr instanceof Error || forPerson) {
+  if (pr instanceof Error) {
     return { ...report, pr };
+  }
+  if (forPerson) {
+    const alreadyOpen = pull !== null || reviewed !== undefined;
+    const drafted = alreadyOpen
+      ? await settle(holdPull({ gh: tools.gh, run: { pr, criteria: needsYou, secrets } }))
+      : undefined;
+    return { ...report, pr: drafted instanceof Error ? drafted : pr };
   }
   const followUp = () =>
     needsYou.length === 0
