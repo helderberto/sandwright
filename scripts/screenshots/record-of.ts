@@ -27,7 +27,6 @@ export const recordOf = ({ logsDir, sample }: { logsDir: string; sample: Sample 
   return {
     version: 1,
     id,
-    agent: 'claude-code',
     sessionId: null,
     worktree: worktreeOf({ repo: sample.repo, branch }),
     updatedAt: '2026-12-05T10:00:00.000Z',
@@ -36,6 +35,7 @@ export const recordOf = ({ logsDir, sample }: { logsDir: string; sample: Sample 
     repo: sample.repo,
     branch,
     brief: '',
+    agent: 'claude-code',
     model: 'claude-opus-5-5',
     sandbox: 'seatbelt',
     maxIterations: 10,

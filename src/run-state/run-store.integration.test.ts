@@ -14,7 +14,6 @@ import {
 const record = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   version: 1,
   id: 'sandwright-fix-login-20261205-0930',
-  agent: 'claude-code',
   sessionId: null,
   worktree: '/home/me/app/.sandcastle/worktrees/x',
   updatedAt: '2026-12-05T10:00:00.000Z',
@@ -23,6 +22,7 @@ const record = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   repo: '/home/me/app',
   branch: 'sandwright/fix-login-20261205-0930',
   brief: '/home/me/app/.sandwright/briefs/fix-login.md',
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   sandbox: 'bwrap',
   maxIterations: 10,

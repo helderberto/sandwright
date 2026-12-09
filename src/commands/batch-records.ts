@@ -1,4 +1,3 @@
-import { claudeCode } from '#/agents';
 import type { Exec } from '#/exec';
 import { queuedRecord, runOrigin } from '#/run-state';
 import type { Job, RunBase, RunBudget, RunLineage, RunResume } from '#/shared';
@@ -38,7 +37,6 @@ export const batchRecords = <J extends RecordedJob>({
         lineage: run.lineage,
         resume: run.resume,
         origin: runOrigin({ job, run }),
-        agent: claudeCode.name,
         batch: {
           position: index + 1,
           size: jobs.length,

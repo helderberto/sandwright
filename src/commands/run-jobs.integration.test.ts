@@ -18,6 +18,7 @@ const job = (name: string) =>
     repo: '/home/me/app',
     brief: `/home/me/app/.sandwright/briefs/${name}.md`,
     branch: `sandwright/${name}-20261205-0930`,
+    agent: 'claude-code',
     model: 'claude-opus-5-5',
     maxIterations: 10,
     logPath: `/home/me/.local/state/sandwright/logs/${name}-20261205-0930.log`,
@@ -50,7 +51,6 @@ const itemFor = (name: string) => ({
       lineage: null,
       resume: null,
       origin: 'brief',
-      agent: 'claude-code',
     },
   }),
 });

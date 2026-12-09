@@ -19,7 +19,7 @@ flowchart LR
 | `repo` | The project's path. |
 | `branch` | The run's branch. |
 | `worktree` | Where the branch is checked out. Resume the session here. |
-| `agent` | The agent's name, such as `claude-code`. It picks the resume command. |
+| `agent` | The agent's name, `claude-code` or `codex`. It picks the resume command. `null` in a file from before agents were chosen, which ran `claude-code`. |
 | `model` | The agent's model. |
 | `sessionId` | The agent's latest session, or `null` before the first pass ends. |
 | `status` | `queued`, `running`, `paused`, `done`, `incomplete`, `blocked`, `failed`, `stopped`, `interrupted` or `not-started`. |
@@ -27,7 +27,7 @@ flowchart LR
 
 The file holds more, such as passes, reviews and usage. Those fields can change without a new `version`: read only the ones you need. A new `version` means a field changed its meaning or went away.
 
-A file that sandwright wrote before `version` existed reads as version 1. Its missing fields are `agent` `claude-code`, `sessionId` `null`, and a `worktree` worked out from `repo` and `branch`.
+A file that sandwright wrote before `version` existed reads as version 1. Its missing fields are `sessionId` `null`, and a `worktree` worked out from `repo` and `branch`.
 
 `status` is as of `updatedAt`. A run whose `pid` is gone while `queued` or `running` is `interrupted`: sandwright says so when it reads the file, and so should a tool that reads it.
 

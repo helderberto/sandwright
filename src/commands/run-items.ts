@@ -1,3 +1,4 @@
+import { recordFlaky } from '#/flaky';
 import type { Notes } from '#/notes';
 import type { PauseGate } from '#/pause';
 import { createHostGit } from '#/exec';
@@ -34,6 +35,36 @@ const outcomeOf = (tracked: TrackedRun | Error | undefined) => {
   return tracked instanceof Error ? tracked : tracked.outcome;
 };
 
+// The batch goes on when a flaky test can't be recorded: GitHub may be down.
+const recordFlakies = ({
+  items,
+  tracked,
+  context,
+}: {
+  items: readonly { job: Job; record: RunRecord }[];
+  tracked: readonly (TrackedRun | Error | undefined)[];
+  context: RunContext;
+}) =>
+  Promise.all(
+    items.map(async ({ job, record }, i) => {
+      const outcome = outcomeOf(tracked[i]);
+      const flaky = outcome instanceof Error ? [] : (outcome.flaky ?? []);
+      if (flaky.length === 0) {
+        return;
+      }
+      try {
+        await recordFlaky({
+          dir: context.controlDir,
+          repo: job.repo,
+          gh: context.landing.tools.gh,
+          run: { id: record.id, branch: job.branch, flaky },
+        });
+      } catch (error) {
+        console.warn(`Couldn't record flaky tests for ${record.id}: ${String(error)}`);
+      }
+    }),
+  );
+
 // Runs the items, lands what finished, and records each pull request.
 export const runItems = async ({
   items,
@@ -60,6 +91,7 @@ export const runItems = async ({
     pause,
     readDiff: (record) => readDiff({ git: createHostGit(record.repo), run: record }),
   });
+  await recordFlakies({ items, tracked, context });
   const reports = await publishReports({
     reports: items.map(({ job }, i) => ({ job, outcome: outcomeOf(tracked[i]) })),
     ...landing,

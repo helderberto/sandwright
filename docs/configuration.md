@@ -11,13 +11,13 @@ Each setting lives in one place, chosen by whose it is:
 | `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `copyToWorktree`, `env`, run `defaults` and `triage` |
 | `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch and your run `defaults` |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
-| `~/.config/sandwright/env` | no | the agent's tokens: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`, and `GH_TOKEN` only for briefs that call `gh` themselves |
+| `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex, and `GH_TOKEN` only for briefs that call `gh` themselves |
 
 A CLI flag beats the project file, which beats the machine file, which beats the built-in default. Tokens work the same way, key by key: `.sandwright/.env`, then `~/.config/sandwright/env`, then your shell's environment.
 
 ## What each setting does
 
-`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewModel`, the [reviewer](./check-and-merge.md#review)'s model, and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
+`defaults` takes `agent` (`claude-code` or `codex`: see [Choose the agent](#choose-the-agent)), `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewModel`, the [reviewer](./check-and-merge.md#review)'s model, and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
 
 `maxAgents` caps how many agents run at once across every `sandwright run` on the machine, such as `"maxAgents": 3`. It must be a whole number of 1 or more, and only the machine file may set it. Left out, nothing caps the total. `sandwright doctor` shows the cap when one is set.
 
@@ -65,6 +65,21 @@ Skills are optional. To give the agents yours, point `skillsDir` in `~/.config/s
 ```
 
 Each run mounts it read-only and loads it with `--plugin-dir`. If the folder is missing, the run stops before it starts and names it, and `sandwright doctor` checks it too. Without `skillsDir`, the agents run with Claude Code's built-in tools only.
+
+## Choose the agent
+
+`--agent <name>` on `sandwright run`, or `defaults.agent` in either config, picks the coding agent. It is `claude-code` unless you say otherwise, and any other name is refused with the list of supported ones: `claude-code` and `codex`.
+
+`--model` and `defaults.model` go to the chosen agent. Without one, each agent runs its own default model.
+
+| Agent | Login | Gets |
+|---|---|---|
+| `claude-code` | `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or `ANTHROPIC_API_KEY` | Your [skills](#skills), the staged Claude home, and the repo's `AGENTS.md` |
+| `codex` | `OPENAI_API_KEY` | The repo's `AGENTS.md` only |
+
+Put the key in `.sandwright/.env` or `~/.config/sandwright/env`, like the Claude token. `sandwright doctor` checks the login of the agent your config chooses: which key it found and in which file, never the value. A login from `codex login` is not carried into the sandbox, so Codex needs the API key.
+
+The [reviewer](./check-and-merge.md#review) runs on Claude, so a run with any other agent skips the review unless you pass `--review`. The dashboard, the run summary and the run record show which agent ran.
 
 ## Show your Claude plan usage
 

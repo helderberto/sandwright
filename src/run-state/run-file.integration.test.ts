@@ -13,7 +13,7 @@ describe('the run file', () => {
     expect(file).toMatchObject({
       version: 1,
       id: record.id,
-      agent: 'claude-code',
+      agent: record.agent,
       sessionId: 'abc-123',
       worktree: record.worktree,
       updatedAt: '2026-12-06T08:00:00.000Z',

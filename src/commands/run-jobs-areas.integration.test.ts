@@ -13,6 +13,7 @@ const job = ({ number, areas }: { number: number; areas: readonly string[] }) =>
     repo: '/home/me/app',
     brief: '/home/me/app/.sandwright/issue-prompt.md',
     branch: `sandwright/${number}-20261207-0930`,
+    agent: 'claude-code',
     model: 'claude-opus-5-5',
     maxIterations: 10,
     logPath: `/home/me/.local/state/sandwright/logs/${number}-20261207-0930.log`,
@@ -45,7 +46,6 @@ const itemFor = (issue: { number: number; areas: readonly string[] }) => ({
       lineage: null,
       resume: null,
       origin: 'issue',
-      agent: 'claude-code',
     },
   }),
 });

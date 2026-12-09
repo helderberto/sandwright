@@ -15,6 +15,7 @@ const cli = {
   triage: false,
   pulls: null,
   adoptAny: false,
+  fresh: false,
   ignoreBlockers: false,
   skipPreflight: false,
 };

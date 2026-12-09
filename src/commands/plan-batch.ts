@@ -5,6 +5,7 @@ export interface BatchCli {
   readonly issues: readonly number[] | null;
   readonly pulls: readonly number[] | null;
   readonly adoptAny: boolean;
+  readonly fresh: boolean;
   readonly branch: string | null;
   readonly watch: boolean;
 }
@@ -31,8 +32,8 @@ export const planBatch = async ({
   if (cli.watch) {
     return { jobs: [], stale: [] };
   }
-  const { issues, pulls, adoptAny, branch } = cli;
-  const planned = await deps.planJobs({ issues, pulls, adoptAny, branch });
+  const { issues, pulls, adoptAny, branch, fresh } = cli;
+  const planned = await deps.planJobs({ issues, pulls, adoptAny, branch, fresh });
   if (issues === null || branch !== null) {
     return { jobs: planned, stale: [] };
   }
@@ -51,6 +52,7 @@ export const planBatch = async ({
           issues: null,
           pulls: stale.map(({ pull }) => pull),
           adoptAny: false,
+          fresh: false,
           branch: null,
         });
   return { jobs: [...jobs, ...catchUps], stale };

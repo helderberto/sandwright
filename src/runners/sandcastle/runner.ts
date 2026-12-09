@@ -27,6 +27,7 @@ import { DROP_NOTE_COMMAND } from './drop-note.ts';
 import { stdout } from './stdout.ts';
 import { limitTokens } from './context-watch.ts';
 import { watchedPass } from './watched-pass.ts';
+import { flakyTests } from './flaky-check.ts';
 import { testsOnBase } from './tests-on-base.ts';
 
 // Run in the sandbox, so the diff never leaves it except as a file and line.
@@ -143,6 +144,18 @@ const runChecked = async ({
               },
             }),
           }),
+        flaky: (failure) =>
+          job.failFirst === null
+            ? Promise.resolve(null)
+            : abortable({
+                signal,
+                work: flakyTests({
+                  exec: (command) => session.exec(command),
+                  log: (text) => log({ job, text }),
+                  run: { base, failFirst: job.failFirst },
+                  failure,
+                }),
+              }),
         failFirst: () =>
           job.failFirst === null
             ? Promise.resolve([])

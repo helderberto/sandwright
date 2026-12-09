@@ -1,4 +1,5 @@
 import {
+  AGENTS,
   PASS_END,
   PASS_REASON,
   RUN_FILE_VERSION,
@@ -6,6 +7,7 @@ import {
   RUN_PHASE,
   RUN_STATUS,
   SANDBOXES,
+  type AgentName,
   type IssueRef,
   type LineageKind,
   type RunBase,
@@ -83,6 +85,8 @@ const parseLineage = (value: unknown): RunLineage | null =>
   isObject(value) && isLineageKind(value.kind) && isString(value.runId)
     ? { kind: value.kind, runId: value.runId }
     : null;
+
+const isAgent = (value: unknown): value is AgentName => AGENTS.some((agent) => agent === value);
 
 const isOrigin = (value: unknown): value is RunOrigin => ORIGINS.includes(value);
 
@@ -168,6 +172,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     repo: record.repo,
     branch: record.branch,
     brief: record.brief,
+    agent: isAgent(value.agent) ? value.agent : null,
     model: record.model,
     sandbox: record.sandbox,
     maxIterations: record.maxIterations,
@@ -181,8 +186,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     prUrl: record.prUrl,
     logPath: record.logPath,
     pid: record.pid,
-    // Records written before the run file had none of these: the agent was always Claude Code.
-    agent: isString(value.agent) ? value.agent : 'claude-code',
+    // Records written before the run file had none of these.
     sessionId: stringOrNull(value.sessionId),
     worktree: isString(value.worktree) ? value.worktree : worktreeOf(record),
     updatedAt: isString(value.updatedAt)

@@ -106,6 +106,8 @@ export interface RunRecord {
   readonly repo: string;
   readonly branch: string;
   readonly brief: string;
+  // Null for a run recorded before agents were chosen: it ran Claude Code.
+  readonly agent: string | null;
   readonly model: string;
   readonly sandbox: Sandbox;
   readonly maxIterations: number;

@@ -6,6 +6,7 @@ describe('run records, with reviews', () => {
     const { reviews } = queuedRecord({
       job: {
         ...runRecord(),
+        agent: 'claude-code' as const,
         note: undefined,
         issue: null,
         review: false,
@@ -20,7 +21,6 @@ describe('run records, with reviews', () => {
         lineage: null,
         resume: null,
         origin: 'brief',
-        agent: 'claude-code',
       },
     });
 
@@ -34,6 +34,7 @@ describe('run records, with reviews', () => {
     const record = queuedRecord({
       job: {
         ...runRecord(),
+        agent: 'claude-code' as const,
         note: undefined,
         issue: null,
         review,
@@ -48,7 +49,6 @@ describe('run records, with reviews', () => {
         lineage: null,
         resume: null,
         origin: 'brief',
-        agent: 'claude-code',
       },
     });
 

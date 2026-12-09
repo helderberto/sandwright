@@ -23,6 +23,7 @@ type RecordedJob = Pick<
   | 'repo'
   | 'branch'
   | 'brief'
+  | 'agent'
   | 'model'
   | 'sandbox'
   | 'maxIterations'
@@ -54,12 +55,10 @@ export const queuedRecord = ({
     lineage: RunLineage | null;
     resume: RunResume | null;
     origin: RunOrigin;
-    agent: string;
   };
 }): RunRecord => ({
   version: RUN_FILE_VERSION,
   id: runId(job.branch),
-  agent: run.agent,
   sessionId: null,
   worktree: worktreeOf(job),
   updatedAt: run.now,
@@ -68,6 +67,7 @@ export const queuedRecord = ({
   repo: job.repo,
   branch: job.branch,
   brief: job.issue === null ? job.brief : '',
+  agent: job.agent,
   model: job.model,
   sandbox: job.sandbox,
   maxIterations: job.maxIterations,

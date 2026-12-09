@@ -14,6 +14,7 @@ const job = ({ name, batch }: { name: string; batch: string }) =>
     repo: '/home/me/app',
     brief: `/home/me/app/.sandwright/briefs/${name}.md`,
     branch: `sandwright/${name}-${batch}`,
+    agent: 'claude-code',
     model: 'claude-opus-5-5',
     maxIterations: 10,
     logPath: `/home/me/.local/state/sandwright/logs/${name}-${batch}.log`,
@@ -46,7 +47,6 @@ const itemFor = ({ name, batch }: { name: string; batch: string }) => ({
       lineage: null,
       resume: null,
       origin: 'brief',
-      agent: 'claude-code',
     },
   }),
 });
@@ -99,8 +99,7 @@ const batchRun = ({
     slots: { dir: join(dir, 'slots'), max: null },
     pause: { path: join(dir, 'pauses', 'claude.json'), intervalMs: 60_000 },
   });
-  const last = (name: string) =>
-    save.mock.calls.map(([record]) => record).findLast((record) => record.name === name);
+  const last = (name: string) => save.mock.calls.map(([r]) => r).findLast((r) => r.name === name);
   return { done, last };
 };
 

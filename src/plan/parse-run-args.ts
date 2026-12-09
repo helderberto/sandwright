@@ -1,5 +1,11 @@
 import { resolve } from 'node:path';
-import { parseBudget, parseDuration, parsePositiveInt, parseSandbox } from './parse-values.ts';
+import {
+  parseAgent,
+  parseBudget,
+  parseDuration,
+  parsePositiveInt,
+  parseSandbox,
+} from './parse-values.ts';
 import { parseContextLimit } from './parse-context-limit.ts';
 import { BRANCH_PREFIX, isSandwrightBranch, type CliArgs } from '#/shared';
 
@@ -45,6 +51,8 @@ const FLAGS = {
       args,
       override: { maxIterations: parsePositiveInt({ label: '--iterations', value }) },
     }),
+  '--agent': ({ args, value }: FlagInput) =>
+    withOverride({ args, override: { agent: parseAgent({ label: '--agent', value }) } }),
   '--model': ({ args, value }: FlagInput) => withOverride({ args, override: { model: value } }),
   '--context-limit': ({ args, value }: FlagInput) =>
     withOverride({
@@ -76,6 +84,7 @@ const checkWatch = (args: CliArgs) => {
 const SWITCHES = {
   '--triage': { triage: true },
   '--adopt-any': { adoptAny: true },
+  '--fresh': { fresh: true },
   '--ignore-blockers': { ignoreBlockers: true },
   '--no-keep-awake': { keepAwake: false },
   '--skip-preflight': { skipPreflight: true },
@@ -166,6 +175,7 @@ export const parseRunArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: stri
       triage: false,
       pulls: null,
       adoptAny: false,
+      fresh: false,
       ignoreBlockers: false,
       skipPreflight: false,
     },

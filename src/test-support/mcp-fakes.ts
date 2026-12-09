@@ -9,7 +9,6 @@ const unexpected = (name: string) => () => {
 export const fakeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   version: 1,
   id: 'sandwright-fix-login-s1',
-  agent: 'claude-code',
   sessionId: null,
   worktree: '/home/me/app/.sandcastle/worktrees/sandwright-fix-login-s1',
   updatedAt: '2026-12-05T10:00:00.000Z',
@@ -18,6 +17,7 @@ export const fakeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   repo: '/home/me/code/app',
   branch: 'sandwright/fix-login-s1',
   brief: '/home/me/code/app/.sandwright/briefs/fix-login.md',
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   sandbox: 'bwrap',
   maxIterations: 10,

@@ -8,7 +8,6 @@ import { createSaveRecord } from './save-record.ts';
 const record = {
   version: 1,
   id: 'sandwright-fix-login-s1',
-  agent: 'claude-code',
   sessionId: null,
   worktree: '/home/me/app/.sandcastle/worktrees/sandwright-fix-login-s1',
   updatedAt: '2026-12-05T10:00:00.000Z',
@@ -17,6 +16,7 @@ const record = {
   repo: '/home/me/app',
   branch: 'sandwright/fix-login-s1',
   brief: '',
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   sandbox: 'bwrap',
   maxIterations: 10,

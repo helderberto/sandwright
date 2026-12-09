@@ -4,7 +4,6 @@ import { liveBranches } from './live-branches.ts';
 const record = (overrides: Partial<RunRecord>): RunRecord => ({
   version: 1,
   id: 'sandwright-a',
-  agent: 'claude-code',
   sessionId: null,
   worktree: '/home/me/app/.sandcastle/worktrees/x',
   updatedAt: '2026-12-05T10:00:00.000Z',
@@ -13,6 +12,7 @@ const record = (overrides: Partial<RunRecord>): RunRecord => ({
   repo: '/home/me/app',
   branch: 'sandwright/a',
   brief: '',
+  agent: 'claude-code',
   model: 'm',
   sandbox: 'bwrap',
   maxIterations: 10,

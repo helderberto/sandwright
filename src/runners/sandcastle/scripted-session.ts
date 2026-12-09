@@ -1,4 +1,5 @@
 import type { TrackPass, TrackPassEnd, TrackReview } from '#/shared';
+import type { FlakyTest } from '#/shared';
 import type { CheckSession, HandoffState, Pass, TestOnBase } from './types.ts';
 
 export const TASK = 'Add a Development section to the README. Print <promise>COMPLETE</promise>.';
@@ -18,6 +19,7 @@ export const scriptedSession = ({
   reviews = [],
   failFirsts = [],
   handoffs = [],
+  flakies = [],
 }: {
   passes: readonly Pass[];
   checks: readonly { exitCode: number; output: string }[];
@@ -25,6 +27,8 @@ export const scriptedSession = ({
   reviews?: readonly string[];
   failFirsts?: readonly (readonly TestOnBase[])[];
   handoffs?: readonly HandoffState[];
+  // What each failed check's rerun finds, in order. Null means the failure is the branch's.
+  flakies?: readonly (readonly FlakyTest[] | null)[];
 }) => {
   const run = passes.reduce(
     (fn, pass) => fn.mockResolvedValueOnce(pass),
@@ -50,7 +54,11 @@ export const scriptedSession = ({
     (fn, state) => fn.mockResolvedValueOnce(state),
     vi.fn<CheckSession['handoff']>().mockResolvedValue({ note: '', log: '', status: '' }),
   );
+  const flaky = flakies.reduce(
+    (fn, tests) => fn.mockResolvedValueOnce(tests),
+    vi.fn<CheckSession['flaky']>().mockResolvedValue(null),
+  );
   const dropNote = vi.fn<CheckSession['dropNote']>().mockResolvedValue();
   const turn = async <T>(work: () => Promise<T>) => work();
-  return { run, exec, turn, diff, review, failFirst, handoff, dropNote };
+  return { run, exec, turn, diff, review, failFirst, handoff, dropNote, flaky };
 };
