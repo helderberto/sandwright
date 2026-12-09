@@ -5,27 +5,34 @@ import { revertRun } from '#/actions';
 import type { MachineConfig, ProjectConfig } from '#/config';
 import { createExec, type Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
-import { DEFAULT_SETTINGS, type Job } from '#/shared';
-import { fetchQueue, mergePullRequest } from '#/issues';
+import type { Job, Settings } from '#/shared';
+import { fetchQueue } from '#/issues';
 import { createJobPreflight } from '#/runners';
 import { actionDeps } from './action-deps.ts';
 import { checkGates } from './check-gates.ts';
 import { checkMain } from './check-main.ts';
 import { mainGreenFor } from './main-green.ts';
+import { revertAndMerge } from './revert-and-merge.ts';
 
-// Reuses `sandwright revert`: the revert pull request opens, then merges.
-const revertAndMerge = async ({ runId, repo }: { runId: string; repo: string }) => {
+const revertWith = async ({
+  runId,
+  repo,
+  settings,
+}: {
+  runId: string;
+  repo: string;
+  settings: Settings['merge'];
+}) => {
   const workDir = join(await mkdtemp(join(tmpdir(), 'sandwright-revert-')), 'worktree');
-  const gh = createExec({ bin: 'gh', cwd: repo });
-  const done = await revertRun(
-    { runId },
-    { ...actionDeps(), gh: (cwd) => createExec({ bin: 'gh', cwd }), workDir },
-  );
-  if (!done.ok) {
-    throw new Error(done.reason);
-  }
-  await mergePullRequest({ gh, url: done.url, settings: DEFAULT_SETTINGS.merge });
-  return done.url;
+  const deps = { ...actionDeps(), gh: (cwd: string) => createExec({ bin: 'gh', cwd }), workDir };
+  return revertAndMerge({
+    runId,
+    tools: {
+      gh: createExec({ bin: 'gh', cwd: repo }),
+      revert: (input) => revertRun(input, deps),
+      settings,
+    },
+  });
 };
 
 // Issues another open issue waits for: their branches merge first.
@@ -40,13 +47,13 @@ const blockingIssues = async ({ gh, labels }: { gh: Exec; labels: LabelNames }) 
 
 // What a batch needs to keep main green and merge the smallest branches first.
 export const mainGreenContext = ({
-  plan: { repo, merge },
+  plan: { repo, merge, settings },
   tools,
   secrets,
   config,
   signal,
 }: {
-  plan: { repo: string; merge: boolean };
+  plan: { repo: string; merge: boolean; settings: Settings };
   tools: { gh: Exec; git: Exec };
   secrets: Readonly<Record<string, string>>;
   config: { machine: MachineConfig; project: Pick<ProjectConfig, 'labels'> };
@@ -64,7 +71,7 @@ export const mainGreenContext = ({
         mainIsGreen: async (job: Job) => (await check(job)) === null,
         mainGreen: mainGreenFor({
           checkMain: check,
-          revert: (runId) => revertAndMerge({ runId, repo }),
+          revert: (runId) => revertWith({ runId, repo, settings: settings.merge }),
           gh: tools.gh,
           secrets: Object.values(secrets),
         }),
