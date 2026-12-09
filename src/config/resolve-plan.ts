@@ -1,6 +1,7 @@
 import { availableParallelism } from 'node:os';
 import { agentNamed } from '#/agents';
 import { AGENT, type CliArgs, type RunPlan } from '#/shared';
+import { capLimits } from './cap-limits.ts';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
 import { resolveCheckLimits, workerEnv } from './resolve-check-limits.ts';
 import { resolveSettings } from './resolve-settings.ts';
@@ -18,6 +19,7 @@ export const resolvePlan = ({
   return {
     ...BUILT_IN_DEFAULTS,
     ...chosen,
+    ...capLimits({ machine: machine.defaults, project: project.defaults }).limits,
     agent,
     model: chosen.model ?? agentNamed(agent).defaultModel,
     reviewAgent,
