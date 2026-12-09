@@ -21,7 +21,7 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 `cpuQuota` and `memoryMax`, in `defaults`, cap what each command of the [sandbox](#choose-a-sandbox) may use. `cpuQuota` is a percent of one core, so `200` is two cores. `memoryMax` is a size such as `"512M"` or `"4G"`. Unset, a run has no cap. Your machine file sets a ceiling: a project may lower a limit, never raise it. A project value above the machine's is capped to it, and the run logs one line saying so. With no machine limit, the project's applies.
 
-On Linux each command runs in its own cgroup through `systemd-run --user --scope`, named `sandwright-<box id>-<run id>`. A command the kernel kills for passing `memoryMax` ends with the memory reason and a line in its output, not a plain failure. Without the user's systemd manager, sandwright warns once and runs the command jailed but with no limits. `sandwright doctor` says how to enable the manager.
+On Linux each command runs in its own cgroup through `systemd-run --user --scope`, named `sandwright-<box id>-<run id>`. A command the kernel kills for passing `memoryMax` ends with the memory reason and a line in its output, not a plain failure. Without the user's systemd manager, a run with `cpuQuota` or `memoryMax` set is refused, with an error naming the fix, `loginctl enable-linger <user>`. With no limit set, nothing changes. `sandwright doctor` reports the missing manager as a failure when a limit is set.
 
 macOS has no cgroups: `cpuQuota` only lowers the run's priority, and `memoryMax` is not enforced. See [CPU and memory limits](./sandbox-and-safety.md#cpu-and-memory-limits).
 
