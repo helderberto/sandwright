@@ -17,6 +17,10 @@ export const LazySettingsView = lazy(async () =>
   import('@/components/settings-view').then(({ SettingsView }) => ({ default: SettingsView })),
 );
 
+export const LazyReportPage = lazy(async () =>
+  import('@/components/report-page').then(({ ReportPage }) => ({ default: ReportPage })),
+);
+
 export const LazyPairDevice = lazy(async () =>
   import('@/components/pair-device').then(({ PairDevice }) => ({ default: PairDevice })),
 );

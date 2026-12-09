@@ -6,6 +6,7 @@ import {
   LazyHeader,
   LazyPairDevice,
   LazyPhonePage,
+  LazyReportPage,
   LazyRunPage,
   LazyRunsPage,
   LazySettingsView,
@@ -100,6 +101,10 @@ export const App = () => {
                 writeToken={isThisMachine() ? readCsrfToken() : null}
                 install={install}
               />
+            </Suspense>
+          ) : page === 'report' ? (
+            <Suspense fallback={<ScreenSkeleton label="Loading the report" />}>
+              <LazyReportPage />
             </Suspense>
           ) : page === 'run' && runPageId !== null ? (
             <Suspense fallback={<ScreenSkeleton label="Loading the run" />}>
