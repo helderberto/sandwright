@@ -2,7 +2,14 @@ import { allowedActions } from '#/actions';
 import { DEVICE_ACTIONS, readDeviceActions } from '#/devices';
 import { isProcessAlive, readRunRecords } from '#/run-state';
 import { stuckChains } from '#/run-view';
-import { createRedact, redactRecord, triageRuns } from '#/shared';
+import {
+  createRedact,
+  overlapText,
+  overlapsOf,
+  redactRecord,
+  triageRuns,
+  type RunOverlap,
+} from '#/shared';
 import type { DashboardOptions } from './server.ts';
 
 const noSecrets = () => [];
@@ -18,6 +25,11 @@ const stopsOf = ({
     .filter(({ repo, blocker }) => repo === record.repo && blocker === record.issue?.number)
     .map(({ text }) => text);
   return stops.length === 0 ? {} : { stops };
+};
+
+const overlapsIn = ({ runId, overlaps }: { runId: string; overlaps: readonly RunOverlap[] }) => {
+  const texts = overlaps.filter((overlap) => overlap.runId === runId).map(overlapText);
+  return texts.length === 0 ? {} : { overlaps: texts };
 };
 
 // Every record masked before it leaves: token shapes, and the secret values of its repo.
@@ -39,6 +51,7 @@ export const readMaskedRuns = async ({
       (chain) => ({ ...chain, repo }),
     ),
   );
+  const overlaps = overlapsOf(records);
   const history = options.lan ? readDeviceActions(options.lan.devices) : [];
   return records.map((record) => ({
     ...redactRecord({ record, redact }),
@@ -47,6 +60,7 @@ export const readMaskedRuns = async ({
     ),
     triage: triage.get(record.id),
     ...stopsOf({ record, chains }),
+    ...overlapsIn({ runId: record.id, overlaps }),
     deviceActions: history.filter(({ runId }) => runId === record.id),
   }));
 };

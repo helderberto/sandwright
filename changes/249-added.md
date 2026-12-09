@@ -1,0 +1,1 @@
+`"sandbox": "sandwright"` now runs on macOS too, on Seatbelt: a generated deny-by-default profile, a private home and tmp per run, container-engine sockets and the host process list closed, and the same escape tests as Linux. `sandwright doctor` checks it. The agent's own sandbox must be off, since Seatbelt can't nest.

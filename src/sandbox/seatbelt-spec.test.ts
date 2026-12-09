@@ -1,0 +1,45 @@
+import { profileSpecOf } from './seatbelt-spec.ts';
+import type { RunSpec } from './types.ts';
+
+const run: RunSpec = {
+  worktree: '/var/w',
+  env: {},
+  network: { mode: 'open' },
+  limits: {},
+  argv: ['true'],
+  readOnly: ['/opt/tools'],
+  writable: ['/var/r/.git/objects'],
+  protectedPaths: ['/var/w/.git'],
+  pathDirs: [],
+};
+
+const box = { home: '/var/b/home', tmp: '/var/b/tmp', bin: '/var/b/bin' };
+
+// Seatbelt matches real paths: /var is /private/var.
+const real = (path: string) => (path.startsWith('/var') ? `/private${path}` : path);
+
+describe('profileSpecOf', () => {
+  it('writes the private home and tmp, the worktree and the extra roots, by real path', () => {
+    expect(profileSpecOf({ run, box, developerDir: null, real }).writable).toEqual([
+      '/private/var/b/home',
+      '/private/var/b/tmp',
+      '/private/var/w',
+      '/private/var/r/.git/objects',
+    ]);
+  });
+
+  it('reads the private bin, the read-only folders and the developer folder', () => {
+    expect(
+      profileSpecOf({ run, box, developerDir: '/Library/Developer/CommandLineTools', real })
+        .readOnly,
+    ).toEqual(['/opt/tools', '/private/var/b/bin', '/Library/Developer/CommandLineTools']);
+  });
+
+  it('keeps protected paths by real path and opens no Mach service or network by default', () => {
+    expect(profileSpecOf({ run, box, developerDir: null, real })).toMatchObject({
+      protectedPaths: ['/private/var/w/.git'],
+      machServices: [],
+      network: { kind: 'open' },
+    });
+  });
+});

@@ -28,7 +28,7 @@ describe('escape: the dashboard on host loopback', () => {
 });
 
 describe('escape: network', () => {
-  // The allowlist closes it on Linux. macOS stays open until its Seatbelt adapter (#249).
+  // The allowlist closes it on Linux. macOS stays open until the proxy is wired into Seatbelt (#277).
   (lanAddress === undefined ? it.skip : attempt('#248', ON_LINUX))(
     'cannot reach a host outside the allowlist',
     async ({ bed }) => {

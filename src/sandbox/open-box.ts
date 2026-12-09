@@ -6,15 +6,22 @@ import { openHub } from './network-hub.ts';
 import { makePrivateDirs } from './private-dirs.ts';
 import type { HostEvent } from './proxy/index.ts';
 import { sandboxEnv } from './sandbox-env.ts';
-import { spawnBwrap } from './spawn-bwrap.ts';
+import { backendFor } from './backend-for.ts';
+import { bwrapPath } from './bwrap-path.ts';
+import { openSeatbeltBox } from './open-seatbelt-box.ts';
+import { spawnJailed } from './spawn-jailed.ts';
 import { probeSystem } from './system-layout.ts';
 import type { Box } from './types.ts';
 
 // A session's private home, tmp and bin, and a way to run commands jailed over them.
+// Seatbelt on macOS, Bubblewrap elsewhere.
 // onHost hears each host a locked command reaches or is refused, as it happens.
 export const openBox = async ({
   onHost,
 }: { onHost?: (event: HostEvent) => void } = {}): Promise<Box> => {
+  if (backendFor(process.platform) === 'seatbelt') {
+    return openSeatbeltBox();
+  }
   await ensureBwrap();
   const layout = await probeSystem();
   const dirs = makePrivateDirs();
@@ -35,7 +42,14 @@ export const openBox = async ({
         pathDirs: spec.pathDirs,
         locked: socket !== null,
       });
-      const { done, kill } = spawnBwrap({ args, env, stdin: spec.stdin, options });
+      const { done, kill } = spawnJailed({
+        bin: bwrapPath(),
+        args,
+        env,
+        stdin: spec.stdin,
+        options,
+        watcherFd: true,
+      });
       running.add(kill);
       try {
         return await done;

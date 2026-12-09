@@ -19,6 +19,7 @@ import { commandFailed, failFirstResult, notFailingFirst, secretFound } from './
 import { needsYouOf, passFacts } from './pass-facts.ts';
 import { parseReview } from './parse-review.ts';
 import { withPersonNote } from './person-note.ts';
+import { promptNotes } from './prompt-notes.ts';
 import { findingsLines } from './review-prompt.ts';
 import { postRound, reviewEnd } from './post-round.ts';
 import { addUsage } from './sum-usage.ts';
@@ -41,15 +42,6 @@ export const runWithChecks = ({
   run: ChecksRun;
 }): Promise<Outcome> => {
   const reviewed = (reviews: readonly Review[]) => (run.review ? { reviews } : {});
-  const carryOn = ({
-    note,
-    from,
-    task = run.task,
-  }: {
-    note: string;
-    from: readonly string[];
-    task?: string;
-  }) => carryOnPrompt({ task, checks: run.checks, note, from });
   const pass = async ({
     reason,
     prompt: unasked,
@@ -69,6 +61,9 @@ export const runWithChecks = ({
       session.run({ prompt, maxIterations: left }),
     );
     const state = await session.handoff();
+    const asked = await promptNotes(run);
+    const carryOn = ({ note, from }: { note: string; from: readonly string[] }) =>
+      carryOnPrompt({ task: run.task, checks: run.checks, note, from: [...from, ...asked] });
     const end = ({ ended, failure = null }: { ended: PassEndReason; failure?: Failure | null }) =>
       trackPassEnd({
         ended,

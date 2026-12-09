@@ -355,6 +355,39 @@ flowchart LR
 - `sandwright runs <id>` on the blocker's run shows the chains it holds up, as `Stops` lines.
 - The dashboard's Needs attention shows the same lines on the blocker's row, and sorts a stuck blocker first.
 
+### Runs that change the same file
+
+Two runs without area labels can edit the same file, and nobody notices until the merge conflicts. While runs work, sandwright compares the files each running run has changed against its base, as each pass ends. When two runs of a repo share a file, both are flagged. The later run is told in its next prompt:
+
+```mermaid
+flowchart LR
+    a["Run A (earlier) changes src/b.ts"] --> c{"Same file<br/>as run B?"}
+    b["Run B (later) changes src/b.ts"] --> c
+    c -- yes --> f["Both flagged in runs<br/>and the dashboard"]
+    f --> p["B's next prompt names the file and A:<br/>narrow the change, or wait for A to merge"]
+    c -- no --> n["Nothing to flag"]
+```
+
+- `sandwright runs` adds `(overlaps #12)` to the status of each flagged run, and `sandwright runs <id>` an `Overlap` line naming the files and the other run.
+- The dashboard shows the same lines on both runs' rows.
+- Only the later run is asked to narrow its change, or to say in its handoff note that it should wait. The earlier run's prompt doesn't change.
+- A flag clears once either run stops running.
+
+### Main moved under a running run
+
+A run that works while a pull request merges doesn't know `main` moved until its own merge. A renamed function it still calls only fails then. So when a merge lands, every other run still working in the same repo gets a note in its next prompt:
+
+```mermaid
+flowchart LR
+    m["Pull request merged"] --> r["Read its title and file names"]
+    r --> w["Left for each other running run of the repo"]
+    w --> p["Its next prompt lists the pull request and files"]
+```
+
+- The note names the merged pull request and its changed files, up to 20, never the diff. The run reads the pull request itself if it needs more.
+- A run that finishes before its next pass never sees it. The first prompt doesn't carry it.
+- A merge that only turned on auto-merge sends nothing, since it hasn't landed yet. Neither does a merge by a person.
+
 ## Overlapping pull requests
 
 Two runs on the same code area conflict at merge time when one already has an open pull request. Before a run starts, sandwright compares the issue's area labels (the `area` role in the labels mapping, `area:` by default) with those of the open sandwright pull requests. On an overlap, the run waits until that pull request merges or closes. `sandwright runs` and the dashboard show it as queued, "waits for area:dashboard (PR #1010)".

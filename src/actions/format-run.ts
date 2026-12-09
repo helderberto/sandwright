@@ -13,6 +13,9 @@ import {
 const row = ({ term, value }: { term: string; value: string | number | null }) =>
   value === null ? [] : [`${term.padEnd(8)} ${value}`];
 
+export const overlapRows = (texts: readonly string[]) =>
+  texts.flatMap((value) => row({ term: 'Overlap', value }));
+
 const task = (record: RunRecord) =>
   record.issue === null ? record.name : `#${record.issue.number} ${record.issue.title}`;
 

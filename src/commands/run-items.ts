@@ -5,6 +5,7 @@ import { createHostGit } from '#/exec';
 import {
   publishedRecord,
   readDiff,
+  readRunRecords,
   revertedRecord,
   type SaveRecord,
   type TrackedRun,
@@ -12,11 +13,13 @@ import {
 import type { Job, RunRecord, Runner, Updater } from '#/shared';
 import type { Slots } from '#/slots';
 import type { RunReport } from '#/summary';
+import { MACHINE_PATHS } from './constants.ts';
 import { pullHoldFor } from './pull-hold.ts';
 import { mainCheckFor, type MainGreen } from './main-check-for.ts';
 import { mergeOrder } from './merge-order.ts';
 import { publishReports, type Landing } from './publish-reports.ts';
 import { runJobs } from './run-jobs.ts';
+import { tellRunningRuns } from './tell-running-runs.ts';
 
 export interface RunContext {
   readonly runner: Runner;
@@ -103,6 +106,7 @@ export const runItems = async ({
     control: { dir: controlDir, since },
     slots,
     pause,
+    readRecords: () => readRunRecords({ dir: MACHINE_PATHS.runsDir }),
     pullHold: pullHoldFor({
       gh: landing.tools.gh,
       current: landing.settings.branchPrefix,
@@ -128,6 +132,13 @@ export const runItems = async ({
     }),
     ...landing,
     update: (input) => context.updater(input, signal),
+    merged: (merged) =>
+      tellRunningRuns({
+        gh: landing.tools.gh,
+        dir: controlDir,
+        records: landing.tools.records ?? (async () => []),
+        merged,
+      }),
     ...(context.mainGreen === undefined
       ? {}
       : {

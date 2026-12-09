@@ -19,7 +19,7 @@ const FAKE_CLAUDE = `#!/bin/sh
 cat > /dev/null
 case "$*" in
   *stream-json*)
-    echo added > added.txt
+    echo "$CLAUDE_CODE_TMPDIR" > added.txt
     git add added.txt
     git commit -q -m "add a file"
     echo '{"type":"assistant","message":{"content":[{"type":"text","text":"done <promise>COMPLETE</promise>"}],"usage":{"input_tokens":3}}}'
@@ -93,66 +93,78 @@ const bedIn = async ({ tempDir, setup }: { tempDir: string; setup: readonly stri
 const privateFolders = async () =>
   (await readdir(tmpdir())).filter((name) => name.startsWith('sandwright-box-'));
 
-// Bubblewrap runs on Linux only; CI runs this there.
-describe.runIf(process.platform === 'linux')('a run in the sandwright sandbox', () => {
-  it('commits, passes its checks and gets a review', async ({ tempDir }) => {
-    const { job, git } = await bedIn({ tempDir, setup: ['echo ready > setup-ran'] });
-    const noGates = {
-      checkSlots: { dir: join(tempDir, 'slots'), max: 1, intervalMs: 5 },
-      load: { maxLoad: 1_000, read: () => 0, intervalMs: 5 },
-    };
+// Bubblewrap runs on Linux and Seatbelt on macOS; CI runs this on both.
+describe.runIf(process.platform === 'linux' || process.platform === 'darwin')(
+  'a run in the sandwright sandbox',
+  () => {
+    it('commits, passes its checks and gets a review', async ({ tempDir }) => {
+      const { job, git } = await bedIn({ tempDir, setup: ['echo ready > setup-ran'] });
+      const noGates = {
+        checkSlots: { dir: join(tempDir, 'slots'), max: 1, intervalMs: 5 },
+        load: { maxLoad: 1_000, read: () => 0, intervalMs: 5 },
+      };
 
-    const outcome = await createSandcastleRunner({ secrets: {}, gates: noGates })(job, context());
+      const outcome = await createSandcastleRunner({ secrets: {}, gates: noGates })(job, context());
 
-    expect(outcome).toMatchObject({
-      commits: 1,
-      completed: true,
-      reviews: [{ verdict: 'approve' }],
-    });
-    expect((await git(['log', '--format=%s', job.branch])).stdout).toBe('add a file\ninit\n');
-    expect(await readFile(job.logPath, 'utf8')).toContain('exit 0: test -f added.txt');
-  });
-
-  it('opens the network for setup, locks it before the first command, and logs a refused host', async ({
-    tempDir,
-  }) => {
-    const origin = createServer((socket) => socket.destroy());
-    await new Promise<void>((resolve) => origin.listen(0, '127.0.0.1', resolve));
-    const { port } = origin.address() as AddressInfo;
-    const dial = `bash -c 'exec 3<>/dev/tcp/127.0.0.1/${port}'`;
-    const { job } = await bedIn({ tempDir, setup: [dial] });
-    try {
-      const session = await sandwrightSandbox.create({ job, secrets: {} });
-      try {
-        const dialed = await session.exec(`${dial}; echo rc=$?`);
-        const refused = await session.exec('curl -sS -m 5 -o /dev/null https://evil.example/ 2>&1');
-
-        expect(dialed.stdout).not.toContain('rc=0');
-        expect(refused.stdout).toContain('403');
-        expect(session.network?.().blocked).toEqual(['evil.example']);
-      } finally {
-        await session.close();
-      }
-      await vi.waitFor(async () =>
-        expect(await readFile(job.logPath, 'utf8')).toContain(
-          'sandwright: blocked host evil.example. To allow it, add "evil.example" to network.allow.',
-        ),
+      expect(outcome).toMatchObject({
+        commits: 1,
+        completed: true,
+        reviews: [{ verdict: 'approve' }],
+      });
+      expect((await git(['log', '--format=%s', job.branch])).stdout).toBe('add a file\ninit\n');
+      expect(await readFile(job.logPath, 'utf8')).toContain('exit 0: test -f added.txt');
+      expect((await git(['show', `${job.branch}:added.txt`])).stdout).toMatch(
+        /sandwright-box-.*\/tmp/,
       );
-    } finally {
-      origin.close();
-    }
-  });
+    });
 
-  it('leaves no worktree, branch or private folder when setup fails', async ({ tempDir }) => {
-    const { job, git } = await bedIn({ tempDir, setup: ['echo nope >&2', 'exit 3'] });
-    const before = await privateFolders();
+    it.runIf(process.platform === 'linux')(
+      'opens the network for setup, locks it before the first command, and logs a refused host',
+      async ({ tempDir }) => {
+        const origin = createServer((socket) => socket.destroy());
+        await new Promise<void>((resolve) => origin.listen(0, '127.0.0.1', resolve));
+        const { port } = origin.address() as AddressInfo;
+        const dial = `bash -c 'exec 3<>/dev/tcp/127.0.0.1/${port}'`;
+        const { job } = await bedIn({ tempDir, setup: [dial] });
+        try {
+          const session = await sandwrightSandbox.create({ job, secrets: {} });
+          try {
+            const dialed = await session.exec(`${dial}; echo rc=$?`);
+            const refused = await session.exec(
+              'curl -sS -m 5 -o /dev/null https://evil.example/ 2>&1',
+            );
 
-    await expect(sandwrightSandbox.create({ job, secrets: {} })).rejects.toThrow(
-      /Setup failed \(exit 3\).*nope/s,
+            expect(dialed.stdout).not.toContain('rc=0');
+            expect(refused.stdout).toContain('403');
+            expect(session.network?.().blocked).toEqual(['evil.example']);
+          } finally {
+            await session.close();
+          }
+          await vi.waitFor(async () =>
+            expect(await readFile(job.logPath, 'utf8')).toContain(
+              'sandwright: blocked host evil.example. To allow it, add "evil.example" to network.allow.',
+            ),
+          );
+        } finally {
+          origin.close();
+        }
+      },
     );
 
-    expect(existsSync(join(job.repo, '.sandcastle', 'worktrees', 'sandwright-r-s1'))).toBe(false);
-    expect((await git(['branch', '--list', job.branch])).stdout).toBe('');
-    expect(await privateFolders()).toEqual(before);
-  });
-});
+    it('leaves no worktree, branch or private folder when setup fails', async ({ tempDir }) => {
+      const { job, git } = await bedIn({ tempDir, setup: ['echo nope >&2', 'exit 3'] });
+      // Its own tmp, so a box another test file opens meanwhile can't show up here.
+      await mkdir(join(tempDir, 'scratch'));
+      vi.stubEnv('TMPDIR', join(tempDir, 'scratch'));
+      const before = await privateFolders();
+
+      await expect(sandwrightSandbox.create({ job, secrets: {} })).rejects.toThrow(
+        /Setup failed \(exit 3\).*nope/s,
+      );
+
+      expect(existsSync(join(job.repo, '.sandcastle', 'worktrees', 'sandwright-r-s1'))).toBe(false);
+      expect((await git(['branch', '--list', job.branch])).stdout).toBe('');
+      expect(await privateFolders()).toEqual(before);
+    });
+  },
+);

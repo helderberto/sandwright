@@ -1,0 +1,1 @@
+When a pull request merges, each run still working in the repo gets a short note in its next prompt, listing the merged pull request and the files it changed in main, so it can adapt before its checks.

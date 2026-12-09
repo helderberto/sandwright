@@ -115,7 +115,7 @@ export const sandwrightSandbox: Sandbox = {
       });
       try {
         await stageHome({ job, home: box.home });
-        const spec = baseSpec({
+        const base = baseSpec({
           job,
           secrets,
           worktree: worktree.path,
@@ -129,6 +129,7 @@ export const sandwrightSandbox: Sandbox = {
           }),
           identity: await identityOf(job.repo),
         });
+        const spec = { ...base, env: { ...agent.sandboxEnv(box.tmp), ...base.env } };
         // Setup runs with the network open. The lock starts after it, before the agent's first command.
         await runSetup({ job, box, spec });
         return sessionOf({ job, box, worktree, spec: { ...spec, network } });
