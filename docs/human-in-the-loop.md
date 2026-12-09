@@ -61,7 +61,7 @@ These are the runs that stop and wait. Everything else either landed or is still
 | Already handled | You fixed it another way, or a later run did | `sandwright resolve <id>` clears it from Needs attention, keeping its branch and log |
 | Work you don't want | Any of the above | `sandwright discard <id>` removes its branch and worktree |
 
-A run "not published" shows as done, so the dashboard doesn't count it as needing attention yet ([#76](https://github.com/helderberto/sandwright/issues/76)). Check the summary, or `sandwright runs`, for its reason.
+A run "not published" shows as done, and counts as needing attention. Its row says why, such as "held: .github change", and `sandwright resolve <id>` clears it once you've pushed the branch.
 
 ## Your stops stay stopped
 

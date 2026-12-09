@@ -21,6 +21,31 @@ describe('RunFailure', () => {
     expect(await navigator.clipboard.readText()).toBe(failed.error);
   });
 
+  it('tells a held run to read the branch and push it yourself', () => {
+    const held = makeRun({
+      status: 'done',
+      error: 'Not published: it changes .github/ci.yml',
+      allowedActions: ['retry', 'discard', 'resolve'],
+    });
+    render(<RunFailure run={held} lines={[]} />);
+
+    const step = screen.getByRole('region', { name: 'Next step' });
+    expect(within(step).getByText('held: read the branch, then push it yourself')).toBeVisible();
+  });
+
+  it('suggests sandwright run --pr for a conflicting pull request', () => {
+    const conflicting = makeRun({
+      status: 'incomplete',
+      prUrl: 'https://github.com/me/app/pull/84',
+      error: 'Not merged: the branch conflicts with origin/main',
+      allowedActions: ['continue', 'discard'],
+    });
+    render(<RunFailure run={conflicting} lines={[]} />);
+
+    const step = screen.getByRole('region', { name: 'Next step' });
+    expect(within(step).getByText('sandwright run --pr 84')).toBeVisible();
+  });
+
   it('shows the cause and action, with the raw error behind Details', async () => {
     const stopped = makeRun({
       id: 'r3',

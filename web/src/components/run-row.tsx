@@ -3,7 +3,7 @@ import { AlertCircleIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { errorExcerpt } from '#/run-view';
+import { attentionLabel, errorExcerpt } from '#/run-view';
 import type { QuickActs } from '@/hooks/use-quick-acts';
 import type { Landing } from '@/lib/landing';
 import { pausedText } from '#/run-view';
@@ -90,6 +90,7 @@ export const RunRow = ({
   readonly quick?: QuickActs | null;
 }) => {
   const rowRef = useRef<HTMLLIElement>(null);
+  const label = attentionLabel(run);
 
   useEffect(() => {
     if (selected) {
@@ -143,7 +144,7 @@ export const RunRow = ({
           {run.status === 'paused' ? (
             <p className="mt-1 text-xs text-status-queued tabular-nums">{pausedText(run)}</p>
           ) : null}
-          {run.error !== null && run.status !== 'done' ? (
+          {run.error !== null && (run.status !== 'done' || label !== null) ? (
             <p
               className={cn(
                 'mt-1.5 flex items-start gap-1.5 text-xs',
@@ -152,7 +153,7 @@ export const RunRow = ({
             >
               <AlertCircleIcon className="mt-px size-3.5 shrink-0" aria-hidden="true" />
               <span className="line-clamp-2">
-                {errorExcerpt(explainError({ error: run.error }).title)}
+                {label ?? errorExcerpt(explainError({ error: run.error }).title)}
               </span>
             </p>
           ) : null}

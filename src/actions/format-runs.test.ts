@@ -110,4 +110,17 @@ describe('runsJson', () => {
     });
     expect(earlier).toMatchObject({ id: 'a', triage: { attention: false } });
   });
+
+  it('flags a done run held back at publish as needing attention, and lets it be resolved', () => {
+    const held = runRecord({
+      id: 'h',
+      status: 'done',
+      error: 'Not published: it changes .github/',
+    });
+
+    const [run] = runsJson({ records: [held], isAlive: () => false });
+
+    expect(run).toMatchObject({ triage: { attention: true } });
+    expect(run?.actions).toContain('resolve');
+  });
 });

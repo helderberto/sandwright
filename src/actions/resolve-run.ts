@@ -1,4 +1,4 @@
-import type { RunRecord } from '#/shared';
+import { isHeld, type RunRecord } from '#/shared';
 import { ATTENTION_STATUSES } from './constants.ts';
 import { loadRun } from './load-run.ts';
 import type { ActionDeps, ActionResult } from './types.ts';
@@ -8,7 +8,7 @@ export const resolveRefusal = (record: RunRecord): string | null => {
   if (record.resolvedAt !== null) {
     return `${record.id} is already resolved. Undo it with sandwright unresolve ${record.id}`;
   }
-  if (!ATTENTION_STATUSES.includes(record.status)) {
+  if (!ATTENTION_STATUSES.includes(record.status) && !isHeld(record)) {
     return `${record.id} is ${record.status}: only a failed, incomplete, blocked, stopped or interrupted run can be resolved.`;
   }
   return null;

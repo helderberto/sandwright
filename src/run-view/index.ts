@@ -1,3 +1,4 @@
+export { attentionLabel } from './attention-label.ts';
 export { errorExcerpt, formatDuration, formatRelative, runDuration } from './format.ts';
 export { type LogStep, logSteps } from './log-steps.ts';
 export { type NextStep, nextStep } from './next-step.ts';

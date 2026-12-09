@@ -43,6 +43,24 @@ describe('RunRow', () => {
     expect(title.parentElement).toContainElement(screen.getByTitle('Origin: PR'));
   });
 
+  it('says why a done run was held back at publish', () => {
+    renderRow(makeRun({ status: 'done', error: 'Not published: it changes .github/ci.yml' }));
+
+    expect(screen.getByText('held: .github change')).toBeDefined();
+  });
+
+  it('says a pull request was left open by a conflict', () => {
+    renderRow(
+      makeRun({
+        status: 'incomplete',
+        prUrl: 'https://github.com/me/app/pull/84',
+        error: 'Not merged: the branch conflicts with origin/main',
+      }),
+    );
+
+    expect(screen.getByText('PR open: conflicts')).toBeDefined();
+  });
+
   it('shows no origin label for a run recorded before origins were', () => {
     renderRow(makeRun({ origin: null }));
 

@@ -47,6 +47,12 @@ describe('resolveRun', () => {
     },
   );
 
+  it('resolves a done run held back at publish', async () => {
+    const fakes = deps(runRecord({ status: 'done', error: 'Not published: it changes .github/' }));
+
+    expect(await resolveRun({ runId: id, reason: null }, fakes)).toMatchObject({ ok: true });
+  });
+
   it.each(['queued', 'running', 'done'] as const)('refuses a %s run', async (status) => {
     const fakes = deps(runRecord({ status }));
 
