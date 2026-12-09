@@ -168,10 +168,10 @@ flowchart LR
     r -- approve --> l[publish and merge]
     r -- "approve, with a proposal" --> h[done, not published:<br/>you apply the proposal]
     r -- "changes, round 1" --> a
-    r -- "changes, round 2" --> n[incomplete:<br/>Review not passed]
+    r -- "changes, round 2" --> n[blocked:<br/>one question for you]
 ```
 
-On `changes`, the findings become the brief for the agent's next pass on the same branch, then the checks and the review run again. After 2 rounds without approval, the run ends as `incomplete` and shows in Needs attention as "Review not passed", with its findings. The dashboard's [Reviews tab](./dashboard.md#the-reviews-tab) lists it too, and can continue it with those findings, approve it anyway, or discard it. The rounds count against `--iterations` like any pass.
+On `changes`, the findings become the brief for the agent's next pass on the same branch, then the checks and the review run again. After 2 rounds without approval, the run ends as `blocked` with one question for you, instead of a diff to read: [what the reviewer says, what the author says, and which side wins](./human-in-the-loop.md#a-review-that-doesnt-converge). The [Reviews tab](./dashboard.md#the-reviews-tab) lists it too. The rounds count against `--iterations` like any pass. A run from before this, "Review not passed", still shows its findings and can be continued, approved anyway or discarded.
 
 ### The review on the pull request
 
