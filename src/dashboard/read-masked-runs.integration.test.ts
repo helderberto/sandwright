@@ -35,6 +35,42 @@ describe('readMaskedRuns', () => {
     expect(run?.allowedActions).toContain('discard');
   });
 
+  it('flags each running run that changed the same file as another', async ({ tempDir }) => {
+    const { options } = await setup(tempDir);
+    const diff = {
+      files: [{ path: 'src/a.ts', added: 1, removed: 0 }],
+      added: 1,
+      removed: 0,
+      compareUrl: null,
+    };
+    const live = ({ id, number, startedAt }: { id: string; number: number; startedAt: string }) =>
+      runRecord({
+        id,
+        status: 'running',
+        pid: process.pid,
+        issue: { number, title: 't' },
+        startedAt,
+        diff,
+      });
+    await writeRunRecord({
+      dir: options.runsDir,
+      record: live({ id: 'run-a', number: 12, startedAt: '2026-12-05T09:00:00.000Z' }),
+    });
+    await writeRunRecord({
+      dir: options.runsDir,
+      record: live({ id: 'run-b', number: 13, startedAt: '2026-12-05T09:10:00.000Z' }),
+    });
+
+    const runs = await readMaskedRuns({ options, device: false });
+
+    expect(runs.find(({ id }) => id === 'run-a')?.overlaps).toEqual([
+      'src/a.ts also changed by #13',
+    ]);
+    expect(runs.find(({ id }) => id === 'run-b')?.overlaps).toEqual([
+      'src/a.ts also changed by #12',
+    ]);
+  });
+
   it('offers a device only its own actions', async ({ tempDir }) => {
     const { options } = await setup(tempDir);
 

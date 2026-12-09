@@ -5,6 +5,37 @@ import { formatRuns, runsJson } from './format-runs.ts';
 const now = new Date('2026-12-05T12:00:00.000Z');
 
 describe('formatRuns', () => {
+  it('flags both running runs that changed the same file', () => {
+    const diff = {
+      files: [{ path: 'src/a.ts', added: 1, removed: 0 }],
+      added: 1,
+      removed: 0,
+      compareUrl: null,
+    };
+    const lines = formatRuns({
+      records: [
+        runRecord({
+          id: 'run-b',
+          issue: { number: 13, title: 'b' },
+          status: 'running',
+          startedAt: '2026-12-05T11:40:00.000Z',
+          diff,
+        }),
+        runRecord({
+          id: 'run-a',
+          issue: { number: 12, title: 'a' },
+          status: 'running',
+          startedAt: '2026-12-05T11:30:00.000Z',
+          diff,
+        }),
+      ],
+      now,
+    });
+
+    expect(lines[1]).toContain('running (overlaps #12)');
+    expect(lines[2]).toContain('running (overlaps #13)');
+  });
+
   it('lists each run on one line: short id, status, origin, task, branch and age, in columns', () => {
     const lines = formatRuns({
       records: [

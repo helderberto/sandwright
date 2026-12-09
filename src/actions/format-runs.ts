@@ -1,4 +1,11 @@
-import { shortRunId, statusLabel, triageRuns, type RunRecord, type RunTriage } from '#/shared';
+import {
+  overlapsOf,
+  shortRunId,
+  statusLabel,
+  triageRuns,
+  type RunRecord,
+  type RunTriage,
+} from '#/shared';
 import { allowedActions } from './allowed-actions.ts';
 
 const MINUTE = 60 * 1000;
@@ -31,7 +38,16 @@ const taskText = ({ record, triage }: TriagedRecord) => {
   return count === 0 ? task(record) : `${task(record)} (${earlierText(count)})`;
 };
 
-const statusText = ({ record, triage }: TriagedRecord) => {
+const statusText = ({
+  record,
+  triage,
+  overlaps,
+}: TriagedRecord & { overlaps: readonly string[] }) => {
+  const text = baseStatusText({ record, triage });
+  return overlaps.length === 0 ? text : `${text} (overlaps ${overlaps.join(', ')})`;
+};
+
+const baseStatusText = ({ record, triage }: TriagedRecord) => {
   if (record.resolvedAt !== null) {
     return 'resolved';
   }
@@ -57,11 +73,15 @@ export const formatRuns = ({
     return ['No runs in the last seven days. Start one with sandwright run.'];
   }
   const triage = triageRuns({ runs: records });
+  const overlaps = overlapsOf(records);
+  const overlapping = (id: string) => [
+    ...new Set(overlaps.filter(({ runId }) => runId === id).map(({ otherLabel }) => otherLabel)),
+  ];
   return table([
     ['ID', 'STATUS', 'ORIGIN', 'TASK', 'BRANCH', 'AGE'],
     ...records.map((record) => [
       shortRunId(record.id),
-      statusText({ record, triage: triage.get(record.id) }),
+      statusText({ record, triage: triage.get(record.id), overlaps: overlapping(record.id) }),
       record.origin ?? '-',
       taskText({ record, triage: triage.get(record.id) }),
       record.branch,

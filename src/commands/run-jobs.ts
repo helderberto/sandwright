@@ -15,6 +15,7 @@ import { NotStartedError, WAIT_REASON, type Job, type RunRecord, type Runner } f
 import { takeMainChanges } from '#/main-notes';
 import { areaHold } from './area-hold.ts';
 import { budgetGrace } from './budget-grace.ts';
+import { overlapsFor } from './overlaps-for.ts';
 import { BUDGET_GRACE_MS, PULL_HOLD_POLL_MS } from './constants.ts';
 import { withHostHooks } from './host-hooks.ts';
 import type { PullHold } from './pull-hold.ts';
@@ -43,6 +44,7 @@ export const runJobs = async ({
   slots,
   pause,
   readDiff,
+  readRecords,
   pullHold,
   pullHoldMs = PULL_HOLD_POLL_MS,
   shellFor = createHostShell,
@@ -57,6 +59,8 @@ export const runJobs = async ({
   slots: Slots;
   pause: PauseGate;
   readDiff?: ReadDiff;
+  // The records of every run, to find the ones that change the same files.
+  readRecords?: () => Promise<readonly RunRecord[]>;
   pullHold?: PullHold;
   pullHoldMs?: number;
   shellFor?: typeof createHostShell;
@@ -137,6 +141,7 @@ export const runJobs = async ({
                       signal: jobSignal,
                       ...trackers,
                       mainChanges: () => takeMainChanges({ dir: control.dir, runId: record.id }),
+                      ...overlapsFor({ runId: record.id, readRecords }),
                     }),
                   ),
                 ),

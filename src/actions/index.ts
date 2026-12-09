@@ -14,7 +14,7 @@ export { createActionDeps } from './create-action-deps.ts';
 export { discardRun } from './discard-run.ts';
 export { expandRunId } from './expand-run-id.ts';
 export { failRun } from './fail-run.ts';
-export { formatRun } from './format-run.ts';
+export { formatRun, overlapRows } from './format-run.ts';
 export { formatRuns, runsJson } from './format-runs.ts';
 export { isSandwrightRun } from './is-sandwright-run.ts';
 export { lineageFromEnv } from './lineage.ts';
