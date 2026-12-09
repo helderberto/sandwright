@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { pageRuns, readPageSize, writePageSize, type PageSize } from '@/lib/page-runs';
-import { groupByBatch, type Batch } from '#/run-view';
+import { groupByBatch, splitAttention, type Batch, type RunTab } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 const storage = () => window.localStorage;
@@ -12,7 +12,10 @@ export interface PageSizeSetting {
 }
 
 export interface RunPages {
+  readonly attention: readonly RunRecord[];
   readonly batches: readonly Batch[];
+  // Every shown run's id, in screen order.
+  readonly ids: readonly string[];
   readonly hidden: number;
   readonly showMore: () => void;
 }
@@ -29,12 +32,24 @@ export const usePageSize = (): PageSizeSetting => {
   };
 };
 
-// The finished runs shown, a page at a time, by batch.
-export const useRunPages = (runs: readonly RunRecord[], size: PageSize): RunPages => {
+// Needs-attention runs on top, then the finished runs shown a page at a time, by batch.
+export const useRunPages = ({
+  runs,
+  tab,
+  size,
+}: {
+  readonly runs: readonly RunRecord[];
+  readonly tab: RunTab;
+  readonly size: PageSize;
+}): RunPages => {
   const [more, setMore] = useState(0);
-  const { shown, hidden } = pageRuns({ runs, limit: size + more });
+  const { attention, batched } = splitAttention({ runs, tab });
+  const { shown, hidden } = pageRuns({ runs: batched, limit: size + more });
+  const batches = groupByBatch(shown);
   return {
-    batches: groupByBatch(shown),
+    attention,
+    batches,
+    ids: [...attention, ...batches.flatMap((batch) => batch.runs)].map((run) => run.id),
     hidden,
     showMore: () => {
       setMore((current) => current + size);

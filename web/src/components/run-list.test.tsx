@@ -93,4 +93,32 @@ describe('RunList', () => {
     );
     expect(screen.getAllByText('Lands when the batch ends')).toHaveLength(2);
   });
+
+  it('puts needs-attention runs in a section above the batches', () => {
+    render(
+      <TooltipProvider>
+        <RunList
+          attention={[makeRun({ id: 'x', name: 'broken-run', status: 'failed' })]}
+          batches={[
+            {
+              batchId: 'batch-1',
+              queuedAt: '2026-01-10T10:00:00.000Z',
+              runs: [makeRun({ id: 'y', name: 'fine-run' })],
+            },
+          ]}
+          now={now}
+          cursorId={null}
+          onOpen={() => {}}
+        />
+      </TooltipProvider>,
+    );
+
+    const section = screen.getByRole('region', { name: 'Needs attention' });
+
+    expect(section.textContent).toContain('broken-run');
+    expect(section.textContent).not.toContain('fine-run');
+    expect(
+      section.compareDocumentPosition(screen.getByRole('region', { name: 'Batch batch-1' })),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
 });
