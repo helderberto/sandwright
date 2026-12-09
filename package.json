@@ -45,6 +45,10 @@
     "test:web": "vitest run --project web --project web-dom",
     "dashboard:dev": "vite web",
     "dashboard:build": "vite build web && node scripts/precache-list/main.ts && node scripts/chunk-budget/main.ts",
+    "site:install": "npm ci --prefix site",
+    "site:dev": "npm run dev --prefix site",
+    "site:build": "npm run build --prefix site",
+    "site:check": "npm run typecheck --prefix site && npm run lint --prefix site && npm run format:check --prefix site && npm test --prefix site",
     "docs:settings": "node scripts/settings-docs/main.ts",
     "docs:screenshots": "playwright install chromium && npm run dashboard:build && node scripts/screenshots/main.ts"
   },

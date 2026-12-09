@@ -9,6 +9,7 @@
 - `src/commands/`: the CLI commands, wiring the modules together. `src/cli.ts` only dispatches.
 - `src/issues/`: GitHub issues, read and published on the host with `gh` and `git`. Nothing in the sandbox talks to GitHub.
 - `src/runners/<sandbox>/`: one adapter per sandbox. Only adapters import a sandbox library. Adding a sandbox means a new adapter that returns a `Runner` from `#/job`.
+- `site/`: the website, its own package. The landing page is React rendered at build time; `docs/` is the one source of the docs pages. See [docs/site.md](./docs/site.md).
 - `scripts/<tool>/`: repo and CI tooling, such as the release. Same conventions as `src/`.
 
 ## Conventions

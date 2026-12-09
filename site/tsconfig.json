@@ -1,0 +1,5 @@
+{
+  "extends": "@helderberto/tsconfig/react-app",
+  "compilerOptions": { "allowImportingTsExtensions": true, "erasableSyntaxOnly": true },
+  "include": ["src", "scripts", "*.ts"]
+}
