@@ -56,6 +56,7 @@ describe('resolvePlan', () => {
       labels: DEFAULT_LABEL_NAMES,
       settings: DEFAULT_SETTINGS,
       ...BUILT_IN_DEFAULTS,
+      reviewAgent: 'claude-code',
     });
   });
 

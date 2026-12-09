@@ -109,6 +109,22 @@ describe('runDoctor', () => {
     });
   });
 
+  it("also checks the reviewer agent's login and CLI when it differs from the author's", async () => {
+    const results = await runDoctor({
+      deps: deps({
+        loadMachineConfig: async () => ({ defaults: { reviewAgent: 'codex' } }),
+      }),
+      facts: facts(),
+    });
+
+    expect(results.find(({ id }) => id === 'review-login')).toMatchObject({
+      status: 'fail',
+      label: 'Reviewer login',
+      detail: expect.stringContaining('no OPENAI_API_KEY'),
+    });
+    expect(results.map(({ id }) => id)).toContain('review-codex');
+  });
+
   it('warns when the check slots times the workers exceed the cores', async () => {
     const results = await runDoctor({
       deps: deps({ loadMachineConfig: async () => ({ defaults: {}, checkWorkers: 100 }) }),

@@ -34,6 +34,8 @@ export interface RunDefaults {
   readonly merge: boolean;
   // A reviewer agent reads each run that passes its checks, before it lands.
   readonly review: boolean;
+  // The reviewer's agent. Absent means the run's own agent.
+  readonly reviewAgent?: AgentName;
   // The reviewer's model. Null means the run's own model.
   readonly reviewModel: string | null;
   // A pass whose context grows past this hands off to a fresh agent. Absent means off.
@@ -104,6 +106,8 @@ export interface Job {
   // The open pull request it adopted, whose branch it works on, or null for a fresh branch.
   readonly pull: PullRef | null;
   readonly review: boolean;
+  // Absent in jobs planned before the setting: the run's own agent.
+  readonly reviewAgent?: AgentName;
   readonly reviewModel: string;
   // A continued run's last findings, for its first pass to fix. Absent or empty for any other run.
   readonly findings?: readonly ReviewFinding[];
@@ -246,6 +250,8 @@ export interface RunRecord {
   readonly waitingFor: RunWait | null;
   // Each review round, in order. Empty before the first, and in records written before reviews.
   readonly reviews: readonly RunReview[];
+  // The reviewer's agent. Null when the run has no reviewer, and in records written before it.
+  readonly reviewAgent: AgentName | null;
   // The reviewer's model. Null when the run has no reviewer, and in records written before it.
   readonly reviewModel: string | null;
   // A change to a guarded path the reviewer approved, for a person to apply. Agent text: untrusted.

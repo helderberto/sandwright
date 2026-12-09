@@ -21,6 +21,13 @@ describe('codex', () => {
     });
   });
 
+  it('reviews read-only, printing the final message, on the review model', () => {
+    expect(codex.reviewCommand('gpt-5.1-codex-max')).toBe(
+      "codex exec --sandbox read-only -m 'gpt-5.1-codex-max'",
+    );
+    expect(codex.reviewCommand('')).toBe('codex exec --sandbox read-only');
+  });
+
   it('leaves Claude settings out of the command', () => {
     const { command } = codex.headless({
       prompt: 'x',

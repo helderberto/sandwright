@@ -1,15 +1,23 @@
 import { rm } from 'node:fs/promises';
-import type { Agent } from '#/agents';
+import { agentNamed, type Agent } from '#/agents';
 import { loginHomeOf, stageLoginFiles, writeBackLoginFiles } from '#/host-setup';
 import type { SandboxSession } from '#/runners';
 import type { Job } from '#/shared';
+
+// The run's agent and, when another agent reviews, the reviewer's: both log in inside the sandbox.
+const loginFilesOf = ({ job, agent }: { job: Job; agent: Agent }) => {
+  const reviewer =
+    job.review && job.reviewAgent !== undefined ? agentNamed(job.reviewAgent) : agent;
+  const others = reviewer.name === agent.name ? [] : reviewer.loginFiles;
+  return [...agent.loginFiles, ...others];
+};
 
 // Copies the agent's login files for this run alone. Without a host home, a run has none.
 const stageRunLogin = async ({ job, agent }: { job: Job; agent: Agent }) => {
   if (job.loginHome !== undefined) {
     await stageLoginFiles({
       home: job.loginHome,
-      files: agent.loginFiles,
+      files: loginFilesOf({ job, agent }),
       target: loginHomeOf(job),
     });
   }
@@ -52,7 +60,7 @@ export const writeBackRunLogin = async ({
   try {
     const written = await writeBackLoginFiles({
       home: job.loginHome,
-      files: agent.loginFiles,
+      files: loginFilesOf({ job, agent }),
       read: async (path) => {
         const result = await session.exec(`cat "$HOME/${path}" 2>/dev/null`);
         return result.exitCode === 0 ? result.stdout : null;

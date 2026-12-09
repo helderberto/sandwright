@@ -21,6 +21,8 @@ export const claudeCode: Agent = {
       stdin: prompt,
     };
   },
+  reviewCommand: (model) =>
+    `claude -p --model ${quoted(model)} --tools '' --strict-mcp-config --output-format text`,
   parseLine: (line) => ({
     activity: activityOf(line),
     contextSize: contextSizeOf(line),

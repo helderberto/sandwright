@@ -40,6 +40,19 @@ describe('buildJob, review', () => {
     });
   });
 
+  it("takes the reviewer's agent from the plan, else the run's own", () => {
+    const build = (reviewAgent?: 'codex') =>
+      buildJob({
+        plan: { ...plan, ...(reviewAgent === undefined ? {} : { reviewAgent }) },
+        brief: '/w/briefs/a.md',
+        stamp: 's1',
+        paths,
+      });
+
+    expect(build('codex').reviewAgent).toBe('codex');
+    expect(build().reviewAgent).toBe('claude-code');
+  });
+
   it('takes the review setting and model from the plan', () => {
     expect(
       buildJob({

@@ -1,6 +1,6 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { codex } from '#/agents';
+import { claudeCode, codex } from '#/agents';
 import { loginHomeOf } from '#/host-setup';
 import type { Job, RunContext } from '#/shared';
 import { fakeSandbox, it } from '#/test-support';
@@ -105,6 +105,29 @@ describe('a run with a plan login', () => {
     await expect(stat(loginHomeOf(job))).rejects.toThrow();
     expect(await readFile(job.logPath, 'utf8')).toContain('wrote back ChatGPT plan login');
     expect(await readFile(job.logPath, 'utf8')).not.toContain('rotated');
+  });
+
+  it("stages the reviewer agent's login too when it differs from the author's", async ({
+    tempDir,
+  }) => {
+    const { job } = await setup(tempDir);
+    const reviewed = { ...job, review: true, reviewAgent: 'codex', reviewModel: 'm' } as const;
+    const { sandbox, session } = fakeSandbox({
+      commands: { 'git rev-parse HEAD': { stdout: 'abc\n' } },
+      passes: [finished],
+    });
+    const stagedAtCreate = vi.fn<(content: string) => void>();
+    sandbox.create.mockImplementation(async () => {
+      stagedAtCreate(await readFile(join(loginHomeOf(job), '.codex', 'auth.json'), 'utf8'));
+      return session;
+    });
+
+    await createRunner({ sandbox, agent: claudeCode, secrets: {}, gates: gates(tempDir) })(
+      reviewed,
+      context(),
+    );
+
+    expect(stagedAtCreate).toHaveBeenCalledWith(STAGED);
   });
 
   it('keeps the host login when the run only left it as staged, and still drops the copy when the run fails', async ({
