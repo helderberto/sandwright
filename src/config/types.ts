@@ -8,7 +8,14 @@ export interface DashboardConfig {
   readonly theme?: (typeof DASHBOARD_THEMES)[number];
 }
 
+export interface ReportConfig {
+  // The local time of day the morning report goes out, such as "08:00".
+  readonly at: string;
+}
+
 export interface MachineConfig {
+  // The morning report. Unset means none.
+  readonly report?: ReportConfig;
   readonly skillsDir?: string;
   // Keep the machine from sleeping while a batch runs. Unset means yes.
   readonly keepAwake?: boolean;
