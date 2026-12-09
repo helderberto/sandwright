@@ -7,7 +7,6 @@ import { batchStamp } from '#/job';
 import { createNotes } from '#/notes';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
-import { isProjectPaused } from '#/projects';
 import { queueSaver } from '#/queue';
 import { batchRunIdsSync, createSaveRecord, pruneRunRecords, readRunRecord } from '#/run-state';
 import { isHeadless } from '#/shared';
@@ -25,6 +24,7 @@ import { namedIssues } from './named-issues.ts';
 import { planBatch } from './plan-batch.ts';
 import { planJobs } from './plan-jobs.ts';
 import { budgetClock, preflightBatch } from './preflight-batch.ts';
+import { projectHealth } from './project-health.ts';
 import { checkReplies } from './reply-runs.ts';
 import { runItems } from './run-items.ts';
 import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
@@ -184,7 +184,7 @@ export const runBatch = async ({
             onNextCheck: batch.nextCheck,
             onQueue: queueSaver({ dir: MACHINE_PATHS.queuesDir, repo: plan.repo }),
             onCheck: checkReplies(tools.gh),
-            paused: () => isProjectPaused({ dir: MACHINE_PATHS.controlDir, repo: plan.repo }),
+            paused: projectHealth({ repo: plan.repo, gh: tools.gh }),
           },
           context,
         })
