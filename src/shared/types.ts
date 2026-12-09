@@ -38,6 +38,11 @@ export interface RunDefaults {
   readonly reviewModel: string | null;
   // A pass whose context grows past this hands off to a fresh agent. Absent means off.
   readonly contextLimit?: ContextLimit;
+  // The sandwright sandbox's cap on each command: percent of one core, such as 200 for two cores.
+  // Linux enforces it in a cgroup scope; macOS only lowers priority. Absent means none.
+  readonly cpuQuota?: number;
+  // The same sandbox's memory cap in megabytes. Linux only. Absent means none.
+  readonly memoryMb?: number;
 }
 
 export interface RunPlan extends RunDefaults {
@@ -104,6 +109,8 @@ export interface Job {
   readonly findings?: readonly ReviewFinding[];
   readonly failFirst: FailFirst | null;
   readonly contextLimit?: ContextLimit;
+  readonly cpuQuota?: number;
+  readonly memoryMb?: number;
   // What the run or attempt before this one left. Absent for a task's first run.
   readonly earlier?: Earlier;
   // The note a continue gave, for this run's first pass. Absent without one.

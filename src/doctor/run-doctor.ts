@@ -7,6 +7,7 @@ import { checkCodex } from './check-codex.ts';
 import { checkDashboard } from './check-dashboard.ts';
 import { checkGh } from './check-gh.ts';
 import { checkLeftoverWorktrees } from './check-leftover-worktrees.ts';
+import { limitsSpecs } from './limits-specs.ts';
 import { checkLinger } from './check-linger.ts';
 import { checkLogin } from './check-login.ts';
 import { checkLoad } from './check-load.ts';
@@ -71,6 +72,7 @@ const specsFor = async ({
       optional: false,
       run: () => checkSandbox({ sandbox, platform: facts.platform, ...deps }),
     },
+    ...limitsSpecs({ sandbox, deps, facts }),
     { id: 'user', label: 'User', optional: false, run: async () => checkUser({ uid: facts.uid }) },
     ...(agent.name === AGENT.claudeCode
       ? [{ id: 'claude', label: 'Claude Code', optional: false, run: () => checkClaude(deps) }]
