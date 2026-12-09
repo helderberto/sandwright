@@ -1,3 +1,4 @@
+import { claudeCode } from '#/agents';
 import { headFileCommand, runReviewer } from './reviewer.ts';
 
 const CHANGES =
@@ -25,6 +26,7 @@ const fakeExec = () =>
 const review = {
   task: 'Add Codex support. Add an `AgentCodex` color in `internal/ui/theme.go`.',
   base: 'abc123',
+  agent: claudeCode,
   model: 'claude-sonnet-5-5',
 };
 

@@ -1,3 +1,4 @@
+import type { Agent } from '#/agents';
 import { decisionBrief, HANDOFF_NOTE, REVIEW_VERDICT, type Decision, type Review } from '#/shared';
 import { parseReview } from './parse-review.ts';
 import { reviewerPrompt, type HeadFile } from './review-prompt.ts';
@@ -8,10 +9,6 @@ type SandboxExec = (
 ) => Promise<{ exitCode: number; stdout: string; stderr: string }>;
 
 const quote = (text: string) => `'${text.replaceAll("'", "'\\''")}'`;
-
-// No tools: the reviewer reads what its prompt holds, and can neither edit nor commit.
-export const reviewCommand = (model: string) =>
-  `claude -p --model ${quote(model)} --tools '' --strict-mcp-config --output-format text`;
 
 // Against the default branch, so a continued run's earlier commits count too.
 export const reviewDiffCommand = (base: string, main?: string) =>
@@ -46,12 +43,13 @@ export const runReviewer = async ({
     task: string;
     base: string;
     main?: string;
+    agent: Pick<Agent, 'name' | 'reviewCommand'>;
     model: string;
     proposal?: string | null;
     decision?: Decision;
   };
 }) => {
-  await log(`\nsandwright: review by ${review.model}\n`);
+  await log(`\nsandwright: review by ${review.agent.name} on ${review.model}\n`);
   const diff = await exec(reviewDiffCommand(review.base, review.main));
   const agents = await exec(AGENTS_COMMAND);
   const ask = async (files: readonly HeadFile[]) => {
@@ -63,7 +61,7 @@ export const runReviewer = async ({
       decision: review.decision === undefined ? null : decisionBrief(review.decision),
       files,
     });
-    const result = await exec(reviewCommand(review.model), { stdin: prompt });
+    const result = await exec(review.agent.reviewCommand(review.model), { stdin: prompt });
     await log(result.stdout);
     const parsed = parseReview(result.stdout);
     await log(reviewLog(parsed));

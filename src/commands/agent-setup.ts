@@ -38,20 +38,25 @@ export const prepareAgents = async ({
   plan: RunPlan;
   machine: MachineConfig;
 }) => {
-  const agent = agentNamed(plan.agent);
-  const loginFiles = await presentLoginFiles({
-    home: MACHINE_PATHS.home,
-    files: agent.loginFiles,
-  });
-  const secrets = hinted(() =>
-    agentEnv({
-      agent,
-      loginFiles,
-      project: readEnvFile(join(plan.repo, PROJECT_ENV_FILE)),
-      machine: readEnvFile(MACHINE_PATHS.envFile),
-      host: process.env,
+  const reviewer = agentNamed(plan.reviewAgent ?? plan.agent);
+  const agents =
+    plan.review && reviewer.name !== plan.agent
+      ? [agentNamed(plan.agent), reviewer]
+      : [agentNamed(plan.agent)];
+  const project = readEnvFile(join(plan.repo, PROJECT_ENV_FILE));
+  const machineEnv = readEnvFile(MACHINE_PATHS.envFile);
+  const secretsOf = await Promise.all(
+    agents.map(async (agent) => {
+      const loginFiles = await presentLoginFiles({
+        home: MACHINE_PATHS.home,
+        files: agent.loginFiles,
+      });
+      return hinted(() =>
+        agentEnv({ agent, loginFiles, project, machine: machineEnv, host: process.env }),
+      );
     }),
   );
+  const secrets = Object.fromEntries(secretsOf.flatMap((env) => Object.entries(env)));
   const paths = {
     skillsDir:
       machine.skillsDir === undefined

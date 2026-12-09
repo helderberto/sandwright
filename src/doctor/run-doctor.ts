@@ -1,5 +1,4 @@
 import { join } from 'node:path';
-import { agentNamed } from '#/agents';
 import { PROJECT_ENV_FILE, sandboxFor } from '#/config';
 import { AGENT } from '#/shared';
 import { checkClaude } from './check-claude.ts';
@@ -16,13 +15,15 @@ import { checkNode } from './check-node.ts';
 import { checkLabels } from './check-labels.ts';
 import { checkRemote } from './check-remote.ts';
 import { checkProject } from './check-project.ts';
+import { agentOf } from './agent-of.ts';
+import { reviewerSpecs } from './reviewer-specs.ts';
 import { checkSandbox } from './check-sandbox.ts';
 import { checkService } from './check-service.ts';
 import { checkStateDirs } from './check-state-dirs.ts';
 import { checkUsage } from './check-usage.ts';
 import { checkUser } from './check-user.ts';
 import { fail, warn } from './result.ts';
-import type { CheckResult, DoctorDeps, DoctorFacts, MachineLoad } from './types.ts';
+import type { CheckResult, DoctorDeps, DoctorFacts } from './types.ts';
 import { withTimeout } from './with-timeout.ts';
 
 interface CheckSpec {
@@ -33,20 +34,6 @@ interface CheckSpec {
   readonly run: () => Promise<CheckResult | readonly CheckResult[]>;
 }
 
-// The project's agent beats the machine's, as in a run. A project config that won't load counts as none.
-const agentOf = async ({
-  deps,
-  repo,
-  machine,
-}: {
-  deps: DoctorDeps;
-  repo: string | null;
-  machine: MachineLoad;
-}) => {
-  const project = repo === null ? null : await deps.loadProjectConfig(repo).catch(() => null);
-  return agentNamed(project?.defaults.agent ?? machine.config?.defaults.agent ?? AGENT.claudeCode);
-};
-
 const specsFor = async ({
   deps,
   facts,
@@ -56,7 +43,7 @@ const specsFor = async ({
 }): Promise<readonly CheckSpec[]> => {
   const { paths, repo } = facts;
   const machine = await loadMachine({ path: paths.configFile, ...deps });
-  const agent = await agentOf({ deps, repo, machine });
+  const { agent, defaults } = await agentOf({ deps, repo, machine });
   const sandbox = machine.config?.defaults.sandbox ?? sandboxFor(facts.platform);
   const home = paths.home;
   return [
@@ -95,6 +82,7 @@ const specsFor = async ({
           now: facts.now,
         }),
     },
+    ...reviewerSpecs({ agent, defaults, deps, facts }),
     {
       id: 'machine-config',
       label: 'Machine config',

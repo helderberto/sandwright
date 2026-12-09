@@ -54,6 +54,9 @@ export interface Agent {
     readonly command: string;
     readonly stdin: string;
   };
+  // The shell command that reads a review prompt on stdin and prints the verdict as plain text.
+  // The reviewer reads only what its prompt holds, so it gets no tools to edit or commit with.
+  readonly reviewCommand: (model: string) => string;
   readonly parseLine: (line: string) => AgentLine;
   // The hosts the agent's own calls need, such as its API. A locked sandbox allows these by default.
   readonly networkHosts: readonly string[];

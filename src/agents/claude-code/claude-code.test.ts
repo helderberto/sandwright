@@ -62,4 +62,11 @@ describe('claudeCode', () => {
     expect(claudeCode.hasLogin({ ANTHROPIC_API_KEY: '' })).toBe(false);
     expect(claudeCode.hasLogin({})).toBe(false);
   });
+
+  it('reviews in print mode, with no tools and no MCP servers, quoting the model', () => {
+    expect(claudeCode.reviewCommand('claude-sonnet-5-5')).toBe(
+      "claude -p --model 'claude-sonnet-5-5' --tools '' --strict-mcp-config --output-format text",
+    );
+    expect(claudeCode.reviewCommand("x'; rm -rf /")).toContain("--model 'x'\\''; rm -rf /'");
+  });
 });

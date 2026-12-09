@@ -73,6 +73,7 @@ describe('buildJob', () => {
       issue: null,
       pull: null,
       review: true,
+      reviewAgent: 'claude-code',
       reviewModel: 'claude-opus-5-5',
       failFirst: null,
     });

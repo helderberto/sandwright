@@ -181,6 +181,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     activity: stringOrNull(value.activity),
     waitingFor: parseWait(value.waitingFor),
     reviews: parseReviews(value.reviews),
+    reviewAgent: isAgent(value.reviewAgent) ? value.reviewAgent : null,
     reviewModel: stringOrNull(value.reviewModel),
     proposal: stringOrNull(value.proposal),
     needsYou: Array.isArray(value.needsYou) ? value.needsYou.filter(isString) : [],

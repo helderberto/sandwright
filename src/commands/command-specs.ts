@@ -30,6 +30,7 @@ const FIRST_SPECS: readonly CommandSpec[] = [
       '--poll',
       '--daily-budget',
       '--agent',
+      '--review-agent',
       '--model',
       '--sandbox',
       '--no-keep-awake',

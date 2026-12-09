@@ -55,7 +55,10 @@ export const ReviewList = ({
             </td>
             <td className={cn(CELL, 'tabular-nums')}>{`${round}/${REVIEW_ROUNDS}`}</td>
             <td className={cn(CELL, VERDICT_STYLES[state])}>{REVIEW_LABELS[state]}</td>
-            <td className={cn(CELL, 'font-mono text-xs')}>{run.reviewModel ?? run.model}</td>
+            <td className={cn(CELL, 'font-mono text-xs')}>
+              <span>{run.reviewModel ?? run.model}</span>
+              <span className="block text-muted-foreground">{run.reviewAgent ?? run.agent}</span>
+            </td>
             <td className={cn(CELL, 'tabular-nums')}>{findings}</td>
             <td className={cn(CELL, 'text-muted-foreground')}>{formatRelative(at, now)}</td>
           </tr>

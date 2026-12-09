@@ -4,6 +4,7 @@ import {
   RUN_PHASE,
   RUN_STATUS,
   worktreeOf,
+  type AgentName,
   type Job,
   type Outcome,
   type RunBase,
@@ -33,7 +34,7 @@ type RecordedJob = Pick<
   | 'review'
   | 'reviewModel'
   | 'note'
->;
+> & { readonly reviewAgent?: AgentName | null };
 
 export const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running, RUN_STATUS.paused];
 
@@ -103,6 +104,7 @@ export const queuedRecord = ({
   activity: null,
   waitingFor: null,
   reviews: [],
+  reviewAgent: job.review ? (job.reviewAgent ?? job.agent) : null,
   reviewModel: job.review ? job.reviewModel : null,
   proposal: null,
   needsYou: [],

@@ -55,6 +55,11 @@ const FLAGS = {
     }),
   '--agent': ({ args, value }: FlagInput) =>
     withOverride({ args, override: { agent: parseAgent({ label: '--agent', value }) } }),
+  '--review-agent': ({ args, value }: FlagInput) =>
+    withOverride({
+      args,
+      override: { reviewAgent: parseAgent({ label: '--review-agent', value }) },
+    }),
   '--model': ({ args, value }: FlagInput) => withOverride({ args, override: { model: value } }),
   '--context-limit': ({ args, value }: FlagInput) =>
     withOverride({

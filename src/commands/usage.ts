@@ -57,7 +57,8 @@ Run options:
   --poll <time>        With --watch: how often to check GitHub (default: 5m)
   --daily-budget <time> With --watch: most agent time per day, then wait for the next day
   --agent <name>       claude-code or codex (default: claude-code)
-  --model <id>         The agent's model (default: claude-opus-5-5 for claude-code)
+  --review-agent <name> The agent that reviews: claude-code or codex (default: the run's agent)
+  --model <id>       The agent's model (default: claude-opus-5-5 for claude-code)
   --sandbox <name>     seatbelt or bwrap (default: seatbelt on macOS, bwrap elsewhere)
   --no-keep-awake      Let the machine sleep while the batch runs (default: kept awake)
   --merge              Merge runs that finish and pass their checks: issue runs on GitHub,

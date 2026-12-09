@@ -56,6 +56,55 @@ describe('resolvePlan precedence', () => {
     ).toBe(false);
   });
 
+  describe('the reviewer agent', () => {
+    const project = {
+      ...noCommands,
+      checks: [],
+      copyToWorktree: [],
+      env: {},
+      defaults: {},
+      triage: { trustedAuthors: [] },
+      failFirst: true,
+      testFiles: [],
+      testCommand: null,
+      notes: 'issue-and-pr' as const,
+      labels: DEFAULT_LABEL_NAMES,
+    };
+
+    it("is the run's own agent unless one is set", () => {
+      const plan = resolvePlan({
+        cli,
+        machine: { defaults: {} },
+        project: { ...project, defaults: { agent: 'codex', review: true } },
+        cores: 8,
+      });
+
+      expect(plan).toMatchObject({ reviewAgent: 'codex', reviewModel: null });
+    });
+
+    it("reviews on the chosen agent, with that agent's default model", () => {
+      const plan = resolvePlan({
+        cli: { ...cli, overrides: { reviewAgent: 'codex' } },
+        machine: { defaults: {} },
+        project,
+        cores: 8,
+      });
+
+      expect(plan).toMatchObject({ review: true, reviewAgent: 'codex', reviewModel: '' });
+    });
+
+    it('keeps a review model the config sets', () => {
+      const plan = resolvePlan({
+        cli,
+        machine: { defaults: { reviewAgent: 'codex', reviewModel: 'gpt-5.1' } },
+        project,
+        cores: 8,
+      });
+
+      expect(plan).toMatchObject({ reviewAgent: 'codex', reviewModel: 'gpt-5.1' });
+    });
+  });
+
   it('lets the CLI beat the project, the project beat the machine', () => {
     const plan = resolvePlan({
       cli: { ...cli, overrides: { parallel: 5 } },

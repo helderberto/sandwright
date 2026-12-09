@@ -1,5 +1,5 @@
 import { appendFile, readFile } from 'node:fs/promises';
-import type { Agent } from '#/agents';
+import { agentNamed, type Agent } from '#/agents';
 import {
   createRedact,
   HANDOFF_NOTE,
@@ -141,7 +141,14 @@ const runChecked = async ({
               run: {
                 checks: job.checks,
                 log: (text) => log({ job, text }),
-                review: { task, base, model: job.reviewModel, proposal, decision: job.decision },
+                review: {
+                  task,
+                  base,
+                  agent: agentNamed(job.reviewAgent ?? job.agent),
+                  model: job.reviewModel,
+                  proposal,
+                  decision: job.decision,
+                },
               },
             }),
           }),

@@ -1,3 +1,4 @@
+import { claudeCode } from '#/agents';
 import { reviewOnMain } from './review-on-main.ts';
 
 const MERGE = "git merge --no-edit 'refs/remotes/origin/main'";
@@ -23,7 +24,12 @@ const fakeExec = () =>
 const run = {
   checks: ['npm test'],
   log: async () => {},
-  review: { task: 'Add a README section', base: 'abc123', model: 'claude-sonnet-5-5' },
+  review: {
+    task: 'Add a README section',
+    base: 'abc123',
+    agent: claudeCode,
+    model: 'claude-sonnet-5-5',
+  },
 };
 
 describe('reviewOnMain', () => {

@@ -33,6 +33,7 @@ const DEFAULT_KEYS = [
   'model',
   'merge',
   'review',
+  'reviewAgent',
   'reviewModel',
   'contextLimit',
   'cpuQuota',
@@ -74,6 +75,14 @@ export const parseDefaults = ({
     ...(raw.review === undefined
       ? {}
       : { review: parseBoolean({ file, path: 'defaults.review', value: raw.review }) }),
+    ...(raw.reviewAgent === undefined
+      ? {}
+      : {
+          reviewAgent: parseAgent({
+            label: `${file}: defaults.reviewAgent`,
+            value: raw.reviewAgent,
+          }),
+        }),
     ...(raw.reviewModel === undefined
       ? {}
       : {
