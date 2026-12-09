@@ -27,6 +27,7 @@
     "url": "https://github.com/helderberto"
   },
   "type": "module",
+  "packageManager": "pnpm@12.25.1",
   "prettier": "@helderberto/prettier-config",
   "scripts": {
     "start": "node src/cli.ts",
@@ -45,12 +46,11 @@
     "test:web": "vitest run --project web --project web-dom",
     "dashboard:dev": "vite web",
     "dashboard:build": "vite build web && node scripts/precache-list/main.ts && node scripts/chunk-budget/main.ts",
-    "site:install": "npm ci --prefix site",
-    "site:dev": "npm run dev --prefix site",
-    "site:build": "npm run build --prefix site",
-    "site:check": "npm run typecheck --prefix site && npm run lint --prefix site && npm run format:check --prefix site && npm test --prefix site",
+    "site:dev": "pnpm --filter sandwright-site dev",
+    "site:build": "pnpm --filter sandwright-site build",
+    "site:check": "pnpm --filter sandwright-site typecheck && pnpm --filter sandwright-site lint && pnpm --filter sandwright-site format:check && pnpm --filter sandwright-site test",
     "docs:settings": "node scripts/settings-docs/main.ts",
-    "docs:screenshots": "playwright install chromium && npm run dashboard:build && node scripts/screenshots/main.ts"
+    "docs:screenshots": "playwright install chromium && pnpm dashboard:build && node scripts/screenshots/main.ts"
   },
   "engines": {
     "node": ">=24.14"

@@ -11,7 +11,7 @@ sandwright dashboard pair         # pair your phone with a one-time code
 sandwright dashboard devices      # list paired devices; devices revoke <name|id> ends one
 ```
 
-It publishes a run only when you approve it over its reviewer. On this machine only, it can stop, retry, continue, discard, resolve and approve runs, through the same code as the commands. You can open it before, during or after a batch, in another terminal. Build its page once with `npm run dashboard:build` in the sandwright folder, and again after each update.
+It publishes a run only when you approve it over its reviewer. On this machine only, it can stop, retry, continue, discard, resolve and approve runs, through the same code as the commands. You can open it before, during or after a batch, in another terminal. Build its page once with `pnpm dashboard:build` in the sandwright folder, and again after each update.
 
 ## Use it
 
@@ -417,8 +417,8 @@ Every minute the page asks the server which version is installed, from the `pack
 
 To update:
 
-1. Pull sandwright and run `npm install`.
-2. Run `npm run dashboard:build`.
+1. Pull sandwright and run `pnpm install --frozen-lockfile`.
+2. Run `pnpm dashboard:build`.
 3. Restart the dashboard: Ctrl-C, then `sandwright dashboard` again. Paired phones stay paired.
 
 With `--watch`, step 3 happens by itself. The dashboard checks every two seconds whether the installed version or `web/dist` changed, and restarts on the same port.
@@ -566,7 +566,7 @@ The **Install app** entry shows only when the browser offers an install. It's go
 
 The installed app opens at once: a service worker keeps the app shell, its scripts, styles, fonts and icons, in a cache. It caches every script on install, the screens that load on demand included, so Settings or a run opens offline too. Run data never comes from that cache. The page itself, the API and the live connection always go to the network, so what you see is always current. When the dashboard isn't running, the app says "Can't reach sandwright on this machine", with the command to start it.
 
-After `npm run dashboard:build`, the next load gets the new build and drops the old shell. A stale shell never shows new data in an old UI.
+After `pnpm dashboard:build`, the next load gets the new build and drops the old shell. A stale shell never shows new data in an old UI.
 
 Notifications work from the installed app as from a tab. On Android, where an installed app can't show one itself, they go through the service worker, and a click opens the run.
 
@@ -616,7 +616,7 @@ flowchart LR
 
 - **Run state.** Each run's file holds its status, branch, issue, times, commits, pull request and log path. It also holds the commit the run started from, its place in its batch, the run it retries or continues, and the tokens its agent used. It also holds the pass the run is on, and each pass: its number, why it started, when it started and ended, and its prompt. The file is replaced whole on each change, so a reader never sees half a file. Files older than seven days are removed when a run starts. A run marked running whose process has died reads as interrupted.
 - **Live updates.** The server checks the folder every second and pushes the new list over server-sent events. If the stream drops, the page polls every five seconds and reconnects.
-- **The page.** A React app in `web/`, built with Vite, Tailwind CSS and shadcn/ui into `web/dist/`, which the server serves. `npm run dashboard:build` builds it. Fonts and icons are bundled: the page loads nothing from the internet.
+- **The page.** A React app in `web/`, built with Vite, Tailwind CSS and shadcn/ui into `web/dist/`, which the server serves. `pnpm dashboard:build` builds it. Fonts and icons are bundled: the page loads nothing from the internet.
 
 ### API
 
@@ -696,14 +696,14 @@ The session cookie travels in plain HTTP, so someone reading traffic on the same
 
 ```bash
 sandwright dashboard       # the API, on port 4477
-npm run dashboard:dev      # the page with hot reload, proxying /api to port 4477
-npm run dashboard:build    # build web/dist/ for sandwright dashboard to serve
-npm run docs:screenshots   # retake the screenshots in docs/assets/screenshots/
+pnpm dashboard:dev     # the page with hot reload, proxying /api to port 4477
+pnpm dashboard:build   # build web/dist/ for sandwright dashboard to serve
+pnpm docs:screenshots   # retake the screenshots in docs/assets/screenshots/
 ```
 
 The page's logic lives in pure functions, with a test beside each. What a terminal can show too, such as grouping by project, cause groups, the next step, run facts, progress and log steps, is in `src/run-view/`, imported as `#/run-view`. What only a browser needs, such as storage, theme, notifications and shortcuts, stays in `web/src/lib/`. Components have tests beside them too, run in jsdom with Testing Library. `npm test` runs them with the rest. The run record's type is in `src/shared/types.ts`, and `src/run-view/types.ts` mirrors the record the dashboard serves.
 
-When a change shows on the page, rerun `npm run docs:screenshots` and commit the images it changed. It takes each screenshot from sample runs in `scripts/screenshots/`, never your own runs, at a fixed clock, so an image changes only when the page does.
+When a change shows on the page, rerun `pnpm docs:screenshots` and commit the images it changed. It takes each screenshot from sample runs in `scripts/screenshots/`, never your own runs, at a fixed clock, so an image changes only when the page does.
 
 ---
 

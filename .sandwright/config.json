@@ -1,5 +1,5 @@
 {
-  "checks": ["npm run lint", "npm run typecheck", "npm test"],
+  "checks": ["pnpm lint", "pnpm typecheck", "pnpm test"],
   "copyToWorktree": ["node_modules"],
   "defaults": { "parallel": 2 }
 }

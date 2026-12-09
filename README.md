@@ -80,12 +80,12 @@ sandwright isn't published to npm. You install it from a clone:
 
 ```bash
 git clone https://github.com/helderberto/sandwright.git
-cd sandwright && npm ci && npm run dashboard:build && npm link
+cd sandwright && pnpm install --frozen-lockfile && pnpm dashboard:build && npm link
 ```
 
-With a system-wide Node, `npm link` may need `sudo`. A version manager such as asdf or nvm avoids that.
+Contributors use pnpm, which `corepack enable` provides. `npm link` installs the command, so you need no global pnpm setup. With a system-wide Node, `npm link` may need `sudo`. A version manager such as asdf or nvm avoids that.
 
-To update later, run `git pull && npm ci && npm run dashboard:build` in the same folder.
+To update later, run `git pull && pnpm install --frozen-lockfile && pnpm dashboard:build` in the same folder.
 
 **2. Give the agents a login**
 

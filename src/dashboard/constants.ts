@@ -83,7 +83,7 @@ export const MISSING_DIST_HTML = `<!doctype html>
   <body>
     <h1>sandwright dashboard</h1>
     <p>The dashboard UI isn't built yet. In the sandwright folder, run:</p>
-    <pre>npm run dashboard:build</pre>
+    <pre>pnpm dashboard:build</pre>
     <p>Then reload this page. The API already answers at <a href="/api/runs">/api/runs</a>.</p>
   </body>
 </html>

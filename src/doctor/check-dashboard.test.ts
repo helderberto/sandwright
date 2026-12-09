@@ -15,7 +15,7 @@ describe('checkDashboard', () => {
       checkDashboard({ distDir: '/opt/sandwright/web/dist', exists: async () => false }),
     ).resolves.toMatchObject({
       status: 'warn',
-      fix: 'npm run dashboard:build, in the sandwright folder',
+      fix: 'pnpm dashboard:build, in the sandwright folder',
     });
   });
 });

@@ -149,7 +149,7 @@ describe('dashboard server', () => {
     const reply = await at(dashboard, '/');
 
     expect(reply.status).toBe(200);
-    expect(reply.body).toContain('npm run dashboard:build');
+    expect(reply.body).toContain('pnpm dashboard:build');
   });
 
   it('serves the built UI, with a fallback to index.html for app routes', async ({ tempDir }) => {

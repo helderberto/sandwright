@@ -54,15 +54,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .tool-versions
-          cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm run dashboard:build
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm dashboard:build
 
   test:
     name: test (${{ matrix.os }}, Node ${{ matrix.node }})
@@ -82,13 +83,14 @@ jobs:
             node: '.tool-versions'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node != '.tool-versions' && matrix.node || '' }}
           node-version-file: ${{ matrix.node == '.tool-versions' && matrix.node || '' }}
-          cache: npm
-      - run: npm ci
-      - run: npm test
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
 
   # Each test tries to escape a real sandbox. Runs when the sandbox or its adapters change, and on every push to main.
   escape:
@@ -103,14 +105,15 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .tool-versions
-          cache: npm
+          cache: pnpm
       - if: runner.os == 'Linux'
         run: sudo apt-get install -y bubblewrap
-      - run: npm ci
-      - run: npm run test:escape
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:escape
 
   # Passes when the checks pass or were skipped. Require this one if branch protection requires checks.
   ci:

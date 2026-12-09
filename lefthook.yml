@@ -5,6 +5,6 @@ pre-push:
   parallel: true
   jobs:
     - name: typecheck
-      run: npm run typecheck
+      run: pnpm typecheck
     - name: test
-      run: npm test
+      run: pnpm test

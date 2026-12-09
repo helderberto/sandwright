@@ -141,7 +141,7 @@ The network and dashboard tests classify how each connection ended: blocked, con
 
 A gap the sandbox doesn't close is not hidden. Its test runs as `it.fails`, so it passes while the gap exists and goes red the day the gap closes: then drop the marker. A host's process list is hidden on macOS by a denied process table, not by a separate process space, so a new adapter that lists processes another way needs its own check.
 
-Run them with `npm run test:escape`. `npm test` skips them: they start real sandboxes and take about a minute. CI runs them on both platforms, see [CI](./ci.md#escape-tests).
+Run them with `pnpm test:escape`. `pnpm test` skips them: they start real sandboxes and take about a minute. CI runs them on both platforms, see [CI](./ci.md#escape-tests).
 
 ## Know the limits
 

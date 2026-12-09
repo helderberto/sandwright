@@ -1,1 +1,1 @@
-A website for sandwright, in `site/`: a landing page that shows the CLI and the dashboard as live HTML, and every page of `docs/` built from the Markdown at build time. `npm run site:dev` and `npm run site:build` run it. [Website](./docs/site.md) says what an owner needs to deploy it.
+A website for sandwright, in `site/`: a landing page that shows the CLI and the dashboard as live HTML, and every page of `docs/` built from the Markdown at build time. `pnpm site:dev` and `pnpm site:build` run it. [Website](./docs/site.md) says what an owner needs to deploy it.
