@@ -83,6 +83,7 @@ const runChecked = async ({
           await loadTurn({ gates, signal, trackWait });
           const head = (await stdout(session.exec('git rev-parse HEAD'))).trim();
           const pass = await watchedPass({
+            agent,
             limit,
             signal,
             run: async (watched) => {

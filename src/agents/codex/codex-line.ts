@@ -1,6 +1,7 @@
 import { redact } from '#/shared';
 
 const MAX_CHARS = 120;
+const NO_MESSAGE = 'Codex reported an error';
 
 type Fields = Readonly<Record<string, unknown>>;
 
@@ -70,4 +71,20 @@ export const contextSizeOf = (line: string): number | null => {
     return null;
   }
   return typeof event.usage.input_tokens === 'number' ? event.usage.input_tokens : null;
+};
+
+// Why Codex says the turn failed. `codex exec --json` can report it and still exit 0.
+export const failureOf = (line: string): string | null => {
+  const event = parse(line);
+  if (!isObject(event)) {
+    return null;
+  }
+  if (event.type === 'turn.failed') {
+    const message = isObject(event.error) ? text(event.error.message) : '';
+    return message === '' ? NO_MESSAGE : message;
+  }
+  if (event.type === 'error') {
+    return text(event.message) === '' ? NO_MESSAGE : text(event.message);
+  }
+  return null;
 };

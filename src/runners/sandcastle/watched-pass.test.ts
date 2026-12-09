@@ -1,4 +1,4 @@
-import type { AgentEvent } from '#/agents';
+import { claudeCode, codex, type AgentEvent } from '#/agents';
 import { watchedPass } from './watched-pass.ts';
 
 const usage = (input: number, iteration = 1): AgentEvent => ({
@@ -28,6 +28,7 @@ describe('watchedPass', () => {
   it('ends the pass as a handoff once the context passes the limit', async () => {
     const pass = await watchedPass({
       limit: 100_000,
+      agent: claudeCode,
       signal: new AbortController().signal,
       run: agent([usage(50_000, 2), usage(120_000, 2), usage(130_000, 2)]),
       commits: async () => 3,
@@ -45,6 +46,7 @@ describe('watchedPass', () => {
   it('keeps a pass under the limit, with its last context size', async () => {
     const pass = await watchedPass({
       limit: 100_000,
+      agent: claudeCode,
       signal: new AbortController().signal,
       run: agent([usage(50_000), usage(80_000)]),
       commits: async () => 0,
@@ -56,6 +58,7 @@ describe('watchedPass', () => {
   it('has no context size when the agent reports no usage', async () => {
     const pass = await watchedPass({
       limit: 100_000,
+      agent: claudeCode,
       signal: new AbortController().signal,
       run: agent([{ type: 'text', message: 'Hi', iteration: 1, timestamp: new Date() }]),
       commits: async () => 0,
@@ -67,6 +70,7 @@ describe('watchedPass', () => {
   it("records the pass's cost, summed over its iterations", async () => {
     const pass = await watchedPass({
       limit: null,
+      agent: claudeCode,
       signal: new AbortController().signal,
       run: agent([result(0.5), result(0.25, 2)]),
       commits: async () => 0,
@@ -78,6 +82,7 @@ describe('watchedPass', () => {
   it('records the cost of the iterations before a handoff', async () => {
     const pass = await watchedPass({
       limit: 100_000,
+      agent: claudeCode,
       signal: new AbortController().signal,
       run: agent([result(0.5), usage(120_000, 2)]),
       commits: async () => 0,
@@ -89,6 +94,7 @@ describe('watchedPass', () => {
   it('has no cost when the agent reports none', async () => {
     const pass = await watchedPass({
       limit: null,
+      agent: claudeCode,
       signal: new AbortController().signal,
       run: agent([usage(50_000)]),
       commits: async () => 0,
@@ -104,6 +110,7 @@ describe('watchedPass', () => {
     await expect(
       watchedPass({
         limit: 100_000,
+        agent: claudeCode,
         signal: stop.signal,
         run: agent([usage(120_000)]),
         commits: async () => 0,
@@ -115,6 +122,7 @@ describe('watchedPass', () => {
     await expect(
       watchedPass({
         limit: 100_000,
+        agent: claudeCode,
         signal: new AbortController().signal,
         run: async () => {
           throw new Error('idle timeout');
@@ -122,5 +130,53 @@ describe('watchedPass', () => {
         commits: async () => 0,
       }),
     ).rejects.toThrow('idle timeout');
+  });
+
+  describe('with Codex', () => {
+    const codexLine = (event: object, iteration = 1): AgentEvent => ({
+      type: 'raw',
+      line: JSON.stringify(event),
+      iteration,
+      timestamp: new Date(),
+    });
+
+    it('fails a pass that reports turn.failed, with its message, though the agent exited', async () => {
+      await expect(
+        watchedPass({
+          limit: null,
+          agent: codex,
+          signal: new AbortController().signal,
+          run: agent([codexLine({ type: 'turn.failed', error: { message: 'rate limited' } })]),
+          commits: async () => 0,
+        }),
+      ).rejects.toThrow('rate limited');
+    });
+
+    it('fails a pass that reports an error event', async () => {
+      await expect(
+        watchedPass({
+          limit: null,
+          agent: codex,
+          signal: new AbortController().signal,
+          run: agent([codexLine({ type: 'error', message: 'stream broke' })]),
+          commits: async () => 0,
+        }),
+      ).rejects.toThrow('stream broke');
+    });
+
+    it("takes the last turn's usage as the context size, never a sum", async () => {
+      const pass = await watchedPass({
+        limit: null,
+        agent: codex,
+        signal: new AbortController().signal,
+        run: agent([
+          codexLine({ type: 'turn.completed', usage: { input_tokens: 40_000 } }),
+          codexLine({ type: 'turn.completed', usage: { input_tokens: 55_000 } }),
+        ]),
+        commits: async () => 0,
+      });
+
+      expect(pass.contextSize).toBe(55_000);
+    });
   });
 });
