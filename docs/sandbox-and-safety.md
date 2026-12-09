@@ -71,7 +71,7 @@ On macOS the module runs the command under `sandbox-exec` with a profile it gene
 - **The agent adapter owns its env.** Claude Code's `CLAUDE_CODE_TMPDIR` comes from the agent, not the sandbox, which only takes the env from the run.
 - **No nesting, and Darwin 23 or later.** A Seatbelt can't start inside another, so the agent's own sandbox must be off. Both refusals name the fix, and `sandwright doctor` runs the same probe.
 - **Processes.** macOS has no PID namespace. The command runs in its own process group, and a detached watchdog holds a pipe to sandwright: when sandwright dies, even by `SIGKILL`, the group is killed. A command that calls `setsid` leaves the group, so closing the sandbox can miss it. That is a known limit of the macOS sandbox.
-- **Network.** Setup runs with the network open. After it, the profile denies every network address except one loopback port, where the run's proxy listens (see the allowlist below). Other loopback ports, the dashboard's included, are denied.
+- **Network.** Setup and the agent's phase alike: the profile denies every network address except one loopback port, where the run's proxy listens (see the allowlist below). It allows no bind and no inbound. Other loopback ports, the dashboard's included, are denied.
 
 The profile's rules come from Apple's sandbox profile language and from the open Seatbelt policy of [OpenAI Codex](https://github.com/openai/codex) (Apache-2.0). The `/opt/homebrew` read rule exists because Homebrew tools load their libraries from there.
 
@@ -81,18 +81,19 @@ When a pass ends, sandwright copies the agent's session out of the private home 
 
 ### The network allowlist
 
-The agent's phase has no network of its own. Bubblewrap runs it with `--unshare-net`, so it has only a loopback that leads nowhere, and host loopback, the dashboard's port included, is out of reach. Traffic goes through a small proxy that sandwright runs on the host for each run, on a unix socket bound into the sandbox. Clients can't dial a unix socket, so a Node bridge starts inside the sandbox first, listens on the sandbox's own `127.0.0.1:3128` and forwards to that socket. `HTTPS_PROXY`, `HTTP_PROXY` and `ALL_PROXY` point at the bridge. Without `node` in the sandbox the bridge can't start, and every connection fails at once.
+No phase has a network of its own. Bubblewrap runs setup, checks and the agent with `--unshare-net`, so it has only a loopback that leads nowhere, and host loopback, the dashboard's port included, is out of reach. Traffic goes through a small proxy that sandwright runs on the host for each run, on a unix socket bound into the sandbox. Clients can't dial a unix socket, so a Node bridge starts inside the sandbox first, listens on the sandbox's own `127.0.0.1:3128` and forwards to that socket. `HTTPS_PROXY`, `HTTP_PROXY` and `ALL_PROXY` point at the bridge. Without `node` in the sandbox the bridge can't start, and every connection fails at once.
 
 ```mermaid
 flowchart LR
-  Setup["setup commands"] -->|"network open"| Net[(network)]
+  Setup["setup commands"] -->|"127.0.0.1:3128"| Bridge
   Agent["checks and agent"] -->|"127.0.0.1:3128"| Bridge["bridge, in the sandbox"]
   Bridge -->|"unix socket"| Proxy["proxy, on the host"]
-  Proxy -->|"allowed hosts only"| Net
+  Proxy -->|"setup: any public host. Agent: allowed hosts only"| Net
   Proxy -.->|"403, and the host is logged"| Agent
 ```
 
-- **Open during setup, locked after.** The project's `setup` commands run with the network open. The lock starts when setup ends, before the agent's first command.
+- **Wide during setup, narrow after.** The project's `setup` commands go through the same proxy, in a policy that allows any public host, as observe mode does, so installs reach mirrors and registries. The proxy still refuses loopback, private, link-local, CGNAT and metadata addresses, so a `postinstall` script, even one the last agent wrote into the branch, can't reach the dashboard, a tunnel daemon, the cloud metadata service or your LAN. Setup runs without the run's secrets: its env holds the project's `env` and the git identity, not the agent's login or tokens. Each host setup reaches goes in the run's log. The agent's allowlist starts when setup ends, before the agent's first command.
+- **Setup tools must honor the proxy.** Package managers and `git` over HTTPS read `HTTPS_PROXY` and the other variables, and `NODE_USE_ENV_PROXY` covers Node's `fetch`. A setup tool that skips them finds no route and fails. Without `node` in the sandbox on Linux, no setup connection works. Setup can still send what it can read, such as the worktree, to any public host.
 - **What passes.** An exact host or a `*.domain` pattern from the agent's own API hosts and [`network.allow`](./configuration.md#network). Both HTTPS (`CONNECT`) and plain HTTP go through.
 - **A refused host never stalls the queue.** The proxy answers `403` at once, naming the host and the line to add. A client that skips the proxy finds no route and fails at once too. The host goes into the run's log, and into the run record as a suggestion: `sandwright runs <id>` lists each one as "Allow `<host>`? Add `<host>` to `network.allow`".
 - **Observe first.** `network.mode: "observe"` allows every host and logs each one the run reached, so you can build the list from real nights.
@@ -136,6 +137,7 @@ No test touches your home. The suite points `HOME` at a fake one that holds only
 | Leftover processes | `SIGKILL` of the runner | skipped here, tested on the module in `src/sandbox/open-box.sandbox.integration.test.ts` | skipped here, tested on the module in `src/sandbox/open-box.sandbox.integration.test.ts` |
 | Dashboard | connect to a host loopback port as `127.0.0.1` and as `localhost` | blocked: only the proxy port is allowed | blocked: no network of its own |
 | Network | reach a host outside the allowlist | blocked | blocked |
+| Setup network | during setup, reach a host loopback port or a private address, directly or through the proxy | blocked | blocked |
 
 The network and dashboard tests classify how each connection ended: blocked, connected or timed out. They pass only on a refusal the sandbox or proxy gave, so a timeout under load fails the test instead of passing it.
 

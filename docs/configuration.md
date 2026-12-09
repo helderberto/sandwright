@@ -133,7 +133,7 @@ These settings go in either file. The machine file sets them for every repo, and
 - An entry is a host, or `*.domain` for its subdomains at any depth, not the bare domain. A URL, a port, a path and a bare `*` are refused.
 - The agent's own API host is always allowed: `api.anthropic.com` and `console.anthropic.com` for Claude Code, `api.openai.com`, `auth.openai.com` and `chatgpt.com` for Codex.
 - `"observe"` reaches every host and logs each one in the run's log, so a few real nights build the list. Switch to `"enforce"` once it holds what the project needs.
-- Setup commands run with the network open, so install dependencies there. Checks and the agent run behind the allowlist.
+- Setup commands go through the same proxy, allowed any public host, never loopback or private addresses, and run without the run's secrets. Install dependencies there. Checks and the agent run behind the allowlist.
 
 ### See and change them
 
