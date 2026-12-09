@@ -282,10 +282,10 @@ With `--no-merge`, nothing changes: no update, no merge.
 
 Each branch passed its checks against the `main` it saw. Two merges can still interact in a way neither covers, and every run after them inherits the failure.
 
-So after each pull request merges, sandwright fetches `main` and runs the project's checks on it, in a check slot like any other run's checks.
+Before a batch's first merge, sandwright runs the same checks on `main` to learn whether it is green. After each pull request merges, it fetches `main` and runs the project's checks on it, in a check slot like any other run's checks.
 
 - **Passed:** the next merge goes ahead.
-- **Failed, and `main` was green before the merge:** sandwright opens a pull request that reverts the merge's squash commit, with the same code as `sandwright revert <run-id>`, and merges it. It reopens the run's issue with the failing command, the end of its output and the revert's link, as the note for the next run.
+- **Failed, and `main` was green before the merge:** sandwright opens a pull request that reverts the merge's commit (a merge commit against its first parent), with the same code as `sandwright revert <run-id>`, and merges it with the project's `merge.method` and `merge.deleteBranch`. It reopens the run's issue with the failing command, the end of its output and the revert's link, as the note for the next run.
 - **Failed, but it was a person's merge, or `main` was already red:** nothing is reverted. The failure is only reported. A person's merge is never reverted.
 - **The revert fails:** the summary says why, and the issue stays closed.
 

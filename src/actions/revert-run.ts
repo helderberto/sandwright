@@ -29,7 +29,9 @@ const openRevert = async ({
   await git(['fetch', 'origin', `+refs/heads/${base}:${ref}`]);
   await git(['worktree', 'add', '-b', branch, dir, ref]);
   try {
-    await git(['-C', dir, 'revert', '--no-edit', commit]);
+    const parents = await git(['-C', dir, 'rev-list', '--parents', '-n', '1', commit]);
+    const isMerge = parents.trim().split(/\s+/).length > 2;
+    await git(['-C', dir, 'revert', '--no-edit', ...(isMerge ? ['-m', '1'] : []), commit]);
     await git(['-C', dir, 'push', 'origin', branch]);
     const url = await gh([
       'pr',
@@ -41,8 +43,11 @@ const openRevert = async ({
       '--title',
       `Revert: ${title}`,
       '--body',
-      `Reverts ${pr}, built by sandwright.\n\nThis undoes its squash commit ${commit}.`,
-    ]);
+      `Reverts ${pr}, built by sandwright.\n\nThis undoes its merge commit ${commit}.`,
+    ]).catch(async (error: unknown) => {
+      await git(['-C', dir, 'push', 'origin', '--delete', branch]).catch(() => '');
+      throw error;
+    });
     return url.trim();
   } finally {
     await git(['worktree', 'remove', '--force', dir]).catch(() => '');
