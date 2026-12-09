@@ -10,5 +10,5 @@ export const createHostGit = (repo: string): Exec =>
     bin: 'git',
     cwd: repo,
     prefix: HOST_GIT_CONFIG,
-    env: withoutRepoGitEnv(process.env),
+    env: { ...withoutRepoGitEnv(process.env), LC_ALL: 'C' },
   });
