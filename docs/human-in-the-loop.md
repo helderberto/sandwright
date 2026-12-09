@@ -63,6 +63,19 @@ These are the runs that stop and wait. Everything else either landed or is still
 
 A run "not published" shows as done, and counts as needing attention. Its row says why, such as "held: .github change", and `sandwright resolve <id>` clears it once you've pushed the branch.
 
+## Criteria only you can check
+
+A criterion that needs a person never holds up a run. The run merges, and sandwright opens one issue labelled `hitl` with the checklist, linked to the pull request and the original issue. Go through those issues in one sitting. A check that fails gets a comment on the issue, or `sandwright revert <run-id>` to undo the run. A project's `holdPaths` are the exception: a run that touches one opens a draft pull request instead, and its issue stays open. See [Criteria only a person can check](./tasks.md#criteria-only-a-person-can-check).
+
+```mermaid
+flowchart LR
+    r[run merges] --> f[hitl follow-up issue<br/>with the checklist]
+    f --> c{you check each box}
+    c -- all pass --> x[close it]
+    c -- one fails --> y[write what failed,<br/>or sandwright revert]
+    h[run touches holdPaths] --> d[draft PR, issue stays open]
+```
+
 ## Your stops stay stopped
 
 A batch you stopped with Ctrl-C or `sandwright stop --batch`, and a run you stopped, discarded or resolved, is never started again on its own.

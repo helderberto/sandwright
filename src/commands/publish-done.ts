@@ -23,7 +23,19 @@ const text = (value: string | Error | undefined) =>
 // Lands a run that finished before a crash kept its batch from landing it.
 export const publishDone = async (
   { record, merge }: { record: RunRecord; merge: boolean },
-  { gh, git, secrets, save }: { gh: Exec; git: Exec; secrets: readonly string[]; save: SaveRecord },
+  {
+    gh,
+    git,
+    secrets,
+    save,
+    holdPaths,
+  }: {
+    gh: Exec;
+    git: Exec;
+    secrets: readonly string[];
+    save: SaveRecord;
+    holdPaths?: readonly string[];
+  },
 ) => {
   const found = record.issue === null ? null : await existingPull({ gh, branch: record.branch });
   if (found !== null && found.state !== 'OPEN') {
@@ -41,12 +53,14 @@ export const publishDone = async (
           completed: true,
           reviews: record.reviews,
           ...(record.proposal === null ? {} : { proposal: record.proposal }),
+          ...(record.needsYou.length === 0 ? {} : { needsYou: record.needsYou }),
         },
       },
     ],
     tools: { gh, git },
     secrets,
     merge,
+    ...(holdPaths === undefined ? {} : { holdPaths }),
   });
   await save(publishedRecord({ record, pr: report?.pr }));
   if (report?.pr instanceof Error) {

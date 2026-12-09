@@ -46,6 +46,14 @@ describe('triagePrompt', () => {
     expect(prompt).not.toContain('<untrusted-answers>');
   });
 
+  it('asks for an automated form of each criterion a sandbox cannot check', () => {
+    const prompt = triagePrompt(issue);
+
+    expect(prompt).toContain('macOS runner');
+    expect(prompt).toContain('"personOnly"');
+    expect(prompt).toContain('only a person can check');
+  });
+
   it('frames the answers as untrusted and asks for criteria proposed from them', () => {
     const prompt = triagePrompt({
       ...issue,

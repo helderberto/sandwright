@@ -29,6 +29,7 @@ describe('loadConfig', () => {
         testFiles: DEFAULT_TEST_FILES,
         testCommand: null,
         notes: 'issue-and-pr',
+        holdPaths: [],
       },
     });
   });
@@ -50,6 +51,7 @@ describe('loadConfig', () => {
         testFiles: DEFAULT_TEST_FILES,
         testCommand: null,
         notes: 'issue-and-pr',
+        holdPaths: [],
       },
     });
   });

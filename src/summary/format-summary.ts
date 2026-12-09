@@ -15,6 +15,8 @@ export interface RunReport {
   readonly pr?: string | Error;
   // What merging it did, such as "merged", or why it didn't merge.
   readonly merge?: string | Error;
+  // The follow-up issue for criteria only a person can check, or why it wasn't opened.
+  readonly followUp?: string | Error;
 }
 
 const status = (outcome: Outcome | Error) => {

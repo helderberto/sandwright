@@ -1,3 +1,4 @@
+export { changedFiles } from './changed-files.ts';
 export { checkBranch } from './check-branch.ts';
 export { mergeIntoHead } from './merge-into-head.ts';
 export { fetchDefault } from './fetch-default.ts';

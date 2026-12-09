@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 export const READY_LABEL = 'agent-ready';
 // The label on an issue whose run stopped as blocked, until a writer replies.
 export const BLOCKED_LABEL = 'sandwright-blocked';
+// The label on a follow-up issue that holds criteria only a person can check.
+export const HITL_LABEL = 'hitl';
 export const AREA_PREFIX = 'area:';
 // An issue's change shouldn't change behaviour, so its run skips the fail-first step.
 export const REFACTOR_LABEL = 'refactor';

@@ -77,6 +77,7 @@ const record: RunRecord = {
   reviews: [],
   reviewModel: 'claude-sonnet-5-5',
   proposal: 'Add `timeout-minutes: 30` to the CI job.',
+  needsYou: [],
   failFirst: null,
   handoff: null,
   note: { text: 'The fixture is stale.', addedAt: '2026-12-05T09:29:00.000Z' },
@@ -159,6 +160,7 @@ describe('parseRunRecord', () => {
       reviewModel: null,
       agent: null,
       proposal: null,
+      needsYou: [],
       note: null,
       diff: null,
     });

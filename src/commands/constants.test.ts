@@ -15,6 +15,7 @@ describe('COMMAND', () => {
       retry: 'retry',
       continue: 'continue',
       discard: 'discard',
+      revert: 'revert',
       resolve: 'resolve',
       unresolve: 'unresolve',
       resume: 'resume',
