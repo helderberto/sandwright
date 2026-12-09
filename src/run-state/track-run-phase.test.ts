@@ -19,6 +19,23 @@ const minutes = (count: number) =>
 const saved = () => vi.fn<(saved: RunRecord) => Promise<void>>(async () => {});
 
 describe('trackRun, phases', () => {
+  it('moves to waiting, with why, and back to checking when the check starts', async () => {
+    const save = saved();
+
+    await trackRun(
+      { record, save, signal: new AbortController().signal, now: vi.fn(() => 'now') },
+      async ({ trackWait, trackCheck }) => {
+        await trackWait('Waiting for a check slot');
+        expect(save).toHaveBeenLastCalledWith(
+          expect.objectContaining({ phase: 'waiting', phaseDetail: 'Waiting for a check slot' }),
+        );
+        await trackCheck({ command: 'npm test', number: 1, total: 1 });
+        expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ phase: 'checking' }));
+        return { commits: 1, completed: true };
+      },
+    );
+  });
+
   it('starts in setup, no longer waiting', async () => {
     const save = saved();
 

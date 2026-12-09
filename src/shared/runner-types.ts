@@ -24,6 +24,9 @@ export interface CheckStart {
   readonly total: number;
 }
 
+// The run holds back, and says why: a check slot, or the machine's load.
+export type TrackWait = (why: string) => Promise<void>;
+
 export type TrackCheck = (check: CheckStart) => Promise<void>;
 
 // The agent printed a line. text is its latest step, or null when the line names none.
@@ -34,6 +37,7 @@ export interface RunContext {
   readonly trackPass: TrackPass;
   readonly trackPassEnd: TrackPassEnd;
   readonly trackCheck: TrackCheck;
+  readonly trackWait: TrackWait;
   readonly trackReview: TrackReview;
   readonly trackActivity: TrackActivity;
 }

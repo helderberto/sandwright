@@ -7,6 +7,7 @@ describe('statusLabel', () => {
     ['working', 'running (working)'],
     ['checking', 'running (checking)'],
     ['reviewing', 'running (reviewing)'],
+    ['waiting', 'running (waiting)'],
   ] as const)('names the phase of a running run in %s', (phase, label) => {
     expect(statusLabel(runRecord({ status: 'running', phase }))).toBe(label);
   });

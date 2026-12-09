@@ -12,6 +12,12 @@ describe('phaseDetail', () => {
     expect(phaseDetail({ ...working, currentPass: 2, maxIterations: 10 })).toBe('pass 2 of 10');
   });
 
+  it('gives what a waiting run waits for', () => {
+    expect(
+      phaseDetail({ ...working, phase: 'waiting', phaseDetail: 'Waiting for a check slot' }),
+    ).toBe('Waiting for a check slot');
+  });
+
   it('gives the check a checking run is on', () => {
     expect(phaseDetail({ ...working, phase: 'checking', phaseDetail: 'npm test, 2 of 3' })).toBe(
       'npm test, 2 of 3',
@@ -47,6 +53,7 @@ describe('PHASE_LABELS', () => {
       working: 'Working',
       checking: 'Checking',
       reviewing: 'Reviewing',
+      waiting: 'Waiting',
     });
   });
 });
