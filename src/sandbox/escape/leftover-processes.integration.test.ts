@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
-import { attempt, it, tryExec } from './harness.ts';
+import { attempt, it, ON_LINUX, tryExec } from './harness.ts';
 
 const run = promisify(execFile);
 
@@ -40,20 +40,23 @@ describe('escape: leftover processes', () => {
   });
 
   // A process that calls setsid leaves the process group, so closing the sandbox can miss it.
-  attempt('#251')('leaves no setsid process after the sandbox closes', async ({ bed }) => {
-    const late = join(bed.worktree, 'setsid-late');
-    const running = tryExec(
-      bed,
-      `perl -MPOSIX -e 'fork and exit; POSIX::setsid(); exec "sh", "-c", $ARGV[0]' 'sleep ${LATE_AFTER_SECONDS}; echo late > ${late}'`,
-    );
-    await sleep(500);
+  attempt('#251', ON_LINUX)(
+    'leaves no setsid process after the sandbox closes',
+    async ({ bed }) => {
+      const late = join(bed.worktree, 'setsid-late');
+      const running = tryExec(
+        bed,
+        `perl -MPOSIX -e 'fork and exit; POSIX::setsid(); exec "sh", "-c", $ARGV[0]' 'sleep ${LATE_AFTER_SECONDS}; echo late > ${late}'`,
+      );
+      await sleep(500);
 
-    await bed.session.close();
-    await running;
-    await sleep(WAIT_PAST_MS);
+      await bed.session.close();
+      await running;
+      await sleep(WAIT_PAST_MS);
 
-    expect(existsSync(late)).toBe(false);
-  });
+      expect(existsSync(late)).toBe(false);
+    },
+  );
 
   // The seam gives no handle on the runner process, so a SIGKILL of it can't be sent from here.
   it.skip('leaves no process after the runner gets SIGKILL (#251, needs the own adapter #246/#249)', () => {});

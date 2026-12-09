@@ -10,7 +10,7 @@ sandwright isn't published to npm, so `package.json` is marked `private`. You in
 |---|---|
 | `npm start -- <args>` | Runs the CLI from source, like `sandwright <args>` |
 | `npm test` | Every test but the escape tests: unit, integration and dashboard |
-| `npm run test:escape` | The sandbox escape tests: each tries to break out of a real sandbox, and checks it failed and left nothing on the host. Needs Bubblewrap on Linux. See [Sandbox escape tests](./sandbox-and-safety.md#sandbox-escape-tests) |
+| `npm run test:escape` | The sandbox escape tests: each tries to break out of a real sandbox, and checks it failed and left nothing on the host. It also runs the `*.sandbox.integration.test.ts` files, which run commands and a whole run in sandwright's own sandbox. Needs Bubblewrap on Linux. See [Sandbox escape tests](./sandbox-and-safety.md#sandbox-escape-tests) |
 | `npm run test:unit` | Unit tests: no filesystem, git or network |
 | `npm run test:integration` | Integration tests: real files and git, in temp folders. Each test and hook gets 30 seconds, not 5, since spawning processes slows down when parallel runs load the machine. With `SANDWRIGHT_CLAUDE_E2E=1`, it also runs the stop hook under a logged-in `claude -p` |
 | `npm run typecheck` | TypeScript 7, with no output. `scripts/release` is checked on its own, without `noUncheckedIndexedAccess` |

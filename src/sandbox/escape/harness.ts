@@ -84,4 +84,8 @@ export const it = base.extend<{ bed: EscapeBed }>({
 });
 
 // A known gap runs as it.fails: the test goes red the day the sandbox closes it, so the gap can't hide.
-export const attempt = (openIssue: string | null) => (openIssue === null ? it : it.fails);
+// A gap that one platform's sandbox already closes runs as a plain test there.
+export const attempt = (openIssue: string | null, closedOn: readonly NodeJS.Platform[] = []) =>
+  openIssue === null || closedOn.includes(process.platform) ? it : it.fails;
+
+export const ON_LINUX: readonly NodeJS.Platform[] = ['linux'];

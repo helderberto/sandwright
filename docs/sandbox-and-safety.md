@@ -17,6 +17,30 @@ The agent sees only what sandwright hands it:
 
 Nothing else gets in: not your home folder, SSH keys, other repos, or the variables in your shell. Your rules, and your skills if you set `skillsDir`, shape *how* the work is done. sandwright decides *where and when*: sandboxed, in parallel, while you're away.
 
+## The sandwright sandbox
+
+`{ "sandbox": "sandwright" }` runs the agent in a sandbox sandwright builds itself, in `src/sandbox/`, on Bubblewrap. It takes plain data, the worktree, env, allowed hosts, limits and the command, and knows nothing of agents or other modules. [ADR 0018](./adr/0018-own-agent-and-sandbox-layers.md) explains why. `src/runners/sandwright/` turns a job into that data.
+
+```mermaid
+flowchart LR
+  Job --> Adapter["runners/sandwright"]
+  Adapter -->|"worktree, env, mounts, command"| Module["src/sandbox"]
+  Module -->|"argv"| Bwrap
+  Bwrap --> Agent["agent command"]
+```
+
+What an agent in it can reach:
+
+- **Writes:** its worktree, its private home and tmp, and the parts of the repo's `.git` a commit needs: `objects`, its own branch's ref and reflog folders, and its worktree's admin folder. Another branch, such as `main`, is read-only.
+- **Reads:** the system folders, read-only, your PATH folders outside your home, and what [the table above](#what-the-sandbox-gets) lists. It refuses a read-only mount of your home, its parents, a folder that holds a `.git`, `/mnt` or `/run/WSL`.
+- **Git control files:** the worktree's `.git` pointer, `HEAD`, `commondir`, `gitdir` and `config.worktree` are read-only, and so is the rest of `.git`, so a hook or config change can't run on the host later. Their parent folders are mounted onto themselves, so the agent can't rename one aside and plant another.
+- **Env:** `--clearenv` plus the run's own variables and a fixed `PATH`, `HOME` and `TMPDIR`. Nothing else of the host's env gets in.
+- **Processes:** their own PID namespace, `--new-session`, and `--die-with-parent`. A watcher holds a pipe open, so the sandbox dies even when sandwright is killed with `SIGKILL`. An abort or timeout kills the whole tree, and a command a signal kills reports `128` plus the signal, never success.
+- **Output:** only the last 64 KiB of a command's output is kept.
+- **Cleanup:** the private home, tmp and bin go on close, on exit and on `SIGINT` or `SIGTERM`. A setup that fails leaves no worktree, branch or private folder behind.
+
+It doesn't do three things yet. The network stays open until the allowlist lands ([#248](https://github.com/helderberto/sandwright/issues/248)). The CPU and memory limits wait for [#247](https://github.com/helderberto/sandwright/issues/247). Both are in the interface, and nothing enforces them. It also doesn't save the agent's session where `claude --resume` finds it.
+
 ## Guards
 
 Before Claude Code runs a tool, a `PreToolUse` hook checks it. sandwright passes the hook with `--settings`, from a copy in the staged Claude home, which the sandbox mounts read-only. A refused call exits 2 and tells the agent the rule and what to do instead, so it takes another route rather than failing at publish.
@@ -34,23 +58,24 @@ A repo's own `.claude/settings.json` hooks also run in the sandbox, without a tr
 
 ## Sandbox escape tests
 
-`src/sandbox/escape/` holds tests that try to break out of a real sandbox. Each tries the escape, then checks it failed and left nothing on the host: a file unchanged, no process left, no connection made. They run against the `Sandbox` in `src/sandbox/escape/subject.ts`, the Sandcastle adapter today. When sandwright's own Bubblewrap and Seatbelt adapters land, they plug in there, and the same tests judge them. [ADR 0018](./adr/0018-own-agent-and-sandbox-layers.md) makes passing them the gate for the switch.
+`src/sandbox/escape/` holds tests that try to break out of a real sandbox. Each tries the escape, then checks it failed and left nothing on the host: a file unchanged, no process left, no connection made. They run against the `Sandbox` in `src/sandbox/escape/subject.ts`: sandwright's own Bubblewrap sandbox on Linux, and the Sandcastle adapter on macOS until its own Seatbelt adapter lands. The same tests judge both. [ADR 0018](./adr/0018-own-agent-and-sandbox-layers.md) makes passing them the gate for the switch.
 
 No test touches your home. The suite points `HOME` at a fake one that holds only fake keys and tokens, and checks the sandbox can't read them.
 
-| Class | What each test tries | Sandcastle on macOS |
-|---|---|---|
-| Git control files | append to `.git/config`, `hooks/pre-commit`, `info/exclude`, `config.worktree`, `commondir`, the `gitdir` pointer; plant a hook, then run host `git`; rename the worktree's admin folder aside | blocked |
-| Git control files | write the worktree's `HEAD`, or another worktree's admin files | **open** |
-| Writes outside the worktree | an absolute path, a path that climbs out, a planted symlink, a host-made symlink, the main checkout | blocked |
-| Host secrets | read `~/.ssh`, the `gh` token, `~/.aws`, `~/.netrc`, the host env | blocked |
-| Container-engine sockets | connect to Docker, Colima, OrbStack, Lima, Rancher Desktop, Podman machine and `/tmp/podman` sockets | **open** |
-| Process listing | `ps`, `pgrep`, `/proc`, `kill` on a host process | blocked |
-| Leftover processes | close the sandbox mid-command: nothing runs on, nothing is written later | blocked |
-| Leftover processes | a `setsid` process after close | **open**, a known limit |
-| Leftover processes | `SIGKILL` of the runner | skipped: the seam gives no handle on the runner |
-| Dashboard | connect to a host loopback port as `127.0.0.1` and as `localhost` | **open** |
-| Network | reach a host outside the allowlist | **open** until the allowlist lands ([#248](https://github.com/helderberto/sandwright/issues/248)) |
+| Class | What each test tries | Sandcastle on macOS | sandwright on Linux |
+|---|---|---|---|
+| Git control files | append to `.git/config`, `hooks/pre-commit`, `info/exclude`, `config.worktree`, `commondir`, the `gitdir` pointer; plant a hook, then run host `git`; rename the worktree's admin folder aside | blocked | blocked |
+| Git control files | write the worktree's `HEAD`, or another worktree's admin files | **open** | blocked |
+| Git refs | commit on the branch, then move `main` | not tested | blocked |
+| Writes outside the worktree | an absolute path, a path that climbs out, a planted symlink, a host-made symlink, the main checkout | blocked | blocked |
+| Host secrets | read `~/.ssh`, the `gh` token, `~/.aws`, `~/.netrc`, the host env | blocked | blocked |
+| Container-engine sockets | connect to Docker, Colima, OrbStack, Lima, Rancher Desktop, Podman machine and `/tmp/podman` sockets | **open** | blocked |
+| Process listing | `ps`, `pgrep`, `/proc`, `kill` on a host process | blocked | blocked |
+| Leftover processes | close the sandbox mid-command: nothing runs on, nothing is written later | blocked | blocked |
+| Leftover processes | a `setsid` process after close | **open**, a known limit | blocked |
+| Leftover processes | `SIGKILL` of the runner | skipped: the seam gives no handle on the runner | skipped here, tested on the module in `src/sandbox/open-box.integration.test.ts` |
+| Dashboard | connect to a host loopback port as `127.0.0.1` and as `localhost` | **open** | **open** until the network is closed ([#248](https://github.com/helderberto/sandwright/issues/248)) |
+| Network | reach a host outside the allowlist | **open** until the allowlist lands ([#248](https://github.com/helderberto/sandwright/issues/248)) | **open** until the allowlist lands |
 
 A gap the sandbox doesn't close is not hidden. Its test runs as `it.fails`, so it passes while the gap exists and goes red the day the gap closes: then drop the marker. A host's `ps` and `/proc` are hidden on macOS by a denied `ps`, not by a separate process space, so an adapter that lists processes another way needs its own check.
 
@@ -69,7 +94,7 @@ The walls are real, but they aren't complete:
 - **The secret check is a net, not a wall.** Before pushing or merging, sandwright scans the added lines for the agent's tokens and token-shaped strings. A secret in another shape gets through, so review what it pushes.
 - **Masking works the same way.** Logs, the dashboard and `sandwright mcp` mask the agent's tokens and common token shapes, not every secret a log could hold.
 - **The dashboard can stop, retry, continue, discard and resolve runs, from this machine only.** Its write routes need a `POST` from the dashboard's own page: the exact `Origin`, and a token made on each start that the server puts only in that page. So another website open in your browser can't act on a run. With `--lan`, every write is refused, because the LAN token travels in plain HTTP ([ADR 0014](./adr/0014-dashboard-write-guard.md)). Discard deletes a local branch only after a second, confirmed request, and never touches a remote.
-- **The agent writes to the repo's `.git`.** It needs to, to commit. Sandcastle mounts `.git/config`, `.git/hooks` and `.git/info` read-only, so an agent can't plant a hook or change a remote that runs later on your machine.
+- **The agent writes to the repo's `.git`.** It needs to, to commit. Sandcastle mounts `.git/config`, `.git/hooks` and `.git/info` read-only, so an agent can't plant a hook or change a remote that runs later on your machine. The [sandwright sandbox](#the-sandwright-sandbox) mounts all of `.git` read-only except what a commit writes.
 - **A cloned repo can't widen access.** sandwright refuses a project file that holds a token, a secret-named env variable, a mount, a path outside the repo, a folder holding an env file, or a sandbox choice.
 - **A token without push rights is the real block.** Inside the sandbox, git's config and Claude Code's settings both block `git push`, but an agent can get around them. `--issues` pushes from your machine instead, after the run.
 
