@@ -44,9 +44,11 @@ export {
   DEFAULT_PULL_TITLE,
   DEFAULT_SETTINGS,
   MERGE_METHODS,
+  NETWORK_MODES,
   TITLE_PLACEHOLDERS,
   type ExtraLabel,
   type MergeMethod,
+  type NetworkMode,
   type Settings,
 } from './settings.ts';
 export { isHeld } from './held-run.ts';

@@ -15,6 +15,10 @@ describe('claudeCode', () => {
     expect(claudeCode.name).toBe('claude-code');
   });
 
+  it('reaches the Anthropic API and its login', () => {
+    expect(claudeCode.networkHosts).toEqual(['api.anthropic.com', 'console.anthropic.com']);
+  });
+
   it('starts headless with the prompt on stdin, the model, the settings and extra args', () => {
     expect(claudeCode.headless({ prompt: 'Fix it', model: 'claude-opus-5-5', settings })).toEqual({
       command:

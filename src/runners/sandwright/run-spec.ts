@@ -55,7 +55,7 @@ export const baseSpec = ({
 }): Omit<RunSpec, 'argv' | 'stdin'> => ({
   worktree,
   env: { ...job.env, ...secrets, ...identity, [SANDBOX_MARKER]: '1' },
-  allowHosts: [],
+  network: { mode: 'open' },
   limits: {},
   readOnly: [
     ...git.readOnly,

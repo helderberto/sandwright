@@ -76,7 +76,7 @@ const runChecked = async ({
       agent: agentSettings(job),
       hook: { checks: job.checks, base, sections: sessionSections(job) },
     });
-    return await runWithChecks({
+    const outcome = await runWithChecks({
       session: {
         turn: checkTurn({ gates, holder: job.branch, signal, trackWait }),
         run: async ({ prompt, maxIterations }) => {
@@ -165,6 +165,8 @@ const runChecked = async ({
       trackReview: context.trackReview,
       postReview: context.postReview,
     });
+    const blockedHosts = session.network?.().blocked ?? [];
+    return blockedHosts.length === 0 ? outcome : { ...outcome, blockedHosts };
   } finally {
     await writeBackRunLogin({ job, agent, session, log: (text) => log({ job, text }) });
     await session.close();

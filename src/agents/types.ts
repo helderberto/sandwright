@@ -55,6 +55,8 @@ export interface Agent {
     readonly stdin: string;
   };
   readonly parseLine: (line: string) => AgentLine;
+  // The hosts the agent's own calls need, such as its API. A locked sandbox allows these by default.
+  readonly networkHosts: readonly string[];
   // The env keys that log the agent in, any one of them.
   readonly loginKeys: readonly string[];
   // The files an agent's own login leaves in the home. A run stages them into the sandbox home.

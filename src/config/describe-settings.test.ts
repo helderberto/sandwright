@@ -16,6 +16,8 @@ describe('describeSettings', () => {
       'merge.method',
       'merge.deleteBranch',
       'labels.extra',
+      'network.allow',
+      'network.mode',
     ]);
   });
 

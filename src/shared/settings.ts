@@ -4,6 +4,11 @@ export const MERGE_METHODS = ['squash', 'merge', 'rebase'] as const;
 
 export type MergeMethod = (typeof MERGE_METHODS)[number];
 
+// Enforce refuses a host off the allowlist. Observe reaches every host and only records it.
+export const NETWORK_MODES = ['enforce', 'observe'] as const;
+
+export type NetworkMode = (typeof NETWORK_MODES)[number];
+
 // A label sandwright labels creates besides its own, on top of the role names.
 export interface ExtraLabel {
   readonly name: string;
@@ -29,6 +34,8 @@ export interface Settings {
     readonly deleteBranch: boolean;
   };
   readonly labels: { readonly extra: readonly ExtraLabel[] };
+  // What an agent in sandwright's own sandbox reaches, besides its own API.
+  readonly network: { readonly allow: readonly string[]; readonly mode: NetworkMode };
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -36,4 +43,5 @@ export const DEFAULT_SETTINGS: Settings = {
   pullRequest: { labels: [], draft: false, title: DEFAULT_PULL_TITLE },
   merge: { method: 'squash', deleteBranch: true },
   labels: { extra: [] },
+  network: { allow: [], mode: 'enforce' },
 };

@@ -4,7 +4,7 @@ import type { RunSpec, SystemLayout } from './types.ts';
 const spec: RunSpec = {
   worktree: '/w/a',
   env: { A: '1' },
-  allowHosts: [],
+  network: { mode: 'open' },
   limits: {},
   argv: ['echo', 'hi there'],
   readOnly: ['/opt/tool'],
@@ -20,13 +20,13 @@ const layout: SystemLayout = {
 const box = { home: '/p/home', tmp: '/p/tmp', bin: '/p/bin' };
 
 const args = (overrides: Partial<RunSpec> = {}) =>
-  buildArgs({ spec: { ...spec, ...overrides }, layout, box });
+  buildArgs({ spec: { ...spec, ...overrides }, layout, box, socket: null });
 
 const has = (list: readonly string[], ...run: string[]) =>
   list.some((_, index) => run.every((part, offset) => list[index + offset] === part));
 
 describe('buildArgs', () => {
-  it('unshares everything, keeps the network until #248, and dies with the parent', () => {
+  it('unshares everything, shares the network of an open spec, and dies with the parent', () => {
     const list = args();
 
     expect(list.slice(0, 4)).toEqual([
@@ -84,5 +84,32 @@ describe('buildArgs', () => {
 
     expect(list.lastIndexOf('/w/a/.git')).toBeGreaterThan(list.indexOf('--bind'));
     expect(has(list, '--ro-bind', '/w/a/.git', '/w/a/.git')).toBe(true);
+  });
+});
+
+describe('buildArgs, locked', () => {
+  const socket = '/p/net/proxy-0.sock';
+  const locked = buildArgs({
+    spec: { ...spec, network: { mode: 'enforce', allow: ['a.com'] } },
+    layout,
+    box,
+    socket,
+  });
+
+  it('leaves the network unshared, so the sandbox has none of its own', () => {
+    expect(locked).toContain('--unshare-all');
+    expect(locked).not.toContain('--share-net');
+  });
+
+  it('binds the proxy socket folder read-only and starts the bridge before the command', () => {
+    const script = locked[locked.indexOf('-c') + 1] ?? '';
+
+    expect(has(locked, '--ro-bind', '/p/net', '/p/net')).toBe(true);
+    expect(script).toContain("node '/p/bin/net-bridge.cjs' 3128 '/p/net/proxy-0.sock'");
+    expect(script.endsWith('exec "$@"')).toBe(true);
+  });
+
+  it('keeps the host watcher', () => {
+    expect(locked[locked.indexOf('-c') + 1]).toContain('kill -KILL -1');
   });
 });

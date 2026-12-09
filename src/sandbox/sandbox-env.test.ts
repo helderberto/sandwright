@@ -26,3 +26,30 @@ describe('sandboxEnv', () => {
     expect(env.PATH).toBe('/p/bin:/usr/local/bin:/usr/bin:/bin');
   });
 });
+
+describe('sandboxEnv, locked', () => {
+  it('points every proxy variable at the bridge', () => {
+    const env = sandboxEnv({ env: {}, box, pathDirs: [], locked: true });
+
+    expect(env.HTTPS_PROXY).toBe('http://127.0.0.1:3128');
+    expect(env.HTTP_PROXY).toBe('http://127.0.0.1:3128');
+    expect(env.ALL_PROXY).toBe('http://127.0.0.1:3128');
+    expect(env.NODE_USE_ENV_PROXY).toBe('1');
+  });
+
+  it('lets a spec env not clear them', () => {
+    const env = sandboxEnv({
+      env: { HTTPS_PROXY: '', NO_PROXY: '*' },
+      box,
+      pathDirs: [],
+      locked: true,
+    });
+
+    expect(env.HTTPS_PROXY).toBe('http://127.0.0.1:3128');
+    expect(env.NO_PROXY).toBe('');
+  });
+
+  it('sets none when open', () => {
+    expect(sandboxEnv({ env: {}, box, pathDirs: [] }).HTTPS_PROXY).toBeUndefined();
+  });
+});

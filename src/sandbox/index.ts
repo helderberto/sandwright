@@ -2,4 +2,6 @@ export { describeBwrapFailure, installCommand, probeBwrap } from './probe-bwrap.
 export type { BwrapFailure, BwrapProbe } from './probe-bwrap.ts';
 export { openBox } from './open-box.ts';
 export { refusalOf } from './refuse-root.ts';
-export type { Box, Limits, RunOptions, RunResult, RunSpec } from './types.ts';
+export { NETWORK_MODE } from './proxy/index.ts';
+export type { HostEvent, NetworkMode, NetworkReport } from './proxy/index.ts';
+export type { Box, Limits, Network, RunOptions, RunResult, RunSpec } from './types.ts';
