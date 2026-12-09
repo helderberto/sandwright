@@ -10,14 +10,14 @@ describe('keepSessions', () => {
     const keep = vi.fn<Agent['keepSession']>(async () => {});
 
     await keepSessions({
-      result: { iterations: [{ sessionId: 'a' }, {}, { sessionId: 'b' }] },
+      result: { iterations: [{ sessionId: 'aaaaaaaa-1' }, {}, { sessionId: 'bbbbbbbb-2' }] },
       agent: agentKeeping(keep),
       job,
       from: '/private',
       log: async () => {},
     });
 
-    expect(keep.mock.calls.map(([input]) => input.sessionId)).toEqual(['a', 'b']);
+    expect(keep.mock.calls.map(([input]) => input.sessionId)).toEqual(['aaaaaaaa-1', 'bbbbbbbb-2']);
     expect(keep.mock.calls[0]?.[0]).toMatchObject({
       worktree: '/home/me/app/.sandcastle/worktrees/sandwright-fix-login',
       from: '/private',
@@ -28,7 +28,7 @@ describe('keepSessions', () => {
     const log = vi.fn(async () => {});
 
     await keepSessions({
-      result: { iterations: [{ sessionId: 'a' }] },
+      result: { iterations: [{ sessionId: 'aaaaaaaa-1' }] },
       agent: agentKeeping(async () => {
         throw new Error('disk full');
       }),
@@ -38,7 +38,26 @@ describe('keepSessions', () => {
     });
 
     expect(log).toHaveBeenCalledWith(
-      expect.stringContaining('could not keep session a: disk full'),
+      expect.stringContaining('could not keep session aaaaaaaa-1: disk full'),
     );
   });
+
+  it.each(['../../../.ssh/authorized_keys', 'a/b', 'short', `${'a'.repeat(65)}`, 'abc def ghi'])(
+    'refuses the session id %s the agent made up',
+    async (sessionId) => {
+      const keep = vi.fn<Agent['keepSession']>(async () => {});
+      const log = vi.fn(async () => {});
+
+      await keepSessions({
+        result: { iterations: [{ sessionId }] },
+        agent: agentKeeping(keep),
+        job,
+        from: '/private',
+        log,
+      });
+
+      expect(keep).not.toHaveBeenCalled();
+      expect(log).toHaveBeenCalledWith(expect.stringContaining('not a session id'));
+    },
+  );
 });
