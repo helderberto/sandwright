@@ -2,7 +2,6 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { appendTail } from './capped-tail.ts';
 import { OUTPUT_TAIL_BYTES } from './constants.ts';
-import { bwrapPath } from './bwrap-path.ts';
 import { exitCodeOf } from './exit-code.ts';
 import type { RunOptions, RunResult } from './types.ts';
 
@@ -20,24 +19,34 @@ const killGroup = (pid: number | undefined) => {
 export interface Running {
   readonly done: Promise<RunResult>;
   readonly kill: () => void;
+  readonly pid: number | undefined;
 }
 
-// bwrap in its own process group, so one kill takes the whole tree. Fd 3 is the watcher's pipe.
-export const spawnBwrap = ({
+// A jail launcher in its own process group, so one kill takes the whole tree.
+// With `watcherFd`, fd 3 is a pipe the host holds open for a watcher inside the jail.
+export const spawnJailed = ({
+  bin,
   args,
   env,
   stdin,
   options,
+  watcherFd,
+  cwd,
 }: {
+  bin: string;
+  // Where the command starts, for a launcher with no chdir of its own.
+  cwd?: string;
   args: readonly string[];
-  // The command's whole env: bwrap passes what it gets on, so nothing else of the host's gets in.
+  // The command's whole env: the launcher passes what it gets on, so nothing else of the host's gets in.
   env: Readonly<Record<string, string>>;
   stdin: string | undefined;
   options: RunOptions;
+  watcherFd: boolean;
 }): Running => {
-  const child = spawn(bwrapPath(), [...args], {
+  const child = spawn(bin, [...args], {
     detached: true,
-    stdio: ['pipe', 'pipe', 'pipe', 'pipe'],
+    cwd,
+    stdio: watcherFd ? ['pipe', 'pipe', 'pipe', 'pipe'] : ['pipe', 'pipe', 'pipe'],
     env,
   });
   const kill = () => killGroup(child.pid);
@@ -75,5 +84,5 @@ export const spawnBwrap = ({
       resolve({ exitCode: exitCodeOf({ code, signal }), ...output });
     });
   });
-  return { done, kill };
+  return { done, kill, pid: child.pid };
 };
