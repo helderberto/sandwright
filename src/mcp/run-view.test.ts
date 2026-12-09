@@ -28,8 +28,8 @@ describe('filterRuns', () => {
     expect(ids({ runs, status: 'done' })).toEqual(['b', 'e']);
   });
 
-  it('reads needs_attention as the dashboard does: failed, incomplete, blocked, interrupted or stopped', () => {
-    expect(ids({ runs, status: 'needs_attention' })).toEqual(['a', 'c', 'd', 'f', 'h']);
+  it('reads needs_attention as the dashboard does: ended short, or done and held at publish', () => {
+    expect(ids({ runs, status: 'needs_attention' })).toEqual(['a', 'c', 'd', 'e', 'f', 'h']);
   });
 
   it('keeps one run a task in needs_attention, and drops a run a later one superseded', () => {

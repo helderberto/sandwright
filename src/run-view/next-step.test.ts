@@ -48,6 +48,35 @@ describe('nextStep', () => {
     expect(nextStep(makeRun({ status, allowedActions: ['retry', 'discard'] }))).toBeNull();
   });
 
+  it('tells a held run to read the branch and push it yourself', () => {
+    const run = makeRun({
+      id: 'r1',
+      status: 'done',
+      error: 'Not published: it changes .github/',
+      allowedActions: ['retry', 'discard', 'resolve'],
+    });
+
+    expect(nextStep(run)).toEqual({
+      hint: 'held: read the branch, then push it yourself',
+      commands: [`sandwright discard ${short}`],
+    });
+  });
+
+  it('brings a conflicting pull request up to date', () => {
+    const run = makeRun({
+      id: 'r1',
+      status: 'incomplete',
+      prUrl: 'https://github.com/me/app/pull/84',
+      error: 'Not merged: the branch conflicts with origin/main in src/a.ts',
+      allowedActions: ['continue', 'discard'],
+    });
+
+    expect(nextStep(run)).toEqual({
+      hint: 'PR open: conflicts, bring it up to date',
+      commands: ['sandwright run --pr 84', `sandwright discard ${short}`],
+    });
+  });
+
   it('suggests nothing when the run allows nothing', () => {
     expect(nextStep(makeRun({ status: 'failed', allowedActions: [] }))).toBeNull();
   });

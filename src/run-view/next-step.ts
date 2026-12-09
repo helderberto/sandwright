@@ -1,5 +1,6 @@
-import { shortRunId } from '#/shared';
+import { isHeld, shortRunId } from '#/shared';
 
+import { attentionLabel } from './attention-label.ts';
 import type { RunAction, RunRecord, RunStatus } from './types.ts';
 
 export interface NextStep {
@@ -19,8 +20,28 @@ const PLANS: Partial<Record<RunStatus, { readonly hint: string; readonly action:
   interrupted: { hint: 'interrupted: continue where it left off', action: 'continue' },
 };
 
+const discardCommand = (run: RunRecord): readonly string[] =>
+  run.allowedActions.includes('discard') ? [`sandwright discard ${shortRunId(run.id)}`] : [];
+
+const conflictStep = (run: RunRecord): NextStep | null => {
+  const number = /\/pull\/(\d+)/.exec(run.prUrl ?? '')?.[1];
+  return attentionLabel(run) === 'PR open: conflicts' && number !== undefined
+    ? {
+        hint: 'PR open: conflicts, bring it up to date',
+        commands: [`sandwright run --pr ${number}`, ...discardCommand(run)],
+      }
+    : null;
+};
+
 // What to run next for a run that needs attention, limited to what it allows.
 export const nextStep = (run: RunRecord): NextStep | null => {
+  if (isHeld(run)) {
+    return { hint: 'held: read the branch, then push it yourself', commands: discardCommand(run) };
+  }
+  const conflict = conflictStep(run);
+  if (conflict !== null) {
+    return conflict;
+  }
   const plan = PLANS[run.status];
   if (plan === undefined) {
     return null;
