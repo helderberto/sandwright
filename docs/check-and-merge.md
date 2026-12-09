@@ -69,6 +69,36 @@ The step is skipped when:
 { "testFiles": ["test/**/*.js"], "testCommand": "node --test {files}" }
 ```
 
+### Flaky tests
+
+A check that fails on a test the branch never touched costs the agent passes it can't use. So when a test check fails, sandwright looks at the failure before it sends the agent back:
+
+1. It finds the test files named in the output, among those `testFiles` matches. A failure that names none, or more than 5, is the branch's.
+2. If the branch added or changed any of them, it stops: the failure is the branch's, and the agent gets another pass as usual.
+3. It reruns each file alone with `testCommand`, in the same check slot, so no other run's checks start meanwhile.
+4. A file that passes alone is flaky. One that fails alone is run on the base commit, as in the step above, and is flaky if it fails there too. Any file that fails alone and passes on base is the branch's.
+
+When every file is flaky, the check counts as passed and the run goes on to the next one.
+
+```mermaid
+flowchart LR
+    f[a test check fails] --> n{test files named,<br/>none added or<br/>changed by the branch?}
+    n -- no --> a[next pass: the agent fixes it]
+    n -- yes --> r[rerun each file alone]
+    r -- passes --> k[flaky: check passes]
+    r -- fails --> b[run on the base commit]
+    b -- fails too --> k
+    b -- passes --> a
+```
+
+Only the check that runs the tests gets this: a typecheck error in a test file is never flaky. It also needs a `testCommand`, so it is off with `"failFirst": false` and on a `refactor` issue.
+
+The run records the flaky tests, and its pull request says so under "Checks".
+
+Each project keeps a list of its flaky test files in `~/.local/state/sandwright/control/flaky/`, with the runs that saw each one. On a file's third sighting, sandwright opens one issue labelled `flaky` with that evidence, on the host with `gh`. Later sightings comment on it.
+
+A branch that adds or changes the failing test file never gets the benefit of the doubt.
+
 ### Guarded checks
 
 A run must not pass by weakening what checks it. So the files that define the checks are guarded:

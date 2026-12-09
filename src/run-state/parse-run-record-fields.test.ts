@@ -22,6 +22,7 @@ describe('parseRunRecord, malformed fields', () => {
     ['activity', { activity: [] }],
     ['waitingFor', { waitingFor: { reason: 'lunch', limit: 2 } }],
     ['reviewModel', { reviewModel: 7 }],
+    ['agent', { agent: 'gemini' }],
     ['proposal', { proposal: [] }],
     ['diff', { diff: { files: [], added: '1', removed: 0, compareUrl: null } }],
   ])('drops a malformed %s, keeping the record', (field, value) => {

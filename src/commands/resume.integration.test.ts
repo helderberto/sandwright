@@ -18,6 +18,7 @@ const job = (name: string): Job => ({
   repo: '/home/me/app',
   brief: `/home/me/app/.sandwright/briefs/${name}.md`,
   branch: `sandwright/${name}-${STAMP}`,
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   maxIterations: 10,
   logPath: `/logs/${name}.log`,

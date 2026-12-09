@@ -1,7 +1,11 @@
 export {
+  AGENT,
+  AGENTS,
+  type AgentName,
   BRANCH_PREFIX,
   CHECK_SCRIPTS,
   EARLIER_END,
+  FLAKY_HOW,
   HANDOFF_NOTE,
   PASS_END,
   PASS_REASON,
@@ -28,6 +32,7 @@ export { matchRunId } from './match-run-id.ts';
 export { NotStartedError } from './not-started-error.ts';
 export { PlanLimitError } from './plan-limit-error.ts';
 export { redact } from './redact.ts';
+export { agentModel, runAgent } from './run-agent.ts';
 export { COST_LABEL, formatCost, runCost, totalCost } from './run-cost.ts';
 export { redactHandoff, redactRecord } from './redact-record.ts';
 export { shortRunId } from './short-run-id.ts';
@@ -35,13 +40,10 @@ export { statusLabel } from './status-label.ts';
 export { isHeld } from './held-run.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
 export type {
-  CliArgs,
   IssueRef,
   Job,
   LineageKind,
-  Outcome,
   PlanLimit,
-  PullRef,
   RunBase,
   RunBatch,
   RunDefaults,
@@ -59,7 +61,10 @@ export type {
   ToolchainAccess,
 } from './types.ts';
 export { FAIL_FIRST_LABEL, failFirstAnswer, failFirstLine } from './fail-first-line.ts';
+export type { CliArgs } from './cli-types.ts';
 export type { FailFirst, FailFirstResult } from './fail-first-types.ts';
+export type { Outcome } from './outcome-types.ts';
+export type { FlakyHow, FlakyTest } from './flaky-types.ts';
 export type {
   Earlier,
   EarlierEnd,
@@ -98,6 +103,7 @@ export type {
   Updater,
 } from './runner-types.ts';
 export type { DiffFile, RunDiff } from './diff-types.ts';
+export type { PullRef } from './pull-types.ts';
 export { githubRepoUrl } from './github-repo-url.ts';
 export { diffUrl } from './diff-url.ts';
 export { isHeadless } from './is-headless.ts';

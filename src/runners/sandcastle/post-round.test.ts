@@ -1,5 +1,5 @@
 import type { PostedReview, PostReview } from '#/shared';
-import { postRound, pullOf } from './post-round.ts';
+import { postRound, pullOf, reviewEnd } from './post-round.ts';
 
 const REVIEW = { verdict: 'approve', findings: [] } as const;
 const POSTED: PostedReview = {
@@ -29,5 +29,30 @@ describe('pullOf', () => {
   it('names the pull request a review was posted on', () => {
     expect(pullOf(POSTED)).toEqual({ pull: POSTED.pull });
     expect(pullOf(null)).toEqual({});
+  });
+});
+
+describe('reviewEnd', () => {
+  it('ends an approved run as completed, with its proposal and pull request', () => {
+    const end = { approved: true, rounds: [REVIEW], proposal: 'Edit CI', posted: POSTED };
+
+    expect(reviewEnd({ total: { commits: 2 }, end })).toEqual({
+      commits: 2,
+      completed: true,
+      reviews: [REVIEW],
+      proposal: 'Edit CI',
+      pull: POSTED.pull,
+    });
+  });
+
+  it('ends a run out of rounds as not passed, dropping its proposal', () => {
+    const end = { approved: false, rounds: [REVIEW], proposal: 'Edit CI', posted: null };
+
+    expect(reviewEnd({ total: { commits: 2 }, end })).toEqual({
+      commits: 2,
+      completed: false,
+      reviews: [REVIEW],
+      reviewNotPassed: true,
+    });
   });
 });

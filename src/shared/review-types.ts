@@ -1,6 +1,6 @@
 import type { REVIEW_VERDICT } from './constants.ts';
 import type { FailFirstResult } from './fail-first-types.ts';
-import type { PullRef } from './types.ts';
+import type { PullRef } from './pull-types.ts';
 
 export type ReviewVerdict = (typeof REVIEW_VERDICT)[keyof typeof REVIEW_VERDICT];
 

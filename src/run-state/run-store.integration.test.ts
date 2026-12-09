@@ -18,6 +18,7 @@ const record = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   repo: '/home/me/app',
   branch: 'sandwright/fix-login-20261205-0930',
   brief: '/home/me/app/.sandwright/briefs/fix-login.md',
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   sandbox: 'bwrap',
   maxIterations: 10,

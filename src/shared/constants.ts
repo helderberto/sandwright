@@ -2,6 +2,12 @@ export const SANDBOX = { seatbelt: 'seatbelt', bwrap: 'bwrap' } as const;
 
 export const SANDBOXES = Object.values(SANDBOX);
 
+export const AGENT = { claudeCode: 'claude-code', codex: 'codex' } as const;
+
+export const AGENTS = Object.values(AGENT);
+
+export type AgentName = (typeof AGENT)[keyof typeof AGENT];
+
 // Every branch sandwright makes is under this, and it only ever deletes or reuses one there.
 export const BRANCH_PREFIX = 'sandwright/';
 
@@ -77,6 +83,12 @@ export const PASS_END = {
   handoff: 'handoff',
   outOfPasses: 'out-of-passes',
   blocked: 'blocked',
+} as const;
+
+// Why a failing test file counts as flaky: it passed when rerun alone, or failed on the base commit too.
+export const FLAKY_HOW = {
+  passedAlone: 'passed alone',
+  failedOnBase: 'failed on the base commit',
 } as const;
 
 // The run's handoff note, in its worktree. Agents commit it; sandwright drops it before a merge.

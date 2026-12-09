@@ -12,13 +12,14 @@ import {
 } from '#/shared';
 import { failedCheckLines, failureOutput, type Failure } from './checks-prompt.ts';
 import { firstPrompt } from './first-prompt.ts';
+import { flakyOf, noCommands, withFlaky } from './flaky-found.ts';
 import { carryOnPrompt, contextLines, HANDOFF_CAP, withNoteAsk } from './handoff-prompt.ts';
 import { REVIEW_ROUNDS } from './constants.ts';
 import { commandFailed, failFirstResult, notFailingFirst, secretFound } from './find-failure.ts';
 import { parseReview } from './parse-review.ts';
 import { withPersonNote } from './person-note.ts';
 import { findingsLines } from './review-prompt.ts';
-import { postRound, pullOf } from './post-round.ts';
+import { postRound, reviewEnd } from './post-round.ts';
 import { addUsage } from './sum-usage.ts';
 import type { CheckSession, ChecksRun, PassInput } from './types.ts';
 
@@ -60,6 +61,7 @@ export const runWithChecks = ({
     proposal,
     posted,
     replies,
+    flaky: seen = [],
   }: PassInput): Promise<Outcome> => {
     const prompt = asked(unasked);
     const result = await trackPass({ reason, prompt }, () =>
@@ -81,6 +83,7 @@ export const runWithChecks = ({
       commits: commits + result.commits,
       usage: addUsage(usage, result.usage),
       ...reviewed(reviews),
+      ...flakyOf(seen),
     };
     const latest = result.proposal ?? proposal;
     const answers = result.replies ?? replies;
@@ -110,17 +113,20 @@ export const runWithChecks = ({
       await end({ ended: PASS_END.outOfPasses });
       return { ...counted, completed: false };
     }
-    const { checkFailure, tests } = await session.turn(async () => {
-      const found =
-        (await secretFound({ session, secrets: run.secrets })) ??
-        (await commandFailed({ session, checks: run.checks }));
+    const { checkFailure, tests, flaky } = await session.turn(async () => {
+      const secret = await secretFound({ session, secrets: run.secrets });
+      const commands =
+        secret === null ? await commandFailed({ session, checks: run.checks }) : noCommands;
+      const found = secret ?? commands.failure;
       return {
         checkFailure: found,
         tests: found === null && run.failFirst === true ? await session.failFirst() : [],
+        flaky: commands.flaky,
       };
     });
     const tested = failFirstResult(tests);
-    const total = { ...counted, ...(tested === null ? {} : { failFirst: tested }) };
+    const carried = { ...counted, ...flakyOf(withFlaky({ seen, found: flaky })) };
+    const total = { ...carried, ...(tested === null ? {} : { failFirst: tested }) };
     const failure = checkFailure ?? notFailingFirst({ tests, result: tested });
     await end({ ended: failure === null ? PASS_END.done : PASS_END.checkFailed, failure });
     if (failure !== null) {
@@ -132,7 +138,7 @@ export const runWithChecks = ({
         prompt: carryOn({ note: state.note, from: failedCheckLines(failure) }),
         left: remaining,
         handoffs,
-        ...counted,
+        ...carried,
         reviews,
         proposal: latest,
         posted,
@@ -156,19 +162,11 @@ export const runWithChecks = ({
       post: { review, replies: answers, previous: posted, failFirst: tested },
       proposal: latest,
     });
-    const pulled = pullOf(nowPosted ?? posted);
-    if (approved) {
-      return {
-        ...total,
-        completed: true,
-        reviews: rounds,
-        ...pulled,
-        ...(latest === null ? {} : { proposal: latest }),
-      };
-    }
     if (last) {
-      // You can approve it over the reviewer and publish it.
-      return { ...total, completed: false, reviews: rounds, reviewNotPassed: true, ...pulled };
+      return reviewEnd({
+        total,
+        end: { approved, rounds, proposal: latest, posted: nowPosted ?? posted },
+      });
     }
     return pass({
       reason: PASS_REASON.reviewChanges,
@@ -178,17 +176,16 @@ export const runWithChecks = ({
       }),
       left: remaining,
       handoffs,
-      ...counted,
+      ...carried,
       reviews: rounds,
       proposal: latest,
       posted: nowPosted,
       replies: [],
     });
   };
-  const findings = run.findings ?? [];
   const task = withPersonNote({ task: run.task, note: run.note });
   return pass({
-    reason: findings.length === 0 ? PASS_REASON.first : PASS_REASON.reviewChanges,
+    reason: run.findings?.length ? PASS_REASON.reviewChanges : PASS_REASON.first,
     prompt: firstPrompt({ run, task }),
     left: run.maxIterations,
     handoffs: 0,

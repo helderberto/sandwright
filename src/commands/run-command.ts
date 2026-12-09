@@ -1,4 +1,5 @@
 import { styleText } from 'node:util';
+import { agentNamed } from '#/agents';
 import { newBatch, trackBatch } from '#/batches';
 import { catchingUp, findStalePulls } from '#/catch-up';
 import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
@@ -161,7 +162,7 @@ export const runBatch = async ({
       secrets: Object.values(secrets),
       warn: console.warn,
     }),
-    pause: agentPause(secrets),
+    pause: agentPause({ agent: agentNamed(plan.agent), secrets }),
   };
   const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
   if (cli.watch) {

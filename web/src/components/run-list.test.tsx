@@ -34,16 +34,22 @@ describe('RunList', () => {
     );
   });
 
-  it('hides the Model column while every run shares a model', () => {
+  it('hides the Agent column while every run shares an agent and a model', () => {
     render(listOf([makeRun({ id: 'a' }), makeRun({ id: 'b' })]));
 
-    expect(screen.queryByText('Model')).toBeNull();
+    expect(screen.queryByText('Agent')).toBeNull();
   });
 
-  it('shows the Model column when models differ', () => {
+  it('shows the Agent column when models differ', () => {
     render(listOf([makeRun({ id: 'a' }), makeRun({ id: 'b', model: 'claude-sonnet-5-5' })]));
 
-    expect(screen.getByText('Model')).toBeDefined();
+    expect(screen.getByText('Agent')).toBeDefined();
+  });
+
+  it('shows the Agent column when agents differ on the same model', () => {
+    render(listOf([makeRun({ id: 'a' }), makeRun({ id: 'b', agent: 'codex' })]));
+
+    expect(screen.getByText('Agent')).toBeDefined();
   });
 
   it('starts a batch that finished over a day ago collapsed, keeping its outcome', () => {

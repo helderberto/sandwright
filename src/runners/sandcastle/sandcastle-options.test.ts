@@ -11,6 +11,7 @@ const job = {
   repo: '/w/repo',
   brief: '/w/briefs/a.md',
   branch: 'sandwright/a-s1',
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   maxIterations: 4,
   logPath: '/logs/a-s1.log',
@@ -175,5 +176,18 @@ describe('toSandcastleOptions', () => {
 
   it('has a Sandcastle provider for every sandbox sandwright accepts', () => {
     expect(Object.keys(SANDBOX_PROVIDERS)).toEqual(['seatbelt', 'bwrap']);
+  });
+
+  it('stages no Claude home and mounts no skills for another agent', () => {
+    const other = toSandcastleOptions({ ...job, agent: 'codex' });
+
+    expect(other.run.hooks.sandbox.onSandboxReady).toEqual([
+      { command: 'npm ci', timeoutMs: TEN_MINUTES_IN_MS },
+    ]);
+    expect(other.mounts.map(({ hostPath }) => hostPath)).toEqual([
+      '/home/me/.asdf',
+      SESSION_HOOK_DIR,
+    ]);
+    expect(other.agent).toEqual({ extraArgs: [], config: {} });
   });
 });

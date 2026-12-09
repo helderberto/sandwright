@@ -1,5 +1,6 @@
 import type {
   Earlier,
+  FlakyTest,
   PassReason,
   PostedReview,
   Reply,
@@ -8,6 +9,7 @@ import type {
   RunNote,
   Usage,
 } from '#/shared';
+import type { CheckFailure } from './checks-prompt.ts';
 
 export interface Pass {
   readonly iterations: number;
@@ -47,6 +49,8 @@ export interface CheckSession {
   readonly review: (proposal: string | null) => Promise<string>;
   // The run's new and changed test files, each run on the default branch's code.
   readonly failFirst: () => Promise<readonly TestOnBase[]>;
+  // Reruns the test files a failed check named. The flaky tests when none is the branch's, else null.
+  readonly flaky: (failure: CheckFailure) => Promise<readonly FlakyTest[] | null>;
   readonly handoff: () => Promise<HandoffState>;
   // Removes the handoff note from the branch, so it never merges.
   readonly dropNote: () => Promise<void>;
@@ -89,4 +93,5 @@ export interface PassInput {
   readonly posted: PostedReview | null;
   // The author's answers, carried over passes that end in a failed check or a handoff.
   readonly replies: readonly Reply[];
+  readonly flaky?: readonly FlakyTest[];
 }

@@ -1,5 +1,6 @@
 import { availableParallelism } from 'node:os';
-import type { CliArgs, RunPlan } from '#/shared';
+import { agentNamed } from '#/agents';
+import { AGENT, type CliArgs, type RunPlan } from '#/shared';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
 import { resolveCheckLimits, workerEnv } from './resolve-check-limits.ts';
 import type { LoadedConfig } from './types.ts';
@@ -9,21 +10,27 @@ export const resolvePlan = ({
   machine,
   project,
   cores = availableParallelism(),
-}: { cli: CliArgs; cores?: number } & LoadedConfig): RunPlan => ({
-  ...BUILT_IN_DEFAULTS,
-  ...machine.defaults,
-  ...project.defaults,
-  ...cli.overrides,
-  briefs: cli.briefs,
-  repo: cli.repo,
-  setup: project.setup,
-  beforeRun: project.beforeRun,
-  afterRun: project.afterRun,
-  checks: project.checks ?? [],
-  copyToWorktree: project.copyToWorktree,
-  env: { ...workerEnv(resolveCheckLimits({ machine, cores }).checkWorkers), ...project.env },
-  failFirst:
-    project.failFirst && project.testCommand !== null
-      ? { testFiles: project.testFiles, testCommand: project.testCommand }
-      : null,
-});
+}: { cli: CliArgs; cores?: number } & LoadedConfig): RunPlan => {
+  const chosen = { ...machine.defaults, ...project.defaults, ...cli.overrides };
+  const agent = chosen.agent ?? BUILT_IN_DEFAULTS.agent;
+  return {
+    ...BUILT_IN_DEFAULTS,
+    ...chosen,
+    agent,
+    model: chosen.model ?? agentNamed(agent).defaultModel,
+    // The reviewer runs on Claude, which a Codex run has no login for.
+    review: chosen.review ?? agent === AGENT.claudeCode,
+    briefs: cli.briefs,
+    repo: cli.repo,
+    setup: project.setup,
+    beforeRun: project.beforeRun,
+    afterRun: project.afterRun,
+    checks: project.checks ?? [],
+    copyToWorktree: project.copyToWorktree,
+    env: { ...workerEnv(resolveCheckLimits({ machine, cores }).checkWorkers), ...project.env },
+    failFirst:
+      project.failFirst && project.testCommand !== null
+        ? { testFiles: project.testFiles, testCommand: project.testCommand }
+        : null,
+  };
+};

@@ -14,6 +14,7 @@ describe('parseRunArgs', () => {
       triage: false,
       pulls: null,
       adoptAny: false,
+      fresh: false,
       ignoreBlockers: false,
       skipPreflight: false,
     });
@@ -55,6 +56,7 @@ describe('parseRunArgs', () => {
       triage: false,
       pulls: null,
       adoptAny: false,
+      fresh: false,
       ignoreBlockers: false,
       skipPreflight: false,
     });
@@ -74,6 +76,7 @@ describe('parseRunArgs', () => {
       triage: false,
       pulls: null,
       adoptAny: false,
+      fresh: false,
       ignoreBlockers: false,
       skipPreflight: false,
     });

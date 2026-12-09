@@ -20,6 +20,7 @@ const cli = (overrides: Partial<BatchCli> = {}): BatchCli => ({
   issues: [],
   pulls: null,
   adoptAny: false,
+  fresh: false,
   branch: null,
   watch: false,
   ...overrides,

@@ -244,6 +244,16 @@ An issue without testable acceptance criteria gets questions, never an `agent-re
 
 The agent works from a built-in prompt. To write your own, add `.sandwright/issue-prompt.md`, using `{{ISSUE_NUMBER}}`, `{{ISSUE_TITLE}}`, `{{ISSUE_BODY}}` and `{{SPEC}}`.
 
+### Continue a kept branch
+
+A run stopped by the budget, by going idle, or by running out of passes keeps its branch and commits. The next `sandwright run --issues` that picks the issue, with no open pull request, continues that branch instead of starting over: it works on the earlier commits, and its prompt says how the earlier run ended.
+
+- The most recent run of the issue in this repo that kept a branch with commits wins.
+- A run doesn't count when it is done, resolved, still running, or discarded, or when its branch is gone or checked out in a folder of yours.
+- `--fresh` starts each issue on a new branch instead.
+
+An issue with an open pull request is picked up as described next.
+
 ### Pick up an open pull request
 
 A run's pull request can stall after the run ends: its checks fail, it conflicts with the default branch, or a review asks for changes. sandwright picks it up again instead of starting over.
