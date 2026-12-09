@@ -3,7 +3,7 @@ import { createNotes } from '#/notes';
 import { join } from 'node:path';
 import { queuedRecord } from '#/run-state';
 import type { Job, RunRecord } from '#/shared';
-import { fakeExec, it } from '#/test-support';
+import { fakeExec, it, testLanding } from '#/test-support';
 import { runItems } from './run-items.ts';
 
 const job = {
@@ -61,12 +61,7 @@ describe('runItems', () => {
         signal: new AbortController().signal,
         save,
         controlDir: join(tempDir, 'control'),
-        landing: {
-          tools: { gh: fakeExec({}), git: fakeExec({}) },
-          secrets: [],
-          labels: DEFAULT_LABEL_NAMES,
-          merge: false,
-        },
+        landing: testLanding({ tools: { gh: fakeExec({}), git: fakeExec({}) }, merge: false }),
         slots: { dir: join(tempDir, 'slots'), max: null },
         landed,
         notes: createNotes({
@@ -124,7 +119,7 @@ describe('runItems', () => {
         signal: new AbortController().signal,
         save,
         controlDir: join(tempDir, 'control'),
-        landing: { tools: { gh, git }, secrets: [], labels: DEFAULT_LABEL_NAMES, merge: true },
+        landing: testLanding({ tools: { gh, git }, merge: true }),
         slots: { dir: join(tempDir, 'slots'), max: null },
         landed: vi.fn(),
         notes: createNotes({
@@ -182,7 +177,7 @@ describe('runItems', () => {
         signal: new AbortController().signal,
         save: vi.fn(async () => {}),
         controlDir: join(tempDir, 'control'),
-        landing: { tools: { gh, git }, secrets: [], labels: DEFAULT_LABEL_NAMES, merge: true },
+        landing: testLanding({ tools: { gh, git }, merge: true }),
         slots: { dir: join(tempDir, 'slots'), max: null },
         landed: vi.fn(),
         notes: createNotes({

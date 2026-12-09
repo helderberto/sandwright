@@ -2,7 +2,7 @@ import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
 import { postFindings, postReplies, publishRun } from '#/issues';
 import { checkBranch } from '#/merge';
-import { REVIEW_VERDICT, type Job, type PostReview, type PullRef } from '#/shared';
+import { REVIEW_VERDICT, type Job, type PostReview, type PullRef, type Settings } from '#/shared';
 
 interface FoundPull {
   readonly number: number;
@@ -35,6 +35,7 @@ export const reviewOnPull =
     tools,
     secrets,
     labels,
+    settings,
     merge,
     log,
   }: {
@@ -42,6 +43,7 @@ export const reviewOnPull =
     tools: { gh: Exec; git: Exec };
     secrets: readonly string[];
     labels: LabelNames;
+    settings: Settings;
     merge: boolean;
     log: (text: string) => void;
   }): PostReview =>
@@ -63,6 +65,7 @@ export const reviewOnPull =
                   issue,
                   secrets,
                   labels,
+                  pullRequest: settings.pullRequest,
                   draft: true,
                   reviews: [],
                   ...(failFirst && { failFirst }),
@@ -80,7 +83,12 @@ export const reviewOnPull =
       }
       const posted = await postFindings({ tools, run: { pull, review, secrets } });
       const opened = job.pull === null;
-      if (review.verdict === REVIEW_VERDICT.approve && opened && merge) {
+      if (
+        review.verdict === REVIEW_VERDICT.approve &&
+        opened &&
+        merge &&
+        !settings.pullRequest.draft
+      ) {
         await gh(['pr', 'ready', String(pull.number)]).catch((error: unknown) =>
           log(`\nsandwright: could not mark ${pull.url} ready: ${String(error)}\n`),
         );

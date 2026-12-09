@@ -13,6 +13,7 @@ import { formatTokens } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 import { formatStamp } from '@/lib/display';
+import { mainCheckText } from '@/lib/main-check';
 
 import { useDisplay } from './display-context';
 import { Path, Row } from './detail-row';
@@ -74,6 +75,11 @@ export const RunDetails = ({ run, now }: { readonly run: RunRecord; readonly now
           )}
           {run.failFirst === null ? null : (
             <Row term={FAIL_FIRST_LABEL}>{failFirstAnswer(run.failFirst)}</Row>
+          )}
+          {run.mainCheck == null ? null : (
+            <Row term="Main">
+              <span>{`checked after merge: ${mainCheckText(run.mainCheck)}`}</span>
+            </Row>
           )}
           <Row term="Process">
             <span className="font-mono text-[0.8125rem] tabular-nums">{run.pid}</span>

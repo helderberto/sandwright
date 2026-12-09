@@ -1,3 +1,4 @@
+import { claudeCode } from '#/agents';
 import { contextWatch, limitTokens } from './context-watch.ts';
 
 const line = (input: number) =>
@@ -23,7 +24,7 @@ describe('limitTokens', () => {
 
 describe('contextWatch', () => {
   it('follows the latest context size, and ends the pass once it crosses the limit', () => {
-    const watch = contextWatch(100_000);
+    const watch = contextWatch(100_000, claudeCode.parseLine);
     watch.read(raw(40_000));
     watch.read(raw(90_000));
 
@@ -37,7 +38,7 @@ describe('contextWatch', () => {
   });
 
   it('ignores lines without usage', () => {
-    const watch = contextWatch(100_000);
+    const watch = contextWatch(100_000, claudeCode.parseLine);
     watch.read(raw(40_000));
     watch.read({ type: 'raw', line: 'Running npm test', iteration: 1, timestamp: new Date() });
     watch.read({ type: 'text', message: 'Hi', iteration: 1, timestamp: new Date() });
@@ -47,7 +48,7 @@ describe('contextWatch', () => {
   });
 
   it('starts over at each iteration, which is a fresh agent', () => {
-    const watch = contextWatch(100_000);
+    const watch = contextWatch(100_000, claudeCode.parseLine);
     watch.read(raw(90_000, 1));
     watch.read({ type: 'raw', line: 'started', iteration: 2, timestamp: new Date() });
 
@@ -55,7 +56,7 @@ describe('contextWatch', () => {
   });
 
   it('never ends a pass without a limit', () => {
-    const watch = contextWatch(null);
+    const watch = contextWatch(null, claudeCode.parseLine);
     watch.read(raw(900_000));
 
     expect(watch.signal.aborted).toBe(false);

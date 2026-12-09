@@ -60,6 +60,8 @@ const gitWith = (conflicts: Readonly<Record<string, readonly string[]>>): Exec =
 describe('findStalePulls', () => {
   it("finds sandwright's pull requests that conflict with the default branch", async () => {
     const stale = await findStalePulls({
+      current: 'sandwright/',
+      records: async () => [],
       gh: ghWith({ 21: [], 22: [] }),
       git: gitWith({ 'sandwright/12-b': ['src/a.ts', 'README.md'] }),
     });
@@ -69,8 +71,21 @@ describe('findStalePulls', () => {
     ]);
   });
 
+  it('still finds a pull request made under a prefix the config no longer uses', async () => {
+    const stale = await findStalePulls({
+      current: 'ai/',
+      records: async () => [{}],
+      gh: ghWith({ 21: [], 22: [] }),
+      git: gitWith({ 'sandwright/12-b': ['src/a.ts'] }),
+    });
+
+    expect(stale.map(({ pull }) => pull)).toEqual([22]);
+  });
+
   it('finds those whose checks fail', async () => {
     const stale = await findStalePulls({
+      current: 'sandwright/',
+      records: async () => [],
       gh: ghWith({ 21: [{ __typename: 'CheckRun', name: 'test', conclusion: 'FAILURE' }], 22: [] }),
       git: gitWith({}),
     });
@@ -88,7 +103,12 @@ describe('findStalePulls', () => {
       return inner(args);
     });
 
-    await findStalePulls({ gh: ghWith({ 21: [], 22: [] }), git });
+    await findStalePulls({
+      current: 'sandwright/',
+      records: async () => [],
+      gh: ghWith({ 21: [], 22: [] }),
+      git,
+    });
 
     const fetchedMain = git.mock.calls.filter(([args]) => args.join(' ').includes('heads/main:'));
     expect(fetchedMain).toHaveLength(1);
@@ -98,7 +118,12 @@ describe('findStalePulls', () => {
 
   it('finds none when each merges cleanly and passes', async () => {
     await expect(
-      findStalePulls({ gh: ghWith({ 21: [], 22: [] }), git: gitWith({}) }),
+      findStalePulls({
+        current: 'sandwright/',
+        records: async () => [],
+        gh: ghWith({ 21: [], 22: [] }),
+        git: gitWith({}),
+      }),
     ).resolves.toEqual([]);
   });
 });

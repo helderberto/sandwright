@@ -3,6 +3,7 @@ import { createNotes } from '#/notes';
 import { join } from 'node:path';
 import { ExecError, type Exec } from '#/exec';
 import type { Outcome, RunPlan, RunRecord } from '#/shared';
+import { DEFAULT_SETTINGS } from '#/shared';
 import type { Slots } from '#/slots';
 import { watchRuns } from './watch-runs.ts';
 
@@ -78,6 +79,7 @@ const plan = (repo: string): RunPlan => ({
   reviewModel: null,
   failFirst: null,
   labels: DEFAULT_LABEL_NAMES,
+  settings: DEFAULT_SETTINGS,
   briefs: [],
   repo,
   setup: [],
@@ -138,7 +140,13 @@ export const watchIn = ({
       signal: controller.signal,
       save,
       controlDir: join(tempDir, 'control'),
-      landing: { tools, secrets: [], labels: DEFAULT_LABEL_NAMES, merge: false },
+      landing: {
+        tools,
+        secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
+        settings: DEFAULT_SETTINGS,
+        merge: false,
+      },
       slots,
       landed: vi.fn(),
       notes: createNotes({

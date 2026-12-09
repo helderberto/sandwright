@@ -40,7 +40,7 @@ describe('guardDeviceWrite', () => {
     },
   );
 
-  it.each(['discard', 'unresolve', 'approve', 'stopBatch'] as const)(
+  it.each(['discard', 'unresolve', 'approve', 'fail', 'stopBatch'] as const)(
     'refuses %s from a device',
     (action) => {
       expect(guard({ action })).toEqual(FORBIDDEN);

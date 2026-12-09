@@ -10,11 +10,13 @@ import type {
 import type { ReviewFinding, RunReview } from './review-types.ts';
 import type { RunBudget } from './cause-types.ts';
 import type { RunWait } from './wait-types.ts';
+import type { Settings } from './settings.ts';
 import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 import type { ContextLimit, RunPass } from './pass-types.ts';
 import type { Earlier, RunHandoff, RunNote } from './handoff-types.ts';
 import type { RunDiff } from './diff-types.ts';
 import type { PullRef } from './pull-types.ts';
+import type { RunMainCheck } from './main-check-types.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
@@ -49,6 +51,8 @@ export interface RunPlan extends RunDefaults {
   readonly failFirst: FailFirst | null;
   // The name each label role has in the repo.
   readonly labels: LabelNames;
+  // Branch prefix, pull request and merge style, and extra labels.
+  readonly settings: Settings;
 }
 
 export interface IssueRef {
@@ -72,6 +76,8 @@ export interface Job {
   readonly logPath: string;
   readonly skillsDir: string | null;
   readonly claudeHome: string;
+  // The host home that holds the agent's login files. Absent: no login to stage or write back.
+  readonly loginHome?: string;
   readonly toolchainMounts: readonly string[];
   readonly setup: readonly string[];
   // Run on the host, before the agent starts and after the run ends, however it ends.
@@ -83,6 +89,8 @@ export interface Job {
   readonly env: Readonly<Record<string, string>>;
   readonly sandbox: SandboxKind;
   readonly promptArgs: Readonly<Record<string, string>>;
+  // What branchPrefix was when the run was planned. Absent counts as the default.
+  readonly branchPrefix?: string;
   readonly issue: IssueRef | null;
   // The open pull request it adopted, whose branch it works on, or null for a fresh branch.
   readonly pull: PullRef | null;
@@ -115,6 +123,7 @@ export interface ToolchainAccess {
 
 export interface SetupPaths {
   readonly skillsDir: string | null;
+  readonly home?: string;
   readonly claudeHome: string;
   readonly logsDir: string;
   readonly toolchain: ToolchainAccess;
@@ -177,6 +186,8 @@ export interface RunRecord {
   readonly name: string;
   readonly repo: string;
   readonly branch: string;
+  // The branchPrefix the run was made under. Absent in records from before the setting: the default.
+  readonly branchPrefix?: string;
   readonly brief: string;
   readonly agent: AgentName | null;
   readonly model: string;
@@ -230,6 +241,9 @@ export interface RunRecord {
   // Criteria only a person can check. The run is done; a follow-up issue holds them.
   // Agent text: untrusted. Empty without any, and in records written before.
   readonly needsYou: readonly string[];
+  // What checking main found after this run's pull request merged. Null when it wasn't checked,
+  // and in records written before.
+  readonly mainCheck: RunMainCheck | null;
   // The fail-first step's last result. Null when it was skipped, and in records written before it.
   readonly failFirst: FailFirstResult | null;
   // The latest handoff note, and the check that failed the latest pass. Agent text: untrusted.

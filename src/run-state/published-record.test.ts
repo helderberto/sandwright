@@ -1,5 +1,5 @@
 import { runRecord } from '#/test-support';
-import { publishedRecord } from './run-record.ts';
+import { publishedRecord } from './published-record.ts';
 
 describe('publishedRecord', () => {
   const done = runRecord({ status: 'done', prUrl: null, error: null });
@@ -39,5 +39,34 @@ describe('publishedRecord', () => {
 
   it('leaves a run that was not published as it is', () => {
     expect(publishedRecord({ record: done, pr: undefined })).toBe(done);
+  });
+});
+
+describe('publishedRecord, the main check', () => {
+  const pr = 'https://github.com/me/app/pull/9';
+  const done = runRecord({ status: 'done', prUrl: null, error: null });
+
+  it('keeps what checking main found after the merge', () => {
+    const record = publishedRecord({
+      record: done,
+      pr,
+      merge: 'merged',
+      mainCheck: {
+        passed: false,
+        failed: { command: 'npm test', output: 'boom' },
+        revert: 'https://github.com/me/app/pull/10',
+      },
+    });
+
+    expect(record.mainCheck).toEqual({
+      passed: false,
+      failed: 'npm test',
+      revert: 'https://github.com/me/app/pull/10',
+      held: null,
+    });
+  });
+
+  it('keeps a run unchecked when main was not checked', () => {
+    expect(publishedRecord({ record: done, pr, merge: 'merged' }).mainCheck).toBeNull();
   });
 });

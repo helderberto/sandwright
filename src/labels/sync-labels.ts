@@ -1,4 +1,5 @@
 import type { Exec } from '#/exec';
+import type { ExtraLabel } from '#/shared';
 import { LIST_LIMIT } from './constants.ts';
 import { planLabels } from './plan-labels.ts';
 import type { LabelNames } from './types.ts';
@@ -14,13 +15,15 @@ export const listLabelNames = async (gh: Exec): Promise<readonly string[]> => {
 export const syncLabels = async ({
   gh,
   names,
+  extra,
   dryRun,
 }: {
   gh: Exec;
   names: LabelNames;
+  extra: readonly ExtraLabel[];
   dryRun: boolean;
 }): Promise<readonly string[]> => {
-  const steps = planLabels({ names, existing: await listLabelNames(gh) });
+  const steps = planLabels({ names, extra, existing: await listLabelNames(gh) });
   if (dryRun) {
     return steps.map(
       ({ kind, name }) => `would ${kind === 'create' ? 'create' : 'update'}  ${name}`,

@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from '#/shared';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Mock } from 'vitest';
 import type { Exec } from '#/exec';
@@ -22,11 +23,15 @@ describe('publishReports, for a run reviewed on its pull request', () => {
       tools: { gh, git: vi.fn(async () => '') },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
     });
 
     expect(report).toMatchObject({ pr: pull.url, merge: 'merged' });
-    expect(calls(gh)).toEqual([`pr merge ${pull.url} --squash`]);
+    expect(calls(gh)).toEqual([
+      `pr merge ${pull.url} --squash`,
+      `api -X DELETE repos/{owner}/{repo}/git/refs/heads/${pull.branch}`,
+    ]);
   });
 
   it('opens no second pull request, and leaves it as the review left it with --no-merge', async () => {
@@ -38,6 +43,7 @@ describe('publishReports, for a run reviewed on its pull request', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: false,
     });
 

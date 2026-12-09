@@ -1,4 +1,4 @@
-import { isSandwrightBranch, RUN_STATUS } from '#/shared';
+import { isSandwrightBranch, prefixOf, RUN_STATUS } from '#/shared';
 import { branchState } from './branch-state.ts';
 import { DEFAULT_EXTRA_ITERATIONS, LIVE_STATUSES, NOTE_CAP } from './constants.ts';
 import { loadRun } from './load-run.ts';
@@ -70,7 +70,7 @@ export const continueRun = async (
       reason: `${runId} is done: the agent said the task is complete. ${record.prUrl === null ? `To try it again from scratch: sandwright retry ${runId}` : `Its pull request: ${record.prUrl}`}`,
     };
   }
-  if (!isSandwrightBranch(record.branch)) {
+  if (!isSandwrightBranch({ branch: record.branch, prefix: prefixOf(record) })) {
     return { ok: false, reason: `Branch "${record.branch}" isn't a branch sandwright made.` };
   }
   const state = await branchState({ git: deps.git(record.repo), branch: record.branch });

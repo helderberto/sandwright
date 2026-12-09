@@ -4,19 +4,15 @@ import {
   PASS_REASON,
   RUN_FILE_VERSION,
   RUN_ORIGINS,
-  RUN_PHASE,
   RUN_STATUS,
   SANDBOXES,
   type AgentName,
   type IssueRef,
   type LineageKind,
-  type RunBase,
   type RunBatch,
   type RunLineage,
   type RunOrigin,
   type RunPass,
-  type RunPhase,
-  type RunPhaseEntry,
   type RunResume,
   type RunRecord,
   type Usage,
@@ -24,18 +20,20 @@ import {
   type FailFirstResult,
 } from '#/shared';
 import { RUN_ID_PATTERN } from './constants.ts';
+import { parseBase } from './parse-base.ts';
 import { parseBudget } from './parse-budget.ts';
 import { parseDiff } from './parse-diff.ts';
 import { parseHandoff } from './parse-handoff.ts';
+import { parseMainCheck } from './parse-main-check.ts';
 import { parseNote } from './parse-note.ts';
 import { parseReviews } from './parse-reviews.ts';
+import { isPhase, parseTimeline } from './parse-timeline.ts';
 import { parseWait } from './parse-wait.ts';
 
 const STATUSES: readonly unknown[] = Object.values(RUN_STATUS);
 const SANDBOX_NAMES: readonly unknown[] = SANDBOXES;
 const PASS_REASONS: readonly unknown[] = Object.values(PASS_REASON);
 const PASS_ENDS: readonly unknown[] = Object.values(PASS_END);
-const PHASES: readonly unknown[] = Object.values(RUN_PHASE);
 const ORIGINS: readonly unknown[] = RUN_ORIGINS;
 
 type Fields = Readonly<Record<string, unknown>>;
@@ -60,11 +58,6 @@ const parseIssue = (value: unknown): IssueRef | null | undefined => {
 
 const isLineageKind = (value: unknown): value is LineageKind =>
   value === 'retry' || value === 'continue';
-
-const parseBase = (value: unknown): RunBase | null =>
-  isObject(value) && isString(value.branch) && isString(value.sha)
-    ? { branch: value.branch, sha: value.sha }
-    : null;
 
 const parseBatch = (value: unknown): RunBatch | null =>
   isObject(value) &&
@@ -128,16 +121,6 @@ const parsePasses = (value: unknown): readonly RunPass[] =>
       }))
     : [];
 
-const isPhase = (value: unknown): value is RunPhase => PHASES.includes(value);
-
-const isPhaseEntry = (value: unknown): value is RunPhaseEntry =>
-  isObject(value) && isPhase(value.phase) && isString(value.since);
-
-const parseTimeline = (value: unknown): readonly RunPhaseEntry[] =>
-  Array.isArray(value) && value.every(isPhaseEntry)
-    ? value.map((entry: RunPhaseEntry) => ({ phase: entry.phase, since: entry.since }))
-    : [];
-
 const stringOrNull = (value: unknown) => (isString(value) ? value : null);
 
 const hasStrings = (fields: Fields) =>
@@ -171,6 +154,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     name: record.name,
     repo: record.repo,
     branch: record.branch,
+    ...(isString(value.branchPrefix) ? { branchPrefix: value.branchPrefix } : {}),
     brief: record.brief,
     agent: isAgent(value.agent) ? value.agent : null,
     model: record.model,
@@ -216,6 +200,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     reviewModel: stringOrNull(value.reviewModel),
     proposal: stringOrNull(value.proposal),
     needsYou: Array.isArray(value.needsYou) ? value.needsYou.filter(isString) : [],
+    mainCheck: parseMainCheck(value.mainCheck),
     failFirst: parseFailFirst(value.failFirst),
     handoff: parseHandoff(value.handoff),
     note: parseNote(value.note),

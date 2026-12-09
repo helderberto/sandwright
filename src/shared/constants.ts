@@ -9,8 +9,8 @@ export const AGENTS = Object.values(AGENT);
 
 export type AgentName = (typeof AGENT)[keyof typeof AGENT];
 
-// Every branch sandwright makes is under this, and it only ever deletes or reuses one there.
-export const BRANCH_PREFIX = 'sandwright/';
+// Where branches start unless branchPrefix says otherwise. Runs from before that setting used it.
+export const DEFAULT_BRANCH_PREFIX = 'sandwright/';
 
 // Token shapes, each matched whole: the body runs on through dashes, so none is half masked.
 const SECRET_SHAPES = [

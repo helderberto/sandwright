@@ -2,8 +2,8 @@ export {
   AGENT,
   AGENTS,
   type AgentName,
-  BRANCH_PREFIX,
   CHECK_SCRIPTS,
+  DEFAULT_BRANCH_PREFIX,
   EARLIER_END,
   FLAKY_HOW,
   HANDOFF_NOTE,
@@ -28,7 +28,8 @@ export { explainError } from './explain-error.ts';
 export { heldArea } from './held-area.ts';
 export { findSecret } from './find-secret.ts';
 export { findSecretInDiff } from './find-secret-in-diff.ts';
-export { isSandwrightBranch } from './is-sandwright-branch.ts';
+export { isMadeBySandwright, prefixOf, prefixesOf } from './branch-prefixes.ts';
+export { isBranchPrefix, isSandwrightBranch } from './is-sandwright-branch.ts';
 export { matchRunId } from './match-run-id.ts';
 export { NotStartedError } from './not-started-error.ts';
 export { PlanLimitError } from './plan-limit-error.ts';
@@ -39,6 +40,15 @@ export { COST_LABEL, formatCost, runCost, totalCost } from './run-cost.ts';
 export { redactHandoff, redactRecord } from './redact-record.ts';
 export { shortRunId } from './short-run-id.ts';
 export { statusLabel } from './status-label.ts';
+export {
+  DEFAULT_PULL_TITLE,
+  DEFAULT_SETTINGS,
+  MERGE_METHODS,
+  TITLE_PLACEHOLDERS,
+  type ExtraLabel,
+  type MergeMethod,
+  type Settings,
+} from './settings.ts';
 export { isHeld } from './held-run.ts';
 export { firstTry, type FirstTry } from './first-try.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
@@ -108,7 +118,7 @@ export type {
 } from './runner-types.ts';
 export type { DiffFile, RunDiff } from './diff-types.ts';
 export type { PullRef } from './pull-types.ts';
-export type { MainCheck } from './main-check-types.ts';
+export type { MainCheck, RunMainCheck } from './main-check-types.ts';
 export { githubRepoUrl } from './github-repo-url.ts';
 export { diffUrl } from './diff-url.ts';
 export { isHeadless } from './is-headless.ts';

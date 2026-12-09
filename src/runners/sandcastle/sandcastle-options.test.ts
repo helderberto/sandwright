@@ -38,7 +38,7 @@ const job = {
 
 const options = toSandcastleOptions(job);
 
-const loginHome = `${job.claudeHome}-login`;
+const loginHome = `${job.claudeHome}-login-sandwright-a-s1`;
 const loginHook = { command: `cp -R '${loginHome}/.' "$HOME/"` };
 
 describe('toSandcastleOptions', () => {

@@ -1,4 +1,5 @@
 import type { Exec } from '#/exec';
+import { followUpMarker } from '#/follow-ups';
 import { createRedact, type IssueRef } from '#/shared';
 import type { LabelNames } from '#/labels';
 
@@ -30,12 +31,13 @@ export const publishFollowUp = async ({
   run: {
     issue: IssueRef;
     pr: string;
+    runId: string;
     criteria: readonly string[];
     secrets: readonly string[];
     labels: LabelNames;
   };
 }) => {
-  const { issue, pr, criteria, secrets, labels } = run;
+  const { issue, pr, runId, criteria, secrets, labels } = run;
   const url = await gh([
     'issue',
     'create',
@@ -47,7 +49,8 @@ export const publishFollowUp = async ({
     [
       checklistSection({ criteria, secrets }),
       `Pull request: ${pr}\nOriginal issue: #${issue.number}`,
-      'Tick each box once you checked it. If one fails, write what failed in a comment.',
+      'Tick each box once you checked it, and sandwright closes this issue. If one fails, comment `fail: <what failed>` and an agent gets a fix issue. To undo the run, comment `revert:`.',
+      followUpMarker(runId),
       'Built by sandwright.',
     ].join('\n\n'),
   ]);

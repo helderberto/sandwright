@@ -1,4 +1,4 @@
-import { contextSizeOf, type AgentEvent } from '#/agents';
+import type { AgentEvent, AgentLine } from '#/agents';
 import type { ContextLimit } from '#/shared';
 import { CONTEXT_WINDOW, LONG_CONTEXT_WINDOW, LONG_CONTEXT_SUFFIX } from './constants.ts';
 
@@ -15,7 +15,7 @@ export interface Crossing {
 }
 
 // Follows a pass's context size from the agent's stream. Past the limit, it aborts its signal.
-export const contextWatch = (limit: number | null) => {
+export const contextWatch = (limit: number | null, parse: (line: string) => AgentLine) => {
   const controller = new AbortController();
   // The stream arrives one line at a time: a local map holds the latest.
   const state = new Map<'size', number | null>([['size', null]]);
@@ -26,7 +26,7 @@ export const contextWatch = (limit: number | null) => {
       iteration.set('current', event.iteration);
       state.set('size', null);
     }
-    const size = event.type === 'raw' ? contextSizeOf(event.line) : null;
+    const size = event.type === 'raw' ? parse(event.line).contextSize : null;
     if (size === null) {
       return;
     }

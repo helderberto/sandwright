@@ -2,6 +2,7 @@ import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { createNotes } from '#/notes';
 import { join } from 'node:path';
 import type { RunPlan, RunRecord } from '#/shared';
+import { DEFAULT_SETTINGS } from '#/shared';
 import { fakeExec, it, runRecord } from '#/test-support';
 import { watchRuns } from './watch-runs.ts';
 
@@ -30,6 +31,7 @@ const plan = (repo: string): RunPlan => ({
   reviewModel: null,
   failFirst: null,
   labels: DEFAULT_LABEL_NAMES,
+  settings: DEFAULT_SETTINGS,
   briefs: [],
   repo,
   setup: [],
@@ -95,6 +97,7 @@ const watchIn = ({
         tools: { gh, git, ...(records === undefined ? {} : { records }) },
         secrets: [],
         labels: DEFAULT_LABEL_NAMES,
+        settings: DEFAULT_SETTINGS,
         merge: false,
       },
       slots: { dir: join(tempDir, 'slots'), max: null },

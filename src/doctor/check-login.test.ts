@@ -5,6 +5,7 @@ import type { EnvSource } from './types.ts';
 const TOKEN = 'sk-ant-oat01-not-a-real-token';
 const PROJECT = '/home/me/app/.sandwright/.env';
 const MACHINE = '/home/me/.config/sandwright/env';
+const NOW = new Date('2026-12-09T12:00:00Z');
 
 const input = ({
   files = {},
@@ -26,6 +27,9 @@ const input = ({
   machineEnvFile: MACHINE,
   hostEnv,
   home: '/home/me',
+  now: NOW,
+  readText: async () =>
+    JSON.stringify({ tokens: { refresh_token: 'r_x' }, last_refresh: '2026-12-08T12:00:00Z' }),
   readEnvFile: (path: string) => files[path] ?? {},
   fileMode: async (path: string) => (present.includes(path) ? 0o100600 : (modes[path] ?? null)),
 });

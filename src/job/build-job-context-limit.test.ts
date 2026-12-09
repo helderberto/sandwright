@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from '#/shared';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { buildJob } from './build-job.ts';
 
@@ -22,6 +23,7 @@ describe('buildJob, the context limit', () => {
     sandbox: 'seatbelt',
     failFirst: null,
     labels: DEFAULT_LABEL_NAMES,
+    settings: DEFAULT_SETTINGS,
   } as const;
   const paths = {
     skillsDir: null,
