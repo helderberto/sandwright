@@ -6,6 +6,7 @@ describe('buildJob, the env', () => {
     const plan = {
       repo: '/w/repo',
       maxIterations: 1,
+      agent: 'claude-code',
       model: 'm',
       budgetMs: null,
       parallel: 1,
@@ -14,6 +15,8 @@ describe('buildJob, the env', () => {
       reviewModel: null,
       briefs: [],
       setup: [],
+      beforeRun: [],
+      afterRun: [],
       checks: [],
       copyToWorktree: [],
       env: { GIT_CONFIG_COUNT: '0' },
@@ -34,6 +37,7 @@ describe('buildJob, the env', () => {
     const plan = {
       repo: '/w/repo',
       maxIterations: 1,
+      agent: 'claude-code',
       model: 'm',
       budgetMs: null,
       parallel: 1,
@@ -42,6 +46,8 @@ describe('buildJob, the env', () => {
       reviewModel: null,
       briefs: [],
       setup: [],
+      beforeRun: [],
+      afterRun: [],
       checks: [],
       copyToWorktree: [],
       env: {},

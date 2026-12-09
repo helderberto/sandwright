@@ -22,6 +22,8 @@ describe('continueRun', () => {
         '/home/me/app/.sandwright/briefs/fix-login.md',
         '--repo',
         '/home/me/app',
+        '--agent',
+        'claude-code',
         '--model',
         'claude-opus-5-5',
         '--sandbox',

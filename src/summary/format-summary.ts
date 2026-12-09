@@ -9,7 +9,8 @@ import {
 } from '#/shared';
 
 export interface RunReport {
-  readonly job: Pick<Job, 'brief' | 'branch' | 'issue'>;
+  // A report rebuilt from a run record may not know the agent.
+  readonly job: Pick<Job, 'brief' | 'branch' | 'issue'> & Partial<Pick<Job, 'agent'>>;
   readonly outcome: Outcome | Error;
   readonly pr?: string | Error;
   // What merging it did, such as "merged", or why it didn't merge.
@@ -65,8 +66,10 @@ const detail = ({ outcome, known }: { outcome: Outcome | Error; known: Known }) 
   return `${commits}, ${line.charAt(0).toLowerCase()}${line.slice(1)}`;
 };
 
-const label = (job: RunReport['job']) =>
-  job.issue === null ? basename(job.brief) : `#${job.issue.number}`;
+const label = (job: RunReport['job']) => {
+  const name = job.issue === null ? basename(job.brief) : `#${job.issue.number}`;
+  return job.agent === undefined ? name : `${name} (${job.agent})`;
+};
 
 const published = ({ pr, known }: { pr: RunReport['pr']; known: Known }) => {
   if (pr === undefined) {

@@ -21,6 +21,7 @@ type RecordedJob = Pick<
   | 'repo'
   | 'branch'
   | 'brief'
+  | 'agent'
   | 'model'
   | 'sandbox'
   | 'maxIterations'
@@ -60,6 +61,7 @@ export const queuedRecord = ({
   repo: job.repo,
   branch: job.branch,
   brief: job.issue === null ? job.brief : '',
+  agent: job.agent,
   model: job.model,
   sandbox: job.sandbox,
   maxIterations: job.maxIterations,

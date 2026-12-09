@@ -125,6 +125,8 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
     raw,
     allowed: [
       'setup',
+      'beforeRun',
+      'afterRun',
       'checks',
       'checkGuard',
       'copyToWorktree',
@@ -141,6 +143,8 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
   parseList({ path: 'checkGuard', value: raw.checkGuard });
   return {
     setup: parseList({ path: 'setup', value: raw.setup }),
+    beforeRun: parseList({ path: 'beforeRun', value: raw.beforeRun }),
+    afterRun: parseList({ path: 'afterRun', value: raw.afterRun }),
     // null: not set, so the project's own typecheck and test scripts are used.
     checks: raw.checks === undefined ? null : parseList({ path: 'checks', value: raw.checks }),
     copyToWorktree: parseRepoPaths(raw.copyToWorktree),

@@ -7,6 +7,8 @@ const passed: ExecResult = { ok: true, stdout: 'true\n', error: '', missing: fal
 
 const config = (copyToWorktree: readonly string[] = []): ProjectConfig => ({
   setup: [],
+  beforeRun: [],
+  afterRun: [],
   checks: ['npm run typecheck', 'npm run test'],
   copyToWorktree,
   env: {},

@@ -33,11 +33,17 @@ export interface AgentLine {
 
 export interface Agent {
   readonly name: string;
+  // The model a run uses when none is chosen.
+  readonly defaultModel: string;
   readonly headless: (input: { prompt: string; model: string; settings: AgentSettings }) => {
     readonly command: string;
     readonly stdin: string;
   };
   readonly parseLine: (line: string) => AgentLine;
+  // The env keys that log the agent in, any one of them.
+  readonly loginKeys: readonly string[];
+  // What a person does to log in, given the env file to put the key in.
+  readonly loginFix: (envFile: string) => string;
   // Whether the env holds what the agent needs to log in.
   readonly hasLogin: (env: Readonly<Record<string, string | undefined>>) => boolean;
 }

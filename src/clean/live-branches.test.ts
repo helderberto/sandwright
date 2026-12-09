@@ -8,6 +8,7 @@ const record = (overrides: Partial<RunRecord>): RunRecord => ({
   repo: '/home/me/app',
   branch: 'sandwright/a',
   brief: '',
+  agent: 'claude-code',
   model: 'm',
   sandbox: 'bwrap',
   maxIterations: 10,

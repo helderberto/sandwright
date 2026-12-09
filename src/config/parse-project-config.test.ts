@@ -4,6 +4,8 @@ import { parseProjectConfig } from './parse-project-config.ts';
 describe('parseProjectConfig', () => {
   const EMPTY = {
     setup: [],
+    beforeRun: [],
+    afterRun: [],
     checks: null,
     copyToWorktree: [],
     env: {},
@@ -15,12 +17,31 @@ describe('parseProjectConfig', () => {
     notes: 'issue-and-pr',
   };
 
+  it('reads the agent to use, and rejects one it does not support', () => {
+    expect(parseProjectConfig({ defaults: { agent: 'codex' } })).toEqual({
+      ...EMPTY,
+      defaults: { agent: 'codex' },
+    });
+    expect(() => parseProjectConfig({ defaults: { agent: 'gemini' } })).toThrow(
+      'defaults.agent must be one of claude-code, codex',
+    );
+  });
+
   it('reads setup commands, files to copy, env and run defaults', () => {
     const raw = {
       setup: ['cp .env.example .env'],
       copyToWorktree: ['node_modules', 'apps/api/node_modules'],
       env: { pnpm_config_verify_deps_before_run: 'false' },
       defaults: { parallel: 1 },
+    };
+
+    expect(parseProjectConfig(raw)).toEqual({ ...EMPTY, ...raw });
+  });
+
+  it('reads the host commands to run before and after each run', () => {
+    const raw = {
+      beforeRun: ['createdb app_$SANDWRIGHT_SLOT'],
+      afterRun: ['dropdb app_$SANDWRIGHT_SLOT'],
     };
 
     expect(parseProjectConfig(raw)).toEqual({ ...EMPTY, ...raw });

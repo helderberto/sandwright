@@ -1,4 +1,4 @@
-import type { RUN_ORIGIN, RUN_PHASE, RUN_STATUS, SANDBOX } from './constants.ts';
+import type { AgentName, RUN_ORIGIN, RUN_PHASE, RUN_STATUS, SANDBOX } from './constants.ts';
 import type { ReviewFinding, RunReview } from './review-types.ts';
 import type { RunBudget } from './cause-types.ts';
 import type { RunWait } from './wait-types.ts';
@@ -6,10 +6,12 @@ import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 import type { ContextLimit, RunPass } from './pass-types.ts';
 import type { Earlier, RunHandoff, RunNote } from './handoff-types.ts';
 import type { RunDiff } from './diff-types.ts';
+import type { PullRef } from './pull-types.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
 export interface RunDefaults {
+  readonly agent: AgentName;
   readonly parallel: number;
   readonly budgetMs: number | null;
   readonly sandbox: SandboxKind;
@@ -56,6 +58,8 @@ export interface RunPlan extends RunDefaults {
   readonly briefs: readonly string[];
   readonly repo: string;
   readonly setup: readonly string[];
+  readonly beforeRun: readonly string[];
+  readonly afterRun: readonly string[];
   readonly checks: readonly string[];
   readonly copyToWorktree: readonly string[];
   readonly env: Readonly<Record<string, string>>;
@@ -73,18 +77,12 @@ export interface IssueRef {
   readonly refactor?: boolean;
 }
 
-// An open pull request a run works on, pushing to its branch instead of opening a new one.
-export interface PullRef {
-  readonly number: number;
-  readonly url: string;
-  readonly branch: string;
-}
-
 export interface Job {
   readonly name: string;
   readonly repo: string;
   readonly brief: string;
   readonly branch: string;
+  readonly agent: AgentName;
   readonly model: string;
   readonly maxIterations: number;
   readonly logPath: string;
@@ -92,6 +90,9 @@ export interface Job {
   readonly claudeHome: string;
   readonly toolchainMounts: readonly string[];
   readonly setup: readonly string[];
+  // Run on the host, before the agent starts and after the run ends, however it ends.
+  readonly beforeRun?: readonly string[];
+  readonly afterRun?: readonly string[];
   // Run in the sandbox each time the agent says it's done; a failure starts its next pass.
   readonly checks: readonly string[];
   readonly copyToWorktree: readonly string[];
@@ -185,6 +186,7 @@ export interface RunRecord {
   readonly repo: string;
   readonly branch: string;
   readonly brief: string;
+  readonly agent: AgentName | null;
   readonly model: string;
   readonly sandbox: SandboxKind;
   readonly maxIterations: number;
@@ -244,26 +246,4 @@ export interface RunRecord {
   // What the branch changed against its base, as of the latest pass's end.
   // Null before the first pass ends, when git can't tell, and in records written before.
   readonly diff: RunDiff | null;
-}
-
-// One earlier try at a run's task.
-export interface EarlierTry {
-  readonly id: string;
-  readonly status: RunStatus;
-  readonly queuedAt: string;
-}
-
-// What replaced a run: a later run of its task that is done, or its closed issue.
-export interface Supersession {
-  readonly runId: string | null;
-  readonly url: string | null;
-}
-
-// Where a run stands among the runs of its task: the same issue, or the same brief, in a repo.
-export interface RunTriage {
-  // Only a task's latest run can need attention, and only until something supersedes it.
-  readonly attention: boolean;
-  // Newest first.
-  readonly earlier: readonly EarlierTry[];
-  readonly supersededBy: Supersession | null;
 }

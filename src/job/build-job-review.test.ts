@@ -3,6 +3,7 @@ import { buildJob } from './build-job.ts';
 const plan = {
   repo: '/w/repo',
   maxIterations: 4,
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   budgetMs: null,
   parallel: 1,
@@ -11,6 +12,8 @@ const plan = {
   reviewModel: null,
   briefs: [],
   setup: [],
+  beforeRun: [],
+  afterRun: [],
   checks: [],
   copyToWorktree: [],
   env: {},

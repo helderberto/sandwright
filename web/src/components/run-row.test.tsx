@@ -28,6 +28,18 @@ const renderRow = (run: RunRecord, landing: Landing | null = null) =>
   );
 
 describe('RunRow', () => {
+  it('names the agent beside the model', () => {
+    renderRow(makeRun({ agent: 'codex', model: 'gpt-5.1-codex-max' }));
+
+    expect(screen.getAllByText('codex · gpt-5.1-codex-max').length).toBeGreaterThan(0);
+  });
+
+  it('names Claude Code for a run recorded before agents were chosen', () => {
+    renderRow(makeRun({ agent: null, model: 'claude-opus-5-5' }));
+
+    expect(screen.getAllByText('claude-code · claude-opus-5-5').length).toBeGreaterThan(0);
+  });
+
   it('shows the short id with a copy button', () => {
     renderRow(makeRun({ id: 'sandwright-dark-mode-20260110-1000' }));
 

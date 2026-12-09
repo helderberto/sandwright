@@ -1,7 +1,12 @@
 import type { Job } from '#/shared';
 import { agentSettings } from './agent-settings.ts';
 
-const job = { skillsDir: '/skills', claudeHome: '/c', checks: [] } as unknown as Job;
+const job = {
+  agent: 'claude-code',
+  skillsDir: '/skills',
+  claudeHome: '/c',
+  checks: [],
+} as unknown as Job;
 
 describe('agentSettings', () => {
   it('loads the skills, denies pushing and keeps auto-compact on by default', () => {
@@ -21,5 +26,12 @@ describe('agentSettings', () => {
 
     expect(settings.extraArgs).toEqual([]);
     expect(settings.config).toMatchObject({ autoCompactEnabled: false });
+  });
+
+  it('gives another agent no Claude settings, skills or hooks', () => {
+    expect(agentSettings({ ...job, agent: 'codex', checks: ['npm test'] })).toEqual({
+      extraArgs: [],
+      config: {},
+    });
   });
 });

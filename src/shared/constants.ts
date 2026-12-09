@@ -2,6 +2,12 @@ export const SANDBOX = { seatbelt: 'seatbelt', bwrap: 'bwrap' } as const;
 
 export const SANDBOXES = Object.values(SANDBOX);
 
+export const AGENT = { claudeCode: 'claude-code', codex: 'codex' } as const;
+
+export const AGENTS = Object.values(AGENT);
+
+export type AgentName = (typeof AGENT)[keyof typeof AGENT];
+
 // Every branch sandwright makes is under this, and it only ever deletes or reuses one there.
 export const BRANCH_PREFIX = 'sandwright/';
 
