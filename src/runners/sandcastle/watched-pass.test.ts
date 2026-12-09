@@ -1,14 +1,14 @@
-import type { AgentStreamEvent } from '@ai-hero/sandcastle';
+import type { AgentEvent } from '#/agents';
 import { watchedPass } from './watched-pass.ts';
 
-const usage = (input: number, iteration = 1): AgentStreamEvent => ({
+const usage = (input: number, iteration = 1): AgentEvent => ({
   type: 'raw',
   line: JSON.stringify({ type: 'assistant', message: { usage: { input_tokens: input } } }),
   iteration,
   timestamp: new Date(),
 });
 
-const result = (cost: number, iteration = 1): AgentStreamEvent => ({
+const result = (cost: number, iteration = 1): AgentEvent => ({
   type: 'raw',
   line: JSON.stringify({ type: 'result', total_cost_usd: cost }),
   iteration,
@@ -17,8 +17,8 @@ const result = (cost: number, iteration = 1): AgentStreamEvent => ({
 
 // A fake session: streams the events, then waits for its signal, as an agent still working would.
 const agent =
-  (events: readonly AgentStreamEvent[]) =>
-  async ({ signal, read }: { signal: AbortSignal; read: (event: AgentStreamEvent) => void }) => {
+  (events: readonly AgentEvent[]) =>
+  async ({ signal, read }: { signal: AbortSignal; read: (event: AgentEvent) => void }) => {
     events.forEach(read);
     signal.throwIfAborted();
     return { iterations: 1, commits: 1, completed: true };
