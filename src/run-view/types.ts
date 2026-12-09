@@ -175,6 +175,8 @@ export interface RunRecord {
   // Served by the dashboard, not stored: where the run stands among the runs of its task.
   readonly triage: RunTriage;
   readonly deviceActions?: readonly DeviceAction[];
+  // Served by the dashboard, not stored: blocked issues waiting on this run, worded for a person.
+  readonly stops?: readonly string[];
 }
 
 export interface MachineWatch {

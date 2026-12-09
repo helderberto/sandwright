@@ -336,6 +336,22 @@ flowchart LR
 - **Start over, once.** When a watch's second catch-up ends short on a pull request sandwright opened, sandwright closes it with a comment saying why and keeps its branch. It then runs the issue again from the current default branch. A batch tries once and leaves the pull request to you. The new run gets the old run's handoff note and a pointer to the kept branch's diff. A pull request is sandwright's when its branch starts with `sandwright/` and a run record exists for it, since authors can't tell: both are you. Any other pull request is never closed.
 - **Then escalate.** The restart is marked on the issue. If the restarted run can't land, or its pull request also gets stuck, the issue is labelled `hitl` (and loses `agent-ready`) with both reasons. Failed runs count toward the project's health gate like any other run.
 - A pull request the batch already works on, because it closes one of the batch's issues, gets no second run.
+- **A run that ends `done` but didn't merge.** A restarted run can end `done` while its merge failed. Its record keeps the "Not merged" reason as its failure cause, so it counts toward the health gate's streak like a failed run.
+
+### Blocked chains
+
+An issue blocked by another waits for it to close. When the blocker's pull request is stuck, for example it conflicts with main, the chain behind it stops, and sandwright says so:
+
+```mermaid
+flowchart LR
+    b["#9: PR stuck,<br/>conflicts with main"] -. blocks .-> a["#12: waits on #9"]
+    a --> r["sandwright runs --next:<br/>#12 waits on #9, stuck: conflicts with main"]
+    b --> v["run view of #9, and<br/>Needs attention, first"]
+```
+
+- `sandwright runs --next` adds a Stuck section after the blocked issues, and `--json` a `stuck` list.
+- `sandwright runs <id>` on the blocker's run shows the chains it holds up, as `Stops` lines.
+- The dashboard's Needs attention shows the same lines on the blocker's row, and sorts a stuck blocker first.
 
 ## Make the gate stronger
 

@@ -5,7 +5,9 @@ import type { RunRecord } from './types.ts';
 const NOT_MERGED = 'Not merged: ';
 
 // Why a held or left-open run needs a person, in a few words for its row.
-export const attentionLabel = (run: RunRecord): string | null => {
+export const attentionLabel = (
+  run: Pick<RunRecord, 'status' | 'error' | 'prUrl'>,
+): string | null => {
   const error = run.error ?? '';
   if (isHeld(run)) {
     if (error.includes('.github/')) {
