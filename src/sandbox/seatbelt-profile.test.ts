@@ -7,7 +7,7 @@ const spec = (over: Partial<ProfileSpec> = {}): ProfileSpec => ({
   readOnly: ['/opt/tools'],
   protectedPaths: ['/r/.git/worktrees/a/HEAD', '/w/a/.git'],
   machServices: [],
-  network: { kind: 'open' },
+  network: { kind: 'loopback', port: 4123 },
   ...over,
 });
 
@@ -113,12 +113,12 @@ describe('buildProfile', () => {
     );
   });
 
-  it('opens the network, or only one loopback port when told', () => {
-    expect(buildProfile(spec()).text).toContain('(allow network-outbound (remote ip))');
-
-    const { text } = buildProfile(spec({ network: { kind: 'loopback', port: 4123 } }));
+  it('allows only one loopback port, and no bind or inbound', () => {
+    const { text } = buildProfile(spec());
 
     expect(text).not.toContain('(remote ip))');
+    expect(text).not.toContain('network-bind');
+    expect(text).not.toContain('network-inbound');
     expect(text).toContain('(allow network-outbound (remote ip "localhost:4123"))');
     expect(text).not.toContain('mDNSResponder');
   });

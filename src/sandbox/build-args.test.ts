@@ -5,7 +5,7 @@ import type { RunSpec, SystemLayout } from './types.ts';
 const spec: RunSpec = {
   worktree: '/w/a',
   env: { A: '1' },
-  network: { mode: 'open' },
+  network: { mode: 'observe', allow: [] },
   limits: {},
   argv: ['echo', 'hi there'],
   readOnly: ['/opt/tool'],
@@ -40,7 +40,7 @@ describe('buildArgs', () => {
     ).toBe(false);
   });
 
-  it('unshares everything, shares the network of an open spec, and dies with the parent', () => {
+  it('unshares everything, shares the network of a spec with no socket, and dies with the parent', () => {
     const list = args();
 
     expect(list.slice(0, 4)).toEqual([

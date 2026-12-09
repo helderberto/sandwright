@@ -101,9 +101,6 @@ export const MACH_SERVICES = [
 
 export const MACH_NAME = /^[A-Za-z0-9._-]+$/;
 
-// DNS answers over this socket.
-export const DNS_SOCKET = '/private/var/run/mDNSResponder';
-
 // Container engines hand out the host's root to whoever reaches their socket.
 export const ENGINE_SOCKETS = [
   '/docker(\\.sock)?$',

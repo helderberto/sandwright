@@ -54,10 +54,9 @@ export const baseSpec = ({
   git: GitMounts;
   tools: Omit<Tools, 'links'>;
   identity: Readonly<Record<string, string>>;
-}): Omit<RunSpec, 'argv' | 'stdin'> => ({
+}): Omit<RunSpec, 'argv' | 'stdin' | 'network'> => ({
   worktree,
   env: { ...job.env, ...secrets, ...identity, [SANDBOX_MARKER]: '1' },
-  network: { mode: 'open' },
   limits: {
     ...(job.cpuQuota === undefined ? {} : { cpuQuota: job.cpuQuota }),
     ...(job.memoryMb === undefined ? {} : { memoryMb: job.memoryMb }),

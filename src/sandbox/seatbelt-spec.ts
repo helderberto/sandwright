@@ -7,18 +7,9 @@ interface PrivateDirs {
   readonly bin: string;
 }
 
-const networkRuleOf = ({
-  network,
-  proxyPort,
-}: {
-  network: RunSpec['network'];
-  proxyPort: number | null;
-}): NetworkRule => {
-  if (network.mode === 'open') {
-    return { kind: 'open' };
-  }
+const networkRuleOf = (proxyPort: number | null): NetworkRule => {
   if (proxyPort === null) {
-    throw new Error('A locked run needs a proxy port');
+    throw new Error('A run needs a proxy port');
   }
   return { kind: 'loopback', port: proxyPort };
 };
@@ -35,7 +26,7 @@ export const profileSpecOf = ({
   box: PrivateDirs;
   developerDir: string | null;
   real: (path: string) => string;
-  // The loopback port of the run's proxy. Null while the network is open.
+  // The loopback port of the run's proxy.
   proxyPort: number | null;
 }): ProfileSpec => ({
   writable: [box.home, box.tmp, run.worktree, ...run.writable].map(real),
@@ -43,5 +34,5 @@ export const profileSpecOf = ({
   readOnly: [...run.readOnly, box.bin, ...(developerDir === null ? [] : [developerDir])].map(real),
   protectedPaths: run.protectedPaths.map(real),
   machServices: [],
-  network: networkRuleOf({ network: run.network, proxyPort }),
+  network: networkRuleOf(proxyPort),
 });

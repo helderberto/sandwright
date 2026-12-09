@@ -1,6 +1,8 @@
 // What a command may reach on the network.
-export type NetworkRule =
-  { readonly kind: 'open' } | { readonly kind: 'loopback'; readonly port: number };
+export interface NetworkRule {
+  readonly kind: 'loopback';
+  readonly port: number;
+}
 
 // Everything a Seatbelt profile needs, as plain data. Every path is a real path.
 export interface ProfileSpec {

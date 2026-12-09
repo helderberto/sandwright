@@ -8,10 +8,12 @@ export interface Limits {
   readonly memoryMb?: number;
 }
 
-// Open reaches any host, for setup. Otherwise the command reaches only what the proxy allows:
-// the hosts listed, or every host when observing. Host loopback is never reachable.
-export type Network =
-  { readonly mode: 'open' } | { readonly mode: NetworkMode; readonly allow: readonly string[] };
+// A command reaches only what the proxy allows: the hosts listed, or every public host when
+// observing. Host loopback and private ranges are never reachable.
+export interface Network {
+  readonly mode: NetworkMode;
+  readonly allow: readonly string[];
+}
 
 // Everything one command needs to run jailed, as plain data.
 export interface RunSpec {

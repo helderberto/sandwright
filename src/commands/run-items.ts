@@ -40,6 +40,8 @@ export interface RunContext {
   readonly notes: Notes;
   // Checks main after each merge, and reverts a merge that turned it red.
   readonly mainGreen?: MainGreen;
+  // Whether main passes its checks right now: a red main is not blamed on the next merge.
+  readonly mainIsGreen?: (job: Job) => Promise<boolean>;
   // Issues that other open issues wait for: their branches merge first.
   readonly blocking?: () => Promise<readonly number[]>;
 }
@@ -139,6 +141,12 @@ export const runItems = async ({
         records: landing.tools.records ?? (async () => []),
         merged,
       }),
+    ...(context.mainIsGreen === undefined
+      ? {}
+      : {
+          mainWasGreen: ({ job }: { job: Job }) =>
+            context.mainIsGreen?.(job) ?? Promise.resolve(true),
+        }),
     ...(context.mainGreen === undefined
       ? {}
       : {

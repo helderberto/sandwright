@@ -77,6 +77,25 @@ describe('publishReports, checking main after a merge', () => {
     expect(mainCheck.mock.calls.map(([input]) => input.wasGreen)).toEqual([true, true]);
   });
 
+  it('knows main was red before the first merge, so that merge is not blamed', async () => {
+    const mainCheck = checker(RED);
+    const mainWasGreen = vi.fn(async () => false);
+
+    await publishReports({
+      reports: [report(1), report(2)],
+      tools: tools(),
+      secrets: [],
+      merge: true,
+      labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
+      mainCheck,
+      mainWasGreen,
+    });
+
+    expect(mainWasGreen).toHaveBeenCalledTimes(1);
+    expect(mainCheck.mock.calls.map(([input]) => input.wasGreen)).toEqual([false, false]);
+  });
+
   it('checks nothing when the merge did not happen', async () => {
     const git = vi.fn(async (args: readonly string[]) => {
       if (args[0] === 'merge-tree') {

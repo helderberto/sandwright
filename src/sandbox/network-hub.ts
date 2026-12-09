@@ -10,7 +10,10 @@ import {
 } from './proxy/index.ts';
 import type { Network } from './types.ts';
 
-type Locked = Exclude<Network, { mode: 'open' }>;
+// A host event with the mode of the policy that saw it.
+export interface ObservedHost extends HostEvent {
+  readonly mode: Network['mode'];
+}
 
 // One proxy per distinct policy a box's commands run under, each on its own socket in the net folder.
 // The hub also keeps the hosts they saw, for the run's report.
@@ -20,7 +23,7 @@ export const openHub = ({
   loopback = false,
 }: {
   dirs: { readonly net: string; readonly bin: string };
-  onHost?: (event: HostEvent) => void;
+  onHost?: (event: ObservedHost) => void;
   // Listens on a host loopback port, for a sandbox that can't bind a socket in. No bridge then.
   loopback?: boolean;
 }) => {
@@ -30,13 +33,13 @@ export const openHub = ({
   const proxies = new Map<string, Promise<Proxy>>();
   const reached = new Set<string>();
   const blocked = new Set<string>();
-  const record = (event: HostEvent) => {
+  const record = (mode: Network['mode']) => (event: HostEvent) => {
     (event.blocked ? blocked : reached).add(event.host);
-    onHost?.(event);
+    onHost?.({ ...event, mode });
   };
   return {
     // The endpoint of the proxy that enforces this network, started on first use.
-    endpointFor: async (network: Locked): Promise<Endpoint> => {
+    endpointFor: async (network: Network): Promise<Endpoint> => {
       const key = JSON.stringify(network);
       const started =
         proxies.get(key) ??
@@ -45,7 +48,7 @@ export const openHub = ({
           listen: loopback
             ? { loopback: true }
             : { socket: join(dirs.net, `proxy-${proxies.size}.sock`) },
-          onHost: record,
+          onHost: record(network.mode),
         });
       proxies.set(key, started);
       return (await started).endpoint;

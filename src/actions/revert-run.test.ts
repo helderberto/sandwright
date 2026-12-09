@@ -13,17 +13,25 @@ const record = runRecord({
 const view = (state: string, oid: string | null) =>
   JSON.stringify({ state, baseRefName: 'main', mergeCommit: oid === null ? null : { oid } });
 
-const setup = ({ viewed = view('MERGED', 'abc123'), failOn = '' } = {}) => {
+const setup = ({
+  viewed = view('MERGED', 'abc123'),
+  failOn = '',
+  parents = 'abc123 p1',
+  failGh = '',
+} = {}) => {
   const calls: string[] = [];
   const git = vi.fn<Exec>(async (args) => {
     calls.push(`git ${args.join(' ')}`);
     if (failOn !== '' && args.join(' ').includes(failOn)) {
       throw new Error('conflict');
     }
-    return '';
+    return args.includes('rev-list') ? parents : '';
   });
   const gh = vi.fn<Exec>(async (args) => {
     calls.push(`gh ${args.slice(0, 2).join(' ')}`);
+    if (failGh !== '' && args[1] === failGh) {
+      throw new Error('gh down');
+    }
     return args[1] === 'view' ? viewed : `${REVERT_PR}\n`;
   });
   const deps = {
@@ -50,6 +58,7 @@ describe('revertRun', () => {
       `gh pr view`,
       'git fetch origin +refs/heads/main:refs/remotes/origin/main',
       `git worktree add -b revert/${record.id} /tmp/revert-1 refs/remotes/origin/main`,
+      'git -C /tmp/revert-1 rev-list --parents -n 1 abc123',
       'git -C /tmp/revert-1 revert --no-edit abc123',
       `git -C /tmp/revert-1 push origin revert/${record.id}`,
       'gh pr create',
@@ -84,5 +93,22 @@ describe('revertRun', () => {
       'git worktree remove --force /tmp/revert-1',
       `git branch -D revert/${record.id}`,
     ]);
+  });
+
+  it('reverts a merge commit against its first parent', async () => {
+    const { calls, deps } = setup({ parents: 'abc123 p1 p2' });
+
+    await revertRun({ runId: record.id }, deps);
+
+    expect(calls).toContain('git -C /tmp/revert-1 revert --no-edit -m 1 abc123');
+  });
+
+  it('deletes the pushed revert branch when the pull request fails to open', async () => {
+    const { calls, deps } = setup({ failGh: 'create' });
+
+    const result = await revertRun({ runId: record.id }, deps);
+
+    expect(result).toMatchObject({ ok: false });
+    expect(calls).toContain(`git -C /tmp/revert-1 push origin --delete revert/${record.id}`);
   });
 });

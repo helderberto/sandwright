@@ -7,4 +7,5 @@ export { describeSeatbeltFailure, refusalOfDarwin, SEATBELT_PROBE_ARGS } from '.
 export { refusalOf } from './refuse-root.ts';
 export { NETWORK_MODE } from './proxy/index.ts';
 export type { HostEvent, NetworkMode, NetworkReport } from './proxy/index.ts';
+export type { ObservedHost } from './network-hub.ts';
 export type { Box, Limits, Network, RunOptions, RunResult, RunSpec } from './types.ts';

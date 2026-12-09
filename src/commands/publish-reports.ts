@@ -1,11 +1,13 @@
 import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
-import { holdPull, mergePullRequest, publishFollowUp, publishRun, publishToPull } from '#/issues';
+import { holdPull, publishFollowUp, publishRun, publishToPull } from '#/issues';
 import { mergeIntoHead, readBaseState } from '#/merge';
 import { runId } from '#/run-state';
 import { prefixesOf, type Job, type MainCheck, type RunRecord, type Settings } from '#/shared';
 import type { RunReport } from '#/summary';
 import { afterMerge } from './after-merge.ts';
+import { mergeClean } from './merge-clean.ts';
+import { greenAfter } from './green-after.ts';
 import { holdForPerson } from './hold-for-person.ts';
 import { heldProposal } from './held-proposal.ts';
 
@@ -34,6 +36,8 @@ export interface Landing<J extends LandingJob = LandingJob> {
   readonly update?: (input: { job: J; base: string }) => Promise<void>;
   readonly merged?: (input: { job: J; pr: string }) => Promise<void>;
   // Checks main once a pull request merged. wasGreen: the merge before it left main green.
+  // Whether main passes its checks before this batch's first merge. Unknown counts as green.
+  readonly mainWasGreen?: (input: { job: J }) => Promise<boolean>;
   readonly mainCheck?: (input: { job: J; pr: string; wasGreen: boolean }) => Promise<MainCheck>;
 }
 
@@ -46,27 +50,6 @@ const settle = <T>(work: Promise<T>) =>
 // Finished with commits, and passed its checks when the project has some.
 const isFinished = ({ outcome }: RunReport) =>
   !(outcome instanceof Error) && outcome.completed && outcome.commits > 0;
-
-// Checked locally first: GitHub may not have recomputed mergeability after another merge.
-const mergeClean = async ({
-  tools,
-  branch,
-  url,
-  settings,
-}: {
-  tools: Landing['tools'];
-  branch: string;
-  url: string;
-  settings: Settings['merge'];
-}) => {
-  const { base, conflicts } = await readBaseState({ git: tools.git, branch });
-  if (conflicts.length > 0) {
-    throw new Error(
-      `it doesn't merge cleanly into ${base}: it conflicts in ${conflicts.join(', ')}`,
-    );
-  }
-  return mergePullRequest({ gh: tools.gh, url, branch, settings });
-};
 
 // Merged one at a time, each pull request made before the others needs main merged in first.
 const upToDate = async <J extends LandingJob>({
@@ -92,12 +75,6 @@ const prefixes = async ({ settings, tools }: Pick<Landing, 'settings' | 'tools'>
     records: await (tools.records ?? (async () => []))(),
   });
 
-// Main is green unless the last check left it red: a merged revert makes it green again.
-const greenAfter = (reports: readonly RunReport[]) => {
-  const last = reports.findLast(({ mainCheck }) => mainCheck !== undefined)?.mainCheck;
-  return last === undefined || last.passed || typeof last.revert === 'string';
-};
-
 const landOne = async <J extends LandingJob>({
   report,
   landing,
@@ -105,7 +82,7 @@ const landOne = async <J extends LandingJob>({
 }: {
   report: LandingReport<J>;
   landing: Landing<J>;
-  wasGreen: boolean;
+  wasGreen: (job: J) => Promise<boolean>;
 }) => {
   const { tools, secrets, labels, settings } = landing;
   // GitHub refuses to merge a draft, so a draft pull request waits for a person.
@@ -197,11 +174,16 @@ const landOne = async <J extends LandingJob>({
   if (updated instanceof Error) {
     return { ...report, pr, merge: updated };
   }
+  const green = await wasGreen(report.job);
   const merged = await settle(mergeClean({ tools, branch, url: pr, settings: settings.merge }));
   if (merged instanceof Error) {
     return { ...report, pr, merge: merged };
   }
-  const mainCheck = await afterMerge({ merged, landing, run: { job: report.job, pr, wasGreen } });
+  const mainCheck = await afterMerge({
+    merged,
+    landing,
+    run: { job: report.job, pr, wasGreen: green },
+  });
   return {
     ...report,
     pr,
@@ -218,5 +200,12 @@ export const publishReports = <J extends LandingJob>({
 }: Landing<J> & { reports: readonly LandingReport<J>[] }): Promise<readonly RunReport[]> =>
   reports.reduce<Promise<readonly RunReport[]>>(async (previous, report) => {
     const done = await previous;
-    return [...done, await landOne({ report, landing, wasGreen: greenAfter(done) })];
+    return [
+      ...done,
+      await landOne({
+        report,
+        landing,
+        wasGreen: (job) => greenAfter({ reports: done, landing, job }),
+      }),
+    ];
   }, Promise.resolve([]));

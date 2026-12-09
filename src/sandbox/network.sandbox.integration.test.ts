@@ -66,18 +66,19 @@ describe.runIf(['linux', 'darwin'].includes(process.platform))('a locked box', (
   };
   const ENFORCE: Network = { mode: 'enforce', allow: ['example.com'] };
 
-  it('reaches the host while open, and not once locked', async ({ tempDir }) => {
+  it('never reaches a host loopback port, in observe mode either', async ({ tempDir }) => {
     const { box, worktree } = await open(tempDir);
     const origin = await listen();
     const dial = `bash -c 'exec 3<>/dev/tcp/127.0.0.1/${origin.port}'; echo rc=$?`;
     try {
-      const setup = await box.run(specFor({ worktree, network: { mode: 'open' }, script: dial }));
-      const reachedInSetup = origin.reached();
+      const observed = await box.run(
+        specFor({ worktree, network: { mode: 'observe', allow: [] }, script: dial }),
+      );
       const locked = await box.run(specFor({ worktree, network: ENFORCE, script: dial }));
 
-      expect(setup.stdout).toContain('rc=0');
-      expect(reachedInSetup).toBe(true);
+      expect(observed.stdout).not.toContain('rc=0');
       expect(locked.stdout).not.toContain('rc=0');
+      expect(origin.reached()).toBe(false);
     } finally {
       origin.close();
     }
