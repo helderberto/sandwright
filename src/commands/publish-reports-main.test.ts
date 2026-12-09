@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from '#/shared';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { ExecError } from '#/exec';
 import type { MainCheck } from '#/shared';
@@ -35,6 +36,7 @@ describe('publishReports, checking main after a merge', () => {
       secrets: [],
       merge: true,
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       mainCheck,
     });
 
@@ -52,6 +54,7 @@ describe('publishReports, checking main after a merge', () => {
       secrets: [],
       merge: true,
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       mainCheck,
     });
 
@@ -67,6 +70,7 @@ describe('publishReports, checking main after a merge', () => {
       secrets: [],
       merge: true,
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       mainCheck,
     });
 
@@ -88,6 +92,7 @@ describe('publishReports, checking main after a merge', () => {
       secrets: [],
       merge: true,
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       mainCheck,
     });
 

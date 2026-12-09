@@ -2,6 +2,7 @@ import {
   cleanCommand,
   COMMAND,
   commandHelp,
+  configCommand,
   completionCommand,
   continueCommand,
   dashboardCommand,
@@ -43,6 +44,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.labels) {
     return labelsCommand(rest);
+  }
+  if (command === COMMAND.config) {
+    return configCommand(rest);
   }
   if (command === COMMAND.dashboard) {
     return dashboardCommand(rest);

@@ -154,7 +154,12 @@ export const watchRuns = async ({
     succeeded,
     catchUp: {
       head: () => readDefaultHead(context.landing.tools.git),
-      stale: () => findStalePulls(context.landing.tools),
+      stale: () =>
+        findStalePulls({
+          ...context.landing.tools,
+          current: watch.plan.settings.branchPrefix,
+          records: context.landing.tools.records ?? (async () => []),
+        }),
       start: async (pick) => {
         const restart = () =>
           restartAfterCatchUp({

@@ -46,6 +46,7 @@
     "test:web": "vitest run --project web --project web-dom",
     "dashboard:dev": "vite web",
     "dashboard:build": "vite build web && node scripts/precache-list/main.ts && node scripts/chunk-budget/main.ts",
+    "docs:settings": "node scripts/settings-docs/main.ts",
     "docs:screenshots": "playwright install chromium && npm run dashboard:build && node scripts/screenshots/main.ts"
   },
   "engines": {

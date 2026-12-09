@@ -19,27 +19,40 @@ describe('mergeIntoHead', () => {
   it('merges the branch into the checked-out branch, with a merge commit', async () => {
     const { git, calls } = fakeGit({ 'symbolic-ref': 'main\n' });
 
-    await expect(mergeIntoHead({ git, run: { branch: BRANCH, secrets: [] } })).resolves.toBe(
-      'merged into main',
-    );
+    await expect(
+      mergeIntoHead({ git, run: { branch: BRANCH, secrets: [], prefixes: ['sandwright/'] } }),
+    ).resolves.toBe('merged into main');
     expect(calls()).toContain(`merge --no-ff --no-edit -m Merge ${BRANCH} (sandwright) ${BRANCH}`);
   });
 
   it('refuses a repo with no branch checked out', async () => {
     const { git, calls } = fakeGit({ 'symbolic-ref': new Error('not a symbolic ref') });
 
-    await expect(mergeIntoHead({ git, run: { branch: BRANCH, secrets: [] } })).rejects.toThrow(
-      'the repo has no branch checked out: merge it yourself',
-    );
+    await expect(
+      mergeIntoHead({ git, run: { branch: BRANCH, secrets: [], prefixes: ['sandwright/'] } }),
+    ).rejects.toThrow('the repo has no branch checked out: merge it yourself');
     expect(calls().some((call) => call.startsWith('merge'))).toBe(false);
   });
 
   it("refuses to merge into another run's branch", async () => {
     const { git } = fakeGit({ 'symbolic-ref': 'sandwright/other-20261206-0930\n' });
 
-    await expect(mergeIntoHead({ git, run: { branch: BRANCH, secrets: [] } })).rejects.toThrow(
+    await expect(
+      mergeIntoHead({ git, run: { branch: BRANCH, secrets: [], prefixes: ['sandwright/'] } }),
+    ).rejects.toThrow(
       'the repo has sandwright/other-20261206-0930 checked out: switch to your branch, then merge it yourself',
     );
+  });
+
+  it('refuses a checked-out branch under any prefix a run used', async () => {
+    const { git } = fakeGit({ 'symbolic-ref': 'ai/other-20261206-0930\n' });
+
+    await expect(
+      mergeIntoHead({
+        git,
+        run: { branch: BRANCH, secrets: [], prefixes: ['ai/', 'sandwright/'] },
+      }),
+    ).rejects.toThrow('the repo has ai/other-20261206-0930 checked out');
   });
 
   it('never merges a branch that changes CI', async () => {
@@ -48,7 +61,9 @@ describe('mergeIntoHead', () => {
       diff: '.github/workflows/ci.yml\n',
     });
 
-    await expect(mergeIntoHead({ git, run: { branch: BRANCH, secrets: [] } })).rejects.toThrow(
+    await expect(
+      mergeIntoHead({ git, run: { branch: BRANCH, secrets: [], prefixes: ['sandwright/'] } }),
+    ).rejects.toThrow(
       'it changes .github/workflows/ci.yml: review the branch, then merge it yourself',
     );
     expect(calls().some((call) => call.startsWith('merge'))).toBe(false);
@@ -60,7 +75,9 @@ describe('mergeIntoHead', () => {
       merge: new Error('git merge failed: CONFLICT (content): Merge conflict in README.md'),
     });
 
-    await expect(mergeIntoHead({ git, run: { branch: BRANCH, secrets: [] } })).rejects.toThrow(
+    await expect(
+      mergeIntoHead({ git, run: { branch: BRANCH, secrets: [], prefixes: ['sandwright/'] } }),
+    ).rejects.toThrow(
       "it doesn't merge cleanly into main: git merge failed: CONFLICT (content): Merge conflict in README.md",
     );
     expect(calls().at(-1)).toBe('merge --abort');

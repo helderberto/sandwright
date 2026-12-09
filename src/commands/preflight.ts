@@ -1,6 +1,6 @@
 import { dirname, join } from 'node:path';
 import { branchFor } from '#/job';
-import type { Job, PreflightFailure } from '#/shared';
+import { prefixOf, type Job, type PreflightFailure } from '#/shared';
 
 const OUTPUT_LINES = 40;
 const NAME = 'preflight';
@@ -11,7 +11,7 @@ const tail = (output: string) => output.trimEnd().split('\n').slice(-OUTPUT_LINE
 export const preflightJob = ({ job, stamp }: { job: Job; stamp: string }): Job => ({
   ...job,
   name: NAME,
-  branch: branchFor({ name: NAME, stamp }),
+  branch: branchFor({ prefix: prefixOf(job), name: NAME, stamp }),
   logPath: join(dirname(job.logPath), `${NAME}-${stamp}.log`),
 });
 

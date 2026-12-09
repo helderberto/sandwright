@@ -1,9 +1,16 @@
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Job, RunContext, Runner } from '#/shared';
+import { DEFAULT_SETTINGS } from '#/shared';
 import { withPullReview } from './with-pull-review.ts';
 
 const tools = { gh: vi.fn(async () => ''), git: vi.fn(async () => '') };
-const options = { tools, secrets: [], labels: DEFAULT_LABEL_NAMES, merge: true };
+const options = {
+  tools,
+  secrets: [],
+  labels: DEFAULT_LABEL_NAMES,
+  settings: DEFAULT_SETTINGS,
+  merge: true,
+};
 const context = { signal: new AbortController().signal } as RunContext;
 
 describe('withPullReview', () => {

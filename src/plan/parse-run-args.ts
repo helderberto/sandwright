@@ -7,7 +7,7 @@ import {
   parseSandbox,
 } from './parse-values.ts';
 import { parseContextLimit } from './parse-context-limit.ts';
-import { BRANCH_PREFIX, isSandwrightBranch, type CliArgs } from '#/shared';
+import { isBranchPrefix, isSandwrightBranch, type CliArgs } from '#/shared';
 
 interface FlagInput {
   readonly args: CliArgs;
@@ -26,10 +26,12 @@ const withOverride = ({
   overrides: { ...args.overrides, ...override },
 });
 
+// Only the shape: the prefix is a setting, so the run command checks it once the config is read.
 const parseBranch = (value: string) => {
-  if (!isSandwrightBranch(value)) {
+  const prefix = value.slice(0, value.indexOf('/') + 1);
+  if (!isBranchPrefix(prefix) || !isSandwrightBranch({ branch: value, prefix })) {
     throw new Error(
-      `Invalid branch "${value}": --branch takes a branch sandwright made, under ${BRANCH_PREFIX}`,
+      `Invalid branch "${value}": --branch takes a branch sandwright made, under its branch prefix`,
     );
   }
   return value;

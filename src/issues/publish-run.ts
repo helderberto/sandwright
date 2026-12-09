@@ -7,7 +7,9 @@ import {
   type FlakyTest,
   type IssueRef,
   type Review,
+  type Settings,
 } from '#/shared';
+import { pullTitle } from './pull-title.ts';
 import { checklistSection } from './publish-follow-up.ts';
 import { reviewSection } from './review-section.ts';
 
@@ -41,6 +43,7 @@ export const publishRun = async ({
     issue: IssueRef;
     secrets: readonly string[];
     labels: LabelNames;
+    pullRequest: Settings['pullRequest'];
     draft: boolean;
     reviews: readonly Review[];
     failFirst?: FailFirstResult;
@@ -55,11 +58,12 @@ export const publishRun = async ({
   const url = await tools.gh([
     'pr',
     'create',
-    ...(run.draft || run.held !== undefined ? ['--draft'] : []),
+    ...(run.draft || run.pullRequest.draft || run.held !== undefined ? ['--draft'] : []),
+    ...run.pullRequest.labels.flatMap((label) => ['--label', label]),
     '--head',
     branch,
     '--title',
-    `${issue.title} (#${issue.number})`,
+    pullTitle({ template: run.pullRequest.title, issue }),
     '--body',
     [
       `${run.held === undefined ? 'Closes' : 'Refs'} #${issue.number}`,

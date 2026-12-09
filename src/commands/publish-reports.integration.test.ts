@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from '#/shared';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -101,6 +102,7 @@ const land = ({
     tools: { gh: fakeGh(push), git },
     secrets: [],
     labels: DEFAULT_LABEL_NAMES,
+    settings: DEFAULT_SETTINGS,
     merge: true,
     update,
   });

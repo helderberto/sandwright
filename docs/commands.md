@@ -19,6 +19,7 @@ sandwright isn't published to npm, so `package.json` is marked `private`. You in
 | `npm run format:check` | Prettier reports files it would change |
 | `npm run dashboard:build` | Builds the `sandwright dashboard` page into `web/dist/`. Run it after install and after each pull. Fails when a JS chunk is over 400 kB |
 | `npm run dashboard:dev` | Serves the dashboard page with hot reload. Run `sandwright dashboard` beside it for the API |
+| `npm run docs:settings` | Rewrites the settings table in `docs/configuration.md` from the config schema. A test fails when the table is stale |
 | `npm run docs:screenshots` | Builds the dashboard, serves it on sample runs in a temp folder, and retakes every screenshot in `docs/assets/screenshots/` with Playwright. The clock, time zone and viewport are fixed, so a retake changes only what the UI changed. It installs Playwright's Chromium first, once |
 | `npm run hooks:install` | Installs the git hooks below. Run it once per clone |
 | `npm run release:cut` | Moves `changes/` and `[Unreleased]` into a new version in `CHANGELOG.md`. [CI](./ci.md) runs it, not you |

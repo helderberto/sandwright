@@ -8,8 +8,8 @@ Each setting lives in one place, chosen by whose it is:
 
 | File | Committed | Holds |
 |---|---|---|
-| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `copyToWorktree`, `env`, run `defaults` and `triage` |
-| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `machineName`, `dashboard`, `report`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch and your run `defaults` |
+| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `copyToWorktree`, `env`, run `defaults`, `triage`, `labels` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
+| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `machineName`, `dashboard`, `report`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch, your run `defaults` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex (or its plan login, below), and `GH_TOKEN` only for briefs that call `gh` themselves |
 
@@ -52,6 +52,8 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 `labels` maps a label role to the name your repo already uses, such as `{ "ready": "ai" }`. The roles, their default names and what each label means are in [Labels](./tasks.md#labels). `sandwright labels` creates them under your names.
 
+`branchPrefix`, `pullRequest`, `merge` and `labels.extra` are the [settings below](#branches-pull-requests-and-merging).
+
 `notes` sets where sandwright posts a run's [notes](./tasks.md#notes-on-the-issue): `"issue-and-pr"` (the default) on the issue and the pull request, `"pr-only"`, or `"off"`.
 
 `copyToWorktree` lists files from your checkout that a run needs but can't make itself, such as `node_modules`. `env` sets plain variables in the sandbox.
@@ -79,6 +81,49 @@ A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push
 | `audience` | Cloudflare only: the Access application's AUD tag |
 
 A file that breaks one of these rules fails to load, and `sandwright doctor` says why. Unset, `--remote` refuses to start.
+
+## Branches, pull requests and merging
+
+These settings go in either file. The machine file sets them for every repo, and `.sandwright/config.json` overrides each one key by key, so `merge.method` in a project leaves `merge.deleteBranch` as the machine file has it. The table is generated from the schema by `npm run docs:settings`.
+
+<!-- settings:start -->
+| Setting | Default | What it changes |
+|---|---|---|
+| `branchPrefix` | `"sandwright/"` | How run branches start, such as `ai/` or `bot/` |
+| `pullRequest.labels` | `[]` | Labels added to every pull request sandwright opens |
+| `pullRequest.draft` | `false` | Open pull requests as drafts |
+| `pullRequest.title` | `"{title} (#{issue})"` | A title template: `{type}`, `{title}` and `{issue}` stand for the run's values |
+| `merge.method` | `"squash"` | How a pull request merges: `squash`, `merge`, `rebase` |
+| `merge.deleteBranch` | `true` | Delete the branch after its pull request merges |
+| `labels.extra` | `[]` | More labels `sandwright labels` creates, each with a name, color and description |
+<!-- settings:end -->
+
+```json
+{
+  "branchPrefix": "ai/",
+  "pullRequest": { "labels": ["ai"], "title": "{type}: {title} (#{issue})" },
+  "merge": { "method": "rebase", "deleteBranch": false },
+  "labels": { "extra": [{ "name": "ai", "color": "0e8a16", "description": "Made by an agent" }] }
+}
+```
+
+- `{type}` is `refactor` for an issue labelled so, and `feat` for the rest. A title template must hold `{title}` or `{issue}`.
+- A pull request label has to exist: list it in `labels.extra`, then run `sandwright labels` to create it.
+- `merge` here is how a pull request merges. It is not `defaults.merge`, the `true` or `false` that turns merging on, which stays as it is.
+- With `pullRequest.draft` on, pull requests open as drafts and sandwright leaves them for you to mark ready and merge, since GitHub refuses to merge a draft.
+- A direct merge with `merge.deleteBranch` on deletes the branch on GitHub. If branch protection holds the merge back, auto-merge is asked to delete it when it lands. The run's local branch stays until `sandwright clean --branches`.
+- Changing `branchPrefix` leaves earlier runs alone. Each run record keeps the prefix it was made under, so sandwright still finds those branches and pull requests, continues them, and tells them from a person's. Records from before the setting count as `sandwright/`.
+
+### See and change them
+
+```sh
+sandwright config list
+sandwright config get merge.method
+sandwright config set branchPrefix ai/
+sandwright config set merge.method rebase --project
+```
+
+`list` shows every setting, its value and where it comes from: the default, the machine file or the project file. `set` writes `~/.config/sandwright/config.json`, or with `--project` this repo's `.sandwright/config.json`. It refuses an unknown key or a bad value and says why, with the same checks the files get. Give a list as JSON or as names split on commas, and `labels.extra` as JSON.
 
 ## Skills
 
