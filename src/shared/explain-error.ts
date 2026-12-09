@@ -88,6 +88,15 @@ const CAUSES: readonly Cause[] = [
     }),
   },
   {
+    pattern: /^Reviewer and author disagree/,
+    explain: () => ({
+      title: 'Reviewer and author disagree',
+      explanation: 'The review rounds ran out with the reviewer still asking for changes.',
+      action: 'Answer with one tap, or a short note',
+      step: 'continue',
+    }),
+  },
+  {
     pattern: /^Review not passed/,
     explain: () => ({
       title: 'Review not passed',

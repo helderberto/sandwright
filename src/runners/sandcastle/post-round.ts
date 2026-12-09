@@ -1,10 +1,12 @@
-import type {
-  FailFirstResult,
-  Outcome,
-  PostedReview,
-  PostReview,
-  Review,
-  ReviewPost,
+import {
+  disagreementQuestion,
+  type FailFirstResult,
+  type Outcome,
+  type PostedReview,
+  type PostReview,
+  type Reply,
+  type Review,
+  type ReviewPost,
 } from '#/shared';
 
 // Posts the round's review on the pull request. A run that proposes a change to a guarded path
@@ -28,7 +30,20 @@ export const postRound = async ({
 export const pullOf = (posted: PostedReview | null) =>
   posted === null ? {} : { pull: posted.pull };
 
-// How a run ends once its review is over: approved, or out of rounds, for you to approve.
+const questionOf = ({
+  rounds,
+  replies,
+}: {
+  rounds: readonly Review[];
+  replies: readonly Reply[];
+}) =>
+  disagreementQuestion({
+    findings: rounds.at(-1)?.findings ?? [],
+    replies,
+    asked: rounds.at(-2)?.findings ?? [],
+  });
+
+// How a run ends once its review is over: approved, or out of rounds, as one question for you.
 export const reviewEnd = ({
   total,
   end,
@@ -37,6 +52,8 @@ export const reviewEnd = ({
   end: {
     approved: boolean;
     rounds: readonly Review[];
+    // The author's answers to the round before the last.
+    replies: readonly Reply[];
     proposal: string | null;
     posted: PostedReview | null;
   };
@@ -44,7 +61,7 @@ export const reviewEnd = ({
   ...total,
   completed: end.approved,
   reviews: end.rounds,
-  ...(end.approved ? {} : { reviewNotPassed: true }),
+  ...(end.approved ? {} : { blocked: questionOf(end) }),
   ...(end.approved && end.proposal !== null ? { proposal: end.proposal } : {}),
   ...pullOf(end.posted),
 });

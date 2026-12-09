@@ -1,3 +1,4 @@
+import { disagreementQuestion } from '#/shared';
 import { makeRun } from '#/test-support';
 import { render, screen } from '@/test-support/render';
 
@@ -44,6 +45,27 @@ describe('RunNextNote', () => {
         body: { note: 'Skip the migration' },
       });
       expect(screen.getByLabelText('Note')).toHaveValue('');
+    });
+  });
+
+  describe('A review that did not converge', () => {
+    it('continues the run with the answer a button gives', async () => {
+      const onAct = vi.fn().mockResolvedValue({ ok: true, message: 'Continuing' });
+      const run = makeRun({
+        id: 'r1',
+        status: 'blocked',
+        error: disagreementQuestion({ findings: [], replies: [], asked: [] }),
+        allowedActions: ['continue'],
+      });
+      const { user } = render(<RunNextNote run={run} notes={[]} now={0} onAct={onAct} />);
+
+      await user.click(screen.getByRole('button', { name: "Keep the author's approach" }));
+
+      expect(onAct).toHaveBeenCalledWith({
+        action: 'continue',
+        id: 'r1',
+        body: { note: "Keep the author's approach." },
+      });
     });
   });
 

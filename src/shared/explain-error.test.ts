@@ -81,6 +81,16 @@ describe('explainError', () => {
     });
   });
 
+  it('turns a review that did not converge into one decision', () => {
+    expect(
+      explainError({ error: 'Reviewer and author disagree. Reviewer says: - x' }),
+    ).toMatchObject({
+      title: 'Reviewer and author disagree',
+      action: 'Answer with one tap, or a short note',
+      step: 'continue',
+    });
+  });
+
   it('suggests adopting a conflicting pull request', () => {
     expect(
       explainError({

@@ -161,7 +161,7 @@ export const runWithChecks = ({
     if (last) {
       return reviewEnd({
         total,
-        end: { approved, rounds, proposal: latest, posted: nowPosted ?? posted },
+        end: { approved, rounds, replies: answers, proposal: latest, posted: nowPosted ?? posted },
       });
     }
     return pass({
@@ -179,7 +179,7 @@ export const runWithChecks = ({
       replies: [],
     });
   };
-  const task = withPersonNote({ task: run.task, note: run.note });
+  const task = withPersonNote({ task: run.task, note: run.note, decision: run.decision });
   return pass({
     reason: run.findings?.length ? PASS_REASON.reviewChanges : PASS_REASON.first,
     prompt: firstPrompt({ run, task }),

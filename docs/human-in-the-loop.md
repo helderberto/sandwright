@@ -51,6 +51,7 @@ These are the runs that stop and wait. Everything else either landed or is still
 
 | What you see | Usual cause | Your move |
 |---|---|---|
+| Blocked, "Reviewer and author disagree" | The review rounds ran out with the reviewer still asking for changes | Answer the one question. See [A review that doesn't converge](#a-review-that-doesnt-converge) |
 | Incomplete | It used every pass, often on a check that kept failing | Read the end of the log. Fix the issue's text, then `sandwright retry <id>`. Or `sandwright continue <id>` for more passes on the same branch |
 | Failed | The sandbox, setup or the agent errored | `sandwright doctor`, fix the cause, then `sandwright retry <id>` |
 | Stopped | You stopped it, or the time budget you set ran out ("Budget exceeded") | `sandwright continue <id>` to pick up from its branch |
@@ -62,6 +63,32 @@ These are the runs that stop and wait. Everything else either landed or is still
 | Work you don't want | Any of the above | `sandwright discard <id>` removes its branch and worktree |
 
 A run "not published" shows as done, and counts as needing attention. Its row says why, such as "held: .github change", and `sandwright resolve <id>` clears it once you've pushed the branch.
+
+## A review that doesn't converge
+
+After 2 [review rounds](./check-and-merge.md#review) without approval, you don't read the diff. The run stops as blocked with one question: what the reviewer says (its findings), what the author says (its replies on the pull request, or that it changed the code and didn't reply), and the options. The question shows in Needs attention, as a comment on the issue, which gets the `sandwright-blocked` label, and on a paired phone.
+
+You answer with one of:
+
+- **Keep the author's approach**: the author keeps its code, and the reviewer judges against your decision.
+- **Do what the reviewer asks**: the author fixes each finding.
+- **A short note**: your note is the decision.
+
+Answer with one tap in the run's drawer or on the phone's Needs attention card. Or reply on the issue with the option's words or your note, as for any [blocked run](#what-needs-you), or use `sandwright continue <id> --note "..."`. The answer becomes the brief for one more pass, and the reviewer then judges the result against it. If the reviewer still asks for changes after that, you get a new question.
+
+A paired phone on the same network answers like any other [action](./dashboard.md#act-from-your-phone). A [remote session](./dashboard.md#from-anywhere) only reads: it shows the question, and the answer waits for the machine's dashboard or a phone on the network. The question is agent text, so the dashboard shows it as untrusted text.
+
+```mermaid
+flowchart LR
+    r[review round 2<br/>still asks for changes] --> q[one question:<br/>reviewer says, author says]
+    q --> a{your answer}
+    a -- "keep the author's approach" --> p[one more pass,<br/>code kept]
+    a -- "do what the reviewer asks" --> f[one more pass,<br/>findings fixed]
+    a -- a note --> n[one more pass,<br/>your note]
+    p --> j[reviewer judges<br/>against your decision]
+    f --> j
+    n --> j
+```
 
 ## The morning report
 

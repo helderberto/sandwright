@@ -2,6 +2,7 @@ import { CirclePlayIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { DecisionButtons } from './decision-buttons';
 import { formatRelative } from '#/run-view';
 import type { ActOnRun } from '@/lib/run-actions';
 import type { RunNote, RunRecord } from '@/lib/types';
@@ -51,6 +52,12 @@ export const RunNextNote = ({
       <p className="text-xs text-muted-foreground">
         Sending it continues the run. The next pass reads it once: it isn't a chat.
       </p>
+      <DecisionButtons
+        run={run}
+        onChoose={(answer) => {
+          void onAct({ action: 'continue', id: run.id, body: { note: answer } });
+        }}
+      />
       <SentNotes notes={notes} now={now} />
       <form
         className="flex flex-col gap-1.5"
