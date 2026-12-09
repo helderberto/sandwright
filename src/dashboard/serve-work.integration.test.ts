@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { get } from 'node:http';
 import { join } from 'node:path';
 import { writeRunRecord } from '#/run-state';
-import { it, runRecord } from '#/test-support';
+import { gitEnv, it, runRecord } from '#/test-support';
 import { startDashboard } from './server.ts';
 
 const AUTHOR = {
@@ -29,7 +29,7 @@ const request = ({ port, path }: { port: number; path: string }) =>
 // A repo on main, with a run branch two commits ahead of the commit it started from.
 const makeRepo = async (repo: string) => {
   const git = (...args: string[]) =>
-    execFileSync('git', args, { cwd: repo, encoding: 'utf8', env: { ...process.env, ...AUTHOR } });
+    execFileSync('git', args, { cwd: repo, encoding: 'utf8', env: gitEnv(AUTHOR) });
   await mkdir(repo, { recursive: true });
   git('init', '-q', '-b', 'main');
   await writeFile(join(repo, 'a.txt'), 'one\n');

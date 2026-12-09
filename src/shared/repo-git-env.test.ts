@@ -1,4 +1,4 @@
-import { repoGitEnvKeys } from './repo-git-env.ts';
+import { repoGitEnvKeys, withoutRepoGitEnv } from './repo-git-env.ts';
 
 describe('repoGitEnvKeys', () => {
   it('names the variables that point git at a repo, as a hook sets them', () => {
@@ -17,5 +17,13 @@ describe('repoGitEnvKeys', () => {
 describe('the test setup', () => {
   it('clears them, so a git command in a temp repo stays in that repo', () => {
     expect(repoGitEnvKeys(process.env)).toEqual([]);
+  });
+});
+
+describe('withoutRepoGitEnv', () => {
+  it('removes the repo variables and keeps the others', () => {
+    const env = { GIT_DIR: '/r/.git', GIT_WORK_TREE: '/r', GIT_INDEX_FILE: '/i', HOME: '/h' };
+
+    expect(withoutRepoGitEnv(env)).toEqual({ HOME: '/h' });
   });
 });

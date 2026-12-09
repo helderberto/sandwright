@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { it } from '#/test-support';
+import { gitEnv, it } from '#/test-support';
 import { catchUpWithMain } from './catch-up-with-main.ts';
 
 const AUTHOR = {
@@ -12,7 +12,7 @@ const AUTHOR = {
 };
 
 const git = (cwd: string, args: readonly string[]) =>
-  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: { ...process.env, ...AUTHOR } });
+  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: gitEnv(AUTHOR) });
 
 const commit = ({ repo, file }: { repo: string; file: string }) => {
   writeFileSync(join(repo, file), `${file}\n`);
@@ -25,7 +25,7 @@ const sessionIn = (cwd: string) => ({
     const result = spawnSync('sh', ['-c', command], {
       cwd,
       encoding: 'utf8',
-      env: { ...process.env, ...AUTHOR },
+      env: gitEnv(AUTHOR),
     });
     return { exitCode: result.status ?? 1, output: `${result.stdout}${result.stderr}` };
   },

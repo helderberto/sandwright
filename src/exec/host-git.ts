@@ -1,7 +1,14 @@
 import { HOST_GIT_CONFIG } from './constants.ts';
+import { withoutRepoGitEnv } from '#/shared';
 import { createExec } from './exec.ts';
 import type { Exec } from './types.ts';
 
 // git on the host, in a repo an agent has worked in: none of the repo's hooks or fsmonitor run.
+// A hook's GIT_DIR and friends are dropped, so git acts on `repo`, not the repo that ran the hook.
 export const createHostGit = (repo: string): Exec =>
-  createExec({ bin: 'git', cwd: repo, prefix: HOST_GIT_CONFIG });
+  createExec({
+    bin: 'git',
+    cwd: repo,
+    prefix: HOST_GIT_CONFIG,
+    env: withoutRepoGitEnv(process.env),
+  });

@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { it } from '#/test-support';
+import { gitEnv, it } from '#/test-support';
 import { COMPACT_HEADING } from './compact-note.ts';
 import { SESSION_HOOK_DIR, sessionHooks } from './session-hooks.ts';
 import type { Section } from './types.ts';
@@ -16,7 +16,7 @@ const GIT_ENV = {
 };
 
 const git = ({ repo, args }: { repo: string; args: readonly string[] }) =>
-  execFileSync('git', args, { cwd: repo, env: { ...process.env, ...GIT_ENV }, encoding: 'utf8' });
+  execFileSync('git', args, { cwd: repo, env: gitEnv(GIT_ENV), encoding: 'utf8' });
 
 const initRepo = (repo: string) => {
   git({ repo, args: ['init', '-q'] });
