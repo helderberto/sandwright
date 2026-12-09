@@ -1,10 +1,11 @@
+import { DASHBOARD_THEMES } from '#/config';
 import { DEFAULT_PALETTE, PALETTES, paletteCss, paletteSwatch, parsePalette } from './palettes';
 
 const workshop = PALETTES.find((palette) => palette.id === 'workshop');
 const tokens = Object.keys(workshop?.light ?? {}).toSorted();
 
 describe('PALETTES', () => {
-  it('lists Workshop, Graphite, High contrast, then the community palettes', () => {
+  it('lists Workshop, Graphite, High contrast, then the editor palettes', () => {
     expect(PALETTES.map((palette) => palette.name)).toEqual([
       'Workshop',
       'Graphite',
@@ -15,7 +16,12 @@ describe('PALETTES', () => {
       'Gruvbox',
       'Rosé Pine',
       'Tokyo Night',
+      'Dracula',
     ]);
+  });
+
+  it("matches the machine config's list of theme ids", () => {
+    expect(PALETTES.map((palette) => palette.id)).toEqual([...DASHBOARD_THEMES]);
   });
 
   it('defines the Workshop tokens', () => {
@@ -40,6 +46,7 @@ describe('parsePalette', () => {
     expect(parsePalette('gruvbox')).toBe('gruvbox');
     expect(parsePalette('rose-pine')).toBe('rose-pine');
     expect(parsePalette('tokyo-night')).toBe('tokyo-night');
+    expect(parsePalette('dracula')).toBe('dracula');
   });
 
   it('falls back to Workshop for unknown, empty or missing values', () => {

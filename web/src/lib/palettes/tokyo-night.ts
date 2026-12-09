@@ -14,7 +14,7 @@ export const TOKYO_NIGHT: Palette = {
     input: '#a1a6c5',
     ring: '#2463b8',
     accent: '#c4c8da',
-    'accent-foreground': '#3257ae',
+    'accent-foreground': '#223f86',
     primary: '#2463b8',
     'primary-foreground': '#e1e2e7',
     popover: '#e1e2e7',
