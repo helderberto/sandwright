@@ -289,6 +289,8 @@ So after each pull request merges, sandwright fetches `main` and runs the projec
 - **Failed, but it was a person's merge, or `main` was already red:** nothing is reverted. The failure is only reported. A person's merge is never reverted.
 - **The revert fails:** the summary says why, and the issue stays closed.
 
+A revert that merged stays on the run's record, with its pull request and the failing check. The [morning report](./human-in-the-loop.md#the-morning-report) lists it.
+
 `main` counts as green again once a revert merged. A merge that only turned on auto-merge isn't checked, since it hasn't landed yet.
 
 ```mermaid
