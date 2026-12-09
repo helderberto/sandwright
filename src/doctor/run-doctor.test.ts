@@ -156,6 +156,17 @@ describe('runDoctor', () => {
     expect(server.map(({ id }) => id)).toContain('linger');
   });
 
+  it('checks the run limits only for the sandwright sandbox', async () => {
+    const other = await runDoctor({ deps: deps(), facts: facts() });
+    const own = await runDoctor({
+      deps: deps({ loadMachineConfig: async () => ({ defaults: { sandbox: 'sandwright' } }) }),
+      facts: facts(),
+    });
+
+    expect(other.map(({ id }) => id)).not.toContain('limits');
+    expect(own.map(({ id }) => id)).toContain('limits');
+  });
+
   it('skips the project checks outside a repo', async () => {
     const results = await runDoctor({ deps: deps(), facts: facts({ repo: null }) });
 

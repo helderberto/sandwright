@@ -1,8 +1,10 @@
 import type { NetworkMode, NetworkReport } from './proxy/index.ts';
 
-// CPU and memory caps per run. Carried through; #247 enforces them.
+// CPU and memory caps per command. Linux enforces both in a cgroup scope.
+// macOS has no cgroups: a CPU quota only lowers priority, and memory is not enforced.
 export interface Limits {
-  readonly cpus?: number;
+  // Percent of one core: 200 is two cores.
+  readonly cpuQuota?: number;
   readonly memoryMb?: number;
 }
 
@@ -35,6 +37,8 @@ export interface RunResult {
   readonly exitCode: number;
   readonly stdout: string;
   readonly stderr: string;
+  // Why the sandbox ended it, when its own limit did. Absent for an ordinary exit.
+  readonly reason?: 'memory';
 }
 
 export interface RunOptions {
@@ -46,6 +50,8 @@ export interface RunOptions {
 
 // Private folders one session owns, apart from the host's.
 export interface Box {
+  // Stable for the box's life. A Linux run's cgroup scope is named after it.
+  readonly id: string;
   readonly home: string;
   readonly tmp: string;
   readonly bin: string;

@@ -39,6 +39,22 @@ What an agent in it can reach:
 - **Output:** only the last 64 KiB of a command's output is kept.
 - **Cleanup:** the private home, tmp and bin go on close, on exit and on `SIGINT` or `SIGTERM`. A setup that fails leaves no worktree, branch or private folder behind.
 
+### CPU and memory limits
+
+`cpuQuota` and `memoryMax` in `defaults` ([configuration](./configuration.md#what-each-setting-does)) reach the module as plain data, `limits`. What each platform does with them:
+
+| | Linux | macOS |
+|---|---|---|
+| `cpuQuota` | Enforced: `CPUQuota` on the run's cgroup scope | Not enforced. The run starts under `nice -n 10`, so it yields to other work |
+| `memoryMax` | Enforced: `MemoryMax` on the scope, swap off | Not enforced |
+| Killed for memory | The run ends with the `memory` reason | Never |
+
+On Linux each command starts as `systemd-run --user --scope --unit=sandwright-<box id>-<run id>`, so one scope holds the jail and its whole tree. The unit carries the box's id, so `systemctl --user` can find or stop a stuck run from outside. The scope never replaces Bubblewrap, and the user bus variables stop at `env -u` before the jail starts.
+
+After a failed run sandwright reads the scope's `Result`. `oom-kill` becomes the memory reason, and the scope is cleared.
+
+Without the user manager, sandwright warns once and runs the command jailed with no limits. `sandwright doctor` names the fix, and warns when the manager doesn't hand the `cpu` or `memory` controller to user scopes. macOS offers no cgroups, so nothing there holds a run to a memory ceiling.
+
 ### On macOS: Seatbelt
 
 On macOS the module runs the command under `sandbox-exec` with a profile it generates. The profile is a pure function of plain data, so it is unit tested without a filesystem.
@@ -56,7 +72,7 @@ On macOS the module runs the command under `sandbox-exec` with a profile it gene
 
 The profile's rules come from Apple's sandbox profile language and from the open Seatbelt policy of [OpenAI Codex](https://github.com/openai/codex) (Apache-2.0). The `/opt/homebrew` read rule exists because Homebrew tools load their libraries from there.
 
-It doesn't do two things yet. The CPU and memory limits wait for [#247](https://github.com/helderberto/sandwright/issues/247): they are in the interface, and nothing enforces them. It also doesn't save the agent's session where `claude --resume` finds it.
+It doesn't do two things yet. It doesn't enforce memory limits, and a CPU limit only lowers priority: see [CPU and memory limits](#cpu-and-memory-limits). It also doesn't save the agent's session where `claude --resume` finds it.
 
 ### The network allowlist
 

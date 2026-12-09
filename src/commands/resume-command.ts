@@ -2,11 +2,12 @@ import { createInterface } from 'node:readline/promises';
 import { loadConfig, resolveSettings } from '#/config';
 import { createExec, createHostGit } from '#/exec';
 import { parseResumeArgs, resumeBatches } from '#/resume';
-import { createSaveRecord } from '#/run-state';
+import { createSaveRecord, readRunRecords } from '#/run-state';
 import { actionDeps } from './action-deps.ts';
 import { machineSecrets } from './agent-secrets.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { publishDone } from './publish-done.ts';
+import { tellRunningRuns } from './tell-running-runs.ts';
 
 const confirm = async () => {
   const prompt = createInterface({ input: process.stdin, output: process.stdout });
@@ -36,6 +37,13 @@ export const resumeCommand = (argv: string[]) =>
         settings: resolveSettings([machine.settings, project.settings]),
         save: createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn }),
         holdPaths: project.holdPaths,
+        merged: (merged) =>
+          tellRunningRuns({
+            gh: createExec({ bin: 'gh', cwd: input.record.repo }),
+            dir: MACHINE_PATHS.controlDir,
+            records: () => readRunRecords({ dir: MACHINE_PATHS.runsDir }),
+            merged,
+          }),
       });
     },
     log: console.log,

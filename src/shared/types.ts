@@ -13,6 +13,7 @@ import type { RunWait } from './wait-types.ts';
 import type { Settings } from './settings.ts';
 import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 import type { ContextLimit, RunPass } from './pass-types.ts';
+import type { Decision } from './disagreement.ts';
 import type { Earlier, RunHandoff, RunNote } from './handoff-types.ts';
 import type { RunDiff } from './diff-types.ts';
 import type { PullRef } from './pull-types.ts';
@@ -37,6 +38,11 @@ export interface RunDefaults {
   readonly reviewModel: string | null;
   // A pass whose context grows past this hands off to a fresh agent. Absent means off.
   readonly contextLimit?: ContextLimit;
+  // The sandwright sandbox's cap on each command: percent of one core, such as 200 for two cores.
+  // Linux enforces it in a cgroup scope; macOS only lowers priority. Absent means none.
+  readonly cpuQuota?: number;
+  // The same sandbox's memory cap in megabytes. Linux only. Absent means none.
+  readonly memoryMb?: number;
 }
 
 export interface RunPlan extends RunDefaults {
@@ -103,10 +109,14 @@ export interface Job {
   readonly findings?: readonly ReviewFinding[];
   readonly failFirst: FailFirst | null;
   readonly contextLimit?: ContextLimit;
+  readonly cpuQuota?: number;
+  readonly memoryMb?: number;
   // What the run or attempt before this one left. Absent for a task's first run.
   readonly earlier?: Earlier;
   // The note a continue gave, for this run's first pass. Absent without one.
   readonly note?: RunNote;
+  // The person's answer to a review that didn't converge, for this run's first pass and its reviewer.
+  readonly decision?: Decision;
 }
 
 export interface Usage {

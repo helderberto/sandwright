@@ -141,7 +141,7 @@ const runChecked = async ({
               run: {
                 checks: job.checks,
                 log: (text) => log({ job, text }),
-                review: { task, base, model: job.reviewModel, proposal },
+                review: { task, base, model: job.reviewModel, proposal, decision: job.decision },
               },
             }),
           }),

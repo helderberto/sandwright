@@ -1,4 +1,5 @@
 import { homedir } from 'node:os';
+import { basename } from 'node:path';
 import { assertMounts } from './assert-mounts.ts';
 import { buildArgs } from './build-args.ts';
 import { ensureBwrap } from './ensure-bwrap.ts';
@@ -9,6 +10,7 @@ import { sandboxEnv } from './sandbox-env.ts';
 import { backendFor } from './backend-for.ts';
 import { bwrapPath } from './bwrap-path.ts';
 import { openSeatbeltBox } from './open-seatbelt-box.ts';
+import { launchOf, withScopeReason } from './linux-scope.ts';
 import { spawnJailed } from './spawn-jailed.ts';
 import { probeSystem } from './system-layout.ts';
 import type { Box } from './types.ts';
@@ -27,7 +29,9 @@ export const openBox = async ({
   const dirs = makePrivateDirs();
   const hub = openHub({ dirs, onHost });
   const running = new Set<() => void>();
+  const id = basename(dirs.root).replace('sandwright-box-', '');
   return {
+    id,
     home: dirs.home,
     tmp: dirs.tmp,
     bin: dirs.bin,
@@ -43,17 +47,24 @@ export const openBox = async ({
         pathDirs: spec.pathDirs,
         locked: socket !== null,
       });
-      const { done, kill } = spawnJailed({
+      const launch = await launchOf({
+        boxId: id,
+        limits: spec.limits,
         bin: bwrapPath(),
         args,
         env,
+      });
+      const { done, kill } = spawnJailed({
+        bin: launch.bin,
+        args: launch.args,
+        env: launch.env,
         stdin: spec.stdin,
         options,
         watcherFd: true,
       });
       running.add(kill);
       try {
-        return await done;
+        return await withScopeReason({ result: await done, launch, limits: spec.limits });
       } finally {
         running.delete(kill);
       }
