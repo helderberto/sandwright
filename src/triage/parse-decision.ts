@@ -16,6 +16,11 @@ const parseJson = (text: string): unknown => {
   }
 };
 
+const parseCriteria = (value: unknown): readonly string[] =>
+  Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+    : [];
+
 // Anything but a well-formed decision is unclear: a person looks, nothing gets labelled.
 export const parseDecision = (output: string): Decision => {
   const last = [...output.matchAll(TAGGED)].at(-1)?.[1];
@@ -32,9 +37,11 @@ export const parseDecision = (output: string): Decision => {
     return MALFORMED;
   }
   const priority: unknown = Reflect.get(raw, 'priority');
+  const criteria = parseCriteria(Reflect.get(raw, 'criteria'));
   return {
     verdict,
     reason: reason.trim(),
     ...(priority === 'high' || priority === 'low' ? { priority } : {}),
+    ...(criteria.length > 0 ? { criteria } : {}),
   };
 };

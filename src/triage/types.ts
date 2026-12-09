@@ -9,6 +9,14 @@ export interface Decision {
   readonly verdict: Verdict;
   readonly reason: string;
   readonly priority?: SuggestedPriority;
+  // Acceptance criteria proposed from the person's answers. Only with an unclear verdict.
+  readonly criteria?: readonly string[];
+}
+
+// A comment on the issue after sandwright's last one: the person's answer.
+export interface Answer {
+  readonly author: string;
+  readonly body: string;
 }
 
 export interface TriageIssue {
@@ -16,6 +24,7 @@ export interface TriageIssue {
   readonly title: string;
   readonly body: string;
   readonly author: string;
+  readonly answers: readonly Answer[];
 }
 
 // What sandwright does on GitHub for one issue. Null: nothing of that kind.

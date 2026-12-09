@@ -221,7 +221,7 @@ The agent only returns a decision. Labels and comments go out from your machine,
 |---|---|---|
 | `agent-ready` | label `agent-ready` | a comment suggesting the label, with the reason |
 | `hitl` | label `hitl`, and a comment saying what a person must do | a comment suggesting the label, with the reason |
-| unclear | a comment listing what's missing, such as acceptance criteria | the same |
+| unclear | a comment with specific questions, such as what a vague criterion means. No `agent-ready` suggestion | the same |
 
 Only the repo owner's issues, and those by logins in [`triage.trustedAuthors`](./configuration.md#what-each-setting-does), get a label. An agent output sandwright can't read counts as unclear.
 
@@ -232,10 +232,15 @@ flowchart LR
     d -- agent-ready or hitl --> t{owner or trusted author?}
     t -- yes --> l[label]
     t -- no --> c[comment with the suggestion]
-    d -- unclear --> m[comment with what's missing]
+    d -- unclear --> m[comment with questions]
+    m --> r[you answer in the issue]
+    r --> p[next triage comments proposed criteria]
+    p --> g[you accept them and label agent-ready]
 ```
 
 Once sandwright has commented, triage skips the issue until someone comments after it. Edit the issue, then comment, to have it judged again.
+
+An issue without testable acceptance criteria gets questions, never an `agent-ready` suggestion. Answer them in a comment. The next triage reads your answers, as untrusted data, and comments proposed criteria as a checklist. Triage never labels from a proposal, even on your issues: add the criteria to the issue if they are right, then label it `agent-ready`. If the answers leave gaps, triage asks again about only those.
 
 The agent works from a built-in prompt. To write your own, add `.sandwright/issue-prompt.md`, using `{{ISSUE_NUMBER}}`, `{{ISSUE_TITLE}}`, `{{ISSUE_BODY}}` and `{{SPEC}}`.
 
