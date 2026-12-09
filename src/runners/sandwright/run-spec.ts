@@ -60,7 +60,7 @@ export const baseSpec = ({
   readOnly: [
     ...git.readOnly,
     ...claudeMounts(job),
-    loginHomeOf(job.claudeHome),
+    loginHomeOf(job),
     ...job.toolchainMounts,
     ...tools.readOnly,
     SESSION_HOOK_DIR,

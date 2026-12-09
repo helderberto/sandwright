@@ -8,6 +8,7 @@ const job = {
   checks: [],
   env: { FROM_JOB: 'j' },
   agent: 'claude-code',
+  branch: 'b',
 } as unknown as Job;
 
 const git = {
@@ -45,7 +46,7 @@ describe('baseSpec', () => {
       '/r/.git',
       '/skills',
       '/state/claude-home',
-      '/state/claude-home-login',
+      '/state/claude-home-login-b',
       '/home/me/.asdf',
       '/opt/node',
       expect.stringContaining('session-hook'),

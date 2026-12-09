@@ -45,7 +45,9 @@ const bedIn = async ({ tempDir, setup }: { tempDir: string; setup: readonly stri
   const bin = join(tempDir, 'bin');
   const claudeHome = join(tempDir, 'claude-home');
   await Promise.all(
-    [repo, bin, claudeHome, `${claudeHome}-login`].map((dir) => mkdir(dir, { recursive: true })),
+    [repo, bin, claudeHome, `${claudeHome}-login-sandwright-r-s1`].map((dir) =>
+      mkdir(dir, { recursive: true }),
+    ),
   );
   await writeFile(join(bin, 'claude'), FAKE_CLAUDE);
   await chmod(join(bin, 'claude'), 0o755);
