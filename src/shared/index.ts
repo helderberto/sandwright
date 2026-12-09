@@ -26,6 +26,7 @@ export { changedCheckScript, checkGuard, isGuardedPath } from './check-guard.ts'
 export { createRedact } from './create-redact.ts';
 export { explainError } from './explain-error.ts';
 export { heldArea } from './held-area.ts';
+export type { MainChange } from './main-change.ts';
 export { overlapText, overlapsOf, type RunOverlap } from './overlaps.ts';
 export { findSecret } from './find-secret.ts';
 export { findSecretInDiff } from './find-secret-in-diff.ts';

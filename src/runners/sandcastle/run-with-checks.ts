@@ -13,13 +13,13 @@ import {
 import { failedCheckLines, failureOutput, type Failure } from './checks-prompt.ts';
 import { firstPrompt } from './first-prompt.ts';
 import { flakyOf, noCommands, withFlaky } from './flaky-found.ts';
-import { overlapLines } from './overlap-prompt.ts';
 import { carryOnPrompt, contextLines, HANDOFF_CAP, withNoteAsk } from './handoff-prompt.ts';
 import { REVIEW_ROUNDS } from './constants.ts';
 import { commandFailed, failFirstResult, notFailingFirst, secretFound } from './find-failure.ts';
 import { needsYouOf, passFacts } from './pass-facts.ts';
 import { parseReview } from './parse-review.ts';
 import { withPersonNote } from './person-note.ts';
+import { promptNotes } from './prompt-notes.ts';
 import { findingsLines } from './review-prompt.ts';
 import { postRound, reviewEnd } from './post-round.ts';
 import { addUsage } from './sum-usage.ts';
@@ -61,7 +61,7 @@ export const runWithChecks = ({
       session.run({ prompt, maxIterations: left }),
     );
     const state = await session.handoff();
-    const asked = overlapLines((await run.overlaps?.()) ?? []);
+    const asked = await promptNotes(run);
     const carryOn = ({ note, from }: { note: string; from: readonly string[] }) =>
       carryOnPrompt({ task: run.task, checks: run.checks, note, from: [...from, ...asked] });
     const end = ({ ended, failure = null }: { ended: PassEndReason; failure?: Failure | null }) =>

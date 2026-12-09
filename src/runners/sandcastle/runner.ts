@@ -153,6 +153,7 @@ const runChecked = async ({
         secrets: Object.values(secrets),
         failFirst: job.failFirst !== null,
         handoff: job.contextLimit !== undefined,
+        ...(context.mainChanges === undefined ? {} : { mainChanges: context.mainChanges }),
         ...(context.overlaps === undefined ? {} : { overlaps: context.overlaps }),
         ...(earlier === undefined ? {} : { earlier }),
       },
