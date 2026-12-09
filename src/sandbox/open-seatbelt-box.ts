@@ -1,7 +1,11 @@
 import { homedir, release } from 'node:os';
+import { basename } from 'node:path';
 import { assertMounts } from './assert-mounts.ts';
 import { makePrivateDirs } from './private-dirs.ts';
 import { sandboxEnv } from './sandbox-env.ts';
+import { hasLimits } from './scope-args.ts';
+import { niceArgs } from './nice-args.ts';
+import { warnOnce } from './warn-once.ts';
 import { spawnJailed } from './spawn-jailed.ts';
 import type { Box } from './types.ts';
 import { buildProfile } from './seatbelt-profile.ts';
@@ -15,6 +19,9 @@ import { seatbeltArgs } from './seatbelt-args.ts';
 import { writeShims } from './shims.ts';
 import { startWatchdog } from './watchdog.ts';
 
+const NO_CGROUPS =
+  "macOS has no cgroups: a CPU limit only lowers the run's priority, and a memory limit is not enforced";
+
 // The Box on Seatbelt: sandbox-exec over a generated profile, in its own process group.
 export const openSeatbeltBox = async (): Promise<Box> => {
   await ensureSeatbelt(release());
@@ -22,7 +29,9 @@ export const openSeatbeltBox = async (): Promise<Box> => {
   const dirs = makePrivateDirs();
   writeShims(dirs.bin);
   const running = new Set<() => void>();
+  const id = basename(dirs.root).replace('sandwright-box-', '');
   return {
+    id,
     home: dirs.home,
     tmp: dirs.tmp,
     bin: dirs.bin,
@@ -37,9 +46,17 @@ export const openSeatbeltBox = async (): Promise<Box> => {
         pathDirs: spec.pathDirs,
         platform: quirksEnv({ developerDir, tmp: dirs.tmp }),
       });
-      const { done, kill, pid } = spawnJailed({
+      if (hasLimits(spec.limits)) {
+        warnOnce({ key: 'no-cgroups', message: NO_CGROUPS });
+      }
+      const launcher = niceArgs({
+        limits: spec.limits,
         bin: SANDBOX_EXEC,
         args: seatbeltArgs({ profile, argv: spec.argv }),
+      });
+      const { done, kill, pid } = spawnJailed({
+        bin: launcher.bin,
+        args: launcher.args,
         env,
         cwd: spec.worktree,
         stdin: spec.stdin,
