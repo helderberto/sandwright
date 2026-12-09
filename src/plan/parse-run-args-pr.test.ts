@@ -32,4 +32,11 @@ describe('parseRunArgs --pr', () => {
       adoptAny: true,
     });
   });
+
+  it('reads --fresh, which takes no value', () => {
+    expect(parseRunArgs({ argv: ['--issues', '650', '--fresh'], cwd: '/w' })).toMatchObject({
+      issues: [650],
+      fresh: true,
+    });
+  });
 });

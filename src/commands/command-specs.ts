@@ -38,6 +38,7 @@ export const COMMAND_SPECS: readonly CommandSpec[] = [
       '--no-review',
       '--triage',
       '--adopt-any',
+      '--fresh',
       '--ignore-blockers',
       '--skip-preflight',
     ],

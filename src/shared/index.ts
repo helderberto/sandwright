@@ -39,7 +39,6 @@ export { statusLabel } from './status-label.ts';
 export { isHeld } from './held-run.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
 export type {
-  CliArgs,
   IssueRef,
   Job,
   LineageKind,
@@ -62,6 +61,7 @@ export type {
   ToolchainAccess,
 } from './types.ts';
 export { FAIL_FIRST_LABEL, failFirstAnswer, failFirstLine } from './fail-first-line.ts';
+export type { CliArgs } from './cli-types.ts';
 export type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 export type {
   Earlier,

@@ -84,6 +84,7 @@ const checkWatch = (args: CliArgs) => {
 const SWITCHES = {
   '--triage': { triage: true },
   '--adopt-any': { adoptAny: true },
+  '--fresh': { fresh: true },
   '--ignore-blockers': { ignoreBlockers: true },
   '--no-keep-awake': { keepAwake: false },
   '--skip-preflight': { skipPreflight: true },
@@ -174,6 +175,7 @@ export const parseRunArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: stri
       triage: false,
       pulls: null,
       adoptAny: false,
+      fresh: false,
       ignoreBlockers: false,
       skipPreflight: false,
     },
