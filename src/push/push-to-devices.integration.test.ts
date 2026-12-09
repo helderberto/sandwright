@@ -32,6 +32,20 @@ describe('pushToDevices', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
+  it('skips and forgets the phone of a revoked device', async ({ tempDir }) => {
+    const files = {
+      keysFile: join(tempDir, 'keys.json'),
+      subscriptionsFile: join(tempDir, 's.json'),
+    };
+    await addSubscription({ file: files.subscriptionsFile, subscription: subscription('revoked') });
+    const fetchImpl = vi.fn();
+
+    await pushToDevices({ files, message, isActive: () => false, fetchImpl });
+
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(await readSubscriptions(files.subscriptionsFile)).toEqual([]);
+  });
+
   it('pushes to every phone and drops the one that is gone', async ({ tempDir }) => {
     const files = {
       keysFile: join(tempDir, 'keys.json'),

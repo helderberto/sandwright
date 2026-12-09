@@ -14,6 +14,7 @@ import {
 import { readRunRecords } from '#/run-state';
 import { MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
+import { reportToPhones } from './report-to-phones.ts';
 import { REPORT_FILE, REPORTS_FILE } from './report-files.ts';
 import { reportToGithub } from './report-to-github.ts';
 
@@ -65,6 +66,7 @@ export const sendMorningReport = ({ at, repos }: { at: string; repos: readonly s
           async (sent) => {
             notify(formatReport(sent).replaceAll(/["\\]/g, "'"));
           },
+          reportToPhones,
           async () =>
             settings?.github === true
               ? reportToGithub({

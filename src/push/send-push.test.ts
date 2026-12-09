@@ -25,7 +25,12 @@ describe('sendPush', () => {
   it('posts an encrypted body, signed as this machine, to the phone endpoint', async () => {
     const fetchImpl = answering(201);
 
-    const result = await sendPush({ subscription, payload: 'hi', keys, fetchImpl });
+    const result = await sendPush({
+      subscription,
+      payload: 'Morning report: 2 need you',
+      keys,
+      fetchImpl,
+    });
 
     expect(result).toBe('sent');
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
@@ -36,7 +41,7 @@ describe('sendPush', () => {
       'content-encoding': 'aes128gcm',
       authorization: expect.stringContaining(`k=${keys.publicKey}`),
     });
-    expect(Buffer.from(init.body as Uint8Array).toString()).not.toContain('hi');
+    expect(Buffer.from(init.body as Uint8Array).includes('need you')).toBe(false);
   });
 
   it.each([

@@ -2,6 +2,7 @@ import { PROJECT_ID_PATTERN } from '#/projects';
 import { RUN_ID_PATTERN } from '#/run-state';
 import { ALLOWED_HOSTNAMES, LOG_LINES } from './constants.ts';
 import { deviceRoute, type DeviceRoute } from './device-route.ts';
+import { pushRoute, type PushRoute } from './push-route.ts';
 
 export type Route =
   | { readonly kind: 'health' }
@@ -18,7 +19,8 @@ export type Route =
   | { readonly kind: 'methodNotAllowed' }
   | { readonly kind: 'action'; readonly action: WriteAction; readonly id: string }
   | { readonly kind: 'projectAction'; readonly action: ProjectAction; readonly id: string }
-  | DeviceRoute;
+  | DeviceRoute
+  | PushRoute;
 
 export type WriteAction = (typeof WRITE_ACTIONS)[number] | 'stopBatch';
 
@@ -141,12 +143,13 @@ export const routeRequest = ({
   method: string | undefined;
   url: string | undefined;
 }): Route => {
-  const device =
-    url?.startsWith('/') === true
-      ? deviceRoute({ method, pathname: new URL(url, 'http://localhost').pathname })
-      : null;
-  if (device !== null) {
-    return device;
+  const rawPath = url?.startsWith('/') === true ? new URL(url, 'http://localhost').pathname : null;
+  const own =
+    rawPath === null
+      ? null
+      : (deviceRoute({ method, pathname: rawPath }) ?? pushRoute({ method, pathname: rawPath }));
+  if (own !== null) {
+    return own;
   }
   if (method === 'POST' && url?.startsWith('/') === true) {
     return actionRoute(url);

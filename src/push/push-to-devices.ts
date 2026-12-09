@@ -1,4 +1,4 @@
-import { removeSubscription, readSubscriptions } from './subscription-store.ts';
+import { readSubscriptions, saveSubscriptions } from './subscription-store.ts';
 import { sendPush } from './send-push.ts';
 import { loadVapidKeys } from './vapid-keys.ts';
 
@@ -19,32 +19,37 @@ export interface PushMessage {
 export const pushToDevices = async ({
   files,
   message,
+  isActive = () => true,
   fetchImpl,
 }: {
   files: PushFiles;
   message: PushMessage;
+  // A revoked device's subscription is skipped and dropped.
+  isActive?: (deviceId: string) => boolean;
   fetchImpl?: typeof fetch;
 }) => {
-  const subscriptions = await readSubscriptions(files.subscriptionsFile);
-  if (subscriptions.length === 0) {
-    return;
-  }
-  const keys = await loadVapidKeys(files.keysFile);
+  const all = await readSubscriptions(files.subscriptionsFile);
+  const active = all.filter(({ deviceId }) => isActive(deviceId));
+  const keys = active.length === 0 ? null : await loadVapidKeys(files.keysFile);
   const payload = JSON.stringify(message);
-  await Promise.all(
-    subscriptions.map(async (subscription) => {
-      const result = await sendPush({
-        subscription,
-        payload,
-        keys,
-        ...(fetchImpl === undefined ? {} : { fetchImpl }),
-      });
-      if (result === 'gone') {
-        await removeSubscription({
-          file: files.subscriptionsFile,
-          endpoint: subscription.endpoint,
-        });
-      }
-    }),
+  const results = await Promise.all(
+    active.map(async (subscription) => ({
+      subscription,
+      result:
+        keys === null
+          ? 'failed'
+          : await sendPush({
+              subscription,
+              payload,
+              keys,
+              ...(fetchImpl === undefined ? {} : { fetchImpl }),
+            }),
+    })),
   );
+  const kept = results
+    .filter(({ result }) => result !== 'gone')
+    .map(({ subscription }) => subscription);
+  if (kept.length !== all.length) {
+    await saveSubscriptions({ file: files.subscriptionsFile, subscriptions: kept });
+  }
 };

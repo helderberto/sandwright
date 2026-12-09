@@ -23,7 +23,7 @@ export const readSubscriptions = async (file: string): Promise<readonly PushSubs
 };
 
 // Each endpoint is a secret URL that reaches a phone: the file is mode 600.
-const write = async ({
+export const saveSubscriptions = async ({
   file,
   subscriptions,
 }: {
@@ -46,7 +46,7 @@ export const addSubscription = async ({
   const others = (await readSubscriptions(file)).filter(
     ({ endpoint }) => endpoint !== subscription.endpoint,
   );
-  await write({ file, subscriptions: [...others, subscription] });
+  await saveSubscriptions({ file, subscriptions: [...others, subscription] });
 };
 
 export const removeSubscription = async ({
@@ -57,7 +57,10 @@ export const removeSubscription = async ({
   endpoint: string;
 }) => {
   const subscriptions = await readSubscriptions(file);
-  await write({ file, subscriptions: subscriptions.filter((each) => each.endpoint !== endpoint) });
+  await saveSubscriptions({
+    file,
+    subscriptions: subscriptions.filter((each) => each.endpoint !== endpoint),
+  });
 };
 
 // A revoked device stops getting pushes.
@@ -69,5 +72,8 @@ export const removeDeviceSubscriptions = async ({
   deviceId: string;
 }) => {
   const subscriptions = await readSubscriptions(file);
-  await write({ file, subscriptions: subscriptions.filter((each) => each.deviceId !== deviceId) });
+  await saveSubscriptions({
+    file,
+    subscriptions: subscriptions.filter((each) => each.deviceId !== deviceId),
+  });
 };
