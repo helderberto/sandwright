@@ -103,22 +103,27 @@ const landOne = async <J extends LandingJob>({
       : report;
   }
   const updated = merge ? await settle(upToDate({ landing, job: report.job })) : undefined;
-  const pr = await settle(
-    pull === null
-      ? publishRun({
-          tools,
-          run: {
-            branch,
-            issue,
-            secrets,
-            draft: !merge,
-            reviews,
-            ...(failFirst && { failFirst }),
-            ...(flaky && { flaky }),
-          },
-        })
-      : publishToPull({ tools, run: { pull, issue, secrets, reviews } }),
-  );
+  // A pull request the review opened is pushed and open already: it only needs merging.
+  const reviewed = report.outcome instanceof Error ? undefined : report.outcome.pull;
+  const pr =
+    pull === null && reviewed !== undefined
+      ? reviewed.url
+      : await settle(
+          pull === null
+            ? publishRun({
+                tools,
+                run: {
+                  branch,
+                  issue,
+                  secrets,
+                  draft: !merge,
+                  reviews,
+                  ...(failFirst && { failFirst }),
+                  ...(flaky && { flaky }),
+                },
+              })
+            : publishToPull({ tools, run: { pull, issue, secrets, reviews } }),
+        );
   if (pr instanceof Error || !merge) {
     return { ...report, pr };
   }
