@@ -14,13 +14,18 @@ export const resolvePlan = ({
 }: { cli: CliArgs; cores?: number } & LoadedConfig): RunPlan => {
   const chosen = { ...machine.defaults, ...project.defaults, ...cli.overrides };
   const agent = chosen.agent ?? BUILT_IN_DEFAULTS.agent;
+  const reviewAgent = chosen.reviewAgent ?? agent;
   return {
     ...BUILT_IN_DEFAULTS,
     ...chosen,
     agent,
     model: chosen.model ?? agentNamed(agent).defaultModel,
-    // The reviewer runs on Claude, which a Codex run has no login for.
-    review: chosen.review ?? agent === AGENT.claudeCode,
+    reviewAgent,
+    // Another agent's model name means nothing to the reviewer: it gets its own default.
+    reviewModel:
+      chosen.reviewModel ?? (reviewAgent === agent ? null : agentNamed(reviewAgent).defaultModel),
+    // Reviewing on Claude, which a Codex run has no login for, stays off unless a reviewer is set.
+    review: chosen.review ?? (chosen.reviewAgent !== undefined || agent === AGENT.claudeCode),
     briefs: cli.briefs,
     repo: cli.repo,
     setup: project.setup,

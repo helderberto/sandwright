@@ -109,6 +109,39 @@ describe('runDoctor', () => {
     });
   });
 
+  it("also checks the reviewer agent's login and CLI when it differs from the author's", async () => {
+    const results = await runDoctor({
+      deps: deps({
+        loadMachineConfig: async () => ({ defaults: { reviewAgent: 'codex' } }),
+      }),
+      facts: facts(),
+    });
+
+    expect(results.find(({ id }) => id === 'review-login')).toMatchObject({
+      status: 'fail',
+      label: 'Reviewer login',
+      detail: expect.stringContaining('no OPENAI_API_KEY'),
+    });
+    expect(results.map(({ id }) => id)).toContain('review-codex');
+  });
+
+  it("adds no reviewer checks when the reviewer is the run's own agent", async () => {
+    const results = await runDoctor({ deps: deps(), facts: facts() });
+
+    expect(results.map(({ id }) => id)).not.toContain('review-login');
+  });
+
+  it('warns about no reviewer checks when review is off', async () => {
+    const results = await runDoctor({
+      deps: deps({
+        loadMachineConfig: async () => ({ defaults: { reviewAgent: 'codex', review: false } }),
+      }),
+      facts: facts(),
+    });
+
+    expect(results.map(({ id }) => id)).not.toContain('review-login');
+  });
+
   it('warns when the check slots times the workers exceed the cores', async () => {
     const results = await runDoctor({
       deps: deps({ loadMachineConfig: async () => ({ defaults: {}, checkWorkers: 100 }) }),

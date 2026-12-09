@@ -16,6 +16,9 @@ export const codex: Agent = {
     command: `codex exec --json --dangerously-bypass-approvals-and-sandbox${model === '' ? '' : ` -m ${quoted(model)}`}`,
     stdin: prompt,
   }),
+  // Without --json, codex prints its final message alone on stdout.
+  reviewCommand: (model) =>
+    `codex exec --sandbox read-only${model === '' ? '' : ` -m ${quoted(model)}`}`,
   // Codex reports tokens, never a price, so the cost stays unknown.
   parseLine: (line) => ({
     activity: activityOf(line),

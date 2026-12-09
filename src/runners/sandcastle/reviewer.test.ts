@@ -1,16 +1,5 @@
-import { reviewCommand, reviewDiffCommand, reviewLog, runReviewer } from './reviewer.ts';
-
-describe('reviewCommand', () => {
-  it('runs claude in print mode on the review model, with no tools and no MCP servers', () => {
-    expect(reviewCommand('claude-sonnet-5-5')).toBe(
-      "claude -p --model 'claude-sonnet-5-5' --tools '' --strict-mcp-config --output-format text",
-    );
-  });
-
-  it('quotes the model, so it runs nothing else', () => {
-    expect(reviewCommand("x'; rm -rf /")).toContain("--model 'x'\\''; rm -rf /'");
-  });
-});
+import { claudeCode, codex } from '#/agents';
+import { reviewDiffCommand, reviewLog, runReviewer } from './reviewer.ts';
 
 describe('reviewDiffCommand', () => {
   it('diffs against the default branch, falling back to where the run started', () => {
@@ -78,7 +67,12 @@ describe('runReviewer', () => {
     const output = await runReviewer({
       exec,
       log,
-      review: { task: 'Add a README section', base: 'abc123', model: 'claude-sonnet-5-5' },
+      review: {
+        task: 'Add a README section',
+        base: 'abc123',
+        agent: claudeCode,
+        model: 'claude-sonnet-5-5',
+      },
     });
 
     expect(output).toContain('<review>{"verdict":"approve"');
@@ -86,7 +80,27 @@ describe('runReviewer', () => {
     expect(stdin).toContain('Add a README section');
     expect(stdin).toContain('+## Development');
     expect(stdin).toContain('Tests beside each file.');
-    expect(exec.mock.calls.at(-1)?.[0]).toBe(reviewCommand('claude-sonnet-5-5'));
+    expect(exec.mock.calls.at(-1)?.[0]).toBe(claudeCode.reviewCommand('claude-sonnet-5-5'));
+  });
+
+  it('runs the review on the chosen agent, with the same typed verdict', async () => {
+    const exec = vi.fn<Parameters<typeof runReviewer>[0]['exec']>(async (command) => ({
+      exitCode: 0,
+      stdout: command.startsWith('codex') ? (answers.claude ?? '') : '',
+      stderr: '',
+    }));
+    const log = vi.fn<(text: string) => Promise<void>>(async () => {});
+
+    const output = await runReviewer({
+      exec,
+      log,
+      review: { task: 'Add a README section', base: 'abc123', agent: codex, model: 'gpt-5.1' },
+    });
+
+    expect(exec.mock.calls.at(-1)?.[0]).toBe(codex.reviewCommand('gpt-5.1'));
+    expect(output).toContain('<review>{"verdict":"approve"');
+    expect(log).toHaveBeenCalledWith('\nsandwright: review by codex on gpt-5.1\n');
+    expect(log).toHaveBeenCalledWith('\nsandwright: review: approve\n');
   });
 
   it("gives the reviewer the agent's proposal for a guarded path", async () => {
@@ -98,6 +112,7 @@ describe('runReviewer', () => {
       review: {
         task: 'Add a README section',
         base: 'abc123',
+        agent: claudeCode,
         model: 'claude-sonnet-5-5',
         proposal: 'Set `timeout-minutes: 30` in `.github/workflows/ci.yml`.',
       },
@@ -114,11 +129,16 @@ describe('runReviewer', () => {
     await runReviewer({
       exec: fakeExec(),
       log,
-      review: { task: 'Add a README section', base: 'abc123', model: 'claude-sonnet-5-5' },
+      review: {
+        task: 'Add a README section',
+        base: 'abc123',
+        agent: claudeCode,
+        model: 'claude-sonnet-5-5',
+      },
     });
 
     expect(log.mock.calls.map(([text]) => text)).toEqual([
-      '\nsandwright: review by claude-sonnet-5-5\n',
+      '\nsandwright: review by claude-code on claude-sonnet-5-5\n',
       answers.claude,
       '\nsandwright: review: approve\n',
     ]);

@@ -13,3 +13,17 @@ describe('parseRunArgs, --agent', () => {
     );
   });
 });
+
+describe('parseRunArgs, --review-agent', () => {
+  it('reads the agent that reviews', () => {
+    expect(parseRunArgs({ argv: ['--review-agent', 'codex'], cwd: '/w' }).overrides).toEqual({
+      reviewAgent: 'codex',
+    });
+  });
+
+  it('rejects an agent it does not support', () => {
+    expect(() => parseRunArgs({ argv: ['--review-agent', 'gemini'], cwd: '/w' })).toThrow(
+      '--review-agent must be one of claude-code, codex',
+    );
+  });
+});
