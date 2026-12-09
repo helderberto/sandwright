@@ -25,4 +25,15 @@ describe('sandboxEnv', () => {
     expect(env.TMPDIR).toBe('/p/tmp');
     expect(env.PATH).toBe('/p/bin:/usr/local/bin:/usr/bin:/bin');
   });
+
+  it("adds a platform's own vars, below the spec env", () => {
+    const env = sandboxEnv({
+      env: { B: 'spec' },
+      box,
+      pathDirs: [],
+      platform: { A: 'sandbox', B: 'sandbox' },
+    });
+
+    expect(env).toMatchObject({ A: 'sandbox', B: 'spec' });
+  });
 });

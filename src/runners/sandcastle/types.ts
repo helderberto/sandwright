@@ -5,6 +5,7 @@ import type {
   PassReason,
   PostedReview,
   Reply,
+  MainChange,
   Review,
   ReviewFinding,
   RunNote,
@@ -88,6 +89,8 @@ export interface ChecksRun {
   readonly note?: RunNote;
   // The person's answer to a review that didn't converge, for the first pass instead of the note.
   readonly decision?: Decision;
+  // Takes the pull requests that merged into main since the last pass, for the next prompt.
+  readonly mainChanges?: () => Promise<readonly MainChange[]>;
   // The runs that change the same files as this one right now, read before each next pass.
   readonly overlaps?: () => Promise<readonly RunOverlap[]>;
 }

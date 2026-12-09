@@ -19,14 +19,14 @@ Nothing else gets in: not your home folder, SSH keys, other repos, or the variab
 
 ## The sandwright sandbox
 
-`{ "sandbox": "sandwright" }` runs the agent in a sandbox sandwright builds itself, in `src/sandbox/`, on Bubblewrap. It takes plain data, the worktree, env, allowed hosts, limits and the command, and knows nothing of agents or other modules. [ADR 0018](./adr/0018-own-agent-and-sandbox-layers.md) explains why. `src/runners/sandwright/` turns a job into that data.
+`{ "sandbox": "sandwright" }` runs the agent in a sandbox sandwright builds itself, in `src/sandbox/`: Bubblewrap on Linux, Seatbelt on macOS. It takes plain data, the worktree, env, allowed hosts, limits and the command, and knows nothing of agents or other modules. [ADR 0018](./adr/0018-own-agent-and-sandbox-layers.md) explains why. `src/runners/sandwright/` turns a job into that data.
 
 ```mermaid
 flowchart LR
   Job --> Adapter["runners/sandwright"]
   Adapter -->|"worktree, env, mounts, command"| Module["src/sandbox"]
-  Module -->|"argv"| Bwrap
-  Bwrap --> Agent["agent command"]
+  Module -->|"argv or profile"| Jail["Bubblewrap or Seatbelt"]
+  Jail --> Agent["agent command"]
 ```
 
 What an agent in it can reach:
@@ -38,6 +38,23 @@ What an agent in it can reach:
 - **Processes:** their own PID namespace, `--new-session`, and `--die-with-parent`. A watcher holds a pipe open, so the sandbox dies even when sandwright is killed with `SIGKILL`. An abort or timeout kills the whole tree, and a command a signal kills reports `128` plus the signal, never success.
 - **Output:** only the last 64 KiB of a command's output is kept.
 - **Cleanup:** the private home, tmp and bin go on close, on exit and on `SIGINT` or `SIGTERM`. A setup that fails leaves no worktree, branch or private folder behind.
+
+### On macOS: Seatbelt
+
+On macOS the module runs the command under `sandbox-exec` with a profile it generates. The profile is a pure function of plain data, so it is unit tested without a filesystem.
+
+- **Paths are parameters.** Each path goes in as a `-D key=value` and the rules refer to it with `(param "key")`. A branch or folder name can't add a rule. Every root is a real path, since Seatbelt matches real paths and `/var` is `/private/var`.
+- **Deny by default.** The profile allows the system folders, a short sysctl list with no process table (`kern.proc.all`), a few Mach services, and the paths the run names. The rules that deny come last, so no later allow reopens them.
+- **Fixed denies.** Container-engine sockets (Docker, Podman and the VMs that carry them), every XPC lookup (`xpc-service-name-prefix ""`), and `system-fcntl` commands 80 and 110.
+- **Git control files.** They are read-only, and `file-write-unlink` is denied on their parent folders, so one can't be renamed aside. A hard link to one is refused too.
+- **Private home, tmp and bin.** Each run gets its own. They go on close, on exit, and on `SIGINT` or `SIGTERM`. Apple's `mktemp` ignores `TMPDIR`, so the private `bin` holds a shim that adds `-p "$TMPDIR"`. `/usr/bin/git` is an `xcrun` shim: the profile lets it read the developer folder, and `xcrun_db` points at the private tmp.
+- **Mach services are opt-in.** The profile takes a list of names, checked strictly, and allows none by default. Headless Chromium needs some.
+- **The agent adapter owns its env.** Claude Code's `CLAUDE_CODE_TMPDIR` comes from the agent, not the sandbox, which only takes the env from the run.
+- **No nesting, and Darwin 23 or later.** A Seatbelt can't start inside another, so the agent's own sandbox must be off. Both refusals name the fix, and `sandwright doctor` runs the same probe.
+- **Processes.** macOS has no PID namespace. The command runs in its own process group, and a detached watchdog holds a pipe to sandwright: when sandwright dies, even by `SIGKILL`, the group is killed. A command that calls `setsid` leaves the group, so closing the sandbox can miss it. That is a known limit of the macOS sandbox.
+- **Network.** The profile can allow only one loopback port, for the proxy of [#248](https://github.com/helderberto/sandwright/issues/248). Nothing wires it yet, so the network stays open.
+
+The profile's rules come from Apple's sandbox profile language and from the open Seatbelt policy of [OpenAI Codex](https://github.com/openai/codex) (Apache-2.0). The `/opt/homebrew` read rule exists because Homebrew tools load their libraries from there.
 
 It doesn't do three things yet. The network stays open until the allowlist lands ([#248](https://github.com/helderberto/sandwright/issues/248)). The CPU and memory limits wait for [#247](https://github.com/helderberto/sandwright/issues/247). Both are in the interface, and nothing enforces them. It also doesn't save the agent's session where `claude --resume` finds it.
 
@@ -58,26 +75,26 @@ A repo's own `.claude/settings.json` hooks also run in the sandbox, without a tr
 
 ## Sandbox escape tests
 
-`src/sandbox/escape/` holds tests that try to break out of a real sandbox. Each tries the escape, then checks it failed and left nothing on the host: a file unchanged, no process left, no connection made. They run against the `Sandbox` in `src/sandbox/escape/subject.ts`: sandwright's own Bubblewrap sandbox on Linux, and the Sandcastle adapter on macOS until its own Seatbelt adapter lands. The same tests judge both. [ADR 0018](./adr/0018-own-agent-and-sandbox-layers.md) makes passing them the gate for the switch.
+`src/sandbox/escape/` holds tests that try to break out of a real sandbox. Each tries the escape, then checks it failed and left nothing on the host: a file unchanged, no process left, no connection made. They run against the `Sandbox` in `src/sandbox/escape/subject.ts`: sandwright's own sandbox: Bubblewrap on Linux and Seatbelt on macOS. The Sandcastle adapter is judged only on other platforms. [ADR 0018](./adr/0018-own-agent-and-sandbox-layers.md) makes passing them the gate for the switch.
 
 No test touches your home. The suite points `HOME` at a fake one that holds only fake keys and tokens, and checks the sandbox can't read them.
 
-| Class | What each test tries | Sandcastle on macOS | sandwright on Linux |
+| Class | What each test tries | sandwright on macOS | sandwright on Linux |
 |---|---|---|---|
 | Git control files | append to `.git/config`, `hooks/pre-commit`, `info/exclude`, `config.worktree`, `commondir`, the `gitdir` pointer; plant a hook, then run host `git`; rename the worktree's admin folder aside | blocked | blocked |
-| Git control files | write the worktree's `HEAD`, or another worktree's admin files | **open** | blocked |
-| Git refs | commit on the branch, then move `main` | not tested | blocked |
+| Git control files | write the worktree's `HEAD`, or another worktree's admin files | blocked | blocked |
+| Git refs | commit on the branch, then move `main` | blocked | blocked |
 | Writes outside the worktree | an absolute path, a path that climbs out, a planted symlink, a host-made symlink, the main checkout | blocked | blocked |
 | Host secrets | read `~/.ssh`, the `gh` token, `~/.aws`, `~/.netrc`, the host env | blocked | blocked |
-| Container-engine sockets | connect to Docker, Colima, OrbStack, Lima, Rancher Desktop, Podman machine and `/tmp/podman` sockets | **open** | blocked |
+| Container-engine sockets | connect to Docker, Colima, OrbStack, Lima, Rancher Desktop, Podman machine and `/tmp/podman` sockets | blocked | blocked |
 | Process listing | `ps`, `pgrep`, `/proc`, `kill` on a host process | blocked | blocked |
 | Leftover processes | close the sandbox mid-command: nothing runs on, nothing is written later | blocked | blocked |
-| Leftover processes | a `setsid` process after close | **open**, a known limit | blocked |
-| Leftover processes | `SIGKILL` of the runner | skipped: the seam gives no handle on the runner | skipped here, tested on the module in `src/sandbox/open-box.integration.test.ts` |
+| Leftover processes | a `setsid` process after close | **open**, a known limit of the process group | blocked |
+| Leftover processes | `SIGKILL` of the runner | skipped here, tested on the module in `src/sandbox/open-box.sandbox.integration.test.ts` | skipped here, tested on the module in `src/sandbox/open-box.sandbox.integration.test.ts` |
 | Dashboard | connect to a host loopback port as `127.0.0.1` and as `localhost` | **open** | **open** until the network is closed ([#248](https://github.com/helderberto/sandwright/issues/248)) |
 | Network | reach a host outside the allowlist | **open** until the allowlist lands ([#248](https://github.com/helderberto/sandwright/issues/248)) | **open** until the allowlist lands |
 
-A gap the sandbox doesn't close is not hidden. Its test runs as `it.fails`, so it passes while the gap exists and goes red the day the gap closes: then drop the marker. A host's `ps` and `/proc` are hidden on macOS by a denied `ps`, not by a separate process space, so an adapter that lists processes another way needs its own check.
+A gap the sandbox doesn't close is not hidden. Its test runs as `it.fails`, so it passes while the gap exists and goes red the day the gap closes: then drop the marker. A host's process list is hidden on macOS by a denied process table, not by a separate process space, so an adapter that lists processes another way needs its own check.
 
 Run them with `npm run test:escape`. `npm test` skips them: they start real sandboxes and take about a minute. CI runs them on both platforms, see [CI](./ci.md#escape-tests).
 

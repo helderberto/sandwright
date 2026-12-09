@@ -82,6 +82,10 @@ describe('codex', () => {
     expect(codex.loginFix('~/env')).toContain('codex login --device-auth');
   });
 
+  it('needs no env of its own in a sandbox', () => {
+    expect(codex.sandboxEnv('/p/tmp')).toEqual({});
+  });
+
   it('logs in with an OpenAI API key', () => {
     expect(codex.loginKeys).toEqual(['OPENAI_API_KEY']);
     expect(codex.hasLogin({ OPENAI_API_KEY: 'x' })).toBe(true);

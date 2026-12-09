@@ -99,7 +99,7 @@ export const sandwrightSandbox: Sandbox = {
       const box = await openBox();
       try {
         await stageHome({ job, home: box.home });
-        const spec = baseSpec({
+        const base = baseSpec({
           job,
           secrets,
           worktree: worktree.path,
@@ -113,6 +113,7 @@ export const sandwrightSandbox: Sandbox = {
           }),
           identity: await identityOf(job.repo),
         });
+        const spec = { ...base, env: { ...agent.sandboxEnv(box.tmp), ...base.env } };
         await runSetup({ job, box, spec });
         return sessionOf({ job, box, worktree, spec });
       } catch (error) {

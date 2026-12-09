@@ -25,6 +25,7 @@ export const codex: Agent = {
   }),
   // Sandcastle reports no Codex session id yet, so a pass has none to keep.
   keepSession: async () => {},
+  sandboxEnv: () => ({}),
   loginKeys: LOGIN_KEYS,
   loginFiles: [
     { path: '.codex/auth.json', name: 'ChatGPT plan login', refreshedAt: authStamp, sameLogin },

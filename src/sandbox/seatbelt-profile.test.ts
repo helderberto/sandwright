@@ -1,0 +1,117 @@
+import { buildProfile } from './seatbelt-profile.ts';
+import type { ProfileSpec } from './seatbelt-types.ts';
+
+const spec = (over: Partial<ProfileSpec> = {}): ProfileSpec => ({
+  writable: ['/w/a', '/r/.git/worktrees/a'],
+  readOnly: ['/opt/tools'],
+  protectedPaths: ['/r/.git/worktrees/a/HEAD', '/w/a/.git'],
+  machServices: [],
+  network: { kind: 'open' },
+  ...over,
+});
+
+const lines = (text: string) => text.split('\n');
+
+describe('buildProfile', () => {
+  it('denies by default', () => {
+    expect(lines(buildProfile(spec()).text)[1]).toBe('(deny default)');
+  });
+
+  it('passes each path as a parameter, never in the text', () => {
+    const { text, params } = buildProfile(spec());
+
+    expect(Object.values(params)).toEqual(
+      expect.arrayContaining(['/w/a', '/r/.git/worktrees/a', '/opt/tools', '/w/a/.git']),
+    );
+    ['/w/a', '/r/.git', '/opt/tools'].forEach((path) => {
+      expect(text).not.toContain(path);
+    });
+    expect(text).toContain('(allow file-write* (subpath (param "W0")))');
+    expect(text).toContain('(allow file-read* (subpath (param "R0")))');
+  });
+
+  it('keeps a hostile folder name out of the rules', () => {
+    const hostile = '/w/")) (allow file-write* (subpath "/"';
+
+    const { text, params } = buildProfile(spec({ writable: [hostile], protectedPaths: [] }));
+
+    expect(text).not.toContain('allow file-write* (subpath "/"');
+    expect(params.W0).toBe(hostile);
+  });
+
+  it('puts every deny after the last allow', () => {
+    const rules = lines(buildProfile(spec({ machServices: ['com.apple.x'] })).text).filter(
+      (line) => line.startsWith('(allow') || line.startsWith('(deny') || line.startsWith(' '),
+    );
+    const lastAllow = rules.findLastIndex((line) => line.startsWith('(allow'));
+    const firstDeny = rules.findIndex((line, index) => index > 0 && line.startsWith('(deny'));
+
+    expect(firstDeny).toBeGreaterThan(lastAllow);
+  });
+
+  it('allows only a short sysctl list, with no process table', () => {
+    const { text } = buildProfile(spec());
+
+    expect(text).toContain('(sysctl-name "hw.ncpu")');
+    expect(text).not.toContain('kern.proc');
+  });
+
+  it('keeps protected files read-only and their parents from being unlinked', () => {
+    const { text, params } = buildProfile(
+      spec({
+        writable: ['/r/.git/worktrees/a'],
+        protectedPaths: ['/r/.git/worktrees/a/sub/HEAD'],
+      }),
+    );
+
+    expect(text).toContain('(deny file-write* (subpath (param "P0")))');
+    expect(text).toContain('(deny file-write-unlink (literal (param "A0")))');
+    expect(params.A0).toBe('/r/.git/worktrees/a/sub');
+  });
+
+  it('denies container-engine sockets, XPC lookups and fcntl 80 and 110', () => {
+    const { text } = buildProfile(spec());
+
+    expect(text).toContain('docker');
+    expect(text).toContain('podman');
+    expect(text).toContain('(deny mach-lookup (xpc-service-name-prefix ""))');
+    expect(text).toContain('(fcntl-command 80)');
+    expect(text).toContain('(fcntl-command 110)');
+  });
+
+  it('allows no Mach service unless opted in, and names each one by parameter', () => {
+    expect(buildProfile(spec()).text).not.toContain('com.apple.fonts');
+
+    const { text, params } = buildProfile(spec({ machServices: ['com.apple.fonts'] }));
+
+    expect(text).toContain('(allow mach-lookup (global-name (param "M0")))');
+    expect(params.M0).toBe('com.apple.fonts');
+  });
+
+  it('refuses a Mach service name with anything but name characters', () => {
+    expect(() => buildProfile(spec({ machServices: ['x") (allow default'] }))).toThrow(
+      /Mach service name/,
+    );
+  });
+
+  it('opens the network, or only one loopback port when told', () => {
+    expect(buildProfile(spec()).text).toContain('(allow network-outbound (remote ip))');
+
+    const { text } = buildProfile(spec({ network: { kind: 'loopback', port: 4123 } }));
+
+    expect(text).not.toContain('(remote ip))');
+    expect(text).toContain('(allow network-outbound (remote ip "localhost:4123"))');
+  });
+
+  it('refuses a root that is relative or is the whole disk', () => {
+    expect(() => buildProfile(spec({ writable: ['work'] }))).toThrow(/absolute/);
+    expect(() => buildProfile(spec({ readOnly: ['/'] }))).toThrow(/whole disk/);
+    expect(() => buildProfile(spec({ writable: ['/w/../etc'] }))).toThrow(/absolute/);
+  });
+
+  it('refuses a loopback port that is not a port', () => {
+    expect(() => buildProfile(spec({ network: { kind: 'loopback', port: 70000 } }))).toThrow(
+      /port/,
+    );
+  });
+});

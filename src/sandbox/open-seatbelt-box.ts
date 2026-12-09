@@ -1,0 +1,63 @@
+import { homedir, release } from 'node:os';
+import { assertMounts } from './assert-mounts.ts';
+import { makePrivateDirs } from './private-dirs.ts';
+import { sandboxEnv } from './sandbox-env.ts';
+import { spawnJailed } from './spawn-jailed.ts';
+import type { Box } from './types.ts';
+import { buildProfile } from './seatbelt-profile.ts';
+import { SANDBOX_EXEC } from './seatbelt-constants.ts';
+import { developerDirOf } from './developer-dir.ts';
+import { ensureSeatbelt } from './seatbelt-probe.ts';
+import { profileSpecOf } from './seatbelt-spec.ts';
+import { quirksEnv } from './seatbelt-env.ts';
+import { realPath } from './real-path.ts';
+import { seatbeltArgs } from './seatbelt-args.ts';
+import { writeShims } from './shims.ts';
+import { startWatchdog } from './watchdog.ts';
+
+// The Box on Seatbelt: sandbox-exec over a generated profile, in its own process group.
+export const openSeatbeltBox = async (): Promise<Box> => {
+  await ensureSeatbelt(release());
+  const developerDir = await developerDirOf();
+  const dirs = makePrivateDirs();
+  writeShims(dirs.bin);
+  const running = new Set<() => void>();
+  return {
+    home: dirs.home,
+    tmp: dirs.tmp,
+    bin: dirs.bin,
+    run: async (spec, options = {}) => {
+      assertMounts({ paths: spec.readOnly, home: homedir() });
+      const profile = buildProfile(
+        profileSpecOf({ run: spec, box: dirs, developerDir, real: realPath }),
+      );
+      const env = sandboxEnv({
+        env: spec.env,
+        box: dirs,
+        pathDirs: spec.pathDirs,
+        platform: quirksEnv({ developerDir, tmp: dirs.tmp }),
+      });
+      const { done, kill, pid } = spawnJailed({
+        bin: SANDBOX_EXEC,
+        args: seatbeltArgs({ profile, argv: spec.argv }),
+        env,
+        cwd: spec.worktree,
+        stdin: spec.stdin,
+        options,
+        watcherFd: false,
+      });
+      const stopWatchdog = startWatchdog(pid);
+      running.add(kill);
+      try {
+        return await done;
+      } finally {
+        stopWatchdog();
+        running.delete(kill);
+      }
+    },
+    close: () => {
+      running.forEach((kill) => kill());
+      dirs.remove();
+    },
+  };
+};

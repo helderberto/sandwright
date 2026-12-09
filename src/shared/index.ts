@@ -34,6 +34,7 @@ export {
   type Decision,
 } from './disagreement.ts';
 export { heldArea } from './held-area.ts';
+export type { MainChange } from './main-change.ts';
 export { overlapText, overlapsOf, type RunOverlap } from './overlaps.ts';
 export { findSecret } from './find-secret.ts';
 export { findSecretInDiff } from './find-secret-in-diff.ts';
