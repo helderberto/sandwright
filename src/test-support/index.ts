@@ -7,4 +7,6 @@ export { continueDeps } from './continue-fakes.ts';
 export { makeRun, runById, triaged } from './make-run.ts';
 export { gitEnv } from './git-env.ts';
 export { fakeSandbox } from './fake-sandbox.ts';
+export { makeTestKey, signHs256, signRs256, unsignedJwt } from './sign-jwt.ts';
+export type { TestKey } from './sign-jwt.ts';
 export { adoptingGh, issue, PULL_URL } from './adopting-gh.ts';

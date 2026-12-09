@@ -13,6 +13,7 @@ import { checkLoad } from './check-load.ts';
 import { checkMachineConfig, checkSkills, loadMachine } from './check-machine-config.ts';
 import { checkNode } from './check-node.ts';
 import { checkLabels } from './check-labels.ts';
+import { checkRemote } from './check-remote.ts';
 import { checkProject } from './check-project.ts';
 import { checkSandbox } from './check-sandbox.ts';
 import { checkService } from './check-service.ts';
@@ -146,6 +147,12 @@ const specsFor = async ({
       run: () => checkDashboard({ ...deps, distDir: paths.distDir }),
     },
     {
+      id: 'remote',
+      label: 'Remote access',
+      optional: false,
+      run: async () => checkRemote(machine.config?.remote),
+    },
+    {
       id: 'service',
       label: 'Login service',
       optional: true,
@@ -193,16 +200,4 @@ export const runDoctor = async (input: {
     ),
   );
   return results.flat();
-};
-
-export const resolveRepo = async ({
-  repo,
-  cwd,
-  exec,
-}: Pick<DoctorDeps, 'exec'> & { repo: string | null; cwd: string }) => {
-  if (repo !== null) {
-    return repo;
-  }
-  const git = await exec({ bin: 'git', args: ['rev-parse', '--is-inside-work-tree'], cwd });
-  return git.ok ? cwd : null;
 };

@@ -11,6 +11,7 @@ import {
 } from './parse-fields.ts';
 import { parseDashboard } from './parse-dashboard.ts';
 import { parseProjects } from './parse-projects.ts';
+import { parseRemote } from './parse-remote.ts';
 import type { MachineConfig } from './types.ts';
 
 export {
@@ -95,6 +96,7 @@ const MACHINE_KEYS = [
   'maxLoad',
   'checkWorkers',
   'projects',
+  'remote',
   'defaults',
 ] as const;
 
@@ -145,6 +147,7 @@ export const parseMachineConfig = (value: unknown): MachineConfig => {
           }),
         }),
     ...(raw.projects === undefined ? {} : { projects: parseProjects(raw.projects) }),
+    ...(raw.remote === undefined ? {} : { remote: parseRemote(raw.remote) }),
     defaults: {
       ...parseDefaults({ file: MACHINE_FILE, value: raw.defaults }),
       ...(raw.sandbox === undefined

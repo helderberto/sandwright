@@ -2,7 +2,7 @@ import { parseDashboardArgs } from './parse-dashboard-args.ts';
 
 describe('parseDashboardArgs', () => {
   it('defaults to port 4477, on this machine only', () => {
-    expect(parseDashboardArgs([])).toEqual({ port: 4477, lan: false, watch: false });
+    expect(parseDashboardArgs([])).toEqual({ port: 4477, lan: false, watch: false, remote: false });
   });
 
   it('reads --port', () => {
@@ -10,20 +10,28 @@ describe('parseDashboardArgs', () => {
       port: 8080,
       lan: false,
       watch: false,
+      remote: false,
     });
   });
 
   it('reads --lan, before or after --port', () => {
-    expect(parseDashboardArgs(['--lan'])).toEqual({ port: 4477, lan: true, watch: false });
+    expect(parseDashboardArgs(['--lan'])).toEqual({
+      port: 4477,
+      lan: true,
+      watch: false,
+      remote: false,
+    });
     expect(parseDashboardArgs(['--lan', '--port', '8080'])).toEqual({
       port: 8080,
       lan: true,
       watch: false,
+      remote: false,
     });
     expect(parseDashboardArgs(['--port', '8080', '--lan'])).toEqual({
       port: 8080,
       lan: true,
       watch: false,
+      remote: false,
     });
   });
 
@@ -32,6 +40,7 @@ describe('parseDashboardArgs', () => {
       port: 8080,
       lan: true,
       watch: true,
+      remote: false,
     });
   });
 
@@ -50,5 +59,18 @@ describe('parseDashboardArgs', () => {
     ['--port', '8080', '--open'],
   ])('refuses other options: %s', (...argv: string[]) => {
     expect(() => parseDashboardArgs(argv)).toThrow('Unknown dashboard option');
+  });
+
+  it('reads --remote', () => {
+    expect(parseDashboardArgs(['--remote'])).toEqual({
+      port: 4477,
+      lan: false,
+      watch: false,
+      remote: true,
+    });
+  });
+
+  it('refuses --remote with --lan: remote access listens on loopback only', () => {
+    expect(() => parseDashboardArgs(['--remote', '--lan'])).toThrow(/--remote and --lan/);
   });
 });

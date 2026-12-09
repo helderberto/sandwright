@@ -1,6 +1,6 @@
 import type { LabelNames } from '#/labels';
 import type { NotesMode } from '#/notes';
-import type { RunDefaults } from '#/shared';
+import type { RemoteConfig, RunDefaults } from '#/shared';
 import type { DASHBOARD_THEMES } from './constants.ts';
 
 export interface DashboardConfig {
@@ -25,6 +25,8 @@ export interface MachineConfig {
   readonly checkWorkers?: number;
   // The projects sandwright watch covers, in the machine file only.
   readonly projects?: readonly WatchedProject[];
+  // Reach the dashboard from anywhere, behind a tunnel's login. Unset means this machine and the LAN only.
+  readonly remote?: RemoteConfig;
   readonly defaults: Partial<RunDefaults>;
 }
 

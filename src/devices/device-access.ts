@@ -30,11 +30,14 @@ export const pairDevice = ({
   code,
   name,
   now,
+  login,
 }: {
   files: DeviceFiles;
   code: string;
   name: string;
   now: number;
+  // Set for a pairing that came through a tunnel: the session belongs to this identity.
+  login?: string;
 }): { readonly outcome: PairOutcome; readonly token: string | null } => {
   const tried = tryCode({ window: readPairing(files.pairingFile), code, now });
   if (tried.window === null) {
@@ -45,7 +48,7 @@ export const pairDevice = ({
   if (tried.outcome !== 'paired') {
     return { outcome: tried.outcome, token: null };
   }
-  const { device, token } = newDevice({ name, now });
+  const { device, token } = newDevice({ name, now, login });
   const devices = liveDevices({ devices: readDevices(files.devicesFile), now });
   writeDevices({ path: files.devicesFile, devices: [...devices, device] });
   return { outcome: 'paired', token };
