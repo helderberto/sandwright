@@ -149,6 +149,7 @@ export const RunsPage = (props: RunsPageProps) => {
                     onResolve={onResolve}
                     onBulk={onBulk}
                     onTriage={triage.open}
+                    onAct={onAct}
                   >
                     <RunsPanel
                       runs={runs}

@@ -15,7 +15,15 @@ export interface DeviceAction {
 export type Sandbox = 'seatbelt' | 'bwrap';
 
 export type RunAction =
-  'stop' | 'stopBatch' | 'retry' | 'continue' | 'discard' | 'resolve' | 'unresolve' | 'approve';
+  | 'stop'
+  | 'stopBatch'
+  | 'retry'
+  | 'continue'
+  | 'discard'
+  | 'resolve'
+  | 'unresolve'
+  | 'approve'
+  | 'fail';
 
 export interface RunIssue {
   readonly number: number;

@@ -86,6 +86,7 @@ describe('screens loaded on demand', () => {
           onResolve={null}
           onBulk={null}
           onTriage={vi.fn()}
+          onAct={null}
         >
           {null}
         </TabBody>,

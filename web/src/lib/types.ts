@@ -26,6 +26,19 @@ export type {
   Sandbox,
   Usage,
 } from '#/run-view';
+// Mirrors /api/follow-ups: an open hitl issue with the checks only a person can make.
+export interface FollowUpItem {
+  readonly repo: string;
+  readonly number: number;
+  readonly title: string;
+  readonly url: string;
+  readonly runId: string | null;
+  readonly criteria: readonly { readonly text: string; readonly done: boolean }[];
+}
+
+export interface FollowUpsPayload {
+  readonly followUps: readonly FollowUpItem[];
+}
 export type { RunWork, WorkCommit, WorkPayload } from './work-types';
 
 export interface RunsPayload {
