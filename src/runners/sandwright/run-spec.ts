@@ -16,6 +16,8 @@ const isSystem = (path: string) =>
 export interface Tools {
   readonly readOnly: readonly string[];
   readonly pathDirs: readonly string[];
+  // Names to link into the run's own bin, first on PATH, each to a path the sandbox can read.
+  readonly links: readonly { readonly name: string; readonly target: string }[];
 }
 
 // The host's PATH folders the agent can still use: the ones the sandbox may mount and doesn't already.
@@ -25,7 +27,7 @@ export const pathMounts = ({
 }: {
   entries: readonly string[];
   refusal: (path: string) => string | null;
-}): Tools => {
+}): Omit<Tools, 'links'> => {
   const kept = entries.filter(
     (entry) => isAbsolute(entry) && !isSystem(entry) && refusal(entry) === null,
   );
@@ -50,7 +52,7 @@ export const baseSpec = ({
   secrets: Readonly<Record<string, string>>;
   worktree: string;
   git: GitMounts;
-  tools: Tools;
+  tools: Omit<Tools, 'links'>;
   identity: Readonly<Record<string, string>>;
 }): Omit<RunSpec, 'argv' | 'stdin'> => ({
   worktree,
