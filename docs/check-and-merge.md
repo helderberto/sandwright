@@ -213,7 +213,7 @@ A run whose diff and proposal the reviewer approves ends as `done`, but sandwrig
 
 Each round's verdict and findings go in the run's record, its log and its pull request's body. The dashboard shows a **Reviewing** phase while the reviewer works, and each round in the run's drawer. Findings are agent text: the dashboard shows them as untrusted text, and they're masked like the log.
 
-The review is on by default. Pass `--no-review`, or set `"review": false` in a config's `defaults`, to skip it. `"reviewModel"` in `defaults` picks the reviewer's model; left out, it's the run's own. A project with no checks still gets the review, after the secret scan.
+The review is on by default. Pass `--no-review`, or set `"review": false` in a config's `defaults`, to skip it. `"reviewModel"` in `defaults` picks the reviewer's model; left out, it's the run's own. `"reviewAgent"` picks a different agent to review: see [Choose the reviewer](./configuration.md#choose-the-reviewer). A project with no checks still gets the review, after the secret scan.
 
 ## Merging
 

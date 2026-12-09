@@ -17,7 +17,7 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 ## What each setting does
 
-`defaults` takes `agent` (`claude-code` or `codex`: see [Choose the agent](#choose-the-agent)), `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewModel`, the [reviewer](./check-and-merge.md#review)'s model, and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
+`defaults` takes `agent` (`claude-code` or `codex`: see [Choose the agent](#choose-the-agent)), `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewAgent` and `reviewModel`, the [reviewer](./check-and-merge.md#review)'s agent and model (see [Choose the reviewer](#choose-the-reviewer)), and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
 
 `machineName` names the machine in the dashboard's header, such as `"machineName": "laptop"`. Left out, it shows the hostname. Only the machine file may set it.
 
@@ -152,7 +152,15 @@ Codex also logs in with a ChatGPT plan. Run `codex login`, or `codex login --dev
 
 `sandwright doctor` checks the login of the agent your config chooses: the plan file or the key it found, and in which file, never the value. It warns, with `codex login` as the fix, when the plan login has no usable token or was last refreshed over 30 days ago and has probably expired. It also checks that `codex` is installed, and gives `npm install -g @openai/codex` when it isn't. Codex runs show their current step and context size, and no cost, since Codex reports tokens only. With no `model`, Codex runs the model in its own config.
 
-The [reviewer](./check-and-merge.md#review) runs on Claude, so a run with any other agent skips the review unless you pass `--review`. The dashboard, the run summary and the run record show which agent ran.
+The [reviewer](./check-and-merge.md#review) runs on the run's agent unless you [choose another](#choose-the-reviewer), and a Codex run skips the review unless you pass `--review` or set `reviewAgent`. The dashboard, the run summary and the run record show which agent ran.
+
+### Choose the reviewer
+
+The reviewer is the run's own agent by default, often on the same model, so it tends to miss the same mistakes. Set `reviewAgent` in `defaults`, in the machine or the project config, or pass `--review-agent <claude-code|codex>`, to have the other agent review: Codex can review Claude Code's work, and the other way round. An unknown agent is refused. The project beats the machine, and the flag beats both.
+
+With `reviewAgent` set, `reviewModel` names a model of that agent. Left out, the reviewer uses its agent's default model, not the run's. Setting `reviewAgent` also turns the review on for a Codex run, which skips it by default. The reviewer reads the same prompt and gives the same typed verdict, whichever agent it is.
+
+The reviewer's agent needs its own login. A run stages both logins into its sandbox, and `sandwright doctor` checks the reviewer's CLI and login as well, as "Reviewer login", when it differs from the run's agent. The run record, the Reviews tab and the pull request's findings name the reviewer's agent and model.
 
 ## Show your Claude plan usage
 
