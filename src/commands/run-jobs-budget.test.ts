@@ -16,6 +16,11 @@ vi.mock('#/pause', async (importOriginal) => ({
     attempt(false),
 }));
 
+vi.mock('#/slots', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('#/slots')>()),
+  withSlot: (_options: unknown, work: (slot: number) => Promise<unknown>) => work(0),
+}));
+
 const since = '2026-12-05T09:30:00.000Z';
 
 const job = (name: string) =>

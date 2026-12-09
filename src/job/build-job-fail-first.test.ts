@@ -13,6 +13,8 @@ describe('buildJob, the fail-first step', () => {
     reviewModel: null,
     briefs: [],
     setup: [],
+    beforeRun: [],
+    afterRun: [],
     checks: [],
     copyToWorktree: [],
     env: {},

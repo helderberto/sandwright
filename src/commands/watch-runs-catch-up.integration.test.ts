@@ -80,6 +80,8 @@ const plan = (repo: string): RunPlan => ({
   briefs: [],
   repo,
   setup: [],
+  beforeRun: [],
+  afterRun: [],
   checks: [],
   copyToWorktree: [],
   env: {},

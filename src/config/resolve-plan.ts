@@ -17,6 +17,8 @@ export const resolvePlan = ({
   briefs: cli.briefs,
   repo: cli.repo,
   setup: project.setup,
+  beforeRun: project.beforeRun,
+  afterRun: project.afterRun,
   checks: project.checks ?? [],
   copyToWorktree: project.copyToWorktree,
   env: { ...workerEnv(resolveCheckLimits({ machine, cores }).checkWorkers), ...project.env },

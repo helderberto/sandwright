@@ -8,7 +8,7 @@ Each setting lives in one place, chosen by whose it is:
 
 | File | Committed | Holds |
 |---|---|---|
-| `.sandwright/config.json` | yes | this repo's `setup` commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `copyToWorktree`, `env`, run `defaults` and `triage` |
+| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `copyToWorktree`, `env`, run `defaults` and `triage` |
 | `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch and your run `defaults` |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's tokens: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`, and `GH_TOKEN` only for briefs that call `gh` themselves |

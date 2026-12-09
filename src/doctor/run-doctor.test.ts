@@ -14,6 +14,8 @@ const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
   loadMachineConfig: async () => ({ defaults: {} }),
   loadProjectConfig: async () => ({
     setup: [],
+    beforeRun: [],
+    afterRun: [],
     checks: ['npm run test'],
     copyToWorktree: [],
     env: {},
