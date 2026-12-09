@@ -8,7 +8,7 @@ export const createHostShell = ({
   cwd: string;
   env: Readonly<Record<string, string>>;
 }) => {
-  const sh = createExec({ bin: 'sh', cwd, prefix: ['-c'], env });
+  const sh = createExec({ bin: 'sh', cwd, prefix: ['-c'], env: { ...process.env, ...env } });
   return async (command: string) => {
     await sh([command]);
   };

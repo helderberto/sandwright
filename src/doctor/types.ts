@@ -64,6 +64,7 @@ export interface DoctorFacts {
   // A Linux host with no display: a server.
   readonly headless: boolean;
   readonly nodeVersion: string;
+  readonly cores: number;
   readonly hostEnv: EnvSource;
   readonly paths: DoctorPaths;
   // The repo to check, or null outside one.

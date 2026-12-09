@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHostGit } from '#/exec';
-import { it } from '#/test-support';
+import { gitEnv, it } from '#/test-support';
 import { planJobs } from './plan-jobs.ts';
 
 const AUTHOR = {
@@ -40,7 +40,7 @@ const paths = {
 };
 
 const git = (cwd: string, args: readonly string[]) =>
-  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: { ...process.env, ...AUTHOR } });
+  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: gitEnv(AUTHOR) });
 
 const commitFile = ({ repo, file, text }: { repo: string; file: string; text: string }) => {
   writeFileSync(join(repo, file), text);

@@ -7,24 +7,24 @@ import { batchStamp } from '#/job';
 import { createNotes } from '#/notes';
 import { keepAwakeFor, keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
-import { isProjectPaused } from '#/projects';
 import { queueSaver } from '#/queue';
 import { batchRunIdsSync, createSaveRecord, pruneRunRecords, readRunRecord } from '#/run-state';
 import { isHeadless } from '#/shared';
-import { createSandcastleAsker, createSandcastleRunner, createSandcastleUpdater } from '#/runners';
+import { createSandcastleAsker, createSandcastleUpdater } from '#/runners';
 import { agentPause, enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
 import { batchSummary } from './batch-summary.ts';
-import { checkAdopted } from './check-adopted.ts';
 import { carriedJobs } from './earlier-for.ts';
 import { failedCount } from './failed-count.ts';
 import { hostTools } from './host-tools.ts';
+import { makeRunner } from './make-runner.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
 import { namedIssues } from './named-issues.ts';
 import { planBatch } from './plan-batch.ts';
 import { planJobs } from './plan-jobs.ts';
 import { budgetClock, preflightBatch } from './preflight-batch.ts';
+import { projectHealth } from './project-health.ts';
 import { checkReplies } from './reply-runs.ts';
 import { runItems } from './run-items.ts';
 import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
@@ -50,7 +50,7 @@ export const runBatch = async ({
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
   const tools = hostTools(plan.repo);
-  const runner = checkAdopted({ runner: createSandcastleRunner(secrets), git: tools.git });
+  const runner = makeRunner({ secrets, machine: config.machine, git: tools.git });
   const stamp = batchStamp(new Date());
   enterSandboxEnv(plan);
   const controller = new AbortController();
@@ -184,7 +184,7 @@ export const runBatch = async ({
             onNextCheck: batch.nextCheck,
             onQueue: queueSaver({ dir: MACHINE_PATHS.queuesDir, repo: plan.repo }),
             onCheck: checkReplies(tools.gh),
-            paused: () => isProjectPaused({ dir: MACHINE_PATHS.controlDir, repo: plan.repo }),
+            paused: projectHealth({ repo: plan.repo, gh: tools.gh }),
           },
           context,
         })

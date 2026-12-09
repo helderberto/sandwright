@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { it } from '#/test-support';
+import { gitEnv, it } from '#/test-support';
 import { STOP_HOOK_DIR, hookSettings } from './hook-settings.ts';
 
 const GIT_ENV = {
@@ -12,7 +12,7 @@ const GIT_ENV = {
 };
 
 const git = ({ repo, args }: { repo: string; args: readonly string[] }) =>
-  execFileSync('git', args, { cwd: repo, env: { ...process.env, ...GIT_ENV }, encoding: 'utf8' });
+  execFileSync('git', args, { cwd: repo, env: gitEnv(GIT_ENV), encoding: 'utf8' });
 
 const repoWithChange = (repo: string) => {
   git({ repo, args: ['init', '-q'] });
@@ -36,7 +36,7 @@ const runHook = ({
   const result = spawnSync(
     process.execPath,
     [join(STOP_HOOK_DIR, 'main.ts'), command.split(' ').at(-1) ?? ''],
-    { cwd: repo, input: JSON.stringify(input), env: { ...process.env, ...env }, encoding: 'utf8' },
+    { cwd: repo, input: JSON.stringify(input), env: gitEnv(env), encoding: 'utf8' },
   );
   return { exitCode: result.status, stderr: result.stderr };
 };

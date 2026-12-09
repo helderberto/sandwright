@@ -18,6 +18,20 @@ When the agent prints the completion signal, sandwright first scans the branch's
 
 A secret in the diff counts as a failed check. The agent's next pass gets the file and line, never the matched text, and is told to build a fake secret in tests from parts, such as `['sk', 'live', 'f'.repeat(24)].join('_')`. The same scan still guards publishing, as the last check.
 
+### Take turns for checks
+
+Parallel runs overload a machine fast, and checks that time out on a busy machine fail for reasons the branch didn't cause. Three machine settings in `~/.config/sandwright/config.json` prevent that:
+
+- **Check slots.** `maxChecks` (default `1`) caps how many runs execute their full checks at once, across every batch. The others wait in a "Waiting for a check slot" phase, shown in the dashboard as `running (waiting)`. A slot lives in `~/.local/state/sandwright/check-slots/`, and a crashed batch's slot is reclaimed.
+- **Load gate.** A run doesn't start its agent, or its checks, while the 1-minute load average is above `maxLoad` (default: the number of cores). It waits, says "Waiting for the load to drop", and goes on once the load falls.
+- **Workers per check.** sandwright sets `VITEST_MAX_WORKERS` and `JEST_WORKERS` in the sandbox to `checkWorkers` (default: cores ÷ `maxChecks`), so a check can't start more workers than its share. A key in the project's `env` wins.
+
+`sandwright doctor` warns when `maxAgents` × `checkWorkers` exceeds the cores.
+
+```json
+{ "maxAgents": 4, "maxChecks": 2, "maxLoad": 8, "checkWorkers": 4 }
+```
+
 ### New tests must fail first
 
 A passing suite doesn't prove the change was tested: a test that passes with or without the change checks nothing. So once the checks pass, sandwright takes the test files the run added or changed and runs them on the default branch's code. At least one must fail there.

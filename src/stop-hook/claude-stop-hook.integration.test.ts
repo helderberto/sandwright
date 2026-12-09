@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { it } from '#/test-support';
+import { gitEnv, it } from '#/test-support';
 import { hookSettings } from './hook-settings.ts';
 
 const GIT_ENV = {
@@ -18,7 +18,7 @@ describe.runIf(process.env.SANDWRIGHT_CLAUDE_E2E === '1')('stop hook under claud
     'runs on Stop under claude -p --dangerously-skip-permissions',
     async ({ tempDir }) => {
       const git = (args: readonly string[]) =>
-        execFileSync('git', args, { cwd: tempDir, env: { ...process.env, ...GIT_ENV } });
+        execFileSync('git', args, { cwd: tempDir, env: gitEnv(GIT_ENV) });
       git(['init', '-q']);
       git(['commit', '-q', '--allow-empty', '-m', 'base']);
       const base = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: tempDir, encoding: 'utf8' });

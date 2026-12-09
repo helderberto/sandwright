@@ -9,7 +9,6 @@ import type { Exec } from './types.ts';
 const execFileAsync = promisify(execFile);
 
 // The prefix goes before every call's arguments, and stays out of error messages.
-// env adds to the process's own.
 export const createExec =
   ({
     bin,
@@ -20,13 +19,13 @@ export const createExec =
     bin: string;
     cwd: string;
     prefix?: readonly string[];
-    env?: Readonly<Record<string, string>>;
+    env?: NodeJS.ProcessEnv;
   }): Exec =>
   async (args) => {
     try {
       const { stdout } = await execFileAsync(bin, [...prefix, ...args], {
         cwd,
-        ...(env === undefined ? {} : { env: { ...process.env, ...env } }),
+        env,
         maxBuffer: MAX_OUTPUT_BYTES,
       });
       return stdout;

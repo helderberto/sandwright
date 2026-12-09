@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { it } from '#/test-support';
+import { gitEnv, it } from '#/test-support';
 import { testsOnBase } from './tests-on-base.ts';
 
 const AUTHOR = {
@@ -12,7 +12,7 @@ const AUTHOR = {
 };
 
 const git = (cwd: string, args: readonly string[]) =>
-  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: { ...process.env, ...AUTHOR } });
+  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: gitEnv(AUTHOR) });
 
 const write = ({ repo, files }: { repo: string; files: Readonly<Record<string, string>> }) => {
   for (const [path, text] of Object.entries(files)) {

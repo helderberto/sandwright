@@ -159,7 +159,7 @@ Files:
   .sandwright/config.json          Project config: setup, checks, copyToWorktree, env, defaults
   .sandwright/.env                 Project token (keep it out of git)
   ~/.config/sandwright/config.json Machine config: skillsDir, sandbox, keepAwake, maxAgents,
-                                   defaults
+                                   maxChecks, maxLoad, checkWorkers, defaults
   ~/.config/sandwright/env         Machine token, if the project has none
   Token keys: CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY
   Precedence: flags, then project, then machine, then built-in defaults
@@ -172,6 +172,8 @@ After a run:
   Slots: ~/.local/state/sandwright/slots/, one per agent running when maxAgents caps them.
   Pauses: ~/.local/state/sandwright/pauses/, the agent's plan limit and when it resets.
   A run waits queued until both --parallel and maxAgents allow it.
+  Check slots: ~/.local/state/sandwright/check-slots/, one per run executing its checks. Runs
+  take turns (maxChecks, default 1), and hold while the load is above maxLoad (default: cores).
   Each run's checks, by default the project's typecheck and test scripts, run in its sandbox
   when the agent says it's done, and a failure goes back to the agent for another pass.
   Finished runs are merged: issue runs as pull requests that close their issue, brief runs
@@ -204,6 +206,8 @@ export const MACHINE_PATHS = {
   controlDir: join(home, '.local', 'state', 'sandwright', 'control'),
   // One file per agent running, across every batch, when maxAgents caps them.
   slotsDir: join(home, '.local', 'state', 'sandwright', 'slots'),
+  // One file per run executing its checks, across every batch, capped by maxChecks.
+  checkSlotsDir: join(home, '.local', 'state', 'sandwright', 'check-slots'),
   // Each batch's plan, saved as it goes, for sandwright resume.
   batchesDir: join(home, '.local', 'state', 'sandwright', 'batches'),
   // One file per agent and login while its plan limit pauses runs, across every batch.

@@ -5,7 +5,7 @@ import { request as httpRequest } from 'node:http';
 import { join } from 'node:path';
 import { readRunRecord, writeRunRecord } from '#/run-state';
 import type { RunRecord } from '#/shared';
-import { it, runRecord } from '#/test-support';
+import { gitEnv, it, runRecord } from '#/test-support';
 import { startDashboard } from './server.ts';
 
 const AUTHOR = {
@@ -96,7 +96,7 @@ const branch = 'sandwright/fix-login-20261205-0930';
 // A repo whose stopped run left a branch one commit ahead of main.
 const makeRepo = (repo: string) => {
   const git = (...args: string[]) =>
-    execFileSync('git', args, { cwd: repo, encoding: 'utf8', env: { ...process.env, ...AUTHOR } });
+    execFileSync('git', args, { cwd: repo, encoding: 'utf8', env: gitEnv(AUTHOR) });
   execFileSync('mkdir', ['-p', repo]);
   git('init', '-q', '-b', 'main');
   git('commit', '-q', '--allow-empty', '-m', 'first');

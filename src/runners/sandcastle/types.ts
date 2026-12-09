@@ -28,6 +28,8 @@ export interface HandoffState {
 export interface CheckSession {
   readonly run: (input: { prompt: string; maxIterations: number }) => Promise<Pass>;
   readonly exec: (command: string) => Promise<{ exitCode: number; output: string }>;
+  // Runs the work when the machine has room for another run's checks.
+  readonly turn: <T>(work: () => Promise<T>) => Promise<T>;
   // The diff of what the agent committed on its branch.
   readonly diff: () => Promise<string>;
   // What a read-only reviewer printed about the branch.

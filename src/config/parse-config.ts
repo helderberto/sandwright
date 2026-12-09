@@ -5,6 +5,7 @@ import {
   asRecord,
   parseBoolean,
   parseCount,
+  parsePositive,
   parseString,
   rejectUnknownKeys,
 } from './parse-fields.ts';
@@ -83,6 +84,9 @@ const MACHINE_KEYS = [
   'sandbox',
   'keepAwake',
   'maxAgents',
+  'maxChecks',
+  'maxLoad',
+  'checkWorkers',
   'projects',
   'defaults',
 ] as const;
@@ -105,6 +109,23 @@ export const parseMachineConfig = (value: unknown): MachineConfig => {
       ? {}
       : {
           maxAgents: parseCount({ file: MACHINE_FILE, path: 'maxAgents', value: raw.maxAgents }),
+        }),
+    ...(raw.maxChecks === undefined
+      ? {}
+      : {
+          maxChecks: parseCount({ file: MACHINE_FILE, path: 'maxChecks', value: raw.maxChecks }),
+        }),
+    ...(raw.maxLoad === undefined
+      ? {}
+      : { maxLoad: parsePositive({ file: MACHINE_FILE, path: 'maxLoad', value: raw.maxLoad }) }),
+    ...(raw.checkWorkers === undefined
+      ? {}
+      : {
+          checkWorkers: parseCount({
+            file: MACHINE_FILE,
+            path: 'checkWorkers',
+            value: raw.checkWorkers,
+          }),
         }),
     ...(raw.projects === undefined ? {} : { projects: parseProjects(raw.projects) }),
     defaults: {

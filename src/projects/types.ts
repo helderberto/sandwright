@@ -9,4 +9,6 @@ export interface ProjectStatus {
   readonly state: ProjectState;
   readonly dailyBudgetMs: number | null;
   readonly parallel: number | null;
+  // The factory-health issue that paused the project, when one did.
+  readonly healthIssue?: number;
 }
