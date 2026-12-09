@@ -57,6 +57,7 @@ describe('runDoctor', () => {
     expect(results.map(({ id, status }) => `${id}:${status}`)).toEqual([
       'node:ok',
       'sandbox:ok',
+      'limits:warn',
       'user:ok',
       'claude:ok',
       'login:ok',
@@ -155,7 +156,7 @@ describe('runDoctor', () => {
       facts: facts(),
     });
 
-    expect(results.map(({ id }) => id).slice(9, 14)).toEqual([
+    expect(results.map(({ id }) => id).slice(10, 15)).toEqual([
       'project-config',
       'copy-paths',
       'checks',
@@ -172,15 +173,10 @@ describe('runDoctor', () => {
     expect(server.map(({ id }) => id)).toContain('linger');
   });
 
-  it('checks the run limits only for the sandwright sandbox', async () => {
-    const other = await runDoctor({ deps: deps(), facts: facts() });
-    const own = await runDoctor({
-      deps: deps({ loadMachineConfig: async () => ({ defaults: { sandbox: 'sandwright' } }) }),
-      facts: facts(),
-    });
+  it('checks the run limits, which only warn when they fail', async () => {
+    const results = await runDoctor({ deps: deps(), facts: facts() });
 
-    expect(other.map(({ id }) => id)).not.toContain('limits');
-    expect(own.map(({ id }) => id)).toContain('limits');
+    expect(results.map(({ id }) => id)).toContain('limits');
   });
 
   it('skips the project checks outside a repo', async () => {
@@ -189,18 +185,6 @@ describe('runDoctor', () => {
     expect(results.map(({ id }) => id)).not.toContain('project');
     expect(results.map(({ id }) => id)).not.toContain('leftover-worktrees');
     expect(results.map(({ id }) => id)).not.toContain('labels');
-  });
-
-  it("honors the machine config's sandbox choice", async () => {
-    const results = await runDoctor({
-      deps: deps({ loadMachineConfig: async () => ({ defaults: { sandbox: 'seatbelt' } }) }),
-      facts: facts({ platform: 'linux' }),
-    });
-
-    expect(results.find(({ id }) => id === 'sandbox')).toMatchObject({
-      status: 'fail',
-      detail: 'seatbelt runs only on macOS, and this is linux',
-    });
   });
 
   it('fails a check that hangs, and only warns for an optional one', async () => {

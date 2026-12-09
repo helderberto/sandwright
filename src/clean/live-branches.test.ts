@@ -14,7 +14,7 @@ const record = (overrides: Partial<RunRecord>): RunRecord => ({
   brief: '',
   agent: 'claude-code',
   model: 'm',
-  sandbox: 'bwrap',
+  sandbox: 'sandwright',
   maxIterations: 10,
   issue: null,
   status: 'running',

@@ -5,6 +5,8 @@ import {
   RUN_FILE_VERSION,
   RUN_ORIGINS,
   RUN_STATUS,
+  REMOVED_SANDBOXES,
+  SANDBOX,
   SANDBOXES,
   type AgentName,
   type IssueRef,
@@ -30,7 +32,8 @@ import { isPhase, parseTimeline } from './parse-timeline.ts';
 import { parseWait } from './parse-wait.ts';
 
 const STATUSES: readonly unknown[] = Object.values(RUN_STATUS);
-const SANDBOX_NAMES: readonly unknown[] = SANDBOXES;
+// A record from before the Seatbelt and Bubblewrap sandboxes went names one of them: it ran in the sandbox sandwright has.
+const SANDBOX_NAMES: readonly unknown[] = [...SANDBOXES, ...REMOVED_SANDBOXES];
 const PASS_REASONS: readonly unknown[] = Object.values(PASS_REASON);
 const PASS_ENDS: readonly unknown[] = Object.values(PASS_END);
 const ORIGINS: readonly unknown[] = RUN_ORIGINS;
@@ -142,7 +145,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     brief: record.brief,
     agent: isAgent(value.agent) ? value.agent : null,
     model: record.model,
-    sandbox: record.sandbox,
+    sandbox: SANDBOX.sandwright,
     maxIterations: record.maxIterations,
     issue,
     status: record.status,

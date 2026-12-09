@@ -24,7 +24,7 @@ const job = ({ number, areas }: { number: number; areas: readonly string[] }) =>
     checks: [],
     copyToWorktree: [],
     env: {},
-    sandbox: 'bwrap',
+    sandbox: 'sandwright',
     promptArgs: {},
     issue: { number, title: `Issue ${number}`, areas },
     pull: null,

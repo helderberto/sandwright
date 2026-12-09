@@ -59,7 +59,7 @@ Run options:
   --agent <name>       claude-code or codex (default: claude-code)
   --review-agent <name> The agent that reviews: claude-code or codex (default: the run's agent)
   --model <id>       The agent's model (default: claude-opus-5-5 for claude-code)
-  --sandbox <name>     seatbelt or bwrap (default: seatbelt on macOS, bwrap elsewhere)
+  --sandbox <name>     sandwright, its own and only sandbox
   --no-keep-awake      Let the machine sleep while the batch runs (default: kept awake)
   --merge              Merge runs that finish and pass their checks: issue runs on GitHub,
                        brief runs into the branch the repo has checked out (default: on)

@@ -47,14 +47,25 @@ describe('parseMachineConfig', () => {
   });
 
   it('reads the sandbox to use', () => {
-    expect(parseMachineConfig({ sandbox: 'bwrap' })).toEqual({ defaults: { sandbox: 'bwrap' } });
+    expect(parseMachineConfig({ sandbox: 'sandwright' })).toEqual({
+      defaults: { sandbox: 'sandwright' },
+    });
   });
 
   it('rejects a sandbox it does not know', () => {
     expect(() => parseMachineConfig({ sandbox: 'docker' })).toThrow(
-      'config.json: sandbox must be one of seatbelt, bwrap, sandwright',
+      'config.json: sandbox must be sandwright, its own and only sandbox',
     );
   });
+
+  it.each(['seatbelt', 'bwrap', 'sandcastle'])(
+    'tells a config that still names the removed sandbox %s to drop it',
+    (name) => {
+      expect(() => parseMachineConfig({ sandbox: name })).toThrow(
+        `config.json: sandbox "${name}" is a removed sandbox: delete the setting, since sandwright's own sandbox is the only one`,
+      );
+    },
+  );
 
   it('reads a budget of "none" as no time limit', () => {
     expect(parseMachineConfig({ defaults: { budget: 'none' } })).toEqual({

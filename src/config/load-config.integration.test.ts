@@ -117,9 +117,9 @@ describe('loadConfig', () => {
 describe('loadMachineConfig', () => {
   it('reads the machine file alone', async ({ tempDir: dir }) => {
     const path = join(dir, 'config.json');
-    await writeFile(path, JSON.stringify({ sandbox: 'bwrap' }));
+    await writeFile(path, JSON.stringify({ sandbox: 'sandwright' }));
 
-    await expect(loadMachineConfig(path)).resolves.toEqual({ defaults: { sandbox: 'bwrap' } });
+    await expect(loadMachineConfig(path)).resolves.toEqual({ defaults: { sandbox: 'sandwright' } });
   });
 });
 

@@ -24,7 +24,7 @@ const record = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   brief: '/home/me/app/.sandwright/briefs/fix-login.md',
   agent: 'claude-code',
   model: 'claude-opus-5-5',
-  sandbox: 'bwrap',
+  sandbox: 'sandwright',
   maxIterations: 10,
   issue: null,
   status: 'running',

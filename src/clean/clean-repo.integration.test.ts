@@ -55,7 +55,7 @@ const leftovers = async (tempDir: string) => {
           brief: 'b.md',
           agent: 'claude-code',
           model: 'm',
-          sandbox: 'bwrap',
+          sandbox: 'sandwright',
           maxIterations: 1,
           issue: null,
           logPath: join(tempDir, 'live.log'),

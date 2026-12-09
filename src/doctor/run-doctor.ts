@@ -1,12 +1,12 @@
 import { join } from 'node:path';
-import { PROJECT_ENV_FILE, sandboxFor } from '#/config';
+import { PROJECT_ENV_FILE } from '#/config';
 import { AGENT } from '#/shared';
 import { checkClaude } from './check-claude.ts';
 import { checkCodex } from './check-codex.ts';
 import { checkDashboard } from './check-dashboard.ts';
 import { checkGh } from './check-gh.ts';
 import { checkLeftoverWorktrees } from './check-leftover-worktrees.ts';
-import { limitsSpecs } from './limits-specs.ts';
+import { checkLimits } from './check-limits.ts';
 import { checkLinger } from './check-linger.ts';
 import { checkLogin } from './check-login.ts';
 import { checkLoad } from './check-load.ts';
@@ -17,7 +17,7 @@ import { checkRemote } from './check-remote.ts';
 import { checkProject } from './check-project.ts';
 import { agentOf } from './agent-of.ts';
 import { reviewerSpecs } from './reviewer-specs.ts';
-import { checkSandbox } from './check-sandbox.ts';
+import { checkOwnSandbox } from './check-own-sandbox.ts';
 import { checkService } from './check-service.ts';
 import { checkStateDirs } from './check-state-dirs.ts';
 import { checkUsage } from './check-usage.ts';
@@ -44,7 +44,6 @@ const specsFor = async ({
   const { paths, repo } = facts;
   const machine = await loadMachine({ path: paths.configFile, ...deps });
   const { agent, defaults } = await agentOf({ deps, repo, machine });
-  const sandbox = machine.config?.defaults.sandbox ?? sandboxFor(facts.platform);
   const home = paths.home;
   return [
     {
@@ -57,9 +56,14 @@ const specsFor = async ({
       id: 'sandbox',
       label: 'Sandbox',
       optional: false,
-      run: () => checkSandbox({ sandbox, platform: facts.platform, ...deps }),
+      run: () => checkOwnSandbox({ platform: facts.platform, exec: deps.exec }),
     },
-    ...limitsSpecs({ sandbox, deps, facts }),
+    {
+      id: 'limits',
+      label: 'Run limits',
+      optional: true,
+      run: () => checkLimits({ ...deps, platform: facts.platform, uid: facts.uid }),
+    },
     { id: 'user', label: 'User', optional: false, run: async () => checkUser({ uid: facts.uid }) },
     ...(agent.name === AGENT.claudeCode
       ? [{ id: 'claude', label: 'Claude Code', optional: false, run: () => checkClaude(deps) }]

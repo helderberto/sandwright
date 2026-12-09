@@ -94,18 +94,6 @@ describe('parseRunArgs', () => {
     });
   });
 
-  it('reads the sandbox to use', () => {
-    expect(parseRunArgs({ argv: ['--sandbox', 'bwrap'], cwd: '/w' }).overrides).toEqual({
-      sandbox: 'bwrap',
-    });
-  });
-
-  it('rejects a sandbox it does not know, listing the ones it does', () => {
-    expect(() => parseRunArgs({ argv: ['--sandbox', 'docker'], cwd: '/w' })).toThrow(
-      '--sandbox must be one of seatbelt, bwrap, sandwright',
-    );
-  });
-
   it('reads --no-keep-awake, which takes no value', () => {
     expect(parseRunArgs({ argv: ['--no-keep-awake', 'a.md'], cwd: '/w' })).toMatchObject({
       keepAwake: false,

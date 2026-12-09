@@ -1,5 +1,5 @@
 import { DURATION_UNITS } from './constants.ts';
-import { AGENTS, SANDBOXES, type AgentName, type SandboxKind } from '#/shared';
+import { AGENTS, REMOVED_SANDBOXES, SANDBOXES, type AgentName, type SandboxKind } from '#/shared';
 
 export const parseDuration = (text: string) => {
   const match = text.match(/^(\d+)([hms])$/);
@@ -15,8 +15,13 @@ const isSandbox = (value: unknown): value is SandboxKind =>
   SANDBOXES.some((sandbox) => sandbox === value);
 
 export const parseSandbox = ({ label, value }: { label: string; value: unknown }): SandboxKind => {
+  if (REMOVED_SANDBOXES.some((removed) => removed === value)) {
+    throw new Error(
+      `${label} "${String(value)}" is a removed sandbox: delete the setting, since sandwright's own sandbox is the only one`,
+    );
+  }
   if (!isSandbox(value)) {
-    throw new Error(`${label} must be one of ${SANDBOXES.join(', ')}`);
+    throw new Error(`${label} must be ${SANDBOXES.join(', ')}, its own and only sandbox`);
   }
   return value;
 };

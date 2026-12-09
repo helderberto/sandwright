@@ -29,7 +29,7 @@ const job = (name: string) =>
     checks: [],
     copyToWorktree: [],
     env: {},
-    sandbox: 'bwrap',
+    sandbox: 'sandwright',
     promptArgs: {},
     issue: null,
     pull: null,

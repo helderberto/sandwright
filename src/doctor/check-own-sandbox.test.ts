@@ -56,13 +56,13 @@ describe('checkOwnSandbox', () => {
     expect(result.fix).toMatch(/apparmor_restrict_unprivileged_userns/);
   });
 
-  it('fails off Linux and macOS, pointing at the sandbox that runs there', async () => {
+  it('fails off Linux and macOS, naming the platforms that run it', async () => {
     const result = await checkOwnSandbox({ platform: 'win32', exec: execBy({}) });
 
     expect(result).toMatchObject({
       status: 'fail',
       detail: 'the sandwright sandbox runs only on Linux and macOS, and this is win32',
-      fix: 'set "sandbox": "bwrap" in ~/.config/sandwright/config.json',
+      fix: 'run sandwright on Linux or macOS',
     });
   });
 

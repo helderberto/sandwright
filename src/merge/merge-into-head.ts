@@ -13,7 +13,7 @@ const currentBranch = async (git: Exec) => {
 };
 
 // Merges a finished brief run into the branch the repo has checked out, on this machine only,
-// like Sandcastle's merge-to-head. A conflict is aborted, so the repo is left as it was.
+// A conflict is aborted, so the repo is left as it was.
 export const mergeIntoHead = async ({
   git,
   run,

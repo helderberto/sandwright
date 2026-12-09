@@ -8,7 +8,7 @@ import { keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
 import { queueSaver } from '#/queue';
 import { batchRunIdsSync, createSaveRecord, pruneRunRecords, readRunRecord } from '#/run-state';
-import { createSandcastleAsker, createSandcastleUpdater } from '#/runners';
+import { createJobAsker, createJobUpdater } from '#/runners';
 import { awakeSetup } from './awake-setup.ts';
 import { agentPause, enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
@@ -59,12 +59,12 @@ export const runBatch = async ({
   });
   const runner = makeRunner({ secrets, machine: config.machine, tools, plan });
   const stamp = batchStamp(new Date());
-  enterSandboxEnv(plan);
+  enterSandboxEnv();
   const controller = new AbortController();
   process.once('SIGINT', () => controller.abort(new Error('Stopped with Ctrl-C')));
   if (cli.triage) {
     await triagePass({
-      setup: { plan, paths, asker: createSandcastleAsker(secrets), signal: controller.signal },
+      setup: { plan, paths, asker: createJobAsker(secrets), signal: controller.signal },
       tools: { ...tools, log: console.log },
       options: {
         trustedAuthors: config.project.triage.trustedAuthors,
@@ -147,7 +147,7 @@ export const runBatch = async ({
   const awake = awakeSetup({ cli: cli.keepAwake, machine: config.machine.keepAwake });
   const context = {
     runner: catchingUp({ runner, stale }),
-    updater: createSandcastleUpdater(secrets),
+    updater: createJobUpdater(secrets),
     ...runs,
     save,
     controlDir: MACHINE_PATHS.controlDir,

@@ -89,7 +89,7 @@ export const checkOwnSandbox = ({
       id: ID,
       label: LABEL,
       detail: `the sandwright sandbox runs only on Linux and macOS, and this is ${platform}`,
-      fix: 'set "sandbox": "bwrap" in ~/.config/sandwright/config.json',
+      fix: 'run sandwright on Linux or macOS',
     }),
   );
 };

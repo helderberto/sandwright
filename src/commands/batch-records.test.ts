@@ -8,7 +8,7 @@ const job = (name: string) => ({
   brief: `/home/me/app/.sandwright/briefs/${name}.md`,
   agent: 'claude-code' as const,
   model: 'claude-opus-5-5',
-  sandbox: 'bwrap' as const,
+  sandbox: 'sandwright' as const,
   maxIterations: 10,
   issue: null,
   pull: null,
