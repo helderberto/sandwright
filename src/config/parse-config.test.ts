@@ -106,6 +106,19 @@ describe('parseMachineConfig', () => {
     expect(parseMachineConfig({ maxAgents: 3 })).toEqual({ maxAgents: 3, defaults: {} });
   });
 
+  it('reads the machine name', () => {
+    expect(parseMachineConfig({ machineName: 'laptop' })).toEqual({
+      machineName: 'laptop',
+      defaults: {},
+    });
+  });
+
+  it('rejects an empty machine name', () => {
+    expect(() => parseMachineConfig({ machineName: '' })).toThrow(
+      'config.json: machineName must be a non-empty string',
+    );
+  });
+
   it.each([0, -1, 1.5, '2'])('rejects a maxAgents of %s', (maxAgents) => {
     expect(() => parseMachineConfig({ maxAgents })).toThrow(
       'config.json: maxAgents must be a whole number of 1 or more',

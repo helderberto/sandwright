@@ -8,8 +8,8 @@ Each setting lives in one place, chosen by whose it is:
 
 | File | Committed | Holds |
 |---|---|---|
-| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `copyToWorktree`, `env`, run `defaults` and `triage` |
-| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch and your run `defaults` |
+| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `copyToWorktree`, `env`, run `defaults` and `triage` |
+| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `machineName`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch and your run `defaults` |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex (or its plan login, below), and `GH_TOKEN` only for briefs that call `gh` themselves |
 
@@ -18,6 +18,8 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 ## What each setting does
 
 `defaults` takes `agent` (`claude-code` or `codex`: see [Choose the agent](#choose-the-agent)), `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewModel`, the [reviewer](./check-and-merge.md#review)'s model, and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
+
+`machineName` names the machine in the dashboard's header, such as `"machineName": "laptop"`. Left out, it shows the hostname. Only the machine file may set it.
 
 `maxAgents` caps how many agents run at once across every `sandwright run` on the machine, such as `"maxAgents": 3`. It must be a whole number of 1 or more, and only the machine file may set it. Left out, nothing caps the total. `sandwright doctor` shows the cap when one is set.
 
@@ -41,6 +43,8 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 `checks` lists the commands a run must pass before it counts as done. Left out, they're the project's `typecheck` and `test` scripts: see [Check and merge](./check-and-merge.md).
 
 `testFiles` and `testCommand` set how a run's [new tests must fail without its change](./check-and-merge.md#new-tests-must-fail-first). `testFiles` lists globs for test files, by default `**/*.test.*`, `**/*.spec.*`, `**/*_test.*` and `**/test_*.*`. `testCommand` runs one of them, given as `{files}`, such as `"node --test {files}"`. Left out, it's the project's test script, such as `npm run test -- {files}`. `"failFirst": false` turns the step off.
+
+`holdPaths` lists paths where a run with [criteria only a person can check](./tasks.md#criteria-only-a-person-can-check) opens its pull request as a draft, such as `["src/auth", "migrations"]`. Left out, none.
 
 `checkGuard` lists more paths or globs that define the checks, such as `["scripts/check/**"]`. Agents may not change them, like the check config and the tool configs sandwright finds itself: see [Guarded checks](./check-and-merge.md#guarded-checks).
 

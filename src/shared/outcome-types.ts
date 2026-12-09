@@ -25,4 +25,6 @@ export interface Outcome {
   readonly flaky?: readonly FlakyTest[];
   // What the agent said it needs to finish, when it stopped as blocked. Agent text: untrusted.
   readonly blocked?: string;
+  // Criteria only a person can check. The run still finishes done; a follow-up issue lists them.
+  readonly needsYou?: readonly string[];
 }

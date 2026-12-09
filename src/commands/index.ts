@@ -5,6 +5,7 @@ export { continueCommand } from './continue-command.ts';
 export { COMMAND, HELP_ARGS, USAGE } from './constants.ts';
 export { dashboardCommand } from './dashboard-command.ts';
 export { discardCommand } from './discard-command.ts';
+export { revertCommand } from './revert-command.ts';
 export { doctorCommand } from './doctor-command.ts';
 export { initCommand } from './init-command.ts';
 export { labelsCommand } from './labels-command.ts';

@@ -11,6 +11,9 @@ import { cn } from '@/lib/utils';
 
 import { AddProject } from './add-project';
 import { BatchQueues } from './batch-queues';
+import { timeZoneFor } from '@/lib/display';
+
+import { useDisplay } from './display-context';
 import { MachineStrip } from './machine-strip';
 import type { RailActions } from './project-actions';
 import { ProjectCard, RAIL_LINK } from './project-card';
@@ -99,7 +102,7 @@ export const ProjectSidebar = ({
   writers,
   value,
   now,
-  timeZone,
+  timeZone: zone,
   onView,
 }: {
   readonly runs: readonly RunRecord[];
@@ -110,6 +113,8 @@ export const ProjectSidebar = ({
   readonly timeZone?: string;
   readonly onView: (change: Partial<ViewState>) => void;
 }) => {
+  const { utc } = useDisplay();
+  const timeZone = zone ?? timeZoneFor(utc);
   const projects = projectsFrom({
     runs,
     now,

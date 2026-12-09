@@ -14,6 +14,7 @@ export const COMMAND = {
   retry: 'retry',
   continue: 'continue',
   discard: 'discard',
+  revert: 'revert',
   resolve: 'resolve',
   unresolve: 'unresolve',
   resume: 'resume',
@@ -57,6 +58,7 @@ Usage:
   sandwright retry <run-id>        Run the same task again, on a fresh branch
   sandwright continue <run-id>     Run the task again on the same branch, where the agent stopped
   sandwright discard <run-id>      Delete a run's local branch and record (a plan, until --yes)
+  sandwright revert <run-id>       Open a pull request that reverts a merged run's squash commit
   sandwright resolve <run-id...>   Mark runs handled: they leave Needs attention, keeping everything
                                    (--batch <batch-id>, --failed-before <time>, --reason "<text>")
   sandwright unresolve <run-id>    Undo resolve: the run needs attention again
@@ -223,12 +225,4 @@ export const MACHINE_PATHS = {
   pairingFile: join(home, '.local', 'state', 'sandwright', 'pairing.json'),
 } as const;
 
-// A run the budget catches mid-pass may finish it for this long, then stops and keeps its branch.
-export const BUDGET_GRACE_MS = 15 * 60 * 1000;
-
-// How often --watch checks GitHub for ready issues, without --poll.
-export const DEFAULT_POLL_MS = 5 * 60 * 1000;
-
-// Seatbelt puts each sandbox's temp dir under the host's. macOS caps socket paths at 104 characters,
-// and the default /var/folders path pushes tools like tsx past it.
-export const SEATBELT_TMPDIR = '/private/tmp';
+export { BUDGET_GRACE_MS, DEFAULT_POLL_MS, SEATBELT_TMPDIR } from './timing-constants.ts';

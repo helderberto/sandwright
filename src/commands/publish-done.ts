@@ -30,12 +30,14 @@ export const publishDone = async (
     secrets,
     labels,
     save,
+    holdPaths,
   }: {
     gh: Exec;
     git: Exec;
     secrets: readonly string[];
     labels: LabelNames;
     save: SaveRecord;
+    holdPaths?: readonly string[];
   },
 ) => {
   const found = record.issue === null ? null : await existingPull({ gh, branch: record.branch });
@@ -54,6 +56,7 @@ export const publishDone = async (
           completed: true,
           reviews: record.reviews,
           ...(record.proposal === null ? {} : { proposal: record.proposal }),
+          ...(record.needsYou.length === 0 ? {} : { needsYou: record.needsYou }),
         },
       },
     ],
@@ -61,6 +64,7 @@ export const publishDone = async (
     secrets,
     labels,
     merge,
+    ...(holdPaths === undefined ? {} : { holdPaths }),
   });
   await save(publishedRecord({ record, pr: report?.pr }));
   if (report?.pr instanceof Error) {

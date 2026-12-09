@@ -231,6 +231,30 @@ An issue that fails only because a person must do part of it is `hitl` (human in
 
 Agents may not change `.github/`, `CHANGELOG.md` or `eslint-suppressions.json`. Label an issue whose acceptance criteria need a change there `hitl`, or split that part into its own issue for a person. Otherwise its run can only [propose the change](./check-and-merge.md#proposals-for-guarded-paths), for a person to apply.
 
+### Criteria only a person can check
+
+Some criteria need a person: run it on a real Mac, grant a permission, look at a notification. They never block a run. Triage suggests an automated form for each one, as a comment on the issue: a CI job on a macOS runner, a Playwright check with a screenshot, or a test against a recorded fixture. Only a criterion with no automated form stays person-only, with a reason.
+
+A run whose only open criteria are person-only finishes everything else, passes its checks and review, and merges. Its agent lists them in a `<needs-you>` block, and sandwright records them on the run. The run is `done`, not `blocked`.
+
+```mermaid
+flowchart TB
+    t[triage] --> a{automated form?}
+    a -- yes --> p[proposed on the issue]
+    a -- no --> o[person-only, with a reason]
+    o --> r[run finishes: checks and review pass]
+    r --> h{touches a holdPaths path?}
+    h -- no --> m[merge, issue closes]
+    m --> f[follow-up issue labelled hitl:<br/>checklist, PR and issue linked]
+    h -- yes --> d[draft PR with the checklist,<br/>issue stays open]
+    f --> y{a check fails?}
+    y -- yes --> x[you comment what failed,<br/>or run sandwright revert]
+```
+
+The follow-up issue is made on your machine with your `gh` login, like every other write to GitHub. If a check fails, `sandwright revert <run-id>` opens a pull request that reverts the run's squash commit.
+
+List risky paths in `holdPaths` in `.sandwright/config.json`, such as `["src/auth", "migrations"]`. A run that touches one and has person-only criteria opens its pull request as a draft with the checklist, and the issue stays open. Everything else merges.
+
 ### Let an agent triage
 
 `sandwright triage` labels issues for you. It reads every open issue without `agent-ready` or `hitl` whose title doesn't start with `Spec`, and an agent in the sandbox judges each one against the rules above:

@@ -1,5 +1,8 @@
 import { shortRunId } from '#/shared';
 
+import { DisplayContext } from '@/components/display-context';
+import { DEFAULT_DISPLAY } from '@/lib/display';
+
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { Landing } from '@/lib/landing';
 import type { RunRecord } from '@/lib/types';
@@ -12,19 +15,21 @@ const now = Date.parse('2026-01-10T10:15:00.000Z');
 
 const renderRow = (run: RunRecord, landing: Landing | null = null) =>
   render(
-    <TooltipProvider>
-      <ul>
-        <RunRow
-          run={run}
-          landing={landing}
-          now={now}
-          last={false}
-          selected={false}
-          showModel
-          onOpen={() => {}}
-        />
-      </ul>
-    </TooltipProvider>,
+    <DisplayContext value={{ ...DEFAULT_DISPLAY, utc: true }}>
+      <TooltipProvider>
+        <ul>
+          <RunRow
+            run={run}
+            landing={landing}
+            now={now}
+            last={false}
+            selected={false}
+            showModel
+            onOpen={() => {}}
+          />
+        </ul>
+      </TooltipProvider>
+    </DisplayContext>,
   );
 
 describe('RunRow', () => {
@@ -187,5 +192,27 @@ describe('RunRow', () => {
 
     const links = screen.getAllByRole('link', { name: 'PR #84 merged' });
     expect(links.map((link) => link.textContent)).toEqual(['#84 merged', '#84 merged']);
+  });
+
+  it('shows when it started, relative and exact, and how long it took', () => {
+    renderRow(
+      makeRun({
+        status: 'done',
+        startedAt: '2026-01-10T10:00:00.000Z',
+        finishedAt: '2026-01-10T10:05:30.000Z',
+      }),
+    );
+
+    expect(screen.getAllByText('15m ago').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Jan 10, 10:00:00').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('5m 30s').length).toBeGreaterThan(0);
+  });
+
+  it('shows a running run duration up to now', () => {
+    renderRow(
+      makeRun({ status: 'running', startedAt: '2026-01-10T10:10:00.000Z', finishedAt: null }),
+    );
+
+    expect(screen.getAllByText('5m 00s').length).toBeGreaterThan(0);
   });
 });

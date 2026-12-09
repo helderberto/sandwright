@@ -28,6 +28,7 @@ import { publishApproved } from './publish-approved.ts';
 const readMachine = async () => {
   const config = await loadMachineConfig(MACHINE_PATHS.configFile).catch(() => null);
   return machineState({
+    machineName: config?.machineName ?? hostname(),
     maxAgents: config?.maxAgents ?? null,
     defaults: config?.defaults ?? {},
     batches: await readBatches(MACHINE_PATHS.batchesDir),

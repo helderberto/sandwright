@@ -29,6 +29,8 @@ export interface BatchQueue {
 
 // Mirrors /api/machine: the agent cap, the machine's run defaults, the live watches, plan usage and queues.
 export interface MachinePayload {
+  // Absent from a server that doesn't name its machine.
+  readonly machineName?: string;
   readonly maxAgents: number | null;
   readonly defaults: Partial<RunDefaults>;
   readonly watches: readonly MachineWatch[];

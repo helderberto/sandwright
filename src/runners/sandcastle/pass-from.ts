@@ -1,5 +1,6 @@
 import { BLOCKED_SIGNAL, COMPLETE_SIGNAL, parseBlocked } from './parse-blocked.ts';
 import { parseReplies } from './parse-replies.ts';
+import { parseNeedsYou } from './parse-needs-you.ts';
 import { parseProposal } from './parse-proposal.ts';
 import { lastContextSize, sumUsage } from './sum-usage.ts';
 import type { Pass } from './types.ts';
@@ -35,6 +36,7 @@ const passOf = (result: PassResult): Pass => {
     usage: sumUsage(result.iterations),
     proposal: parseProposal(result.stdout),
     blocked: result.completionSignal === BLOCKED_SIGNAL ? parseBlocked(result.stdout) : null,
+    needsYou: parseNeedsYou(result.stdout),
     contextSize: lastContextSize(result.iterations),
     ...(sessionId === undefined ? {} : { sessionId }),
   };

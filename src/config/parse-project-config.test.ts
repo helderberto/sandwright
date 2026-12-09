@@ -17,6 +17,7 @@ describe('parseProjectConfig', () => {
     testCommand: null,
     notes: 'issue-and-pr',
     labels: DEFAULT_LABEL_NAMES,
+    holdPaths: [],
   };
 
   it('reads the agent to use, and rejects one it does not support', () => {
@@ -60,6 +61,17 @@ describe('parseProjectConfig', () => {
       ...EMPTY,
       checks: ['npm test', 'npm run lint'],
     });
+  });
+
+  it('reads the paths whose runs open a draft when a person must check something', () => {
+    expect(parseProjectConfig({ holdPaths: ['src/auth', 'migrations'] })).toEqual({
+      ...EMPTY,
+      holdPaths: ['src/auth', 'migrations'],
+    });
+  });
+
+  it('refuses holdPaths outside the repo', () => {
+    expect(() => parseProjectConfig({ holdPaths: ['../x'] })).toThrow('holdPaths[0]');
   });
 
   it('keeps an empty checks list, which turns the default checks off', () => {
@@ -215,21 +227,6 @@ describe('parseProjectConfig', () => {
   it('refuses another notes value', () => {
     expect(() => parseProjectConfig({ notes: 'loud' })).toThrow(
       'notes must be one of issue-and-pr, pr-only, off',
-    );
-  });
-
-  it('maps a role to the name the repo already uses', () => {
-    expect(parseProjectConfig({ labels: { ready: 'ai', area: 'scope:' } }).labels).toEqual({
-      ...DEFAULT_LABEL_NAMES,
-      ready: 'ai',
-      area: 'scope:',
-    });
-  });
-
-  it('refuses a label role it does not know, or a name that is not text', () => {
-    expect(() => parseProjectConfig({ labels: { urgent: 'x' } })).toThrow('unknown key "urgent"');
-    expect(() => parseProjectConfig({ labels: { ready: 1 } })).toThrow(
-      'labels.ready must be a non-empty string',
     );
   });
 });

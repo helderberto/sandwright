@@ -63,6 +63,12 @@ describe('checksPrompt', () => {
     expect(text).toContain('Build a fake secret in tests from parts');
   });
 
+  it('says to list criteria only a person can check in <needs-you>, and still finish', () => {
+    expect(text).toContain('## Criteria only a person can check');
+    expect(text).toContain('`<needs-you>`');
+    expect(text).toContain('then print the completion signal');
+  });
+
   it('says when to print <blocked>, with what it needs, and when not to', () => {
     expect(text).toContain('## If you are blocked');
     expect(text).toContain('print `<blocked>` followed by one or two sentences');

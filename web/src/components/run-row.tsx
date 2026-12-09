@@ -18,18 +18,19 @@ import { LandingNote, PrLanding } from './pr-landing';
 import { ResolvedBadge, ResolvedReason } from './resolved-badge';
 import { RunProgress } from './run-progress';
 import { RunQuickActions } from './run-quick-actions';
+import { RunStarted } from './run-started';
 import { RunTime } from './run-time';
 import { EarlierTries, SupersededBadge } from './run-tries';
 import { STATUS_STYLES } from './status';
 import { StatusBadge } from './status-badge';
 
-// Run | Status | Model | Time | Commits | PR | (room for a future actions menu)
+// Run | Status | Model | Started | Duration | Commits | PR | (room for a future actions menu)
 export const rowGrid = (showModel: boolean): string =>
   cn(
     'lg:grid lg:items-start lg:gap-x-4',
     showModel
-      ? 'lg:grid-cols-[minmax(0,1fr)_8rem_9.5rem_5.5rem_4.5rem_7.5rem_2rem]'
-      : 'lg:grid-cols-[minmax(0,1fr)_8rem_5.5rem_4.5rem_7.5rem_2rem]',
+      ? 'lg:grid-cols-[minmax(0,1fr)_8rem_9.5rem_7rem_5.5rem_4.5rem_7.5rem_2rem]'
+      : 'lg:grid-cols-[minmax(0,1fr)_8rem_7rem_5.5rem_4.5rem_7.5rem_2rem]',
   );
 
 const PrColumn = ({ landing }: { readonly landing: Landing | null }) =>
@@ -177,6 +178,9 @@ export const RunRow = ({
             {agentModel(run)}
           </span>
         ) : null}
+        <span className="hidden pt-0.5 text-sm tabular-nums lg:block">
+          <RunStarted run={run} now={now} />
+        </span>
         <span className="hidden pt-0.5 text-right text-sm tabular-nums lg:block">
           <RunTime run={run} now={now} />
         </span>

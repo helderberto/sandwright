@@ -31,6 +31,7 @@ describe('loadConfig', () => {
         testCommand: null,
         notes: 'issue-and-pr',
         labels: DEFAULT_LABEL_NAMES,
+        holdPaths: [],
       },
     });
   });
@@ -53,6 +54,7 @@ describe('loadConfig', () => {
         testCommand: null,
         notes: 'issue-and-pr',
         labels: DEFAULT_LABEL_NAMES,
+        holdPaths: [],
       },
     });
   });

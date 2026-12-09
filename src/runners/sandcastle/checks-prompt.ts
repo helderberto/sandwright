@@ -1,4 +1,5 @@
 import { BLOCKED_SIGNAL } from './parse-blocked.ts';
+import { NEEDS_YOU_TAG } from './parse-needs-you.ts';
 
 // How much of a failed check's output the agent's next pass gets.
 const OUTPUT_LINES = 120;
@@ -62,6 +63,14 @@ export const checksPrompt = ({ task, checks }: { task: string; checks: readonly 
     'Never wait on a background command without printing progress.',
     '',
     `Build a fake secret in tests from parts, such as ${FAKE_SECRET}. Never write it whole.`,
+    '',
+    '## Criteria only a person can check',
+    '',
+    'Some acceptance criteria need a person, such as running on a real Mac or granting a permission.',
+    "Don't block on them. Finish and check everything else, list each of those criteria",
+    `one per line as \`- criterion\` between \`<${NEEDS_YOU_TAG}>\` and \`</${NEEDS_YOU_TAG}>\`,`,
+    'then print the completion signal. The run merges, and a follow-up issue holds your list.',
+    'List only what you cannot check in this sandbox, even by a test or a recorded fixture.',
     '',
     '## If you are blocked',
     '',

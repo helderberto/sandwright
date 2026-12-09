@@ -107,9 +107,9 @@ describe('runDoctor', () => {
     });
   });
 
-  it('warns when the agents times the workers exceed the cores', async () => {
+  it('warns when the check slots times the workers exceed the cores', async () => {
     const results = await runDoctor({
-      deps: deps({ loadMachineConfig: async () => ({ defaults: {}, maxAgents: 4 }) }),
+      deps: deps({ loadMachineConfig: async () => ({ defaults: {}, checkWorkers: 100 }) }),
       facts: facts(),
     });
 

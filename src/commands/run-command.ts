@@ -16,7 +16,7 @@ import { batchRecords, readBase } from './batch-records.ts';
 import { batchSummary } from './batch-summary.ts';
 import { carriedJobs } from './earlier-for.ts';
 import { failedCount } from './failed-count.ts';
-import { hostTools } from './host-tools.ts';
+import { hostTools, landingFor } from './host-tools.ts';
 import { makeRunner } from './make-runner.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
@@ -151,7 +151,7 @@ export const runBatch = async ({
     ...runs,
     save,
     controlDir: MACHINE_PATHS.controlDir,
-    landing: { tools, secrets: Object.values(secrets), labels, merge: plan.merge },
+    landing: landingFor({ tools, secrets, merge: plan.merge, project: config.project }),
     slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
     landed: batch.landed,
     notes: createNotes({

@@ -6,6 +6,7 @@ import {
   continueCommand,
   dashboardCommand,
   discardCommand,
+  revertCommand,
   doctorCommand,
   HELP_ARGS,
   initCommand,
@@ -75,6 +76,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.discard) {
     return discardCommand(rest);
+  }
+  if (command === COMMAND.revert) {
+    return revertCommand(rest);
   }
   if (command === COMMAND.resolve) {
     return resolveCommand(rest);

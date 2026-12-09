@@ -81,6 +81,7 @@ export const NO_MACHINE: MachinePayload = {
 export const fetchMachine = async (signal: AbortSignal): Promise<MachinePayload> => {
   const body = await getJson<Partial<MachinePayload>>(MACHINE_URL, signal);
   return {
+    ...(typeof body.machineName === 'string' ? { machineName: body.machineName } : {}),
     maxAgents: typeof body.maxAgents === 'number' ? body.maxAgents : NO_MACHINE.maxAgents,
     defaults:
       typeof body.defaults === 'object' && body.defaults !== null

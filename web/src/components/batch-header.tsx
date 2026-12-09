@@ -6,7 +6,7 @@ import { COST_LABEL, formatCost, totalCost } from '#/shared';
 import { Button } from '@/components/ui/button';
 import { batchBudget, batchMode, batchOutcome, batchProgress, watchLine } from '@/lib/batch-header';
 import { formatBatchStart } from '@/lib/batch-start';
-import { formatTime } from '@/lib/display';
+import { formatTime, timeZoneFor } from '@/lib/display';
 import { waitingToLand } from '@/lib/landing';
 import type { ActOnRun } from '@/lib/run-actions';
 import { isActive, repoName, type Batch } from '#/run-view';
@@ -123,7 +123,8 @@ export const BatchHeader = ({
   queues,
   onAct,
 }: BatchHeaderProps) => {
-  const { times } = useDisplay();
+  const { times, utc } = useDisplay();
+  const timeZone = timeZoneFor(utc);
   const live = watch !== null || batch.runs.some((run) => isActive(run.status));
   return (
     <h2 className="flex min-h-9 items-center text-sm">
@@ -131,11 +132,14 @@ export const BatchHeader = ({
       <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5 gap-y-0.5 py-1.5 pl-1">
         <span className="font-semibold">Batch</span>
         <span className="text-xs text-muted-foreground" title={batch.batchId}>
-          {formatBatchStart({ iso: batch.queuedAt, now })}
+          {formatBatchStart({ iso: batch.queuedAt, now, timeZone })}
         </span>
         <span className="text-xs text-muted-foreground">
-          <time dateTime={batch.queuedAt} title={new Date(batch.queuedAt).toLocaleString()}>
-            {formatTime({ iso: batch.queuedAt, now, times })}
+          <time
+            dateTime={batch.queuedAt}
+            title={new Date(batch.queuedAt).toLocaleString([], { timeZone })}
+          >
+            {formatTime({ iso: batch.queuedAt, now, times, utc })}
           </time>
           {' · '}
           {batchSummary(batch.runs)}

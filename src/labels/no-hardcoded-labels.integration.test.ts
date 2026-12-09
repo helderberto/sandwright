@@ -8,6 +8,7 @@ const SRC = fileURLToPath(new URL('..', import.meta.url));
 const isSource = (file: string) =>
   file.endsWith('.ts') &&
   !file.endsWith('.test.ts') &&
+  !file.endsWith('-support.ts') &&
   !relative(SRC, file).startsWith('labels') &&
   !relative(SRC, file).startsWith('test-support');
 

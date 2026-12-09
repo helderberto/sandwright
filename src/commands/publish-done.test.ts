@@ -130,4 +130,19 @@ describe('publishDone', () => {
     expect(fakes.gh).not.toHaveBeenCalled();
     expect(message).toBe('merged into main');
   });
+
+  it("opens the follow-up issue for the run's criteria only a person can check", async () => {
+    const fakes = tools([]);
+    const checking = { ...done, needsYou: ['Run it on a Mac'] };
+
+    await publishDone(
+      { record: checking, merge: false },
+      { ...fakes, secrets: [], labels: DEFAULT_LABEL_NAMES, save: vi.fn() },
+    );
+
+    const create = fakes.gh.mock.calls.find(
+      ([args]) => args[0] === 'issue' && args[1] === 'create',
+    );
+    expect(create?.[0]).toContain('hitl');
+  });
 });
