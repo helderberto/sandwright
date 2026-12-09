@@ -248,10 +248,10 @@ flowchart TB
     m --> f[follow-up issue labelled hitl:<br/>checklist, PR and issue linked]
     h -- yes --> d[draft PR with the checklist,<br/>issue stays open]
     f --> y{a check fails?}
-    y -- yes --> x[you comment what failed,<br/>or run sandwright revert]
+    y -- yes --> x[you comment fail: or revert:]
 ```
 
-The follow-up issue is made on your machine with your `gh` login, like every other write to GitHub. If a check fails, `sandwright revert <run-id>` opens a pull request that reverts the run's squash commit.
+The follow-up issue is made on your machine with your `gh` login, like every other write to GitHub. If a check fails, comment `fail: <what failed>` for an `agent-ready` fix issue, or `revert:` for a pull request that reverts the run's squash commit, as `sandwright revert <run-id>` does. [Where you come in](./human-in-the-loop.md#criteria-only-you-can-check) has the loop.
 
 List risky paths in `holdPaths` in `.sandwright/config.json`, such as `["src/auth", "migrations"]`. A run that touches one and has person-only criteria opens its pull request as a draft with the checklist, and the issue stays open. Everything else merges.
 
