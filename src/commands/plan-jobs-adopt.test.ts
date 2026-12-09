@@ -3,10 +3,12 @@ import { fakeExec } from '#/test-support';
 import { planJobs } from './plan-jobs.ts';
 import { publishReports } from './publish-reports.ts';
 
+const noCommands = { setup: [], beforeRun: [], afterRun: [], checks: [] };
 const plan = {
   repo: '/w/repo',
   briefs: ['/w/repo/.sandwright/briefs/a.md'],
   maxIterations: 4,
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   budgetMs: null,
   parallel: 2,
@@ -14,8 +16,7 @@ const plan = {
   review: false,
   reviewModel: null,
   failFirst: null,
-  setup: [],
-  checks: [],
+  ...noCommands,
   copyToWorktree: [],
   env: {},
   sandbox: 'seatbelt',

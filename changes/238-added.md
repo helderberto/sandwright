@@ -1,0 +1,1 @@
+Parallel runs no longer share a test database or a port: each run gets `SANDWRIGHT_RUN_ID`, a `SANDWRIGHT_SLOT` and a `SANDWRIGHT_PORT_BASE` in its env, and a project can run `beforeRun` and `afterRun` commands on the host to create and drop what it needs per slot.

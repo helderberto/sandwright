@@ -1,4 +1,5 @@
 import { styleText } from 'node:util';
+import { agentNamed } from '#/agents';
 import { newBatch, trackBatch } from '#/batches';
 import { catchingUp, findStalePulls } from '#/catch-up';
 import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
@@ -17,7 +18,6 @@ import { batchSummary } from './batch-summary.ts';
 import { carriedJobs } from './earlier-for.ts';
 import { failedCount } from './failed-count.ts';
 import { hostTools } from './host-tools.ts';
-import { machineRecords as records } from './machine-records.ts';
 import { makeRunner } from './make-runner.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
@@ -68,7 +68,7 @@ export const runBatch = async ({
   const { jobs, stale } = await planBatch({
     cli: { ...cli, issues: named.numbers },
     deps: {
-      planJobs: (input) => planJobs({ ...input, plan, stamp, paths, ...tools, records }),
+      planJobs: (input) => planJobs({ ...input, plan, stamp, paths, ...tools }),
       findStale: () => findStalePulls(tools),
       checkReplies: checkReplies(tools.gh),
       warn: console.warn,
@@ -162,7 +162,7 @@ export const runBatch = async ({
       secrets: Object.values(secrets),
       warn: console.warn,
     }),
-    pause: agentPause(secrets),
+    pause: agentPause({ agent: agentNamed(plan.agent), secrets }),
   };
   const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
   if (cli.watch) {

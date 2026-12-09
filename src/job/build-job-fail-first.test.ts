@@ -5,6 +5,7 @@ describe('buildJob, the fail-first step', () => {
   const plan = {
     repo: '/w/repo',
     maxIterations: 4,
+    agent: 'claude-code',
     model: 'claude-opus-5-5',
     budgetMs: null,
     parallel: 1,
@@ -13,6 +14,8 @@ describe('buildJob, the fail-first step', () => {
     reviewModel: null,
     briefs: [],
     setup: [],
+    beforeRun: [],
+    afterRun: [],
     checks: [],
     copyToWorktree: [],
     env: {},

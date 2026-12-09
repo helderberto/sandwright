@@ -18,6 +18,8 @@ describe('loadConfig', () => {
       machine: { skillsDir: '/s', defaults: {} },
       project: {
         setup: ['npm ci'],
+        beforeRun: [],
+        afterRun: [],
         checks: [],
         copyToWorktree: [],
         env: {},
@@ -37,6 +39,8 @@ describe('loadConfig', () => {
       machine: { defaults: {} },
       project: {
         setup: [],
+        beforeRun: [],
+        afterRun: [],
         checks: [],
         copyToWorktree: [],
         env: {},

@@ -1,6 +1,6 @@
 import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
 import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
-import type { Job, SandboxKind } from '#/shared';
+import { AGENT, type Job, type SandboxKind } from '#/shared';
 import { SESSION_HOOK_DIR } from '#/session-hook';
 import { STOP_HOOK_DIR } from '#/stop-hook';
 import { agentSettings } from './agent-settings.ts';
@@ -21,6 +21,19 @@ const setupHook = (setup: readonly string[]) => {
   return [{ command: setup.join(' && '), timeoutMs: SETUP_TIMEOUT_MS }];
 };
 
+const isClaude = (job: Job) => job.agent === AGENT.claudeCode;
+
+// The staged home and the skills are Claude Code's: another agent reads the repo's AGENTS.md.
+const claudeHomeHook = (job: Job) =>
+  isClaude(job) ? [{ command: `cp -R '${job.claudeHome}/.' "$HOME/"` }] : [];
+
+const claudeMounts = (job: Job) => {
+  if (!isClaude(job)) {
+    return [];
+  }
+  return [...(job.skillsDir === null ? [] : [job.skillsDir]), job.claudeHome];
+};
+
 const readonlyMount = (path: string) => ({ hostPath: path, sandboxPath: path, readonly: true });
 
 export const toSandcastleOptions = (job: Job) => ({
@@ -38,17 +51,13 @@ export const toSandcastleOptions = (job: Job) => ({
     timeouts: { copyToWorktreeMs: COPY_TIMEOUT_MS },
     hooks: {
       sandbox: {
-        onSandboxReady: [
-          { command: `cp -R '${job.claudeHome}/.' "$HOME/"` },
-          ...setupHook(job.setup),
-        ],
+        onSandboxReady: [...claudeHomeHook(job), ...setupHook(job.setup)],
       },
     },
   },
   agent: agentSettings(job),
   mounts: [
-    ...(job.skillsDir === null ? [] : [job.skillsDir]),
-    job.claudeHome,
+    ...claudeMounts(job),
     ...job.toolchainMounts,
     SESSION_HOOK_DIR,
     ...(job.checks.length === 0 ? [] : [STOP_HOOK_DIR]),

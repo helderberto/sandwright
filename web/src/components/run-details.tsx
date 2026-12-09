@@ -3,6 +3,7 @@ import {
   FAIL_FIRST_LABEL,
   failFirstAnswer,
   formatCost,
+  runAgent,
   runCost,
   shortRunId,
 } from '#/shared';
@@ -54,6 +55,7 @@ export const RunDetails = ({ run, now }: { readonly run: RunRecord; readonly now
       </Row>
       <div className="mt-2 grid border-t pt-2 sm:grid-cols-2 sm:gap-x-6">
         <div>
+          <Row term="Agent">{runAgent(run)}</Row>
           <Row term="Model">{run.model}</Row>
           <Row term="Sandbox">
             {run.sandbox}, {run.maxIterations} iterations max

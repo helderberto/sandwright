@@ -2,6 +2,7 @@ import type { RunDefaults } from '#/shared';
 import { sandboxFor } from './sandbox-for.ts';
 
 export const BUILT_IN_DEFAULTS: RunDefaults = {
+  agent: 'claude-code',
   parallel: 2,
   budgetMs: null,
   maxIterations: 10,

@@ -17,6 +17,13 @@ describe('RunDetails', () => {
     expect(screen.getByText('12.3k in, 2.5k out')).toBeDefined();
   });
 
+  it('shows which agent ran', () => {
+    render(<RunDetails run={makeRun({ agent: 'codex' })} now={now} />);
+
+    expect(screen.getByText('Agent')).toBeDefined();
+    expect(screen.getByText('codex')).toBeDefined();
+  });
+
   it('hides usage when none is reported', () => {
     render(<RunDetails run={makeRun()} now={now} />);
 

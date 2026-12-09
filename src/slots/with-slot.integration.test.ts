@@ -128,4 +128,62 @@ describe('withSlot', () => {
     await expect(run).resolves.toBe('skipped');
     await expect(slotFiles(tempDir)).resolves.toEqual(['0.json']);
   });
+
+  it('hands each concurrent holder a different slot below the cap', async ({ tempDir }) => {
+    const slots = { dir: tempDir, max: 2, intervalMs: 5 };
+    const signal = new AbortController().signal;
+    const seen = vi.fn();
+    const bothIn = Promise.withResolvers<undefined>();
+
+    const hold = (runId: string) =>
+      withSlot({ slots, holder: holder(runId), signal }, async (slot) => {
+        seen(slot);
+        if (seen.mock.calls.length === 2) {
+          bothIn.resolve(undefined);
+        }
+        await bothIn.promise;
+      });
+    await Promise.all([hold('a'), hold('b')]);
+
+    expect(seen.mock.calls.flat().sort()).toEqual([0, 1]);
+  });
+
+  it('hands out slots without a cap too, the lowest free one', async ({ tempDir }) => {
+    const slots = { dir: tempDir, max: null };
+    const signal = new AbortController().signal;
+
+    const inner = await withSlot({ slots, holder: holder('a'), signal }, async (outer) => ({
+      outer,
+      inner: await withSlot({ slots, holder: holder('b'), signal }, async (slot) => slot),
+    }));
+
+    expect(inner).toEqual({ outer: 0, inner: 1 });
+  });
+
+  it('reuses a slot only after its run ends', async ({ tempDir }) => {
+    const slots = { dir: tempDir, max: 2 };
+    const signal = new AbortController().signal;
+
+    const second = await withSlot({ slots, holder: holder('a'), signal }, async (first) => ({
+      first,
+      second: await withSlot({ slots, holder: holder('b'), signal }, async (slot) => slot),
+    }));
+    const after = await withSlot({ slots, holder: holder('c'), signal }, async (slot) => slot);
+
+    expect(second).toEqual({ first: 0, second: 1 });
+    expect(after).toBe(0);
+  });
+
+  it('hands null when stopped while waiting', async ({ tempDir }) => {
+    await writeFile(join(tempDir, '0.json'), JSON.stringify({ pid: process.pid, runId: 'live' }));
+    const stop = new AbortController();
+
+    const run = withSlot(
+      { slots: { dir: tempDir, max: 1, intervalMs: 5 }, holder: holder('a'), signal: stop.signal },
+      async (slot) => slot,
+    );
+    stop.abort();
+
+    await expect(run).resolves.toBeNull();
+  });
 });
