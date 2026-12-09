@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { NOTE_CAP } from '#/actions';
 import { ITERATIONS_MAX, REASON_MAX_LENGTH } from './constants.ts';
 import type { WriteAction } from './route.ts';
 
@@ -20,6 +21,7 @@ const SCHEMAS = {
     iterations: z.number().int().min(1).max(ITERATIONS_MAX).optional(),
     note: z.string().optional(),
   }),
+  fail: z.strictObject({ note: z.string().max(NOTE_CAP).optional() }),
   discard: z.strictObject({ confirm: z.boolean().default(false) }),
 } as const;
 
