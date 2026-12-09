@@ -51,6 +51,22 @@ describe('deviceName', () => {
   });
 });
 
+describe('newDevice for a remote identity', () => {
+  it('marks the session remote and ties it to the identity', () => {
+    const { device: made } = newDevice({ name: 'Laptop', now, login: 'you@example.com' });
+
+    expect(made).toMatchObject({ via: 'remote', login: 'you@example.com' });
+    expect(newDevice({ name: 'Phone', now }).device).not.toHaveProperty('via');
+  });
+});
+
+describe('sessionCookie over a tunnel', () => {
+  it('adds Secure only when asked', () => {
+    expect(sessionCookie('tok', { secure: true })).toMatch(/; Secure$/);
+    expect(sessionCookie('tok')).not.toContain('Secure');
+  });
+});
+
 describe('sessionCookie', () => {
   it('is HttpOnly, SameSite=Strict, for the whole site, for 30 days', () => {
     expect(sessionCookie('tok')).toBe(

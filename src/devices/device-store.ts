@@ -16,6 +16,7 @@ const DEVICES = z.object({
       lastSeenAt: z.string(),
       expiresAt: z.string(),
       via: z.literal('remote').optional(),
+      login: z.string().optional(),
     }),
   ),
 });

@@ -11,7 +11,7 @@ import type { Device } from './types.ts';
 export const deviceName = (name: string) =>
   name.trim().slice(0, DEVICE_NAME_MAX_LENGTH).trim() || 'Device';
 
-export const newDevice = ({ name, now }: { name: string; now: number }) => {
+export const newDevice = ({ name, now, login }: { name: string; now: number; login?: string }) => {
   const token = randomBytes(32).toString('base64url');
   const at = new Date(now).toISOString();
   const device: Device = {
@@ -21,12 +21,14 @@ export const newDevice = ({ name, now }: { name: string; now: number }) => {
     pairedAt: at,
     lastSeenAt: at,
     expiresAt: new Date(now + SESSION_TTL_MS).toISOString(),
+    ...(login === undefined ? {} : { via: 'remote' as const, login }),
   };
   return { device, token };
 };
 
-export const sessionCookie = (token: string) =>
-  `${SESSION_COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_MS / 1000}`;
+// A tunnel serves HTTPS, so its cookie never travels in clear.
+export const sessionCookie = (token: string, { secure = false }: { secure?: boolean } = {}) =>
+  `${SESSION_COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_MS / 1000}${secure ? '; Secure' : ''}`;
 
 export const sessionToken = (header: string | undefined) =>
   (header ?? '')
