@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { PALETTE_STORAGE_KEY } from './palettes';
-import { applyPalette, prepareStoredPalette, readStoredPalette, storePalette } from './theme-dom';
+import {
+  applyPalette,
+  prepareStoredPalette,
+  readChosenPalette,
+  readStoredPalette,
+  storePalette,
+} from './theme-dom';
 
 const root = document.documentElement;
 
@@ -64,5 +70,20 @@ describe('storePalette', () => {
     applyPalette('graphite');
 
     expect(root.dataset.palette).toBe('graphite');
+  });
+});
+
+describe('readChosenPalette', () => {
+  it('is null until the device picks a palette', () => {
+    expect(readChosenPalette()).toBeNull();
+    storePalette('nord');
+    expect(readChosenPalette()).toBe('nord');
+  });
+
+  it('is null for an unknown stored value or blocked storage', () => {
+    window.localStorage.setItem(PALETTE_STORAGE_KEY, 'sepia');
+    expect(readChosenPalette()).toBeNull();
+    blockStorage();
+    expect(readChosenPalette()).toBeNull();
   });
 });
