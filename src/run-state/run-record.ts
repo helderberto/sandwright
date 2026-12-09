@@ -38,7 +38,7 @@ export const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running,
 
 export const runId = (branch: string) => branch.replaceAll('/', '-');
 
-const errorText = (error: Error) =>
+export const errorText = (error: Error) =>
   error.name === 'TimeoutError' ? 'Budget exceeded' : redact(error.message);
 
 export const queuedRecord = ({
@@ -104,6 +104,7 @@ export const queuedRecord = ({
   reviewModel: job.review ? job.reviewModel : null,
   proposal: null,
   needsYou: [],
+  mainCheck: null,
   failFirst: null,
   handoff: null,
   note: job.note ?? null,
@@ -167,32 +168,6 @@ export const finishedRecord = ({
   resumesAt: null,
   passes: endOpenPasses({ passes: record.passes, now }),
 });
-
-// A pull request left open, though merging was asked for, needs a person: the run needs attention.
-export const publishedRecord = ({
-  record,
-  pr,
-  merge,
-}: {
-  record: RunRecord;
-  pr: string | Error | undefined;
-  merge?: string | Error | undefined;
-}): RunRecord => {
-  if (pr === undefined) {
-    return record;
-  }
-  if (pr instanceof Error) {
-    return { ...record, error: `Not published: ${errorText(pr)}` };
-  }
-  return merge instanceof Error
-    ? {
-        ...record,
-        prUrl: pr,
-        status: RUN_STATUS.incomplete,
-        error: `Not merged: ${errorText(merge)}`,
-      }
-    : { ...record, prUrl: pr };
-};
 
 // A record left queued or running by a process that no longer exists will never finish.
 export const withLiveness = ({

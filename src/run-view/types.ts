@@ -152,6 +152,13 @@ export interface RunRecord {
   readonly reviews: readonly RunReview[];
   readonly reviewModel: string | null;
   readonly proposal: string | null;
+  // What checking main found after the run's pull request merged. Null or absent when it wasn't.
+  readonly mainCheck?: {
+    readonly passed: boolean;
+    readonly failed: string | null;
+    readonly revert: string | null;
+    readonly held: 'person' | 'red' | null;
+  } | null;
   // How many of its new tests failed on the default branch. Null when that step was skipped.
   readonly failFirst: { readonly failed: number; readonly total: number } | null;
   // The note a continue gave, for the next pass. Null without one.

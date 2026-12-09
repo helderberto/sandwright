@@ -15,6 +15,7 @@ import type { ContextLimit, RunPass } from './pass-types.ts';
 import type { Earlier, RunHandoff, RunNote } from './handoff-types.ts';
 import type { RunDiff } from './diff-types.ts';
 import type { PullRef } from './pull-types.ts';
+import type { RunMainCheck } from './main-check-types.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
@@ -230,6 +231,9 @@ export interface RunRecord {
   // Criteria only a person can check. The run is done; a follow-up issue holds them.
   // Agent text: untrusted. Empty without any, and in records written before.
   readonly needsYou: readonly string[];
+  // What checking main found after this run's pull request merged. Null when it wasn't checked,
+  // and in records written before.
+  readonly mainCheck: RunMainCheck | null;
   // The fail-first step's last result. Null when it was skipped, and in records written before it.
   readonly failFirst: FailFirstResult | null;
   // The latest handoff note, and the check that failed the latest pass. Agent text: untrusted.
