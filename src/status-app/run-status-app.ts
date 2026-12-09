@@ -45,6 +45,8 @@ export const runStatusApp = async ({
       stdout: streams.stdout,
       stdin: streams.stdin,
       alternateScreen: true,
+      // Ink draws only the last frame when CI is set. The caller opens this view only on a TTY.
+      interactive: true,
       patchConsole: false,
     },
   );
