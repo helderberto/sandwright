@@ -1,0 +1,46 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import type { Job } from '#/shared';
+import { fakeSandbox, it } from '#/test-support';
+import { createPreflight } from './preflight.ts';
+
+const jobWith = ({ checks, dir }: { checks: readonly string[]; dir: string }) =>
+  ({ name: 'p', branch: 'sandwright/p-s1', logPath: join(dir, 'p.log'), checks }) as Job;
+
+describe('createPreflight', () => {
+  it('runs the checks in a sandbox for the job, then tears it down', async ({ tempDir }) => {
+    const { sandbox, session } = fakeSandbox();
+    const job = jobWith({ checks: ['npm run lint', 'npm test'], dir: tempDir });
+
+    const failure = await createPreflight({ sandbox, secrets: { TOKEN: 'x' } })(
+      job,
+      new AbortController().signal,
+    );
+
+    expect(failure).toBeNull();
+    expect(sandbox.create).toHaveBeenCalledWith({ job, secrets: { TOKEN: 'x' } });
+    expect(session.exec.mock.calls.map(([command]) => command)).toEqual([
+      'npm run lint',
+      'npm test',
+    ]);
+    expect(session.close).toHaveBeenCalledOnce();
+  });
+
+  it('stops at the first failing check, logs it and still tears the sandbox down', async ({
+    tempDir,
+  }) => {
+    const { sandbox, session } = fakeSandbox({
+      commands: { 'npm run lint': { exitCode: 1, stdout: 'bad' } },
+    });
+
+    const failure = await createPreflight({ sandbox, secrets: {} })(
+      jobWith({ checks: ['npm run lint', 'npm test'], dir: tempDir }),
+      new AbortController().signal,
+    );
+
+    expect(failure).toEqual({ command: 'npm run lint', output: 'bad' });
+    expect(session.exec).toHaveBeenCalledOnce();
+    expect(session.close).toHaveBeenCalledOnce();
+    expect(await readFile(join(tempDir, 'p.log'), 'utf8')).toContain('sandwright: preflight');
+  });
+});

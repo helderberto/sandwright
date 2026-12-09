@@ -1,0 +1,28 @@
+import type { Agent } from '#/agents';
+import { activityOf } from './agent-activity.ts';
+import { contextSizeOf } from './context-size.ts';
+import { costOf } from './cost-of.ts';
+
+const LOGIN_KEYS = ['CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY'] as const;
+
+const quoted = (arg: string) => `'${arg.replaceAll("'", String.raw`'\''`)}'`;
+
+const withSpace = (args: readonly string[]) => args.map((arg) => ` ${quoted(arg)}`).join('');
+
+export const claudeCode: Agent = {
+  name: 'claude-code',
+  headless: ({ prompt, model, settings }) => {
+    const json = JSON.stringify(settings.config);
+    const config = json === '{}' ? [] : ['--settings', json];
+    return {
+      command: `claude --print --verbose --dangerously-skip-permissions --output-format stream-json --model ${quoted(model)}${withSpace(config)}${withSpace(settings.extraArgs)}`,
+      stdin: prompt,
+    };
+  },
+  parseLine: (line) => ({
+    activity: activityOf(line),
+    contextSize: contextSizeOf(line),
+    costUsd: costOf(line),
+  }),
+  hasLogin: (env) => LOGIN_KEYS.some((key) => Boolean(env[key])),
+};

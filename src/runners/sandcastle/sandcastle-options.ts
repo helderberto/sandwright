@@ -3,7 +3,7 @@ import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
 import type { Job, SandboxKind } from '#/shared';
 import { SESSION_HOOK_DIR } from '#/session-hook';
 import { STOP_HOOK_DIR } from '#/stop-hook';
-import { agentHooks } from './agent-hooks.ts';
+import { agentSettings } from './agent-settings.ts';
 import { COPY_TIMEOUT_MS, IDLE_TIMEOUT_SECONDS, SETUP_TIMEOUT_MS } from './constants.ts';
 
 export const SANDBOX_PROVIDERS = { seatbelt, bwrap } as const satisfies Record<
@@ -45,15 +45,7 @@ export const toSandcastleOptions = (job: Job) => ({
       },
     },
   },
-  agent: {
-    extraArgs: job.skillsDir === null ? [] : ['--plugin-dir', job.skillsDir],
-    config: {
-      permissions: { deny: ['Bash(git push:*)'] },
-      hooks: agentHooks(job),
-      // Past the limit sandwright hands off to a fresh agent: compacting first would hide it.
-      ...(job.contextLimit === undefined ? {} : { autoCompactEnabled: false }),
-    },
-  },
+  agent: agentSettings(job),
   mounts: [
     ...(job.skillsDir === null ? [] : [job.skillsDir]),
     job.claudeHome,

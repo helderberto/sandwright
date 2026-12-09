@@ -1,7 +1,6 @@
-import type { AgentStreamEvent } from '@ai-hero/sandcastle';
+import { contextSizeOf, type AgentEvent } from '#/agents';
 import type { ContextLimit } from '#/shared';
 import { CONTEXT_WINDOW, LONG_CONTEXT_WINDOW, LONG_CONTEXT_SUFFIX } from './constants.ts';
-import { contextSizeOf } from './context-size.ts';
 
 // Claude Code reports no window size: a [1m] model has the long one.
 const windowOf = (model: string) =>
@@ -22,7 +21,7 @@ export const contextWatch = (limit: number | null) => {
   const state = new Map<'size', number | null>([['size', null]]);
   const iteration = new Map<'current', number>([['current', 1]]);
   const crossing = new Map<'at', Crossing>();
-  const read = (event: AgentStreamEvent) => {
+  const read = (event: AgentEvent) => {
     if (event.iteration !== iteration.get('current')) {
       iteration.set('current', event.iteration);
       state.set('size', null);
