@@ -12,7 +12,9 @@ const input = ({
   hostEnv = {},
   projectEnvFile = PROJECT,
   agent = claudeCode,
+  present = [],
 }: {
+  present?: readonly string[];
   files?: Readonly<Record<string, EnvSource>>;
   modes?: Readonly<Record<string, number>>;
   hostEnv?: EnvSource;
@@ -25,7 +27,7 @@ const input = ({
   hostEnv,
   home: '/home/me',
   readEnvFile: (path: string) => files[path] ?? {},
-  fileMode: async (path: string) => modes[path] ?? null,
+  fileMode: async (path: string) => (present.includes(path) ? 0o100600 : (modes[path] ?? null)),
 });
 
 describe('checkLogin', () => {
@@ -132,8 +134,39 @@ describe('checkLogin', () => {
       expect(result).toMatchObject({
         status: 'fail',
         detail:
-          'no OPENAI_API_KEY in .sandwright/.env, ~/.config/sandwright/env, your shell environment',
-        fix: 'put OPENAI_API_KEY=<key> in ~/.config/sandwright/env, then chmod 600 it',
+          'no OPENAI_API_KEY in .sandwright/.env, ~/.config/sandwright/env, your shell environment, and no ChatGPT plan login at ~/.codex/auth.json',
+        fix: codex.loginFix('~/.config/sandwright/env'),
+      });
+    });
+
+    it('reports the plan login by its file, never its content', async () => {
+      const result = await checkLogin(
+        input({ agent: codex, present: ['/home/me/.codex/auth.json'] }),
+      );
+
+      expect(result).toEqual({
+        id: 'login',
+        label: 'Agent login',
+        status: 'ok',
+        detail: 'ChatGPT plan login from ~/.codex/auth.json',
+        fix: null,
+      });
+    });
+
+    it('reports the plan login and the key when both are there', async () => {
+      const result = await checkLogin(
+        input({
+          agent: codex,
+          present: ['/home/me/.codex/auth.json'],
+          files: { [MACHINE]: { OPENAI_API_KEY: KEY } },
+          modes: { [MACHINE]: 0o100600 },
+        }),
+      );
+
+      expect(result).toMatchObject({
+        status: 'ok',
+        detail:
+          'ChatGPT plan login from ~/.codex/auth.json, OPENAI_API_KEY from ~/.config/sandwright/env',
       });
     });
   });

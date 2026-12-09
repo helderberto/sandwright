@@ -1,4 +1,5 @@
 import type { Agent } from '#/agents';
+import { activityOf, contextSizeOf } from './codex-line.ts';
 
 const LOGIN_KEYS = ['OPENAI_API_KEY'] as const;
 
@@ -7,15 +8,23 @@ const quoted = (arg: string) => `'${arg.replaceAll("'", String.raw`'\''`)}'`;
 // Claude's settings and plugin folders mean nothing to Codex, so only the model reaches it.
 export const codex: Agent = {
   name: 'codex',
-  defaultModel: 'gpt-5.1-codex-max',
+  // Empty leaves the model to Codex's own config.
+  defaultModel: '',
   headless: ({ prompt, model }) => ({
-    command: `codex exec --json --dangerously-bypass-approvals-and-sandbox -m ${quoted(model)}`,
+    command: `codex exec --json --dangerously-bypass-approvals-and-sandbox${model === '' ? '' : ` -m ${quoted(model)}`}`,
     stdin: prompt,
   }),
-  parseLine: () => ({ activity: null, contextSize: null, costUsd: null }),
+  // Codex reports tokens, never a price, so the cost stays unknown.
+  parseLine: (line) => ({
+    activity: activityOf(line),
+    contextSize: contextSizeOf(line),
+    costUsd: null,
+  }),
   // Sandcastle reports no Codex session id yet, so a pass has none to keep.
   keepSession: async () => {},
   loginKeys: LOGIN_KEYS,
-  loginFix: (envFile) => `put OPENAI_API_KEY=<key> in ${envFile}, then chmod 600 it`,
+  loginFiles: [{ path: '.codex/auth.json', name: 'ChatGPT plan login' }],
+  loginFix: (envFile) =>
+    `run codex login (codex login --device-auth with no browser, then keep cli_auth_credentials_store = "file"), or put OPENAI_API_KEY=<key> in ${envFile} and chmod 600 it`,
   hasLogin: (env) => LOGIN_KEYS.some((key) => Boolean(env[key])),
 };

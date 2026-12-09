@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { expandHome, PROJECT_ENV_FILE, readEnvFile, type MachineConfig } from '#/config';
 import { withDoctorHint } from '#/doctor';
-import { prepareHost, sandboxPath, versionManagerAccess } from '#/host-setup';
+import { prepareHost, presentLoginFiles, sandboxPath, versionManagerAccess } from '#/host-setup';
 import { SANDBOX, type RunPlan } from '#/shared';
 import { pausePath } from '#/pause';
 import { agentNamed, type Agent } from '#/agents';
@@ -38,9 +38,15 @@ export const prepareAgents = async ({
   plan: RunPlan;
   machine: MachineConfig;
 }) => {
+  const agent = agentNamed(plan.agent);
+  const loginFiles = await presentLoginFiles({
+    home: MACHINE_PATHS.home,
+    files: agent.loginFiles,
+  });
   const secrets = hinted(() =>
     agentEnv({
-      agent: agentNamed(plan.agent),
+      agent,
+      loginFiles,
       project: readEnvFile(join(plan.repo, PROJECT_ENV_FILE)),
       machine: readEnvFile(MACHINE_PATHS.envFile),
       host: process.env,
@@ -61,6 +67,7 @@ export const prepareAgents = async ({
     repo: plan.repo,
     claudeHome: paths.claudeHome,
     logsDir: paths.logsDir,
+    loginFiles: agent.loginFiles,
   });
   return { secrets, paths };
 };

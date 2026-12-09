@@ -19,7 +19,17 @@ export const sandcastleAgent = ({
   }
   // The settings are Claude's: Codex gets the model alone.
   if (agent.name === codex.name) {
-    return sandcastleCodex(model);
+    const provider = sandcastleCodex(model);
+    // Sandcastle always passes -m: with no model, drop it so Codex reads its own config.
+    return model === ''
+      ? {
+          ...provider,
+          buildPrintCommand: (options: Parameters<typeof provider.buildPrintCommand>[0]) => {
+            const built = provider.buildPrintCommand(options);
+            return { ...built, command: built.command.replace(" -m ''", '') };
+          },
+        }
+      : provider;
   }
   throw new Error(`Sandcastle has no provider for the agent ${agent.name}`);
 };
