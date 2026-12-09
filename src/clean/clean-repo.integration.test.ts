@@ -1,4 +1,4 @@
-import { it } from '#/test-support';
+import { gitEnv, it } from '#/test-support';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +13,7 @@ const AUTHOR = {
 };
 
 const git = (cwd: string, args: readonly string[]) =>
-  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: { ...process.env, ...AUTHOR } });
+  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: gitEnv(AUTHOR) });
 
 const worktree = ({ repo, branch }: { repo: string; branch: string }) => {
   const path = join(repo, '.sandcastle', 'worktrees', branch.replaceAll('/', '-'));

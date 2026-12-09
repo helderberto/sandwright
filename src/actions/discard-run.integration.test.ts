@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { writeRunRecord } from '#/run-state';
-import { it, runRecord } from '#/test-support';
+import { gitEnv, it, runRecord } from '#/test-support';
 import { createActionDeps } from './create-action-deps.ts';
 import { discardRun } from './discard-run.ts';
 
@@ -14,7 +14,7 @@ const AUTHOR = {
 };
 
 const git = (cwd: string, args: readonly string[]) =>
-  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: { ...process.env, ...AUTHOR } });
+  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: gitEnv(AUTHOR) });
 
 const branch = 'sandwright/fix-login-20261205-0930';
 

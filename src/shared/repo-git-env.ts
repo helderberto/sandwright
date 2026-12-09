@@ -19,3 +19,8 @@ const REPO_GIT_ENV = [
 
 export const repoGitEnvKeys = (env: Readonly<Record<string, string | undefined>>) =>
   REPO_GIT_ENV.filter((key) => env[key] !== undefined);
+
+const isRepoGitEnvKey = (key: string) => (REPO_GIT_ENV as readonly string[]).includes(key);
+
+export const withoutRepoGitEnv = (env: Readonly<Record<string, string | undefined>>) =>
+  Object.fromEntries(Object.entries(env).filter(([key]) => !isRepoGitEnvKey(key)));
