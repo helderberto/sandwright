@@ -18,6 +18,9 @@ It publishes a run only when you approve it over its reviewer. On this machine o
 ### What's on the page
 
 - **The summary** counts runs that are running, queued, done, and need attention, and gives the landed rate. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, what the runs needing attention are, and how many merged of how many finished. [The summary window](#the-summary-window) says which runs it counts.
+- **The number tiles**, under the summary, follow its window and the project filter: **Running now**, with the agents active, **Runs started**, **Need attention**, the **Success rate** (done against finished) and the **First try** rate, the runs that merged without a second pass, which says whether the fresh-context design works.
+- **The Started and Duration columns** show when a run started, as how long ago with the exact time under it, and how long it ran, live while it runs.
+- **The machine badge**, in the header, names the host serving the dashboard, from `machineName` in the [machine config](./configuration.md), else its hostname.
 - **Limits**, under the summary, shows the time limits you set, across every project. [Limits](#limits) explains each line.
 - **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, its pull request's number and [landing state](#landing), and the start of its error when it has one. While a run is running, it also shows its phase and, while the agent works, its latest step, as [Phases](#phases) explains. A queued run says what it waits for.
 - **The batch header** names the batch, when it started, its runs and repo, and its [estimated cost](#estimated-cost), summed over its runs. While the batch runs, it shows its progress, as "2 of 3 done" with a thin bar, the time budget left, such as "1h 12m left", and whether it merges or waits for review. A watch batch says "watching" and when it last checked for issues, even between runs, and never counts as finished. Beside it, **Stop batch** stops the batch after you confirm. Where the dashboard can't write, as on the LAN, a button copies `sandwright stop --batch <id>` instead. A finished batch shows its outcome in one line, such as "3 merged · 1 needs attention".
@@ -50,6 +53,8 @@ It publishes a run only when you approve it over its reviewer. On this machine o
   - **Phases:** each phase the run went through, and how long it took.
   - **Passes:** each time the agent was started, with why: the first pass, a check that failed, the reviewer's findings, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output or the findings. Prompts are masked like the log.
   - **Review:** each [review](./check-and-merge.md#review) round in order, with its verdict and its findings grouped by file. Once the run has a pull request, each finding links to its line in the diff. Findings are the reviewer agent's text: shown as plain, untrusted text, never as HTML, and masked like the log.
+  - **A full page** for the run opens from **Open run page**, at `/runs/<id>`. It holds the same content, and its log uses the page's height.
+  - **The log tools** filter the log by level (all, info, warning or error), **Wrap** long lines, **Copy** and **Download** the lines shown, and **Latest** jumps to the end and turns Follow back on.
   - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read. A finished run has no Follow switch, and one with no log says "No log: the run failed before its agent started".
 - **Needs attention rows act in one click.** Each row's recommended step is a button: **Continue**, **Retry** or **Resolve**, whichever [its error's action](#what-an-error-means) leads to. A run with no error retries if it failed, and continues otherwise. The **⋯** menu beside it holds the run's other allowed actions. Continue, Retry and Resolve act at once. **Discard** asks to confirm, then deletes without listing the commits first. The run leaves the list as soon as its action starts. If the action fails, the run comes back with the reason under its button.
 - **Needs attention comes first.** Failed, incomplete, stopped and interrupted runs leave their batches for a Needs attention section above them, on every tab but Finished. The project and the search still apply.
@@ -197,7 +202,7 @@ The page's address holds what you're looking at, so a reload keeps it and a link
 | `run` | the id of the run whose drawer is open | closed |
 | `window` | the summary window: `1h`, `24h`, `7d` or `all` | the last one picked in this browser, else `24h` |
 
-For example, `/?project=%2FUsers%2Fme%2Fcode%2Fcorpore&tab=attention&run=a1b2` opens corpore's runs that need attention, with run `a1b2` open. A value the page doesn't know falls back to its default. `/settings` opens [Settings](#settings).
+For example, `/?project=%2FUsers%2Fme%2Fcode%2Fcorpore&tab=attention&run=a1b2` opens corpore's runs that need attention, with run `a1b2` open. A value the page doesn't know falls back to its default. `/settings` opens [Settings](#settings). `/runs/<id>` opens one run's page.
 
 Back and Forward move through views. Choosing a project, tab or summary window, or opening or closing a run, adds a step. Typing in the search, or moving between runs with the drawer open, updates the current step instead.
 
@@ -319,7 +324,7 @@ The gear in the header opens **Settings**, at `/settings`. The browser keeps eac
 | **Appearance** | the mode, System, Light or Dark, and the palette, each with its swatch. The header's Appearance menu is a shortcut to the same settings |
 | **Live updates** | on or paused. Paused keeps the list still, and says "Paused, 3 changes waiting" above it, with **Resume**. The group shows whether the live connection is up, and when the last update came |
 | **Notifications** | when a run needs attention, when runs finish or a batch ends, and the chime. The browser asks for permission when you turn the first one on |
-| **Display** | density, comfortable or compact; times, relative such as "5m ago" or absolute; runs per page; and whether finished batches start collapsed |
+| **Display** | density, comfortable or compact; times, relative such as "5m ago" or absolute; runs per page; whether finished batches start collapsed; and **Show times in UTC**, so times read the same on the server and your devices |
 | **Install** | **Install app**, when the browser offers it, or on iOS how to add it to the Home Screen. See [Install it as an app](#install-it-as-an-app) |
 | **Devices** | on this machine only: **Pair a phone**, and each paired device with when it paired and was last seen, and **Revoke**. See [On your phone](#on-your-phone) |
 | **About** | the running and installed versions, whether this page is this machine or another device, the machine's `maxAgents` and run defaults, and each project's run defaults, with the file to edit for each |
