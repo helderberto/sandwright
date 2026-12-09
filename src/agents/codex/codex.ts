@@ -13,6 +13,8 @@ export const codex: Agent = {
     stdin: prompt,
   }),
   parseLine: () => ({ activity: null, contextSize: null, costUsd: null }),
+  // Sandcastle reports no Codex session id yet, so a pass has none to keep.
+  keepSession: async () => {},
   loginKeys: LOGIN_KEYS,
   loginFix: (envFile) => `put OPENAI_API_KEY=<key> in ${envFile}, then chmod 600 it`,
   hasLogin: (env) => LOGIN_KEYS.some((key) => Boolean(env[key])),

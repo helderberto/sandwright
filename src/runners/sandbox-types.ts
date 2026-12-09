@@ -8,6 +8,7 @@ export interface ExecResult {
 }
 
 interface IterationReport {
+  readonly sessionId?: string;
   readonly usage?: {
     readonly inputTokens: number;
     readonly cacheCreationInputTokens: number;

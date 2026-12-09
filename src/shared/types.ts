@@ -1,4 +1,11 @@
-import type { AgentName, RUN_ORIGIN, RUN_PHASE, RUN_STATUS, SANDBOX } from './constants.ts';
+import type {
+  AgentName,
+  RUN_FILE_VERSION,
+  RUN_ORIGIN,
+  RUN_PHASE,
+  RUN_STATUS,
+  SANDBOX,
+} from './constants.ts';
 import type { ReviewFinding, RunReview } from './review-types.ts';
 import type { RunBudget } from './cause-types.ts';
 import type { RunWait } from './wait-types.ts';
@@ -154,7 +161,15 @@ export interface RunPhaseEntry {
 
 // The dashboard reads these from disk. Its UI mirrors the fields, so rename none of them.
 export interface RunRecord {
+  // The run file's format. A reader skips a version it doesn't know.
+  readonly version: typeof RUN_FILE_VERSION;
   readonly id: string;
+  // The agent's session as of the last pass's end. Null before the first pass ends.
+  readonly sessionId: string | null;
+  // Where the run's branch is checked out, and where its session resumes.
+  readonly worktree: string;
+  // When sandwright last wrote the file.
+  readonly updatedAt: string;
   readonly batchId: string;
   readonly name: string;
   readonly repo: string;

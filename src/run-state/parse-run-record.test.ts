@@ -2,7 +2,11 @@ import type { RunRecord } from '#/shared';
 import { parseRunRecord } from './parse-run-record.ts';
 
 const record: RunRecord = {
+  version: 1,
   id: 'sandwright-42-sort-20261205-0930',
+  sessionId: null,
+  worktree: '/home/me/app/.sandcastle/worktrees/x',
+  updatedAt: '2026-12-05T10:00:00.000Z',
   batchId: '20261205-0930',
   name: '42-sort',
   repo: '/home/me/app',

@@ -17,6 +17,7 @@ import { flakyOf, noCommands, withFlaky } from './flaky-found.ts';
 import { carryOnPrompt, contextLines, HANDOFF_CAP, withNoteAsk } from './handoff-prompt.ts';
 import { REVIEW_ROUNDS } from './constants.ts';
 import { commandFailed, failFirstResult, notFailingFirst, secretFound } from './find-failure.ts';
+import { passFacts } from './pass-facts.ts';
 import { parseReview } from './parse-review.ts';
 import { withPersonNote } from './person-note.ts';
 import { findingsLines } from './review-prompt.ts';
@@ -76,8 +77,7 @@ export const runWithChecks = ({
     const end = ({ ended, failure = null }: { ended: PassEndReason; failure?: Failure | null }) =>
       trackPassEnd({
         ended,
-        contextSize: result.contextSize ?? null,
-        ...(result.costUsd === undefined ? {} : { costUsd: result.costUsd }),
+        ...passFacts(result),
         handoff: {
           note: state.note,
           failedCheck:

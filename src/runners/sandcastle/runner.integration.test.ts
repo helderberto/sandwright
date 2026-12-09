@@ -1,4 +1,5 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { claudeCode } from '#/agents';
 import type { Job, RunContext } from '#/shared';
@@ -100,5 +101,36 @@ describe('createRunner', () => {
       ),
     ).rejects.toThrow('agent crashed');
     expect(session.close).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the agent's session where it resumes from the worktree, and logs a failure", async ({
+    tempDir,
+  }) => {
+    const { sandbox } = fakeSandbox({
+      commands: { 'git rev-parse HEAD': { stdout: 'abc\n' } },
+      passes: [
+        {
+          iterations: [{ sessionId: 'abc-123' }],
+          commits: [{}],
+          completionSignal: COMPLETE_SIGNAL,
+          stdout: '',
+        },
+      ],
+    });
+    const keep = vi.spyOn(claudeCode, 'keepSession').mockRejectedValue(new Error('disk full'));
+    const job = { ...(await jobIn(tempDir)), repo: '/home/me/app' };
+
+    await createRunner({ sandbox, agent: claudeCode, secrets: {}, gates: noGates(tempDir) })(
+      job,
+      context(),
+    );
+
+    expect(keep).toHaveBeenCalledWith({
+      sessionId: 'abc-123',
+      repo: '/home/me/app',
+      worktree: '/home/me/app/.sandcastle/worktrees/sandwright-r-s1',
+      home: homedir(),
+    });
+    expect(await readFile(job.logPath, 'utf8')).toContain('could not keep session abc-123');
   });
 });

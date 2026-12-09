@@ -45,5 +45,12 @@ export interface Agent {
   // What a person does to log in, given the env file to put the key in.
   readonly loginFix: (envFile: string) => string;
   // Whether the env holds what the agent needs to log in.
+  // Puts a finished pass's session where the agent's own CLI resumes it from the worktree.
+  readonly keepSession: (input: {
+    sessionId: string;
+    repo: string;
+    worktree: string;
+    home: string;
+  }) => Promise<void>;
   readonly hasLogin: (env: Readonly<Record<string, string | undefined>>) => boolean;
 }

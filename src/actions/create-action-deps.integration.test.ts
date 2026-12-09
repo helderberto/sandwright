@@ -16,6 +16,7 @@ const setup = (tempDir: string) => {
 describe('createActionDeps', () => {
   it('reads and removes run records in the runs folder', async ({ tempDir }) => {
     const { dirs, deps } = setup(tempDir);
+    vi.setSystemTime(new Date('2026-12-05T10:00:00.000Z'));
     const record = runRecord({ status: 'done' });
     await writeRunRecord({ dir: dirs.runsDir, record });
 

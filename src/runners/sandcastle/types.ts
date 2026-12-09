@@ -16,6 +16,8 @@ export interface Pass {
   readonly contextSize?: number | null;
   // What the pass cost in US dollars at list price. Absent when the agent reports none.
   readonly costUsd?: number;
+  // The agent's session in the pass's last iteration. Absent when the agent reports none.
+  readonly sessionId?: string;
 }
 
 // What a fresh agent gets from the one it replaces: its note, the run's commits, and git status.
