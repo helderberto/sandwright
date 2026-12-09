@@ -28,7 +28,7 @@ const specFor = ({
 }): RunSpec => ({
   worktree,
   env: {},
-  network: { mode: 'open' },
+  network: { mode: 'observe', allow: [] },
   limits,
   argv: ['sh', '-c', script],
   readOnly: [],

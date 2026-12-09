@@ -9,7 +9,7 @@ import { runAgentPass } from './agent-pass.ts';
 import { SETUP_TIMEOUT_MS } from './constants.ts';
 import { keepSessions } from './keep-sessions.ts';
 import { hostTools } from './host-tools.ts';
-import { hostLogLine, networkOf } from './network-of.ts';
+import { hostLogLine, networkOf, SETUP_NETWORK } from './network-of.ts';
 import { baseSpec } from './run-spec.ts';
 import { stageHome } from './stage-home.ts';
 import { closeWorktree, discardWorktree, openWorktree, type Worktree } from './worktree.ts';
@@ -40,13 +40,13 @@ const runSetup = async ({
 }: {
   job: Job;
   box: Box;
-  spec: Omit<RunSpec, 'argv' | 'stdin'>;
+  spec: Omit<RunSpec, 'argv' | 'stdin' | 'network'>;
 }) => {
   if (job.setup.length === 0) {
     return;
   }
   const result = await box.run(
-    { ...spec, argv: [...SHELL, job.setup.join(' && ')] },
+    { ...spec, network: SETUP_NETWORK, argv: [...SHELL, job.setup.join(' && ')] },
     { timeoutMs: SETUP_TIMEOUT_MS },
   );
   if (result.exitCode !== 0) {
@@ -116,7 +116,7 @@ export const sandwrightSandbox: Sandbox = {
       const network = networkOf({ job, agent });
       const box = await openBox({
         onHost: (event) => {
-          const line = hostLogLine({ event, mode: network.mode });
+          const line = hostLogLine({ event });
           if (line !== null && !logged.has(line)) {
             logged.add(line);
             void appendFile(job.logPath, `\n${line}`).catch(() => {});
@@ -133,17 +133,20 @@ export const sandwrightSandbox: Sandbox = {
               .command.split(' ')[0] ?? '',
         });
         linkInto({ bin: box.bin, links: tools.links });
-        const base = baseSpec({
-          job,
-          secrets,
-          worktree: worktree.path,
-          git: worktree.git,
-          tools,
-          identity: await identityOf(job.repo),
-        });
+        const identity = await identityOf(job.repo);
+        const specOf = (visible: Readonly<Record<string, string>>) =>
+          baseSpec({
+            job,
+            secrets: visible,
+            worktree: worktree.path,
+            git: worktree.git,
+            tools,
+            identity,
+          });
+        const base = specOf(secrets);
         const spec = { ...base, env: { ...agent.sandboxEnv(box.tmp), ...base.env } };
-        // Setup runs with the network open. The lock starts after it, before the agent's first command.
-        await runSetup({ job, box, spec });
+        // Setup runs through the proxy, any public host, and without the run's secrets.
+        await runSetup({ job, box, spec: specOf({}) });
         return sessionOf({ job, box, worktree, spec: { ...spec, network } });
       } catch (error) {
         box.close();

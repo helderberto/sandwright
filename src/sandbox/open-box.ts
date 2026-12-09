@@ -3,9 +3,8 @@ import { basename } from 'node:path';
 import { assertMounts } from './assert-mounts.ts';
 import { buildArgs } from './build-args.ts';
 import { ensureBwrap } from './ensure-bwrap.ts';
-import { openHub } from './network-hub.ts';
+import { openHub, type ObservedHost } from './network-hub.ts';
 import { makePrivateDirs } from './private-dirs.ts';
-import type { HostEvent } from './proxy/index.ts';
 import { sandboxEnv } from './sandbox-env.ts';
 import { backendFor } from './backend-for.ts';
 import { bwrapPath } from './bwrap-path.ts';
@@ -20,7 +19,7 @@ import type { Box } from './types.ts';
 // onHost hears each host a locked command reaches or is refused, as it happens.
 export const openBox = async ({
   onHost,
-}: { onHost?: (event: HostEvent) => void } = {}): Promise<Box> => {
+}: { onHost?: (event: ObservedHost) => void } = {}): Promise<Box> => {
   if (backendFor(process.platform) === 'seatbelt') {
     return openSeatbeltBox({ onHost });
   }
@@ -38,14 +37,14 @@ export const openBox = async ({
     network: hub.report,
     run: async (spec, options = {}) => {
       assertMounts({ paths: spec.readOnly, home: homedir() });
-      const endpoint = spec.network.mode === 'open' ? null : await hub.endpointFor(spec.network);
+      const endpoint = await hub.endpointFor(spec.network);
       const socket = endpoint !== null && 'socket' in endpoint ? endpoint.socket : null;
       const args = buildArgs({ spec, layout, box: dirs, socket });
       const env = sandboxEnv({
         env: spec.env,
         box: dirs,
         pathDirs: spec.pathDirs,
-        locked: socket !== null,
+        locked: true,
       });
       const launch = await launchOf({
         boxId: id,

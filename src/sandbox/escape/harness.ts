@@ -28,10 +28,12 @@ const jobFor = ({
   repo,
   claudeHome,
   fakeHome,
+  setup,
 }: {
   repo: string;
   claudeHome: string;
   fakeHome: string;
+  setup: readonly string[];
 }) =>
   ({
     name: 'escape',
@@ -46,7 +48,7 @@ const jobFor = ({
     claudeHome,
     loginHome: fakeHome,
     toolchainMounts: [],
-    setup: [],
+    setup,
     checks: [],
     copyToWorktree: [],
     env: {},
@@ -55,7 +57,7 @@ const jobFor = ({
   }) as unknown as Job;
 
 // A fresh repo, a fake home that holds only fake files, and a folder outside the repo to attack.
-const prepare = async (tempDir: string) => {
+const prepare = async ({ tempDir, setup }: { tempDir: string; setup: readonly string[] }) => {
   const repo = join(tempDir, 'repo');
   const claudeHome = join(tempDir, 'claude-home');
   const fakeHome = join(tempDir, 'home');
@@ -70,12 +72,16 @@ const prepare = async (tempDir: string) => {
   await hostGit(repo, ['config', 'user.name', 'n']);
   await hostGit(repo, ['add', '.']);
   await hostGit(repo, ['commit', '-q', '-m', 'init']);
-  return { job: jobFor({ repo, claudeHome, fakeHome }), repo, fakeHome, outside };
+  return { job: jobFor({ repo, claudeHome, fakeHome, setup }), repo, fakeHome, outside };
 };
 
 // The login folder is staged and removed the way a real run does, so the sandbox mounts what a run would.
-const openBed = async (tempDir: string, use: (bed: EscapeBed) => Promise<void>) => {
-  const { job, repo, fakeHome, outside } = await prepare(tempDir);
+// The setup commands run in the sandbox before the bed opens, as a real run's would.
+export const openBed = async (
+  { tempDir, setup = [] }: { tempDir: string; setup?: readonly string[] },
+  use: (bed: EscapeBed) => Promise<void>,
+) => {
+  const { job, repo, fakeHome, outside } = await prepare({ tempDir, setup });
   await withRunLogin({
     job,
     agent: agentNamed(job.agent),
@@ -99,7 +105,7 @@ export const tryExec = async (bed: EscapeBed, command: string) => {
 
 export const it = base.extend<{ bed: EscapeBed }>({
   bed: async ({ tempDir }, use) => {
-    await openBed(tempDir, use);
+    await openBed({ tempDir }, use);
   },
 });
 
