@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-09
+
+### Added
+
+- In the interactive `sandwright status`, an open run shows why it stopped, the recommended next step, its review findings and its log, folded into Setup, Agent, Checks and Review. `f` follows the log as it grows; `u`/`d` scroll back and forth, and the view stays put while you read.
+- In the interactive `sandwright status`, single keys act on the selected run: `c` continue, with an optional one-line note for the next pass, `r` retry, `e` resolve, `s` stop, and `x` discard, after a confirm that names the run. `n` jumps to the next run that needs you, and says so when none are left. A failed action shows its error in the footer, and the run stays where it was.
+- `sandwright queue` lines batches up per repo: `queue add --issues 160 161` (or `--pr`, `--continue <run-id>`) queues one, `queue` lists them, `queue rm` drops one, and `queue run` runs them one at a time, each when the last ends. It updates the default branch before each batch and never reinstalls the checkout sandwright runs from.
+- `sandwright watch` watches every project listed in `projects` in `~/.config/sandwright/config.json`, in one process and under `maxAgents`. `sandwright watch add <path>` and `watch rm <path>` edit the list, and `watch --list` shows each project's state. With projects set, `sandwright service install` starts it at each login, and the dashboard rail shows each project's watch with Pause and Resume.
+
+### Changed
+
+- `sandwright status` on a terminal opens an interactive view: agents running against the cap, a projects pane, and the chosen project's runs on tabs All, Running, Finished and Needs attention. It opens on Needs attention when a run needs you. Move with `j`/`k`, open a run with `enter`, switch panes with Tab, tabs with `1`–`4`, search with `/`, see the keys with `?`, and quit with `q`. Under 100 columns the projects pane hides and `p` picks a project. Status marks differ per status, so they read with `NO_COLOR`. `--once`, and a pipe, still print the plain text.
+- The dashboard's first screen loads faster, on a phone over your network especially. Its first script dropped from 568 kB to 368 kB: Settings, the Reviews tab, a run's drawer, pairing, and the desktop and phone layouts each load in their own chunk, when needed. The installed app caches them all, so each still opens offline. `npm run dashboard:build` now fails when a script chunk is over 400 kB.
+
+### Fixed
+
+- The reviewer no longer asks for work the default branch already holds. Before its review, a run's branch merges current main in when it merges cleanly and the checks still pass, so the diff is against current main. When a finding names a file, the reviewer looks again with that file as the branch holds it. Its prompt says a criterion main already meets is not a finding.
+
 ## [0.35.0] - 2026-12-08
 
 ### Added
@@ -406,7 +424,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.35.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.36.0...HEAD
+[0.36.0]: https://github.com/helderberto/sandwright/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/helderberto/sandwright/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/helderberto/sandwright/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/helderberto/sandwright/compare/v0.32.0...v0.33.0
