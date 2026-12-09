@@ -9,6 +9,7 @@ import {
   parseString,
   rejectUnknownKeys,
 } from './parse-fields.ts';
+import { parseMemoryMax } from './parse-memory-max.ts';
 import { parseDashboard } from './parse-dashboard.ts';
 import { parseProjects } from './parse-projects.ts';
 import { parseSettings, SETTINGS_TOP_KEYS, settingsField } from './parse-settings.ts';
@@ -35,6 +36,8 @@ const DEFAULT_KEYS = [
   'reviewAgent',
   'reviewModel',
   'contextLimit',
+  'cpuQuota',
+  'memoryMax',
 ] as const;
 
 export const parseDefaults = ({
@@ -92,6 +95,14 @@ export const parseDefaults = ({
             label: `${file}: defaults.contextLimit`,
             value: raw.contextLimit,
           }),
+        }),
+    ...(raw.cpuQuota === undefined
+      ? {}
+      : { cpuQuota: parsePositive({ file, path: 'defaults.cpuQuota', value: raw.cpuQuota }) }),
+    ...(raw.memoryMax === undefined
+      ? {}
+      : {
+          memoryMb: parseMemoryMax({ label: `${file}: defaults.memoryMax`, value: raw.memoryMax }),
         }),
   };
 };

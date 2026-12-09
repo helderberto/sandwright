@@ -142,7 +142,7 @@ describe('runWithChecks, keeping the note off the default branch', () => {
     );
   });
 
-  it('drops the note when the review is not passed, since you can still approve and publish it', async () => {
+  it('drops the note when the review ends as a question, since the run continues from its record', async () => {
     const session = scriptedSession({
       passes: [done, done],
       checks: [ok, ok],
@@ -151,7 +151,10 @@ describe('runWithChecks, keeping the note off the default branch', () => {
 
     const outcome = await runWithChecks({ session, run: { ...run, review: true }, ...track });
 
-    expect(outcome).toMatchObject({ completed: false, reviewNotPassed: true });
+    expect(outcome).toMatchObject({
+      completed: false,
+      blocked: expect.stringContaining('disagree'),
+    });
     expect(session.dropNote).toHaveBeenCalledOnce();
   });
 

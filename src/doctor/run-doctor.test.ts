@@ -125,23 +125,6 @@ describe('runDoctor', () => {
     expect(results.map(({ id }) => id)).toContain('review-codex');
   });
 
-  it("adds no reviewer checks when the reviewer is the run's own agent", async () => {
-    const results = await runDoctor({ deps: deps(), facts: facts() });
-
-    expect(results.map(({ id }) => id)).not.toContain('review-login');
-  });
-
-  it('warns about no reviewer checks when review is off', async () => {
-    const results = await runDoctor({
-      deps: deps({
-        loadMachineConfig: async () => ({ defaults: { reviewAgent: 'codex', review: false } }),
-      }),
-      facts: facts(),
-    });
-
-    expect(results.map(({ id }) => id)).not.toContain('review-login');
-  });
-
   it('warns when the check slots times the workers exceed the cores', async () => {
     const results = await runDoctor({
       deps: deps({ loadMachineConfig: async () => ({ defaults: {}, checkWorkers: 100 }) }),
@@ -187,6 +170,17 @@ describe('runDoctor', () => {
 
     expect(desktop.map(({ id }) => id)).not.toContain('linger');
     expect(server.map(({ id }) => id)).toContain('linger');
+  });
+
+  it('checks the run limits only for the sandwright sandbox', async () => {
+    const other = await runDoctor({ deps: deps(), facts: facts() });
+    const own = await runDoctor({
+      deps: deps({ loadMachineConfig: async () => ({ defaults: { sandbox: 'sandwright' } }) }),
+      facts: facts(),
+    });
+
+    expect(other.map(({ id }) => id)).not.toContain('limits');
+    expect(own.map(({ id }) => id)).toContain('limits');
   });
 
   it('skips the project checks outside a repo', async () => {

@@ -7,6 +7,7 @@ export { fetchIssues, fetchOpenBlockers, fetchQueue, fetchSpec } from './github-
 export { issuePromptArgs } from './prompt-args.ts';
 export { issuePromptFile } from './issue-prompt-file.ts';
 export { mergePullRequest } from './merge-pull-request.ts';
+export { readMergedChange } from './read-merged-change.ts';
 export { postFindings } from './post-review.ts';
 export { postReplies } from './post-replies.ts';
 export { postReport } from './post-report.ts';

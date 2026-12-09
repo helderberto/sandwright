@@ -59,6 +59,7 @@ export const buildJob = (input: {
     copyToWorktree: input.plan.copyToWorktree,
     env: { ...input.plan.env, ...input.paths.toolchain.env, ...NO_PUSH_GIT_ENV },
     sandbox: input.plan.sandbox,
+    network: input.plan.settings.network,
     promptArgs: input.promptArgs ?? {},
     issue,
     pull: input.pull ?? null,
@@ -67,5 +68,7 @@ export const buildJob = (input: {
     reviewModel: input.plan.reviewModel ?? input.plan.model,
     failFirst: issue?.refactor === true ? null : input.plan.failFirst,
     ...(input.plan.contextLimit === undefined ? {} : { contextLimit: input.plan.contextLimit }),
+    ...(input.plan.cpuQuota === undefined ? {} : { cpuQuota: input.plan.cpuQuota }),
+    ...(input.plan.memoryMb === undefined ? {} : { memoryMb: input.plan.memoryMb }),
   };
 };

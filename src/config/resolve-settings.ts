@@ -23,5 +23,6 @@ export const resolveSettings = (layers: readonly (SettingsLayer | undefined)[]):
       deleteBranch: at(flat, 'merge.deleteBranch'),
     },
     labels: { extra: at(flat, 'labels.extra') },
+    network: { allow: at(flat, 'network.allow'), mode: at(flat, 'network.mode') },
   };
 };

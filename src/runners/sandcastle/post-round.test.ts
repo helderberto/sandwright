@@ -1,10 +1,14 @@
-import type { PostedReview, PostReview } from '#/shared';
+import { disagreementQuestion, type PostedReview, type PostReview, type Review } from '#/shared';
 import { postRound, pullOf, reviewEnd } from './post-round.ts';
 
 const REVIEW = { verdict: 'approve', findings: [] } as const;
 const POSTED: PostedReview = {
   pull: { number: 9, url: 'https://github.com/me/app/pull/9', branch: 'b' },
   comments: [],
+};
+const CHANGES: Review = {
+  verdict: 'changes',
+  findings: [{ file: 'src/a.ts', line: 1, problem: 'Wrong' }],
 };
 const post = { review: REVIEW, replies: [], previous: null, failFirst: null };
 
@@ -34,7 +38,13 @@ describe('pullOf', () => {
 
 describe('reviewEnd', () => {
   it('ends an approved run as completed, with its proposal and pull request', () => {
-    const end = { approved: true, rounds: [REVIEW], proposal: 'Edit CI', posted: POSTED };
+    const end = {
+      approved: true,
+      rounds: [REVIEW],
+      replies: [],
+      proposal: 'Edit CI',
+      posted: POSTED,
+    };
 
     expect(reviewEnd({ total: { commits: 2 }, end })).toEqual({
       commits: 2,
@@ -45,14 +55,19 @@ describe('reviewEnd', () => {
     });
   });
 
-  it('ends a run out of rounds as not passed, dropping its proposal', () => {
-    const end = { approved: false, rounds: [REVIEW], proposal: 'Edit CI', posted: null };
+  it('ends a run out of rounds as a question, dropping its proposal', () => {
+    const rounds = [CHANGES, CHANGES];
+    const end = { approved: false, rounds, replies: [], proposal: 'Edit CI', posted: null };
 
     expect(reviewEnd({ total: { commits: 2 }, end })).toEqual({
       commits: 2,
       completed: false,
-      reviews: [REVIEW],
-      reviewNotPassed: true,
+      reviews: rounds,
+      blocked: disagreementQuestion({
+        findings: CHANGES.findings,
+        replies: [],
+        asked: CHANGES.findings,
+      }),
     });
   });
 });

@@ -1,8 +1,17 @@
-// CPU and memory caps per run. Carried through; #247 enforces them.
+import type { NetworkMode, NetworkReport } from './proxy/index.ts';
+
+// CPU and memory caps per command. Linux enforces both in a cgroup scope.
+// macOS has no cgroups: a CPU quota only lowers priority, and memory is not enforced.
 export interface Limits {
-  readonly cpus?: number;
+  // Percent of one core: 200 is two cores.
+  readonly cpuQuota?: number;
   readonly memoryMb?: number;
 }
+
+// Open reaches any host, for setup. Otherwise the command reaches only what the proxy allows:
+// the hosts listed, or every host when observing. Host loopback is never reachable.
+export type Network =
+  { readonly mode: 'open' } | { readonly mode: NetworkMode; readonly allow: readonly string[] };
 
 // Everything one command needs to run jailed, as plain data.
 export interface RunSpec {
@@ -10,8 +19,7 @@ export interface RunSpec {
   readonly worktree: string;
   // The command's whole environment, besides the fixed HOME, TMPDIR and PATH.
   readonly env: Readonly<Record<string, string>>;
-  // Hosts the command may reach. Carried through; #248 enforces it.
-  readonly allowHosts: readonly string[];
+  readonly network: Network;
   readonly limits: Limits;
   readonly argv: readonly string[];
   readonly stdin?: string;
@@ -29,6 +37,8 @@ export interface RunResult {
   readonly exitCode: number;
   readonly stdout: string;
   readonly stderr: string;
+  // Why the sandbox ended it, when its own limit did. Absent for an ordinary exit.
+  readonly reason?: 'memory';
 }
 
 export interface RunOptions {
@@ -40,9 +50,13 @@ export interface RunOptions {
 
 // Private folders one session owns, apart from the host's.
 export interface Box {
+  // Stable for the box's life. A Linux run's cgroup scope is named after it.
+  readonly id: string;
   readonly home: string;
   readonly tmp: string;
   readonly bin: string;
+  // The hosts the locked commands reached and were refused so far.
+  readonly network: () => NetworkReport;
   readonly run: (spec: RunSpec, options?: RunOptions) => Promise<RunResult>;
   // Stops every command still running, then removes the folders, synchronously.
   readonly close: () => void;

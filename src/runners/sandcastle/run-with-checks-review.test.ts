@@ -1,4 +1,10 @@
-import type { PassStart, Review, TrackPass, TrackReview } from '#/shared';
+import {
+  isDisagreement,
+  type PassStart,
+  type Review,
+  type TrackPass,
+  type TrackReview,
+} from '#/shared';
 import { MALFORMED_REVIEW } from './parse-review.ts';
 import { runWithChecks } from './run-with-checks.ts';
 import { scriptedSession, TASK, trackPass, trackPassEnd, trackReview } from './scripted-session.ts';
@@ -112,26 +118,29 @@ describe('runWithChecks, with a reviewer', () => {
     expect(prompt).toContain('`src/a.ts:12`: Off by one in the loop');
   });
 
-  it('runs no third round: the run ends as review not passed, with its findings', async () => {
+  it("runs no third round: the run asks one question, with each side's position", async () => {
+    const replies = [{ finding: 1, fixed: false, text: 'The loop is inclusive on purpose' }];
     const session = scriptedSession({
-      passes: [done, done, done],
+      passes: [done, { ...done, replies }, done],
       checks: [ok, ok, ok],
       reviews: [said(CHANGES), said(CHANGES), said(APPROVE)],
     });
 
     const outcome = await runWithChecks({ session, run, trackPass, trackReview, trackPassEnd });
 
-    expect(outcome).toEqual({
-      commits: 2,
-      completed: false,
-      reviews: [CHANGES, CHANGES],
-      reviewNotPassed: true,
-    });
+    expect(outcome).toMatchObject({ commits: 2, completed: false, reviews: [CHANGES, CHANGES] });
+    expect(outcome).not.toHaveProperty('reviewNotPassed');
+    const question = outcome.blocked ?? '';
+    expect(isDisagreement(question)).toBe(true);
+    expect(question).toContain('`src/a.ts:12`: Off by one in the loop');
+    expect(question).toContain(
+      '`src/a.ts:12`: Off by one in the loop: The loop is inclusive on purpose',
+    );
     expect(session.review).toHaveBeenCalledTimes(2);
     expect(session.run).toHaveBeenCalledTimes(2);
   });
 
-  it('ends as review not passed when the passes run out first', async () => {
+  it('asks the question when the passes run out first', async () => {
     const session = scriptedSession({
       passes: [{ ...done, iterations: 3 }],
       checks: [ok],
@@ -146,12 +155,9 @@ describe('runWithChecks, with a reviewer', () => {
       trackPassEnd,
     });
 
-    expect(outcome).toEqual({
-      commits: 1,
-      completed: false,
-      reviews: [CHANGES],
-      reviewNotPassed: true,
-    });
+    expect(outcome).toMatchObject({ commits: 1, completed: false, reviews: [CHANGES] });
+    expect(isDisagreement(outcome.blocked ?? null)).toBe(true);
+    expect(outcome.blocked).toContain('did not reply');
   });
 
   it('counts malformed reviewer output as changes, with a finding that says so', async () => {

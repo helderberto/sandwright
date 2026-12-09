@@ -19,6 +19,7 @@ import { mainCheckFor, type MainGreen } from './main-check-for.ts';
 import { mergeOrder } from './merge-order.ts';
 import { publishReports, type Landing } from './publish-reports.ts';
 import { runJobs } from './run-jobs.ts';
+import { tellRunningRuns } from './tell-running-runs.ts';
 
 export interface RunContext {
   readonly runner: Runner;
@@ -131,6 +132,13 @@ export const runItems = async ({
     }),
     ...landing,
     update: (input) => context.updater(input, signal),
+    merged: (merged) =>
+      tellRunningRuns({
+        gh: landing.tools.gh,
+        dir: controlDir,
+        records: landing.tools.records ?? (async () => []),
+        merged,
+      }),
     ...(context.mainGreen === undefined
       ? {}
       : {

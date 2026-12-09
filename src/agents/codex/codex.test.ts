@@ -89,6 +89,10 @@ describe('codex', () => {
     expect(codex.loginFix('~/env')).toContain('codex login --device-auth');
   });
 
+  it('reaches OpenAI and the ChatGPT plan login', () => {
+    expect(codex.networkHosts).toEqual(['api.openai.com', 'auth.openai.com', 'chatgpt.com']);
+  });
+
   it('needs no env of its own in a sandbox', () => {
     expect(codex.sandboxEnv('/p/tmp')).toEqual({});
   });

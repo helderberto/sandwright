@@ -1,5 +1,4 @@
 import { join } from 'node:path';
-import { agentNamed } from '#/agents';
 import { PROJECT_ENV_FILE, sandboxFor } from '#/config';
 import { AGENT } from '#/shared';
 import { checkClaude } from './check-claude.ts';
@@ -7,6 +6,7 @@ import { checkCodex } from './check-codex.ts';
 import { checkDashboard } from './check-dashboard.ts';
 import { checkGh } from './check-gh.ts';
 import { checkLeftoverWorktrees } from './check-leftover-worktrees.ts';
+import { limitsSpecs } from './limits-specs.ts';
 import { checkLinger } from './check-linger.ts';
 import { checkLogin } from './check-login.ts';
 import { checkLoad } from './check-load.ts';
@@ -15,6 +15,7 @@ import { checkNode } from './check-node.ts';
 import { checkLabels } from './check-labels.ts';
 import { checkRemote } from './check-remote.ts';
 import { checkProject } from './check-project.ts';
+import { agentOf } from './agent-of.ts';
 import { reviewerSpecs } from './reviewer-specs.ts';
 import { checkSandbox } from './check-sandbox.ts';
 import { checkService } from './check-service.ts';
@@ -22,7 +23,7 @@ import { checkStateDirs } from './check-state-dirs.ts';
 import { checkUsage } from './check-usage.ts';
 import { checkUser } from './check-user.ts';
 import { fail, warn } from './result.ts';
-import type { CheckResult, DoctorDeps, DoctorFacts, MachineLoad } from './types.ts';
+import type { CheckResult, DoctorDeps, DoctorFacts } from './types.ts';
 import { withTimeout } from './with-timeout.ts';
 
 interface CheckSpec {
@@ -32,21 +33,6 @@ interface CheckSpec {
   readonly optional: boolean;
   readonly run: () => Promise<CheckResult | readonly CheckResult[]>;
 }
-
-// The project's agent beats the machine's, as in a run. A project config that won't load counts as none.
-const agentOf = async ({
-  deps,
-  repo,
-  machine,
-}: {
-  deps: DoctorDeps;
-  repo: string | null;
-  machine: MachineLoad;
-}) => {
-  const project = repo === null ? null : await deps.loadProjectConfig(repo).catch(() => null);
-  const defaults = { ...machine.config?.defaults, ...project?.defaults };
-  return { agent: agentNamed(defaults.agent ?? AGENT.claudeCode), defaults };
-};
 
 const specsFor = async ({
   deps,
@@ -73,6 +59,7 @@ const specsFor = async ({
       optional: false,
       run: () => checkSandbox({ sandbox, platform: facts.platform, ...deps }),
     },
+    ...limitsSpecs({ sandbox, deps, facts }),
     { id: 'user', label: 'User', optional: false, run: async () => checkUser({ uid: facts.uid }) },
     ...(agent.name === AGENT.claudeCode
       ? [{ id: 'claude', label: 'Claude Code', optional: false, run: () => checkClaude(deps) }]

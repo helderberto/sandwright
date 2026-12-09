@@ -1,3 +1,4 @@
+import { appendFile } from 'node:fs/promises';
 import { agentNamed } from '#/agents';
 import { createHostGit } from '#/exec';
 import { openBox, type Box, type RunSpec } from '#/sandbox';
@@ -6,6 +7,7 @@ import type { AskRequest, Sandbox, SandboxSession, SandboxSpec } from '#/runners
 import { runAgentPass } from './agent-pass.ts';
 import { SETUP_TIMEOUT_MS } from './constants.ts';
 import { hostTools } from './host-tools.ts';
+import { hostLogLine, networkOf } from './network-of.ts';
 import { baseSpec } from './run-spec.ts';
 import { stageHome } from './stage-home.ts';
 import { closeWorktree, discardWorktree, openWorktree, type Worktree } from './worktree.ts';
@@ -69,6 +71,10 @@ const sessionOf = ({
   };
   const closing = new Map<'once', Promise<void>>();
   return {
+    network: () => {
+      const { blocked } = box.network();
+      return { blocked };
+    },
     exec: (command, options) =>
       box.run({ ...spec, argv: [...SHELL, command], stdin: options?.stdin }),
     run: async (request) => {
@@ -96,7 +102,17 @@ export const sandwrightSandbox: Sandbox = {
     const agent = agentNamed(job.agent);
     const worktree = await openWorktree(job);
     try {
-      const box = await openBox();
+      const logged = new Set<string>();
+      const network = networkOf({ job, agent });
+      const box = await openBox({
+        onHost: (event) => {
+          const line = hostLogLine({ event, mode: network.mode });
+          if (line !== null && !logged.has(line)) {
+            logged.add(line);
+            void appendFile(job.logPath, `\n${line}`).catch(() => {});
+          }
+        },
+      });
       try {
         await stageHome({ job, home: box.home });
         const base = baseSpec({
@@ -114,8 +130,9 @@ export const sandwrightSandbox: Sandbox = {
           identity: await identityOf(job.repo),
         });
         const spec = { ...base, env: { ...agent.sandboxEnv(box.tmp), ...base.env } };
+        // Setup runs with the network open. The lock starts after it, before the agent's first command.
         await runSetup({ job, box, spec });
-        return sessionOf({ job, box, worktree, spec });
+        return sessionOf({ job, box, worktree, spec: { ...spec, network } });
       } catch (error) {
         box.close();
         throw error;

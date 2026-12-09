@@ -19,6 +19,12 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 `defaults` takes `agent` (`claude-code` or `codex`: see [Choose the agent](#choose-the-agent)), `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewAgent` and `reviewModel`, the [reviewer](./check-and-merge.md#review)'s agent and model (see [Choose the reviewer](#choose-the-reviewer)), and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
 
+`cpuQuota` and `memoryMax`, in `defaults`, cap what each command of the [`sandwright` sandbox](#choose-a-sandbox) may use. `cpuQuota` is a percent of one core, so `200` is two cores. `memoryMax` is a size such as `"512M"` or `"4G"`. Unset, a run has no cap. A project's file wins over the machine file.
+
+On Linux each command runs in its own cgroup through `systemd-run --user --scope`, named `sandwright-<box id>-<run id>`. A command the kernel kills for passing `memoryMax` ends with the memory reason and a line in its output, not a plain failure. Without the user's systemd manager, sandwright warns once and runs the command jailed but with no limits. `sandwright doctor` says how to enable the manager.
+
+macOS has no cgroups: `cpuQuota` only lowers the run's priority, and `memoryMax` is not enforced. Other sandboxes ignore both. See [CPU and memory limits](./sandbox-and-safety.md#cpu-and-memory-limits).
+
 `machineName` names the machine in the dashboard's header, such as `"machineName": "laptop"`. Left out, it shows the hostname. Only the machine file may set it.
 
 `dashboard.theme` sets the [palette](./dashboard.md#appearance) devices start with until they pick their own, such as `"dashboard": { "theme": "dracula" }`. It is one of `workshop`, `graphite`, `high-contrast`, `nord`, `catppuccin`, `solarized`, `gruvbox`, `rose-pine`, `tokyo-night` or `dracula`. Left out, it is `workshop`. Only the machine file may set it.
@@ -96,6 +102,8 @@ These settings go in either file. The machine file sets them for every repo, and
 | `merge.method` | `"squash"` | How a pull request merges: `squash`, `merge`, `rebase` |
 | `merge.deleteBranch` | `true` | Delete the branch after its pull request merges |
 | `labels.extra` | `[]` | More labels `sandwright labels` creates, each with a name, color and description |
+| `network.allow` | `[]` | Hosts an agent in sandwright's own sandbox may reach besides its API, such as `registry.npmjs.org` or `*.example.com` |
+| `network.mode` | `"enforce"` | Refuse hosts off the list, or only record them to build it: `enforce`, `observe` |
 <!-- settings:end -->
 
 ```json
@@ -113,6 +121,19 @@ These settings go in either file. The machine file sets them for every repo, and
 - With `pullRequest.draft` on, pull requests open as drafts and sandwright leaves them for you to mark ready and merge, since GitHub refuses to merge a draft.
 - A direct merge with `merge.deleteBranch` on deletes the branch on GitHub. If branch protection holds the merge back, auto-merge is asked to delete it when it lands. The run's local branch stays until `sandwright clean --branches`.
 - Changing `branchPrefix` leaves earlier runs alone. Each run record keeps the prefix it was made under, so sandwright still finds those branches and pull requests, continues them, and tells them from a person's. Records from before the setting count as `sandwright/`.
+
+### Network
+
+`network.allow` and `network.mode` shape what an agent reaches in [sandwright's own sandbox](./sandbox-and-safety.md#the-network-allowlist). Other sandboxes ignore them.
+
+```json
+{ "network": { "allow": ["registry.npmjs.org", "*.example.com"], "mode": "enforce" } }
+```
+
+- An entry is a host, or `*.domain` for its subdomains at any depth, not the bare domain. A URL, a port, a path and a bare `*` are refused.
+- The agent's own API host is always allowed: `api.anthropic.com` and `console.anthropic.com` for Claude Code, `api.openai.com`, `auth.openai.com` and `chatgpt.com` for Codex.
+- `"observe"` reaches every host and logs each one in the run's log, so a few real nights build the list. Switch to `"enforce"` once it holds what the project needs.
+- Setup commands run with the network open, so install dependencies there. Checks and the agent run behind the allowlist.
 
 ### See and change them
 

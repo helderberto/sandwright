@@ -1,5 +1,13 @@
 import { earlierFrom, notPassedFindings, pendingNote, runId } from '#/run-state';
-import { EARLIER_END, type Earlier, type Job, type RunLineage, type RunRecord } from '#/shared';
+import {
+  decisionOf,
+  EARLIER_END,
+  isDisagreement,
+  type Earlier,
+  type Job,
+  type RunLineage,
+  type RunRecord,
+} from '#/shared';
 
 // The run a job carries on from: the one a continue, retry or resume started from, or the run
 // that made the pull request it adopts. Read before this run's record replaces it.
@@ -32,6 +40,10 @@ export const carriedJobs = async <J extends Pick<Job, 'branch' | 'pull'>>({
   const continued = lineage?.kind === 'continue' ? await read(lineage.runId) : null;
   const findings = notPassedFindings(continued);
   const note = pendingNote(continued);
+  const decision =
+    note !== undefined && isDisagreement(continued?.error ?? null)
+      ? decisionOf(note.text)
+      : undefined;
   return Promise.all(
     jobs.map(async (job) => {
       const earlier = await earlierFor({ job, lineage, read });
@@ -40,6 +52,7 @@ export const carriedJobs = async <J extends Pick<Job, 'branch' | 'pull'>>({
         findings,
         ...(earlier === undefined ? {} : { earlier }),
         ...(note === undefined ? {} : { note }),
+        ...(decision === undefined ? {} : { decision }),
       };
     }),
   );

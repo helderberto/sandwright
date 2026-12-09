@@ -68,9 +68,19 @@ describe('baseSpec', () => {
     expect(built.worktree).toBe('/w');
   });
 
-  it('carries the allowlist and limits through, unenforced', () => {
-    expect(spec().allowHosts).toEqual([]);
+  it('starts open, for setup', () => {
+    expect(spec().network).toEqual({ mode: 'open' });
+  });
+
+  it('sets no limits for a job with none', () => {
     expect(spec().limits).toEqual({});
+  });
+
+  it("takes the job's limits", () => {
+    expect(spec({ cpuQuota: 200, memoryMb: 4096 }).limits).toEqual({
+      cpuQuota: 200,
+      memoryMb: 4096,
+    });
   });
 });
 

@@ -168,10 +168,10 @@ flowchart LR
     r -- approve --> l[publish and merge]
     r -- "approve, with a proposal" --> h[done, not published:<br/>you apply the proposal]
     r -- "changes, round 1" --> a
-    r -- "changes, round 2" --> n[incomplete:<br/>Review not passed]
+    r -- "changes, round 2" --> n[blocked:<br/>one question for you]
 ```
 
-On `changes`, the findings become the brief for the agent's next pass on the same branch, then the checks and the review run again. After 2 rounds without approval, the run ends as `incomplete` and shows in Needs attention as "Review not passed", with its findings. The dashboard's [Reviews tab](./dashboard.md#the-reviews-tab) lists it too, and can continue it with those findings, approve it anyway, or discard it. The rounds count against `--iterations` like any pass.
+On `changes`, the findings become the brief for the agent's next pass on the same branch, then the checks and the review run again. After 2 rounds without approval, the run ends as `blocked` with one question for you, instead of a diff to read: [what the reviewer says, what the author says, and which side wins](./human-in-the-loop.md#a-review-that-doesnt-converge). The [Reviews tab](./dashboard.md#the-reviews-tab) lists it too. The rounds count against `--iterations` like any pass. A run from before this, "Review not passed", still shows its findings and can be continued, approved anyway or discarded.
 
 ### The review on the pull request
 
@@ -372,6 +372,21 @@ flowchart LR
 - The dashboard shows the same lines on both runs' rows.
 - Only the later run is asked to narrow its change, or to say in its handoff note that it should wait. The earlier run's prompt doesn't change.
 - A flag clears once either run stops running.
+
+### Main moved under a running run
+
+A run that works while a pull request merges doesn't know `main` moved until its own merge. A renamed function it still calls only fails then. So when a merge lands, every other run still working in the same repo gets a note in its next prompt:
+
+```mermaid
+flowchart LR
+    m["Pull request merged"] --> r["Read its title and file names"]
+    r --> w["Left for each other running run of the repo"]
+    w --> p["Its next prompt lists the pull request and files"]
+```
+
+- The note names the merged pull request and its changed files, up to 20, never the diff. The run reads the pull request itself if it needs more.
+- A run that finishes before its next pass never sees it. The first prompt doesn't carry it.
+- A merge that only turned on auto-merge sends nothing, since it hasn't landed yet. Neither does a merge by a person.
 
 ## Overlapping pull requests
 

@@ -1,5 +1,5 @@
 import type { Agent } from '#/agents';
-import { HANDOFF_NOTE, REVIEW_VERDICT, type Review } from '#/shared';
+import { decisionBrief, HANDOFF_NOTE, REVIEW_VERDICT, type Decision, type Review } from '#/shared';
 import { parseReview } from './parse-review.ts';
 import { reviewerPrompt, type HeadFile } from './review-prompt.ts';
 
@@ -46,6 +46,7 @@ export const runReviewer = async ({
     agent: Pick<Agent, 'name' | 'reviewCommand'>;
     model: string;
     proposal?: string | null;
+    decision?: Decision;
   };
 }) => {
   await log(`\nsandwright: review by ${review.agent.name} on ${review.model}\n`);
@@ -57,6 +58,7 @@ export const runReviewer = async ({
       diff: diff.stdout,
       agents: agents.stdout,
       proposal: review.proposal ?? null,
+      decision: review.decision === undefined ? null : decisionBrief(review.decision),
       files,
     });
     const result = await exec(review.agent.reviewCommand(review.model), { stdin: prompt });

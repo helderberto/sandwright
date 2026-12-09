@@ -1,3 +1,4 @@
+import { DECISION_NOTES, decisionBrief, decisionOf } from '#/shared';
 import { fillPrompt } from './fill-prompt.ts';
 import { withPersonNote } from './person-note.ts';
 
@@ -19,6 +20,16 @@ describe('withPersonNote', () => {
         'The fixture is stale.',
       ].join('\n'),
     );
+  });
+
+  it('puts the decision for a disagreement in place of a plain note', () => {
+    const decision = decisionOf(DECISION_NOTES.keepAuthor);
+
+    const task = withPersonNote({ task: TASK, note, decision });
+
+    expect(task).toContain('## The decision on the review');
+    expect(task).toContain(decisionBrief(decision));
+    expect(task).not.toContain('The fixture is stale.');
   });
 
   it('keeps quotes and newlines as written', () => {

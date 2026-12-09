@@ -12,6 +12,7 @@ import {
 import { createHostShell } from '#/exec';
 import { runEnv, withSlot, type Slots } from '#/slots';
 import { NotStartedError, WAIT_REASON, type Job, type RunRecord, type Runner } from '#/shared';
+import { takeMainChanges } from '#/main-notes';
 import { areaHold } from './area-hold.ts';
 import { budgetGrace } from './budget-grace.ts';
 import { overlapsFor } from './overlaps-for.ts';
@@ -139,6 +140,7 @@ export const runJobs = async ({
                     runner(resumed ? afterPlanLimit(own) : own, {
                       signal: jobSignal,
                       ...trackers,
+                      mainChanges: () => takeMainChanges({ dir: control.dir, runId: record.id }),
                       ...overlapsFor({ runId: record.id, readRecords }),
                     }),
                   ),
