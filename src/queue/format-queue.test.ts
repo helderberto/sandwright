@@ -38,4 +38,14 @@ describe('formatQueue', () => {
       'Up next: nothing ready to run.',
     );
   });
+
+  it('lists the chains a stuck blocker stops, after the blocked ones', () => {
+    expect(
+      formatQueue({
+        ready: [],
+        blocked: [entry({ number: 12, blockers: [9] })],
+        stuck: ['#12 waits on #9, stuck: conflicts with main'],
+      }).slice(-3),
+    ).toEqual(['', 'Stuck:', '  #12 waits on #9, stuck: conflicts with main']);
+  });
 });

@@ -52,5 +52,5 @@ export type {
   SandboxSpec,
 } from './sandbox-types.ts';
 
-export { sandcastleSandbox } from './sandcastle/index.ts';
+export { sandcastleSandbox, withRunLogin } from './sandcastle/index.ts';
 export { sandwrightSandbox } from './sandwright/index.ts';

@@ -50,8 +50,10 @@ export {
 } from './runs.ts';
 export { type CauseGroup, groupCommands, sameCauseGroups } from './same-cause.ts';
 export { splitAttention } from './split-attention.ts';
+export { type BlockedIssue, type StuckChain, stuckChains } from './stuck-chains.ts';
 export type {
   AreaWait,
+  PullWait,
   DeviceAction,
   DeviceActionName,
   LimitWait,

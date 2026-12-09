@@ -6,7 +6,10 @@ export interface AttentionSplit {
   readonly batched: readonly RunRecord[];
 }
 
+const holdsUp = (run: RunRecord) => Math.min(run.stops?.length ?? 0, 1);
+
 // Needs-attention runs leave their batches for a section above them, except on Finished.
+// A stuck blocker sorts first.
 export const splitAttention = ({
   runs,
   tab,
@@ -18,7 +21,7 @@ export const splitAttention = ({
     return { attention: [], batched: runs };
   }
   return {
-    attention: runs.filter(needsAttention),
+    attention: runs.filter(needsAttention).toSorted((a, b) => holdsUp(b) - holdsUp(a)),
     batched: runs.filter((run) => !needsAttention(run)),
   };
 };

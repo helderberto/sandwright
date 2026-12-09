@@ -14,8 +14,10 @@ import { runEnv, withSlot, type Slots } from '#/slots';
 import { NotStartedError, WAIT_REASON, type Job, type RunRecord, type Runner } from '#/shared';
 import { areaHold } from './area-hold.ts';
 import { budgetGrace } from './budget-grace.ts';
-import { BUDGET_GRACE_MS } from './constants.ts';
+import { BUDGET_GRACE_MS, PULL_HOLD_POLL_MS } from './constants.ts';
 import { withHostHooks } from './host-hooks.ts';
+import type { PullHold } from './pull-hold.ts';
+import { waitForPulls } from './wait-for-pulls.ts';
 
 const withRunEnv = ({ job, runId, slot }: { job: Job; runId: string; slot: number }): Job => ({
   ...job,
@@ -24,6 +26,7 @@ const withRunEnv = ({ job, runId, slot }: { job: Job; runId: string; slot: numbe
 
 // Runs the batch's jobs in the pool, each once a machine-wide slot is free too.
 // An issue waits while another in the batch holds one of its areas.
+// An issue also waits while an open sandwright pull request holds one of its areas.
 // Each job also stops alone, on a control request for its id.
 // Each run gets its slot, and SANDWRIGHT_RUN_ID, _SLOT and _PORT_BASE in its env, host hooks included.
 // Once the budget runs out, no run starts: a running one gets BUDGET_GRACE_MS to finish.
@@ -39,6 +42,8 @@ export const runJobs = async ({
   slots,
   pause,
   readDiff,
+  pullHold,
+  pullHoldMs = PULL_HOLD_POLL_MS,
   shellFor = createHostShell,
 }: {
   items: readonly { job: Job; record: RunRecord }[];
@@ -51,6 +56,8 @@ export const runJobs = async ({
   slots: Slots;
   pause: PauseGate;
   readDiff?: ReadDiff;
+  pullHold?: PullHold;
+  pullHoldMs?: number;
   shellFor?: typeof createHostShell;
 }): Promise<readonly (TrackedRun | Error)[]> => {
   const entries = items.map((item) => ({ ...item, stop: new AbortController() }));
@@ -86,6 +93,16 @@ export const runJobs = async ({
         stops.forEach(stopRun);
         const waitSignal = AbortSignal.any([signal, stop.signal, ...(budget ? [budget] : [])]);
         const jobSignal = AbortSignal.any([signal, stop.signal, grace.signal]);
+        if (pullHold !== undefined) {
+          await waitForPulls({
+            hold: pullHold,
+            job,
+            record,
+            save,
+            signal: waitSignal,
+            pollMs: pullHoldMs,
+          });
+        }
         // Stopped while it waits, the run still starts, to record the stop.
         await waitForResume({ gate: pause, signal: waitSignal }).catch(() => {});
         return withSlot(

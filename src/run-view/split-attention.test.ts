@@ -21,6 +21,15 @@ describe('splitAttention', () => {
     });
   });
 
+  it('puts a run that holds up blocked issues first', () => {
+    const blocker = makeRun({ id: 'b', status: 'failed', stops: ['#12 waits on #9, stuck: x'] });
+
+    expect(splitAttention({ runs: [failed, blocker], tab: 'all' }).attention).toEqual([
+      blocker,
+      failed,
+    ]);
+  });
+
   it('lifts nothing on the Finished tab', () => {
     expect(splitAttention({ runs: [failed, done], tab: 'finished' })).toEqual({
       attention: [],

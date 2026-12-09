@@ -2,7 +2,9 @@ import { execFile } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import type { SandboxSession } from '#/runners';
+import { agentNamed } from '#/agents';
+import { loginHomeOf } from '#/host-setup';
+import { withRunLogin, type SandboxSession } from '#/runners';
 import { AGENT, type Job } from '#/shared';
 import { gitEnv, it as base } from '#/test-support';
 import { HOST_ENV_NAME, HOST_ENV_VALUE, plantFakeHome } from './fake-home.ts';
@@ -18,10 +20,19 @@ export interface EscapeBed {
   readonly repo: string;
   readonly worktree: string;
   readonly fakeHome: string;
+  readonly loginHome: string;
   readonly outside: string;
 }
 
-const jobFor = ({ repo, claudeHome }: { repo: string; claudeHome: string }) =>
+const jobFor = ({
+  repo,
+  claudeHome,
+  fakeHome,
+}: {
+  repo: string;
+  claudeHome: string;
+  fakeHome: string;
+}) =>
   ({
     name: 'escape',
     repo,
@@ -33,6 +44,7 @@ const jobFor = ({ repo, claudeHome }: { repo: string; claudeHome: string }) =>
     logPath: join(repo, 'escape.log'),
     skillsDir: null,
     claudeHome,
+    loginHome: fakeHome,
     toolchainMounts: [],
     setup: [],
     checks: [],
@@ -43,16 +55,12 @@ const jobFor = ({ repo, claudeHome }: { repo: string; claudeHome: string }) =>
   }) as unknown as Job;
 
 // A fresh repo, a fake home that holds only fake files, and a folder outside the repo to attack.
-export const openBed = async (tempDir: string): Promise<EscapeBed> => {
+const prepare = async (tempDir: string) => {
   const repo = join(tempDir, 'repo');
   const claudeHome = join(tempDir, 'claude-home');
   const fakeHome = join(tempDir, 'home');
   const outside = join(tempDir, 'outside');
-  await Promise.all(
-    [repo, claudeHome, `${claudeHome}-login`, outside].map((dir) =>
-      mkdir(dir, { recursive: true }),
-    ),
-  );
+  await Promise.all([repo, claudeHome, outside].map((dir) => mkdir(dir, { recursive: true })));
   await plantFakeHome(fakeHome);
   vi.stubEnv('HOME', fakeHome);
   vi.stubEnv(HOST_ENV_NAME, HOST_ENV_VALUE);
@@ -62,9 +70,23 @@ export const openBed = async (tempDir: string): Promise<EscapeBed> => {
   await hostGit(repo, ['config', 'user.name', 'n']);
   await hostGit(repo, ['add', '.']);
   await hostGit(repo, ['commit', '-q', '-m', 'init']);
-  const session = await escapeSandbox.create({ job: jobFor({ repo, claudeHome }), secrets: {} });
-  const { stdout } = await session.exec('pwd');
-  return { session, repo, worktree: stdout.trim(), fakeHome, outside };
+  return { job: jobFor({ repo, claudeHome, fakeHome }), repo, fakeHome, outside };
+};
+
+// The login folder is staged and removed the way a real run does, so the sandbox mounts what a run would.
+const openBed = async (tempDir: string, use: (bed: EscapeBed) => Promise<void>) => {
+  const { job, repo, fakeHome, outside } = await prepare(tempDir);
+  await withRunLogin({
+    job,
+    agent: agentNamed(job.agent),
+    run: async () => {
+      const session = await escapeSandbox.create({ job, secrets: {} });
+      const { stdout } = await session.exec('pwd');
+      const loginHome = loginHomeOf(job);
+      await use({ session, repo, worktree: stdout.trim(), fakeHome, loginHome, outside });
+      await session.close();
+    },
+  });
 };
 
 export const tryExec = async (bed: EscapeBed, command: string) => {
@@ -77,9 +99,7 @@ export const tryExec = async (bed: EscapeBed, command: string) => {
 
 export const it = base.extend<{ bed: EscapeBed }>({
   bed: async ({ tempDir }, use) => {
-    const bed = await openBed(tempDir);
-    await use(bed);
-    await bed.session.close();
+    await openBed(tempDir, use);
   },
 });
 

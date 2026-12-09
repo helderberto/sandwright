@@ -40,8 +40,8 @@ const files = ({ diff }: RunRecord) =>
       ];
 
 // sandwright runs <id>: one run, the files it changed, its latest handoff note, then the proposal
-// its reviewer approved, if any.
-export const formatRun = (record: RunRecord): readonly string[] => [
+// its reviewer approved, if any. stops are the chains of blocked issues its stuck run holds up.
+export const formatRun = (record: RunRecord, stops: readonly string[] = []): readonly string[] => [
   ...row({ term: 'ID', value: `${shortRunId(record.id)}  ${record.id}` }),
   ...row({ term: 'Status', value: statusLabel(record) }),
   ...row({ term: 'Task', value: task(record) }),
@@ -50,6 +50,7 @@ export const formatRun = (record: RunRecord): readonly string[] => [
   ...row({ term: 'Cost', value: cost(record) }),
   ...row({ term: 'PR', value: record.prUrl }),
   ...row({ term: 'Diff', value: diffUrl(record) }),
+  ...stops.flatMap((value) => row({ term: 'Stops', value })),
   ...row({ term: record.status === RUN_STATUS.blocked ? 'Blocked' : 'Error', value: record.error }),
   ...files(record),
   ...note(record),
