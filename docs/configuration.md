@@ -9,7 +9,7 @@ Each setting lives in one place, chosen by whose it is:
 | File | Committed | Holds |
 |---|---|---|
 | `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `copyToWorktree`, `env`, run `defaults` and `triage` |
-| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `machineName`, `dashboard`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch and your run `defaults` |
+| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `machineName`, `dashboard`, `report`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch and your run `defaults` |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex (or its plan login, below), and `GH_TOKEN` only for briefs that call `gh` themselves |
 
@@ -63,6 +63,8 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 ```
 
 A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push rights.
+
+`report.at` sets the local time of day, such as `"08:00"`, when `sandwright watch` sends the [morning report](./human-in-the-loop.md#the-morning-report). Left out, none is sent. Only the machine file may set it.
 
 ## Reach the dashboard from anywhere
 

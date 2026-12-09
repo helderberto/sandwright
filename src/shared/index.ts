@@ -40,6 +40,7 @@ export { redactHandoff, redactRecord } from './redact-record.ts';
 export { shortRunId } from './short-run-id.ts';
 export { statusLabel } from './status-label.ts';
 export { isHeld } from './held-run.ts';
+export { firstTry, type FirstTry } from './first-try.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
 export type {
   IssueRef,
@@ -107,6 +108,7 @@ export type {
 } from './runner-types.ts';
 export type { DiffFile, RunDiff } from './diff-types.ts';
 export type { PullRef } from './pull-types.ts';
+export type { MainCheck } from './main-check-types.ts';
 export { githubRepoUrl } from './github-repo-url.ts';
 export { diffUrl } from './diff-url.ts';
 export { isHeadless } from './is-headless.ts';

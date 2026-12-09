@@ -22,6 +22,7 @@ export type {
   LoadedConfig,
   MachineConfig,
   ProjectConfig,
+  ReportConfig,
   TriageConfig,
   WatchedProject,
 } from './types.ts';
