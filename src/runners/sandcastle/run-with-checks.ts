@@ -16,7 +16,7 @@ import { flakyOf, noCommands, withFlaky } from './flaky-found.ts';
 import { carryOnPrompt, contextLines, HANDOFF_CAP, withNoteAsk } from './handoff-prompt.ts';
 import { REVIEW_ROUNDS } from './constants.ts';
 import { commandFailed, failFirstResult, notFailingFirst, secretFound } from './find-failure.ts';
-import { passFacts } from './pass-facts.ts';
+import { needsYouOf, passFacts } from './pass-facts.ts';
 import { parseReview } from './parse-review.ts';
 import { withPersonNote } from './person-note.ts';
 import { findingsLines } from './review-prompt.ts';
@@ -41,7 +41,6 @@ export const runWithChecks = ({
   run: ChecksRun;
 }): Promise<Outcome> => {
   const reviewed = (reviews: readonly Review[]) => (run.review ? { reviews } : {});
-  const asked = (prompt: string) => withNoteAsk({ prompt, limit: run.handoff === true });
   const carryOn = ({
     note,
     from,
@@ -63,8 +62,9 @@ export const runWithChecks = ({
     posted,
     replies,
     flaky: seen = [],
+    needsYou: earlier = [],
   }: PassInput): Promise<Outcome> => {
-    const prompt = asked(unasked);
+    const prompt = withNoteAsk({ prompt: unasked, limit: run.handoff === true });
     const result = await trackPass({ reason, prompt }, () =>
       session.run({ prompt, maxIterations: left }),
     );
@@ -84,6 +84,7 @@ export const runWithChecks = ({
       usage: addUsage(usage, result.usage),
       ...reviewed(reviews),
       ...flakyOf(seen),
+      ...needsYouOf({ found: result.needsYou, earlier }),
     };
     const latest = result.proposal ?? proposal;
     const answers = result.replies ?? replies;

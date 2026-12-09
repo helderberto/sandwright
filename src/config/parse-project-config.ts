@@ -72,6 +72,16 @@ const parseRepoPaths = (value: unknown) =>
     return path;
   });
 
+const parseHoldPaths = (value: unknown) =>
+  parseList({ path: 'holdPaths', value }).map((path, i) => {
+    if (!isInsideRepo(path)) {
+      throw new Error(
+        `${PROJECT_FILE}: holdPaths[${i}] must be a path inside the repo, got "${path}"`,
+      );
+    }
+    return path;
+  });
+
 const parseEnv = (value: unknown): Readonly<Record<string, string>> =>
   Object.fromEntries(
     Object.entries(asRecord({ file: PROJECT_FILE, path: 'env', value })).map(([key, inner]) => {
@@ -137,6 +147,7 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
       'testFiles',
       'testCommand',
       'notes',
+      'holdPaths',
     ],
   });
   // Only checked here: the guard hook and the publish hold read it from the repo itself.
@@ -161,5 +172,6 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
         : parseList({ path: 'testFiles', value: raw.testFiles }),
     testCommand: parseTestCommand(raw.testCommand),
     notes: parseNotes(raw.notes),
+    holdPaths: parseHoldPaths(raw.holdPaths),
   };
 };

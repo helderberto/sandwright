@@ -224,6 +224,9 @@ export interface RunRecord {
   // A change to a guarded path the reviewer approved, for a person to apply. Agent text: untrusted.
   // Null without one, and in records written before proposals were.
   readonly proposal: string | null;
+  // Criteria only a person can check. The run is done; a follow-up issue holds them.
+  // Agent text: untrusted. Empty without any, and in records written before.
+  readonly needsYou: readonly string[];
   // The fail-first step's last result. Null when it was skipped, and in records written before it.
   readonly failFirst: FailFirstResult | null;
   // The latest handoff note, and the check that failed the latest pass. Agent text: untrusted.

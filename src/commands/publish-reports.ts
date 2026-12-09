@@ -1,8 +1,9 @@
 import type { Exec } from '#/exec';
-import { mergePullRequest, publishRun, publishToPull } from '#/issues';
+import { mergePullRequest, publishFollowUp, publishRun, publishToPull } from '#/issues';
 import { mergeIntoHead, readBaseState } from '#/merge';
 import type { Job, RunRecord } from '#/shared';
 import type { RunReport } from '#/summary';
+import { holdForPerson } from './hold-for-person.ts';
 
 type LandingJob = RunReport['job'] & Pick<Job, 'pull'>;
 
@@ -22,6 +23,8 @@ export interface Landing<J extends LandingJob = LandingJob> {
   readonly merge: boolean;
   // Brings a pull request's branch up to date with base, such as origin/main, before its merge.
   // Throws the reason it can't. Without it, a branch merges as it is.
+  // Paths where a run with criteria only a person can check waits as a draft, issue open.
+  readonly holdPaths?: readonly string[];
   readonly update?: (input: { job: J; base: string }) => Promise<void>;
 }
 
@@ -99,6 +102,19 @@ const landOne = async <J extends LandingJob>({
   if (proposed !== undefined) {
     return held(report);
   }
+  const needsYou = report.outcome instanceof Error ? [] : (report.outcome.needsYou ?? []);
+  const forPerson =
+    issue === null
+      ? false
+      : await settle(
+          holdForPerson({
+            git: tools.git,
+            run: { branch, needsYou, holdPaths: landing.holdPaths ?? [] },
+          }),
+        );
+  if (forPerson instanceof Error) {
+    return { ...report, pr: forPerson };
+  }
   if (issue === null) {
     return merge
       ? {
@@ -125,17 +141,28 @@ const landOne = async <J extends LandingJob>({
                   reviews,
                   ...(failFirst && { failFirst }),
                   ...(flaky && { flaky }),
+                  ...(forPerson && { held: needsYou }),
                 },
               })
             : publishToPull({ tools, run: { pull, issue, secrets, reviews } }),
         );
-  if (pr instanceof Error || !merge) {
+  if (pr instanceof Error || forPerson) {
     return { ...report, pr };
+  }
+  const followUp = () =>
+    needsYou.length === 0
+      ? {}
+      : settle(
+          publishFollowUp({ gh: tools.gh, run: { issue, pr, criteria: needsYou, secrets } }),
+        ).then((made) => ({ followUp: made }));
+  if (!merge) {
+    return { ...report, pr, ...(await followUp()) };
   }
   if (updated instanceof Error) {
     return { ...report, pr, merge: updated };
   }
-  return { ...report, pr, merge: await settle(mergeClean({ tools, branch, url: pr })) };
+  const merged = await settle(mergeClean({ tools, branch, url: pr }));
+  return { ...report, pr, merge: merged, ...(merged instanceof Error ? {} : await followUp()) };
 };
 
 // One run at a time, so two runs never merge into the same branch at once.

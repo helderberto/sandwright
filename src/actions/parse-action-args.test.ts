@@ -2,6 +2,7 @@ import {
   parseContinueArgs,
   parseDiscardArgs,
   parseRetryArgs,
+  parseRevertArgs,
   parseRunsArgs,
   parseStopArgs,
 } from './parse-action-args.ts';
@@ -102,6 +103,16 @@ describe('parseDiscardArgs', () => {
 
   it.each([[[]], [['a', 'b']], [['run-a', '--force']]])('refuses %j', (argv) => {
     expect(() => parseDiscardArgs(argv)).toThrow('Usage: sandwright discard <run-id> [--yes]');
+  });
+});
+
+describe('parseRevertArgs', () => {
+  it('reads a run id', () => {
+    expect(parseRevertArgs(['run-a'])).toEqual({ runId: 'run-a' });
+  });
+
+  it.each([[[]], [['a', 'b']], [['--yes']]])('refuses %j', (argv) => {
+    expect(() => parseRevertArgs(argv)).toThrow('Usage: sandwright revert <run-id>');
   });
 });
 

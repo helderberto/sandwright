@@ -17,6 +17,7 @@ describe('passFrom', () => {
       usage: undefined,
       proposal: null,
       blocked: null,
+      needsYou: [],
       contextSize: 900,
     });
   });
@@ -31,6 +32,14 @@ describe('passFrom', () => {
     expect(passFrom(result(BLOCKED_SIGNAL, '<blocked> Needs a token.'))).toMatchObject({
       completed: false,
       blocked: 'Needs a token.',
+    });
+  });
+
+  it('lists the criteria only a person can check', () => {
+    const stdout = '<needs-you>\n- Run it on a Mac\n</needs-you>';
+    expect(passFrom(result(COMPLETE_SIGNAL, stdout))).toMatchObject({
+      completed: true,
+      needsYou: ['Run it on a Mac'],
     });
   });
 

@@ -23,6 +23,7 @@ sandwright stop --batch <batch-id>                # stop a whole batch
 sandwright retry <run-id>                         # the same task again, on a fresh branch
 sandwright continue <run-id> [--iterations <n>] [--note "<text>"]   # more passes on the same branch
 sandwright discard <run-id> [--yes]               # delete a run's local branch and record
+sandwright revert <run-id>                        # open a pull request that reverts a merged run
 sandwright resolve <run-id...> [--reason "<text>"]  # mark runs handled, keeping everything
 sandwright resolve --batch <batch-id>             # every run of a batch that needs attention
 sandwright resolve --failed-before <time>         # every failed run that ended before then
@@ -242,6 +243,7 @@ sandwright resolve --failed-before 2h --reason "fixed in 0.10.1"  # failures fro
 - `retry` and `continue` start a new `sandwright run` in the background, with the run's repo, model and sandbox, and print where its output goes. `continue` takes `--iterations <n>`, and refuses a run that's done: use `retry` for that. Continuing a blocked run tells its agent what it said it needed, so give it that first. `sandwright runs <id>` shows the reason as `Blocked`.
 - `continue --note "<text>"` gives the next pass your guidance, such as what you learned from its log. The note goes after the task in that pass's prompt, in a section from the person running sandwright, and only that pass gets it: an agent can't receive anything mid-pass. It's refused when empty or over 2000 characters. The run's record keeps it with the time you gave it, so the first pass that started after that time is the one that got it.
 - `discard` deletes the run's local branch, even unmerged, and its record, but only with `--yes`. Without it, it lists the commits you'd lose.
+- `revert` opens a pull request that reverts the squash commit of a run's merged pull request, from a throwaway worktree. It refuses a run without a merged pull request.
 - `resolve` marks runs as handled, such as failures a released fix already covers. A resolved run keeps its branch, log and record, gets `resolvedAt` and the `--reason` you give, and leaves Needs attention. `sandwright runs` shows it as `resolved`, and a run that a later run of its task replaced as `superseded`, as [Needs attention](./dashboard.md#needs-attention) explains. Its task column counts earlier tries, and `--json` adds each run's `triage`. Give run ids, `--batch <batch-id>` for every run of a batch that needs attention, or `--failed-before <time>` for every failed run that ended longer ago than `2h`, `30m` or `90s`. Only failed, incomplete, blocked, stopped and interrupted runs can be resolved. `unresolve <run-id>` undoes it.
 - None of them touches a remote branch or a pull request. Each refuses a run in the wrong state, such as stopping one that already ended, and says why.
 - `sandwright runs --json` prints the records, with each run's `shortId` and the actions it allows, for scripts.
