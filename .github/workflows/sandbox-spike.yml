@@ -56,7 +56,7 @@ jobs:
           server=$!
           sleep 1
           client='const c = require("node:net").connect(process.argv[1] + "/s.sock"); c.on("data", (d) => { console.log(String(d)); process.exit(String(d) === "pong" ? 0 : 1); }); c.on("error", () => process.exit(1));'
-          if bwrap --unshare-all --die-with-parent --ro-bind / / --bind "$dir" "$dir" -- node -e "$client"; then
+          if bwrap --unshare-all --die-with-parent --ro-bind / / --bind "$dir" "$dir" -- node -e "$client" "$dir"; then
             echo "PASS bwrap-netns-unix-socket"
           else
             echo "FAIL bwrap-netns-unix-socket"
@@ -90,9 +90,15 @@ jobs:
           fi
       - name: Probe sandbox-exec deny default
         run: |
-          profile='(version 1)(deny default)(allow process-exec (literal "/usr/bin/true"))'
+          profile='(version 1)(deny default)(allow file-read*)(allow sysctl-read)(allow mach-lookup)(allow process-exec (literal "/usr/bin/true") (literal "/usr/bin/touch"))(allow process-fork)'
           if sandbox-exec -p "$profile" /usr/bin/true; then
             echo "PASS sandbox-exec-deny-default"
           else
             echo "FAIL sandbox-exec-deny-default"
+          fi
+          target="$(mktemp -d)/denied"
+          if sandbox-exec -p "$profile" /usr/bin/touch "$target" 2>/dev/null || [ -e "$target" ]; then
+            echo "FAIL sandbox-exec-deny-default-blocks-write"
+          else
+            echo "PASS sandbox-exec-deny-default-blocks-write"
           fi
