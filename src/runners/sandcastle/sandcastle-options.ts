@@ -1,5 +1,6 @@
 import { bwrap } from '@ai-hero/sandcastle/sandboxes/bwrap';
 import { seatbelt } from '@ai-hero/sandcastle/sandboxes/seatbelt';
+import { loginHomeOf } from '#/host-setup';
 import { AGENT, type Job, type SandboxKind } from '#/shared';
 import { SESSION_HOOK_DIR } from '#/session-hook';
 import { STOP_HOOK_DIR } from '#/stop-hook';
@@ -27,6 +28,11 @@ const isClaude = (job: Job) => job.agent === AGENT.claudeCode;
 const claudeHomeHook = (job: Job) =>
   isClaude(job) ? [{ command: `cp -R '${job.claudeHome}/.' "$HOME/"` }] : [];
 
+// Whatever login files the agent's own login left, staged apart from the real home.
+const loginHomeHook = (job: Job) => ({
+  command: `cp -R '${loginHomeOf(job.claudeHome)}/.' "$HOME/"`,
+});
+
 const claudeMounts = (job: Job) => {
   if (!isClaude(job)) {
     return [];
@@ -51,13 +57,14 @@ export const toSandcastleOptions = (job: Job) => ({
     timeouts: { copyToWorktreeMs: COPY_TIMEOUT_MS },
     hooks: {
       sandbox: {
-        onSandboxReady: [...claudeHomeHook(job), ...setupHook(job.setup)],
+        onSandboxReady: [...claudeHomeHook(job), loginHomeHook(job), ...setupHook(job.setup)],
       },
     },
   },
   agent: agentSettings(job),
   mounts: [
     ...claudeMounts(job),
+    loginHomeOf(job.claudeHome),
     ...job.toolchainMounts,
     SESSION_HOOK_DIR,
     ...(job.checks.length === 0 ? [] : [STOP_HOOK_DIR]),
