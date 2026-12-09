@@ -12,6 +12,10 @@ export interface NotificationEvent extends ExtendableEvent {
   readonly notification: Notification;
 }
 
+export interface PushEvent extends ExtendableEvent {
+  readonly data: { readonly text: () => string } | null;
+}
+
 export interface WindowClient {
   readonly url: string;
   readonly focus: () => Promise<WindowClient>;
@@ -26,10 +30,21 @@ export interface WorkerScope {
     readonly matchAll: (options: { readonly type: 'window' }) => Promise<readonly WindowClient[]>;
     readonly openWindow: (url: string) => Promise<WindowClient | null>;
   };
+  readonly registration: {
+    readonly showNotification: (
+      title: string,
+      options: {
+        readonly body: string;
+        readonly tag: string;
+        readonly data: { readonly url: string };
+      },
+    ) => Promise<void>;
+  };
   readonly skipWaiting: () => Promise<void>;
   readonly addEventListener: {
     (type: 'install' | 'activate', listener: (event: ExtendableEvent) => void): void;
     (type: 'fetch', listener: (event: FetchEvent) => void): void;
     (type: 'notificationclick', listener: (event: NotificationEvent) => void): void;
+    (type: 'push', listener: (event: PushEvent) => void): void;
   };
 }
