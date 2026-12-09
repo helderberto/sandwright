@@ -1,6 +1,6 @@
 # Configuration
 
-Where each setting lives, what it does, how to bring your skills, and which sandbox runs the agents. For recipes that get a repo building and testing in the sandbox, see [Set up a project](./project-setup.md).
+Where each setting lives, what it does, how to bring your skills, and the sandbox that runs the agents. For recipes that get a repo building and testing in the sandbox, see [Set up a project](./project-setup.md).
 
 ## Where settings live
 
@@ -9,7 +9,7 @@ Each setting lives in one place, chosen by whose it is:
 | File | Committed | Holds |
 |---|---|---|
 | `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `copyToWorktree`, `env`, run `defaults`, `triage`, `labels` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
-| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `machineName`, `dashboard`, `report`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch, your run `defaults` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
+| `~/.config/sandwright/config.json` | no | your `skillsDir`, `keepAwake`, `machineName`, `dashboard`, `report`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch, your run `defaults` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex (or its plan login, below), and `GH_TOKEN` only for briefs that call `gh` themselves |
 
@@ -19,11 +19,11 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 `defaults` takes `agent` (`claude-code` or `codex`: see [Choose the agent](#choose-the-agent)), `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewAgent` and `reviewModel`, the [reviewer](./check-and-merge.md#review)'s agent and model (see [Choose the reviewer](#choose-the-reviewer)), and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
 
-`cpuQuota` and `memoryMax`, in `defaults`, cap what each command of the [`sandwright` sandbox](#choose-a-sandbox) may use. `cpuQuota` is a percent of one core, so `200` is two cores. `memoryMax` is a size such as `"512M"` or `"4G"`. Unset, a run has no cap. A project's file wins over the machine file.
+`cpuQuota` and `memoryMax`, in `defaults`, cap what each command of the [sandbox](#choose-a-sandbox) may use. `cpuQuota` is a percent of one core, so `200` is two cores. `memoryMax` is a size such as `"512M"` or `"4G"`. Unset, a run has no cap. A project's file wins over the machine file.
 
 On Linux each command runs in its own cgroup through `systemd-run --user --scope`, named `sandwright-<box id>-<run id>`. A command the kernel kills for passing `memoryMax` ends with the memory reason and a line in its output, not a plain failure. Without the user's systemd manager, sandwright warns once and runs the command jailed but with no limits. `sandwright doctor` says how to enable the manager.
 
-macOS has no cgroups: `cpuQuota` only lowers the run's priority, and `memoryMax` is not enforced. Other sandboxes ignore both. See [CPU and memory limits](./sandbox-and-safety.md#cpu-and-memory-limits).
+macOS has no cgroups: `cpuQuota` only lowers the run's priority, and `memoryMax` is not enforced. See [CPU and memory limits](./sandbox-and-safety.md#cpu-and-memory-limits).
 
 `machineName` names the machine in the dashboard's header, such as `"machineName": "laptop"`. Left out, it shows the hostname. Only the machine file may set it.
 
@@ -124,7 +124,7 @@ These settings go in either file. The machine file sets them for every repo, and
 
 ### Network
 
-`network.allow` and `network.mode` shape what an agent reaches in [sandwright's own sandbox](./sandbox-and-safety.md#the-network-allowlist). Other sandboxes ignore them.
+`network.allow` and `network.mode` shape what an agent reaches in the [sandbox](./sandbox-and-safety.md#the-network-allowlist).
 
 ```json
 { "network": { "allow": ["registry.npmjs.org", "*.example.com"], "mode": "enforce" } }
@@ -208,19 +208,16 @@ sandwright never edits your Claude settings. Claude Code sends usage only on Pro
 >
 > The agents skip permission prompts because the sandbox is the safety boundary. Without one, an agent with no prompts could read your keys, push your code, or touch any repo on your machine.
 
-sandwright runs agents through [Sandcastle](https://github.com/mattpocock/sandcastle), which is what I use. It doesn't replace Sandcastle or the sandbox: they isolate the agent, and sandwright decides what runs.
+sandwright runs agents in its own sandbox, and it is the only one: Seatbelt on macOS 14 or later, Bubblewrap on Linux and Windows with WSL2. There is nothing to choose. See [The sandwright sandbox](./sandbox-and-safety.md#the-sandwright-sandbox) for what it allows.
 
-It picks the sandbox for your platform. To choose another, set `{ "sandbox": "bwrap" }` in your machine config, or pass `--sandbox`:
+| Platform | Setup |
+|---|---|
+| macOS 14 or later | Built in: nothing to install |
+| Linux, Windows with WSL2 | Install [Bubblewrap](https://github.com/containers/bubblewrap): `sudo apt install bubblewrap` |
 
-| Sandbox | Platform | Setup |
-|---|---|---|
-| `seatbelt` | macOS 14 or later | Built into macOS: nothing to install |
-| `bwrap` | Linux, Windows with WSL2 | Install [Bubblewrap](https://github.com/containers/bubblewrap): `sudo apt install bubblewrap` |
-| `sandwright` | Linux, macOS 14 or later | sandwright's own sandbox instead of Sandcastle: Bubblewrap on Linux, Seatbelt on macOS. Nothing more to install on macOS |
+`"sandbox": "sandwright"` and `--sandbox sandwright` are accepted and change nothing. The old `seatbelt`, `bwrap` and `sandcastle` values are refused with a message to delete the setting.
 
-`sandwright` is the sandbox sandwright builds itself: see [The sandwright sandbox](./sandbox-and-safety.md#the-sandwright-sandbox). Sandcastle stays the default until it replaces it.
-
-When Bubblewrap can't start a sandbox, the run stops with the fix. sandwright never falls back to running with none. `sandwright doctor` runs the same check and names the install command for your distro. On macOS the `sandwright` sandbox needs Darwin 23 or later, and it can't start inside another sandbox: Seatbelt doesn't nest, so switch off an agent's own sandbox first.
+When Bubblewrap can't start a sandbox, the run stops with the fix. sandwright never falls back to running with none. `sandwright doctor` runs the same check and names the install command for your distro. On macOS the sandbox needs Darwin 23 or later, and it can't start inside another sandbox: Seatbelt doesn't nest, so switch off an agent's own sandbox first.
 
 <details>
 <summary>Other sandboxes popular for agent work, not supported yet</summary>
@@ -229,14 +226,12 @@ Each one would be a new adapter in `src/runners/`.
 
 | Sandbox | Isolation | Good for |
 |---|---|---|
-| Sandcastle's [Docker and Podman providers](https://github.com/mattpocock/sandcastle/blob/main/docs/guide/sandbox-providers.md) | Containers, in a VM on macOS | Toolchains you'd rather not install on your machine |
+| Docker and Podman | Containers, in a VM on macOS | Toolchains you'd rather not install on your machine |
 | [Docker Sandboxes](https://www.docker.com/products/docker-sandboxes/) | A microVM per agent, with its own kernel | The strongest local isolation |
 | [E2B](https://e2b.dev) | Firecracker microVMs, in the cloud | Short tasks run remotely |
 | [Daytona](https://www.daytona.io) | Containers or VMs, in the cloud | Long-lived agent workspaces |
 | [Modal](https://modal.com) | gVisor, in the cloud | Agents that need GPUs |
 | [Vercel Sandbox](https://vercel.com/docs/vercel-sandbox) | microVMs, in the cloud | Billing for CPU time only, not time spent waiting on the model |
-
-Sandcastle already supports E2B, Daytona, Modal and Vercel, so those are the easiest to add.
 
 </details>
 

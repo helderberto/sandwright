@@ -4,7 +4,7 @@ To keep agents working without you, sandwright gives each run a way to prove its
 
 ## Checks
 
-Checks are commands a run must pass before it counts as done. By default, like Sandcastle's templates, they're your project's `typecheck` and `test` scripts from `package.json`, run with the package manager its lockfile points to, such as `pnpm run typecheck` and `pnpm run test`. To choose your own, list them in `.sandwright/config.json`:
+Checks are commands a run must pass before it counts as done. By default they're your project's `typecheck` and `test` scripts from `package.json`, run with the package manager its lockfile points to, such as `pnpm run typecheck` and `pnpm run test`. To choose your own, list them in `.sandwright/config.json`:
 
 ```json
 { "checks": ["npm run lint", "npm run typecheck", "npm test"] }
@@ -217,7 +217,7 @@ The review is on by default. Pass `--no-review`, or set `"review": false` in a c
 
 ## Merging
 
-Merging is on by default, like Sandcastle's `merge-to-head`: agents never wait for you to land their work. Every run that finishes with commits, and passes its checks, lands:
+Merging is on by default: agents never wait for you to land their work. Every run that finishes with commits, and passes its checks, lands:
 
 | Task | What merging does |
 |---|---|

@@ -30,4 +30,4 @@ These are known limits, not vulnerabilities. [Know the limits](./docs/sandbox-an
 - CI runs the code an agent pushes.
 - The secret scan, and the masking in logs, the dashboard and `sandwright mcp`, catch the agent's tokens and common token shapes, not every secret.
 
-A weakness in Sandcastle, Seatbelt, Bubblewrap or Claude Code itself belongs with that project. If sandwright makes it worse, report it here too.
+A weakness in Seatbelt, Bubblewrap or Claude Code itself belongs with that project. If sandwright makes it worse, report it here too.

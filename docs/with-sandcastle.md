@@ -1,27 +1,19 @@
-# Use sandwright with Sandcastle
+# Moving from Sandcastle
 
-sandwright doesn't replace [Sandcastle](https://github.com/mattpocock/sandcastle) or any sandbox. It runs on top of them:
+sandwright no longer uses [Sandcastle](https://github.com/mattpocock/sandcastle): its dependency and adapter were removed, and sandwright's own [sandbox](./sandbox-and-safety.md#the-sandwright-sandbox) is the only one. It builds worktrees, starts the agent, runs your checks, reviews, merges and summarizes by itself.
 
-| Layer | Does |
-|---|---|
-| The sandbox: Seatbelt or Bubblewrap | Isolates the agent from your machine |
-| Sandcastle | Creates worktrees, starts the agent in the sandbox, collects its commits |
-| sandwright | Picks the tasks, runs several at once, brings your skills and rules, checks each run's work, merges what passes, prints a summary |
+If you drive Sandcastle from a `.sandcastle/main.ts`, most of that script becomes a few lines of `.sandwright/config.json`.
 
-So the safety comes from the sandbox, through Sandcastle. sandwright decides what runs, when, and with which config.
-
-If you already drive Sandcastle from a `.sandcastle/main.ts`, most of that script becomes a few lines of `.sandwright/config.json`.
-
-Both can live in one repo: use sandwright for the common loop, and keep your script for flows it doesn't cover.
+If your machine config still holds `"sandbox": "seatbelt"`, `"bwrap"` or `"sandcastle"`, or you pass `--sandbox` with one of them, sandwright refuses it and tells you to delete the setting. Runs recorded under the old names still show in the dashboard.
 
 ## What maps to what
 
 | In `.sandcastle/main.ts` | In sandwright |
 |---|---|
 | `copyToWorktree: [...]` | `copyToWorktree` in `.sandwright/config.json` |
-| `seatbelt({ env })` or `bwrap({ env })` | `env` in the config. The sandbox is picked from your platform |
+| `seatbelt({ env })` or `bwrap({ env })` | `env` in the config. The sandbox is sandwright's own, so there is nothing to pick |
 | `hooks.sandbox.onSandboxReady` commands | `setup: [...]` |
-| `process.env.TMPDIR = '/private/tmp'` | Nothing: sandwright sets it on macOS |
+| `process.env.TMPDIR = '/private/tmp'` | Nothing: each run gets a private temp folder |
 | `claudeCode('<model>')` or `codex('<model>')` | `defaults.agent` or `--agent`, and `defaults.model` or `--model` |
 | `MAX_ITERATIONS` | `defaults.iterations`, or `--iterations` |
 | A loop that picks the next issue | `sandwright run --issues`: every open `agent-ready` issue whose blockers are closed |
@@ -32,8 +24,6 @@ Both can live in one repo: use sandwright for the common loop, and keep your scr
 | A verify step that runs `typecheck` and `test` | The default `checks`: the same scripts, run in the sandbox after the agent says it's done, with failures sent back to it |
 
 Your skills and rules come along too: `~/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.claude/rules` and your skills folder. In Sandcastle you would mount them yourself.
-
-No equivalent yet: a review pass after each run, which Sandcastle's sequential-reviewer template does.
 
 ## A worked example: a pnpm monorepo
 
@@ -82,11 +72,11 @@ sandwright run --issues --budget 2h
 
 Your `.sandcastle/` folder can stay. sandwright blanks every key of `.sandcastle/.env` inside its sandbox, so those secrets never reach its agents.
 
-## Examples by sandbox
+## The sandbox
 
-### Seatbelt, on macOS
+On macOS the sandbox is Seatbelt, built in from macOS 14. On Linux and WSL2 it is Bubblewrap: `sudo apt install bubblewrap`. Either way the agent runs your own toolchain from `PATH`, writes only its worktree, and sees a private home. [Sandbox and safety](./sandbox-and-safety.md) lists what it hides and what it shares. `sandwright doctor` checks that the sandbox can start, and names the fix when it can't.
 
-Seatbelt is built into macOS 14 and later. The agent runs your own toolchain, can write only its worktree, and can't see your home folder. It shares your network, `localhost` included.
+The project config is the same on both platforms, so one committed file serves both:
 
 ```json
 {
@@ -100,55 +90,9 @@ docker compose up -d       # services the tests need, on localhost
 sandwright run             # every brief in .sandwright/briefs/
 ```
 
-Nothing else to set. sandwright picks Seatbelt on macOS and keeps temp folders short, under `/private/tmp`.
+## Sandboxes sandwright doesn't have
 
-### Bubblewrap, on Linux and WSL2
-
-Install Bubblewrap with `sudo apt install bubblewrap`. Each command runs in a fresh sandbox: system folders read-only, the worktree writable, a private home and `/tmp` removed afterwards.
-
-It shares your network, and the toolchain comes from your `PATH`.
-
-The project config is the same as on macOS, so one committed file serves both:
-
-```json
-{
-  "setup": ["cp .env.example .env"],
-  "copyToWorktree": ["node_modules"]
-}
-```
-
-```bash
-sandwright run --issues --parallel 2
-```
-
-sandwright picks Bubblewrap on Linux, and never falls back to running without a sandbox.
-
-If Bubblewrap can't start, for example because the kernel blocks unprivileged user namespaces, the run stops with an error. Sandcastle names a fix when it knows one.
-
-### One project, both platforms
-
-Leave `sandbox` out of every file and each machine gets its own: Seatbelt on a Mac, Bubblewrap on Linux. To force one, set it in your machine config, never in the project's:
-
-```json
-{ "sandbox": "bwrap" }
-```
-
-Or for one run:
-
-```bash
-sandwright run --sandbox bwrap
-```
-
-## Sandboxes sandwright doesn't support yet
-
-Sandcastle has more providers than sandwright uses. Each would need a new adapter in `src/runners/`:
-
-| Sandcastle provider | Where it runs | What changes for a run |
-|---|---|---|
-| Docker, Podman | A container on your machine, in a VM on macOS | An image with Node, your package manager and Claude Code. Services are reached through the host, not `localhost` |
-| E2B, Daytona, Modal, Vercel, Sprites | A cloud VM or container | Code and tokens leave your machine. Local services and copied `node_modules` aren't reachable |
-
-For those, use Sandcastle directly. sandwright refuses a `sandbox` it doesn't know.
+Container and cloud sandboxes, such as Docker, Podman, E2B, Daytona, Modal and Vercel, are not supported. Each would be a new adapter in `src/runners/`.
 
 ---
 

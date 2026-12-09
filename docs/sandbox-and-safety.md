@@ -10,7 +10,8 @@ The agent sees only what sandwright hands it:
 |---|---|---|
 | your rules | `~/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.claude/rules` | copied into the sandbox's private home |
 | your skills, if you set [`skillsDir`](./configuration.md#skills) | your skills folder | mounted read-only, loaded as a plugin |
-| its login | `.sandwright/.env` or `~/.config/sandwright/env` | env variables |
+| its login | `.sandwright/.env` or `~/.config/sandwright/env` | env variables. The Codex login file is copied into the private home |
+| the agent's own program, if it lives under your home, such as `~/.local/bin/claude` | the program it resolves to, its install folder and the `node` it needs | mounted read-only and linked onto the sandbox `PATH`. Your home itself is never mounted |
 | your asdf installs, if you use asdf | `~/.asdf`, or `ASDF_DATA_DIR` | mounted read-only |
 | the project | its git-tracked files, plus `copyToWorktree` and `env` from `.sandwright/config.json` | its own worktree |
 | the task | a brief, or an issue with its spec | the prompt |
@@ -19,7 +20,7 @@ Nothing else gets in: not your home folder, SSH keys, other repos, or the variab
 
 ## The sandwright sandbox
 
-`{ "sandbox": "sandwright" }` runs the agent in a sandbox sandwright builds itself, in `src/sandbox/`: Bubblewrap on Linux, Seatbelt on macOS. It takes plain data, the worktree, env, allowed hosts, limits and the command, and knows nothing of agents or other modules. [ADR 0018](./adr/0018-own-agent-and-sandbox-layers.md) explains why. `src/runners/sandwright/` turns a job into that data.
+sandwright runs the agent in a sandbox it builds itself, in `src/sandbox/`: Bubblewrap on Linux, Seatbelt on macOS. It is the only sandbox. Sandcastle, which sandwright used before, was removed. It takes plain data, the worktree, env, allowed hosts, limits and the command, and knows nothing of agents or other modules. [ADR 0018](./adr/0018-own-agent-and-sandbox-layers.md) explains why. `src/runners/sandwright/` turns a job into that data.
 
 ```mermaid
 flowchart LR
@@ -72,7 +73,9 @@ On macOS the module runs the command under `sandbox-exec` with a profile it gene
 
 The profile's rules come from Apple's sandbox profile language and from the open Seatbelt policy of [OpenAI Codex](https://github.com/openai/codex) (Apache-2.0). The `/opt/homebrew` read rule exists because Homebrew tools load their libraries from there.
 
-It doesn't do two things yet. It doesn't enforce memory limits, and a CPU limit only lowers priority: see [CPU and memory limits](#cpu-and-memory-limits). It also doesn't save the agent's session where `claude --resume` finds it.
+It doesn't enforce memory limits on macOS, and a CPU limit there only lowers priority: see [CPU and memory limits](#cpu-and-memory-limits). The `/opt/homebrew` folder stays read-only: the escape tests check that a write under it fails.
+
+When a pass ends, sandwright copies the agent's session out of the private home into yours, so `claude --resume` finds it from the worktree.
 
 ### The network allowlist
 
@@ -113,7 +116,7 @@ A repo's own `.claude/settings.json` hooks also run in the sandbox, without a tr
 
 ## Sandbox escape tests
 
-`src/sandbox/escape/` holds tests that try to break out of a real sandbox. Each tries the escape, then checks it failed and left nothing on the host: a file unchanged, no process left, no connection made. They run against the `Sandbox` in `src/sandbox/escape/subject.ts`: sandwright's own sandbox: Bubblewrap on Linux and Seatbelt on macOS. The Sandcastle adapter is judged only on other platforms. [ADR 0018](./adr/0018-own-agent-and-sandbox-layers.md) makes passing them the gate for the switch.
+`src/sandbox/escape/` holds tests that try to break out of a real sandbox. Each tries the escape, then checks it failed and left nothing on the host: a file unchanged, no process left, no connection made. They run against the `Sandbox` in `src/sandbox/escape/subject.ts`: Bubblewrap on Linux and Seatbelt on macOS. [ADR 0018](./adr/0018-own-agent-and-sandbox-layers.md) makes passing them the gate for the switch.
 
 No test touches your home. The suite points `HOME` at a fake one that holds only fake keys and tokens, and checks the sandbox can't read them.
 
@@ -134,7 +137,7 @@ No test touches your home. The suite points `HOME` at a fake one that holds only
 
 The network and dashboard tests classify how each connection ended: blocked, connected or timed out. They pass only on a refusal the sandbox or proxy gave, so a timeout under load fails the test instead of passing it.
 
-A gap the sandbox doesn't close is not hidden. Its test runs as `it.fails`, so it passes while the gap exists and goes red the day the gap closes: then drop the marker. A host's process list is hidden on macOS by a denied process table, not by a separate process space, so an adapter that lists processes another way needs its own check.
+A gap the sandbox doesn't close is not hidden. Its test runs as `it.fails`, so it passes while the gap exists and goes red the day the gap closes: then drop the marker. A host's process list is hidden on macOS by a denied process table, not by a separate process space, so a new adapter that lists processes another way needs its own check.
 
 Run them with `npm run test:escape`. `npm test` skips them: they start real sandboxes and take about a minute. CI runs them on both platforms, see [CI](./ci.md#escape-tests).
 
@@ -142,8 +145,8 @@ Run them with `npm run test:escape`. `npm test` skips them: they start real sand
 
 The walls are real, but they aren't complete:
 
-- **Allowed hosts can still receive data.** The sandwright sandbox lets the agent reach only the allowlist, but a host on it, or every host in observe mode, could be sent code. On other sandboxes the network is open. Only run briefs or issues on repos where that risk is acceptable.
-- **The agent sees its tokens.** Each token in `.sandwright/.env` or `~/.config/sandwright/env` reaches every run, so keep them narrow. No other secret does: sandwright blanks a repo's `.sandcastle/.env`.
+- **Allowed hosts can still receive data.** The sandbox lets the agent reach only the allowlist, but a host on it, or every host in observe mode, could be sent code. Only run briefs or issues on repos where that risk is acceptable.
+- **The agent sees its tokens.** Each token in `.sandwright/.env` or `~/.config/sandwright/env` reaches every run, so keep them narrow. No other secret does.
 - **Issue text is input you didn't write.** On a public repo anyone can open an issue, and its text could steer the agent. Label `agent-ready` only issues you've read. `--issues <n>` runs any issue you name. When a run picks up an open pull request, review comments from people without write access to the repo reach the prompt framed as untrusted, but framing only steers the agent: it isn't a wall.
 - **Triage reads issues you didn't write, and labels only yours.** `sandwright triage` hands an agent each unlabelled issue, framed as untrusted data. Its text could still steer that agent, which has the open network and its tokens. So sandwright labels only issues by the repo owner or `triage.trustedAuthors`, from your machine, and only comments on the rest. Whoever can change the committed project file can change who is trusted.
 - **Merged work is only as checked as your checks.** By default, agent code reaches your branch without a person reading it. With no checks, the agent's word is the only check. The agent can change tests on its branch, and your checks then run its version. A change to the check config or the scripts the checks run is [held](./check-and-merge.md#guarded-checks) for you. Required CI on a protected branch is the stronger gate.
@@ -151,10 +154,10 @@ The walls are real, but they aren't complete:
 - **The secret check is a net, not a wall.** Before pushing or merging, sandwright scans the added lines for the agent's tokens and token-shaped strings. A secret in another shape gets through, so review what it pushes.
 - **Masking works the same way.** Logs, the dashboard and `sandwright mcp` mask the agent's tokens and common token shapes, not every secret a log could hold.
 - **The dashboard can stop, retry, continue, discard and resolve runs, from this machine only.** Its write routes need a `POST` from the dashboard's own page: the exact `Origin`, and a token made on each start that the server puts only in that page. So another website open in your browser can't act on a run. With `--lan`, every write is refused, because the LAN token travels in plain HTTP ([ADR 0014](./adr/0014-dashboard-write-guard.md)). Discard deletes a local branch only after a second, confirmed request, and never touches a remote.
-- **The agent writes to the repo's `.git`.** It needs to, to commit. Sandcastle mounts `.git/config`, `.git/hooks` and `.git/info` read-only, so an agent can't plant a hook or change a remote that runs later on your machine. The [sandwright sandbox](#the-sandwright-sandbox) mounts all of `.git` read-only except what a commit writes.
+- **The agent writes to the repo's `.git`.** It needs to, to commit. The [sandbox](#the-sandwright-sandbox) mounts all of `.git` read-only except what a commit writes, so an agent can't plant a hook or change a remote that runs later on your machine.
 - **A cloned repo can't widen access.** sandwright refuses a project file that holds a token, a secret-named env variable, a mount, a path outside the repo, a folder holding an env file, or a sandbox choice.
 - **A token without push rights is the real block.** Inside the sandbox, git's config and Claude Code's settings both block `git push`, but an agent can get around them. `--issues` pushes from your machine instead, after the run.
 
 ---
 
-Previous: [Use sandwright with Sandcastle](./with-sandcastle.md) · Next: [FAQ](./faq.md)
+Previous: [Moving from Sandcastle](./with-sandcastle.md) · Next: [FAQ](./faq.md)
