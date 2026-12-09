@@ -11,7 +11,7 @@ import { NO_MACHINE_STATE } from './machine-state.ts';
 import { readMaskedRuns } from './read-masked-runs.ts';
 import { accessLogger } from './log-access.ts';
 import { remoteRule } from './remote-access.ts';
-import { isStillAllowed } from './remote-gate.ts';
+import { stillIn } from './remote-gate.ts';
 import { serveDeviceRoute } from './serve-device-route.ts';
 import { serveLog } from './serve-log.ts';
 import { serveStatic } from './serve-static.ts';
@@ -116,9 +116,7 @@ const handle = async ({
       const live =
         rule === 'session'
           ? sessionSignal({
-              check: async () =>
-                session() &&
-                (login === null || (await isStillAllowed({ remote: options.remote, login }))),
+              check: async () => session() && (await stillIn({ remote: options.remote, login })),
               ms: sources.pollMs,
               signal: open,
               onEnd: () => res.end(),

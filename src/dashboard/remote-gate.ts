@@ -97,3 +97,12 @@ export const remoteSession = ({
   const device = checkSession({ files, cookie, now });
   return device?.via === 'remote' && device.login === login ? device : null;
 };
+
+// A LAN or local request has no identity to lose; a tunnel's must stay on the list.
+export const stillIn = async ({
+  remote,
+  login,
+}: {
+  remote: RemoteAccess | null | undefined;
+  login: string | null;
+}) => login === null || isStillAllowed({ remote, login });
