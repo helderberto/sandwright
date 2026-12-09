@@ -22,10 +22,12 @@ export interface RestartDeps {
 
 // The reason an earlier restart of the issue gave, or null when it was never restarted.
 const earlierReason = async ({ gh, issue }: { gh: Exec; issue: number }) => {
-  const { comments }: { comments: readonly { body: string }[] } = JSON.parse(
-    await gh(['issue', 'view', String(issue), '--json', 'comments']),
-  );
-  const body = comments.find((comment) => comment.body.includes(RESTART_MARKER))?.body;
+  const me = (await gh(['api', 'user', '--jq', '.login'])).trim();
+  const { comments }: { comments: readonly { body: string; author: { login: string } | null }[] } =
+    JSON.parse(await gh(['issue', 'view', String(issue), '--json', 'comments']));
+  const body = comments.find(
+    (comment) => comment.author?.login === me && comment.body.includes(RESTART_MARKER),
+  )?.body;
   if (body === undefined) {
     return null;
   }
@@ -58,7 +60,6 @@ export const restartStuck = async ({
     await markHitl({ gh, issue, reasons: [first, stale.reason], labels });
     return 'escalated';
   }
-  await closeStuckPull({ gh, number: stale.pull, reason: stale.reason });
   await gh([
     'issue',
     'comment',
@@ -66,6 +67,7 @@ export const restartStuck = async ({
     '--body',
     `${RESTART_MARKER}\nPull request #${stale.pull} was closed and this issue runs again from the current ${stale.base}.\n${REASON_PREFIX}${stale.reason}`,
   ]);
+  await closeStuckPull({ gh, number: stale.pull, reason: stale.reason });
   const record =
     records
       .filter((candidate) => candidate.branch === pull.branch)
