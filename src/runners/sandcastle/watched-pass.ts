@@ -1,4 +1,4 @@
-import type { AgentStreamEvent } from '@ai-hero/sandcastle';
+import type { AgentEvent } from '#/agents';
 import { contextWatch } from './context-watch.ts';
 import { costWatch } from './cost-of.ts';
 import type { Pass } from './types.ts';
@@ -8,10 +8,7 @@ interface WatchedPassInput {
   readonly limit: number | null;
   readonly signal: AbortSignal;
   // Runs the agent with the pass's signal, sending each stream event to read.
-  readonly run: (pass: {
-    signal: AbortSignal;
-    read: (event: AgentStreamEvent) => void;
-  }) => Promise<Pass>;
+  readonly run: (pass: { signal: AbortSignal; read: (event: AgentEvent) => void }) => Promise<Pass>;
   // The commits the agent made in a pass cut short, which Sandcastle can't report.
   readonly commits: () => Promise<number>;
 }
@@ -25,7 +22,7 @@ export const watchedPass = async ({
 }: WatchedPassInput): Promise<Pass> => {
   const watch = contextWatch(limit);
   const cost = costWatch();
-  const read = (event: AgentStreamEvent) => {
+  const read = (event: AgentEvent) => {
     watch.read(event);
     cost.read(event);
   };

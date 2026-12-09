@@ -1,5 +1,5 @@
 import { appendFile, readFile } from 'node:fs/promises';
-import { claudeCode, createSandbox } from '@ai-hero/sandcastle';
+import type { Agent } from '#/agents';
 import {
   createRedact,
   HANDOFF_NOTE,
@@ -7,14 +7,13 @@ import {
   type Job,
   type Runner,
   type RunContext,
-  type SandboxKind,
 } from '#/shared';
-import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-options.ts';
+import type { Sandbox } from '#/runners';
+import { agentSettings } from './agent-settings.ts';
 import { abortable } from './abortable.ts';
 import { checkedAgentOptions } from './checked-agent.ts';
 import { sessionSections } from './session-sections.ts';
 import { asPlanLimit } from './claude-plan-limit.ts';
-import { repoEnvKeys } from './repo-env-keys.ts';
 import { fillPrompt } from './fill-prompt.ts';
 import { BLOCKED_SIGNAL, COMPLETE_SIGNAL } from './parse-blocked.ts';
 import { passFrom } from './pass-from.ts';
@@ -24,7 +23,6 @@ import { readHandoff } from './read-handoff.ts';
 import { carriedEarlier } from './carried-earlier.ts';
 import { DROP_NOTE_COMMAND } from './drop-note.ts';
 import { stdout } from './stdout.ts';
-import { streamLogging } from './stream-logging.ts';
 import { limitTokens } from './context-watch.ts';
 import { watchedPass } from './watched-pass.ts';
 import { testsOnBase } from './tests-on-base.ts';
@@ -45,16 +43,17 @@ const log = ({ job, text }: { job: Job; text: string }) => appendFile(job.logPat
 const runChecked = async ({
   job,
   sandbox,
+  agent,
   context,
   secrets,
 }: {
   job: Job;
-  sandbox: ReturnType<(typeof SANDBOX_PROVIDERS)[SandboxKind]>;
+  sandbox: Sandbox;
+  agent: Agent;
   context: RunContext;
-  secrets: readonly string[];
+  secrets: Readonly<Record<string, string>>;
 }) => {
   const { signal, trackPass } = context;
-  const options = toSandcastleOptions(job);
   const task = await briefPrompt(job);
   const limit =
     job.contextLimit === undefined
@@ -62,26 +61,16 @@ const runChecked = async ({
       : limitTokens({ limit: job.contextLimit, model: job.model });
   // The limit is skipped for an agent that reports no usage: say so once per run.
   const skipped = new Set<'logged'>();
-  const session = await createSandbox({
-    branch: job.branch,
-    cwd: job.repo,
-    sandbox,
-    hooks: options.run.hooks,
-    copyToWorktree: options.run.copyToWorktree,
-    timeouts: options.run.timeouts,
-  });
+  const session = await sandbox.create({ job, secrets });
   try {
     const base = (await stdout(session.exec('git rev-parse HEAD'))).trim();
     const note = await stdout(session.exec(`cat '${HANDOFF_NOTE}' 2>/dev/null || true`));
     const earlier = carriedEarlier({ earlier: job.earlier, note });
-    const masked = createRedact(secrets);
-    const agent = claudeCode(
-      job.model,
-      checkedAgentOptions({
-        agent: options.agent,
-        hook: { checks: job.checks, base, sections: sessionSections(job) },
-      }),
-    );
+    const masked = createRedact(Object.values(secrets));
+    const settings = checkedAgentOptions({
+      agent: agentSettings(job),
+      hook: { checks: job.checks, base, sections: sessionSections(job) },
+    });
     return await runWithChecks({
       session: {
         run: async ({ prompt, maxIterations }) => {
@@ -92,17 +81,13 @@ const runChecked = async ({
             run: async (watched) => {
               const result = await session.run({
                 agent,
+                settings,
                 prompt,
                 maxIterations,
-                name: job.name,
-                logging: streamLogging({
-                  job,
-                  trackActivity: context.trackActivity,
-                  read: watched.read,
-                }),
-                idleTimeoutSeconds: options.run.idleTimeoutSeconds,
                 completionSignal: [COMPLETE_SIGNAL, BLOCKED_SIGNAL],
                 signal: watched.signal,
+                trackActivity: context.trackActivity,
+                read: watched.read,
               });
               return passFrom(result);
             },
@@ -166,7 +151,7 @@ const runChecked = async ({
       run: {
         ...job,
         task,
-        secrets,
+        secrets: Object.values(secrets),
         failFirst: job.failFirst !== null,
         handoff: job.contextLimit !== undefined,
         ...(earlier === undefined ? {} : { earlier }),
@@ -185,27 +170,18 @@ const runChecked = async ({
   }
 };
 
-const runJob = async ({
-  job,
-  context,
-  secrets,
-}: {
-  job: Job;
-  context: RunContext;
-  secrets: Readonly<Record<string, string>>;
-}) => {
-  const options = toSandcastleOptions(job);
-  const sandbox = SANDBOX_PROVIDERS[job.sandbox]({
-    env: sandboxEnv({ job, secrets, blanked: repoEnvKeys(job.repo) }),
-    mounts: options.mounts,
-  });
-  return runChecked({ job, sandbox, context, secrets: Object.values(secrets) });
-};
-
 // An agent stopped at its plan limit throws a PlanLimitError, so its run pauses instead of failing.
-export const createSandcastleRunner =
-  (secrets: Readonly<Record<string, string>>): Runner =>
+export const createRunner =
+  ({
+    sandbox,
+    agent,
+    secrets,
+  }: {
+    sandbox: Sandbox;
+    agent: Agent;
+    secrets: Readonly<Record<string, string>>;
+  }): Runner =>
   (job, context) =>
-    runJob({ job, context, secrets }).catch((error: unknown) => {
+    runChecked({ job, sandbox, agent, context, secrets }).catch((error: unknown) => {
       throw asPlanLimit({ error, now: new Date() });
     });

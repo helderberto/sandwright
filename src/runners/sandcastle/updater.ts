@@ -1,42 +1,35 @@
 import { appendFile } from 'node:fs/promises';
-import { claudeCode, createSandbox } from '@ai-hero/sandcastle';
+import type { Agent } from '#/agents';
 import { updateWithMain } from '#/merge';
 import type { Updater } from '#/shared';
+import type { Sandbox } from '#/runners';
 import { abortable } from './abortable.ts';
+import { agentSettings } from './agent-settings.ts';
 import { checkedAgentOptions } from './checked-agent.ts';
+import { briefPrompt } from './runner.ts';
 import { sessionSections } from './session-sections.ts';
-import { repoEnvKeys } from './repo-env-keys.ts';
-import { SANDBOX_PROVIDERS, sandboxEnv, toSandcastleOptions } from './sandcastle-options.ts';
-import { briefPrompt } from './sandcastle-runner.ts';
 import { stdout } from './stdout.ts';
-import { streamLogging } from './stream-logging.ts';
 import { updateSession } from './update-session.ts';
 
 // A fresh sandbox on the run's branch, since the run's own closed when it finished.
-export const createSandcastleUpdater =
-  (secrets: Readonly<Record<string, string>>): Updater =>
+export const createUpdater =
+  ({
+    sandbox,
+    agent,
+    secrets,
+  }: {
+    sandbox: Sandbox;
+    agent: Agent;
+    secrets: Readonly<Record<string, string>>;
+  }): Updater =>
   async ({ job, base }, signal) => {
-    const options = toSandcastleOptions(job);
-    const session = await createSandbox({
-      branch: job.branch,
-      cwd: job.repo,
-      sandbox: SANDBOX_PROVIDERS[job.sandbox]({
-        env: sandboxEnv({ job, secrets, blanked: repoEnvKeys(job.repo) }),
-        mounts: options.mounts,
-      }),
-      hooks: options.run.hooks,
-      copyToWorktree: options.run.copyToWorktree,
-      timeouts: options.run.timeouts,
-    });
+    const session = await sandbox.create({ job, secrets });
     try {
       const head = (await stdout(session.exec('git rev-parse HEAD'))).trim();
-      const agent = claudeCode(
-        job.model,
-        checkedAgentOptions({
-          agent: options.agent,
-          hook: { checks: job.checks, base: head, sections: sessionSections(job) },
-        }),
-      );
+      const settings = checkedAgentOptions({
+        agent: agentSettings(job),
+        hook: { checks: job.checks, base: head, sections: sessionSections(job) },
+      });
       await updateWithMain({
         session: updateSession({
           sandbox: {
@@ -44,12 +37,11 @@ export const createSandcastleUpdater =
             pass: async ({ prompt, maxIterations }) => {
               await session.run({
                 agent,
+                settings,
                 prompt,
                 maxIterations,
-                name: job.name,
-                logging: streamLogging({ job, trackActivity: () => {} }),
-                idleTimeoutSeconds: options.run.idleTimeoutSeconds,
                 signal,
+                trackActivity: () => {},
               });
             },
           },
