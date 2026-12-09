@@ -37,7 +37,7 @@ const stubContinue = (answer: Promise<Response>) => {
   );
 };
 
-const list = () => screen.getByRole('region', { name: 'Batch batch-1' });
+const list = () => screen.getByRole('region', { name: 'Needs attention' });
 
 beforeEach(() => {
   vi.stubGlobal(

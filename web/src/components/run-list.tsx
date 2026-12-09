@@ -1,3 +1,4 @@
+import { OctagonXIcon } from 'lucide-react';
 import { useState } from 'react';
 
 import { startsCollapsed } from '@/lib/batch-header';
@@ -5,7 +6,7 @@ import { landingState } from '@/lib/landing';
 import type { ActOnRun } from '@/lib/run-actions';
 import type { Batch } from '#/run-view';
 import type { QuickActs } from '@/hooks/use-quick-acts';
-import type { IssueQueue, MachineWatch } from '@/lib/types';
+import type { IssueQueue, MachineWatch, RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { BatchHeader } from './batch-header';
@@ -21,6 +22,8 @@ export interface BatchContext {
   // One-click actions for runs that need attention, on that tab only. Null elsewhere.
   readonly quick?: QuickActs | null;
 }
+
+const NONE: readonly RunRecord[] = [];
 
 const NO_BATCH_CONTEXT: BatchContext = { watches: [], queues: [], onAct: null };
 
@@ -99,13 +102,54 @@ const BatchGroup = ({
   );
 };
 
+const AttentionGroup = ({
+  runs,
+  now,
+  cursorId,
+  showModel,
+  onOpen,
+  batchContext,
+}: {
+  readonly runs: readonly RunRecord[];
+  readonly now: number;
+  readonly cursorId: string | null;
+  readonly showModel: boolean;
+  readonly onOpen: (id: string) => void;
+  readonly batchContext: BatchContext;
+}) => (
+  <section aria-label="Needs attention" className="animate-in fade-in-0 duration-300">
+    <h2 className="flex min-h-9 items-center gap-2 text-sm font-semibold">
+      <OctagonXIcon className="size-4 text-status-failed" aria-hidden="true" />
+      Needs attention
+    </h2>
+    <ul>
+      {runs.map((run, index) => (
+        <RunRow
+          key={run.id}
+          run={run}
+          landing={landingState({ run, batchRuns: runs })}
+          now={now}
+          last={index === runs.length - 1}
+          selected={run.id === cursorId}
+          showModel={showModel}
+          onOpen={onOpen}
+          quick={batchContext.quick ?? null}
+        />
+      ))}
+    </ul>
+  </section>
+);
+
 export const RunList = ({
+  attention = NONE,
   batches,
   now,
   cursorId,
   onOpen,
   batchContext = NO_BATCH_CONTEXT,
 }: {
+  // Runs that need you, shown above the batches.
+  readonly attention?: readonly RunRecord[];
   readonly batches: readonly Batch[];
   readonly now: number;
   readonly cursorId: string | null;
@@ -113,11 +157,22 @@ export const RunList = ({
   readonly batchContext?: BatchContext;
 }) => {
   const showModel =
-    new Set(batches.flatMap((batch) => batch.runs.map((run) => run.model))).size > 1;
+    new Set([...attention, ...batches.flatMap((batch) => batch.runs)].map((run) => run.model))
+      .size > 1;
   return (
     <div className="rounded-xl border bg-surface p-2 pt-4 shadow-[0_1px_2px_rgb(30_26_23/0.04)] sm:p-4">
       <ColumnHeads showModel={showModel} />
       <div className="flex flex-col gap-5 compact:gap-2">
+        {attention.length === 0 ? null : (
+          <AttentionGroup
+            runs={attention}
+            now={now}
+            cursorId={cursorId}
+            showModel={showModel}
+            onOpen={onOpen}
+            batchContext={batchContext}
+          />
+        )}
         {batches.map((batch) => (
           <BatchGroup
             key={batch.batchId}
