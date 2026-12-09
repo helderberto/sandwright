@@ -21,6 +21,12 @@ describe('passFrom', () => {
     });
   });
 
+  it('carries the author replies the agent printed', () => {
+    expect(passFrom(result(COMPLETE_SIGNAL, '<replies>1: fixed</replies>')).replies).toEqual([
+      { finding: 1, fixed: true, text: '' },
+    ]);
+  });
+
   it('is blocked, with the reason, when the agent printed <blocked>', () => {
     expect(passFrom(result(BLOCKED_SIGNAL, '<blocked> Needs a token.'))).toMatchObject({
       completed: false,
@@ -33,5 +39,17 @@ describe('passFrom', () => {
       completed: false,
       blocked: null,
     });
+  });
+});
+
+describe('passFrom, the agent session', () => {
+  const iterations = [{ sessionId: 'first' }, { sessionId: 'last' }, {}];
+
+  it("is the latest iteration's that has one", () => {
+    expect(passFrom({ ...result(undefined, ''), iterations }).sessionId).toBe('last');
+  });
+
+  it('is absent when no iteration has one', () => {
+    expect(passFrom(result(undefined, ''))).not.toHaveProperty('sessionId');
   });
 });

@@ -2,6 +2,7 @@ import type { Agent } from '#/agents';
 import { activityOf } from './agent-activity.ts';
 import { contextSizeOf } from './context-size.ts';
 import { costOf } from './cost-of.ts';
+import { keepSession } from './keep-session.ts';
 
 const LOGIN_KEYS = ['CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY'] as const;
 
@@ -29,5 +30,6 @@ export const claudeCode: Agent = {
   loginFiles: [],
   loginFix: (envFile) =>
     `run claude setup-token, put CLAUDE_CODE_OAUTH_TOKEN=<token> in ${envFile}, then chmod 600 it`,
+  keepSession,
   hasLogin: (env) => LOGIN_KEYS.some((key) => Boolean(env[key])),
 };

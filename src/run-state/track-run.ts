@@ -102,13 +102,16 @@ export const trackRun = async (
     await saveCurrent();
     return result;
   };
-  const trackPassEnd: TrackPassEnd = async ({ handoff, ...end }) => {
+  const trackPassEnd: TrackPassEnd = async ({ handoff, sessionId, ...end }) => {
     const pass = withEnd({ pass: passes.get(passes.size), end });
     if (pass !== undefined) {
       passes.set(pass.number, pass);
     }
     if (handoff !== undefined) {
       update((record) => ({ ...record, handoff: redactHandoff({ handoff }) }));
+    }
+    if (sessionId !== undefined) {
+      update((record) => ({ ...record, sessionId }));
     }
     const diff = await readDiff(current()).catch(() => null);
     if (diff !== null) {

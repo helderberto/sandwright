@@ -163,6 +163,38 @@ flowchart LR
 
 On `changes`, the findings become the brief for the agent's next pass on the same branch, then the checks and the review run again. After 2 rounds without approval, the run ends as `incomplete` and shows in Needs attention as "Review not passed", with its findings. The dashboard's [Reviews tab](./dashboard.md#the-reviews-tab) lists it too, and can continue it with those findings, approve it anyway, or discard it. The rounds count against `--iterations` like any pass.
 
+### The review on the pull request
+
+For an issue run, the conversation happens where people read it: the pull request. Once the checks pass, sandwright pushes the branch from your machine and opens the pull request as a draft. The reviewer still reads the diff in the sandbox, which never talks to GitHub. Then sandwright posts its review with `gh`:
+
+- Each finding with a file and line becomes a line comment on that line. A finding with no line, or a line GitHub refuses because it's outside the diff, goes into the review's body.
+- The verdict is the review's: approve, or request changes. GitHub refuses either on your own pull request, so sandwright then posts a plain review comment.
+
+On `changes`, the author agent's next pass numbers the comments and ends with one answer per comment in a `<replies>` block: `1: fixed`, or `2: reply: why it didn't change`. After the checks pass again, sandwright pushes, posts each answer in its comment's thread, resolves the threads that were fixed, and posts the next review. Comments carry a marker, "Reviewer (agent):" or "Author (agent):", and are masked like the log.
+
+```mermaid
+sequenceDiagram
+    participant S as Sandbox
+    participant H as Host (gh, git)
+    participant P as Pull request
+    S->>S: checks pass, reviewer reads the diff
+    S->>H: review: findings and verdict
+    H->>P: push, open as draft (first round)
+    H->>P: line comments, then the review
+    P-->>S: changes: author fixes or replies
+    S->>H: next review, with the author's replies
+    H->>P: push, replies in threads, resolve fixed threads
+    H->>P: approve: mark ready, then merge
+```
+
+Once approved, sandwright marks the pull request ready, and it merges when merging is on. With `--no-merge`, an approved pull request stays a draft for you. A run that picked up a pull request pushes to it and posts the review there.
+
+These runs keep the review in the sandbox, as before, and their findings go in the run's record and the pull request's body:
+
+- A run with no issue, such as a brief.
+- A run whose branch sandwright may not push: it changes `.github/` or the checks, adds what looks like a secret, or carries a [proposal](#proposals-for-guarded-paths).
+- A run where the push or a `gh` call fails after the checks pass. The failure goes in the run's log.
+
 ### Proposals for guarded paths
 
 Agents may not change `.github/`, `CHANGELOG.md` or `eslint-suppressions.json`: the [guard](./sandbox-and-safety.md#guards) refuses the edit. When a task needs a change there, the agent ends its final message with the exact change in a `<proposal>` block. The reviewer's prompt lists the guarded paths and the proposal, and the reviewer accepts a correct proposal in place of the edit, so the run can still pass review.
