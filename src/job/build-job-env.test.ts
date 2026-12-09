@@ -6,6 +6,7 @@ describe('buildJob, the env', () => {
     const plan = {
       repo: '/w/repo',
       maxIterations: 1,
+      agent: 'claude-code',
       model: 'm',
       budgetMs: null,
       parallel: 1,
@@ -36,6 +37,7 @@ describe('buildJob, the env', () => {
     const plan = {
       repo: '/w/repo',
       maxIterations: 1,
+      agent: 'claude-code',
       model: 'm',
       budgetMs: null,
       parallel: 1,

@@ -1,7 +1,7 @@
-import type { Job } from '#/shared';
+import { AGENT, type Job } from '#/shared';
 import { agentHooks } from './agent-hooks.ts';
 
-export const agentSettings = (job: Job) => ({
+const claudeSettings = (job: Job) => ({
   extraArgs: job.skillsDir === null ? [] : ['--plugin-dir', job.skillsDir],
   config: {
     permissions: { deny: ['Bash(git push:*)'] },
@@ -10,3 +10,14 @@ export const agentSettings = (job: Job) => ({
     ...(job.contextLimit === undefined ? {} : { autoCompactEnabled: false }),
   },
 });
+
+type ClaudeSettings = ReturnType<typeof claudeSettings>;
+
+interface Settings {
+  readonly extraArgs: ClaudeSettings['extraArgs'];
+  readonly config: Partial<ClaudeSettings['config']>;
+}
+
+// Skills, permissions and hooks are Claude Code's: another agent gets none.
+export const agentSettings = (job: Job): Settings =>
+  job.agent === AGENT.claudeCode ? claudeSettings(job) : { extraArgs: [], config: {} };

@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { PROJECT_ENV_FILE, readEnvFile } from '#/config';
-import { ENV_KEYS, MACHINE_PATHS } from './constants.ts';
+import { MACHINE_PATHS } from './constants.ts';
+import { ENV_KEYS } from './env-keys.ts';
 
 type EnvSource = Readonly<Record<string, string | undefined>>;
 

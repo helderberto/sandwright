@@ -72,6 +72,7 @@ const plan = (repo: string): RunPlan => ({
   budgetMs: null,
   sandbox: 'bwrap',
   maxIterations: 10,
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   merge: false,
   review: false,
@@ -206,9 +207,7 @@ describe('watchRuns catch-up', () => {
     });
 
     await vi.waitFor(() => {
-      expect(records()).toEqual([
-        expect.objectContaining({ waitingFor: { reason: 'machine', limit: 1 } }),
-      ]);
+      expect(records()).toMatchObject([{ waitingFor: { reason: 'machine', limit: 1 } }]);
     });
     expect(runner).not.toHaveBeenCalled();
     await rm(otherBatch);

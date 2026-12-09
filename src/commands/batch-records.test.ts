@@ -6,6 +6,7 @@ const job = (name: string) => ({
   repo: '/home/me/app',
   branch: `sandwright/${name}-20261205-0930`,
   brief: `/home/me/app/.sandwright/briefs/${name}.md`,
+  agent: 'claude-code' as const,
   model: 'claude-opus-5-5',
   sandbox: 'bwrap' as const,
   maxIterations: 10,

@@ -83,7 +83,8 @@ Run options:
   --watch              With --issues: keep checking for ready issues, and run each one found
   --poll <time>        With --watch: how often to check GitHub (default: 5m)
   --daily-budget <time> With --watch: most agent time per day, then wait for the next day
-  --model <id>         Claude model (default: claude-opus-5-5)
+  --agent <name>       claude-code or codex (default: claude-code)
+  --model <id>         The agent's model (default: claude-opus-5-5 for claude-code)
   --sandbox <name>     seatbelt or bwrap (default: seatbelt on macOS, bwrap elsewhere)
   --no-keep-awake      Let the machine sleep while the batch runs (default: kept awake)
   --merge              Merge runs that finish and pass their checks: issue runs on GitHub,
@@ -161,7 +162,7 @@ Files:
   ~/.config/sandwright/config.json Machine config: skillsDir, sandbox, keepAwake, maxAgents,
                                    maxChecks, maxLoad, checkWorkers, defaults
   ~/.config/sandwright/env         Machine token, if the project has none
-  Token keys: CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY
+  Token keys: CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY for claude-code, OPENAI_API_KEY for codex
   Precedence: flags, then project, then machine, then built-in defaults
 
 After a run:
@@ -189,8 +190,6 @@ After a run:
 Colour and symbols show only on a terminal. NO_COLOR or a pipe gives plain text.
 
 Docs: https://github.com/helderberto/sandwright#readme`;
-
-export const ENV_KEYS = ['CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY', 'GH_TOKEN'] as const;
 
 const home = homedir();
 const configDir = join(home, '.config', 'sandwright');

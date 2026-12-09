@@ -1,5 +1,11 @@
 import { resolve } from 'node:path';
-import { parseBudget, parseDuration, parsePositiveInt, parseSandbox } from './parse-values.ts';
+import {
+  parseAgent,
+  parseBudget,
+  parseDuration,
+  parsePositiveInt,
+  parseSandbox,
+} from './parse-values.ts';
 import { parseContextLimit } from './parse-context-limit.ts';
 import { BRANCH_PREFIX, isSandwrightBranch, type CliArgs } from '#/shared';
 
@@ -45,6 +51,8 @@ const FLAGS = {
       args,
       override: { maxIterations: parsePositiveInt({ label: '--iterations', value }) },
     }),
+  '--agent': ({ args, value }: FlagInput) =>
+    withOverride({ args, override: { agent: parseAgent({ label: '--agent', value }) } }),
   '--model': ({ args, value }: FlagInput) => withOverride({ args, override: { model: value } }),
   '--context-limit': ({ args, value }: FlagInput) =>
     withOverride({

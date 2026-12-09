@@ -13,6 +13,7 @@ export const fakeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   repo: '/home/me/code/app',
   branch: 'sandwright/fix-login-s1',
   brief: '/home/me/code/app/.sandwright/briefs/fix-login.md',
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   sandbox: 'bwrap',
   maxIterations: 10,

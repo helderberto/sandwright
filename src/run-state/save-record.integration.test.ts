@@ -12,6 +12,7 @@ const record = {
   repo: '/home/me/app',
   branch: 'sandwright/fix-login-s1',
   brief: '',
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   sandbox: 'bwrap',
   maxIterations: 10,

@@ -58,7 +58,8 @@ Colour and symbols show only on a terminal. With `NO_COLOR` set, or output piped
 | `--daily-budget <4h\|30m>` | none | With `--watch`: most agent time per day, added up across runs. Once spent, no run starts until the next day |
 | `--iterations <n>` | `10` | Most agent passes per task |
 | `--context-limit <200000\|70%>` | off | Hand a pass off to a fresh agent once its context passes this many tokens or this share of the model's window. See [Context handoff](./concepts.md#context-handoff) |
-| `--model <id>` | `claude-opus-5-5` | Claude model |
+| `--agent <claude-code\|codex>` | `claude-code` | The coding agent for the run. See [Choose the agent](./configuration.md#choose-the-agent) |
+| `--model <id>` | `claude-opus-5-5` for `claude-code`, `gpt-5.1-codex-max` for `codex` | The agent's model |
 | `--sandbox <seatbelt\|bwrap>` | `seatbelt` on macOS, `bwrap` elsewhere | Which [sandbox](./configuration.md#choose-a-sandbox) contains the agents |
 | `--no-keep-awake` | kept awake | Let the machine sleep while the batch runs |
 | `--ignore-blockers` | off | With `--issues` and numbers: run the issues named even when a blocker is still open. Without it, a named issue with an open blocker is skipped, with a line such as `skipped #126: blocked by #73 (open)`, and the rest run. When every one is blocked, the command says so and exits non-zero |

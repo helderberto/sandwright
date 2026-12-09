@@ -30,6 +30,7 @@ export const recordOf = ({ logsDir, sample }: { logsDir: string; sample: Sample 
     repo: sample.repo,
     branch: `sandwright/${sample.issue}-${sample.slug}-${sample.batchId}`,
     brief: '',
+    agent: 'claude-code',
     model: 'claude-opus-5-5',
     sandbox: 'seatbelt',
     maxIterations: 10,

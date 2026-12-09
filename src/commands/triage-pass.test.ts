@@ -7,6 +7,7 @@ const plan: RunPlan = {
   budgetMs: null,
   sandbox: 'seatbelt',
   maxIterations: 10,
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   merge: true,
   review: false,

@@ -22,7 +22,7 @@ Both can live in one repo: use sandwright for the common loop, and keep your scr
 | `seatbelt({ env })` or `bwrap({ env })` | `env` in the config. The sandbox is picked from your platform |
 | `hooks.sandbox.onSandboxReady` commands | `setup: [...]` |
 | `process.env.TMPDIR = '/private/tmp'` | Nothing: sandwright sets it on macOS |
-| `claudeCode('<model>')` | `defaults.model`, or `--model` |
+| `claudeCode('<model>')` or `codex('<model>')` | `defaults.agent` or `--agent`, and `defaults.model` or `--model` |
 | `MAX_ITERATIONS` | `defaults.iterations`, or `--iterations` |
 | A loop that picks the next issue | `sandwright run --issues`: every open `agent-ready` issue whose blockers are closed |
 | Prompt files such as `implement-prompt.md` | Briefs in `.sandwright/briefs/`, or `.sandwright/issue-prompt.md` for issues |

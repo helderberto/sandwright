@@ -221,7 +221,7 @@ A *wright* is a maker: a shipwright builds ships, a playwright builds plays. A s
 
 sandwright is young. It's built on macOS first and checked on Linux too. It works on its own, and gets better with your rules in `~/AGENTS.md` and your [skills](./docs/configuration.md#skills).
 
-Today a task is a Markdown brief or a GitHub issue, and the agent is Claude Code, in Seatbelt or Bubblewrap. Runs can prove their work with your checks and merge what passes. `doctor` checks your setup, the dashboard and `sandwright mcp` show your runs, `stop`, `retry`, `continue` and `discard` act on one, and `clean` tidies up after them.
+Today a task is a Markdown brief or a GitHub issue, and the agent is Claude Code or Codex, chosen per run with `--agent`, in Seatbelt or Bubblewrap. Runs can prove their work with your checks and merge what passes. `doctor` checks your setup, the dashboard and `sandwright mcp` show your runs, `stop`, `retry`, `continue` and `discard` act on one, and `clean` tidies up after them.
 
 Next, toward a loop where you only steer: agents that can ask you a question mid-run and take notes from you without stopping, a reviewer pass that reads each run's diff before it merges, and a continuous mode that keeps picking up new tasks within a daily budget.
 

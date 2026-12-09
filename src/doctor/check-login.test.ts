@@ -1,3 +1,4 @@
+import { claudeCode, codex, type Agent } from '#/agents';
 import { checkLogin } from './check-login.ts';
 import type { EnvSource } from './types.ts';
 
@@ -10,12 +11,15 @@ const input = ({
   modes = {},
   hostEnv = {},
   projectEnvFile = PROJECT,
+  agent = claudeCode,
 }: {
   files?: Readonly<Record<string, EnvSource>>;
   modes?: Readonly<Record<string, number>>;
   hostEnv?: EnvSource;
   projectEnvFile?: string | null;
+  agent?: Agent;
 }) => ({
+  agent,
   projectEnvFile,
   machineEnvFile: MACHINE,
   hostEnv,
@@ -95,6 +99,42 @@ describe('checkLogin', () => {
       detail:
         'CLAUDE_CODE_OAUTH_TOKEN from ~/.config/sandwright/env, but ~/.config/sandwright/env (mode 644) can be read by other users',
       fix: 'chmod 600 ~/.config/sandwright/env',
+    });
+  });
+
+  describe('for codex', () => {
+    const KEY = ['sk', 'proj', 'a'.repeat(24)].join('-');
+
+    it('names the file the key comes from, never the key', async () => {
+      const result = await checkLogin(
+        input({
+          agent: codex,
+          files: { [MACHINE]: { OPENAI_API_KEY: KEY } },
+          modes: { [MACHINE]: 0o100600 },
+        }),
+      );
+
+      expect(result).toEqual({
+        id: 'login',
+        label: 'Agent login',
+        status: 'ok',
+        detail: 'OPENAI_API_KEY from ~/.config/sandwright/env',
+        fix: null,
+      });
+      expect(JSON.stringify(result)).not.toContain(KEY);
+    });
+
+    it('fails when only a Claude login is there, saying where to put the key', async () => {
+      const result = await checkLogin(
+        input({ agent: codex, hostEnv: { CLAUDE_CODE_OAUTH_TOKEN: 'x' } }),
+      );
+
+      expect(result).toMatchObject({
+        status: 'fail',
+        detail:
+          'no OPENAI_API_KEY in .sandwright/.env, ~/.config/sandwright/env, your shell environment',
+        fix: 'put OPENAI_API_KEY=<key> in ~/.config/sandwright/env, then chmod 600 it',
+      });
     });
   });
 });
