@@ -17,6 +17,7 @@ import { batchSummary } from './batch-summary.ts';
 import { carriedJobs } from './earlier-for.ts';
 import { failedCount } from './failed-count.ts';
 import { hostTools } from './host-tools.ts';
+import { machineRecords as records } from './machine-records.ts';
 import { makeRunner } from './make-runner.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
@@ -67,7 +68,7 @@ export const runBatch = async ({
   const { jobs, stale } = await planBatch({
     cli: { ...cli, issues: named.numbers },
     deps: {
-      planJobs: (input) => planJobs({ ...input, plan, stamp, paths, ...tools }),
+      planJobs: (input) => planJobs({ ...input, plan, stamp, paths, ...tools, records }),
       findStale: () => findStalePulls(tools),
       checkReplies: checkReplies(tools.gh),
       warn: console.warn,

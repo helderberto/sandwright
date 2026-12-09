@@ -90,8 +90,8 @@ Run options:
                        brief runs into the branch the repo has checked out (default: on)
   --no-merge           Leave every run on its branch, for you to review
   --triage             With --issues: run a triage pass first, then pick the ready issues
-  --adopt-any          --issues: continue an issue's open pull request from any branch,
-                       not only a sandwright/ one
+  --adopt-any          --issues: continue an issue's open pull request from any branch
+  --fresh              --issues: start each issue on a new branch, though an earlier run kept one
   --ignore-blockers    --issues <n...>: run the issues named even when a blocker is open
   --skip-preflight     Start without first running the checks on the base branch
 
