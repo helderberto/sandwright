@@ -16,6 +16,7 @@ import type { RunRecord, RunStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { AnimatedCount } from './animated-count';
+import { StatTiles } from './stat-tiles';
 import { StatusMark } from './status-badge';
 import { STATUS_STYLES } from './status';
 import { SummaryWindowPicker } from './summary-window-picker';
@@ -183,10 +184,13 @@ export const SummaryStrip = ({
   readonly now: number;
   readonly choice: SummaryWindowChoice;
 }) => (
-  <Frame
-    choice={choice}
-    footer={runs === null ? null : <CostLine runs={runs} window={choice.value} now={now} />}
-  >
-    {runs === null ? <SummarySkeleton /> : <Counts runs={runs} window={choice.value} now={now} />}
-  </Frame>
+  <>
+    <Frame
+      choice={choice}
+      footer={runs === null ? null : <CostLine runs={runs} window={choice.value} now={now} />}
+    >
+      {runs === null ? <SummarySkeleton /> : <Counts runs={runs} window={choice.value} now={now} />}
+    </Frame>
+    {runs === null ? null : <StatTiles runs={runs} window={choice.value} now={now} />}
+  </>
 );
