@@ -17,7 +17,6 @@ import { asPlanLimit } from './claude-plan-limit.ts';
 import { checkTurn, loadTurn, type Gates } from './gates.ts';
 import { fillPrompt } from './fill-prompt.ts';
 import { BLOCKED_SIGNAL, COMPLETE_SIGNAL } from './parse-blocked.ts';
-import { keepSessions } from './keep-sessions.ts';
 import { passFrom } from './pass-from.ts';
 import { withRunLogin, writeBackRunLogin } from './run-login.ts';
 import { fetchMainOf, reviewOnMain } from './review-on-main.ts';
@@ -97,7 +96,6 @@ const runChecked = async ({
                 trackActivity: context.trackActivity,
                 read: watched.read,
               });
-              await keepSessions({ result, agent, job, log: (text) => log({ job, text }) });
               return passFrom(result);
             },
             commits: async () =>

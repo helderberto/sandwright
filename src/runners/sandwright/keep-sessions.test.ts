@@ -13,13 +13,14 @@ describe('keepSessions', () => {
       result: { iterations: [{ sessionId: 'a' }, {}, { sessionId: 'b' }] },
       agent: agentKeeping(keep),
       job,
+      from: '/private',
       log: async () => {},
     });
 
     expect(keep.mock.calls.map(([input]) => input.sessionId)).toEqual(['a', 'b']);
     expect(keep.mock.calls[0]?.[0]).toMatchObject({
-      repo: '/home/me/app',
       worktree: '/home/me/app/.sandcastle/worktrees/sandwright-fix-login',
+      from: '/private',
     });
   });
 
@@ -32,6 +33,7 @@ describe('keepSessions', () => {
         throw new Error('disk full');
       }),
       job,
+      from: '/private',
       log,
     });
 

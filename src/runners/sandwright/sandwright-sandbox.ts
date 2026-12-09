@@ -7,6 +7,7 @@ import type { AskRequest, Sandbox, SandboxSession, SandboxSpec } from '#/runners
 import { linkInto } from './agent-install.ts';
 import { runAgentPass } from './agent-pass.ts';
 import { SETUP_TIMEOUT_MS } from './constants.ts';
+import { keepSessions } from './keep-sessions.ts';
 import { hostTools } from './host-tools.ts';
 import { hostLogLine, networkOf } from './network-of.ts';
 import { baseSpec } from './run-spec.ts';
@@ -80,13 +81,21 @@ const sessionOf = ({
       box.run({ ...spec, argv: [...SHELL, command], stdin: options?.stdin }),
     run: async (request) => {
       const head = (await git(['rev-parse', 'HEAD'])).trim();
-      return runAgentPass({
+      const result = await runAgentPass({
         job,
         request,
         runCommand: ({ command, stdin, options }) =>
           box.run({ ...spec, argv: [...SHELL, command], stdin }, options),
         commits: async () => Number((await git(['rev-list', '--count', `${head}..HEAD`])).trim()),
       });
+      await keepSessions({
+        result,
+        agent: request.agent,
+        job,
+        from: box.home,
+        log: (text) => appendFile(job.logPath, text),
+      });
+      return result;
     },
     // Closing twice is fine: a run's cleanup may close a session its abort already closed.
     close: () => {
