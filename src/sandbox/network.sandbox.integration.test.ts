@@ -50,8 +50,8 @@ const online = await lookup('example.com').then(
   () => false,
 );
 
-// The sandbox is Bubblewrap, on Linux only; CI runs these there.
-describe.runIf(process.platform === 'linux')('a locked box', () => {
+// Bubblewrap on Linux, Seatbelt on macOS; CI runs these on both.
+describe.runIf(['linux', 'darwin'].includes(process.platform))('a locked box', () => {
   const closing = new Set<Box>();
   afterEach(() => {
     closing.forEach((box) => box.close());
@@ -80,6 +80,28 @@ describe.runIf(process.platform === 'linux')('a locked box', () => {
       expect(locked.stdout).not.toContain('rc=0');
     } finally {
       origin.close();
+    }
+  });
+
+  it('reaches the proxy port while locked, and no other port on the loopback', async ({
+    tempDir,
+  }) => {
+    const { box, worktree } = await open(tempDir);
+    const dashboard = await listen();
+    try {
+      const dial = (port: string) => `bash -c 'exec 3<>/dev/tcp/127.0.0.1/${port}'; echo rc=$?`;
+      const proxy = await box.run(
+        specFor({ worktree, network: ENFORCE, script: dial('${HTTPS_PROXY##*:}') }),
+      );
+      const other = await box.run(
+        specFor({ worktree, network: ENFORCE, script: dial(String(dashboard.port)) }),
+      );
+
+      expect(proxy.stdout).toContain('rc=0');
+      expect(other.stdout).not.toContain('rc=0');
+      expect(dashboard.reached()).toBe(false);
+    } finally {
+      dashboard.close();
     }
   });
 
@@ -136,6 +158,18 @@ describe.runIf(process.platform === 'linux')('a locked box', () => {
     } finally {
       dashboard.close();
     }
+  });
+
+  it.runIf(online)('cannot resolve a name itself, so DNS is no way out', async ({ tempDir }) => {
+    const { box, worktree } = await open(tempDir);
+    const lookup =
+      "node -e \"require('dns').lookup('example.com', (e) => process.exit(e ? 1 : 0))\"";
+
+    const result = await box.run(
+      specFor({ worktree, network: ENFORCE, script: `${lookup}; echo rc=$?` }),
+    );
+
+    expect(result.stdout).not.toContain('rc=0');
   });
 
   it.runIf(online)('reaches an allowed host through the proxy', async ({ tempDir }) => {

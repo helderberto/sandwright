@@ -60,6 +60,13 @@ describe('sandboxEnv, locked', () => {
     expect(env.NO_PROXY).toBe('');
   });
 
+  it('points at the proxy port when it listens on the host loopback', () => {
+    const env = sandboxEnv({ env: {}, box, pathDirs: [], locked: true, proxyPort: 41_000 });
+
+    expect(env.HTTPS_PROXY).toBe('http://127.0.0.1:41000');
+    expect(env.ALL_PROXY).toBe('http://127.0.0.1:41000');
+  });
+
   it('sets none when open', () => {
     expect(sandboxEnv({ env: {}, box, pathDirs: [] }).HTTPS_PROXY).toBeUndefined();
   });

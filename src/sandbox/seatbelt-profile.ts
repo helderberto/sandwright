@@ -37,10 +37,7 @@ const networkRules = (network: NetworkRule): readonly string[] => {
   if (!Number.isInteger(network.port) || network.port < 1 || network.port > 65_535) {
     throw new Error(`${network.port} is not a port`);
   }
-  return [
-    `(allow network-outbound (remote ip "localhost:${network.port}"))`,
-    `(allow network-outbound (literal "${DNS_SOCKET}"))`,
-  ];
+  return [`(allow network-outbound (remote ip "localhost:${network.port}"))`];
 };
 
 // A relative path or a `..` would match somewhere else than the caller meant: the paths must be real.

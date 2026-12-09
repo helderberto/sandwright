@@ -20,7 +20,7 @@ export const openBox = async ({
   onHost,
 }: { onHost?: (event: HostEvent) => void } = {}): Promise<Box> => {
   if (backendFor(process.platform) === 'seatbelt') {
-    return openSeatbeltBox();
+    return openSeatbeltBox({ onHost });
   }
   await ensureBwrap();
   const layout = await probeSystem();
@@ -34,7 +34,8 @@ export const openBox = async ({
     network: hub.report,
     run: async (spec, options = {}) => {
       assertMounts({ paths: spec.readOnly, home: homedir() });
-      const socket = spec.network.mode === 'open' ? null : await hub.socketFor(spec.network);
+      const endpoint = spec.network.mode === 'open' ? null : await hub.endpointFor(spec.network);
+      const socket = endpoint !== null && 'socket' in endpoint ? endpoint.socket : null;
       const args = buildArgs({ spec, layout, box: dirs, socket });
       const env = sandboxEnv({
         env: spec.env,
