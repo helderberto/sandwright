@@ -43,7 +43,9 @@ export const pairCommand = async ({
   console.log(qrText(link));
   console.log(`Scan it with your phone, or open ${link} and type the code.`);
   fallbacks.forEach((url) => console.log(`If that name doesn't load: ${url}`));
-  console.log('The dashboard needs --lan for your phone to reach it. Ctrl-C closes the window.');
+  console.log(
+    'The dashboard needs --lan, or --remote for a tunnel, for the device to reach it. Ctrl-C closes the window.',
+  );
   const end = await awaitPairing({ files, since, intervalMs: PAIR_POLL_MS, signal });
   console.log(end.outcome === 'paired' ? `Paired ${end.name}.` : PAIRING_ENDS[end.outcome]);
   return end.outcome === 'paired' || end.outcome === 'stopped' ? 0 : 1;

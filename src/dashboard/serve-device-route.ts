@@ -10,6 +10,8 @@ export interface DeviceRouteContext {
   readonly port: number;
   readonly csrfToken: string;
   readonly now: () => number;
+  // The identity a tunnel verified, when the request came through one.
+  readonly login: string | null;
 }
 
 const LAN_ONLY = 'Start the dashboard with --lan to pair a device.';
@@ -19,7 +21,7 @@ export const serveDeviceRoute = ({
   req,
   res,
   route,
-  context: { lan, port, csrfToken, now },
+  context: { lan, port, csrfToken, now, login },
 }: {
   req: IncomingMessage;
   res: ServerResponse;
@@ -31,7 +33,13 @@ export const serveDeviceRoute = ({
       ? sendJson({ res, status: 200, body: { lan: false, devices: [] } })
       : sendJson({ res, status: 409, body: { error: LAN_ONLY } });
   }
-  const context = { files: lan.devices, hostnames: lan.hostnames, port, now };
+  const context = {
+    files: lan.devices,
+    hostnames: lan.hostnames,
+    port,
+    now,
+    ...(login === null ? {} : { login }),
+  };
   if (route.kind === 'pair') {
     return servePair({ req, res, context });
   }

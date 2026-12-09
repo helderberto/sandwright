@@ -23,6 +23,8 @@ export interface DeviceContext {
   readonly hostnames: readonly string[];
   readonly port: number;
   readonly now: () => number;
+  // Set when the pairing came through a tunnel: the session belongs to this identity.
+  readonly login?: string;
 }
 
 const PAIR_BODY_MAX_BYTES = 1024;
@@ -63,9 +65,14 @@ export const servePair = async ({
   if (!body.success) {
     return sendJson({ res, status: 400, body: { error: 'Bad request' } });
   }
-  const { outcome, token } = pairDevice({ files: context.files, ...body.data, now: context.now() });
+  const { outcome, token } = pairDevice({
+    files: context.files,
+    ...body.data,
+    now: context.now(),
+    login: context.login,
+  });
   if (outcome === 'paired' && token !== null) {
-    res.setHeader('Set-Cookie', sessionCookie(token));
+    res.setHeader('Set-Cookie', sessionCookie(token, { secure: context.login !== undefined }));
     return sendJson({ res, status: 200, body: { ok: true } });
   }
   const reply = PAIR_REPLIES[outcome === 'paired' ? 'closed' : outcome];
