@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from '#/shared';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { publishReports } from './publish-reports.ts';
 
@@ -39,6 +40,7 @@ describe('publishReports, criteria only a person can check', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
       holdPaths: ['src/auth'],
     });
@@ -48,7 +50,7 @@ describe('publishReports, criteria only a person can check', () => {
       merge: 'merged',
       followUp: 'https://github.com/me/app/issues/12',
     });
-    expect(calls(gh)).toEqual(['pr create', 'issue edit', 'pr merge', 'issue create']);
+    expect(calls(gh)).toEqual(['pr create', 'issue edit', 'pr merge', 'api -X', 'issue create']);
     const create = gh.mock.calls.find(([args]) => args[1] === 'create' && args[0] === 'issue');
     expect(create?.[0]).toContain('hitl');
     expect(create?.[0].join(' ')).toContain(PR);
@@ -62,6 +64,7 @@ describe('publishReports, criteria only a person can check', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
       holdPaths: ['src/auth'],
     });
@@ -83,10 +86,11 @@ describe('publishReports, criteria only a person can check', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
     });
 
-    expect(calls(gh)).toEqual(['pr create', 'issue edit', 'pr merge']);
+    expect(calls(gh)).toEqual(['pr create', 'issue edit', 'pr merge', 'api -X']);
   });
 
   it('opens no follow-up for a pull request that did not merge', async () => {
@@ -103,6 +107,7 @@ describe('publishReports, criteria only a person can check', () => {
       tools: { gh, git },
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       merge: true,
     });
 

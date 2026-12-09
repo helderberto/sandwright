@@ -2,7 +2,7 @@ import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
 import { mergePullRequest, publishFollowUp, publishRun, publishToPull } from '#/issues';
 import { mergeIntoHead, readBaseState } from '#/merge';
-import type { Job, RunRecord } from '#/shared';
+import { prefixesOf, type Job, type RunRecord, type Settings } from '#/shared';
 import type { RunReport } from '#/summary';
 import { holdForPerson } from './hold-for-person.ts';
 
@@ -21,6 +21,7 @@ export interface Landing<J extends LandingJob = LandingJob> {
   };
   readonly secrets: readonly string[];
   readonly labels: LabelNames;
+  readonly settings: Settings;
   // Merge what finished: issue runs on GitHub, brief runs into the checked-out branch.
   readonly merge: boolean;
   // Brings a pull request's branch up to date with base, such as origin/main, before its merge.
@@ -45,10 +46,12 @@ const mergeClean = async ({
   tools,
   branch,
   url,
+  settings,
 }: {
   tools: Landing['tools'];
   branch: string;
   url: string;
+  settings: Settings['merge'];
 }) => {
   const { base, conflicts } = await readBaseState({ git: tools.git, branch });
   if (conflicts.length > 0) {
@@ -56,7 +59,7 @@ const mergeClean = async ({
       `it doesn't merge cleanly into ${base}: it conflicts in ${conflicts.join(', ')}`,
     );
   }
-  return mergePullRequest({ gh: tools.gh, url });
+  return mergePullRequest({ gh: tools.gh, url, branch, settings });
 };
 
 // Merged one at a time, each pull request made before the others needs main merged in first.
@@ -85,6 +88,13 @@ const held = <J extends LandingJob>(report: LandingReport<J>) => {
   return brief ? { ...report, merge: error } : { ...report, pr: error };
 };
 
+// Where sandwright's branches start: the configured prefix, and those earlier runs used.
+const prefixes = async ({ settings, tools }: Pick<Landing, 'settings' | 'tools'>) =>
+  prefixesOf({
+    current: settings.branchPrefix,
+    records: await (tools.records ?? (async () => []))(),
+  });
+
 const landOne = async <J extends LandingJob>({
   report,
   landing,
@@ -92,7 +102,9 @@ const landOne = async <J extends LandingJob>({
   report: LandingReport<J>;
   landing: Landing<J>;
 }) => {
-  const { tools, secrets, labels, merge } = landing;
+  const { tools, secrets, labels, settings } = landing;
+  // GitHub refuses to merge a draft, so a draft pull request waits for a person.
+  const mergePull = landing.merge && !settings.pullRequest.draft;
   const { branch, issue, pull } = report.job;
   if (!isFinished(report)) {
     return report;
@@ -118,14 +130,19 @@ const landOne = async <J extends LandingJob>({
     return { ...report, pr: forPerson };
   }
   if (issue === null) {
-    return merge
+    return landing.merge
       ? {
           ...report,
-          merge: await settle(mergeIntoHead({ git: tools.git, run: { branch, secrets } })),
+          merge: await settle(
+            mergeIntoHead({
+              git: tools.git,
+              run: { branch, secrets, prefixes: await prefixes(landing) },
+            }),
+          ),
         }
       : report;
   }
-  const updated = merge ? await settle(upToDate({ landing, job: report.job })) : undefined;
+  const updated = mergePull ? await settle(upToDate({ landing, job: report.job })) : undefined;
   // A pull request the review opened is pushed and open already: it only needs merging.
   const reviewed = report.outcome instanceof Error ? undefined : report.outcome.pull;
   const pr =
@@ -140,7 +157,8 @@ const landOne = async <J extends LandingJob>({
                   issue,
                   secrets,
                   labels,
-                  draft: !merge,
+                  pullRequest: settings.pullRequest,
+                  draft: !mergePull,
                   reviews,
                   ...(failFirst && { failFirst }),
                   ...(flaky && { flaky }),
@@ -161,13 +179,13 @@ const landOne = async <J extends LandingJob>({
             run: { issue, pr, criteria: needsYou, secrets, labels },
           }),
         ).then((made) => ({ followUp: made }));
-  if (!merge) {
+  if (!mergePull) {
     return { ...report, pr, ...(await followUp()) };
   }
   if (updated instanceof Error) {
     return { ...report, pr, merge: updated };
   }
-  const merged = await settle(mergeClean({ tools, branch, url: pr }));
+  const merged = await settle(mergeClean({ tools, branch, url: pr, settings: settings.merge }));
   return { ...report, pr, merge: merged, ...(merged instanceof Error ? {} : await followUp()) };
 };
 

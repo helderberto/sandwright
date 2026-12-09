@@ -1,7 +1,7 @@
 import type { MachineConfig } from '#/config';
 import { createSandcastleRunner } from '#/runners';
 import type { Exec } from '#/exec';
-import type { LabelNames } from '#/labels';
+import type { RunPlan } from '#/shared';
 import { checkAdopted } from './check-adopted.ts';
 import { checkGates } from './check-gates.ts';
 import { withPullReview } from './with-pull-review.ts';
@@ -12,14 +12,12 @@ export const makeRunner = ({
   secrets,
   machine,
   tools,
-  labels,
-  merge,
+  plan,
 }: {
   secrets: Readonly<Record<string, string>>;
   machine: MachineConfig;
   tools: { gh: Exec; git: Exec };
-  labels: LabelNames;
-  merge: boolean;
+  plan: Pick<RunPlan, 'labels' | 'settings' | 'merge'>;
 }) =>
   withPullReview({
     runner: checkAdopted({
@@ -28,6 +26,7 @@ export const makeRunner = ({
     }),
     tools,
     secrets: Object.values(secrets),
-    labels,
-    merge,
+    labels: plan.labels,
+    settings: plan.settings,
+    merge: plan.merge,
   });

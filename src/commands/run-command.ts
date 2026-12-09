@@ -1,5 +1,4 @@
 import { agentNamed } from '#/agents';
-import { newBatch, trackBatch } from '#/batches';
 import { catchingUp, findStalePulls } from '#/catch-up';
 import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
 import { checkCopyPaths, findBriefs, loadConfig, resolveBudget, resolvePlan } from '#/config';
@@ -27,6 +26,8 @@ import { budgetClock, preflightBatch } from './preflight-batch.ts';
 import { projectHealth } from './project-health.ts';
 import { checkReplies } from './reply-runs.ts';
 import { runItems } from './run-items.ts';
+import { checkRunBranch } from './check-run-branch.ts';
+import { trackRunBatch } from './track-run-batch.ts';
 import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
 import { triagePass } from './triage-pass.ts';
 import { watchRuns } from './watch-runs.ts';
@@ -50,8 +51,13 @@ export const runBatch = async ({
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
   const tools = hostTools(plan.repo);
-  const { labels } = plan;
-  const runner = makeRunner({ secrets, machine: config.machine, tools, labels, merge: plan.merge });
+  const { labels, settings } = plan;
+  await checkRunBranch({
+    branch: cli.branch,
+    current: settings.branchPrefix,
+    records: tools.records,
+  });
+  const runner = makeRunner({ secrets, machine: config.machine, tools, plan });
   const stamp = batchStamp(new Date());
   enterSandboxEnv(plan);
   const controller = new AbortController();
@@ -74,7 +80,8 @@ export const runBatch = async ({
     cli: { ...cli, issues: named.numbers },
     deps: {
       planJobs: (input) => planJobs({ ...input, plan, stamp, paths, ...tools }),
-      findStale: () => findStalePulls(tools),
+      findStale: () =>
+        findStalePulls({ ...tools, current: settings.branchPrefix, records: tools.records }),
       checkReplies: checkReplies({ gh: tools.gh, labels }),
       warn: console.warn,
     },
@@ -116,24 +123,17 @@ export const runBatch = async ({
         : () => items.map(({ record }) => record.id),
     },
   });
-  const batch = trackBatch({
+  const batch = trackRunBatch({
     dir: MACHINE_PATHS.batchesDir,
-    batch: newBatch({
+    batch: {
       id: stamp,
-      pid: process.pid,
-      cwd: process.cwd(),
       argv,
-      options: {
-        parallel: plan.parallel,
-        merge: plan.merge,
-        budgetMs: plan.budgetMs,
-        watch: cli.watch,
-      },
+      plan,
+      watch: cli.watch,
       runIds: items.map(({ record }) => record.id),
       resume: resumeFromEnv(process.env),
       now: run.now,
-    }),
-    warn: console.warn,
+    },
   });
   process.prependOnceListener('SIGINT', batch.stop);
   const save = batch.save(createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn }));
@@ -151,7 +151,7 @@ export const runBatch = async ({
     ...runs,
     save,
     controlDir: MACHINE_PATHS.controlDir,
-    landing: landingFor({ tools, secrets, merge: plan.merge, project: config.project }),
+    landing: landingFor({ tools, secrets, plan, project: config.project }),
     slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
     landed: batch.landed,
     notes: createNotes({

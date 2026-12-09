@@ -4,7 +4,6 @@ import {
   PASS_REASON,
   RUN_FILE_VERSION,
   RUN_ORIGINS,
-  RUN_PHASE,
   RUN_STATUS,
   SANDBOXES,
   type AgentName,
@@ -15,8 +14,6 @@ import {
   type RunLineage,
   type RunOrigin,
   type RunPass,
-  type RunPhase,
-  type RunPhaseEntry,
   type RunResume,
   type RunRecord,
   type Usage,
@@ -29,13 +26,13 @@ import { parseDiff } from './parse-diff.ts';
 import { parseHandoff } from './parse-handoff.ts';
 import { parseNote } from './parse-note.ts';
 import { parseReviews } from './parse-reviews.ts';
+import { isPhase, parseTimeline } from './parse-timeline.ts';
 import { parseWait } from './parse-wait.ts';
 
 const STATUSES: readonly unknown[] = Object.values(RUN_STATUS);
 const SANDBOX_NAMES: readonly unknown[] = SANDBOXES;
 const PASS_REASONS: readonly unknown[] = Object.values(PASS_REASON);
 const PASS_ENDS: readonly unknown[] = Object.values(PASS_END);
-const PHASES: readonly unknown[] = Object.values(RUN_PHASE);
 const ORIGINS: readonly unknown[] = RUN_ORIGINS;
 
 type Fields = Readonly<Record<string, unknown>>;
@@ -128,16 +125,6 @@ const parsePasses = (value: unknown): readonly RunPass[] =>
       }))
     : [];
 
-const isPhase = (value: unknown): value is RunPhase => PHASES.includes(value);
-
-const isPhaseEntry = (value: unknown): value is RunPhaseEntry =>
-  isObject(value) && isPhase(value.phase) && isString(value.since);
-
-const parseTimeline = (value: unknown): readonly RunPhaseEntry[] =>
-  Array.isArray(value) && value.every(isPhaseEntry)
-    ? value.map((entry: RunPhaseEntry) => ({ phase: entry.phase, since: entry.since }))
-    : [];
-
 const stringOrNull = (value: unknown) => (isString(value) ? value : null);
 
 const hasStrings = (fields: Fields) =>
@@ -171,6 +158,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     name: record.name,
     repo: record.repo,
     branch: record.branch,
+    ...(isString(value.branchPrefix) ? { branchPrefix: value.branchPrefix } : {}),
     brief: record.brief,
     agent: isAgent(value.agent) ? value.agent : null,
     model: record.model,

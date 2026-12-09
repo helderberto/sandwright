@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from '#/shared';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { runRecord } from '#/test-support';
 import { publishApproved } from './publish-approved.ts';
@@ -35,6 +36,7 @@ describe('publishApproved', () => {
       ...fakes,
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
     });
 
     expect(pr).toBe(url);
@@ -47,7 +49,7 @@ describe('publishApproved', () => {
     await expect(
       publishApproved(
         { ...notPassed, commits: 0 },
-        { ...tools(), secrets: [], labels: DEFAULT_LABEL_NAMES },
+        { ...tools(), secrets: [], labels: DEFAULT_LABEL_NAMES, settings: DEFAULT_SETTINGS },
       ),
     ).rejects.toThrow('No commits to publish');
   });
@@ -61,7 +63,12 @@ describe('publishApproved', () => {
     };
 
     await expect(
-      publishApproved(notPassed, { ...fakes, secrets: [], labels: DEFAULT_LABEL_NAMES }),
+      publishApproved(notPassed, {
+        ...fakes,
+        secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
+        settings: DEFAULT_SETTINGS,
+      }),
     ).rejects.toThrow('gh: not logged in');
   });
 });

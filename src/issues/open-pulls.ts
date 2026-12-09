@@ -37,9 +37,12 @@ const refusal = (raw: RawPull) => {
 export const fetchOpenPulls = async ({
   gh,
   adoptAny,
+  prefixes,
 }: {
   gh: Exec;
   adoptAny: boolean;
+  // The branch prefixes sandwright's pull requests are under, as prefixesOf lists them.
+  prefixes: readonly string[];
 }): Promise<readonly OpenPull[]> => {
   const raws: readonly RawPull[] = JSON.parse(
     await gh(['pr', 'list', '--state', 'open', '--limit', LIST_LIMIT, '--json', PULL_FIELDS]),
@@ -47,7 +50,10 @@ export const fetchOpenPulls = async ({
   return raws
     .filter(
       (raw) =>
-        refusal(raw) === null && !raw.isDraft && (adoptAny || isSandwrightBranch(raw.headRefName)),
+        refusal(raw) === null &&
+        !raw.isDraft &&
+        (adoptAny ||
+          prefixes.some((prefix) => isSandwrightBranch({ branch: raw.headRefName, prefix }))),
     )
     .map(toPull);
 };

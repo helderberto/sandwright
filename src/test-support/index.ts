@@ -5,6 +5,7 @@ export { runRecord } from './run-record.ts';
 export { fakeMcpActions, fakeMcpDeps, fakeRun } from './mcp-fakes.ts';
 export { continueDeps } from './continue-fakes.ts';
 export { makeRun, runById, triaged } from './make-run.ts';
+export { testLanding } from './test-landing.ts';
 export { gitEnv } from './git-env.ts';
 export { fakeSandbox } from './fake-sandbox.ts';
 export { adoptingGh, issue, PULL_URL } from './adopting-gh.ts';

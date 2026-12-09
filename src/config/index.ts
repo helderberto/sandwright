@@ -15,6 +15,11 @@ export { readEnvFile } from './read-env-file.ts';
 export { resolveBudget } from './resolve-budget.ts';
 export { resolveCheckLimits } from './resolve-check-limits.ts';
 export type { CheckLimits } from './resolve-check-limits.ts';
+export { describeSettings, findSetting } from './describe-settings.ts';
+export type { SettingRow } from './describe-settings.ts';
+export { settingsTable, withSettingsTable } from './settings-table.ts';
+export { resolveSettings } from './resolve-settings.ts';
+export { CONFIG_SCOPE, setConfigValue } from './set-config-file.ts';
 export { resolvePlan } from './resolve-plan.ts';
 export { sandboxFor } from './sandbox-for.ts';
 export type {

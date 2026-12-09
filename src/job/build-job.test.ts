@@ -1,10 +1,11 @@
+import { DEFAULT_SETTINGS } from '#/shared';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { batchStamp, branchFor, buildJob } from './build-job.ts';
 import { NO_PUSH_GIT_ENV } from './constants.ts';
 
 describe('branchFor', () => {
   it('names the branch after a name and a stamp', () => {
-    expect(branchFor({ name: 'deep-ocean', stamp: '20261203-1015' })).toBe(
+    expect(branchFor({ prefix: 'sandwright/', name: 'deep-ocean', stamp: '20261203-1015' })).toBe(
       'sandwright/deep-ocean-20261203-1015',
     );
   });
@@ -38,6 +39,7 @@ describe('buildJob', () => {
       sandbox: 'seatbelt',
       failFirst: null,
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
     } as const;
     const paths = {
       skillsDir: '/s',
@@ -51,6 +53,7 @@ describe('buildJob', () => {
       repo: '/w/repo',
       brief: '/w/briefs/a.md',
       branch: 'sandwright/a-s1',
+      branchPrefix: 'sandwright/',
       agent: 'claude-code',
       model: 'claude-opus-5-5',
       maxIterations: 4,
@@ -95,6 +98,7 @@ describe('buildJob', () => {
       sandbox: 'seatbelt',
       failFirst: null,
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
     } as const;
     const paths = {
       skillsDir: '/s',
@@ -142,6 +146,7 @@ describe('buildJob', () => {
       sandbox: 'seatbelt',
       failFirst: null,
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
     } as const;
     const paths = {
       skillsDir: '/s',

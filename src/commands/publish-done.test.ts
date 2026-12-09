@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from '#/shared';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { runRecord } from '#/test-support';
 import { publishDone } from './publish-done.ts';
@@ -31,7 +32,7 @@ describe('publishDone', () => {
 
     const message = await publishDone(
       { record: done, merge: false },
-      { ...fakes, secrets: [], labels: DEFAULT_LABEL_NAMES, save },
+      { ...fakes, secrets: [], labels: DEFAULT_LABEL_NAMES, settings: DEFAULT_SETTINGS, save },
     );
 
     expect(fakes.gh).toHaveBeenCalledWith(list);
@@ -51,7 +52,13 @@ describe('publishDone', () => {
 
     await publishDone(
       { record: reviewed, merge: false },
-      { ...fakes, secrets: [], labels: DEFAULT_LABEL_NAMES, save: vi.fn() },
+      {
+        ...fakes,
+        secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
+        settings: DEFAULT_SETTINGS,
+        save: vi.fn(),
+      },
     );
 
     const create = fakes.gh.mock.calls.find(([args]) => args[1] === 'create');
@@ -65,7 +72,7 @@ describe('publishDone', () => {
     await expect(
       publishDone(
         { record: { ...done, proposal: 'Edit CI' }, merge: false },
-        { ...fakes, secrets: [], labels: DEFAULT_LABEL_NAMES, save },
+        { ...fakes, secrets: [], labels: DEFAULT_LABEL_NAMES, settings: DEFAULT_SETTINGS, save },
       ),
     ).rejects.toThrow('it proposes a change to a guarded path');
     expect(fakes.git.mock.calls.some(([args]) => args[0] === 'push')).toBe(false);
@@ -76,7 +83,13 @@ describe('publishDone', () => {
 
     await publishDone(
       { record: done, merge: false },
-      { ...fakes, secrets: [], labels: DEFAULT_LABEL_NAMES, save: vi.fn() },
+      {
+        ...fakes,
+        secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
+        settings: DEFAULT_SETTINGS,
+        save: vi.fn(),
+      },
     );
 
     expect(fakes.git).toHaveBeenCalledWith(['push', 'origin', branch]);
@@ -89,7 +102,7 @@ describe('publishDone', () => {
 
     const message = await publishDone(
       { record: done, merge: true },
-      { ...fakes, secrets: [], labels: DEFAULT_LABEL_NAMES, save },
+      { ...fakes, secrets: [], labels: DEFAULT_LABEL_NAMES, settings: DEFAULT_SETTINGS, save },
     );
 
     expect(fakes.git).not.toHaveBeenCalled();
@@ -109,7 +122,7 @@ describe('publishDone', () => {
     await expect(
       publishDone(
         { record: done, merge: false },
-        { ...fakes, secrets: [], labels: DEFAULT_LABEL_NAMES, save },
+        { ...fakes, secrets: [], labels: DEFAULT_LABEL_NAMES, settings: DEFAULT_SETTINGS, save },
       ),
     ).rejects.toThrow('push denied');
     expect(save).toHaveBeenCalledWith({ ...done, error: 'Not published: push denied' });
@@ -124,7 +137,13 @@ describe('publishDone', () => {
 
     const message = await publishDone(
       { record: brief, merge: true },
-      { ...fakes, secrets: [], labels: DEFAULT_LABEL_NAMES, save: vi.fn() },
+      {
+        ...fakes,
+        secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
+        settings: DEFAULT_SETTINGS,
+        save: vi.fn(),
+      },
     );
 
     expect(fakes.gh).not.toHaveBeenCalled();
@@ -137,7 +156,13 @@ describe('publishDone', () => {
 
     await publishDone(
       { record: checking, merge: false },
-      { ...fakes, secrets: [], labels: DEFAULT_LABEL_NAMES, save: vi.fn() },
+      {
+        ...fakes,
+        secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
+        settings: DEFAULT_SETTINGS,
+        save: vi.fn(),
+      },
     );
 
     const create = fakes.gh.mock.calls.find(

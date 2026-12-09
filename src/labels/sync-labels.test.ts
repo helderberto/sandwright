@@ -11,7 +11,7 @@ describe('syncLabels', () => {
   it('creates the missing labels and edits the existing ones through gh', async () => {
     const gh = fakeGh(['hitl']);
 
-    const lines = await syncLabels({ gh, names: DEFAULT_LABEL_NAMES, dryRun: false });
+    const lines = await syncLabels({ gh, names: DEFAULT_LABEL_NAMES, extra: [], dryRun: false });
 
     const calls = gh.mock.calls.map(([args]) => args.slice(0, 3).join(' '));
     expect(calls).toContain('label create agent-ready');
@@ -23,9 +23,18 @@ describe('syncLabels', () => {
   it('runs no create or edit with dryRun, and says what it would do', async () => {
     const gh = fakeGh([]);
 
-    const lines = await syncLabels({ gh, names: DEFAULT_LABEL_NAMES, dryRun: true });
+    const lines = await syncLabels({ gh, names: DEFAULT_LABEL_NAMES, extra: [], dryRun: true });
 
     expect(gh.mock.calls.map(([args]) => args[1])).toEqual(['list']);
     expect(lines).toContain('would create  agent-ready');
+  });
+
+  it('creates the extra labels too', async () => {
+    const gh = fakeGh([]);
+    const extra = [{ name: 'needs-docs', color: 'ededed', description: 'Docs are due' }];
+
+    const lines = await syncLabels({ gh, names: DEFAULT_LABEL_NAMES, extra, dryRun: false });
+
+    expect(lines).toContain('created  needs-docs');
   });
 });

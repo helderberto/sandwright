@@ -1,4 +1,5 @@
 import { DEFAULT_LABEL_NAMES } from '#/labels';
+import { DEFAULT_SETTINGS } from '#/shared';
 import { makeRunner } from './make-runner.ts';
 
 describe('makeRunner', () => {
@@ -10,8 +11,7 @@ describe('makeRunner', () => {
         secrets: {},
         machine: { defaults: {} },
         tools,
-        labels: DEFAULT_LABEL_NAMES,
-        merge: true,
+        plan: { labels: DEFAULT_LABEL_NAMES, settings: DEFAULT_SETTINGS, merge: true },
       }),
     ).toBeTypeOf('function');
   });

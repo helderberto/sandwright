@@ -2,6 +2,7 @@ import type { LabelNames } from '#/labels';
 import type { NotesMode } from '#/notes';
 import type { RunDefaults } from '#/shared';
 import type { DASHBOARD_THEMES } from './constants.ts';
+import type { SettingsLayer } from './settings-types.ts';
 
 export interface DashboardConfig {
   // The palette for devices that haven't chosen one. Unset means workshop.
@@ -26,6 +27,8 @@ export interface MachineConfig {
   // The projects sandwright watch covers, in the machine file only.
   readonly projects?: readonly WatchedProject[];
   readonly defaults: Partial<RunDefaults>;
+  // The settings this file sets, by dotted key. See settings-schema.ts.
+  readonly settings?: SettingsLayer;
 }
 
 export interface WatchedProject {
@@ -57,6 +60,8 @@ export interface ProjectConfig {
   readonly labels: LabelNames;
   // A run that touches one of these, with criteria only a person can check, opens its PR as a draft.
   readonly holdPaths?: readonly string[];
+  // The settings this file sets, by dotted key. See settings-schema.ts.
+  readonly settings?: SettingsLayer;
 }
 
 export interface TriageConfig {
