@@ -3,24 +3,26 @@ import {
   PASS_REASON,
   REVIEW_VERDICT,
   type Outcome,
-  type PassReason,
+  type PostReview,
   type Review,
   type PassEndReason,
   type TrackPass,
   type TrackPassEnd,
   type TrackReview,
-  type Usage,
 } from '#/shared';
-import { checksPrompt, failedCheckLines, failureOutput, type Failure } from './checks-prompt.ts';
-import { earlierLines } from './earlier-lines.ts';
+import { failedCheckLines, failureOutput, type Failure } from './checks-prompt.ts';
+import { firstPrompt } from './first-prompt.ts';
+import { flakyOf, noCommands, withFlaky } from './flaky-found.ts';
 import { carryOnPrompt, contextLines, HANDOFF_CAP, withNoteAsk } from './handoff-prompt.ts';
 import { REVIEW_ROUNDS } from './constants.ts';
 import { commandFailed, failFirstResult, notFailingFirst, secretFound } from './find-failure.ts';
+import { needsYouOf, passFacts } from './pass-facts.ts';
 import { parseReview } from './parse-review.ts';
 import { withPersonNote } from './person-note.ts';
 import { findingsLines } from './review-prompt.ts';
+import { postRound, reviewEnd } from './post-round.ts';
 import { addUsage } from './sum-usage.ts';
-import type { CheckSession, ChecksRun } from './types.ts';
+import type { CheckSession, ChecksRun, PassInput } from './types.ts';
 
 export const runWithChecks = ({
   session,
@@ -28,15 +30,17 @@ export const runWithChecks = ({
   trackPass,
   trackPassEnd,
   trackReview,
+  postReview,
 }: {
   session: CheckSession;
   trackPass: TrackPass;
   trackPassEnd: TrackPassEnd;
   trackReview: TrackReview;
+  // Posts each review on the run's pull request. Absent, or null from it: the review stays in the sandbox.
+  postReview?: PostReview;
   run: ChecksRun;
 }): Promise<Outcome> => {
   const reviewed = (reviews: readonly Review[]) => (run.review ? { reviews } : {});
-  const asked = (prompt: string) => withNoteAsk({ prompt, limit: run.handoff === true });
   const carryOn = ({
     note,
     from,
@@ -55,19 +59,12 @@ export const runWithChecks = ({
     usage,
     reviews,
     proposal,
-    needsYou = [],
-  }: {
-    reason: PassReason;
-    prompt: string;
-    left: number;
-    handoffs: number;
-    commits: number;
-    usage: Usage | undefined;
-    reviews: readonly Review[];
-    proposal: string | null;
-    needsYou?: readonly string[];
-  }): Promise<Outcome> => {
-    const prompt = asked(unasked);
+    posted,
+    replies,
+    flaky: seen = [],
+    needsYou: earlier = [],
+  }: PassInput): Promise<Outcome> => {
+    const prompt = withNoteAsk({ prompt: unasked, limit: run.handoff === true });
     const result = await trackPass({ reason, prompt }, () =>
       session.run({ prompt, maxIterations: left }),
     );
@@ -75,8 +72,7 @@ export const runWithChecks = ({
     const end = ({ ended, failure = null }: { ended: PassEndReason; failure?: Failure | null }) =>
       trackPassEnd({
         ended,
-        contextSize: result.contextSize ?? null,
-        ...(result.costUsd === undefined ? {} : { costUsd: result.costUsd }),
+        ...passFacts(result),
         handoff: {
           note: state.note,
           failedCheck:
@@ -87,9 +83,11 @@ export const runWithChecks = ({
       commits: commits + result.commits,
       usage: addUsage(usage, result.usage),
       ...reviewed(reviews),
+      ...flakyOf(seen),
+      ...needsYouOf({ found: result.needsYou, earlier }),
     };
     const latest = result.proposal ?? proposal;
-    const listed = result.needsYou?.length ? result.needsYou : needsYou;
+    const answers = result.replies ?? replies;
     const remaining = left - result.iterations;
     if (typeof result.blocked === 'string') {
       await end({ ended: PASS_END.blocked });
@@ -108,24 +106,28 @@ export const runWithChecks = ({
         ...counted,
         reviews,
         proposal: latest,
-        needsYou: listed,
+        posted,
+        replies: answers,
       });
     }
     if (!result.completed) {
       await end({ ended: PASS_END.outOfPasses });
       return { ...counted, completed: false };
     }
-    const { checkFailure, tests } = await session.turn(async () => {
-      const found =
-        (await secretFound({ session, secrets: run.secrets })) ??
-        (await commandFailed({ session, checks: run.checks }));
+    const { checkFailure, tests, flaky } = await session.turn(async () => {
+      const secret = await secretFound({ session, secrets: run.secrets });
+      const commands =
+        secret === null ? await commandFailed({ session, checks: run.checks }) : noCommands;
+      const found = secret ?? commands.failure;
       return {
         checkFailure: found,
         tests: found === null && run.failFirst === true ? await session.failFirst() : [],
+        flaky: commands.flaky,
       };
     });
     const tested = failFirstResult(tests);
-    const total = { ...counted, ...(tested === null ? {} : { failFirst: tested }) };
+    const carried = { ...counted, ...flakyOf(withFlaky({ seen, found: flaky })) };
+    const total = { ...carried, ...(tested === null ? {} : { failFirst: tested }) };
     const failure = checkFailure ?? notFailingFirst({ tests, result: tested });
     await end({ ended: failure === null ? PASS_END.done : PASS_END.checkFailed, failure });
     if (failure !== null) {
@@ -137,66 +139,62 @@ export const runWithChecks = ({
         prompt: carryOn({ note: state.note, from: failedCheckLines(failure) }),
         left: remaining,
         handoffs,
-        ...counted,
+        ...carried,
         reviews,
         proposal: latest,
-        needsYou: listed,
+        posted,
+        replies: answers,
       });
     }
     if (!run.review) {
       await session.dropNote();
-      return { ...total, ...(listed.length > 0 && { needsYou: listed }), completed: true };
+      return { ...total, completed: true };
     }
     const review = await trackReview(async () => parseReview(await session.review(latest)));
     const rounds = [...reviews, review];
-    if (review.verdict === REVIEW_VERDICT.approve) {
+    const approved = review.verdict === REVIEW_VERDICT.approve;
+    const last = approved || rounds.length >= REVIEW_ROUNDS || remaining < 1;
+    if (last) {
+      // A continue reads the note from the run's record.
       await session.dropNote();
-      return {
-        ...total,
-        ...(listed.length > 0 && { needsYou: listed }),
-        completed: true,
-        reviews: rounds,
-        ...(latest === null ? {} : { proposal: latest }),
-      };
     }
-    if (rounds.length >= REVIEW_ROUNDS || remaining < 1) {
-      // You can approve it over the reviewer and publish it. A continue reads the note from the run's record.
-      await session.dropNote();
-      return { ...total, completed: false, reviews: rounds, reviewNotPassed: true };
+    const nowPosted = await postRound({
+      postReview,
+      post: { review, replies: answers, previous: posted, failFirst: tested },
+      proposal: latest,
+    });
+    if (last) {
+      return reviewEnd({
+        total,
+        end: { approved, rounds, proposal: latest, posted: nowPosted ?? posted },
+      });
     }
     return pass({
       reason: PASS_REASON.reviewChanges,
-      prompt: carryOn({ note: state.note, from: findingsLines(review.findings) }),
+      prompt: carryOn({
+        note: state.note,
+        from: findingsLines(review.findings, nowPosted !== null),
+      }),
       left: remaining,
       handoffs,
-      ...counted,
+      ...carried,
       reviews: rounds,
       proposal: latest,
-      needsYou: listed,
+      posted: nowPosted,
+      replies: [],
     });
   };
-  const findings = run.findings ?? [];
-  const { earlier } = run;
   const task = withPersonNote({ task: run.task, note: run.note });
-  const sections = [
-    ...(earlier === undefined ? [] : [earlierLines(earlier)]),
-    ...(findings.length === 0 ? [] : [findingsLines(findings)]),
-  ];
   return pass({
-    reason: findings.length === 0 ? PASS_REASON.first : PASS_REASON.reviewChanges,
-    prompt:
-      sections.length === 0
-        ? checksPrompt({ task, checks: run.checks })
-        : carryOn({
-            task,
-            note: earlier?.note ?? '',
-            from: sections.flatMap((lines, index) => (index === 0 ? lines : ['', ...lines])),
-          }),
+    reason: run.findings?.length ? PASS_REASON.reviewChanges : PASS_REASON.first,
+    prompt: firstPrompt({ run, task }),
     left: run.maxIterations,
     handoffs: 0,
     commits: 0,
     usage: undefined,
     reviews: [],
     proposal: null,
+    posted: null,
+    replies: [],
   });
 };

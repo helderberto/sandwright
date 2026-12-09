@@ -6,7 +6,11 @@ import { readRunRecords } from './run-store.ts';
 import { createSaveRecord } from './save-record.ts';
 
 const record = {
+  version: 1,
   id: 'sandwright-fix-login-s1',
+  sessionId: null,
+  worktree: '/home/me/app/.sandcastle/worktrees/sandwright-fix-login-s1',
+  updatedAt: '2026-12-05T10:00:00.000Z',
   batchId: 's1',
   name: 'fix-login',
   repo: '/home/me/app',
@@ -56,6 +60,10 @@ const record = {
 } as const satisfies RunRecord;
 
 describe('createSaveRecord', () => {
+  beforeEach(() => {
+    vi.setSystemTime(new Date('2026-12-05T10:00:00.000Z'));
+  });
+
   it('writes the record', async ({ tempDir }) => {
     const warn = vi.fn();
 

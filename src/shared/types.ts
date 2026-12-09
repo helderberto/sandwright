@@ -1,5 +1,12 @@
-import type { AgentName, RUN_ORIGIN, RUN_PHASE, RUN_STATUS, SANDBOX } from './constants.ts';
-import type { Review, ReviewFinding, RunReview } from './review-types.ts';
+import type {
+  AgentName,
+  RUN_FILE_VERSION,
+  RUN_ORIGIN,
+  RUN_PHASE,
+  RUN_STATUS,
+  SANDBOX,
+} from './constants.ts';
+import type { ReviewFinding, RunReview } from './review-types.ts';
 import type { RunBudget } from './cause-types.ts';
 import type { RunWait } from './wait-types.ts';
 import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
@@ -93,27 +100,6 @@ export interface Usage {
   readonly outputTokens: number;
 }
 
-export interface Outcome {
-  readonly commits: number;
-  // Tokens the agent reported over its passes, when it reports any.
-  readonly usage?: Usage;
-  readonly completed: boolean;
-  // The check still failing when an agent that said it was done ran out of passes.
-  readonly failedCheck?: string;
-  // Each review round, in order, when the run was reviewed.
-  readonly reviews?: readonly Review[];
-  // The reviewer still asked for changes when its rounds or the passes ran out.
-  readonly reviewNotPassed?: boolean;
-  // A change to a guarded path the reviewer approved, for a person to apply. Holds the run unpublished.
-  readonly proposal?: string;
-  // The fail-first step's last result. Absent when the step was skipped.
-  readonly failFirst?: FailFirstResult;
-  // What the agent said it needs to finish, when it stopped as blocked. Agent text: untrusted.
-  readonly blocked?: string;
-  // Criteria only a person can check. The run still finishes done; a follow-up issue lists them.
-  readonly needsYou?: readonly string[];
-}
-
 // The agent vendor's plan limit stopped a pass. resetAt is null when the agent gave no time.
 export interface PlanLimit {
   readonly resetAt: string | null;
@@ -175,7 +161,15 @@ export interface RunPhaseEntry {
 
 // The dashboard reads these from disk. Its UI mirrors the fields, so rename none of them.
 export interface RunRecord {
+  // The run file's format. A reader skips a version it doesn't know.
+  readonly version: typeof RUN_FILE_VERSION;
   readonly id: string;
+  // The agent's session as of the last pass's end. Null before the first pass ends.
+  readonly sessionId: string | null;
+  // Where the run's branch is checked out, and where its session resumes.
+  readonly worktree: string;
+  // When sandwright last wrote the file.
+  readonly updatedAt: string;
   readonly batchId: string;
   readonly name: string;
   readonly repo: string;

@@ -85,6 +85,15 @@ export const PASS_END = {
   blocked: 'blocked',
 } as const;
 
+// The format of a run file, which is the run record. Bumped when a field changes meaning.
+export const RUN_FILE_VERSION = 1;
+
+// Why a failing test file counts as flaky: it passed when rerun alone, or failed on the base commit too.
+export const FLAKY_HOW = {
+  passedAlone: 'passed alone',
+  failedOnBase: 'failed on the base commit',
+} as const;
+
 // The run's handoff note, in its worktree. Agents commit it; sandwright drops it before a merge.
 export const HANDOFF_NOTE = '.sandwright/handoff.md';
 

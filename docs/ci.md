@@ -39,6 +39,29 @@ The sections of the fragments and of `[Unreleased]` pick the [SemVer](https://se
 
 The release commit is pushed with the workflow's own token, which starts no new run, so a release can't trigger another. After a release, pull before you commit again.
 
+## Sandbox on hosted runners
+
+`sandbox-spike.yml` probes whether GitHub's hosted runners run the sandbox primitives the escape tests need. It never fails on a probe: each prints a `PASS` or `FAIL` line, so one run reports every result. It runs on demand and on a pull request that changes the workflow:
+
+```bash
+gh workflow run sandbox-spike.yml
+```
+
+| Runner | Probe | Checks |
+|---|---|---|
+| `ubuntu-latest` | `bwrap-unshare-all` | `bwrap --unshare-all --die-with-parent --ro-bind / / true` works without root. Recent Ubuntu restricts unprivileged user namespaces through AppArmor. |
+| `ubuntu-latest` | `bwrap-unshare-all` after the workaround | The same, after `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`. The two probes show whether that setup step is needed. |
+| `ubuntu-latest` | `bwrap-netns-unix-socket` | A sandbox with `--unshare-net` reaches a host unix socket bind-mounted into it, as the proxy needs. |
+| `ubuntu-latest` | `systemd-run-user-scope` | `systemd-run --user --scope -p MemoryMax=64M true` works, so a user session exists for cgroup limits. |
+| `macos-latest` | `sandbox-exec-allow-default` | `sandbox-exec` runs `/usr/bin/true` under `(allow default)`. |
+| `macos-latest` | `sandbox-exec-deny-default` | A `(deny default)` profile that allows only exec of `/usr/bin/true` runs it. |
+
+The job also prints the `kernel.apparmor_restrict_unprivileged_userns` and `kernel.unprivileged_userns_clone` sysctls.
+
+| Probe | Result | Setup step or fallback |
+|---|---|---|
+| All | not run yet | |
+
 ## Pinned actions
 
 Each action is pinned to a commit, with its version in a comment. To update one, find the commit of the new tag:

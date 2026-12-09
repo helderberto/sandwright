@@ -1,7 +1,8 @@
 import type { PASS_REASON } from './constants.ts';
 import type { PassEnd } from './pass-types.ts';
-import type { TrackReview } from './review-types.ts';
-import type { Job, Outcome } from './types.ts';
+import type { PostReview, TrackReview } from './review-types.ts';
+import type { Outcome } from './outcome-types.ts';
+import type { Job } from './types.ts';
 
 export type PassReason = (typeof PASS_REASON)[keyof typeof PASS_REASON];
 
@@ -40,6 +41,8 @@ export interface RunContext {
   readonly trackWait: TrackWait;
   readonly trackReview: TrackReview;
   readonly trackActivity: TrackActivity;
+  // Absent for a run with no pull request to review on.
+  readonly postReview?: PostReview;
 }
 
 export type Runner = (job: Job, context: RunContext) => Promise<Outcome>;

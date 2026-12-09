@@ -55,6 +55,18 @@ describe('agentEnv, for codex', () => {
       agentEnv({ agent: codex, project: { CLAUDE_CODE_OAUTH_TOKEN: 't' }, machine: {}, host: {} }),
     ).toThrow(/No codex login. Put OPENAI_API_KEY/);
   });
+
+  it('needs no key when the plan login file is there', () => {
+    expect(
+      agentEnv({
+        agent: codex,
+        project: {},
+        machine: {},
+        host: {},
+        loginFiles: codex.loginFiles,
+      }),
+    ).toEqual({});
+  });
 });
 
 describe('agentLogin', () => {

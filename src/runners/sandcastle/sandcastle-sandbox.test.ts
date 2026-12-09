@@ -1,5 +1,9 @@
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createSandbox } from '@ai-hero/sandcastle';
 import { claudeCode } from '#/agents';
+import { loginHomeOf } from '#/host-setup';
 import type { Job } from '#/shared';
 import { sandcastleSandbox } from './sandcastle-sandbox.ts';
 
@@ -8,6 +12,13 @@ vi.mock('@ai-hero/sandcastle', async (importOriginal) => ({
   createSandbox: vi.fn(),
 }));
 
+const stage = mkdtempSync(join(tmpdir(), 'sandbox-test-'));
+const claudeHome = join(stage, 'claude-home');
+mkdirSync(loginHomeOf(claudeHome));
+afterAll(() => {
+  rmSync(stage, { recursive: true, force: true });
+});
+
 const job = {
   name: 'a',
   repo: '/w/repo',
@@ -15,7 +26,7 @@ const job = {
   model: 'claude-opus-5-5',
   logPath: '/logs/a.log',
   skillsDir: null,
-  claudeHome: '/',
+  claudeHome,
   toolchainMounts: [],
   setup: [],
   checks: [],

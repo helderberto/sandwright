@@ -12,7 +12,11 @@ import {
 } from './run-store.ts';
 
 const record = (overrides: Partial<RunRecord> = {}): RunRecord => ({
+  version: 1,
   id: 'sandwright-fix-login-20261205-0930',
+  sessionId: null,
+  worktree: '/home/me/app/.sandcastle/worktrees/x',
+  updatedAt: '2026-12-05T10:00:00.000Z',
   batchId: '20261205-0930',
   name: 'fix-login',
   repo: '/home/me/app',
@@ -63,6 +67,10 @@ const record = (overrides: Partial<RunRecord> = {}): RunRecord => ({
 });
 
 describe('run store', () => {
+  beforeEach(() => {
+    vi.setSystemTime(new Date('2026-12-05T10:00:00.000Z'));
+  });
+
   it('writes a record and reads it back, creating the folder', async ({ tempDir }) => {
     const dir = join(tempDir, 'runs');
     await writeRunRecord({ dir, record: record() });

@@ -1,0 +1,98 @@
+name: Sandbox spike
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/sandbox-spike.yml
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Runner
+        run: |
+          uname -a
+          cat /etc/os-release
+          id
+      - name: Install bubblewrap
+        run: command -v bwrap || { sudo apt-get update && sudo apt-get install -y bubblewrap; }
+      - name: Userns sysctls
+        run: |
+          for key in kernel.apparmor_restrict_unprivileged_userns kernel.unprivileged_userns_clone user.max_user_namespaces; do
+            sysctl "$key" 2>&1 || echo "$key: not present"
+          done
+      - name: Probe bwrap (default setup)
+        run: |
+          if bwrap --unshare-all --die-with-parent --ro-bind / / true; then
+            echo "PASS bwrap-unshare-all (default setup)"
+          else
+            echo "FAIL bwrap-unshare-all (default setup)"
+          fi
+      - name: Probe bwrap with the AppArmor workaround
+        run: |
+          if ! sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0; then
+            echo "FAIL apparmor-workaround (sysctl not settable)"
+          fi
+          if bwrap --unshare-all --die-with-parent --ro-bind / / true; then
+            echo "PASS bwrap-unshare-all (after kernel.apparmor_restrict_unprivileged_userns=0)"
+          else
+            echo "FAIL bwrap-unshare-all (after kernel.apparmor_restrict_unprivileged_userns=0)"
+          fi
+      - name: Probe bwrap network namespace with a host unix socket
+        run: |
+          dir="$(mktemp -d)"
+          node -e '
+            const net = require("node:net");
+            net.createServer((c) => c.end("pong")).listen(process.argv[1] + "/s.sock");
+          ' "$dir" &
+          server=$!
+          sleep 1
+          client='const c = require("node:net").connect(process.argv[1] + "/s.sock"); c.on("data", (d) => { console.log(String(d)); process.exit(String(d) === "pong" ? 0 : 1); }); c.on("error", () => process.exit(1));'
+          if bwrap --unshare-all --die-with-parent --ro-bind / / --bind "$dir" "$dir" -- node -e "$client"; then
+            echo "PASS bwrap-netns-unix-socket"
+          else
+            echo "FAIL bwrap-netns-unix-socket"
+          fi
+          kill "$server" || true
+      - name: Probe systemd-run --user --scope
+        run: |
+          echo "XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-unset}"
+          systemctl --user is-system-running 2>&1 || true
+          if systemd-run --user --scope -p MemoryMax=64M true; then
+            echo "PASS systemd-run-user-scope"
+          else
+            echo "FAIL systemd-run-user-scope"
+          fi
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Runner
+        run: sw_vers
+      - name: Probe sandbox-exec allow default
+        run: |
+          if sandbox-exec -p '(version 1)(allow default)' /usr/bin/true; then
+            echo "PASS sandbox-exec-allow-default"
+          else
+            echo "FAIL sandbox-exec-allow-default"
+          fi
+      - name: Probe sandbox-exec deny default
+        run: |
+          profile='(version 1)(deny default)(allow process-exec (literal "/usr/bin/true"))'
+          if sandbox-exec -p "$profile" /usr/bin/true; then
+            echo "PASS sandbox-exec-deny-default"
+          else
+            echo "FAIL sandbox-exec-deny-default"
+          fi

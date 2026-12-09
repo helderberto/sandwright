@@ -43,3 +43,15 @@ export const NO_SPEC = 'This issue has no parent spec.';
 export const PROJECT_ISSUE_PROMPT = '.sandwright/issue-prompt.md';
 export const BUILT_IN_ISSUE_PROMPT = fileURLToPath(new URL('./issue-prompt.md', import.meta.url));
 export const PULL_PROMPT = fileURLToPath(new URL('./pull-prompt.md', import.meta.url));
+export const REVIEWER_MARKER = '**Reviewer (agent):**';
+export const AUTHOR_MARKER = '**Author (agent):**';
+export const THREAD_IDS_QUERY = `query($owner: String!, $repo: String!, $number: Int!) {
+  repository(owner: $owner, name: $repo) {
+    pullRequest(number: $number) {
+      reviewThreads(first: 100) { nodes { id comments(first: 1) { nodes { databaseId } } } }
+    }
+  }
+}`;
+export const RESOLVE_THREAD_MUTATION = `mutation($id: ID!) {
+  resolveReviewThread(input: { threadId: $id }) { thread { id } }
+}`;

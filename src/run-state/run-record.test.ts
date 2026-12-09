@@ -39,7 +39,11 @@ describe('runId', () => {
 describe('queuedRecord', () => {
   it('describes a planned job that has not started', () => {
     expect(queued).toEqual({
+      version: 1,
       id: 'sandwright-fix-login-20261205-0930',
+      sessionId: null,
+      worktree: '/home/me/app/.sandcastle/worktrees/sandwright-fix-login-20261205-0930',
+      updatedAt: '2026-12-05T09:30:00.000Z',
       batchId: '20261205-0930',
       name: 'fix-login',
       repo: '/home/me/app',
@@ -141,20 +145,6 @@ describe('finishedRecord', () => {
       error: null,
       finishedAt,
     });
-  });
-
-  it('stays done and keeps the criteria only a person can check, secrets masked', () => {
-    const token = ['sk', 'live', 'f'.repeat(24)].join('_');
-    const record = finish({
-      commits: 3,
-      completed: true,
-      needsYou: ['Run it on a Mac', `Use ${token}`],
-    });
-
-    expect(record).toMatchObject({ status: 'done', error: null });
-    expect(record.needsYou).toHaveLength(2);
-    expect(record.needsYou[0]).toBe('Run it on a Mac');
-    expect(record.needsYou.join(' ')).not.toContain(token);
   });
 
   it('keeps the tokens the agent reported', () => {

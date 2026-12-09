@@ -7,7 +7,7 @@ const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
   exec: async () => passed,
   exists: async () => true,
   isDirectory: async () => true,
-  fileMode: async () => 0o100600,
+  fileMode: async (path) => (path.includes('.codex') ? null : 0o100600),
   ensureWritableDir: async () => {},
   readEnvFile: () => ({ CLAUDE_CODE_OAUTH_TOKEN: 'token' }),
   readEngines: async () => '>=24.14',
@@ -101,7 +101,7 @@ describe('runDoctor', () => {
       status: 'ok',
       detail: 'OPENAI_API_KEY from .sandwright/.env',
     });
-    expect(results.map(({ id }) => id)).not.toContain('claude');
+    expect(results.map(({ id }) => id)).toContain('codex');
   });
 
   it("lets the project's agent beat the machine's, and fails without that agent's login", async () => {

@@ -5,12 +5,14 @@ export {
   BRANCH_PREFIX,
   CHECK_SCRIPTS,
   EARLIER_END,
+  FLAKY_HOW,
   HANDOFF_NOTE,
   PASS_END,
   PASS_REASON,
   PROJECT_FILE,
   REVIEW_VERDICT,
   RUN_ORIGIN,
+  RUN_FILE_VERSION,
   RUN_ORIGINS,
   RUN_PHASE,
   RUN_STATUS,
@@ -31,6 +33,7 @@ export { matchRunId } from './match-run-id.ts';
 export { NotStartedError } from './not-started-error.ts';
 export { PlanLimitError } from './plan-limit-error.ts';
 export { redact } from './redact.ts';
+export { worktreeOf } from './worktree-of.ts';
 export { agentModel, runAgent } from './run-agent.ts';
 export { COST_LABEL, formatCost, runCost, totalCost } from './run-cost.ts';
 export { redactHandoff, redactRecord } from './redact-record.ts';
@@ -42,7 +45,6 @@ export type {
   IssueRef,
   Job,
   LineageKind,
-  Outcome,
   PlanLimit,
   RunBase,
   RunBatch,
@@ -63,6 +65,8 @@ export type {
 export { FAIL_FIRST_LABEL, failFirstAnswer, failFirstLine } from './fail-first-line.ts';
 export type { CliArgs } from './cli-types.ts';
 export type { FailFirst, FailFirstResult } from './fail-first-types.ts';
+export type { Outcome } from './outcome-types.ts';
+export type { FlakyHow, FlakyTest } from './flaky-types.ts';
 export type {
   Earlier,
   EarlierEnd,
@@ -74,8 +78,12 @@ export type { ContextLimit, PassEnd, PassEndReason, RunPass } from './pass-types
 export type { AreaHolder, AreaWait, HeldArea, LimitWait, RunWait } from './wait-types.ts';
 export type { BudgetSource, CauseStep, ErrorCause, RunBudget } from './cause-types.ts';
 export type {
+  PostedReview,
+  PostReview,
+  Reply,
   Review,
   ReviewFinding,
+  ReviewPost,
   ReviewVerdict,
   RunReview,
   TrackReview,

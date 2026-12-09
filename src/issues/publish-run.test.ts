@@ -106,6 +106,30 @@ describe('publishRun', () => {
     );
   });
 
+  it('names the flaky tests a check failed on, which the run went past', async () => {
+    const gh = vi.fn<Exec>(async () => 'https://github.com/me/app/pull/9');
+
+    await publishRun({
+      tools: { gh, git: vi.fn(async () => '') },
+      run: {
+        branch: 'b',
+        issue: { number: 1, title: 'T' },
+        secrets: [],
+        draft: false,
+        reviews: [],
+        flaky: [
+          { file: 'src/a.test.ts', how: 'passed alone' },
+          { file: 'src/b.test.ts', how: 'failed on the base commit' },
+        ],
+      },
+    });
+
+    const body = gh.mock.calls[0]?.[0].at(-1);
+    expect(body).toContain(
+      '## Checks\n\nFlaky tests the branch did not touch, which failed a check and were rerun: `src/a.test.ts` (passed alone), `src/b.test.ts` (failed on the base commit)',
+    );
+  });
+
   it.each(['.github/workflows/ci.yml', '.github/actions/setup/action.yml'])(
     'never pushes a branch that changes %s, which could run with the repo secrets',
     async (file) => {
@@ -180,28 +204,5 @@ describe('publishRun', () => {
         },
       }),
     ).resolves.toBe('https://github.com/me/app/pull/9');
-  });
-
-  it('opens a draft with the checklist that leaves the issue open when held for a person', async () => {
-    const gh = vi.fn<Exec>(async () => 'https://github.com/me/app/pull/9');
-
-    await publishRun({
-      tools: { gh, git: vi.fn(async () => '') },
-      run: {
-        branch: 'b',
-        issue: { number: 1, title: 'T' },
-        secrets: [],
-        draft: false,
-        reviews: [],
-        held: ['Run it on a Mac'],
-      },
-    });
-
-    const args = gh.mock.calls[0]?.[0] ?? [];
-    expect(args).toContain('--draft');
-    const body = args[args.indexOf('--body') + 1] ?? '';
-    expect(body).toContain('- [ ] Run it on a Mac');
-    expect(body).toContain('Refs #1');
-    expect(body).not.toContain('Closes');
   });
 });

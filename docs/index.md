@@ -24,6 +24,7 @@ Stuck, or wondering about cost, servers or Windows? Start with the [FAQ](./faq.m
 ## How it's built
 
 - [Architecture](./architecture.md): how a batch runs, how the modules fit together, how the dashboard sees runs, how you stop, retry, continue or discard one, and what reaches the sandbox.
+- [Run file](./run-file.md): the format other tools read to list a run and resume its session by hand.
 - [Commands](./commands.md): every npm script and git hook in this repo.
 - [CI and releases](./ci.md): what runs on a pull request, on which platforms and Node versions, and how a push to main cuts a release.
 - [Brand assets](./assets/README.md): the logo, icons, banners, colors and type.

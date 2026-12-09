@@ -1,9 +1,34 @@
 import type { Exec } from '#/exec';
 import { checkBranch } from '#/merge';
-import { failFirstLine, type FailFirstResult, type IssueRef, type Review } from '#/shared';
+import {
+  failFirstLine,
+  type FailFirstResult,
+  type FlakyTest,
+  type IssueRef,
+  type Review,
+} from '#/shared';
 import { READY_LABEL } from './constants.ts';
 import { checklistSection } from './publish-follow-up.ts';
 import { reviewSection } from './review-section.ts';
+
+const flakyLine = (flaky: readonly FlakyTest[]) =>
+  `Flaky tests the branch did not touch, which failed a check and were rerun: ${flaky
+    .map(({ file, how }) => `\`${file}\` (${how})`)
+    .join(', ')}`;
+
+const checksSection = ({
+  failFirst,
+  flaky,
+}: {
+  failFirst?: FailFirstResult;
+  flaky?: readonly FlakyTest[];
+}) => {
+  const lines = [
+    ...(failFirst === undefined ? [] : [failFirstLine(failFirst)]),
+    ...(flaky === undefined || flaky.length === 0 ? [] : [flakyLine(flaky)]),
+  ];
+  return lines.length === 0 ? '' : `## Checks\n\n${lines.join('\n\n')}`;
+};
 
 export const publishRun = async ({
   tools,
@@ -18,6 +43,7 @@ export const publishRun = async ({
     draft: boolean;
     reviews: readonly Review[];
     failFirst?: FailFirstResult;
+    flaky?: readonly FlakyTest[];
     // Criteria only a person can check, on a run held for them: a draft that leaves the issue open.
     held?: readonly string[];
   };
@@ -37,7 +63,7 @@ export const publishRun = async ({
     [
       `${run.held === undefined ? 'Closes' : 'Refs'} #${issue.number}`,
       run.held === undefined ? '' : checklistSection({ criteria: run.held, secrets: run.secrets }),
-      run.failFirst === undefined ? '' : `## Checks\n\n${failFirstLine(run.failFirst)}`,
+      checksSection(run),
       reviewSection({ reviews: run.reviews, secrets: run.secrets }),
     ]
       .filter((part) => part !== '')

@@ -93,6 +93,7 @@ const landOne = async <J extends LandingJob>({
   const reviews = report.outcome instanceof Error ? [] : (report.outcome.reviews ?? []);
   const proposed = report.outcome instanceof Error ? undefined : report.outcome.proposal;
   const failFirst = report.outcome instanceof Error ? undefined : report.outcome.failFirst;
+  const flaky = report.outcome instanceof Error ? undefined : report.outcome.flaky;
   if (proposed !== undefined) {
     return held(report);
   }
@@ -118,22 +119,28 @@ const landOne = async <J extends LandingJob>({
       : report;
   }
   const updated = merge ? await settle(upToDate({ landing, job: report.job })) : undefined;
-  const pr = await settle(
-    pull === null
-      ? publishRun({
-          tools,
-          run: {
-            branch,
-            issue,
-            secrets,
-            draft: !merge,
-            reviews,
-            ...(failFirst && { failFirst }),
-            ...(forPerson && { held: needsYou }),
-          },
-        })
-      : publishToPull({ tools, run: { pull, issue, secrets, reviews } }),
-  );
+  // A pull request the review opened is pushed and open already: it only needs merging.
+  const reviewed = report.outcome instanceof Error ? undefined : report.outcome.pull;
+  const pr =
+    pull === null && reviewed !== undefined
+      ? reviewed.url
+      : await settle(
+          pull === null
+            ? publishRun({
+                tools,
+                run: {
+                  branch,
+                  issue,
+                  secrets,
+                  draft: !merge,
+                  reviews,
+                  ...(failFirst && { failFirst }),
+                  ...(flaky && { flaky }),
+                  ...(forPerson && { held: needsYou }),
+                },
+              })
+            : publishToPull({ tools, run: { pull, issue, secrets, reviews } }),
+        );
   if (pr instanceof Error || forPerson) {
     return { ...report, pr };
   }

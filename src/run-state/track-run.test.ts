@@ -1,11 +1,12 @@
 import type { RunRecord } from '#/shared';
+import { runRecord } from '#/test-support';
 import { trackRun } from './track-run.ts';
 
 const record: RunRecord = {
+  ...runRecord(),
   id: 'sandwright-fix-login-s1',
   batchId: 's1',
   name: 'fix-login',
-  repo: '/home/me/app',
   branch: 'sandwright/fix-login-s1',
   brief: '/home/me/app/.sandwright/briefs/fix-login.md',
   agent: 'claude-code',
@@ -44,7 +45,6 @@ const record: RunRecord = {
   reviews: [],
   reviewModel: null,
   proposal: null,
-  needsYou: [],
   failFirst: null,
   handoff: null,
   note: null,

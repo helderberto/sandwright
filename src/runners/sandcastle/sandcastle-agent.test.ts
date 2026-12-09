@@ -26,6 +26,16 @@ describe('sandcastleAgent', () => {
     expect(stdin).toBe('Fix it');
   });
 
+  it('starts codex without a model flag when none is set', () => {
+    const provider = sandcastleAgent({ agent: codex, model: '', settings });
+    const { command } = provider.buildPrintCommand({
+      prompt: 'Fix it',
+      dangerouslySkipPermissions: true,
+    });
+
+    expect(command).toBe('codex exec --json --dangerously-bypass-approvals-and-sandbox');
+  });
+
   it('refuses an agent Sandcastle has no provider for', () => {
     const other: Agent = { ...claudeCode, name: 'other' };
 

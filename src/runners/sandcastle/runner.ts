@@ -17,6 +17,7 @@ import { asPlanLimit } from './claude-plan-limit.ts';
 import { checkTurn, loadTurn, type Gates } from './gates.ts';
 import { fillPrompt } from './fill-prompt.ts';
 import { BLOCKED_SIGNAL, COMPLETE_SIGNAL } from './parse-blocked.ts';
+import { keepSessions } from './keep-sessions.ts';
 import { passFrom } from './pass-from.ts';
 import { fetchMainOf, reviewOnMain } from './review-on-main.ts';
 import { runWithChecks } from './run-with-checks.ts';
@@ -26,6 +27,7 @@ import { DROP_NOTE_COMMAND } from './drop-note.ts';
 import { stdout } from './stdout.ts';
 import { limitTokens } from './context-watch.ts';
 import { watchedPass } from './watched-pass.ts';
+import { flakyTests } from './flaky-check.ts';
 import { testsOnBase } from './tests-on-base.ts';
 
 // Run in the sandbox, so the diff never leaves it except as a file and line.
@@ -94,6 +96,7 @@ const runChecked = async ({
                 trackActivity: context.trackActivity,
                 read: watched.read,
               });
+              await keepSessions({ result, agent, job, log: (text) => log({ job, text }) });
               return passFrom(result);
             },
             commits: async () =>
@@ -141,6 +144,18 @@ const runChecked = async ({
               },
             }),
           }),
+        flaky: (failure) =>
+          job.failFirst === null
+            ? Promise.resolve(null)
+            : abortable({
+                signal,
+                work: flakyTests({
+                  exec: (command) => session.exec(command),
+                  log: (text) => log({ job, text }),
+                  run: { base, failFirst: job.failFirst },
+                  failure,
+                }),
+              }),
         failFirst: () =>
           job.failFirst === null
             ? Promise.resolve([])
@@ -169,6 +184,7 @@ const runChecked = async ({
             : { ...end, handoff: redactHandoff({ handoff: end.handoff, redact: masked }) },
         ),
       trackReview: context.trackReview,
+      postReview: context.postReview,
     });
   } finally {
     await session.close();

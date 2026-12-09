@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { prepareHost } from './prepare-host.ts';
+import { loginHomeOf } from './stage-login-files.ts';
 
 describe('prepareHost', () => {
   it('excludes .sandcastle/ in the repo, stages the Claude home with the guard hook and creates the logs dir', async ({
@@ -14,7 +15,15 @@ describe('prepareHost', () => {
     await mkdir(home);
     execFileSync('git', ['init', '-q', repo]);
     await writeFile(join(home, 'AGENTS.md'), 'agents');
-    const setup = { home, repo, claudeHome: join(dir, 'stage'), logsDir: join(dir, 'logs') };
+    await mkdir(join(home, '.codex'));
+    await writeFile(join(home, '.codex', 'auth.json'), 'login');
+    const setup = {
+      home,
+      repo,
+      claudeHome: join(dir, 'stage'),
+      logsDir: join(dir, 'logs'),
+      loginFiles: [{ path: '.codex/auth.json', name: 'plan' }],
+    };
 
     await prepareHost(setup);
 
@@ -25,6 +34,9 @@ describe('prepareHost', () => {
         await stat(join(setup.claudeHome, '.sandwright-guard', 'src', 'guards', 'hook.ts'))
       ).isFile(),
     ).toBe(true);
+    expect(await readFile(join(loginHomeOf(setup.claudeHome), '.codex', 'auth.json'), 'utf8')).toBe(
+      'login',
+    );
     expect((await stat(setup.logsDir)).isDirectory()).toBe(true);
   });
 });

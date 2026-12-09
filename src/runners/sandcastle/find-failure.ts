@@ -1,4 +1,4 @@
-import { findSecretInDiff, type FailFirstResult } from '#/shared';
+import { findSecretInDiff, type FailFirstResult, type FlakyTest } from '#/shared';
 import {
   SECRET_CHECK,
   FAIL_FIRST_CHECK,
@@ -18,6 +18,12 @@ export const secretFound = async ({
   return found === null ? null : { command: SECRET_CHECK, ...found };
 };
 
+interface Found {
+  readonly failure: CheckFailure | null;
+  // Tests that failed a check but aren't the branch's doing. That check counts as passed.
+  readonly flaky: readonly FlakyTest[];
+}
+
 export const commandFailed = ({
   session,
   checks,
@@ -25,14 +31,24 @@ export const commandFailed = ({
   session: CheckSession;
   checks: readonly string[];
 }) =>
-  checks.reduce<Promise<CheckFailure | null>>(async (previous, command) => {
-    const found = await previous;
-    if (found !== null) {
-      return found;
-    }
-    const { exitCode, output } = await session.exec(command);
-    return exitCode === 0 ? null : { command, exitCode, output };
-  }, Promise.resolve(null));
+  checks.reduce<Promise<Found>>(
+    async (previous, command) => {
+      const found = await previous;
+      if (found.failure !== null) {
+        return found;
+      }
+      const { exitCode, output } = await session.exec(command);
+      if (exitCode === 0) {
+        return found;
+      }
+      const failure = { command, exitCode, output };
+      const flaky = await session.flaky(failure);
+      return flaky === null
+        ? { ...found, failure }
+        : { ...found, flaky: [...found.flaky, ...flaky] };
+    },
+    Promise.resolve({ failure: null, flaky: [] }),
+  );
 
 export const failFirstResult = (tests: readonly TestOnBase[]): FailFirstResult | null =>
   tests.length === 0

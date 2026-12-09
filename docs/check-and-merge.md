@@ -69,6 +69,36 @@ The step is skipped when:
 { "testFiles": ["test/**/*.js"], "testCommand": "node --test {files}" }
 ```
 
+### Flaky tests
+
+A check that fails on a test the branch never touched costs the agent passes it can't use. So when a test check fails, sandwright looks at the failure before it sends the agent back:
+
+1. It finds the test files named in the output, among those `testFiles` matches. A failure that names none, or more than 5, is the branch's.
+2. If the branch added or changed any of them, it stops: the failure is the branch's, and the agent gets another pass as usual.
+3. It reruns each file alone with `testCommand`, in the same check slot, so no other run's checks start meanwhile.
+4. A file that passes alone is flaky. One that fails alone is run on the base commit, as in the step above, and is flaky if it fails there too. Any file that fails alone and passes on base is the branch's.
+
+When every file is flaky, the check counts as passed and the run goes on to the next one.
+
+```mermaid
+flowchart LR
+    f[a test check fails] --> n{test files named,<br/>none added or<br/>changed by the branch?}
+    n -- no --> a[next pass: the agent fixes it]
+    n -- yes --> r[rerun each file alone]
+    r -- passes --> k[flaky: check passes]
+    r -- fails --> b[run on the base commit]
+    b -- fails too --> k
+    b -- passes --> a
+```
+
+Only the check that runs the tests gets this: a typecheck error in a test file is never flaky. It also needs a `testCommand`, so it is off with `"failFirst": false` and on a `refactor` issue.
+
+The run records the flaky tests, and its pull request says so under "Checks".
+
+Each project keeps a list of its flaky test files in `~/.local/state/sandwright/control/flaky/`, with the runs that saw each one. On a file's third sighting, sandwright opens one issue labelled `flaky` with that evidence, on the host with `gh`. Later sightings comment on it.
+
+A branch that adds or changes the failing test file never gets the benefit of the doubt.
+
 ### Guarded checks
 
 A run must not pass by weakening what checks it. So the files that define the checks are guarded:
@@ -132,6 +162,38 @@ flowchart LR
 ```
 
 On `changes`, the findings become the brief for the agent's next pass on the same branch, then the checks and the review run again. After 2 rounds without approval, the run ends as `incomplete` and shows in Needs attention as "Review not passed", with its findings. The dashboard's [Reviews tab](./dashboard.md#the-reviews-tab) lists it too, and can continue it with those findings, approve it anyway, or discard it. The rounds count against `--iterations` like any pass.
+
+### The review on the pull request
+
+For an issue run, the conversation happens where people read it: the pull request. Once the checks pass, sandwright pushes the branch from your machine and opens the pull request as a draft. The reviewer still reads the diff in the sandbox, which never talks to GitHub. Then sandwright posts its review with `gh`:
+
+- Each finding with a file and line becomes a line comment on that line. A finding with no line, or a line GitHub refuses because it's outside the diff, goes into the review's body.
+- The verdict is the review's: approve, or request changes. GitHub refuses either on your own pull request, so sandwright then posts a plain review comment.
+
+On `changes`, the author agent's next pass numbers the comments and ends with one answer per comment in a `<replies>` block: `1: fixed`, or `2: reply: why it didn't change`. After the checks pass again, sandwright pushes, posts each answer in its comment's thread, resolves the threads that were fixed, and posts the next review. Comments carry a marker, "Reviewer (agent):" or "Author (agent):", and are masked like the log.
+
+```mermaid
+sequenceDiagram
+    participant S as Sandbox
+    participant H as Host (gh, git)
+    participant P as Pull request
+    S->>S: checks pass, reviewer reads the diff
+    S->>H: review: findings and verdict
+    H->>P: push, open as draft (first round)
+    H->>P: line comments, then the review
+    P-->>S: changes: author fixes or replies
+    S->>H: next review, with the author's replies
+    H->>P: push, replies in threads, resolve fixed threads
+    H->>P: approve: mark ready, then merge
+```
+
+Once approved, sandwright marks the pull request ready, and it merges when merging is on. With `--no-merge`, an approved pull request stays a draft for you. A run that picked up a pull request pushes to it and posts the review there.
+
+These runs keep the review in the sandbox, as before, and their findings go in the run's record and the pull request's body:
+
+- A run with no issue, such as a brief.
+- A run whose branch sandwright may not push: it changes `.github/` or the checks, adds what looks like a secret, or carries a [proposal](#proposals-for-guarded-paths).
+- A run where the push or a `gh` call fails after the checks pass. The failure goes in the run's log.
 
 ### Proposals for guarded paths
 
