@@ -12,7 +12,11 @@ A pull request that changes only `docs/**`, `changes/**` or Markdown files at th
 
 A job cancelled before it ran a step waited for a runner and never got one, often on macOS. When `sandwright run --pr` picks up the pull request, it reruns such a job once instead of handing it to the agent as a failure. See [Pick up an open pull request](./tasks.md#pick-up-an-open-pull-request).
 
-One failing run doesn't cancel the others, so you see every platform that breaks. No test starts a real sandbox: tests that mention `bwrap` or `seatbelt` only pass the name around, so both runners need nothing beyond Node.
+One failing run doesn't cancel the others, so you see every platform that breaks. The `test` jobs start no real sandbox: tests that mention `bwrap` or `seatbelt` only pass the name around. `npm test` skips the escape tests, which do start one.
+
+## Escape tests
+
+The `escape` job runs `npm run test:escape` on `ubuntu-latest` and `macos-latest`. It runs when a pull request changes `src/sandbox/` or `src/runners/`, and on every push to main, so the check before a merge is the check before a release. The `changes` job sets a `sandbox` output for that, and `ci` counts a skipped `escape` job as a pass. The Linux job installs Bubblewrap with `apt-get install -y bubblewrap`; macOS has Seatbelt built in. See [Sandbox escape tests](./sandbox-and-safety.md#sandbox-escape-tests).
 
 ## Releases on a push to main
 
@@ -71,7 +75,7 @@ Results from 9 December 2026 ([run 48381400240](https://github.com/helderberto/s
 | `sandbox-exec-deny-default` | PASS | None |
 | `sandbox-exec-deny-default-blocks-write` | PASS | None |
 
-The escape tests can run on hosted runners on both platforms, with no self-hosted runner.
+The escape tests run on hosted runners on both platforms, with no self-hosted runner.
 
 ## Pinned actions
 
