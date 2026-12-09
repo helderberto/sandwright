@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { it } from '#/test-support';
@@ -72,5 +73,25 @@ describe('watchControl', () => {
     watcher.close();
 
     expect(onStop).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports a stop before the next request is deleted, so none is consumed unreported', async ({
+    tempDir,
+  }) => {
+    await writeStopRequest({ dir: tempDir, runId: 'run-a', now: later });
+    await writeStopRequest({ dir: tempDir, runId: 'run-b', now: later });
+    const onStop = vi.fn((runId: string) => ({ runId, left: readdirSync(tempDir) }));
+    const watcher = watchControl({
+      dir: tempDir,
+      runIds: ['run-a', 'run-b'],
+      since,
+      onStop,
+      intervalMs: 60_000,
+    });
+
+    await vi.waitFor(() => expect(onStop).toHaveBeenCalledTimes(2), { timeout: 10_000 });
+    watcher.close();
+
+    expect(onStop.mock.results[0]?.value).toEqual({ runId: 'run-a', left: ['run-b.json'] });
   });
 });
