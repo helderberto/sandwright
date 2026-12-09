@@ -5,7 +5,7 @@ describe('checkLoad', () => {
     expect(checkLoad({ config: { defaults: {} }, cores: 8 })).toMatchObject({
       id: 'load',
       status: 'ok',
-      detail: '1 checks × 8 workers fit 8 cores',
+      detail: '1 check × 8 workers fit 8 cores',
     });
   });
 

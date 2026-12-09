@@ -17,7 +17,7 @@ export const checkLoad = ({
   }
   const { maxChecks, checkWorkers } = resolveCheckLimits({ machine: config, cores });
   const total = maxChecks * checkWorkers;
-  const sum = `${maxChecks} checks × ${checkWorkers} workers`;
+  const sum = `${maxChecks} ${maxChecks === 1 ? 'check' : 'checks'} × ${checkWorkers} workers`;
   if (total > cores) {
     return warn({
       ...ID,
