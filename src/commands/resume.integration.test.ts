@@ -62,6 +62,7 @@ const killedBatch = async (tempDir: string) => {
         lineage: null,
         resume: null,
         origin: 'brief',
+        agent: 'claude-code',
       },
     }),
   }));

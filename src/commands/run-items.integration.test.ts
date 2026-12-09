@@ -46,6 +46,7 @@ describe('runItems', () => {
         lineage: null,
         resume: null,
         origin: 'brief',
+        agent: 'claude-code',
       },
     });
 
@@ -98,6 +99,7 @@ describe('runItems', () => {
         lineage: null,
         resume: null,
         origin: 'issue',
+        agent: 'claude-code',
       },
     });
 
@@ -160,6 +162,7 @@ describe('runItems', () => {
         lineage: null,
         resume: null,
         origin: 'issue',
+        agent: 'claude-code',
       },
     });
 

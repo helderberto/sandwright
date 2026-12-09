@@ -79,6 +79,9 @@ export const PASS_END = {
   blocked: 'blocked',
 } as const;
 
+// The format of a run file, which is the run record. Bumped when a field changes meaning.
+export const RUN_FILE_VERSION = 1;
+
 // The run's handoff note, in its worktree. Agents commit it; sandwright drops it before a merge.
 export const HANDOFF_NOTE = '.sandwright/handoff.md';
 

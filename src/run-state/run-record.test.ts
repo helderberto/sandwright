@@ -23,6 +23,7 @@ const RUN = {
   lineage: null,
   resume: null,
   origin: 'brief',
+  agent: 'claude-code',
 } as const;
 
 const queued = queuedRecord({ job, run: RUN });
@@ -38,7 +39,12 @@ describe('runId', () => {
 describe('queuedRecord', () => {
   it('describes a planned job that has not started', () => {
     expect(queued).toEqual({
+      version: 1,
       id: 'sandwright-fix-login-20261205-0930',
+      agent: 'claude-code',
+      sessionId: null,
+      worktree: '/home/me/app/.sandcastle/worktrees/sandwright-fix-login-20261205-0930',
+      updatedAt: '2026-12-05T09:30:00.000Z',
       batchId: '20261205-0930',
       name: 'fix-login',
       repo: '/home/me/app',
@@ -107,6 +113,7 @@ describe('queuedRecord', () => {
         lineage: { kind: 'retry', runId: 'sandwright-42-sort-20261204-0930' },
         resume: { count: 1, gapMs: 60_000 },
         origin: 'brief',
+        agent: 'claude-code',
       },
     });
 

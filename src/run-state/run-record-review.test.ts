@@ -20,6 +20,7 @@ describe('run records, with reviews', () => {
         lineage: null,
         resume: null,
         origin: 'brief',
+        agent: 'claude-code',
       },
     });
 
@@ -47,6 +48,7 @@ describe('run records, with reviews', () => {
         lineage: null,
         resume: null,
         origin: 'brief',
+        agent: 'claude-code',
       },
     });
 

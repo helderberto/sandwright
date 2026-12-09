@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import type { RunRecord } from '#/shared';
+import { worktreeOf, type RunRecord } from '#/shared';
 import { ALWAYS_ALIVE_PID, CLOCK } from './constants.ts';
 
 const MINUTE = 60_000;
@@ -23,12 +23,18 @@ export interface Sample {
 export const recordOf = ({ logsDir, sample }: { logsDir: string; sample: Sample }): RunRecord => {
   const id = `sandwright-${sample.issue}-${sample.slug}-${sample.batchId}`;
   const issueUrl = `https://github.com/acme/${sample.repo.split('/').at(-1)}/issues/${sample.issue}`;
+  const branch = `sandwright/${sample.issue}-${sample.slug}-${sample.batchId}`;
   return {
+    version: 1,
     id,
+    agent: 'claude-code',
+    sessionId: null,
+    worktree: worktreeOf({ repo: sample.repo, branch }),
+    updatedAt: '2026-12-05T10:00:00.000Z',
     batchId: sample.batchId,
     name: `${sample.issue}-${sample.slug}`,
     repo: sample.repo,
-    branch: `sandwright/${sample.issue}-${sample.slug}-${sample.batchId}`,
+    branch,
     brief: '',
     model: 'claude-opus-5-5',
     sandbox: 'seatbelt',

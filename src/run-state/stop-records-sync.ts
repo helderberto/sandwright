@@ -47,7 +47,10 @@ export const stopRecordsSync = ({
     if (record === null || !ACTIVE.includes(record.status)) {
       return;
     }
-    const stopped = finishedRecord({ record, outcome: new Error(reason), aborted: true, now });
+    const stopped = {
+      ...finishedRecord({ record, outcome: new Error(reason), aborted: true, now }),
+      updatedAt: now,
+    };
     const temp = `${path}.${process.pid}.sync.tmp`;
     writeFileSync(temp, `${JSON.stringify(stopped, null, 2)}\n`);
     renameSync(temp, path);

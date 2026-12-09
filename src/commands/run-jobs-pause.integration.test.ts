@@ -4,7 +4,6 @@ import { queuedRecord } from '#/run-state';
 import { PlanLimitError, type Job, type Outcome, type RunContext, type RunRecord } from '#/shared';
 import { it } from '#/test-support';
 import { runJobs } from './run-jobs.ts';
-
 const NOW = new Date('2026-12-07T15:00:00.000Z');
 const RESET = '2026-12-07T18:00:00.000Z';
 const HOUR = 60 * 60 * 1000;
@@ -47,6 +46,7 @@ const itemFor = ({ name, batch }: { name: string; batch: string }) => ({
       lineage: null,
       resume: null,
       origin: 'brief',
+      agent: 'claude-code',
     },
   }),
 });
@@ -199,14 +199,13 @@ describe('runJobs at a plan limit', () => {
   });
 
   it('shares the pause with another batch through the state file', async ({ tempDir }) => {
-    const first = scriptedRunner({ limited: limitOnce });
     const second = scriptedRunner({});
     const one = batchRun({
       dir: tempDir,
       batch: '20261207-1500',
       names: ['limited'],
       limit: 1,
-      runner: first.runner,
+      runner: scriptedRunner({ limited: limitOnce }).runner,
     });
     await vi.waitFor(() => expect(one.last('limited')?.status).toBe('paused'));
 

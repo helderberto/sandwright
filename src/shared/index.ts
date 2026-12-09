@@ -8,6 +8,7 @@ export {
   PROJECT_FILE,
   REVIEW_VERDICT,
   RUN_ORIGIN,
+  RUN_FILE_VERSION,
   RUN_ORIGINS,
   RUN_PHASE,
   RUN_STATUS,
@@ -28,6 +29,7 @@ export { matchRunId } from './match-run-id.ts';
 export { NotStartedError } from './not-started-error.ts';
 export { PlanLimitError } from './plan-limit-error.ts';
 export { redact } from './redact.ts';
+export { worktreeOf } from './worktree-of.ts';
 export { COST_LABEL, formatCost, runCost, totalCost } from './run-cost.ts';
 export { redactHandoff, redactRecord } from './redact-record.ts';
 export { shortRunId } from './short-run-id.ts';

@@ -1,6 +1,7 @@
 import {
   PASS_END,
   PASS_REASON,
+  RUN_FILE_VERSION,
   RUN_ORIGINS,
   RUN_PHASE,
   RUN_STATUS,
@@ -17,6 +18,7 @@ import {
   type RunResume,
   type RunRecord,
   type Usage,
+  worktreeOf,
   type FailFirstResult,
 } from '#/shared';
 import { RUN_ID_PATTERN } from './constants.ts';
@@ -146,6 +148,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
   }
   const issue = parseIssue(value.issue);
   const valid =
+    (value.version === undefined || value.version === RUN_FILE_VERSION) &&
     hasStrings(value) &&
     issue !== undefined &&
     STATUSES.includes(value.status) &&
@@ -158,6 +161,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
   }
   const record = value as unknown as RunRecord;
   return {
+    version: RUN_FILE_VERSION,
     id: record.id,
     batchId: record.batchId,
     name: record.name,
@@ -177,6 +181,13 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     prUrl: record.prUrl,
     logPath: record.logPath,
     pid: record.pid,
+    // Records written before the run file had none of these: the agent was always Claude Code.
+    agent: isString(value.agent) ? value.agent : 'claude-code',
+    sessionId: stringOrNull(value.sessionId),
+    worktree: isString(value.worktree) ? value.worktree : worktreeOf(record),
+    updatedAt: isString(value.updatedAt)
+      ? value.updatedAt
+      : (record.finishedAt ?? record.startedAt ?? record.queuedAt),
     // Added later: a record without them, or with them malformed, still shows.
     issueUrl: isString(value.issueUrl) ? value.issueUrl : null,
     base: parseBase(value.base),

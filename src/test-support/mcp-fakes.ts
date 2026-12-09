@@ -7,7 +7,12 @@ const unexpected = (name: string) => () => {
 
 // For tests: a finished run, changed only where a test cares.
 export const fakeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
+  version: 1,
   id: 'sandwright-fix-login-s1',
+  agent: 'claude-code',
+  sessionId: null,
+  worktree: '/home/me/app/.sandcastle/worktrees/sandwright-fix-login-s1',
+  updatedAt: '2026-12-05T10:00:00.000Z',
   batchId: 's1',
   name: 'fix-login',
   repo: '/home/me/code/app',

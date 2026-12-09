@@ -1,7 +1,9 @@
 import type { RunRecord } from '#/shared';
+import { runRecord } from '#/test-support';
 import { trackRun } from './track-run.ts';
 
 const record: RunRecord = {
+  ...runRecord(),
   id: 'sandwright-fix-login-s1',
   batchId: 's1',
   name: 'fix-login',

@@ -45,6 +45,7 @@ const itemFor = (issue: { number: number; areas: readonly string[] }) => ({
       lineage: null,
       resume: null,
       origin: 'issue',
+      agent: 'claude-code',
     },
   }),
 });

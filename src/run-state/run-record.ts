@@ -1,7 +1,9 @@
 import {
   redact,
+  RUN_FILE_VERSION,
   RUN_PHASE,
   RUN_STATUS,
+  worktreeOf,
   type Job,
   type Outcome,
   type RunBase,
@@ -52,9 +54,15 @@ export const queuedRecord = ({
     lineage: RunLineage | null;
     resume: RunResume | null;
     origin: RunOrigin;
+    agent: string;
   };
 }): RunRecord => ({
+  version: RUN_FILE_VERSION,
   id: runId(job.branch),
+  agent: run.agent,
+  sessionId: null,
+  worktree: worktreeOf(job),
+  updatedAt: run.now,
   batchId: run.batchId,
   name: job.name,
   repo: job.repo,
