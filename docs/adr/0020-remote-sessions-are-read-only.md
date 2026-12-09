@@ -14,3 +14,7 @@ So a session that came through a tunnel can read runs, logs and the machine stri
 | A pairing code on top of the identity | The identity alone | The tunnel's login is the credential most likely to leak, through a shared account or a hijacked browser; the code is made on the machine, by the owner, and works once |
 
 Allowing a fixed set of remote actions needs its own decision, after this has run for a while. It would extend ADR 0017 to remote sessions.
+
+## Exception: a device's own push subscription
+
+A remote session may subscribe or unsubscribe its own push endpoint (`POST /api/push/subscribe` and `/api/push/unsubscribe`, #275). Nothing else changes: every action on runs, batches, projects, pairing and devices stays refused. A push service needs HTTPS, so a phone off the Wi-Fi can reach the morning report push only through the tunnel. The write only chooses where this device's own report goes, and it acts on nothing the agents do. It still needs the verified identity, a paired session and the tunnel's origin check, and the server posts only to a browser's own push service.

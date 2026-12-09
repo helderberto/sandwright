@@ -7,6 +7,7 @@ import { cloudflareIdentity } from '#/remote';
 import { makeTestKey, signRs256 } from '#/test-support';
 import type { RemoteAccess } from './remote-gate.ts';
 import { startDashboard } from './server.ts';
+import type { PushControl } from './types.ts';
 
 export interface Reply {
   readonly status: number;
@@ -54,10 +55,12 @@ export const setup = async ({
   tempDir,
   remote,
   lan = false,
+  push,
 }: {
   tempDir: string;
   remote: Omit<RemoteAccess, 'devices'> | null;
   lan?: boolean;
+  push?: PushControl;
 }) => {
   const files = {
     devicesFile: join(tempDir, 'state', 'devices.json'),
@@ -74,17 +77,18 @@ export const setup = async ({
     controlDir: join(tempDir, 'control'),
     distDir,
     remote: remote === null ? null : { ...remote, devices: files },
+    ...(push === undefined ? {} : { push }),
     lan: lan ? { hostnames: ['localhost', '127.0.0.1', 'my-mac.local'], devices: files } : null,
   });
   onTestFinished(() => dashboard.close());
   return { files, port: dashboard.port };
 };
 
-export const cloudflare = async (tempDir: string) => {
+export const cloudflare = async (tempDir: string, push?: PushControl) => {
   const key = makeTestKey('k1');
   const fetcher = async () => Response.json({ keys: [key.jwk] });
   const check = cloudflareIdentity({ remote: CLOUDFLARE, fetcher });
-  const base = await setup({ tempDir, remote: { config: CLOUDFLARE, check } });
+  const base = await setup({ tempDir, remote: { config: CLOUDFLARE, check }, push });
   const token = (login: string, over: Record<string, unknown> = {}) =>
     signRs256({
       key,
