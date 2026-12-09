@@ -4,7 +4,7 @@ import type { CheckResult } from './types.ts';
 
 const ID = { id: 'load', label: 'Machine load' } as const;
 
-// Each agent's checks may start checkWorkers workers, so the real load is agents × workers.
+// Only maxChecks suites run at once, each with checkWorkers workers. Queued agents add no load.
 export const checkLoad = ({
   config,
   cores,
@@ -12,17 +12,17 @@ export const checkLoad = ({
   config: MachineConfig | null;
   cores: number;
 }): CheckResult => {
-  if (config?.maxAgents === undefined) {
-    return ok({ ...ID, detail: 'no maxAgents set (optional)' });
+  if (config === null) {
+    return ok({ ...ID, detail: 'no machine config (optional)' });
   }
-  const { checkWorkers } = resolveCheckLimits({ machine: config, cores });
-  const total = config.maxAgents * checkWorkers;
-  const sum = `${config.maxAgents} agents × ${checkWorkers} workers`;
+  const { maxChecks, checkWorkers } = resolveCheckLimits({ machine: config, cores });
+  const total = maxChecks * checkWorkers;
+  const sum = `${maxChecks} ${maxChecks === 1 ? 'check' : 'checks'} × ${checkWorkers} workers`;
   if (total > cores) {
     return warn({
       ...ID,
       detail: `${sum} is ${total}, over the ${cores} cores`,
-      fix: 'lower maxAgents or checkWorkers in ~/.config/sandwright/config.json',
+      fix: 'lower maxChecks or checkWorkers in ~/.config/sandwright/config.json',
     });
   }
   return ok({ ...ID, detail: `${sum} fit ${cores} cores` });

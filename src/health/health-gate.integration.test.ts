@@ -71,6 +71,19 @@ describe('healthGate', () => {
     expect(notify.mock.calls[0]?.[0]).toContain('#77');
   });
 
+  it('counts catch-ups that fail again after a restart toward the streak', async ({ tempDir }) => {
+    const reason = "Couldn't catch up with main: conflicts in src/sort.ts";
+    const { gate, gh, controlDir } = await setup({
+      tempDir,
+      errors: [reason, reason, reason],
+    });
+
+    expect(await gate()).toBe(true);
+
+    expect(await isProjectPaused({ dir: controlDir, repo: REPO })).toBe(true);
+    expect(creations(gh)[0]?.[0].join(' ')).toContain("couldn't catch up with main");
+  });
+
   it('leaves the project running when the causes differ', async ({ tempDir }) => {
     const { gate, gh, controlDir } = await setup({
       tempDir,

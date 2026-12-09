@@ -26,7 +26,7 @@ Parallel runs overload a machine fast, and checks that time out on a busy machin
 - **Load gate.** A run doesn't start its agent, or its checks, while the 1-minute load average is above `maxLoad` (default: the number of cores). It waits, says "Waiting for the load to drop", and goes on once the load falls.
 - **Workers per check.** sandwright sets `VITEST_MAX_WORKERS` and `JEST_WORKERS` in the sandbox to `checkWorkers` (default: cores ÷ `maxChecks`), so a check can't start more workers than its share. A key in the project's `env` wins.
 
-`sandwright doctor` warns when `maxAgents` × `checkWorkers` exceeds the cores.
+`sandwright doctor` warns when `maxChecks` × `checkWorkers` exceeds the cores.
 
 ```json
 { "maxAgents": 4, "maxChecks": 2, "maxLoad": 8, "checkWorkers": 4 }
@@ -284,11 +284,18 @@ flowchart LR
     s -- no --> w
     s -- yes --> c[catch-up run,<br/>as run --pr]
     c -- ends short, first try --> c
-    c -- ends short, second try --> n["Needs attention:<br/>Couldn't catch up with main"]
+    c -- ends short, second try --> o{"sandwright's own PR?<br/>sandwright/ branch<br/>and a run record"}
+    o -- no, a person's --> n["Needs attention:<br/>Couldn't catch up with main"]
+    o -- yes --> x[close the PR with a comment,<br/>keep its branch]
+    x --> f[fresh run from the current main,<br/>with the old note and diff pointer]
+    f -- lands --> w
+    f -- ends short --> h["issue marked hitl,<br/>both reasons"]
 ```
 
-- **Bounded.** A watch tries each pull request at most twice for each commit the default branch moves to. A batch tries once. A catch-up that still ends short goes to Needs attention as "Couldn't catch up with main", naming the conflicting files or the failing checks. The pull request stays open for you.
+- **Bounded.** A watch tries each pull request at most twice for each commit the default branch moves to. A batch tries once. A catch-up that still ends short goes to Needs attention as "Couldn't catch up with main", naming the conflicting files or the failing checks. A person's pull request stays open for you.
 - **Counted like other runs.** Catch-up runs take slots under `--parallel` and `maxAgents`, count against `--budget` and `--daily-budget`, and show in the dashboard with origin `pr`.
+- **Start over, once.** When a watch's second catch-up ends short on a pull request sandwright opened, sandwright closes it with a comment saying why and keeps its branch. It then runs the issue again from the current default branch. A batch tries once and leaves the pull request to you. The new run gets the old run's handoff note and a pointer to the kept branch's diff. A pull request is sandwright's when its branch starts with `sandwright/` and a run record exists for it, since authors can't tell: both are you. Any other pull request is never closed.
+- **Then escalate.** The restart is marked on the issue. If the restarted run can't land, or its pull request also gets stuck, the issue is labelled `hitl` (and loses `agent-ready`) with both reasons. Failed runs count toward the project's health gate like any other run.
 - A pull request the batch already works on, because it closes one of the batch's issues, gets no second run.
 
 ## Make the gate stronger
