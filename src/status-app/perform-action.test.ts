@@ -24,6 +24,7 @@ const fakeDeps = (record: RunRecord, git: Readonly<Record<string, string>> = {})
   unlockStart: unexpected,
   fileExists: () => true,
   publishRun: unexpected,
+  openFix: unexpected,
   now: () => new Date('2026-12-05T11:02:03.000Z'),
 });
 

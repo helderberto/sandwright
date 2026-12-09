@@ -2,6 +2,7 @@ import type { ActionDeps } from '#/actions';
 import type { DeviceFiles } from '#/devices';
 import type { PushSubscription } from '#/push';
 import type { StoredReport } from '#/report';
+import type { FollowUp } from '#/follow-ups';
 import type { MachineState } from './machine-state.ts';
 import type { RemoteAccess } from './remote-gate.ts';
 
@@ -39,6 +40,14 @@ export interface DashboardOptions {
   readonly push?: PushControl;
   // Opens the pull request of a run you approve over its reviewer.
   readonly publishRun?: ActionDeps['publishRun'];
+  // Opens the fix issue when you report a follow-up's check as failed.
+  readonly openFix?: ActionDeps['openFix'];
+  // The open hitl follow-ups across the projects, for Needs attention and the phone.
+  readonly readFollowUps?: () => Promise<readonly ProjectFollowUp[]>;
+}
+
+export interface ProjectFollowUp extends Omit<FollowUp, 'comments' | 'pr' | 'original'> {
+  readonly repo: string;
 }
 
 export interface Dashboard {

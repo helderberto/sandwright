@@ -12,6 +12,10 @@ describe('parseWriteBody', () => {
 
   it('reads an empty approve body', () => {
     expect(parseWriteBody({ action: 'approve', text: '{}' })).toEqual({});
+    expect(parseWriteBody({ action: 'fail', text: '{"note":"Safari"}' })).toEqual({
+      note: 'Safari',
+    });
+    expect(parseWriteBody({ action: 'fail', text: '{"other":1}' })).toBeNull();
   });
 
   it('reads an empty unresolve body', () => {

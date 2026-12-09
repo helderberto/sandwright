@@ -13,7 +13,7 @@ import {
   startDashboard,
 } from '#/dashboard';
 import { createExec, createHostGit } from '#/exec';
-import { isProcessAlive } from '#/run-state';
+import { isProcessAlive, readRunRecords } from '#/run-state';
 import { readQueues } from '#/queue';
 import { readReports } from '#/report';
 import { identityCheckFor } from '#/remote';
@@ -21,6 +21,7 @@ import { readUsage } from '#/usage';
 import { machineSecrets } from './agent-secrets.ts';
 import { projectStatusesNow } from './machine-projects.ts';
 import { devicesCommand, pairCommand } from './dashboard-devices.ts';
+import { followUpsOf, openFixFor } from './dashboard-follow-ups.ts';
 import { watchDashboard } from './dashboard-watch.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { pushControl } from './push-control.ts';
@@ -103,6 +104,15 @@ const untilStopped = () => {
   return stopping.signal;
 };
 
+const followUpProjects = {
+  repos: async () => [
+    ...new Set((await readRunRecords({ dir: MACHINE_PATHS.runsDir })).map(({ repo }) => repo)),
+  ],
+  gh: (repo: string) => createExec({ bin: 'gh', cwd: repo }),
+  labels: async (repo: string) =>
+    (await loadConfig({ machinePath: MACHINE_PATHS.configFile, repo })).project.labels,
+};
+
 export const dashboardCommand = async (argv: string[]) => {
   const [first, ...rest] = argv;
   if (first === 'pair') {
@@ -137,6 +147,8 @@ export const dashboardCommand = async (argv: string[]) => {
     readMachine,
     readReports: () => readReports(REPORTS_FILE),
     push: pushControl,
+    readFollowUps: () => followUpsOf(followUpProjects),
+    openFix: openFixFor(followUpProjects),
     publishRun: async (record) => {
       const { machine, project } = await loadConfig({
         machinePath: MACHINE_PATHS.configFile,

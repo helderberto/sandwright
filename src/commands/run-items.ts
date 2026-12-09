@@ -150,7 +150,12 @@ export const runItems = async ({
       const report = reports[i];
       const pr = report?.pr;
       const record = revertedRecord({
-        record: publishedRecord({ record: finished.record, pr, merge: report?.merge }),
+        record: publishedRecord({
+          record: finished.record,
+          pr,
+          merge: report?.merge,
+          mainCheck: report?.mainCheck,
+        }),
         check: report?.mainCheck,
         at: new Date().toISOString(),
       });

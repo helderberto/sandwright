@@ -6,6 +6,7 @@ describe('routeRequest', () => {
   it.each([
     ['/api/health', { kind: 'health' }],
     ['/api/machine', { kind: 'machine' }],
+    ['/api/follow-ups', { kind: 'followUps' }],
     ['/api/projects', { kind: 'projects' }],
     ['/api/reports', { kind: 'reports' }],
     ['/api/runs', { kind: 'runs' }],
@@ -83,13 +84,18 @@ describe('routeRequest', () => {
     },
   );
 
-  it.each(['resolve', 'unresolve', 'approve'] as const)('routes a POST to %s a run', (action) => {
-    expect(routeRequest({ method: 'POST', url: `/api/runs/sandwright-fix-1/${action}` })).toEqual({
-      kind: 'action',
-      action,
-      id: 'sandwright-fix-1',
-    });
-  });
+  it.each(['resolve', 'unresolve', 'approve', 'fail'] as const)(
+    'routes a POST to %s a run',
+    (action) => {
+      expect(routeRequest({ method: 'POST', url: `/api/runs/sandwright-fix-1/${action}` })).toEqual(
+        {
+          kind: 'action',
+          action,
+          id: 'sandwright-fix-1',
+        },
+      );
+    },
+  );
 
   it.each(['/api/runs/..%2Fetc/resolve', '/api/runs/a%20b/unresolve'])(
     'finds no run to act on at %s',

@@ -11,6 +11,7 @@ export { postFindings } from './post-review.ts';
 export { postReplies } from './post-replies.ts';
 export { postReport } from './post-report.ts';
 export { reopenIssue } from './reopen-issue.ts';
+export { holdPull } from './hold-pull.ts';
 export { publishFollowUp } from './publish-follow-up.ts';
 export { publishRun } from './publish-run.ts';
 export { publishToPull } from './publish-to-pull.ts';

@@ -88,6 +88,12 @@ const handle = async ({
         status: 200,
         body: { reports: redactReports((await options.readReports?.()) ?? []) },
       });
+    case 'followUps':
+      return sendJson({
+        res,
+        status: 200,
+        body: { followUps: await (options.readFollowUps?.() ?? []) },
+      });
     case 'runs':
       return sendJson({ res, status: 200, body: { runs: await readRuns() } });
     case 'log':
@@ -117,8 +123,8 @@ const handle = async ({
         csrfToken: local ? csrfToken : pageCsrf({ device: findDevice(), csrfToken }),
       });
     case 'action': {
-      const { runsDir, controlDir, logsDir, publishRun } = options;
-      const deps = createActionDeps({ runsDir, controlDir, logsDir, publishRun });
+      const { runsDir, controlDir, logsDir, publishRun, openFix } = options;
+      const deps = createActionDeps({ runsDir, controlDir, logsDir, publishRun, openFix });
       const device = local ? null : findDevice();
       const record = (entry: DeviceAction) =>
         lan !== null && recordDeviceAction({ files: lan.devices, entry });

@@ -8,6 +8,7 @@ export type Route =
   | { readonly kind: 'health' }
   | { readonly kind: 'machine' }
   | { readonly kind: 'projects' }
+  | { readonly kind: 'followUps' }
   | { readonly kind: 'runs' }
   | { readonly kind: 'reports' }
   | { readonly kind: 'events' }
@@ -32,6 +33,7 @@ const WRITE_ACTIONS = [
   'continue',
   'discard',
   'approve',
+  'fail',
 ] as const;
 
 export type ProjectAction = 'pause' | 'resume';
@@ -83,6 +85,9 @@ const apiRoute = (url: URL): Route => {
   }
   if (url.pathname === '/api/reports') {
     return { kind: 'reports' };
+  }
+  if (url.pathname === '/api/follow-ups') {
+    return { kind: 'followUps' };
   }
   if (url.pathname === '/api/runs') {
     return { kind: 'runs' };
