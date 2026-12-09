@@ -75,6 +75,7 @@ export const recordOf = ({ logsDir, sample }: { logsDir: string; sample: Sample 
     activity: null,
     waitingFor: null,
     reviews: [],
+    reviewAgent: null,
     reviewModel: null,
     proposal: null,
     needsYou: [],

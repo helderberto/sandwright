@@ -79,6 +79,24 @@ describe('evidenceComment', () => {
     expect(body).toContain('src/a.ts:3: no test');
   });
 
+  it('names the reviewer agent and model above its findings', () => {
+    const body = comment({
+      ...stuck,
+      reviewAgent: 'codex',
+      reviewModel: 'gpt-5.1',
+      reviews: [
+        {
+          round: 1,
+          at: '2026-12-05T09:50:00.000Z',
+          verdict: 'changes',
+          findings: [{ file: 'src/a.ts', line: 3, problem: 'no test' }],
+        },
+      ],
+    });
+
+    expect(body).toContain("The reviewer's findings (codex on gpt-5.1):");
+  });
+
   it('lists each pass, then what was dropped', () => {
     const body = comment(stuck);
 

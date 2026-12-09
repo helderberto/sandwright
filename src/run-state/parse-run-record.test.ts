@@ -75,6 +75,7 @@ const record: RunRecord = {
   activity: 'Running npm test',
   waitingFor: { reason: 'machine', limit: 3 },
   reviews: [],
+  reviewAgent: null,
   reviewModel: 'claude-sonnet-5-5',
   proposal: 'Add `timeout-minutes: 30` to the CI job.',
   needsYou: [],
@@ -202,9 +203,9 @@ describe('parseRunRecord', () => {
   });
 
   it('reads a malformed timeline as none, keeping the record', () => {
-    expect(
-      parseRunRecord({ ...record, timeline: [{ phase: 'napping', since: '2026-12-05' }] }),
-    ).toEqual({ ...record, timeline: [] });
+    const timeline = [{ phase: 'napping', since: '2026-12-05' }];
+
+    expect(parseRunRecord({ ...record, timeline })).toEqual({ ...record, timeline: [] });
   });
 
   it('drops a malformed current pass, keeping the record', () => {

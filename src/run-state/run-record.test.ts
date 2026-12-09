@@ -83,6 +83,7 @@ describe('queuedRecord', () => {
       activity: null,
       waitingFor: null,
       reviews: [],
+      reviewAgent: null,
       reviewModel: null,
       proposal: null,
       needsYou: [],
