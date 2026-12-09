@@ -40,6 +40,7 @@ export { redactHandoff, redactRecord } from './redact-record.ts';
 export { shortRunId } from './short-run-id.ts';
 export { statusLabel } from './status-label.ts';
 export { isHeld } from './held-run.ts';
+export { firstTry, type FirstTry } from './first-try.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
 export type {
   IssueRef,
