@@ -240,7 +240,9 @@ Agent text is scanned for secrets, and each section is trimmed, as on the [issue
 
 ### The order
 
-Merges run one at a time after the batch, in the order the batch queued its runs. Each pull request merged first moves `main`, so the ones after it may no longer merge cleanly. Before each pull request merges, sandwright fetches `main` on your machine. When the run's branch is behind, sandwright opens a fresh sandbox on that branch, merges `origin/main` in, and runs the checks there:
+Merges run one at a time after the batch. Ready branches merge in order of risk: the ones other open issues wait for first, then the fewest files changed, then the fewest lines, then queue order.
+
+A large branch merged first forces every small one behind it to catch up and maybe conflict, so the small ones go first. Each pull request merged first moves `main`, so the ones after it may no longer merge cleanly. Before each pull request merges, sandwright fetches `main` on your machine. When the run's branch is behind, sandwright opens a fresh sandbox on that branch, merges `origin/main` in, and runs the checks there:
 
 - A clean merge with passing checks: sandwright pushes the branch and merges the pull request, then moves to the next one.
 - A conflict or a failing check: the run gets one more pass with the agent. Its prompt says `main` moved, and names the conflicting files or the failed check with the end of its output. Then sandwright merges and runs the checks again.
@@ -265,6 +267,33 @@ That pass gets the run's `--iterations` again, as its own limit. A brief run mer
 A run that doesn't merge, because it conflicts with an earlier merge, changes `.github/` or [the checks](#guarded-checks), [proposes a change to a guarded path](#proposals-for-guarded-paths), adds what looks like a secret, or finds no branch checked out, keeps its branch and the summary says why. `sandwright continue <run-id>` gives it another pass.
 
 With `--no-merge`, nothing changes: no update, no merge.
+
+### Main stays green
+
+Each branch passed its checks against the `main` it saw. Two merges can still interact in a way neither covers, and every run after them inherits the failure.
+
+So after each pull request merges, sandwright fetches `main` and runs the project's checks on it, in a check slot like any other run's checks.
+
+- **Passed:** the next merge goes ahead.
+- **Failed, and `main` was green before the merge:** sandwright opens a pull request that reverts the merge's squash commit, with the same code as `sandwright revert <run-id>`, and merges it. It reopens the run's issue with the failing command, the end of its output and the revert's link, as the note for the next run.
+- **Failed, but it was a person's merge, or `main` was already red:** nothing is reverted. The failure is only reported. A person's merge is never reverted.
+- **The revert fails:** the summary says why, and the issue stays closed.
+
+`main` counts as green again once a revert merged. A merge that only turned on auto-merge isn't checked, since it hasn't landed yet.
+
+```mermaid
+flowchart LR
+    m[pull request merged] --> c[run the checks on the<br/>fetched main, in a check slot]
+    c -- pass --> n[next pull request]
+    c -- fail --> w{ours, and main<br/>was green before?}
+    w -- no --> r[report the failure only]
+    w -- yes --> v[open and merge a revert pull request]
+    v --> o[reopen the issue with<br/>the failure as a note]
+    r --> n
+    o --> n
+```
+
+The batch summary shows "main checked after merge" for each merge, and any revert with its reason.
 
 ## Keep pull requests current
 

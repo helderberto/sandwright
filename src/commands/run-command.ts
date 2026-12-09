@@ -1,4 +1,3 @@
-import { styleText } from 'node:util';
 import { agentNamed } from '#/agents';
 import { newBatch, trackBatch } from '#/batches';
 import { catchingUp, findStalePulls } from '#/catch-up';
@@ -6,18 +5,19 @@ import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '
 import { checkCopyPaths, findBriefs, loadConfig, resolveBudget, resolvePlan } from '#/config';
 import { batchStamp } from '#/job';
 import { createNotes } from '#/notes';
-import { keepAwakeFor, keepingAwake } from '#/keep-awake';
+import { keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
 import { queueSaver } from '#/queue';
 import { batchRunIdsSync, createSaveRecord, pruneRunRecords, readRunRecord } from '#/run-state';
-import { isHeadless } from '#/shared';
 import { createSandcastleAsker, createSandcastleUpdater } from '#/runners';
+import { awakeFor } from './awake-for.ts';
 import { agentPause, enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
 import { batchSummary } from './batch-summary.ts';
 import { carriedJobs } from './earlier-for.ts';
 import { failedCount } from './failed-count.ts';
 import { hostTools, landingFor } from './host-tools.ts';
+import { mainGreenContext } from './main-green-context.ts';
 import { makeRunner } from './make-runner.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
@@ -139,14 +139,7 @@ export const runBatch = async ({
   for (const { job, record } of items) {
     console.log(`start  ${job.branch}  id: ${record.id}  log: ${job.logPath}`);
   }
-  const awake = {
-    enabled: keepAwakeFor({ cli: cli.keepAwake, machine: config.machine.keepAwake }),
-    platform: process.platform,
-    headless: isHeadless({ platform: process.platform, env: process.env }),
-    pid: process.pid,
-    log: console.log,
-    warn: (message: string) => console.log(styleText('dim', message)),
-  };
+  const awake = awakeFor({ keepAwake: cli.keepAwake, machine: config.machine });
   const context = {
     runner: catchingUp({ runner, stale }),
     updater: createSandcastleUpdater(secrets),
@@ -154,6 +147,13 @@ export const runBatch = async ({
     save,
     controlDir: MACHINE_PATHS.controlDir,
     landing: landingFor({ tools, secrets, merge: plan.merge, project: config.project }),
+    ...mainGreenContext({
+      plan,
+      tools,
+      secrets,
+      machine: config.machine,
+      signal: controller.signal,
+    }),
     slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
     landed: batch.landed,
     notes: createNotes({

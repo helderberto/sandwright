@@ -6,6 +6,8 @@ import { publishedRecord, readDiff, type SaveRecord, type TrackedRun } from '#/r
 import type { Job, RunRecord, Runner, Updater } from '#/shared';
 import type { Slots } from '#/slots';
 import type { RunReport } from '#/summary';
+import { mainCheckFor, type MainGreen } from './main-check-for.ts';
+import { mergeOrder } from './merge-order.ts';
 import { publishReports, type Landing } from './publish-reports.ts';
 import { runJobs } from './run-jobs.ts';
 
@@ -26,6 +28,10 @@ export interface RunContext {
   readonly pause: PauseGate;
   // Posts each run's notes to its issue and pull request as it moves.
   readonly notes: Notes;
+  // Checks main after each merge, and reverts a merge that turned it red.
+  readonly mainGreen?: MainGreen;
+  // Issues that other open issues wait for: their branches merge first.
+  readonly blocking?: () => Promise<readonly number[]>;
 }
 
 const outcomeOf = (tracked: TrackedRun | Error | undefined) => {
@@ -92,11 +98,42 @@ export const runItems = async ({
     readDiff: (record) => readDiff({ git: createHostGit(record.repo), run: record }),
   });
   await recordFlakies({ items, tracked, context });
-  const reports = await publishReports({
-    reports: items.map(({ job }, i) => ({ job, outcome: outcomeOf(tracked[i]) })),
+  const order = mergeOrder({
+    entries: items.map(({ job }, i) => {
+      const finished = tracked[i];
+      return {
+        diff: finished === undefined || finished instanceof Error ? null : finished.record.diff,
+        issue: job.issue?.number ?? null,
+      };
+    }),
+    blocking: (await context.blocking?.()) ?? [],
+  });
+  const published = await publishReports({
+    reports: order.flatMap((position) => {
+      const item = items[position];
+      return item === undefined ? [] : [{ job: item.job, outcome: outcomeOf(tracked[position]) }];
+    }),
     ...landing,
     update: (input) => context.updater(input, signal),
+    ...(context.mainGreen === undefined
+      ? {}
+      : {
+          mainCheck: mainCheckFor({
+            records: items.flatMap(({ job }, i) => {
+              const finished = tracked[i];
+              return finished === undefined || finished instanceof Error
+                ? []
+                : [{ job, record: finished.record }];
+            }),
+            save,
+            mainGreen: context.mainGreen,
+          }),
+        }),
   });
+  const reports = order
+    .map((position, i) => ({ position, report: published[i] }))
+    .toSorted((a, b) => a.position - b.position)
+    .flatMap(({ report }) => (report === undefined ? [] : [report]));
   context.landed(items.map(({ record }) => record.id));
   await Promise.all(
     tracked.map(async (finished, i) => {
