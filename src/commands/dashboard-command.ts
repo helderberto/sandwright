@@ -15,6 +15,7 @@ import {
 import { createExec, createHostGit } from '#/exec';
 import { isProcessAlive } from '#/run-state';
 import { readQueues } from '#/queue';
+import { identityCheckFor } from '#/remote';
 import { readUsage } from '#/usage';
 import { machineSecrets } from './agent-secrets.ts';
 import { projectStatusesNow } from './machine-projects.ts';
@@ -73,6 +74,25 @@ const printLan = ({ access, port }: { access: LanAccess; port: number }) => {
   );
 };
 
+const REMOTE_HINT = `--remote needs "remote" in ${MACHINE_PATHS.configFile}: see docs/dashboard.md`;
+
+// Reads the config on each start: a changed allow list takes effect when the dashboard restarts.
+const remoteAccess = async () => {
+  const { remote } = await loadMachineConfig(MACHINE_PATHS.configFile);
+  if (remote === undefined) {
+    throw new Error(REMOTE_HINT);
+  }
+  return { config: remote, check: identityCheckFor(remote), devices: DEVICE_FILES };
+};
+
+const printRemote = ({ hostname, count }: { hostname: string; count: number }) => {
+  console.log(`Dashboard (remote): https://${hostname}/`);
+  console.log(
+    `Only ${count} identit${count === 1 ? 'y' : 'ies'} on remote.allow get in, and each device pairs first.`,
+  );
+  console.log('Listening on this machine only: the tunnel connects out. Ctrl-C stops it.');
+};
+
 const untilStopped = () => {
   const stopping = new AbortController();
   process.once('SIGINT', () => stopping.abort());
@@ -94,13 +114,15 @@ export const dashboardCommand = async (argv: string[]) => {
   if (first === 'devices') {
     return devicesCommand({ argv: rest, files: DEVICE_FILES });
   }
-  const { port, lan, watch } = parseDashboardArgs(argv);
+  const { port, lan, watch, remote } = parseDashboardArgs(argv);
   if (watch) {
-    return watchDashboard({ port, lan });
+    return watchDashboard({ port, lan, remote });
   }
+  const remoteSetup = remote ? await remoteAccess() : null;
   const access = lan ? lanAccess() : null;
   const dashboard = await startDashboard({
     lan: access === null ? null : { hostnames: access.hostnames, devices: DEVICE_FILES },
+    remote: remoteSetup,
     port,
     runsDir: MACHINE_PATHS.runsDir,
     logsDir: MACHINE_PATHS.logsDir,
@@ -124,7 +146,10 @@ export const dashboardCommand = async (argv: string[]) => {
       });
     },
   });
-  if (access === null) {
+  if (remoteSetup !== null) {
+    console.log(`Dashboard (this machine): http://localhost:${dashboard.port}`);
+    printRemote({ hostname: remoteSetup.config.hostname, count: remoteSetup.config.allow.length });
+  } else if (access === null) {
     console.log(`Dashboard: http://localhost:${dashboard.port}`);
     console.log('Press Ctrl-C to stop.');
   } else {

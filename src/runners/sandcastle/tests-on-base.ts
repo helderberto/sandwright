@@ -1,4 +1,5 @@
 import type { FailFirst } from '#/shared';
+import { readTestRun, TEST_RUN } from './read-test-run.ts';
 import type { TestOnBase } from './types.ts';
 
 // Runs a command in the run's worktree, as the sandbox does.
@@ -56,8 +57,16 @@ export const filesOnBase = async ({
     return await files.reduce<Promise<readonly TestOnBase[]>>(async (previous, file) => {
       const done = await previous;
       const command = run.failFirst.testCommand.replaceAll('{files}', quote(file));
-      const { exitCode } = await exec(`cd ${quote(dir)} && ${command}`);
-      return [...done, { file, failed: exitCode !== 0 }];
+      const { exitCode, stdout } = await exec(`cd ${quote(dir)} && ${command}`);
+      const result = readTestRun({ exitCode, stdout });
+      return [
+        ...done,
+        {
+          file,
+          failed: result === TEST_RUN.failed,
+          ...(result === TEST_RUN.unloadable ? { unloadable: true } : {}),
+        },
+      ];
     }, Promise.resolve([]));
   } finally {
     await exec(`git worktree remove --force ${quote(dir)}`);

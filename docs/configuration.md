@@ -9,7 +9,7 @@ Each setting lives in one place, chosen by whose it is:
 | File | Committed | Holds |
 |---|---|---|
 | `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `copyToWorktree`, `env`, run `defaults`, `triage`, `labels` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
-| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `machineName`, `dashboard`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch, your run `defaults` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
+| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `machineName`, `dashboard`, `report`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch, your run `defaults` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex (or its plan login, below), and `GH_TOKEN` only for briefs that call `gh` themselves |
 
@@ -44,7 +44,7 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 `checks` lists the commands a run must pass before it counts as done. Left out, they're the project's `typecheck` and `test` scripts: see [Check and merge](./check-and-merge.md).
 
-`testFiles` and `testCommand` set how a run's [new tests must fail without its change](./check-and-merge.md#new-tests-must-fail-first). `testFiles` lists globs for test files, by default `**/*.test.*`, `**/*.spec.*`, `**/*_test.*` and `**/test_*.*`. `testCommand` runs one of them, given as `{files}`, such as `"node --test {files}"`. Left out, it's the project's test script, such as `npm run test -- {files}`. `"failFirst": false` turns the step off.
+`testFiles` and `testCommand` set how a run's [new tests must fail without its change](./check-and-merge.md#new-tests-must-fail-first). `testFiles` lists globs for test files, by default `**/*.test.*`, `**/*.spec.*`, `**/*_test.*` and `**/test_*.*`. `testCommand` runs one of them, given as `{files}`, such as `"node --test {files}"`. Left out, it's the project's test script, such as `npm run test -- {files}`. To count only assertion failures, have it print a Vitest or Jest JSON report, such as `"vitest run --reporter=json {files}"`. `"failFirst": false` turns the step off.
 
 `holdPaths` lists paths where a run with [criteria only a person can check](./tasks.md#criteria-only-a-person-can-check) opens its pull request as a draft, such as `["src/auth", "migrations"]`. Left out, none.
 
@@ -65,6 +65,22 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 ```
 
 A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push rights.
+
+`report.at` sets the local time of day, such as `"08:00"`, when `sandwright watch` sends the [morning report](./human-in-the-loop.md#the-morning-report). Left out, none is sent. Only the machine file may set it.
+
+## Reach the dashboard from anywhere
+
+`remote` in the machine file sets up `sandwright dashboard --remote`: see [From anywhere](./dashboard.md#from-anywhere). Only the machine file may set it.
+
+| Key | Meaning |
+|---|---|
+| `provider` | `cloudflare-access` or `tailscale-serve` |
+| `hostname` | The public name the tunnel serves the dashboard under, with no port |
+| `allow` | The identities that may in, such as `["you@example.com"]`. Full identities only, no wildcards, and at least one |
+| `team` | Cloudflare only: your team name, from `<team>.cloudflareaccess.com` |
+| `audience` | Cloudflare only: the Access application's AUD tag |
+
+A file that breaks one of these rules fails to load, and `sandwright doctor` says why. Unset, `--remote` refuses to start.
 
 ## Branches, pull requests and merging
 

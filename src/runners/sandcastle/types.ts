@@ -62,7 +62,10 @@ export interface CheckSession {
 
 export interface TestOnBase {
   readonly file: string;
+  // The file ran and failed an assertion.
   readonly failed: boolean;
+  // The file failed without a test failing: a missing import, a syntax error, or no tests collected.
+  readonly unloadable?: boolean;
 }
 
 // What runWithChecks runs: the task, its checks, and what the run before it left.

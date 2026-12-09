@@ -54,13 +54,24 @@ gh workflow run sandbox-spike.yml
 | `ubuntu-latest` | `bwrap-netns-unix-socket` | A sandbox with `--unshare-net` reaches a host unix socket bind-mounted into it, as the proxy needs. |
 | `ubuntu-latest` | `systemd-run-user-scope` | `systemd-run --user --scope -p MemoryMax=64M true` works, so a user session exists for cgroup limits. |
 | `macos-latest` | `sandbox-exec-allow-default` | `sandbox-exec` runs `/usr/bin/true` under `(allow default)`. |
-| `macos-latest` | `sandbox-exec-deny-default` | A `(deny default)` profile that allows only exec of `/usr/bin/true` runs it. |
+| `macos-latest` | `sandbox-exec-deny-default` | A `(deny default)` profile that allows reads and exec of `/usr/bin/true` runs it. Exec alone isn't enough: `true` must read system libraries to start. |
+| `macos-latest` | `sandbox-exec-deny-default-blocks-write` | The same profile stops `touch` writing a file. |
 
 The job also prints the `kernel.apparmor_restrict_unprivileged_userns` and `kernel.unprivileged_userns_clone` sysctls.
 
+Results from 9 December 2026 ([run 48381400240](https://github.com/helderberto/sandwright/actions/runs/48381400240)). On `ubuntu-latest`, `kernel.apparmor_restrict_unprivileged_userns` is `1`, yet Bubblewrap works without the workaround.
+
 | Probe | Result | Setup step or fallback |
 |---|---|---|
-| All | not run yet | |
+| `bwrap-unshare-all` | PASS | `apt install bubblewrap` if missing. No sysctl change needed. |
+| `bwrap-unshare-all` after the workaround | PASS | Not needed today. Keep it as the fix if a runner image starts blocking user namespaces. |
+| `bwrap-netns-unix-socket` | PASS | None |
+| `systemd-run-user-scope` | PASS | None |
+| `sandbox-exec-allow-default` | PASS | None |
+| `sandbox-exec-deny-default` | PASS | None |
+| `sandbox-exec-deny-default-blocks-write` | PASS | None |
+
+The escape tests can run on hosted runners on both platforms, with no self-hosted runner.
 
 ## Pinned actions
 

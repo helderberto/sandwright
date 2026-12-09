@@ -63,6 +63,18 @@ These are the runs that stop and wait. Everything else either landed or is still
 
 A run "not published" shows as done, and counts as needing attention. Its row says why, such as "held: .github change", and `sandwright resolve <id>` clears it once you've pushed the branch.
 
+## The morning report
+
+Set `report.at` in the machine file, such as `"report": { "at": "08:00" }`, and `sandwright watch` sends one short report a day from that local time, as a notification on the machine. It covers the last 24 hours across your projects, in this order:
+
+1. Needs you: runs that ended short, follow-ups with criteria to check by hand, and paused projects.
+2. Merged, with each pull request's link.
+3. Flaky tests a run saw.
+4. Estimated cost, at list price.
+5. The first-try rate: the share of merges that needed one pass.
+
+The last send is kept in `~/.local/state/sandwright/report.json`, so a restart doesn't repeat it, and a report missed while the machine was off goes out when the watch is back. Left out, no report is sent. Reverts, plan usage, a push to paired devices, a Report view in the dashboard and a GitHub issue per project are not part of it yet.
+
 ## Criteria only you can check
 
 A criterion that needs a person never holds up a run. The run merges, and sandwright opens one issue labelled `hitl` with the checklist, linked to the pull request and the original issue. Go through those issues in one sitting. A check that fails gets a comment on the issue, or `sandwright revert <run-id>` to undo the run. A project's `holdPaths` are the exception: a run that touches one opens a draft pull request instead, and its issue stays open. See [Criteria only a person can check](./tasks.md#criteria-only-a-person-can-check).

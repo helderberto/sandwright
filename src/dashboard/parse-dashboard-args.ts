@@ -13,20 +13,23 @@ export const parsePort = (value: string | undefined) => {
 export interface DashboardArgs {
   readonly port: number;
   readonly lan: boolean;
+  readonly remote: boolean;
   readonly watch: boolean;
 }
 
-const USAGE = 'Usage: sandwright dashboard [--port <n>] [--lan] [--watch]';
+const FLAGS = { '--lan': 'lan', '--watch': 'watch', '--remote': 'remote' } as const;
+
+const USAGE = 'Usage: sandwright dashboard [--port <n>] [--lan | --remote] [--watch]';
 
 const parse = (argv: readonly string[], parsed: DashboardArgs): DashboardArgs => {
   const [flag, value, ...rest] = argv;
   if (flag === undefined) {
     return parsed;
   }
-  if (flag === '--lan' || flag === '--watch') {
+  if (flag === '--lan' || flag === '--watch' || flag === '--remote') {
     return parse(
       [value, ...rest].filter((arg) => arg !== undefined),
-      { ...parsed, ...(flag === '--lan' ? { lan: true } : { watch: true }) },
+      { ...parsed, [FLAGS[flag]]: true },
     );
   }
   if (flag === '--port') {
@@ -35,5 +38,10 @@ const parse = (argv: readonly string[], parsed: DashboardArgs): DashboardArgs =>
   throw new Error(`Unknown dashboard option: ${flag}. ${USAGE}`);
 };
 
-export const parseDashboardArgs = (argv: readonly string[]): DashboardArgs =>
-  parse(argv, { port: DEFAULT_PORT, lan: false, watch: false });
+export const parseDashboardArgs = (argv: readonly string[]): DashboardArgs => {
+  const args = parse(argv, { port: DEFAULT_PORT, lan: false, watch: false, remote: false });
+  if (args.lan && args.remote) {
+    throw new Error(`--remote and --lan can not go together. ${USAGE}`);
+  }
+  return args;
+};

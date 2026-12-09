@@ -2,7 +2,7 @@ import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
 import { mergePullRequest, publishFollowUp, publishRun, publishToPull } from '#/issues';
 import { mergeIntoHead, readBaseState } from '#/merge';
-import { prefixesOf, type Job, type RunRecord, type Settings } from '#/shared';
+import { prefixesOf, type Job, type MainCheck, type RunRecord, type Settings } from '#/shared';
 import type { RunReport } from '#/summary';
 import { holdForPerson } from './hold-for-person.ts';
 
@@ -29,6 +29,8 @@ export interface Landing<J extends LandingJob = LandingJob> {
   // Paths where a run with criteria only a person can check waits as a draft, issue open.
   readonly holdPaths?: readonly string[];
   readonly update?: (input: { job: J; base: string }) => Promise<void>;
+  // Checks main once a pull request merged. wasGreen: the merge before it left main green.
+  readonly mainCheck?: (input: { job: J; pr: string; wasGreen: boolean }) => Promise<MainCheck>;
 }
 
 const settle = <T>(work: Promise<T>) =>
@@ -95,12 +97,20 @@ const prefixes = async ({ settings, tools }: Pick<Landing, 'settings' | 'tools'>
     records: await (tools.records ?? (async () => []))(),
   });
 
+// Main is green unless the last check left it red: a merged revert makes it green again.
+const greenAfter = (reports: readonly RunReport[]) => {
+  const last = reports.findLast(({ mainCheck }) => mainCheck !== undefined)?.mainCheck;
+  return last === undefined || last.passed || typeof last.revert === 'string';
+};
+
 const landOne = async <J extends LandingJob>({
   report,
   landing,
+  wasGreen,
 }: {
   report: LandingReport<J>;
   landing: Landing<J>;
+  wasGreen: boolean;
 }) => {
   const { tools, secrets, labels, settings } = landing;
   // GitHub refuses to merge a draft, so a draft pull request waits for a person.
@@ -186,7 +196,20 @@ const landOne = async <J extends LandingJob>({
     return { ...report, pr, merge: updated };
   }
   const merged = await settle(mergeClean({ tools, branch, url: pr, settings: settings.merge }));
-  return { ...report, pr, merge: merged, ...(merged instanceof Error ? {} : await followUp()) };
+  if (merged instanceof Error) {
+    return { ...report, pr, merge: merged };
+  }
+  const mainCheck =
+    merged === 'merged' && landing.mainCheck !== undefined
+      ? await landing.mainCheck({ job: report.job, pr, wasGreen })
+      : undefined;
+  return {
+    ...report,
+    pr,
+    merge: merged,
+    ...(mainCheck === undefined ? {} : { mainCheck }),
+    ...(await followUp()),
+  };
 };
 
 // One run at a time, so two runs never merge into the same branch at once.
@@ -194,7 +217,7 @@ export const publishReports = <J extends LandingJob>({
   reports,
   ...landing
 }: Landing<J> & { reports: readonly LandingReport<J>[] }): Promise<readonly RunReport[]> =>
-  reports.reduce<Promise<readonly RunReport[]>>(
-    async (previous, report) => [...(await previous), await landOne({ report, landing })],
-    Promise.resolve([]),
-  );
+  reports.reduce<Promise<readonly RunReport[]>>(async (previous, report) => {
+    const done = await previous;
+    return [...done, await landOne({ report, landing, wasGreen: greenAfter(done) })];
+  }, Promise.resolve([]));

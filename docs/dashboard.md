@@ -453,6 +453,55 @@ sandwright dashboard devices revoke iPhone   # end one device's session, by name
 
 Settings on the machine lists the same devices, with **Revoke**. Revoking ends that session at once, the open page's live updates included. The first time, macOS may ask whether to allow incoming connections for `node`.
 
+### From anywhere
+
+`sandwright dashboard --remote` reaches the dashboard from outside your network, through a tunnel that opens connections out. No port opens on the machine: the dashboard listens on loopback only, so `--remote` and `--lan` can't go together.
+
+Every request must carry an identity the tunnel verified, and that identity must be in `remote.allow`. Anything else is refused: 401 with no verified identity, 403 for one off the list. There are no public pages. A device then pairs with a code, as on the LAN, so a stolen tunnel login alone shows nothing. The session works only for the identity that paired it, and only over the tunnel. A remote session is read-only, as [ADR 0020](./adr/0020-remote-sessions-are-read-only.md) records. The Host check, the Origin check on writes and the write guard apply behind the tunnel as they do locally.
+
+```mermaid
+flowchart LR
+  B[Browser] -->|HTTPS| T[Cloudflare Access or Tailscale Serve]
+  T -->|login| T
+  T -->|outbound tunnel, identity header| D[sandwright, loopback only]
+  D --> H{Host is remote.hostname?}
+  H -->|no| X1[403]
+  H -->|yes| V{Identity verified?}
+  V -->|no| X2[401]
+  V -->|yes| A{On remote.allow?}
+  A -->|no| X3[403]
+  A -->|yes| S{Paired session for this identity?}
+  S -->|no| P[Page and pairing only]
+  S -->|yes| R[Read-only dashboard]
+```
+
+Set `remote` in `~/.config/sandwright/config.json` (see [Configuration](./configuration.md#reach-the-dashboard-from-anywhere)), then run `sandwright dashboard --remote`. `sandwright doctor` checks the setup and fails when the dashboard could be reached without an identity. It never prints the audience tag.
+
+#### Cloudflare Tunnel with Access
+
+1. Create a tunnel that points a hostname, such as `agents.example.com`, at `http://localhost:4477`.
+2. Add a self-hosted Access application for that hostname, with a policy that allows only you.
+3. Copy the application's AUD tag, and your team name from `<team>.cloudflareaccess.com`.
+4. Set `remote` to `{ "provider": "cloudflare-access", "hostname": "agents.example.com", "team": "<team>", "audience": "<AUD tag>", "allow": ["you@example.com"] }`.
+
+sandwright checks the `Cf-Access-Jwt-Assertion` token on each request. It fetches the team's keys from `https://<team>.cloudflareaccess.com/cdn-cgi/access/certs`, picks the one named by the token's `kid`, and fetches again when it sees an unknown `kid`, so a key rotation needs nothing from you. It accepts RS256 only, and checks the signature, the issuer, the audience, and the expiry and start times, with a minute of clock skew.
+
+#### Tailscale Serve
+
+1. Run `tailscale serve --bg 4477` on the machine. Don't use Funnel: it adds no identity, so every request would be refused.
+2. Set `remote` to `{ "provider": "tailscale-serve", "hostname": "<machine>.<tailnet>.ts.net", "allow": ["you@example.com"] }`.
+
+Serve adds the caller's `Tailscale-User-Login` header and strips any copy the client sent. sandwright trusts the header only from a loopback peer, which is `tailscaled` itself, so a header from anywhere else is ignored.
+
+#### Pair and revoke
+
+Open `https://<hostname>/`, then on the machine run `sandwright dashboard pair` and type its code on the page. `sandwright dashboard devices` lists the remote devices with the LAN ones, and `devices revoke` ends one at once.
+
+#### Limits
+
+- **Removing an identity.** The dashboard reads `remote.allow` at start. Removing an identity takes effect after you restart the dashboard. Until then, revoke that identity's devices with `devices revoke` to cut them off at once.
+- **Cloudflare unreachable.** sandwright keeps the signing keys it fetched last. If Cloudflare can't be reached, it goes on using them, even past their hour, so tokens signed by those keys still verify.
+
 Under 640 pixels wide, or on a touch screen, the dashboard switches to a layout for one thumb. [Act from your phone](#act-from-your-phone) describes it.
 
 <picture>

@@ -1,6 +1,6 @@
 import type { LabelNames } from '#/labels';
 import type { NotesMode } from '#/notes';
-import type { RunDefaults } from '#/shared';
+import type { RemoteConfig, RunDefaults } from '#/shared';
 import type { DASHBOARD_THEMES } from './constants.ts';
 import type { SettingsLayer } from './settings-types.ts';
 
@@ -9,7 +9,14 @@ export interface DashboardConfig {
   readonly theme?: (typeof DASHBOARD_THEMES)[number];
 }
 
+export interface ReportConfig {
+  // The local time of day the morning report goes out, such as "08:00".
+  readonly at: string;
+}
+
 export interface MachineConfig {
+  // The morning report. Unset means none.
+  readonly report?: ReportConfig;
   readonly skillsDir?: string;
   // Keep the machine from sleeping while a batch runs. Unset means yes.
   readonly keepAwake?: boolean;
@@ -26,6 +33,8 @@ export interface MachineConfig {
   readonly checkWorkers?: number;
   // The projects sandwright watch covers, in the machine file only.
   readonly projects?: readonly WatchedProject[];
+  // Reach the dashboard from anywhere, behind a tunnel's login. Unset means this machine and the LAN only.
+  readonly remote?: RemoteConfig;
   readonly defaults: Partial<RunDefaults>;
   // The settings this file sets, by dotted key. See settings-schema.ts.
   readonly settings?: SettingsLayer;

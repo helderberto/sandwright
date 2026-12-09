@@ -16,13 +16,14 @@ export const mergePullRequest = async ({
 }: {
   gh: Exec;
   url: string;
-  branch: string;
+  // Without it, nothing is deleted.
+  branch?: string;
   settings: Settings['merge'];
 }) => {
   const method = `--${settings.method}`;
   try {
     await gh(['pr', 'merge', url, method]);
-    if (settings.deleteBranch) {
+    if (settings.deleteBranch && branch !== undefined) {
       await deleteRemoteBranch(gh, branch);
     }
     return 'merged';
@@ -34,7 +35,7 @@ export const mergePullRequest = async ({
         url,
         method,
         '--auto',
-        ...(settings.deleteBranch ? ['--delete-branch'] : []),
+        ...(settings.deleteBranch && branch !== undefined ? ['--delete-branch'] : []),
       ]);
       return 'auto-merge on';
     } catch (auto) {
