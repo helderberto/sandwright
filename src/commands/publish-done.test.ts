@@ -171,3 +171,27 @@ describe('publishDone', () => {
     expect(create?.[0]).toContain('hitl');
   });
 });
+
+describe('publishDone, after a merge', () => {
+  it('tells the hook which pull request merged', async () => {
+    const fakes = tools([{ number: 9, url, state: 'OPEN' }]);
+    const merged = vi.fn(async () => {});
+
+    await publishDone(
+      { record: done, merge: true },
+      {
+        ...fakes,
+        secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
+        settings: DEFAULT_SETTINGS,
+        save: vi.fn(),
+        merged,
+      },
+    );
+
+    expect(merged).toHaveBeenCalledWith({
+      job: expect.objectContaining({ repo: done.repo, branch }),
+      pr: url,
+    });
+  });
+});

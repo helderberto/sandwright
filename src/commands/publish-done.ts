@@ -32,6 +32,7 @@ export const publishDone = async (
     settings,
     save,
     holdPaths,
+    merged,
   }: {
     gh: Exec;
     git: Exec;
@@ -40,6 +41,7 @@ export const publishDone = async (
     settings: Settings;
     save: SaveRecord;
     holdPaths?: readonly string[];
+    merged?: (input: { job: { repo: string; branch: string }; pr: string }) => Promise<void>;
   },
 ) => {
   const found = record.issue === null ? null : await existingPull({ gh, branch: record.branch });
@@ -52,7 +54,13 @@ export const publishDone = async (
   const [report] = await publishReports({
     reports: [
       {
-        job: { brief: record.brief, branch: record.branch, issue: record.issue, pull },
+        job: {
+          repo: record.repo,
+          brief: record.brief,
+          branch: record.branch,
+          issue: record.issue,
+          pull,
+        },
         outcome: {
           commits: record.commits ?? 0,
           completed: true,
@@ -68,6 +76,7 @@ export const publishDone = async (
     settings,
     merge,
     ...(holdPaths === undefined ? {} : { holdPaths }),
+    ...(merged === undefined ? {} : { merged }),
   });
   await save(publishedRecord({ record, pr: report?.pr }));
   if (report?.pr instanceof Error) {
