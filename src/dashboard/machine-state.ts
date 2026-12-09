@@ -1,3 +1,4 @@
+import type { AccessEvent } from '#/access-log';
 import type { BatchQueue } from '#/batch-queue';
 import type { BatchFile } from '#/batches';
 import { projectId, type ProjectStatus } from '#/projects';
@@ -30,6 +31,8 @@ export interface MachineState {
   readonly projects: readonly MachineProject[];
   // Each repo's batches waiting in sandwright queue.
   readonly batchQueues: readonly BatchQueue[];
+  // The latest refused remote requests, for the machine view.
+  readonly refusals?: readonly AccessEvent[];
 }
 
 export interface MachineProject extends ProjectStatus {
@@ -45,6 +48,7 @@ export const NO_MACHINE_STATE: MachineState = {
   queues: [],
   projects: [],
   batchQueues: [],
+  refusals: [],
 };
 
 // The watch's daily budget is kept only in the arguments it started with.
@@ -70,6 +74,7 @@ export const machineState = ({
   queues,
   projects = [],
   batchQueues,
+  refusals = [],
 }: {
   machineName?: string;
   theme?: string;
@@ -81,6 +86,7 @@ export const machineState = ({
   queues: readonly IssueQueue[];
   projects?: readonly ProjectStatus[];
   batchQueues: readonly BatchQueue[];
+  refusals?: readonly AccessEvent[];
 }): MachineState => ({
   ...(machineName === undefined ? {} : { machineName }),
   ...(theme === undefined ? {} : { theme }),
@@ -96,4 +102,5 @@ export const machineState = ({
   queues,
   projects: projects.map((project) => ({ ...project, id: projectId(project.repo) })),
   batchQueues,
+  refusals,
 });

@@ -5,17 +5,21 @@ export const sessionSignal = ({
   signal,
   onEnd,
 }: {
-  check: () => boolean;
+  check: () => boolean | Promise<boolean>;
   ms: number;
   signal: AbortSignal;
   onEnd: () => void;
 }) => {
   const ended = new AbortController();
   const timer = setInterval(() => {
-    if (!check()) {
-      ended.abort();
-      onEnd();
-    }
+    Promise.resolve(check())
+      .catch(() => false)
+      .then((ok) => {
+        if (!ok && !ended.signal.aborted) {
+          ended.abort();
+          onEnd();
+        }
+      });
   }, ms);
   const both = AbortSignal.any([signal, ended.signal]);
   both.addEventListener('abort', () => clearInterval(timer), { once: true });

@@ -1,4 +1,5 @@
 import type { IncomingHttpHeaders } from 'node:http';
+import type { AccessReason } from '#/access-log';
 import { checkSession, type DeviceFiles } from '#/devices';
 import { ALLOWED_HOSTNAMES } from './constants.ts';
 import { gateRemote, remoteSession, type RemoteAccess } from './remote-gate.ts';
@@ -12,12 +13,16 @@ export interface DeviceSource {
 
 export interface RequestAccess {
   // Why the request goes no further, or null. An error of null is a bare 403.
-  readonly refusal: { readonly status: number; readonly error: string | null } | null;
+  readonly refusal: {
+    readonly status: number;
+    readonly error: string | null;
+    readonly reason?: AccessReason;
+  } | null;
   // Where device sessions live, for the LAN or for a tunnel; null when only this machine reads.
   readonly source: DeviceSource | null;
   // This machine's own request, which needs no session.
   readonly local: boolean;
-  // The identity a tunnel verified, when the request came through one.
+  // The identity a tunnel verified, when the request came through one, even if it was then refused.
   readonly login: string | null;
 }
 
@@ -41,7 +46,13 @@ export const requestAccess = async ({
     const source = { hostnames: ALLOWED_HOSTNAMES, devices: remote.devices };
     if (gate.kind === 'refused') {
       const error = gate.status === 401 ? 'Unauthorized' : 'Forbidden';
-      return { refusal: { status: gate.status, error }, source, local: false, login: null };
+      const { status, reason } = gate;
+      return {
+        refusal: { status, error, reason },
+        source,
+        local: false,
+        login: gate.login ?? null,
+      };
     }
     const login = gate.kind === 'remote' ? gate.login : null;
     return { refusal: null, source, local: gate.kind === 'local', login };

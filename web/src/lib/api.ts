@@ -93,6 +93,7 @@ export const fetchMachine = async (signal: AbortSignal): Promise<MachinePayload>
     queues: Array.isArray(body.queues) ? body.queues : NO_MACHINE.queues,
     projects: Array.isArray(body.projects) ? body.projects : NO_MACHINE.projects,
     batchQueues: Array.isArray(body.batchQueues) ? body.batchQueues : NO_MACHINE.batchQueues,
+    ...(Array.isArray(body.refusals) ? { refusals: body.refusals } : {}),
   };
 };
 

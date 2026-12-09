@@ -39,6 +39,7 @@ describe('dashboard machine', () => {
       queues: [],
       projects: [],
       batchQueues: [],
+      refusals: [],
     });
   });
 

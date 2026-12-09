@@ -25,7 +25,25 @@ describe('requestAccess', () => {
 
     await expect(
       requestAccess({ ...base, headers: { host: 'agents.example.com' }, options: { remote } }),
-    ).resolves.toMatchObject({ refusal: { status: 401, error: 'Unauthorized' }, local: false });
+    ).resolves.toMatchObject({
+      refusal: { status: 401, error: 'Unauthorized', reason: 'no identity' },
+      local: false,
+    });
+  });
+
+  it('names the verified identity of a refusal, and the reason', async () => {
+    const remote = {
+      config: { hostname: 'agents.example.com', allow: ['you@example.com'] },
+      check: async () => 'friend@example.com',
+      devices,
+    };
+
+    await expect(
+      requestAccess({ ...base, headers: { host: 'agents.example.com' }, options: { remote } }),
+    ).resolves.toMatchObject({
+      refusal: { status: 403, reason: 'identity off the list' },
+      login: 'friend@example.com',
+    });
   });
 
   it('carries the verified identity of a tunnel request', async () => {

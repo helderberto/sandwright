@@ -21,6 +21,13 @@ const watch = (overrides: Partial<BatchFile> = {}): BatchFile => ({
 
 const alive = () => true;
 
+const refusal = {
+  at: '2026-12-09T10:00:00.000Z',
+  kind: 'refused',
+  reason: 'bad token',
+  peer: '203.0.113.9',
+} as const;
+
 const usage = {
   recordedAt: '2026-12-07T08:48:00.000Z',
   fiveHour: { usedPercentage: 62, resetsAt: '2026-12-07T12:00:00.000Z' },
@@ -61,6 +68,7 @@ describe('machineState', () => {
         usage,
         queues: [queue],
         batchQueues: [batchQueue],
+        refusals: [refusal],
       }),
     ).toEqual({
       machineName: 'laptop',
@@ -79,6 +87,7 @@ describe('machineState', () => {
       queues: [queue],
       projects: [],
       batchQueues: [batchQueue],
+      refusals: [refusal],
     });
   });
 

@@ -1,6 +1,7 @@
 import type { RemoteConfig } from '#/shared';
 import { cloudflareIdentity } from './cloudflare-identity.ts';
 import { tailscaleIdentity } from './tailscale-identity.ts';
+import { CLOUDFLARE_HEADER } from './constants.ts';
 import type { Access, IdentityCheck, IdentityRequest } from './types.ts';
 
 export const identityCheckFor = (remote: RemoteConfig): IdentityCheck =>
@@ -18,9 +19,10 @@ export const authenticate = async ({
 }): Promise<Access> => {
   const login = await check(request).catch(() => null);
   if (login === null) {
-    return { kind: 'refused', status: 401 };
+    const reason = request.headers[CLOUDFLARE_HEADER] === undefined ? 'no identity' : 'bad token';
+    return { kind: 'refused', status: 401, reason };
   }
   return remote.allow.includes(login)
     ? { kind: 'allowed', login }
-    : { kind: 'refused', status: 403 };
+    : { kind: 'refused', status: 403, reason: 'identity off the list', login };
 };
