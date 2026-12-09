@@ -5,8 +5,8 @@ const tagged = (json: string) => `Read the repo.\n<triage-decision>${json}</tria
 
 describe('parseDecision', () => {
   it.each([
-    ['agent-ready', 'Clear criteria, all in code'],
-    ['hitl', 'Someone must create the Stripe account'],
+    ['ready', 'Clear criteria, all in code'],
+    ['human', 'Someone must create the Stripe account'],
     ['unclear', 'Missing: acceptance criteria, a reproduction'],
   ])('reads a %s decision with its reason', (verdict, reason) => {
     expect(parseDecision(tagged(JSON.stringify({ verdict, reason })))).toEqual({
@@ -17,30 +17,30 @@ describe('parseDecision', () => {
 
   it('takes the last decision the agent printed', () => {
     const output =
-      tagged('{"verdict":"agent-ready","reason":"first"}') +
-      tagged('{"verdict":"hitl","reason":"second"}');
+      tagged('{"verdict":"ready","reason":"first"}') +
+      tagged('{"verdict":"human","reason":"second"}');
 
-    expect(parseDecision(output)).toEqual({ verdict: 'hitl', reason: 'second' });
+    expect(parseDecision(output)).toEqual({ verdict: 'human', reason: 'second' });
   });
 
   it.each(['high', 'low'])('reads a suggested priority %s', (priority) => {
     expect(
-      parseDecision(tagged(JSON.stringify({ verdict: 'agent-ready', reason: 'Clear', priority }))),
-    ).toEqual({ verdict: 'agent-ready', reason: 'Clear', priority });
+      parseDecision(tagged(JSON.stringify({ verdict: 'ready', reason: 'Clear', priority }))),
+    ).toEqual({ verdict: 'ready', reason: 'Clear', priority });
   });
 
   it.each(['normal', 'urgent', 3])('ignores a priority of %j, keeping the decision', (priority) => {
     expect(
-      parseDecision(tagged(JSON.stringify({ verdict: 'hitl', reason: 'Account', priority }))),
-    ).toEqual({ verdict: 'hitl', reason: 'Account' });
+      parseDecision(tagged(JSON.stringify({ verdict: 'human', reason: 'Account', priority }))),
+    ).toEqual({ verdict: 'human', reason: 'Account' });
   });
 
   it.each([
     ['no decision', 'I think it is fine.'],
-    ['invalid JSON', tagged('{verdict: agent-ready}')],
+    ['invalid JSON', tagged('{verdict: ready}')],
     ['an unknown verdict', tagged('{"verdict":"merge-now","reason":"trust me"}')],
-    ['no reason', tagged('{"verdict":"agent-ready"}')],
-    ['an empty reason', tagged('{"verdict":"agent-ready","reason":"  "}')],
+    ['no reason', tagged('{"verdict":"ready"}')],
+    ['an empty reason', tagged('{"verdict":"ready","reason":"  "}')],
     ['a list', tagged('[]')],
   ])('treats output with %s as unclear', (_, output) => {
     expect(parseDecision(output)).toEqual({ verdict: 'unclear', reason: MALFORMED_REASON });

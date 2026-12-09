@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Mock } from 'vitest';
 import type { Exec } from '#/exec';
 import { publishReports } from './publish-reports.ts';
@@ -20,6 +21,7 @@ describe('publishReports, for a run reviewed on its pull request', () => {
       reports: [reviewed],
       tools: { gh, git: vi.fn(async () => '') },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: true,
     });
 
@@ -35,6 +37,7 @@ describe('publishReports, for a run reviewed on its pull request', () => {
       reports: [reviewed],
       tools: { gh, git },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: false,
     });
 

@@ -4,6 +4,7 @@ import { dirname } from 'node:path';
 import { loadMachineConfig, parseMachineConfig } from '#/config';
 import { formatProjects, parseWatchArgs, withoutProject, withProject } from '#/projects';
 import { MACHINE_PATHS } from './constants.ts';
+import { offerRepoLabels } from './labels-command.ts';
 import { projectArgv } from './project-argv.ts';
 import { listedProjects, liveWatches, projectStatusesNow } from './machine-projects.ts';
 import { runBatch } from './run-command.ts';
@@ -68,6 +69,7 @@ const add = async (repo: string) => {
   }
   await writeRaw(next);
   console.log(`Watching ${repo}. ${SERVICE_HINT}`);
+  await offerRepoLabels(repo);
   return 0;
 };
 

@@ -1,16 +1,6 @@
 import { fileURLToPath } from 'node:url';
 
-export const READY_LABEL = 'agent-ready';
-// The label on an issue whose run stopped as blocked, until a writer replies.
-export const BLOCKED_LABEL = 'sandwright-blocked';
-// The label on a follow-up issue that holds criteria only a person can check.
-export const HITL_LABEL = 'hitl';
-export const AREA_PREFIX = 'area:';
-// An issue's change shouldn't change behaviour, so its run skips the fail-first step.
-export const REFACTOR_LABEL = 'refactor';
 export const PRIORITY = { high: 'high', normal: 'normal', low: 'low' } as const;
-// Labels that move a ready issue up or down. Unlabelled is normal.
-export const PRIORITY_LABELS = { high: 'priority:high', low: 'priority:low' } as const;
 export const PRIORITY_RANK = { high: 0, normal: 1, low: 2 } as const;
 export const ISSUE_FIELDS = 'number,title,body,url,labels,blockedBy,parent';
 export const SPEC_FIELDS = 'number,title,body,comments';

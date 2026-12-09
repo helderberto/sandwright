@@ -1,4 +1,5 @@
 import type { Exec } from '#/exec';
+import type { LabelNames } from '#/labels';
 import { fetchCandidates } from './fetch-candidates.ts';
 import { parseDecision } from './parse-decision.ts';
 import { planAction } from './plan-action.ts';
@@ -32,7 +33,7 @@ const describeAction = ({ label, comment }: TriageAction) => {
 const suggestion = ({ priority }: TriageResult['decision']) =>
   priority === undefined
     ? ''
-    : ` Suggests priority:${priority}: add the label yourself if you agree.`;
+    : ` Suggests ${priority} priority: add that label yourself if you agree.`;
 
 export const formatResult = ({ issue, decision, action }: TriageResult) =>
   `#${issue.number} ${issue.title} (by ${issue.author}): ${decision.verdict}, ${describeAction(action)}. ${decision.reason}${suggestion(decision)}`;
@@ -43,18 +44,18 @@ export const triageIssues = async ({
   options,
 }: {
   tools: { gh: Exec; ask: AskAgent };
-  options: { trustedAuthors: readonly string[]; dryRun: boolean };
+  options: { trustedAuthors: readonly string[]; labels: LabelNames; dryRun: boolean };
 }): Promise<readonly TriageResult[]> => {
   const { gh, ask } = tools;
   const [owner, issues] = await Promise.all([
     gh(['repo', 'view', '--json', 'owner', '--jq', '.owner.login']),
-    fetchCandidates(gh),
+    fetchCandidates({ gh, labels: options.labels }),
   ]);
   const trusted = [owner.trim(), ...options.trustedAuthors];
   return issues.reduce<Promise<readonly TriageResult[]>>(async (previous, issue) => {
     const done = await previous;
     const decision = parseDecision(await ask(triagePrompt(issue)));
-    const action = planAction({ author: issue.author, trusted, decision });
+    const action = planAction({ author: issue.author, trusted, decision, labels: options.labels });
     if (!options.dryRun) {
       await applyAction({ gh, number: issue.number, action });
     }

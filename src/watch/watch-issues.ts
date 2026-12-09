@@ -17,7 +17,8 @@ const numbersOf = <R>({ running, kind }: { running: readonly Running<R>[]; kind:
 // Checks GitHub for ready issues every pollMs, and after each run, until the signal aborts.
 // With catchUp, it also keeps open pull requests current each time the default branch moves.
 export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly (R | Error)[]> => {
-  const { gh, start, succeeded, limit, pollMs, dailyBudgetMs, signal, warn, catchUp } = options;
+  const { gh, labels, start, succeeded, limit, pollMs, dailyBudgetMs, signal, warn, catchUp } =
+    options;
   const sleep = options.sleep ?? realSleep;
 
   const launch = ({ task, work }: { task: Task; work: () => Promise<R> }): Running<R> => {
@@ -36,7 +37,7 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
 
   // Priorities are read again on each poll, so a relabelled issue moves at the next one.
   const poll = (): Promise<readonly Issue[]> =>
-    fetchQueue({ gh }).then(
+    fetchQueue({ gh, labels }).then(
       (queue) => {
         options.onQueue?.(queue);
         return queue.ready;

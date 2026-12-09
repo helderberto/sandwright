@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { runRecord } from '#/test-support';
 import { restartStuck, type RestartDeps } from './restart-stuck.ts';
 
@@ -39,6 +40,7 @@ const setup = ({
   const runFresh = vi.fn<RestartDeps['runFresh']>(async () => fresh);
   const deps = {
     gh,
+    labels: DEFAULT_LABEL_NAMES,
     records: async () => [
       runRecord({
         branch: 'sandwright/11-a',

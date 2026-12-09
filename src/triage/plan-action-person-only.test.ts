@@ -1,8 +1,9 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { planAction } from './plan-action.ts';
 import type { Decision } from './types.ts';
 
 const decision: Decision = {
-  verdict: 'agent-ready',
+  verdict: 'ready',
   reason: 'Clear',
   personOnly: [
     { criterion: 'Works on macOS', automated: 'A CI job on a macOS runner' },
@@ -12,7 +13,12 @@ const decision: Decision = {
 
 describe('planAction, criteria a sandbox cannot check', () => {
   it('labels it ready and proposes the automated form, marking the rest person-only with a reason', () => {
-    const action = planAction({ author: 'owner', trusted: ['owner'], decision });
+    const action = planAction({
+      author: 'owner',
+      trusted: ['owner'],
+      decision,
+      labels: DEFAULT_LABEL_NAMES,
+    });
 
     expect(action.label).toBe('agent-ready');
     expect(action.comment).toContain('- [ ] Works on macOS: A CI job on a macOS runner');
@@ -21,7 +27,12 @@ describe('planAction, criteria a sandbox cannot check', () => {
   });
 
   it('keeps the proposal in a suggestion for an untrusted author', () => {
-    const action = planAction({ author: 'stranger', trusted: [], decision });
+    const action = planAction({
+      author: 'stranger',
+      trusted: [],
+      decision,
+      labels: DEFAULT_LABEL_NAMES,
+    });
 
     expect(action.label).toBeNull();
     expect(action.comment).toContain('A CI job on a macOS runner');
@@ -32,7 +43,8 @@ describe('planAction, criteria a sandbox cannot check', () => {
       planAction({
         author: 'owner',
         trusted: ['owner'],
-        decision: { verdict: 'agent-ready', reason: 'x' },
+        labels: DEFAULT_LABEL_NAMES,
+        decision: { verdict: 'ready', reason: 'x' },
       }).comment,
     ).toBeNull();
   });

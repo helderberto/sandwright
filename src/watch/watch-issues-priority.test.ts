@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Mock } from 'vitest';
 import type { Exec } from '#/exec';
 import { watchIssues } from './watch-issues.ts';
@@ -35,6 +36,7 @@ const watchPolls = async ({
   const start = vi.fn<(pick: PickedIssue) => Promise<string>>(async () => 'done');
   const onQueue = vi.fn();
   await watchIssues({
+    labels: DEFAULT_LABEL_NAMES,
     gh,
     start,
     succeeded: () => true,

@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { fetchQueue } from './github-issues.ts';
 
 const raw = ({ number, labels }: { number: number; labels: readonly string[] }) => ({
@@ -19,7 +20,7 @@ describe('fetchQueue, with a blocked run', () => {
       ]),
     );
 
-    const queue = await fetchQueue({ gh });
+    const queue = await fetchQueue({ gh, labels: DEFAULT_LABEL_NAMES });
 
     expect(queue.ready).toMatchObject([{ number: 1 }]);
     expect(queue.blocked).toEqual([]);

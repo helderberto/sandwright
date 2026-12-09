@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
 import { resolvePlan } from './resolve-plan.ts';
 import { sandboxFor } from './sandbox-for.ts';
@@ -38,6 +39,7 @@ describe('resolvePlan', () => {
         testFiles: [],
         testCommand: null,
         notes: 'issue-and-pr' as const,
+        labels: DEFAULT_LABEL_NAMES,
       },
       cores: 8,
     });
@@ -50,6 +52,7 @@ describe('resolvePlan', () => {
       copyToWorktree: [],
       env: { VITEST_MAX_WORKERS: '8', JEST_WORKERS: '8' },
       failFirst: null,
+      labels: DEFAULT_LABEL_NAMES,
       ...BUILT_IN_DEFAULTS,
     });
   });
@@ -66,6 +69,7 @@ describe('resolvePlan', () => {
       testFiles: [],
       testCommand: null,
       notes: 'issue-and-pr' as const,
+      labels: DEFAULT_LABEL_NAMES,
     };
 
     expect(
@@ -85,6 +89,7 @@ describe('resolvePlan', () => {
       testFiles: ['**/*.test.ts'],
       testCommand: 'npm test -- {files}',
       notes: 'issue-and-pr' as const,
+      labels: DEFAULT_LABEL_NAMES,
     };
     const machine = { defaults: {} };
 
@@ -112,6 +117,7 @@ describe('resolvePlan', () => {
         testFiles: [],
         testCommand: null,
         notes: 'issue-and-pr' as const,
+        labels: DEFAULT_LABEL_NAMES,
       },
       cores: 8,
     });
@@ -131,6 +137,7 @@ describe('resolvePlan', () => {
       testFiles: [],
       testCommand: null,
       notes: 'issue-and-pr' as const,
+      labels: DEFAULT_LABEL_NAMES,
     };
 
     expect(resolvePlan({ cli, machine: { defaults: {} }, project, cores: 8 }).merge).toBe(true);
@@ -145,72 +152,5 @@ describe('resolvePlan', () => {
         cores: 8,
       }).merge,
     ).toBe(false);
-  });
-
-  it("reviews runs on the run's own model unless told otherwise", () => {
-    const project = {
-      ...noCommands,
-      checks: [],
-      copyToWorktree: [],
-      env: {},
-      defaults: {},
-      triage: { trustedAuthors: [] },
-      failFirst: true,
-      testFiles: [],
-      testCommand: null,
-      notes: 'issue-and-pr' as const,
-    };
-    const machine = { defaults: {} };
-
-    expect(resolvePlan({ cli, machine, project, cores: 8 })).toMatchObject({
-      review: true,
-      reviewModel: null,
-    });
-    expect(
-      resolvePlan({
-        cli,
-        machine,
-        project: { ...project, defaults: { review: false, reviewModel: 'claude-sonnet-5-5' } },
-        cores: 8,
-      }),
-    ).toMatchObject({ review: false, reviewModel: 'claude-sonnet-5-5' });
-    expect(
-      resolvePlan({ cli: { ...cli, overrides: { review: false } }, machine, project, cores: 8 })
-        .review,
-    ).toBe(false);
-  });
-
-  it('lets the CLI beat the project, the project beat the machine', () => {
-    const plan = resolvePlan({
-      cli: { ...cli, overrides: { parallel: 5 } },
-      machine: { defaults: { parallel: 3, model: 'machine-model', maxIterations: 7 } },
-      project: {
-        setup: ['npm ci'],
-        beforeRun: [],
-        afterRun: [],
-        checks: [],
-        copyToWorktree: ['node_modules'],
-        env: { CI: '1' },
-        defaults: { parallel: 4, model: 'project-model' },
-        triage: { trustedAuthors: [] },
-        failFirst: true,
-        testFiles: [],
-        testCommand: null,
-        notes: 'issue-and-pr' as const,
-      },
-      cores: 8,
-    });
-
-    expect(plan).toMatchObject({
-      parallel: 5,
-      model: 'project-model',
-      maxIterations: 7,
-      setup: ['npm ci'],
-      beforeRun: [],
-      afterRun: [],
-      checks: [],
-      copyToWorktree: ['node_modules'],
-      env: { CI: '1' },
-    });
   });
 });

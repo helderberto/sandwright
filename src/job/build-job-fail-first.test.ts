@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { buildJob } from './build-job.ts';
 
 describe('buildJob, the fail-first step', () => {
@@ -21,6 +22,7 @@ describe('buildJob, the fail-first step', () => {
     env: {},
     sandbox: 'seatbelt',
     failFirst,
+    labels: DEFAULT_LABEL_NAMES,
   } as const;
   const paths = {
     skillsDir: null,

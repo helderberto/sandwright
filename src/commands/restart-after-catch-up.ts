@@ -27,7 +27,10 @@ export const restartAfterCatchUp = async ({
     return { ok: succeeded(report), reason: reportReason(report) };
   };
   try {
-    await restartStuck({ stale: pick.stale, deps: { gh, records, runFresh } });
+    await restartStuck({
+      stale: pick.stale,
+      deps: { gh, labels: context.landing.labels, records, runFresh },
+    });
   } catch (error) {
     warn(
       `Couldn't restart PR #${pick.stale.pull}: ${error instanceof Error ? error.message : String(error)}`,

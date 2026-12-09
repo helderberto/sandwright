@@ -1,30 +1,32 @@
 import { basename } from 'node:path';
 import type { Exec } from '#/exec';
-import { FLAKY_LABEL } from './constants.ts';
+import { ensureLabel, type LabelNames } from '#/labels';
 import type { Sighting } from './types.ts';
 
 const evidence = ({ runId, branch, how }: Sighting) => `- \`${runId}\` on \`${branch}\`: ${how}`;
 
-// The one issue for a flaky test file, labelled flaky. Returns its number.
+// The one issue for a flaky test file, labelled as flaky. Returns its number.
 export const openFlakyIssue = async ({
   gh,
   file,
   sightings,
   repo,
+  labels,
 }: {
   gh: Exec;
   file: string;
   sightings: readonly Sighting[];
   repo: string;
+  labels: LabelNames;
 }): Promise<number> => {
-  await gh(['label', 'create', FLAKY_LABEL, '--force', '--description', 'A test that flakes']);
+  const label = await ensureLabel({ gh, names: labels, role: 'flaky' });
   const output = await gh([
     'issue',
     'create',
     '--title',
     `Flaky test: ${file}`,
     '--label',
-    FLAKY_LABEL,
+    label,
     '--body',
     [
       `\`${file}\` failed a check in ${sightings.length} sandwright runs of ${basename(repo)} on code the run didn't touch.`,

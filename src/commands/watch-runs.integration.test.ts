@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { createNotes } from '#/notes';
 import { join } from 'node:path';
 import type { RunPlan, RunRecord } from '#/shared';
@@ -28,6 +29,7 @@ const plan = (repo: string): RunPlan => ({
   review: false,
   reviewModel: null,
   failFirst: null,
+  labels: DEFAULT_LABEL_NAMES,
   briefs: [],
   repo,
   setup: [],
@@ -92,6 +94,7 @@ const watchIn = ({
       landing: {
         tools: { gh, git, ...(records === undefined ? {} : { records }) },
         secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
         merge: false,
       },
       slots: { dir: join(tempDir, 'slots'), max: null },
@@ -100,6 +103,7 @@ const watchIn = ({
         mode: 'off',
         tools: { gh: vi.fn(), git: vi.fn() },
         secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
         warn: vi.fn(),
       }),
       pause: { path: join(tempDir, 'pauses', 'claude.json') },

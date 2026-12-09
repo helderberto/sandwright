@@ -1,3 +1,4 @@
+import type { LabelNames } from '#/labels';
 import type {
   AgentName,
   RUN_FILE_VERSION,
@@ -46,6 +47,8 @@ export interface RunPlan extends RunDefaults {
   readonly env: Readonly<Record<string, string>>;
   // Null when the project turns the step off, or has no command to run its tests.
   readonly failFirst: FailFirst | null;
+  // The name each label role has in the repo.
+  readonly labels: LabelNames;
 }
 
 export interface IssueRef {

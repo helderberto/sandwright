@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { NotStartedError } from '#/shared';
 import { publishReports } from './publish-reports.ts';
 
@@ -16,6 +17,7 @@ describe('publishReports: a run that never started', () => {
       reports: [{ job, outcome: new NotStartedError() }],
       tools: { gh, git },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: true,
     });
 

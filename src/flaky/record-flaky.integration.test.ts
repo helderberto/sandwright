@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import { FLAKY_HOW, type FlakyTest } from '#/shared';
 import { it } from '#/test-support';
@@ -13,7 +14,13 @@ const setup = (dir: string) => {
     args[0] === 'issue' && args[1] === 'create' ? 'https://github.com/me/app/issues/55\n' : '',
   );
   const record = (n: number) =>
-    recordFlaky({ dir, repo: REPO, gh, run: { id: `run-${n}`, branch: `sandwright/${n}`, flaky } });
+    recordFlaky({
+      dir,
+      repo: REPO,
+      gh,
+      labels: DEFAULT_LABEL_NAMES,
+      run: { id: `run-${n}`, branch: `sandwright/${n}`, flaky },
+    });
   const calls = (verb: string) =>
     gh.mock.calls.filter(([args]) => args[0] === 'issue' && args[1] === verb);
   return { gh, record, calls };
