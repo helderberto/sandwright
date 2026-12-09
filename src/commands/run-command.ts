@@ -24,7 +24,7 @@ import { planBatch } from './plan-batch.ts';
 import { planJobs } from './plan-jobs.ts';
 import { budgetClock, preflightBatch } from './preflight-batch.ts';
 import { projectHealth } from './project-health.ts';
-import { checkReplies } from './reply-runs.ts';
+import { checkIssues } from './check-follow-ups.ts';
 import { runItems } from './run-items.ts';
 import { checkRunBranch } from './check-run-branch.ts';
 import { trackRunBatch } from './track-run-batch.ts';
@@ -82,7 +82,7 @@ export const runBatch = async ({
       planJobs: (input) => planJobs({ ...input, plan, stamp, paths, ...tools }),
       findStale: () =>
         findStalePulls({ ...tools, current: settings.branchPrefix, records: tools.records }),
-      checkReplies: checkReplies({ gh: tools.gh, labels }),
+      checkReplies: checkIssues({ gh: tools.gh, labels }),
       warn: console.warn,
     },
   });
@@ -184,7 +184,7 @@ export const runBatch = async ({
             warn: console.warn,
             onNextCheck: batch.nextCheck,
             onQueue: queueSaver({ dir: MACHINE_PATHS.queuesDir, repo: plan.repo }),
-            onCheck: checkReplies({ gh: tools.gh, labels }),
+            onCheck: checkIssues({ gh: tools.gh, labels }),
             paused: projectHealth({ repo: plan.repo, gh: tools.gh, labels }),
           },
           context,

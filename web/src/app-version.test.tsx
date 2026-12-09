@@ -9,7 +9,7 @@ const serveHealth = (health: { readonly version: string; readonly installed: str
     'fetch',
     vi
       .fn()
-      .mockResolvedValue(
+      .mockImplementation(async () =>
         Response.json({ ok: true, ...health, outdated: health.version !== health.installed }),
       ),
   );

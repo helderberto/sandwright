@@ -143,7 +143,12 @@ export const runItems = async ({
       }
       const report = reports[i];
       const pr = report?.pr;
-      const record = publishedRecord({ record: finished.record, pr, merge: report?.merge });
+      const record = publishedRecord({
+        record: finished.record,
+        pr,
+        merge: report?.merge,
+        mainCheck: report?.mainCheck,
+      });
       if (pr !== undefined) {
         await save(record);
       }

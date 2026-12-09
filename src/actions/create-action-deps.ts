@@ -27,7 +27,7 @@ const inspectProcess = async (pid: number): Promise<ProcessInfo> => {
   return { kind: 'found', command: command.trim(), startedAt: parseProcessStart(lstart) };
 };
 
-// Only the dashboard publishes: the commands without it refuse.
+// Only the dashboard publishes and opens fix issues: the commands without it refuse.
 const noPublishing = async () => {
   throw new Error('publishing is not available here');
 };
@@ -38,11 +38,13 @@ export const createActionDeps = ({
   controlDir,
   logsDir,
   publishRun = noPublishing,
+  openFix = noPublishing,
 }: {
   runsDir: string;
   controlDir: string;
   logsDir: string;
   publishRun?: ActionDeps['publishRun'];
+  openFix?: ActionDeps['openFix'];
 }): ActionDeps => ({
   logsDir,
   readRecord: (id) => readRunRecord({ dir: runsDir, id }),
@@ -60,5 +62,6 @@ export const createActionDeps = ({
   unlockStart: releaseStartLock,
   fileExists: existsSync,
   publishRun,
+  openFix,
   now: () => new Date(),
 });

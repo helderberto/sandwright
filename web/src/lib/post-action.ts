@@ -31,6 +31,7 @@ const VERBS: Readonly<Record<RunAction, string>> = {
   resolve: 'resolve',
   unresolve: 'unresolve',
   approve: 'approve',
+  fail: 'report a failure',
 };
 
 export const actionUrl = ({ action, id }: Pick<ActionRequest, 'action' | 'id'>) =>

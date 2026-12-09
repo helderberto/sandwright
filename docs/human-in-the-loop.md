@@ -73,20 +73,36 @@ Set `report.at` in the machine file, such as `"report": { "at": "08:00" }`, and 
 4. Estimated cost, at list price.
 5. The first-try rate: the share of merges that needed one pass.
 
-The last send is kept in `~/.local/state/sandwright/report.json`, so a restart doesn't repeat it, and a report missed while the machine was off goes out when the watch is back. Left out, no report is sent. Reverts, plan usage, a push to paired devices, a Report view in the dashboard and a GitHub issue per project are not part of it yet.
+The last send is kept in `~/.local/state/sandwright/report.json`, so a restart doesn't repeat it, and a report missed while the machine was off goes out when the watch is back. Left out, no report is sent. Plan usage, a push to paired devices, a Report view in the dashboard and a GitHub issue per project are not part of it yet.
 
 ## Criteria only you can check
 
-A criterion that needs a person never holds up a run. The run merges, and sandwright opens one issue labelled `hitl` with the checklist, linked to the pull request and the original issue. Go through those issues in one sitting. A check that fails gets a comment on the issue, or `sandwright revert <run-id>` to undo the run. A project's `holdPaths` are the exception: a run that touches one opens a draft pull request instead, and its issue stays open. See [Criteria only a person can check](./tasks.md#criteria-only-a-person-can-check).
+A criterion that needs a person never holds up a run. The run merges, and sandwright opens one issue labelled `hitl` with the checklist, linked to the pull request and the original issue. Go through those issues in one sitting.
+
+They show under Needs attention in the dashboard, with their checklists, and on a paired phone. While `sandwright run --issues --watch` runs, each check of the backlog closes the loop:
+
+- Tick every box and sandwright closes the issue.
+- Comment `fail: <what failed>` and sandwright opens a fix issue labelled `agent-ready`, with your note, the original criteria and links to the run, the pull request and the follow-up. The dashboard's "It failed" button does the same.
+- Comment `revert:` and sandwright runs `sandwright revert <run-id>`, which opens a pull request that reverts the run.
+
+Only comments from the `gh` user on your machine count. Anyone else's `fail:` or `revert:` is ignored. A paired phone and a remote session only read, so "It failed" works from the machine's own dashboard.
+
+A project's `holdPaths` are the exception: a run that touches one opens a draft pull request instead, and its issue stays open. If the review already opened the pull request, sandwright turns it back into a draft and comments why. See [Criteria only a person can check](./tasks.md#criteria-only-a-person-can-check).
 
 ```mermaid
 flowchart LR
     r[run merges] --> f[hitl follow-up issue<br/>with the checklist]
     f --> c{you check each box}
     c -- all pass --> x[close it]
-    c -- one fails --> y[write what failed,<br/>or sandwright revert]
+    c -- one fails --> y["comment fail: or revert:"]
+    y -- fail --> z[agent-ready fix issue]
+    y -- revert --> u[sandwright revert]
     h[run touches holdPaths] --> d[draft PR, issue stays open]
 ```
+
+## After the merge
+
+A run that merged is checked on main. The dashboard's run drawer shows "checked after merge", passed or failed, and for a red merge sandwright reverted, the revert's pull request. The same line is in the batch summary.
 
 ## Your stops stay stopped
 
