@@ -31,6 +31,13 @@ export interface AgentLine {
   readonly costUsd: number | null;
 }
 
+// A file the agent's own login writes under the home, such as a plan login.
+export interface LoginFile {
+  // Relative to the home.
+  readonly path: string;
+  readonly name: string;
+}
+
 export interface Agent {
   readonly name: string;
   // The model a run uses when none is chosen.
@@ -42,6 +49,8 @@ export interface Agent {
   readonly parseLine: (line: string) => AgentLine;
   // The env keys that log the agent in, any one of them.
   readonly loginKeys: readonly string[];
+  // The files an agent's own login leaves in the home. A run stages them into the sandbox home.
+  readonly loginFiles: readonly LoginFile[];
   // What a person does to log in, given the env file to put the key in.
   readonly loginFix: (envFile: string) => string;
   // Whether the env holds what the agent needs to log in.

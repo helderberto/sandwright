@@ -1,4 +1,4 @@
-import type { Agent } from '#/agents';
+import type { Agent, LoginFile } from '#/agents';
 import { ENV_KEYS } from './env-keys.ts';
 
 type EnvSource = Readonly<Record<string, string | undefined>>;
@@ -8,11 +8,14 @@ export const agentEnv = ({
   project,
   machine,
   host,
+  loginFiles = [],
 }: {
   agent: Agent;
   project: EnvSource;
   machine: EnvSource;
   host: EnvSource;
+  // The agent's login files the home has: a login by themselves.
+  loginFiles?: readonly LoginFile[];
 }): Readonly<Record<string, string>> => {
   const env = Object.fromEntries(
     ENV_KEYS.flatMap((key) => {
@@ -20,7 +23,7 @@ export const agentEnv = ({
       return value ? [[key, value] as const] : [];
     }),
   );
-  if (!agent.hasLogin(env)) {
+  if (loginFiles.length === 0 && !agent.hasLogin(env)) {
     throw new Error(
       `No ${agent.name} login. Put ${agent.loginKeys.join(' or ')} in .sandwright/.env or ~/.config/sandwright/env`,
     );

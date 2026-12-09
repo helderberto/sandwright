@@ -33,6 +33,9 @@ const job = {
 
 const options = toSandcastleOptions(job);
 
+const loginHome = `${job.claudeHome}-login`;
+const loginHook = { command: `cp -R '${loginHome}/.' "$HOME/"` };
+
 describe('toSandcastleOptions', () => {
   it("runs the brief on its own branch, after the project's setup commands", () => {
     expect(options.run).toEqual({
@@ -50,6 +53,7 @@ describe('toSandcastleOptions', () => {
         sandbox: {
           onSandboxReady: [
             { command: `cp -R '${job.claudeHome}/.' "$HOME/"` },
+            loginHook,
             { command: 'npm ci', timeoutMs: TEN_MINUTES_IN_MS },
           ],
         },
@@ -68,6 +72,7 @@ describe('toSandcastleOptions', () => {
 
     expect(hooks).toEqual([
       { command: `cp -R '${job.claudeHome}/.' "$HOME/"` },
+      loginHook,
       { command: 'npm ci && npm run build', timeoutMs: TEN_MINUTES_IN_MS },
     ]);
   });
@@ -76,7 +81,7 @@ describe('toSandcastleOptions', () => {
     const hooks = toSandcastleOptions({ ...job, setup: [], checks: [] }).run.hooks.sandbox
       .onSandboxReady;
 
-    expect(hooks).toEqual([{ command: `cp -R '${job.claudeHome}/.' "$HOME/"` }]);
+    expect(hooks).toEqual([{ command: `cp -R '${job.claudeHome}/.' "$HOME/"` }, loginHook]);
   });
 
   it('loads the skills as a plugin, denies pushing and guards risky tools', () => {
@@ -107,6 +112,7 @@ describe('toSandcastleOptions', () => {
     expect(options.mounts).toEqual([
       { hostPath: job.skillsDir, sandboxPath: job.skillsDir, readonly: true },
       { hostPath: job.claudeHome, sandboxPath: job.claudeHome, readonly: true },
+      { hostPath: loginHome, sandboxPath: loginHome, readonly: true },
       { hostPath: '/home/me/.asdf', sandboxPath: '/home/me/.asdf', readonly: true },
       { hostPath: SESSION_HOOK_DIR, sandboxPath: SESSION_HOOK_DIR, readonly: true },
     ]);
@@ -129,6 +135,7 @@ describe('toSandcastleOptions', () => {
     expect(bare.agent.extraArgs).toEqual([]);
     expect(bare.mounts.map(({ hostPath }) => hostPath)).toEqual([
       job.claudeHome,
+      loginHome,
       '/home/me/.asdf',
       SESSION_HOOK_DIR,
     ]);
@@ -178,13 +185,15 @@ describe('toSandcastleOptions', () => {
     expect(Object.keys(SANDBOX_PROVIDERS)).toEqual(['seatbelt', 'bwrap']);
   });
 
-  it('stages no Claude home and mounts no skills for another agent', () => {
+  it('stages the login files for every agent, but no Claude home and no skills for another', () => {
     const other = toSandcastleOptions({ ...job, agent: 'codex' });
 
     expect(other.run.hooks.sandbox.onSandboxReady).toEqual([
+      loginHook,
       { command: 'npm ci', timeoutMs: TEN_MINUTES_IN_MS },
     ]);
     expect(other.mounts.map(({ hostPath }) => hostPath)).toEqual([
+      loginHome,
       '/home/me/.asdf',
       SESSION_HOOK_DIR,
     ]);
