@@ -1,7 +1,7 @@
 import { agentNamed } from '#/agents';
 import { catchingUp, findStalePulls } from '#/catch-up';
 import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
-import { checkCopyPaths, findBriefs, loadConfig, resolveBudget, resolvePlan } from '#/config';
+import { checkCopyPaths, findBriefs, loadConfig } from '#/config';
 import { batchStamp } from '#/job';
 import { createNotes } from '#/notes';
 import { keepingAwake } from '#/keep-awake';
@@ -20,6 +20,7 @@ import { makeRunner } from './make-runner.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
 import { namedIssues } from './named-issues.ts';
+import { planRun } from './plan-run.ts';
 import { planBatch } from './plan-batch.ts';
 import { planJobs } from './plan-jobs.ts';
 import { budgetClock, preflightBatch } from './preflight-batch.ts';
@@ -46,8 +47,7 @@ export const runBatch = async ({
     cli.issues !== null || cli.pulls !== null || cli.briefs.length > 0
       ? cli.briefs
       : await findBriefs(cli.repo);
-  const plan = resolvePlan({ cli: { ...cli, briefs }, ...config });
-  const budget = resolveBudget({ cli, ...config });
+  const { plan, budget } = planRun({ cli: { ...cli, briefs }, config, log: console.log });
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
   const tools = hostTools(plan.repo);
