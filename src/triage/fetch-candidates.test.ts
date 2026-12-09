@@ -22,7 +22,10 @@ describe('fetchCandidates', () => {
         raw({ number: 5, comments: [{ body: `${COMMENT_MARKER}\nMissing: criteria` }] }),
         raw({
           number: 4,
-          comments: [{ body: `${COMMENT_MARKER}\nMissing: criteria` }, { body: 'Added them' }],
+          comments: [
+            { body: `${COMMENT_MARKER}\nMissing: criteria`, author: { login: 'bot' } },
+            { body: 'Added them', author: { login: 'owner' } },
+          ],
         }),
         raw({ number: 3, labels: [{ name: 'bug' }] }),
       ]),
@@ -36,7 +39,9 @@ describe('fetchCandidates', () => {
       title: 'Sort the table',
       body: 'Body',
       author: 'owner',
+      answers: [],
     });
+    expect(issues[1]?.answers).toEqual([{ author: 'owner', body: 'Added them' }]);
     expect(gh).toHaveBeenCalledWith([
       'issue',
       'list',

@@ -1,6 +1,7 @@
 import type { Exec } from '#/exec';
 import { fakeExec } from '#/test-support';
 import { COMMENT_MARKER } from './constants.ts';
+import type { AskAgent } from './types.ts';
 import { formatResult, triageIssues } from './triage-issues.ts';
 
 const LIST = 'issue list --state open --limit 300 --json number,title,body,labels,author,comments';
@@ -66,18 +67,56 @@ describe('triageIssues', () => {
   });
 });
 
+describe('triageIssues questions and criteria', () => {
+  const unclear = (extra: object) =>
+    `<triage-decision>${JSON.stringify({ verdict: 'unclear', reason: 'What does sorted mean?', ...extra })}</triage-decision>`;
+  const list = (comments: unknown[]): Readonly<Record<string, string>> => ({
+    [LIST]: JSON.stringify([{ ...issue(5, 'me'), comments }]),
+    [OWNER]: 'me\n',
+  });
+  const written = (gh: ReturnType<typeof vi.fn<Exec>>) =>
+    gh.mock.calls.map(([args]) => args.join(' ')).join('\n');
+
+  it('asks questions on an issue without testable criteria, and never suggests agent-ready', async () => {
+    const gh = vi.fn<Exec>(async (args) => list([])[args.join(' ')] ?? '');
+
+    const results = await triageIssues({
+      tools: { gh, ask: async () => unclear({}) },
+      options: { trustedAuthors: [], dryRun: false },
+    });
+
+    expect(results[0]?.action.label).toBeNull();
+    expect(written(gh)).toContain('What does sorted mean?');
+    expect(written(gh)).not.toContain('agent-ready');
+  });
+
+  it('proposes criteria once the questions are answered', async () => {
+    const comments = [
+      { body: `${COMMENT_MARKER}\nQuestions: what does sorted mean?`, author: { login: 'me' } },
+      { body: 'Ascending by name.', author: { login: 'me' } },
+    ];
+    const gh = vi.fn<Exec>(async (args) => list(comments)[args.join(' ')] ?? '');
+    const ask = vi.fn<AskAgent>(async () => unclear({ criteria: ['Sorts by name, ascending'] }));
+
+    await triageIssues({ tools: { gh, ask }, options: { trustedAuthors: [], dryRun: false } });
+
+    expect(ask.mock.calls[0]?.[0]).toContain('me: Ascending by name.');
+    expect(written(gh)).toContain('- [ ] Sorts by name, ascending');
+  });
+});
+
 describe('formatResult', () => {
   it('says what triage does to an issue, and why', () => {
     expect(
       formatResult({
-        issue: { number: 2, title: 'Sort', body: '', author: 'stranger' },
+        issue: { number: 2, title: 'Sort', body: '', author: 'stranger', answers: [] },
         decision: { verdict: 'agent-ready', reason: 'Clear' },
         action: { label: null, comment: `${COMMENT_MARKER}\nsuggests` },
       }),
     ).toBe('#2 Sort (by stranger): agent-ready, comment only. Clear');
     expect(
       formatResult({
-        issue: { number: 3, title: 'Pay', body: '', author: 'me' },
+        issue: { number: 3, title: 'Pay', body: '', author: 'me', answers: [] },
         decision: { verdict: 'hitl', reason: 'Make the account' },
         action: { label: 'hitl', comment: 'c' },
       }),
@@ -87,7 +126,7 @@ describe('formatResult', () => {
   it('mentions a suggested priority, which it never sets', () => {
     expect(
       formatResult({
-        issue: { number: 4, title: 'Crash', body: '', author: 'me' },
+        issue: { number: 4, title: 'Crash', body: '', author: 'me', answers: [] },
         decision: { verdict: 'agent-ready', reason: 'Clear', priority: 'high' },
         action: { label: 'agent-ready', comment: null },
       }),
