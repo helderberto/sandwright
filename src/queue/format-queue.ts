@@ -1,6 +1,9 @@
 import type { IssueQueue, QueueEntry } from './types.ts';
 
-type Lists = Pick<IssueQueue, 'ready' | 'blocked'>;
+interface Lists extends Pick<IssueQueue, 'ready' | 'blocked'> {
+  // Chains a stuck blocker stops, as stuckChains words them.
+  readonly stuck?: readonly string[];
+}
 
 const table = (rows: readonly (readonly string[])[]) => {
   const widths = (rows[0] ?? []).map((_, i) => Math.max(...rows.map((row) => row[i]?.length ?? 0)));
@@ -14,7 +17,7 @@ const waitsFor = ({ blockers }: QueueEntry) =>
   `waits for ${blockers.map((number) => `#${number}`).join(', ')}`;
 
 // sandwright runs --next: ready issues in the order a batch takes them, then the blocked ones.
-export const formatQueue = ({ ready, blocked }: Lists): readonly string[] => {
+export const formatQueue = ({ ready, blocked, stuck = [] }: Lists): readonly string[] => {
   if (ready.length === 0 && blocked.length === 0) {
     return ['No agent-ready issues. Label one agent-ready, or run sandwright triage.'];
   }
@@ -42,5 +45,6 @@ export const formatQueue = ({ ready, blocked }: Lists): readonly string[] => {
             ]),
           ),
         ];
-  return [...upNext, ...waiting];
+  const stopped = stuck.length === 0 ? [] : ['', 'Stuck:', ...stuck.map((line) => `  ${line}`)];
+  return [...upNext, ...waiting, ...stopped];
 };

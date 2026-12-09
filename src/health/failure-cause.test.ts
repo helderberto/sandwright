@@ -31,4 +31,15 @@ describe('failureCause', () => {
       failureCause(runRecord({ status: 'incomplete', error: null, handoff: null })),
     ).toBeNull();
   });
+
+  it('names the cause of a done run whose merge failed, as a restarted run can end', () => {
+    const merge = runRecord({ status: 'done', error: 'Not merged: origin/main moved' });
+    expect(failureCause(merge)).toBe('error: not merged: origin/main moved');
+  });
+
+  it('has no cause for a done run held for a person', () => {
+    expect(
+      failureCause(runRecord({ status: 'done', error: 'Not published: push denied' })),
+    ).toBeNull();
+  });
 });

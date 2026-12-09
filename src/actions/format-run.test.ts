@@ -5,6 +5,12 @@ import { formatRun } from './format-run.ts';
 const record = runRecord({ status: 'done', commits: 2, error: null });
 
 describe('formatRun', () => {
+  it('shows the chains its stuck run stops', () => {
+    const lines = formatRun(record, ['#12 waits on #9, stuck: conflicts with main']);
+
+    expect(lines).toContain('Stops    #12 waits on #9, stuck: conflicts with main');
+  });
+
   it("names the run's id, status, task, branch and commits", () => {
     expect(formatRun(record)).toEqual([
       `ID       ${shortRunId(record.id)}  ${record.id}`,

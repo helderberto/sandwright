@@ -17,6 +17,15 @@ describe('parseWait', () => {
     });
   });
 
+  it('accepts a wait for an open pull request holding an area', () => {
+    expect(parseWait({ reason: 'pull', area: 'dashboard', pull: 1010 })).toEqual({
+      reason: 'pull',
+      area: 'dashboard',
+      pull: 1010,
+    });
+    expect(parseWait({ reason: 'pull', area: 'dashboard' })).toBeNull();
+  });
+
   it('refuses a wait missing its fields or with an unknown reason', () => {
     expect(parseWait({ reason: 'area', area: 'dashboard' })).toBeNull();
     expect(parseWait({ reason: 'parallel' })).toBeNull();

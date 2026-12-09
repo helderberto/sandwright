@@ -10,12 +10,15 @@ export const parseWait = (value: unknown): RunWait | null => {
   if (!isObject(value)) {
     return null;
   }
-  const { reason, limit, area, holder } = value;
+  const { reason, limit, area, holder, pull } = value;
   if ((reason === WAIT_REASON.parallel || reason === WAIT_REASON.machine) && isNumber(limit)) {
     return { reason, limit };
   }
   if (reason === WAIT_REASON.area && typeof area === 'string' && isNumber(holder)) {
     return { reason, area, holder };
+  }
+  if (reason === WAIT_REASON.pull && typeof area === 'string' && isNumber(pull)) {
+    return { reason, area, pull };
   }
   return null;
 };

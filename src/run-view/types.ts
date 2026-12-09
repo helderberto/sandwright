@@ -78,7 +78,14 @@ export interface AreaWait {
   readonly holder: number;
 }
 
-export type RunWait = LimitWait | AreaWait;
+// An open sandwright pull request has the area, so this run waits for it to merge or close.
+export interface PullWait {
+  readonly reason: 'pull';
+  readonly area: string;
+  readonly pull: number;
+}
+
+export type RunWait = LimitWait | AreaWait | PullWait;
 
 export type PassReason = 'first' | 'check-failed' | 'review-changes' | 'continue' | 'handoff';
 
@@ -175,6 +182,8 @@ export interface RunRecord {
   // Served by the dashboard, not stored: where the run stands among the runs of its task.
   readonly triage: RunTriage;
   readonly deviceActions?: readonly DeviceAction[];
+  // Served by the dashboard, not stored: blocked issues waiting on this run, worded for a person.
+  readonly stops?: readonly string[];
 }
 
 export interface MachineWatch {

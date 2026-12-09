@@ -126,11 +126,12 @@ export const RUN_PHASE = {
 } as const;
 
 // Why a queued run waits: its batch's --parallel, the machine-wide maxAgents cap,
-// or an area another run in its batch holds.
+// an area another run in its batch holds, or an area an open sandwright pull request holds.
 export const WAIT_REASON = {
   parallel: 'parallel',
   machine: 'machine',
   area: 'area',
+  pull: 'pull',
 } as const;
 
 // The project's own config. It names the checks, so a change to it is a change to the checks.
