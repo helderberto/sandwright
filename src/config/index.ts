@@ -1,5 +1,6 @@
 export {
   BRIEFS_DIR,
+  DASHBOARD_THEMES,
   PROJECT_DIR,
   PROJECT_ENV_FILE,
   PROJECT_FILE,
@@ -17,6 +18,7 @@ export type { CheckLimits } from './resolve-check-limits.ts';
 export { resolvePlan } from './resolve-plan.ts';
 export { sandboxFor } from './sandbox-for.ts';
 export type {
+  DashboardConfig,
   LoadedConfig,
   MachineConfig,
   ProjectConfig,
