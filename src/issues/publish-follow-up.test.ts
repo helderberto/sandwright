@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import { checklistSection, publishFollowUp } from './publish-follow-up.ts';
 
@@ -29,6 +30,7 @@ describe('publishFollowUp', () => {
         pr: PR,
         criteria: ['Run it on a Mac'],
         secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
       },
     });
 

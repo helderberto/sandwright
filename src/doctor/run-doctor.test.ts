@@ -1,3 +1,4 @@
+import { projectConfig } from '#/test-support';
 import { runDoctor } from './run-doctor.ts';
 import type { DoctorDeps, DoctorExec, DoctorFacts, ExecResult } from './types.ts';
 
@@ -12,20 +13,7 @@ const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
   readEnvFile: () => ({ CLAUDE_CODE_OAUTH_TOKEN: 'token' }),
   readEngines: async () => '>=24.14',
   loadMachineConfig: async () => ({ defaults: {} }),
-  loadProjectConfig: async () => ({
-    setup: [],
-    beforeRun: [],
-    afterRun: [],
-    checks: ['npm run test'],
-    copyToWorktree: [],
-    env: {},
-    defaults: {},
-    triage: { trustedAuthors: [] },
-    failFirst: true,
-    testFiles: [],
-    testCommand: null,
-    notes: 'issue-and-pr',
-  }),
+  loadProjectConfig: async () => projectConfig({ checks: ['npm run test'] }),
   checkCopyPaths: async () => {},
   findBriefs: async () => ['/home/me/app/.sandwright/briefs/a.md'],
   countLeftoverWorktrees: async () => 0,
@@ -79,7 +67,7 @@ describe('runDoctor', () => {
       'copy-paths:ok',
       'checks:ok',
       'briefs:ok',
-      'priority-labels:ok',
+      'labels:ok',
       'gh:ok',
       'state-dirs:ok',
       'dashboard:ok',
@@ -172,7 +160,7 @@ describe('runDoctor', () => {
 
     expect(results.map(({ id }) => id)).not.toContain('project');
     expect(results.map(({ id }) => id)).not.toContain('leftover-worktrees');
-    expect(results.map(({ id }) => id)).not.toContain('priority-labels');
+    expect(results.map(({ id }) => id)).not.toContain('labels');
   });
 
   it("honors the machine config's sandbox choice", async () => {

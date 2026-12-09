@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { ExecError } from '#/exec';
 import { publishReports } from './publish-reports.ts';
 
@@ -24,6 +25,7 @@ describe('publishReports', () => {
       ],
       tools: { gh, git },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: true,
     });
 
@@ -55,6 +57,7 @@ describe('publishReports', () => {
       ],
       tools: { gh, git: vi.fn(async () => '') },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: false,
     });
 
@@ -78,6 +81,7 @@ describe('publishReports', () => {
       reports: [{ job: job(sort), outcome: { commits: 2, completed: true } }],
       tools: { gh, git },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: true,
     });
 
@@ -107,6 +111,7 @@ describe('publishReports', () => {
       ],
       tools: { gh, git },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: false,
     });
 
@@ -128,6 +133,7 @@ describe('publishReports', () => {
       reports: [{ job: job(sort), outcome: { commits: 2, completed: true } }],
       tools: { gh: vi.fn(), git },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: false,
     });
 
@@ -150,6 +156,7 @@ describe('publishReports', () => {
       ],
       tools: { gh, git },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: true,
     });
 
@@ -191,6 +198,7 @@ describe('publishReports', () => {
       ],
       tools: { gh: vi.fn(), git },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: true,
     });
 

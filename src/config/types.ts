@@ -1,5 +1,12 @@
+import type { LabelNames } from '#/labels';
 import type { NotesMode } from '#/notes';
 import type { RemoteConfig, RunDefaults } from '#/shared';
+import type { DASHBOARD_THEMES } from './constants.ts';
+
+export interface DashboardConfig {
+  // The palette for devices that haven't chosen one. Unset means workshop.
+  readonly theme?: (typeof DASHBOARD_THEMES)[number];
+}
 
 export interface MachineConfig {
   readonly skillsDir?: string;
@@ -7,6 +14,7 @@ export interface MachineConfig {
   readonly keepAwake?: boolean;
   // What the dashboard's header calls this machine, such as laptop or server. Unset means the hostname.
   readonly machineName?: string;
+  readonly dashboard?: DashboardConfig;
   // The most agents running at once across every batch on the machine. Unset means no cap.
   readonly maxAgents?: number;
   // The most runs executing their full checks at once across the machine. Unset means 1.
@@ -47,6 +55,8 @@ export interface ProjectConfig {
   readonly testCommand: string | null;
   // Where sandwright posts a run's notes: the issue and the pull request, the pull request only, or nowhere.
   readonly notes: NotesMode;
+  // The name each label role has in this repo.
+  readonly labels: LabelNames;
   // A run that touches one of these, with criteria only a person can check, opens its PR as a draft.
   readonly holdPaths?: readonly string[];
 }

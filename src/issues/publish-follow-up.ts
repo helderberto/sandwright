@@ -1,6 +1,6 @@
 import type { Exec } from '#/exec';
 import { createRedact, type IssueRef } from '#/shared';
-import { HITL_LABEL } from './constants.ts';
+import type { LabelNames } from '#/labels';
 
 // Criteria are agent text: masked, with no mention or markup GitHub would act on.
 const inert = ({ text, redact }: { text: string; redact: (text: string) => string }) =>
@@ -32,14 +32,15 @@ export const publishFollowUp = async ({
     pr: string;
     criteria: readonly string[];
     secrets: readonly string[];
+    labels: LabelNames;
   };
 }) => {
-  const { issue, pr, criteria, secrets } = run;
+  const { issue, pr, criteria, secrets, labels } = run;
   const url = await gh([
     'issue',
     'create',
     '--label',
-    HITL_LABEL,
+    labels.human,
     '--title',
     `Check by hand: ${issue.title} (#${issue.number})`,
     '--body',

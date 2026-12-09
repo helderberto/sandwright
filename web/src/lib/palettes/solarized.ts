@@ -45,7 +45,7 @@ export const SOLARIZED: Palette = {
     input: '#586e75',
     ring: '#4da0da',
     accent: '#0a4050',
-    'accent-foreground': '#93a1a1',
+    'accent-foreground': '#eee8d5',
     primary: '#4da0da',
     'primary-foreground': '#002b36',
     popover: '#073642',

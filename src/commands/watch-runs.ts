@@ -145,6 +145,7 @@ export const watchRuns = async ({
 }): Promise<readonly RunReport[]> => {
   const results = await watchIssues({
     gh: context.landing.tools.gh,
+    labels: watch.plan.labels,
     start: (pick) =>
       runIssue({ pick, watch, context }).catch((error: unknown) => {
         watch.warn(`Couldn't run #${pick.issue.number}: ${message(error)}`);
@@ -154,10 +155,9 @@ export const watchRuns = async ({
     catchUp: {
       head: () => readDefaultHead(context.landing.tools.git),
       stale: () => findStalePulls(context.landing.tools),
-      start: (pick) =>
-        runPull({ pick, watch, context }).catch(async (error: unknown) => {
-          watch.warn(`Couldn't catch up PR #${pick.stale.pull}: ${message(error)}`);
-          await restartAfterCatchUp({
+      start: async (pick) => {
+        const restart = () =>
+          restartAfterCatchUp({
             pick,
             context,
             warn: watch.warn,
@@ -169,8 +169,16 @@ export const watchRuns = async ({
                 context,
               }),
           });
+        const report = await runPull({ pick, watch, context }).catch(async (error: unknown) => {
+          watch.warn(`Couldn't catch up PR #${pick.stale.pull}: ${message(error)}`);
+          await restart();
           throw error;
-        }),
+        });
+        if (!succeeded(report)) {
+          await restart();
+        }
+        return report;
+      },
     },
     limit: watch.plan.parallel,
     pollMs: watch.pollMs,

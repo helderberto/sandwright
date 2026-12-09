@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import type { RunRecord } from '#/shared';
 import { runRecord } from '#/test-support';
@@ -42,6 +43,7 @@ const setup = ({ gh, mode = 'issue-and-pr' }: { gh: Exec; mode?: NotesMode }) =>
     mode,
     tools: { gh, git: vi.fn<Exec>(async () => 'abc1234 feat: login\n') },
     secrets: [],
+    labels: DEFAULT_LABEL_NAMES,
     warn,
   });
   return { save, warn, notes, saved: notes.track({ save, pullOf: () => null }) };
@@ -187,6 +189,7 @@ describe('createNotes: the pull request', () => {
       mode: 'issue-and-pr',
       tools: { gh, git: vi.fn<Exec>() },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       warn: vi.fn(),
     });
     const saved = notes.track({ save, pullOf: () => PR });

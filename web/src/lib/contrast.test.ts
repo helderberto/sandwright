@@ -67,3 +67,67 @@ describe('High contrast', () => {
     expect(contrastRatio(tokens.foreground, tokens.surface)).toBeGreaterThanOrEqual(7);
   });
 });
+
+describe.each(MODES)('$name controls', ({ tokens }) => {
+  it.each([
+    ['muted text on the background', tokens['muted-foreground'], tokens.background],
+    ['muted text on the surface', tokens['muted-foreground'], tokens.surface],
+    ['muted text on muted', tokens['muted-foreground'], tokens.muted],
+    ['text on accent', tokens['accent-foreground'], tokens.accent],
+    ['primary button text', tokens['primary-foreground'], tokens.primary],
+    ['destructive text on the surface', tokens.destructive, tokens.surface],
+    ['popover text', tokens['popover-foreground'], tokens.popover],
+    ['header text', tokens['shell-foreground'], tokens.shell],
+    ['header muted text', tokens['shell-muted'], tokens.shell],
+  ])('keeps %s at 4.5:1', (_name, foreground, background) => {
+    expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps the focus ring at 3:1 on the background', () => {
+    expect(contrastRatio(tokens.ring, tokens.background)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('High contrast controls', () => {
+  it.each(HIGH_CONTRAST_MODES)('keeps $name text and control colours at 7:1', ({ tokens }) => {
+    const pairs = [
+      [tokens['muted-foreground'], tokens.background],
+      [tokens['muted-foreground'], tokens.muted],
+      [tokens['accent-foreground'], tokens.accent],
+      [tokens['primary-foreground'], tokens.primary],
+      [tokens.destructive, tokens.surface],
+      [tokens['shell-foreground'], tokens.shell],
+      [tokens['shell-muted'], tokens.shell],
+      ...STATUSES.map((status) => [tokens[`status-${status}`], tokens.surface]),
+    ] as const;
+    pairs.forEach(([foreground, background]) => {
+      expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(7);
+    });
+  });
+});
+
+const hue = (hex: string): number => {
+  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  const max = Math.max(r, g, b);
+  const delta = max - Math.min(r, g, b);
+  if (delta === 0) {
+    return 0;
+  }
+  const sector =
+    max === r ? ((g - b) / delta) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
+  return (sector * 60 + 360) % 360;
+};
+
+describe('accent colour', () => {
+  const OTHER_MODES = PALETTES.filter((palette) => palette.id !== 'dracula').flatMap((palette) => [
+    { name: `${palette.name} light`, tokens: palette.light },
+    { name: `${palette.name} dark`, tokens: palette.dark },
+  ]);
+
+  it.each(OTHER_MODES)('is not violet in $name', ({ tokens }) => {
+    [tokens.primary, tokens.ring].forEach((accent) => {
+      const degrees = hue(accent);
+      expect(degrees < 255 || degrees > 290).toBe(true);
+    });
+  });
+});

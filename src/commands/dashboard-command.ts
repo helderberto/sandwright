@@ -1,7 +1,7 @@
 import { hostname, networkInterfaces } from 'node:os';
 import { readBatchQueues } from '#/batch-queue';
 import { readBatches } from '#/batches';
-import { loadMachineConfig } from '#/config';
+import { loadMachineConfig, loadProjectConfig } from '#/config';
 import {
   dashboardUrls,
   DIST_DIR,
@@ -30,6 +30,7 @@ const readMachine = async () => {
   const config = await loadMachineConfig(MACHINE_PATHS.configFile).catch(() => null);
   return machineState({
     machineName: config?.machineName ?? hostname(),
+    theme: config?.dashboard?.theme,
     maxAgents: config?.maxAgents ?? null,
     defaults: config?.defaults ?? {},
     batches: await readBatches(MACHINE_PATHS.batchesDir),
@@ -131,11 +132,12 @@ export const dashboardCommand = async (argv: string[]) => {
     installedVersion: () => packageVersion(),
     readSecrets: machineSecrets,
     readMachine,
-    publishRun: (record) =>
+    publishRun: async (record) =>
       publishApproved(record, {
         gh: createExec({ bin: 'gh', cwd: record.repo }),
         git: createHostGit(record.repo),
         secrets: machineSecrets([record.repo]),
+        labels: (await loadProjectConfig(record.repo)).labels,
       }),
   });
   if (remoteSetup !== null) {

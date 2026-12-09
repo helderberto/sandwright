@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import { publishRun } from './publish-run.ts';
 
@@ -19,6 +20,7 @@ describe('publishRun', () => {
         branch: 'sandwright/670-sort-s1',
         issue: { number: 670, title: 'Sort' },
         secrets: ['tok-123456789'],
+        labels: DEFAULT_LABEL_NAMES,
         draft: true,
         reviews: [],
       },
@@ -45,6 +47,7 @@ describe('publishRun', () => {
         branch: 'b',
         issue: { number: 1, title: 'T' },
         secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
         draft: false,
         reviews: [],
       },
@@ -71,6 +74,7 @@ describe('publishRun', () => {
         branch: 'b',
         issue: { number: 1, title: 'T' },
         secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
         draft: false,
         reviews: [
           { verdict: 'changes', findings: [{ file: 'a.ts', line: 2, problem: 'Off by one' }] },
@@ -95,6 +99,7 @@ describe('publishRun', () => {
         branch: 'b',
         issue: { number: 1, title: 'T' },
         secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
         draft: false,
         reviews: [],
         failFirst: { failed: 3, total: 4 },
@@ -115,6 +120,7 @@ describe('publishRun', () => {
         branch: 'b',
         issue: { number: 1, title: 'T' },
         secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
         draft: false,
         reviews: [],
         flaky: [
@@ -145,6 +151,7 @@ describe('publishRun', () => {
             branch: 'sandwright/670-sort-s1',
             issue: { number: 670, title: 'Sort' },
             secrets: ['tok-123456789'],
+            labels: DEFAULT_LABEL_NAMES,
             draft: true,
             reviews: [],
           },
@@ -173,6 +180,7 @@ describe('publishRun', () => {
         branch: 'sandwright/670-sort-s1',
         issue: { number: 670, title: 'Sort' },
         secrets: ['tok-123456789'],
+        labels: DEFAULT_LABEL_NAMES,
         draft: true,
         reviews: [],
       },
@@ -199,6 +207,7 @@ describe('publishRun', () => {
           branch: 'b',
           issue: { number: 1, title: 'T' },
           secrets: [],
+          labels: DEFAULT_LABEL_NAMES,
           draft: true,
           reviews: [],
         },

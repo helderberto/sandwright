@@ -53,6 +53,7 @@ describe('machineState', () => {
     expect(
       machineState({
         machineName: 'laptop',
+        theme: 'dracula',
         maxAgents: 4,
         defaults,
         batches: [watch()],
@@ -63,6 +64,7 @@ describe('machineState', () => {
       }),
     ).toEqual({
       machineName: 'laptop',
+      theme: 'dracula',
       maxAgents: 4,
       defaults,
       watches: [

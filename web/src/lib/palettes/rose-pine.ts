@@ -43,7 +43,7 @@ export const ROSE_PINE: Palette = {
     'muted-foreground': '#908caa',
     border: '#26233a',
     input: '#403d52',
-    ring: '#c4a7e7',
+    ring: '#9ccfd8',
     accent: '#26233a',
     'accent-foreground': '#e0def4',
     primary: '#ebbcba',

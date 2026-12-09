@@ -1,5 +1,6 @@
 import { appendFile } from 'node:fs/promises';
 import type { Exec } from '#/exec';
+import type { LabelNames } from '#/labels';
 import type { Runner } from '#/shared';
 import { reviewOnPull } from './review-on-pull.ts';
 
@@ -9,11 +10,13 @@ export const withPullReview =
     runner,
     tools,
     secrets,
+    labels,
     merge,
   }: {
     runner: Runner;
     tools: { gh: Exec; git: Exec };
     secrets: readonly string[];
+    labels: LabelNames;
     merge: boolean;
   }): Runner =>
   (job, context) =>
@@ -27,6 +30,7 @@ export const withPullReview =
               job,
               tools,
               secrets,
+              labels,
               merge,
               log: (text) => void appendFile(job.logPath, text).catch(() => {}),
             }),

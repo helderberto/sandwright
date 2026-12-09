@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import type { Job, PostedReview, Review } from '#/shared';
 import { reviewOnPull } from './review-on-pull.ts';
@@ -57,7 +58,14 @@ const ghCalls = (gh: ReturnType<typeof setup>['gh']) => gh.mock.calls.map(([a]) 
 describe('reviewOnPull', () => {
   it('opens a draft pull request on the first round, and posts the review on it', async () => {
     const { git, gh, log } = setup();
-    const post = reviewOnPull({ job: job(), tools: { gh, git }, secrets: [], merge: true, log });
+    const post = reviewOnPull({
+      job: job(),
+      tools: { gh, git },
+      secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
+      merge: true,
+      log,
+    });
 
     const posted = await post({ review: CHANGES, replies: [], previous: null });
 
@@ -69,7 +77,14 @@ describe('reviewOnPull', () => {
 
   it('pushes to the same pull request on a later round, and answers the comments first', async () => {
     const { git, gh, log } = setup();
-    const post = reviewOnPull({ job: job(), tools: { gh, git }, secrets: [], merge: true, log });
+    const post = reviewOnPull({
+      job: job(),
+      tools: { gh, git },
+      secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
+      merge: true,
+      log,
+    });
 
     await post({
       review: CHANGES,
@@ -89,7 +104,14 @@ describe('reviewOnPull', () => {
 
   it('marks the pull request ready once approved', async () => {
     const { git, gh, log } = setup();
-    const post = reviewOnPull({ job: job(), tools: { gh, git }, secrets: [], merge: true, log });
+    const post = reviewOnPull({
+      job: job(),
+      tools: { gh, git },
+      secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
+      merge: true,
+      log,
+    });
 
     await post({ review: APPROVE, replies: [], previous: PREVIOUS });
 
@@ -98,7 +120,14 @@ describe('reviewOnPull', () => {
 
   it('leaves an approved pull request a draft with --no-merge', async () => {
     const { git, gh, log } = setup();
-    const post = reviewOnPull({ job: job(), tools: { gh, git }, secrets: [], merge: false, log });
+    const post = reviewOnPull({
+      job: job(),
+      tools: { gh, git },
+      secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
+      merge: false,
+      log,
+    });
 
     await post({ review: APPROVE, replies: [], previous: PREVIOUS });
 
@@ -111,6 +140,7 @@ describe('reviewOnPull', () => {
       job: job({ pull: PULL }),
       tools: { gh, git },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: true,
       log,
     });
@@ -124,7 +154,14 @@ describe('reviewOnPull', () => {
 
   it('keeps the in-sandbox review, and logs why, when the push fails', async () => {
     const { git, gh, log } = setup({ pushFails: true });
-    const post = reviewOnPull({ job: job(), tools: { gh, git }, secrets: [], merge: true, log });
+    const post = reviewOnPull({
+      job: job(),
+      tools: { gh, git },
+      secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
+      merge: true,
+      log,
+    });
 
     expect(await post({ review: CHANGES, replies: [], previous: null })).toBeNull();
     expect(log).toHaveBeenCalledWith(expect.stringContaining('git push failed: rejected'));
@@ -133,7 +170,14 @@ describe('reviewOnPull', () => {
 
   it('keeps the in-sandbox review when the branch changes a guarded path', async () => {
     const { git, gh, log } = setup({ guarded: '.github/workflows/ci.yml\n' });
-    const post = reviewOnPull({ job: job(), tools: { gh, git }, secrets: [], merge: true, log });
+    const post = reviewOnPull({
+      job: job(),
+      tools: { gh, git },
+      secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
+      merge: true,
+      log,
+    });
 
     expect(await post({ review: CHANGES, replies: [], previous: null })).toBeNull();
     expect(git).not.toHaveBeenCalledWith(['push', 'origin', BRANCH]);
@@ -148,7 +192,14 @@ describe('reviewOnPull', () => {
       }
       return args[1] === 'create' ? `${URL}\n` : '{"id":101}';
     });
-    const post = reviewOnPull({ job: job(), tools: { gh, git }, secrets: [], merge: true, log });
+    const post = reviewOnPull({
+      job: job(),
+      tools: { gh, git },
+      secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
+      merge: true,
+      log,
+    });
 
     const posted = await post({ review: APPROVE, replies: [], previous: PREVIOUS });
 

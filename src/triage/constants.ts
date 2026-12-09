@@ -1,5 +1,5 @@
-export const VERDICT = { ready: 'agent-ready', hitl: 'hitl', unclear: 'unclear' } as const;
-export const HITL_LABEL = 'hitl';
+// The verdict names are label roles, so a repo's own label names never reach the agent.
+export const VERDICT = { ready: 'ready', human: 'human', unclear: 'unclear' } as const;
 export const DECISION_TAG = 'triage-decision';
 export const TRIAGE_FIELDS = 'number,title,body,labels,author,comments';
 export const LIST_LIMIT = '300';

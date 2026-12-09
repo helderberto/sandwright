@@ -42,6 +42,7 @@ export const triageCommand = async (argv: string[]) => {
     },
     options: {
       trustedAuthors: config.project.triage.trustedAuthors,
+      labels: plan.labels,
       dryRun: args.dryRun,
       stamp: batchStamp(new Date()),
     },

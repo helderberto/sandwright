@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { agentNamed } from '#/agents';
 import { resolvePlan } from './resolve-plan.ts';
 
@@ -33,6 +34,7 @@ describe('resolvePlan, the agent', () => {
     testFiles: [],
     testCommand: null,
     notes: 'issue-and-pr' as const,
+    labels: DEFAULT_LABEL_NAMES,
   };
 
   it('is Claude Code unless told otherwise', () => {

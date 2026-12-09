@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setImmediate as tick } from 'node:timers/promises';
@@ -39,6 +40,7 @@ const plan = (repo: string): RunPlan => ({
   review: false,
   reviewModel: null,
   failFirst: null,
+  labels: DEFAULT_LABEL_NAMES,
   briefs: [],
   repo,
   setup: [],
@@ -72,13 +74,19 @@ const machine = ({ tempDir, runs }: { tempDir: string; runs: number }) => {
     signal: controller.signal,
     save: vi.fn(async () => {}),
     controlDir: join(tempDir, 'control'),
-    landing: { tools: { gh: ghWith(number), git: fakeExec({}) }, secrets: [], merge: false },
+    landing: {
+      tools: { gh: ghWith(number), git: fakeExec({}) },
+      secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
+      merge: false,
+    },
     slots: { dir: join(tempDir, 'slots'), max: 1, intervalMs: 5 },
     landed: vi.fn(),
     notes: createNotes({
       mode: 'off',
       tools: { gh: vi.fn(), git: vi.fn() },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       warn: vi.fn(),
     }),
     pause: { path: join(tempDir, 'pauses', 'claude.json') },

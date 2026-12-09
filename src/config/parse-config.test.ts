@@ -113,6 +113,25 @@ describe('parseMachineConfig', () => {
     });
   });
 
+  it('reads the dashboard theme', () => {
+    expect(parseMachineConfig({ dashboard: { theme: 'dracula' } })).toEqual({
+      dashboard: { theme: 'dracula' },
+      defaults: {},
+    });
+  });
+
+  it('rejects a dashboard theme it does not know', () => {
+    expect(() => parseMachineConfig({ dashboard: { theme: 'sepia' } })).toThrow(
+      'config.json: dashboard.theme must be one of workshop, graphite',
+    );
+  });
+
+  it('rejects an unknown dashboard key', () => {
+    expect(() => parseMachineConfig({ dashboard: { colour: 'red' } })).toThrow(
+      'config.json: unknown key "colour"',
+    );
+  });
+
   it('rejects an empty machine name', () => {
     expect(() => parseMachineConfig({ machineName: '' })).toThrow(
       'config.json: machineName must be a non-empty string',

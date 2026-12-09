@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { buildJob } from './build-job.ts';
 
 const plan = {
@@ -19,6 +20,7 @@ const plan = {
   env: {},
   sandbox: 'seatbelt',
   failFirst: null,
+  labels: DEFAULT_LABEL_NAMES,
 } as const;
 
 const paths = {

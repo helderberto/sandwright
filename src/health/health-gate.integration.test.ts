@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { join } from 'node:path';
 import type { Exec } from '#/exec';
 import { isProjectPaused, pauseProject, resumeProject } from '#/projects';
@@ -39,6 +40,7 @@ const setup = async ({ tempDir, errors }: { tempDir: string; errors: readonly st
     controlDir,
     runsDir,
     gh,
+    labels: DEFAULT_LABEL_NAMES,
     notify,
     warn: () => {},
     now: () => new Date('2026-12-05T11:00:00Z'),
@@ -69,6 +71,19 @@ describe('healthGate', () => {
     expect(args.join(' ')).toContain('run-3');
     expect(notify).toHaveBeenCalledTimes(1);
     expect(notify.mock.calls[0]?.[0]).toContain('#77');
+  });
+
+  it('counts catch-ups that fail again after a restart toward the streak', async ({ tempDir }) => {
+    const reason = "Couldn't catch up with main: conflicts in src/sort.ts";
+    const { gate, gh, controlDir } = await setup({
+      tempDir,
+      errors: [reason, reason, reason],
+    });
+
+    expect(await gate()).toBe(true);
+
+    expect(await isProjectPaused({ dir: controlDir, repo: REPO })).toBe(true);
+    expect(creations(gh)[0]?.[0].join(' ')).toContain("couldn't catch up with main");
   });
 
   it('leaves the project running when the causes differ', async ({ tempDir }) => {

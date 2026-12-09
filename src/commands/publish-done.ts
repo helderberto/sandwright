@@ -1,4 +1,5 @@
 import type { Exec } from '#/exec';
+import type { LabelNames } from '#/labels';
 import { publishedRecord, type SaveRecord } from '#/run-state';
 import type { PullRef, RunRecord } from '#/shared';
 import { publishReports } from './publish-reports.ts';
@@ -27,12 +28,14 @@ export const publishDone = async (
     gh,
     git,
     secrets,
+    labels,
     save,
     holdPaths,
   }: {
     gh: Exec;
     git: Exec;
     secrets: readonly string[];
+    labels: LabelNames;
     save: SaveRecord;
     holdPaths?: readonly string[];
   },
@@ -59,6 +62,7 @@ export const publishDone = async (
     ],
     tools: { gh, git },
     secrets,
+    labels,
     merge,
     ...(holdPaths === undefined ? {} : { holdPaths }),
   });

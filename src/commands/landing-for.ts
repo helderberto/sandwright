@@ -11,10 +11,11 @@ export const landingFor = ({
   tools: Landing['tools'];
   secrets: Readonly<Record<string, string>>;
   merge: boolean;
-  project: Pick<ProjectConfig, 'holdPaths'>;
+  project: Pick<ProjectConfig, 'holdPaths' | 'labels'>;
 }): Landing => ({
   tools,
   secrets: Object.values(secrets),
+  labels: project.labels,
   merge,
   holdPaths: project.holdPaths ?? [],
 });

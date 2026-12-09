@@ -31,6 +31,8 @@ export interface BatchQueue {
 export interface MachinePayload {
   // Absent from a server that doesn't name its machine.
   readonly machineName?: string;
+  // The palette devices that haven't chosen one start with, from dashboard.theme.
+  readonly theme?: string;
   readonly maxAgents: number | null;
   readonly defaults: Partial<RunDefaults>;
   readonly watches: readonly MachineWatch[];

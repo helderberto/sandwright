@@ -24,6 +24,7 @@ export const COMMAND = {
   statusline: 'statusline',
   completion: 'completion',
   queue: 'queue',
+  labels: 'labels',
 } as const;
 
 export const HELP_ARGS = ['--help', '-h', 'help'] as const;
@@ -34,23 +35,22 @@ Usage:
   sandwright init                  Create .sandwright/ (config and briefs folder) in the current repo
   sandwright run [brief.md...]     Run briefs. With none given, every .sandwright/briefs/*.md
   sandwright run --issues [n...]   Run GitHub issues: the numbers given (labelled or not, skipping
-                                   any with an open blocker), or every open agent-ready issue
+                                   any with an open blocker), or every open ready issue
                                    whose blockers are closed. An issue with an open pull request
                                    from a sandwright/ branch continues it
   sandwright run --pr <n...>       Continue these open pull requests, on their own branches
-  sandwright triage                An agent judges open unlabelled issues: agent-ready, hitl or
-                                   unclear. Labels only yours and trusted authors' (--dry-run,
-                                   --json)
+  sandwright triage                An agent judges open unlabelled issues: ready, human or unclear.
+                                   Labels only yours and trusted authors' (--dry-run, --json)
   sandwright run --issues --watch  Keep picking up ready issues until the budget runs out or Ctrl-C
   sandwright watch                 Watch every project in projects (config.json) in one process.
                                    add <path> / rm <path> edit the list, --list shows each state
   sandwright dashboard             Watch runs live in the browser (--lan: from your phone too)
+  sandwright labels                Create the GitHub labels sandwright uses, or update them (--dry-run)
   sandwright doctor                Check this machine, and the current repo, are ready to run
   sandwright clean                 Remove worktrees that stopped runs left behind (a plan, until --yes)
   sandwright mcp                   Let your coding agent read runs, logs and diffs (MCP, read-only)
   sandwright runs                  List recent runs with their ids, newest first (--json for scripts)
-  sandwright runs --next           Ready issues in the order they'll run (priority:high, then
-                                   unlabelled, then priority:low), and blocked ones (--json)
+  sandwright runs --next           Ready issues in run order, high priority first, and blocked ones (--json)
   sandwright runs <run-id>         Show one run, with any proposal it holds for you to apply (--json)
   sandwright status                What runs, what needs you, the queue, limits and the dashboard
                                    (--json for scripts, --watch: a live table of runs by batch)
@@ -215,7 +215,7 @@ export const MACHINE_PATHS = {
   pausesDir: join(home, '.local', 'state', 'sandwright', 'pauses'),
   // The Claude plan usage sandwright statusline last recorded.
   usageFile: join(home, '.local', 'state', 'sandwright', 'usage.json'),
-  // Each repo's agent-ready issues in run order, as a watch or sandwright runs --next last read them.
+  // Each repo's ready issues in run order, as a watch or sandwright runs --next last read them.
   queuesDir: join(home, '.local', 'state', 'sandwright', 'queues'),
   // Each repo's batches waiting their turn, one file per batch, and the lock its runner holds.
   batchQueueDir: join(home, '.local', 'state', 'sandwright', 'batch-queue'),
