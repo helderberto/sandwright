@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { publishReports } from './publish-reports.ts';
 
 const job = {
@@ -26,6 +27,7 @@ describe('publishReports, flaky tests', () => {
       ],
       tools: { gh, git: vi.fn(async () => '') },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: false,
     });
 

@@ -1,4 +1,5 @@
 import type { Exec } from '#/exec';
+import type { LabelNames } from '#/labels';
 import { mergePullRequest, publishFollowUp, publishRun, publishToPull } from '#/issues';
 import { mergeIntoHead, readBaseState } from '#/merge';
 import type { Job, MainCheck, RunRecord } from '#/shared';
@@ -19,6 +20,7 @@ export interface Landing<J extends LandingJob = LandingJob> {
     records?: () => Promise<readonly RunRecord[]>;
   };
   readonly secrets: readonly string[];
+  readonly labels: LabelNames;
   // Merge what finished: issue runs on GitHub, brief runs into the checked-out branch.
   readonly merge: boolean;
   // Brings a pull request's branch up to date with base, such as origin/main, before its merge.
@@ -100,7 +102,7 @@ const landOne = async <J extends LandingJob>({
   landing: Landing<J>;
   wasGreen: boolean;
 }) => {
-  const { tools, secrets, merge } = landing;
+  const { tools, secrets, labels, merge } = landing;
   const { branch, issue, pull } = report.job;
   if (!isFinished(report)) {
     return report;
@@ -147,6 +149,7 @@ const landOne = async <J extends LandingJob>({
                   branch,
                   issue,
                   secrets,
+                  labels,
                   draft: !merge,
                   reviews,
                   ...(failFirst && { failFirst }),
@@ -154,7 +157,7 @@ const landOne = async <J extends LandingJob>({
                   ...(forPerson && { held: needsYou }),
                 },
               })
-            : publishToPull({ tools, run: { pull, issue, secrets, reviews } }),
+            : publishToPull({ tools, run: { pull, issue, secrets, labels, reviews } }),
         );
   if (pr instanceof Error || forPerson) {
     return { ...report, pr };
@@ -163,7 +166,10 @@ const landOne = async <J extends LandingJob>({
     needsYou.length === 0
       ? {}
       : settle(
-          publishFollowUp({ gh: tools.gh, run: { issue, pr, criteria: needsYou, secrets } }),
+          publishFollowUp({
+            gh: tools.gh,
+            run: { issue, pr, criteria: needsYou, secrets, labels },
+          }),
         ).then((made) => ({ followUp: made }));
   if (!merge) {
     return { ...report, pr, ...(await followUp()) };

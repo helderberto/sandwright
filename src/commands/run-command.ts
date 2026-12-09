@@ -10,14 +10,13 @@ import { parseRunArgs } from '#/plan';
 import { queueSaver } from '#/queue';
 import { batchRunIdsSync, createSaveRecord, pruneRunRecords, readRunRecord } from '#/run-state';
 import { createSandcastleAsker, createSandcastleUpdater } from '#/runners';
-import { awakeFor } from './awake-for.ts';
+import { awakeSetup } from './awake-setup.ts';
 import { agentPause, enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
 import { batchSummary } from './batch-summary.ts';
 import { carriedJobs } from './earlier-for.ts';
 import { failedCount } from './failed-count.ts';
-import { hostTools, landingFor } from './host-tools.ts';
-import { mainGreenContext } from './main-green-context.ts';
+import { hostTools, landingFor, mainGreenContext } from './host-tools.ts';
 import { makeRunner } from './make-runner.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
@@ -51,7 +50,8 @@ export const runBatch = async ({
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
   const tools = hostTools(plan.repo);
-  const runner = makeRunner({ secrets, machine: config.machine, tools, merge: plan.merge });
+  const { labels } = plan;
+  const runner = makeRunner({ secrets, machine: config.machine, tools, labels, merge: plan.merge });
   const stamp = batchStamp(new Date());
   enterSandboxEnv(plan);
   const controller = new AbortController();
@@ -60,7 +60,12 @@ export const runBatch = async ({
     await triagePass({
       setup: { plan, paths, asker: createSandcastleAsker(secrets), signal: controller.signal },
       tools: { ...tools, log: console.log },
-      options: { trustedAuthors: config.project.triage.trustedAuthors, dryRun: false, stamp },
+      options: {
+        trustedAuthors: config.project.triage.trustedAuthors,
+        labels,
+        dryRun: false,
+        stamp,
+      },
     });
   }
   const named = await namedIssues({ gh: tools.gh, cli });
@@ -70,12 +75,12 @@ export const runBatch = async ({
     deps: {
       planJobs: (input) => planJobs({ ...input, plan, stamp, paths, ...tools }),
       findStale: () => findStalePulls(tools),
-      checkReplies: checkReplies(tools.gh),
+      checkReplies: checkReplies({ gh: tools.gh, labels }),
       warn: console.warn,
     },
   });
   if (!cli.watch && jobs.length === 0) {
-    console.log('No open agent-ready issues with every blocker closed.');
+    console.log('No open ready issues with every blocker closed.');
     return 0;
   }
   const { signal, runs } = budgetClock({ signal: controller.signal, budgetMs: plan.budgetMs });
@@ -139,7 +144,7 @@ export const runBatch = async ({
   for (const { job, record } of items) {
     console.log(`start  ${job.branch}  id: ${record.id}  log: ${job.logPath}`);
   }
-  const awake = awakeFor({ keepAwake: cli.keepAwake, machine: config.machine });
+  const awake = awakeSetup({ cli: cli.keepAwake, machine: config.machine.keepAwake });
   const context = {
     runner: catchingUp({ runner, stale }),
     updater: createSandcastleUpdater(secrets),
@@ -147,17 +152,12 @@ export const runBatch = async ({
     save,
     controlDir: MACHINE_PATHS.controlDir,
     landing: landingFor({ tools, secrets, merge: plan.merge, project: config.project }),
-    ...mainGreenContext({
-      plan,
-      tools,
-      secrets,
-      machine: config.machine,
-      signal: controller.signal,
-    }),
+    ...mainGreenContext({ plan, tools, secrets, config, signal: controller.signal }),
     slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
     landed: batch.landed,
     notes: createNotes({
       mode: config.project.notes,
+      labels,
       tools,
       secrets: Object.values(secrets),
       warn: console.warn,
@@ -184,8 +184,8 @@ export const runBatch = async ({
             warn: console.warn,
             onNextCheck: batch.nextCheck,
             onQueue: queueSaver({ dir: MACHINE_PATHS.queuesDir, repo: plan.repo }),
-            onCheck: checkReplies(tools.gh),
-            paused: projectHealth({ repo: plan.repo, gh: tools.gh }),
+            onCheck: checkReplies({ gh: tools.gh, labels }),
+            paused: projectHealth({ repo: plan.repo, gh: tools.gh, labels }),
           },
           context,
         })

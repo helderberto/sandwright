@@ -1,3 +1,4 @@
+import type { LabelNames } from '#/labels';
 import type { NotesMode } from '#/notes';
 import type { RunDefaults } from '#/shared';
 import type { DASHBOARD_THEMES } from './constants.ts';
@@ -52,6 +53,8 @@ export interface ProjectConfig {
   readonly testCommand: string | null;
   // Where sandwright posts a run's notes: the issue and the pull request, the pull request only, or nowhere.
   readonly notes: NotesMode;
+  // The name each label role has in this repo.
+  readonly labels: LabelNames;
   // A run that touches one of these, with criteria only a person can check, opens its PR as a draft.
   readonly holdPaths?: readonly string[];
 }

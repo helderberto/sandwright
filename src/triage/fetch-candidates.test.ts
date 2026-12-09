@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { COMMENT_MARKER } from './constants.ts';
 import { fetchCandidates } from './fetch-candidates.ts';
 
@@ -31,7 +32,7 @@ describe('fetchCandidates', () => {
       ]),
     );
 
-    const issues = await fetchCandidates(gh);
+    const issues = await fetchCandidates({ gh, labels: DEFAULT_LABEL_NAMES });
 
     expect(issues.map(({ number }) => number)).toEqual([3, 4, 9]);
     expect(issues[0]).toEqual({

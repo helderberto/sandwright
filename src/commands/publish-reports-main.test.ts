@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { ExecError } from '#/exec';
 import type { MainCheck } from '#/shared';
 import { publishReports } from './publish-reports.ts';
@@ -33,6 +34,7 @@ describe('publishReports, checking main after a merge', () => {
       tools: tools(),
       secrets: [],
       merge: true,
+      labels: DEFAULT_LABEL_NAMES,
       mainCheck,
     });
 
@@ -49,6 +51,7 @@ describe('publishReports, checking main after a merge', () => {
       tools: tools(),
       secrets: [],
       merge: true,
+      labels: DEFAULT_LABEL_NAMES,
       mainCheck,
     });
 
@@ -63,6 +66,7 @@ describe('publishReports, checking main after a merge', () => {
       tools: tools(),
       secrets: [],
       merge: true,
+      labels: DEFAULT_LABEL_NAMES,
       mainCheck,
     });
 
@@ -83,6 +87,7 @@ describe('publishReports, checking main after a merge', () => {
       tools: { ...tools(), git },
       secrets: [],
       merge: true,
+      labels: DEFAULT_LABEL_NAMES,
       mainCheck,
     });
 

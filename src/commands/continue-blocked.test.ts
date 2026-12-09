@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES, type LabelNames } from '#/labels';
 import { NOTE_CAP, type ActionResult, type StartedRun } from '#/actions';
 import type { Exec } from '#/exec';
 import { continueBlocked, type ReplyNote } from './continue-blocked.ts';
@@ -26,9 +27,11 @@ const fakeGitHub = (comments: readonly Comment[]) =>
 const setup = ({
   comments,
   issueOf = 7,
+  labels = DEFAULT_LABEL_NAMES,
 }: {
   comments: readonly Comment[];
   issueOf?: number | null;
+  labels?: LabelNames;
 }) => {
   const gh = fakeGitHub(comments);
   const resume = vi.fn<(reply: ReplyNote) => Promise<ActionResult<StartedRun>>>(async () => ({
@@ -39,7 +42,13 @@ const setup = ({
   }));
   const warn = vi.fn();
   const run = () =>
-    continueBlocked({ gh, runs: { issueOf: async () => issueOf, resume }, log: vi.fn(), warn });
+    continueBlocked({
+      gh,
+      labels,
+      runs: { issueOf: async () => issueOf, resume },
+      log: vi.fn(),
+      warn,
+    });
   return { gh, resume, warn, run };
 };
 
@@ -111,5 +120,18 @@ describe('continueBlocked', () => {
     await run();
 
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('gh: offline'));
+  });
+});
+
+describe('continueBlocked with a mapped waiting label', () => {
+  it('removes the mapped label', async () => {
+    const { gh, run } = setup({
+      comments: [ASKED, { login: 'ana', body: 'Use blue.' }],
+      labels: { ...DEFAULT_LABEL_NAMES, waiting: 'paused' },
+    });
+
+    await run();
+
+    expect(gh).toHaveBeenCalledWith(['issue', 'edit', '7', '--remove-label', 'paused']);
   });
 });

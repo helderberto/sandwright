@@ -1,6 +1,6 @@
 import type { Exec } from '#/exec';
-import { READY_LABEL } from '#/issues';
-import { COMMENT_MARKER, HITL_LABEL, LIST_LIMIT, SPEC_TITLE, TRIAGE_FIELDS } from './constants.ts';
+import type { LabelNames } from '#/labels';
+import { COMMENT_MARKER, LIST_LIMIT, SPEC_TITLE, TRIAGE_FIELDS } from './constants.ts';
 import type { Answer, TriageIssue } from './types.ts';
 
 interface RawIssue {
@@ -15,8 +15,8 @@ interface RawIssue {
   }[];
 }
 
-const isLabelled = (raw: RawIssue) =>
-  raw.labels.some(({ name }) => name === READY_LABEL || name === HITL_LABEL);
+const isLabelled = ({ raw, labels }: { raw: RawIssue; labels: LabelNames }) =>
+  raw.labels.some(({ name }) => name === labels.ready || name === labels.human);
 
 // Answered until someone comments after sandwright did.
 const isAnswered = (raw: RawIssue) => raw.comments.at(-1)?.body.startsWith(COMMENT_MARKER) ?? false;
@@ -29,15 +29,21 @@ const answersOf = (raw: RawIssue): readonly Answer[] =>
     .slice(raw.comments.findLastIndex(isSandwright) + 1)
     .map(({ body, author }) => ({ author: author.login, body }));
 
-const isCandidate = (raw: RawIssue) =>
-  !isLabelled(raw) && !SPEC_TITLE.test(raw.title) && !isAnswered(raw);
+const isCandidate = ({ raw, labels }: { raw: RawIssue; labels: LabelNames }) =>
+  !isLabelled({ raw, labels }) && !SPEC_TITLE.test(raw.title) && !isAnswered(raw);
 
-export const fetchCandidates = async (gh: Exec): Promise<readonly TriageIssue[]> => {
+export const fetchCandidates = async ({
+  gh,
+  labels,
+}: {
+  gh: Exec;
+  labels: LabelNames;
+}): Promise<readonly TriageIssue[]> => {
   const raws: readonly RawIssue[] = JSON.parse(
     await gh(['issue', 'list', '--state', 'open', '--limit', LIST_LIMIT, '--json', TRIAGE_FIELDS]),
   );
   return raws
-    .filter(isCandidate)
+    .filter((raw) => isCandidate({ raw, labels }))
     .map((raw) => ({
       number: raw.number,
       title: raw.title,

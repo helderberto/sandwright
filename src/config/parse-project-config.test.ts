@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { DEFAULT_TEST_FILES } from './constants.ts';
 import { parseProjectConfig } from './parse-project-config.ts';
 
@@ -15,6 +16,7 @@ describe('parseProjectConfig', () => {
     testFiles: DEFAULT_TEST_FILES,
     testCommand: null,
     notes: 'issue-and-pr',
+    labels: DEFAULT_LABEL_NAMES,
     holdPaths: [],
   };
 

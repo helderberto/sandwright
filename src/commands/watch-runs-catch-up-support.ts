@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { createNotes } from '#/notes';
 import { join } from 'node:path';
 import { ExecError, type Exec } from '#/exec';
@@ -76,6 +77,7 @@ const plan = (repo: string): RunPlan => ({
   review: false,
   reviewModel: null,
   failFirst: null,
+  labels: DEFAULT_LABEL_NAMES,
   briefs: [],
   repo,
   setup: [],
@@ -136,13 +138,14 @@ export const watchIn = ({
       signal: controller.signal,
       save,
       controlDir: join(tempDir, 'control'),
-      landing: { tools, secrets: [], merge: false },
+      landing: { tools, secrets: [], labels: DEFAULT_LABEL_NAMES, merge: false },
       slots,
       landed: vi.fn(),
       notes: createNotes({
         mode: 'off',
         tools: { gh: vi.fn(), git: vi.fn() },
         secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
         warn: vi.fn(),
       }),
       pause: { path: join(tempDir, 'pauses', 'claude.json') },

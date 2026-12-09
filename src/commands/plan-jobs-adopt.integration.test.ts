@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -25,6 +26,7 @@ const plan = {
   review: false,
   reviewModel: null,
   failFirst: null,
+  labels: DEFAULT_LABEL_NAMES,
   setup: [],
   beforeRun: [],
   afterRun: [],

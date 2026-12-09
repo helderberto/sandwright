@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import { watchIssues } from './watch-issues.ts';
 import type { Sleep } from './types.ts';
@@ -29,6 +30,7 @@ const watch = ({
     }
   });
   const done = watchIssues({
+    labels: DEFAULT_LABEL_NAMES,
     gh: vi.fn<Exec>(async () => READY),
     start,
     succeeded: () => true,

@@ -1,3 +1,4 @@
+import type { LabelNames } from '#/labels';
 import type { StalePull } from '#/catch-up';
 import type { Exec } from '#/exec';
 import { fetchPull } from '#/issues';
@@ -10,6 +11,7 @@ import { restartEarlier } from './restart-earlier.ts';
 
 export interface RestartDeps {
   readonly gh: Exec;
+  readonly labels: LabelNames;
   readonly records: () => Promise<readonly RunRecord[]>;
   // Runs the issue again on a new branch from the default branch.
   readonly runFresh: (input: {
@@ -44,7 +46,7 @@ export const restartStuck = async ({
   stale: StalePull;
   deps: RestartDeps;
 }): Promise<'kept' | 'restarted' | 'escalated'> => {
-  const { gh } = deps;
+  const { gh, labels } = deps;
   const [issue] = stale.issues;
   const pull = await fetchPull({ gh, number: stale.pull });
   const records = await deps.records();
@@ -53,7 +55,7 @@ export const restartStuck = async ({
   }
   const first = await earlierReason({ gh, issue });
   if (first !== null) {
-    await markHitl({ gh, issue, reasons: [first, stale.reason] });
+    await markHitl({ gh, issue, reasons: [first, stale.reason], labels });
     return 'escalated';
   }
   await closeStuckPull({ gh, number: stale.pull, reason: stale.reason });
@@ -72,6 +74,6 @@ export const restartStuck = async ({
   if (fresh.ok) {
     return 'restarted';
   }
-  await markHitl({ gh, issue, reasons: [stale.reason, fresh.reason] });
+  await markHitl({ gh, issue, reasons: [stale.reason, fresh.reason], labels });
   return 'escalated';
 };

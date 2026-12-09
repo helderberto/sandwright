@@ -112,6 +112,32 @@ Merges happen after the batch, one at a time. So issues blocked by others in the
 
 It doesn't start by itself: you run the command. To keep picking up issues as they become ready, use `--watch`. With `--triage`, a batch triages open issues once, before it reads the ready ones.
 
+### Labels
+
+sandwright reads and writes a fixed set of GitHub labels. `sandwright labels` creates the missing ones in the repo, and updates the colour and description of those that exist. It never deletes a label. `--dry-run` prints what it would do.
+
+| Role | Default name | Description, as GitHub shows it |
+| --- | --- | --- |
+| `ready` | `agent-ready` | Ready for an agent: sandwright picks it up and works on it alone |
+| `human` | `hitl` | Needs a person: a decision or a check an agent can't make |
+| `waiting` | `sandwright-blocked` | A run is waiting for your reply in the comments before it continues |
+| `priorityHigh` | `priority:high` | Runs before other ready issues |
+| `priorityLow` | `priority:low` | Runs after other ready issues |
+| `area` | `area:<name>` | Code area: issues with the same area never run at the same time |
+| `refactor` | `refactor` | Refactor: behaviour must not change, so tests stay as they are |
+| `flaky` | `flaky` | A test that fails sometimes without a code change; fix or quarantine it |
+| `health` | `factory-health` | sandwright paused this project after repeated failures; close to resume |
+
+`sandwright init` and `sandwright watch add <path>` offer to create them. The area label is a prefix: sandwright makes no `area:*` label, you add one per code area.
+
+A repo that already has its own labels maps each role to its name, with `labels` in `.sandwright/config.json`:
+
+```json
+{ "labels": { "ready": "ai", "human": "needs-person", "area": "scope/" } }
+```
+
+Every part of sandwright reads the role, never a fixed name: triage, the queue, the publish step, the blocked-run questions, flaky-test and health issues, and the dashboard link. `human` is the one label for "needs a person", for triage and for escalations alike. For `area`, the value is the prefix before the area's name. [Configuration](./configuration.md) lists the keys.
+
 ### Priority: which ready issues run first
 
 When more issues are ready than `--parallel` allows, two labels set the order:
@@ -124,7 +150,7 @@ When more issues are ready than `--parallel` allows, two labels set the order:
 
 The lower issue number breaks a tie. Blockers still come first: a `priority:high` issue with an open blocker waits like any other. A watch reads the labels again at each check, so relabelling an issue changes what it starts next.
 
-`sandwright doctor` warns when the repo lacks either label, and prints the `gh label create` command that adds them. `sandwright triage` may suggest a priority in what it prints, but never sets one: you add the label if you agree.
+`sandwright doctor` warns when the repo lacks a label, and prints `sandwright labels` as the fix. `sandwright triage` may suggest a priority in what it prints, but never sets one: you add the label if you agree.
 
 To see the order before a batch starts:
 
@@ -243,8 +269,8 @@ The agent only returns a decision. Labels and comments go out from your machine,
 
 | Decision | Your issue, or a trusted author's | Anyone else's |
 |---|---|---|
-| `agent-ready` | label `agent-ready` | a comment suggesting the label, with the reason |
-| `hitl` | label `hitl`, and a comment saying what a person must do | a comment suggesting the label, with the reason |
+| `ready` | the ready label | a comment suggesting the label, with the reason |
+| `human` | the human label, and a comment saying what a person must do | a comment suggesting the label, with the reason |
 | unclear | a comment with specific questions, such as what a vague criterion means. No `agent-ready` suggestion | the same |
 
 Only the repo owner's issues, and those by logins in [`triage.trustedAuthors`](./configuration.md#what-each-setting-does), get a label. An agent output sandwright can't read counts as unclear.

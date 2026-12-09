@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import type { Asker, RunPlan, SetupPaths } from '#/shared';
 import { triagePass } from './triage-pass.ts';
@@ -13,6 +14,7 @@ const plan: RunPlan = {
   review: false,
   reviewModel: null,
   failFirst: null,
+  labels: DEFAULT_LABEL_NAMES,
   briefs: [],
   repo: '/w/repo',
   setup: ['npm ci'],
@@ -39,14 +41,19 @@ describe('triagePass', () => {
     const gh = vi.fn<Exec>(async (args) => (args[0] === 'repo' ? 'me' : LIST));
     const git = vi.fn<Exec>(async () => '');
     const asker = vi.fn<Asker>(
-      async () => '<triage-decision>{"verdict":"agent-ready","reason":"Clear"}</triage-decision>',
+      async () => '<triage-decision>{"verdict":"ready","reason":"Clear"}</triage-decision>',
     );
     const log = vi.fn();
 
     const results = await triagePass({
       setup: { plan, paths, asker, signal: new AbortController().signal },
       tools: { gh, git, log },
-      options: { trustedAuthors: [], dryRun: true, stamp: '20261206-1950' },
+      options: {
+        trustedAuthors: [],
+        labels: DEFAULT_LABEL_NAMES,
+        dryRun: true,
+        stamp: '20261206-1950',
+      },
     });
 
     expect(results).toHaveLength(1);
@@ -60,6 +67,6 @@ describe('triagePass', () => {
       copyToWorktree: [],
     });
     expect(git).toHaveBeenCalledWith(['branch', '-D', 'sandwright/triage-20261206-1950']);
-    expect(log).toHaveBeenCalledWith('#4 Sort (by me): agent-ready, label agent-ready. Clear');
+    expect(log).toHaveBeenCalledWith('#4 Sort (by me): ready, label agent-ready. Clear');
   });
 });

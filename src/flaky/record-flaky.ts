@@ -1,4 +1,5 @@
 import type { Exec } from '#/exec';
+import type { LabelNames } from '#/labels';
 import type { FlakyTest } from '#/shared';
 import { SIGHTINGS_FOR_ISSUE } from './constants.ts';
 import { readFlaky, writeFlaky } from './flaky-file.ts';
@@ -9,6 +10,7 @@ interface Recording {
   readonly dir: string;
   readonly repo: string;
   readonly gh: Exec;
+  readonly labels: LabelNames;
   readonly run: {
     readonly id: string;
     readonly branch: string;
@@ -34,7 +36,7 @@ const sighted = ({
 
 // Counts the run's flaky tests in the project's list. The third sighting of a test opens one
 // issue with the evidence, and each later one comments on it. The count survives a failed gh call.
-export const recordFlaky = async ({ dir, repo, gh, run }: Recording) => {
+export const recordFlaky = async ({ dir, repo, gh, labels, run }: Recording) => {
   const start = await readFlaky({ dir, repo });
   const counted = run.flaky.reduce<FlakyList>((list, { file, how }) => {
     const entry = sighted({ list, file, sighting: { runId: run.id, branch: run.branch, how } });
@@ -56,7 +58,7 @@ export const recordFlaky = async ({ dir, repo, gh, run }: Recording) => {
     if (entry.sightings.length < SIGHTINGS_FOR_ISSUE) {
       return list;
     }
-    const issue = await openFlakyIssue({ gh, file, sightings: entry.sightings, repo });
+    const issue = await openFlakyIssue({ gh, file, sightings: entry.sightings, repo, labels });
     const opened = { ...list, [file]: { ...entry, issue } };
     await writeFlaky({ dir, repo, list: opened });
     return opened;

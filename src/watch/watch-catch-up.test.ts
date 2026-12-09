@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Mock } from 'vitest';
 import type { StalePull } from '#/catch-up';
 import type { Exec } from '#/exec';
@@ -70,6 +71,7 @@ const watch = (input: {
   const findStale = answering(input.stales);
   const start = vi.fn(input.startPull);
   const done = watchIssues({
+    labels: DEFAULT_LABEL_NAMES,
     gh: vi.fn<Exec>(async () => JSON.stringify(input.issues ?? [])),
     start: input.startIssue ?? (async () => 'issue'),
     succeeded: (result) => result !== 'failed',

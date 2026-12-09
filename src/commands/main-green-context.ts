@@ -2,8 +2,9 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { revertRun } from '#/actions';
-import type { MachineConfig } from '#/config';
+import type { MachineConfig, ProjectConfig } from '#/config';
 import { createExec, type Exec } from '#/exec';
+import type { LabelNames } from '#/labels';
 import { fetchQueue, mergePullRequest } from '#/issues';
 import { createSandcastlePreflight } from '#/runners';
 import { actionDeps } from './action-deps.ts';
@@ -27,9 +28,9 @@ const revertAndMerge = async ({ runId, repo }: { runId: string; repo: string }) 
 };
 
 // Issues another open issue waits for: their branches merge first.
-const blockingIssues = async (gh: Exec) => {
+const blockingIssues = async ({ gh, labels }: { gh: Exec; labels: LabelNames }) => {
   try {
-    const { blocked } = await fetchQueue({ gh });
+    const { blocked } = await fetchQueue({ gh, labels });
     return [...new Set(blocked.flatMap(({ blockers }) => blockers))];
   } catch {
     return [];
@@ -41,23 +42,23 @@ export const mainGreenContext = ({
   plan: { repo, merge },
   tools,
   secrets,
-  machine,
+  config,
   signal,
 }: {
   plan: { repo: string; merge: boolean };
   tools: { gh: Exec; git: Exec };
   secrets: Readonly<Record<string, string>>;
-  machine: MachineConfig;
+  config: { machine: MachineConfig; project: Pick<ProjectConfig, 'labels'> };
   signal: AbortSignal;
 }) =>
   merge
     ? {
-        blocking: () => blockingIssues(tools.gh),
+        blocking: () => blockingIssues({ gh: tools.gh, labels: config.project.labels }),
         mainGreen: mainGreenFor({
           checkMain: checkMain({
             preflight: createSandcastlePreflight(secrets),
             git: tools.git,
-            slots: checkGates({ machine }).checkSlots,
+            slots: checkGates({ machine: config.machine }).checkSlots,
             signal,
           }),
           revert: (runId) => revertAndMerge({ runId, repo }),

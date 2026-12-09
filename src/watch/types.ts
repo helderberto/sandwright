@@ -1,6 +1,7 @@
 import type { StalePull } from '#/catch-up';
 import type { Exec } from '#/exec';
 import type { Issue, ReadyQueue } from '#/issues';
+import type { LabelNames } from '#/labels';
 
 export interface PickedIssue {
   readonly issue: Issue;
@@ -44,6 +45,7 @@ export type Sleep = (input: { ms: number; signal: AbortSignal }) => Promise<void
 
 export interface WatchOptions<R> {
   readonly gh: Exec;
+  readonly labels: LabelNames;
   readonly start: (pick: PickedIssue) => Promise<R>;
   readonly succeeded: (result: R) => boolean;
   readonly limit: number;

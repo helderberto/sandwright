@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { it } from '#/test-support';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -29,6 +30,7 @@ describe('loadConfig', () => {
         testFiles: DEFAULT_TEST_FILES,
         testCommand: null,
         notes: 'issue-and-pr',
+        labels: DEFAULT_LABEL_NAMES,
         holdPaths: [],
       },
     });
@@ -51,6 +53,7 @@ describe('loadConfig', () => {
         testFiles: DEFAULT_TEST_FILES,
         testCommand: null,
         notes: 'issue-and-pr',
+        labels: DEFAULT_LABEL_NAMES,
         holdPaths: [],
       },
     });

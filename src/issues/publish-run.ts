@@ -1,4 +1,5 @@
 import type { Exec } from '#/exec';
+import type { LabelNames } from '#/labels';
 import { checkBranch } from '#/merge';
 import {
   failFirstLine,
@@ -7,7 +8,6 @@ import {
   type IssueRef,
   type Review,
 } from '#/shared';
-import { READY_LABEL } from './constants.ts';
 import { checklistSection } from './publish-follow-up.ts';
 import { reviewSection } from './review-section.ts';
 
@@ -40,6 +40,7 @@ export const publishRun = async ({
     branch: string;
     issue: IssueRef;
     secrets: readonly string[];
+    labels: LabelNames;
     draft: boolean;
     reviews: readonly Review[];
     failFirst?: FailFirstResult;
@@ -70,6 +71,6 @@ export const publishRun = async ({
       .concat('Built by sandwright.')
       .join('\n\n'),
   ]);
-  await tools.gh(['issue', 'edit', String(issue.number), '--remove-label', READY_LABEL]);
+  await tools.gh(['issue', 'edit', String(issue.number), '--remove-label', run.labels.ready]);
   return url.trim();
 };

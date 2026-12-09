@@ -1,4 +1,5 @@
 import type { Exec } from '#/exec';
+import type { LabelNames } from '#/labels';
 import { isProjectPaused, pauseProject, resumeProject } from '#/projects';
 import { readRunRecords } from '#/run-state';
 import { readHealth, writeHealth } from './health-file.ts';
@@ -10,6 +11,7 @@ interface HealthGate {
   readonly controlDir: string;
   readonly runsDir: string;
   readonly gh: Exec;
+  readonly labels: LabelNames;
   readonly notify: (message: string) => void;
   readonly warn: (message: string) => void;
   readonly now?: () => Date;
@@ -18,9 +20,9 @@ interface HealthGate {
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 // The watch's paused check. A project pauses itself when its last runs fail the same way,
-// with one factory-health issue. Closing the issue, or resuming the project, restarts the watch.
+// with one health-labelled issue. Closing the issue, or resuming the project, restarts the watch.
 export const healthGate = (gate: HealthGate) => {
-  const { repo, controlDir: dir, runsDir, gh } = gate;
+  const { repo, controlDir: dir, runsDir, gh, labels } = gate;
   const now = gate.now ?? (() => new Date());
 
   const restart = async () => {
@@ -49,7 +51,7 @@ export const healthGate = (gate: HealthGate) => {
     if (streak === null) {
       return false;
     }
-    const issue = await openHealthIssue({ gh, streak, repo });
+    const issue = await openHealthIssue({ gh, streak, repo, labels });
     await writeHealth({ dir, repo, state: { ...state, issue } });
     await pauseProject({ dir, repo, now: now() });
     gate.notify(`${repo} paused: runs failed the same way. See issue #${issue}`);

@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { planJobs } from './plan-jobs.ts';
 
 const plan = {
@@ -12,6 +13,7 @@ const plan = {
   review: false,
   reviewModel: null,
   failFirst: null,
+  labels: DEFAULT_LABEL_NAMES,
   setup: [],
   beforeRun: [],
   afterRun: [],

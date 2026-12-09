@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { publishReports } from './publish-reports.ts';
 
 const job = (issue: { number: number; title: string }) => ({
@@ -32,6 +33,7 @@ describe('publishReports, with main moving', () => {
       ],
       tools: { gh, git },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: true,
       update,
     });
@@ -57,6 +59,7 @@ describe('publishReports, with main moving', () => {
         git: vi.fn(async (args: readonly string[]) => (args[0] === 'rev-list' ? '0\n' : '')),
       },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: true,
       update,
     });
@@ -78,6 +81,7 @@ describe('publishReports, with main moving', () => {
         git: vi.fn(async (args: readonly string[]) => (args[0] === 'rev-list' ? '1\n' : '')),
       },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: true,
       update: vi.fn(async () => {
         throw reason;

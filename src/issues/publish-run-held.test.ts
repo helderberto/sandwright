@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import { publishRun } from './publish-run.ts';
 
@@ -11,6 +12,7 @@ describe('publishRun, held for a person', () => {
         branch: 'b',
         issue: { number: 1, title: 'T' },
         secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
         draft: false,
         reviews: [],
         held: ['Run it on a Mac'],

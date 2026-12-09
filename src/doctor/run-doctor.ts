@@ -12,7 +12,7 @@ import { checkLogin } from './check-login.ts';
 import { checkLoad } from './check-load.ts';
 import { checkMachineConfig, checkSkills, loadMachine } from './check-machine-config.ts';
 import { checkNode } from './check-node.ts';
-import { checkPriorityLabels } from './check-priority-labels.ts';
+import { checkLabels } from './check-labels.ts';
 import { checkProject } from './check-project.ts';
 import { checkSandbox } from './check-sandbox.ts';
 import { checkService } from './check-service.ts';
@@ -125,10 +125,10 @@ const specsFor = async ({
             run: () => checkLeftoverWorktrees({ ...deps, repo, runsDir: paths.runsDir }),
           },
           {
-            id: 'priority-labels',
-            label: 'Priority labels',
+            id: 'labels',
+            label: 'Labels',
             optional: true,
-            run: () => checkPriorityLabels({ ...deps, repo }),
+            run: () => checkLabels({ ...deps, repo }),
           },
         ]),
     { id: 'gh', label: 'gh', optional: true, run: () => checkGh(deps) },

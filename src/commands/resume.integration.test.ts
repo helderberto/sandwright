@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { createNotes } from '#/notes';
 import { join } from 'node:path';
 import { createActionDeps, type SpawnRunInput } from '#/actions';
@@ -102,13 +103,19 @@ const killedBatch = async (tempDir: string) => {
       signal: controller.signal,
       save,
       controlDir: dirs.controlDir,
-      landing: { tools: { gh: fakeExec({}), git: fakeExec({}) }, secrets: [], merge: false },
+      landing: {
+        tools: { gh: fakeExec({}), git: fakeExec({}) },
+        secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
+        merge: false,
+      },
       slots: { dir: dirs.slotsDir, max: null },
       landed: batch.landed,
       notes: createNotes({
         mode: 'off',
         tools: { gh: vi.fn(), git: vi.fn() },
         secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
         warn: vi.fn(),
       }),
       pause: { path: join(tempDir, 'pauses', 'claude.json') },

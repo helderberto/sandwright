@@ -8,6 +8,7 @@ export { discardCommand } from './discard-command.ts';
 export { revertCommand } from './revert-command.ts';
 export { doctorCommand } from './doctor-command.ts';
 export { initCommand } from './init-command.ts';
+export { labelsCommand } from './labels-command.ts';
 export { mcpCommand } from './mcp-command.ts';
 export { queueCommand } from './queue-command.ts';
 export { resolveCommand, unresolveCommand } from './resolve-command.ts';

@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import { watchIssues } from './watch-issues.ts';
 import type { PickedIssue } from './types.ts';
@@ -33,6 +34,7 @@ describe('watchIssues areas', () => {
     const controller = new AbortController();
 
     const done = watchIssues({
+      labels: DEFAULT_LABEL_NAMES,
       gh,
       start,
       succeeded: () => true,

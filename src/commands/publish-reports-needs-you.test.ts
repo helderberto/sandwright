@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { publishReports } from './publish-reports.ts';
 
 const sort = { number: 670, title: 'Sort' };
@@ -37,6 +38,7 @@ describe('publishReports, criteria only a person can check', () => {
       reports: [{ job, outcome }],
       tools: { gh, git },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: true,
       holdPaths: ['src/auth'],
     });
@@ -59,6 +61,7 @@ describe('publishReports, criteria only a person can check', () => {
       reports: [{ job, outcome }],
       tools: { gh, git },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: true,
       holdPaths: ['src/auth'],
     });
@@ -79,6 +82,7 @@ describe('publishReports, criteria only a person can check', () => {
       reports: [{ job, outcome: { commits: 1, completed: true } }],
       tools: { gh, git },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: true,
     });
 
@@ -98,6 +102,7 @@ describe('publishReports, criteria only a person can check', () => {
       reports: [{ job, outcome }],
       tools: { gh, git },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       merge: true,
     });
 
