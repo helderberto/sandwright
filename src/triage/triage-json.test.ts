@@ -1,7 +1,7 @@
 import { triageJson } from './triage-json.ts';
 
 const result = {
-  issue: { number: 7, title: 'Add search', body: 'A long body', author: 'me' },
+  issue: { number: 7, title: 'Add search', body: 'A long body', author: 'me', answers: [] },
   decision: { verdict: 'agent-ready' as const, reason: 'Clear scope', priority: 'high' as const },
   action: { label: 'agent-ready', comment: null },
 };

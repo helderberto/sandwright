@@ -46,3 +46,26 @@ describe('parseDecision', () => {
     expect(parseDecision(output)).toEqual({ verdict: 'unclear', reason: MALFORMED_REASON });
   });
 });
+
+describe('parseDecision criteria', () => {
+  const tagged = (json: unknown) => `<triage-decision>${JSON.stringify(json)}</triage-decision>`;
+
+  it('keeps proposed criteria, dropping anything that is not text', () => {
+    expect(
+      parseDecision(
+        tagged({
+          verdict: 'unclear',
+          reason: 'Answered',
+          criteria: ['Sorts', 3, '  ', 'Keeps focus'],
+        }),
+      ),
+    ).toEqual({ verdict: 'unclear', reason: 'Answered', criteria: ['Sorts', 'Keeps focus'] });
+  });
+
+  it('leaves criteria out when there are none', () => {
+    expect(parseDecision(tagged({ verdict: 'unclear', reason: 'Q', criteria: [] }))).toEqual({
+      verdict: 'unclear',
+      reason: 'Q',
+    });
+  });
+});
