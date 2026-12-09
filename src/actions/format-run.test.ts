@@ -1,8 +1,16 @@
 import { shortRunId } from '#/shared';
 import { runRecord } from '#/test-support';
-import { formatRun } from './format-run.ts';
+import { formatRun, overlapRows } from './format-run.ts';
 
 const record = runRecord({ status: 'done', commits: 2, error: null });
+
+describe('overlapRows', () => {
+  it('names each overlap, one row a line', () => {
+    expect(overlapRows(['src/b.ts also changed by #13'])).toEqual([
+      'Overlap  src/b.ts also changed by #13',
+    ]);
+  });
+});
 
 describe('formatRun', () => {
   it('shows the chains its stuck run stops', () => {

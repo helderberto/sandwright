@@ -12,6 +12,7 @@ import type { RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { BranchNode } from './branch-graph';
+import { Overlaps } from './overlaps';
 import { StuckChains } from './stuck-chains';
 import { CopyButton } from './copy-button';
 import { OriginLabel } from './origin-label';
@@ -144,6 +145,7 @@ export const RunRow = ({
           <RunProgress run={run} now={now} />
           <LandingNote landing={landing} className="mt-1" />
           <StuckChains run={run} />
+          <Overlaps run={run} />
           {run.status === 'paused' ? (
             <p className="mt-1 text-xs text-status-queued tabular-nums">{pausedText(run)}</p>
           ) : null}

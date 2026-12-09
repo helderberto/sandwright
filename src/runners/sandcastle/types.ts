@@ -7,6 +7,7 @@ import type {
   Review,
   ReviewFinding,
   RunNote,
+  RunOverlap,
   Usage,
 } from '#/shared';
 import type { CheckFailure } from './checks-prompt.ts';
@@ -84,6 +85,8 @@ export interface ChecksRun {
   readonly earlier?: Earlier;
   // The note sandwright continue gave, for the first pass only.
   readonly note?: RunNote;
+  // The runs that change the same files as this one right now, read before each next pass.
+  readonly overlaps?: () => Promise<readonly RunOverlap[]>;
 }
 
 // What one agent pass of the loop starts from: its prompt, what is left, and what the run holds so far.
