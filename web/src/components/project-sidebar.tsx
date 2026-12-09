@@ -10,6 +10,7 @@ import type { ViewState } from '@/lib/view-state';
 import { cn } from '@/lib/utils';
 
 import { AddProject } from './add-project';
+import { AccessRefusals } from './access-refusals';
 import { BatchQueues } from './batch-queues';
 import { timeZoneFor } from '@/lib/display';
 
@@ -154,6 +155,7 @@ export const ProjectSidebar = ({
               timeZone={timeZone}
             />
             <BatchQueues queues={machine.batchQueues} />
+            <AccessRefusals refusals={machine.refusals ?? []} />
           </div>
         )}
         <button

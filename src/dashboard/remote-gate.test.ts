@@ -26,13 +26,19 @@ describe('gateRemote', () => {
   });
 
   it('answers 401 with no verified identity', async () => {
-    await expect(gate({ login: null })).resolves.toEqual({ kind: 'refused', status: 401 });
+    await expect(gate({ login: null })).resolves.toEqual({
+      kind: 'refused',
+      status: 401,
+      reason: 'no identity',
+    });
   });
 
   it('answers 403 to an identity off the list', async () => {
     await expect(gate({ login: 'friend@example.com' })).resolves.toEqual({
       kind: 'refused',
       status: 403,
+      reason: 'identity off the list',
+      login: 'friend@example.com',
     });
   });
 
@@ -40,8 +46,13 @@ describe('gateRemote', () => {
     await expect(gate({ headers: { host: 'evil.example.net' } })).resolves.toEqual({
       kind: 'refused',
       status: 403,
+      reason: 'wrong host',
     });
-    await expect(gate({ headers: {} })).resolves.toEqual({ kind: 'refused', status: 403 });
+    await expect(gate({ headers: {} })).resolves.toEqual({
+      kind: 'refused',
+      status: 403,
+      reason: 'wrong host',
+    });
   });
 
   it('treats a plain localhost request on loopback as this machine', async () => {
@@ -58,23 +69,38 @@ describe('gateRemote', () => {
   ])('never takes a request with %s for this machine, whatever its Host', async (_, extra) => {
     await expect(
       gate({ login: null, headers: { host: 'localhost:4477', ...extra } }),
-    ).resolves.toEqual({ kind: 'refused', status: 403 });
+    ).resolves.toEqual({ kind: 'refused', status: 403, reason: 'wrong host' });
   });
 
   it('refuses a localhost request from another address', async () => {
     await expect(
       gate({ login: null, headers: { host: 'localhost:4477' }, remoteAddress: '192.168.1.5' }),
-    ).resolves.toEqual({ kind: 'refused', status: 403 });
+    ).resolves.toEqual({ kind: 'refused', status: 403, reason: 'wrong host' });
+  });
+
+  it('reads the allow list afresh, so a removed identity is refused at once', async () => {
+    const readAllow = async () => ['other@example.com'];
+
+    await expect(
+      gateRemote({
+        headers: { host: HOST },
+        method: 'GET',
+        remoteAddress: '127.0.0.1',
+        port: 4477,
+        remote: { ...remote('you@example.com'), readAllow },
+      }),
+    ).resolves.toMatchObject({ kind: 'refused', status: 403, reason: 'identity off the list' });
   });
 
   it('refuses a write whose Origin is not the tunnel name', async () => {
     await expect(gate({ method: 'POST', headers: { host: HOST } })).resolves.toEqual({
       kind: 'refused',
       status: 403,
+      reason: 'wrong origin',
     });
     await expect(
       gate({ method: 'POST', headers: { host: HOST, origin: 'https://evil.example.net' } }),
-    ).resolves.toEqual({ kind: 'refused', status: 403 });
+    ).resolves.toEqual({ kind: 'refused', status: 403, reason: 'wrong origin' });
     await expect(
       gate({ method: 'POST', headers: { host: HOST, origin: `https://${HOST}` } }),
     ).resolves.toMatchObject({ kind: 'remote' });

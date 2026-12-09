@@ -1,3 +1,4 @@
+import type { AccessEvent } from '#/access-log';
 import { parseDevicesArgs, parsePairArgs } from '#/dashboard';
 import {
   awaitPairing,
@@ -54,9 +55,12 @@ export const pairCommand = async ({
 export const devicesCommand = async ({
   argv,
   files,
+  record,
 }: {
   argv: readonly string[];
   files: DeviceFiles;
+  // Told of each revocation, for the access log.
+  record?: (event: AccessEvent) => void;
 }) => {
   const args = parseDevicesArgs(argv);
   if (args.action === 'revoke') {
@@ -65,6 +69,7 @@ export const devicesCommand = async ({
       console.error(found.error);
       return 1;
     }
+    record?.({ at: new Date().toISOString(), kind: 'revoked', device: found.device.name });
     console.log(`Revoked ${found.device.name} (${found.device.id}).`);
     return 0;
   }
