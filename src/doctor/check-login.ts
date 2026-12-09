@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { PROJECT_ENV_FILE } from '#/config';
 import type { Agent } from '#/agents';
 import { SHARED_MODE_BITS } from './constants.ts';
@@ -59,18 +60,39 @@ const sharedFiles = async ({
 
 const octal = (mode: number | null) => ((mode ?? 0) & 0o777).toString(8);
 
+const loginFileSources = async (input: LoginInput) => {
+  const found = await Promise.all(
+    input.agent.loginFiles.map(async (file) => {
+      const path = join(input.home, file.path);
+      return (await input.fileMode(path)) === null
+        ? []
+        : [`${file.name} from ${displayPath({ path, home: input.home })}`];
+    }),
+  );
+  return found.flat();
+};
+
+const missingFiles = (input: LoginInput) =>
+  input.agent.loginFiles.map(
+    ({ name, path }) =>
+      `, and no ${name} at ${displayPath({ path: join(input.home, path), home: input.home })}`,
+  );
+
 // Same precedence as a run, key by key: project file, machine file, shell. Never the value.
 export const checkLogin = async (input: LoginInput): Promise<CheckResult> => {
   const sources = sourcesOf(input);
-  const found = input.agent.loginKeys.flatMap((key) => {
-    const source = sources.find(({ env }) => Boolean(env[key]));
-    return source === undefined ? [] : [`${key} from ${source.name}`];
-  });
+  const found = [
+    ...(await loginFileSources(input)),
+    ...input.agent.loginKeys.flatMap((key) => {
+      const source = sources.find(({ env }) => Boolean(env[key]));
+      return source === undefined ? [] : [`${key} from ${source.name}`];
+    }),
+  ];
   if (found.length === 0) {
     return fail({
       id: ID,
       label: LABEL,
-      detail: `no ${input.agent.loginKeys.join(' or ')} in ${sources.map(({ name }) => name).join(', ')}`,
+      detail: `no ${input.agent.loginKeys.join(' or ')} in ${sources.map(({ name }) => name).join(', ')}${missingFiles(input).join('')}`,
       fix: input.agent.loginFix(displayPath({ path: input.machineEnvFile, home: input.home })),
     });
   }
