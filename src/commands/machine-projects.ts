@@ -1,6 +1,7 @@
 import { readBatches } from '#/batches';
 import { expandHome, loadMachineConfig, type MachineConfig } from '#/config';
 import { machineState } from '#/dashboard';
+import { readHealth } from '#/health';
 import { isProjectPaused, projectStatuses } from '#/projects';
 import { isProcessAlive } from '#/run-state';
 import { MACHINE_PATHS } from './constants.ts';
@@ -29,9 +30,17 @@ export const projectStatusesNow = async () => {
   const paused = await Promise.all(
     projects.map(({ repo }) => isProjectPaused({ dir: MACHINE_PATHS.controlDir, repo })),
   );
+  const heldRepos = projects.flatMap(({ repo }, i) => (paused[i] === true ? [repo] : []));
+  const issues = await Promise.all(
+    heldRepos.map(async (repo) => ({
+      repo,
+      issue: (await readHealth({ dir: MACHINE_PATHS.controlDir, repo })).issue,
+    })),
+  );
   return projectStatuses({
     projects,
     watches: await liveWatches(),
-    paused: projects.flatMap(({ repo }, i) => (paused[i] === true ? [repo] : [])),
+    paused: heldRepos,
+    issues: issues.flatMap(({ repo, issue }) => (issue === null ? [] : [{ repo, issue }])),
   });
 };
