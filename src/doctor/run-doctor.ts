@@ -4,6 +4,7 @@ import { checkClaude } from './check-claude.ts';
 import { checkDashboard } from './check-dashboard.ts';
 import { checkGh } from './check-gh.ts';
 import { checkLeftoverWorktrees } from './check-leftover-worktrees.ts';
+import { checkLinger } from './check-linger.ts';
 import { checkLogin } from './check-login.ts';
 import { checkMachineConfig, checkSkills, loadMachine } from './check-machine-config.ts';
 import { checkNode } from './check-node.ts';
@@ -117,8 +118,19 @@ const specsFor = async ({
       id: 'service',
       label: 'Login service',
       optional: true,
-      run: () => checkService({ ...deps, platform: facts.platform, home }),
+      run: () =>
+        checkService({ ...deps, platform: facts.platform, home, headless: facts.headless }),
     },
+    ...(facts.headless
+      ? [
+          {
+            id: 'linger',
+            label: 'Lingering',
+            optional: false,
+            run: () => checkLinger({ ...deps, user: facts.user }),
+          },
+        ]
+      : []),
     {
       id: 'plan-usage',
       label: 'Plan usage',

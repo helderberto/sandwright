@@ -1,8 +1,10 @@
+import { userInfo } from 'node:os';
 import { join } from 'node:path';
 import { SANDWRIGHT_BIN } from '#/actions';
 import { loadMachineConfig } from '#/config';
 import { createExec } from '#/exec';
 import { installService, parseServiceArgs, uninstallService } from '#/service';
+import { isHeadless } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
 
 export const serviceCommand = async (argv: string[]) => {
@@ -12,6 +14,8 @@ export const serviceCommand = async (argv: string[]) => {
     platform: process.platform,
     home: MACHINE_PATHS.home,
     uid: process.getuid?.() ?? null,
+    user: userInfo().username,
+    headless: isHeadless({ platform: process.platform, env: process.env }),
     launch: {
       node: process.execPath,
       bin: SANDWRIGHT_BIN,
@@ -23,6 +27,7 @@ export const serviceCommand = async (argv: string[]) => {
   const tools = {
     launchctl: createExec({ bin: 'launchctl', cwd: '/' }),
     systemctl: createExec({ bin: 'systemctl', cwd: '/' }),
+    loginctl: createExec({ bin: 'loginctl', cwd: '/' }),
   };
   console.log(
     await (action === 'install' ? installService(input, tools) : uninstallService(input, tools)),

@@ -38,6 +38,8 @@ const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
 const facts = (overrides: Partial<DoctorFacts> = {}): DoctorFacts => ({
   platform: 'linux',
   uid: 1000,
+  user: 'me',
+  headless: false,
   nodeVersion: '24.22.3',
   hostEnv: {},
   paths: {
@@ -110,6 +112,14 @@ describe('runDoctor', () => {
       'briefs',
       'leftover-worktrees',
     ]);
+  });
+
+  it('checks lingering only on a headless host', async () => {
+    const desktop = await runDoctor({ deps: deps(), facts: facts() });
+    const server = await runDoctor({ deps: deps(), facts: facts({ headless: true }) });
+
+    expect(desktop.map(({ id }) => id)).not.toContain('linger');
+    expect(server.map(({ id }) => id)).toContain('linger');
   });
 
   it('skips the project checks outside a repo', async () => {

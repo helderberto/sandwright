@@ -15,6 +15,7 @@ const launch = (home: string) => ({
 const tools = () => ({
   launchctl: vi.fn(async () => ''),
   systemctl: vi.fn(async () => ''),
+  loginctl: vi.fn(async () => ''),
 });
 
 describe('installService', () => {
@@ -22,7 +23,14 @@ describe('installService', () => {
     const fakes = tools();
 
     const message = await installService(
-      { platform: 'darwin', home: tempDir, uid: 501, launch: launch(tempDir) },
+      {
+        platform: 'darwin',
+        home: tempDir,
+        uid: 501,
+        user: 'me',
+        headless: false,
+        launch: launch(tempDir),
+      },
       fakes,
     );
 
@@ -38,7 +46,14 @@ describe('installService', () => {
     const fakes = tools();
 
     await installService(
-      { platform: 'linux', home: tempDir, uid: 1000, launch: launch(tempDir) },
+      {
+        platform: 'linux',
+        home: tempDir,
+        uid: 1000,
+        user: 'me',
+        headless: false,
+        launch: launch(tempDir),
+      },
       fakes,
     );
 
@@ -55,10 +70,92 @@ describe('installService', () => {
     ]);
   });
 
+  it('leaves lingering alone on a desktop Linux host', async ({ tempDir }) => {
+    const fakes = tools();
+
+    await installService(
+      {
+        platform: 'linux',
+        home: tempDir,
+        uid: 1000,
+        user: 'me',
+        headless: false,
+        launch: launch(tempDir),
+      },
+      fakes,
+    );
+
+    expect(fakes.loginctl).not.toHaveBeenCalled();
+  });
+
+  it('enables lingering on a headless Linux host, so the service outlives logins', async ({
+    tempDir,
+  }) => {
+    const fakes = tools();
+
+    const message = await installService(
+      {
+        platform: 'linux',
+        home: tempDir,
+        uid: 1000,
+        user: 'me',
+        headless: true,
+        launch: launch(tempDir),
+      },
+      fakes,
+    );
+
+    expect(fakes.loginctl).toHaveBeenCalledWith(['enable-linger', 'me']);
+    expect(message).toContain('Lingering is on');
+  });
+
+  it('prints the command when enabling lingering needs sudo', async ({ tempDir }) => {
+    const fakes = { ...tools(), loginctl: vi.fn(async () => Promise.reject(new Error('denied'))) };
+
+    const message = await installService(
+      {
+        platform: 'linux',
+        home: tempDir,
+        uid: 1000,
+        user: 'me',
+        headless: true,
+        launch: launch(tempDir),
+      },
+      fakes,
+    );
+
+    expect(message).toContain('sudo loginctl enable-linger me');
+  });
+
+  it('never touches lingering on macOS, headless or not', async ({ tempDir }) => {
+    const fakes = tools();
+
+    await installService(
+      {
+        platform: 'darwin',
+        home: tempDir,
+        uid: 501,
+        user: 'me',
+        headless: true,
+        launch: launch(tempDir),
+      },
+      fakes,
+    );
+
+    expect(fakes.loginctl).not.toHaveBeenCalled();
+  });
+
   it('refuses a platform with neither', async ({ tempDir }) => {
     await expect(
       installService(
-        { platform: 'win32', home: tempDir, uid: null, launch: launch(tempDir) },
+        {
+          platform: 'win32',
+          home: tempDir,
+          uid: null,
+          user: 'me',
+          headless: false,
+          launch: launch(tempDir),
+        },
         tools(),
       ),
     ).rejects.toThrow('macOS (launchd) or Linux (systemd)');
@@ -68,7 +165,14 @@ describe('installService', () => {
 describe('uninstallService', () => {
   it('unloads and removes the launchd agent', async ({ tempDir }) => {
     const fakes = tools();
-    const input = { platform: 'darwin' as const, home: tempDir, uid: 501, launch: launch(tempDir) };
+    const input = {
+      platform: 'darwin' as const,
+      home: tempDir,
+      uid: 501,
+      user: 'me',
+      headless: false,
+      launch: launch(tempDir),
+    };
     await installService(input, fakes);
 
     await uninstallService(input, fakes);
@@ -90,7 +194,14 @@ describe('uninstallService', () => {
         return '';
       }),
     };
-    const input = { platform: 'linux' as const, home: tempDir, uid: 1000, launch: launch(tempDir) };
+    const input = {
+      platform: 'linux' as const,
+      home: tempDir,
+      uid: 1000,
+      user: 'me',
+      headless: false,
+      launch: launch(tempDir),
+    };
     await installService(input, fakes);
 
     await uninstallService(input, fakes);
@@ -101,7 +212,14 @@ describe('uninstallService', () => {
   });
 
   it('says so when nothing is installed', async ({ tempDir }) => {
-    const input = { platform: 'darwin' as const, home: tempDir, uid: 501, launch: launch(tempDir) };
+    const input = {
+      platform: 'darwin' as const,
+      home: tempDir,
+      uid: 501,
+      user: 'me',
+      headless: false,
+      launch: launch(tempDir),
+    };
 
     expect(await uninstallService(input, tools())).toBe('No sandwright service is installed.');
   });
