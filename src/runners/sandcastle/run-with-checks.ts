@@ -111,10 +111,15 @@ export const runWithChecks = ({
       await end({ ended: PASS_END.outOfPasses });
       return { ...counted, completed: false };
     }
-    const checkFailure =
-      (await secretFound({ session, secrets: run.secrets })) ??
-      (await commandFailed({ session, checks: run.checks }));
-    const tests = checkFailure === null && run.failFirst === true ? await session.failFirst() : [];
+    const { checkFailure, tests } = await session.turn(async () => {
+      const found =
+        (await secretFound({ session, secrets: run.secrets })) ??
+        (await commandFailed({ session, checks: run.checks }));
+      return {
+        checkFailure: found,
+        tests: found === null && run.failFirst === true ? await session.failFirst() : [],
+      };
+    });
     const tested = failFirstResult(tests);
     const total = { ...counted, ...(tested === null ? {} : { failFirst: tested }) };
     const failure = checkFailure ?? notFailingFirst({ tests, result: tested });

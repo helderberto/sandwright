@@ -41,6 +41,7 @@ const facts = (overrides: Partial<DoctorFacts> = {}): DoctorFacts => ({
   user: 'me',
   headless: false,
   nodeVersion: '24.22.3',
+  cores: 8,
   hostEnv: {},
   paths: {
     home: '/home/me',
@@ -69,6 +70,7 @@ describe('runDoctor', () => {
       'claude:ok',
       'login:ok',
       'machine-config:ok',
+      'load:ok',
       'skills:ok',
       'project:ok',
       'project-config:ok',
@@ -82,6 +84,15 @@ describe('runDoctor', () => {
       'service:ok',
       'plan-usage:ok',
     ]);
+  });
+
+  it('warns when the agents times the workers exceed the cores', async () => {
+    const results = await runDoctor({
+      deps: deps({ loadMachineConfig: async () => ({ defaults: {}, maxAgents: 4 }) }),
+      facts: facts(),
+    });
+
+    expect(results.find(({ id }) => id === 'load')?.status).toBe('warn');
   });
 
   it('checks every state folder a run writes to, the control folder too', async () => {
@@ -105,7 +116,7 @@ describe('runDoctor', () => {
       facts: facts(),
     });
 
-    expect(results.map(({ id }) => id).slice(8, 13)).toEqual([
+    expect(results.map(({ id }) => id).slice(9, 14)).toEqual([
       'project-config',
       'copy-paths',
       'checks',

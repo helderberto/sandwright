@@ -112,6 +112,27 @@ describe('parseMachineConfig', () => {
     );
   });
 
+  it('reads the check limits', () => {
+    expect(parseMachineConfig({ maxChecks: 2, maxLoad: 4.5, checkWorkers: 3 })).toEqual({
+      maxChecks: 2,
+      maxLoad: 4.5,
+      checkWorkers: 3,
+      defaults: {},
+    });
+  });
+
+  it.each(['maxChecks', 'checkWorkers'])('rejects a %s that is not a whole number', (key) => {
+    expect(() => parseMachineConfig({ [key]: 1.5 })).toThrow(
+      `config.json: ${key} must be a whole number of 1 or more`,
+    );
+  });
+
+  it.each([0, -1, '2'])('rejects a maxLoad of %s', (maxLoad) => {
+    expect(() => parseMachineConfig({ maxLoad })).toThrow(
+      'config.json: maxLoad must be a number above 0',
+    );
+  });
+
   it('rejects unknown keys with the file name', () => {
     expect(() => parseMachineConfig({ paralel: 2 })).toThrow('config.json: unknown key "paralel"');
   });

@@ -12,6 +12,7 @@ import {
   type TrackPass,
   type TrackPassEnd,
   type TrackReview,
+  type TrackWait,
 } from '#/shared';
 import { ACTIVITY_SAVE_MS } from './constants.ts';
 import { endOpenPasses, startedPass, withEnd, withPasses } from './pass-record.ts';
@@ -117,6 +118,8 @@ export const trackRun = async (
   };
   const trackCheck: TrackCheck = (check) =>
     enter({ entry: { phase: RUN_PHASE.checking, detail: checkDetail(check) }, at: now() });
+  const trackWait: TrackWait = (why) =>
+    enter({ entry: { phase: RUN_PHASE.waiting, detail: why }, at: now() });
   const trackReview: TrackReview = async (work) => {
     await enter({ entry: { phase: RUN_PHASE.reviewing, detail: null }, at: now() });
     const review = await work();
@@ -150,7 +153,7 @@ export const trackRun = async (
     },
   };
   const outcome = await run(
-    { trackPass, trackPassEnd, trackCheck, trackReview, trackActivity },
+    { trackPass, trackPassEnd, trackCheck, trackWait, trackReview, trackActivity },
     pause,
   ).catch(toError);
   const finished = finishedRecord({

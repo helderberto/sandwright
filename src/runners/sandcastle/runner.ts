@@ -14,6 +14,7 @@ import { abortable } from './abortable.ts';
 import { checkedAgentOptions } from './checked-agent.ts';
 import { sessionSections } from './session-sections.ts';
 import { asPlanLimit } from './claude-plan-limit.ts';
+import { checkTurn, loadTurn, type Gates } from './gates.ts';
 import { fillPrompt } from './fill-prompt.ts';
 import { BLOCKED_SIGNAL, COMPLETE_SIGNAL } from './parse-blocked.ts';
 import { passFrom } from './pass-from.ts';
@@ -46,14 +47,16 @@ const runChecked = async ({
   agent,
   context,
   secrets,
+  gates,
 }: {
   job: Job;
   sandbox: Sandbox;
   agent: Agent;
   context: RunContext;
   secrets: Readonly<Record<string, string>>;
+  gates: Gates;
 }) => {
-  const { signal, trackPass } = context;
+  const { signal, trackPass, trackWait } = context;
   const task = await briefPrompt(job);
   const limit =
     job.contextLimit === undefined
@@ -73,7 +76,9 @@ const runChecked = async ({
     });
     return await runWithChecks({
       session: {
+        turn: checkTurn({ gates, holder: job.branch, signal, trackWait }),
         run: async ({ prompt, maxIterations }) => {
+          await loadTurn({ gates, signal, trackWait });
           const head = (await stdout(session.exec('git rev-parse HEAD'))).trim();
           const pass = await watchedPass({
             limit,
@@ -176,12 +181,14 @@ export const createRunner =
     sandbox,
     agent,
     secrets,
+    gates,
   }: {
     sandbox: Sandbox;
     agent: Agent;
     secrets: Readonly<Record<string, string>>;
+    gates: Gates;
   }): Runner =>
   (job, context) =>
-    runChecked({ job, sandbox, agent, context, secrets }).catch((error: unknown) => {
+    runChecked({ job, sandbox, agent, context, secrets, gates }).catch((error: unknown) => {
       throw asPlanLimit({ error, now: new Date() });
     });
