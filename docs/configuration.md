@@ -11,7 +11,7 @@ Each setting lives in one place, chosen by whose it is:
 | `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `copyToWorktree`, `env`, run `defaults` and `triage` |
 | `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch and your run `defaults` |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
-| `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex, and `GH_TOKEN` only for briefs that call `gh` themselves |
+| `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex (or its plan login, below), and `GH_TOKEN` only for briefs that call `gh` themselves |
 
 A CLI flag beats the project file, which beats the machine file, which beats the built-in default. Tokens work the same way, key by key: `.sandwright/.env`, then `~/.config/sandwright/env`, then your shell's environment.
 
@@ -75,9 +75,13 @@ Each run mounts it read-only and loads it with `--plugin-dir`. If the folder is 
 | Agent | Login | Gets |
 |---|---|---|
 | `claude-code` | `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or `ANTHROPIC_API_KEY` | Your [skills](#skills), the staged Claude home, and the repo's `AGENTS.md` |
-| `codex` | `OPENAI_API_KEY` | The repo's `AGENTS.md` only |
+| `codex` | your ChatGPT plan (`codex login`) or `OPENAI_API_KEY` | The repo's `AGENTS.md` only |
 
-Put the key in `.sandwright/.env` or `~/.config/sandwright/env`, like the Claude token. `sandwright doctor` checks the login of the agent your config chooses: which key it found and in which file, never the value. A login from `codex login` is not carried into the sandbox, so Codex needs the API key.
+Put a key in `.sandwright/.env` or `~/.config/sandwright/env`, like the Claude token.
+
+Codex also logs in with a ChatGPT plan. Run `codex login`, or `codex login --device-auth` on a host with no browser. A run copies `~/.codex/auth.json` into its sandbox home, only that file, and the rest of your home stays hidden. With no browser, you can instead run `codex login` on another machine and copy its `auth.json` over. If Codex keeps credentials in your OS keyring, set `cli_auth_credentials_store = "file"` in `~/.codex/config.toml` and log in again, so the file exists.
+
+`sandwright doctor` checks the login of the agent your config chooses: the plan file or the key it found, and in which file, never the value. It also checks that `codex` is installed, and gives `npm install -g @openai/codex` when it isn't. Codex runs show their current step and context size, and no cost, since Codex reports tokens only. With no `model`, Codex runs the model in its own config.
 
 The [reviewer](./check-and-merge.md#review) runs on Claude, so a run with any other agent skips the review unless you pass `--review`. The dashboard, the run summary and the run record show which agent ran.
 

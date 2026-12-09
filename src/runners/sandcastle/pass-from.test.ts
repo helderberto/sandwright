@@ -21,6 +21,12 @@ describe('passFrom', () => {
     });
   });
 
+  it('carries the author replies the agent printed', () => {
+    expect(passFrom(result(COMPLETE_SIGNAL, '<replies>1: fixed</replies>')).replies).toEqual([
+      { finding: 1, fixed: true, text: '' },
+    ]);
+  });
+
   it('is blocked, with the reason, when the agent printed <blocked>', () => {
     expect(passFrom(result(BLOCKED_SIGNAL, '<blocked> Needs a token.'))).toMatchObject({
       completed: false,

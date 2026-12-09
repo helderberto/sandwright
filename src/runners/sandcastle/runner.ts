@@ -184,6 +184,7 @@ const runChecked = async ({
             : { ...end, handoff: redactHandoff({ handoff: end.handoff, redact: masked }) },
         ),
       trackReview: context.trackReview,
+      postReview: context.postReview,
     });
   } finally {
     await session.close();

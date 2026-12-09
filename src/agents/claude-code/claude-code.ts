@@ -27,6 +27,7 @@ export const claudeCode: Agent = {
     costUsd: costOf(line),
   }),
   loginKeys: LOGIN_KEYS,
+  loginFiles: [],
   loginFix: (envFile) =>
     `run claude setup-token, put CLAUDE_CODE_OAUTH_TOKEN=<token> in ${envFile}, then chmod 600 it`,
   keepSession,

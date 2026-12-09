@@ -38,6 +38,33 @@ describe('codex', () => {
     });
   });
 
+  it('reads activity and context from its event stream, and no cost', () => {
+    const step = JSON.stringify({
+      type: 'item.started',
+      item: { id: 'i', type: 'command_execution', command: 'npm test' },
+    });
+    const turn = JSON.stringify({ type: 'turn.completed', usage: { input_tokens: 900 } });
+
+    expect(codex.parseLine(step)).toEqual({
+      activity: 'Running npm test',
+      contextSize: null,
+      costUsd: null,
+    });
+    expect(codex.parseLine(turn)).toEqual({ activity: null, contextSize: 900, costUsd: null });
+  });
+
+  it('leaves the model to its own config when none is set', () => {
+    expect(codex.defaultModel).toBe('');
+    expect(
+      codex.headless({ prompt: 'x', model: '', settings: { extraArgs: [], config: {} } }).command,
+    ).toBe('codex exec --json --dangerously-bypass-approvals-and-sandbox');
+  });
+
+  it('logs in with the file codex login writes, named with the plan it carries', () => {
+    expect(codex.loginFiles).toEqual([{ path: '.codex/auth.json', name: 'ChatGPT plan login' }]);
+    expect(codex.loginFix('~/env')).toContain('codex login --device-auth');
+  });
+
   it('logs in with an OpenAI API key', () => {
     expect(codex.loginKeys).toEqual(['OPENAI_API_KEY']);
     expect(codex.hasLogin({ OPENAI_API_KEY: 'x' })).toBe(true);

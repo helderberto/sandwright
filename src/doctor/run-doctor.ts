@@ -3,6 +3,7 @@ import { agentNamed } from '#/agents';
 import { PROJECT_ENV_FILE, sandboxFor } from '#/config';
 import { AGENT } from '#/shared';
 import { checkClaude } from './check-claude.ts';
+import { checkCodex } from './check-codex.ts';
 import { checkDashboard } from './check-dashboard.ts';
 import { checkGh } from './check-gh.ts';
 import { checkLeftoverWorktrees } from './check-leftover-worktrees.ts';
@@ -72,6 +73,9 @@ const specsFor = async ({
     { id: 'user', label: 'User', optional: false, run: async () => checkUser({ uid: facts.uid }) },
     ...(agent.name === AGENT.claudeCode
       ? [{ id: 'claude', label: 'Claude Code', optional: false, run: () => checkClaude(deps) }]
+      : []),
+    ...(agent.name === AGENT.codex
+      ? [{ id: 'codex', label: 'Codex', optional: false, run: () => checkCodex(deps) }]
       : []),
     {
       id: 'login',

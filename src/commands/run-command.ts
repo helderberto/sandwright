@@ -51,7 +51,7 @@ export const runBatch = async ({
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
   const tools = hostTools(plan.repo);
-  const runner = makeRunner({ secrets, machine: config.machine, git: tools.git });
+  const runner = makeRunner({ secrets, machine: config.machine, tools, merge: plan.merge });
   const stamp = batchStamp(new Date());
   enterSandboxEnv(plan);
   const controller = new AbortController();
