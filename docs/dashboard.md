@@ -457,7 +457,7 @@ Settings on the machine lists the same devices, with **Revoke**. Revoking ends t
 
 `sandwright dashboard --remote` reaches the dashboard from outside your network, through a tunnel that opens connections out. No port opens on the machine: the dashboard listens on loopback only, so `--remote` and `--lan` can't go together.
 
-Every request must carry an identity the tunnel verified, and that identity must be in `remote.allow`. Anything else is refused: 401 with no verified identity, 403 for one off the list. There are no public pages. A device then pairs with a code, as on the LAN, so a stolen tunnel login alone shows nothing. The session works only for the identity that paired it, and only over the tunnel. A remote session is read-only, as [ADR 0018](./adr/0018-remote-sessions-are-read-only.md) records. The Host check, the Origin check on writes and the write guard apply behind the tunnel as they do locally.
+Every request must carry an identity the tunnel verified, and that identity must be in `remote.allow`. Anything else is refused: 401 with no verified identity, 403 for one off the list. There are no public pages. A device then pairs with a code, as on the LAN, so a stolen tunnel login alone shows nothing. The session works only for the identity that paired it, and only over the tunnel. A remote session is read-only, as [ADR 0020](./adr/0020-remote-sessions-are-read-only.md) records. The Host check, the Origin check on writes and the write guard apply behind the tunnel as they do locally.
 
 ```mermaid
 flowchart LR
@@ -495,7 +495,12 @@ Serve adds the caller's `Tailscale-User-Login` header and strips any copy the cl
 
 #### Pair and revoke
 
-Open `https://<hostname>/`, then on the machine run `sandwright dashboard pair` and type its code on the page. `sandwright dashboard devices` lists the remote devices with the LAN ones, and `devices revoke` ends one at once. Removing an identity from `remote.allow` and restarting the dashboard shuts that identity out.
+Open `https://<hostname>/`, then on the machine run `sandwright dashboard pair` and type its code on the page. `sandwright dashboard devices` lists the remote devices with the LAN ones, and `devices revoke` ends one at once.
+
+#### Limits
+
+- **Removing an identity.** The dashboard reads `remote.allow` at start. Removing an identity takes effect after you restart the dashboard. Until then, revoke that identity's devices with `devices revoke` to cut them off at once.
+- **Cloudflare unreachable.** sandwright keeps the signing keys it fetched last. If Cloudflare can't be reached, it goes on using them, even past their hour, so tokens signed by those keys still verify.
 
 Under 640 pixels wide, or on a touch screen, the dashboard switches to a layout for one thumb. [Act from your phone](#act-from-your-phone) describes it.
 
