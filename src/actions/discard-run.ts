@@ -1,6 +1,6 @@
 import { defaultBranch } from '#/clean';
 import type { Exec } from '#/exec';
-import { isSandwrightBranch } from '#/shared';
+import { isSandwrightBranch, prefixOf } from '#/shared';
 import { branchState } from './branch-state.ts';
 import { LIVE_STATUSES } from './constants.ts';
 import { loadRun } from './load-run.ts';
@@ -34,7 +34,7 @@ export const discardRun = async (
       reason: `${runId} is still ${record.status}. Stop it first: sandwright stop ${runId}`,
     };
   }
-  if (!isSandwrightBranch(record.branch)) {
+  if (!isSandwrightBranch({ branch: record.branch, prefix: prefixOf(record) })) {
     return {
       ok: false,
       reason: `Branch "${record.branch}" isn't a branch sandwright made, so it isn't deleted.`,

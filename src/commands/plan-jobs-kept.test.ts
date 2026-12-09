@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from '#/shared';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { fakeExec, runRecord } from '#/test-support';
 import { planJobs } from './plan-jobs.ts';
@@ -15,6 +16,7 @@ const plan = {
   reviewModel: null,
   failFirst: null,
   labels: DEFAULT_LABEL_NAMES,
+  settings: DEFAULT_SETTINGS,
   setup: [],
   beforeRun: [],
   afterRun: [],

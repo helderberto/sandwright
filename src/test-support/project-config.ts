@@ -16,5 +16,6 @@ export const projectConfig = (overrides: Partial<ProjectConfig> = {}): ProjectCo
   testCommand: null,
   notes: 'issue-and-pr',
   labels: DEFAULT_LABEL_NAMES,
+  settings: {},
   ...overrides,
 });

@@ -3,6 +3,7 @@ import { agentNamed } from '#/agents';
 import { AGENT, type CliArgs, type RunPlan } from '#/shared';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
 import { resolveCheckLimits, workerEnv } from './resolve-check-limits.ts';
+import { resolveSettings } from './resolve-settings.ts';
 import type { LoadedConfig } from './types.ts';
 
 export const resolvePlan = ({
@@ -29,6 +30,7 @@ export const resolvePlan = ({
     copyToWorktree: project.copyToWorktree,
     env: { ...workerEnv(resolveCheckLimits({ machine, cores }).checkWorkers), ...project.env },
     labels: project.labels,
+    settings: resolveSettings([machine.settings, project.settings]),
     failFirst:
       project.failFirst && project.testCommand !== null
         ? { testFiles: project.testFiles, testCommand: project.testCommand }

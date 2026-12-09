@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from '#/shared';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { publishReports } from './publish-reports.ts';
 
@@ -42,6 +43,7 @@ const land = async ({
     secrets: [],
     labels: DEFAULT_LABEL_NAMES,
     merge: true,
+    settings: DEFAULT_SETTINGS,
     holdPaths: ['src/auth'],
   });
   return { report, gh };
@@ -87,6 +89,7 @@ describe('publishReports, a held run whose pull request already exists', () => {
       secrets: [],
       labels: DEFAULT_LABEL_NAMES,
       merge: true,
+      settings: DEFAULT_SETTINGS,
       holdPaths: ['src/auth'],
     });
 

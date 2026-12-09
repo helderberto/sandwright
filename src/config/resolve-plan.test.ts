@@ -1,4 +1,5 @@
 import { DEFAULT_LABEL_NAMES } from '#/labels';
+import { DEFAULT_SETTINGS } from '#/shared';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
 import { resolvePlan } from './resolve-plan.ts';
 import { sandboxFor } from './sandbox-for.ts';
@@ -53,6 +54,7 @@ describe('resolvePlan', () => {
       env: { VITEST_MAX_WORKERS: '8', JEST_WORKERS: '8' },
       failFirst: null,
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
       ...BUILT_IN_DEFAULTS,
     });
   });
@@ -152,5 +154,29 @@ describe('resolvePlan', () => {
         cores: 8,
       }).merge,
     ).toBe(false);
+  });
+
+  it('resolves the settings: the project file over the machine file over the defaults', () => {
+    const project = {
+      ...noCommands,
+      checks: [],
+      copyToWorktree: [],
+      env: {},
+      defaults: {},
+      triage: { trustedAuthors: [] },
+      failFirst: false,
+      testFiles: [],
+      testCommand: null,
+      notes: 'issue-and-pr' as const,
+      labels: DEFAULT_LABEL_NAMES,
+      settings: { 'merge.method': 'rebase' },
+    };
+    const machine = { defaults: {}, settings: { branchPrefix: 'ai/', 'merge.method': 'merge' } };
+
+    expect(resolvePlan({ cli, machine, project, cores: 8 }).settings).toEqual({
+      ...DEFAULT_SETTINGS,
+      branchPrefix: 'ai/',
+      merge: { method: 'rebase', deleteBranch: true },
+    });
   });
 });

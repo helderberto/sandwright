@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from '#/shared';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { buildJob } from './build-job.ts';
 import { NO_PUSH_GIT_ENV } from './constants.ts';
@@ -24,6 +25,7 @@ describe('buildJob, the env', () => {
       sandbox: 'seatbelt',
       failFirst: null,
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
     } as const;
     const paths = {
       skillsDir: '/s',
@@ -56,6 +58,7 @@ describe('buildJob, the env', () => {
       sandbox: 'seatbelt',
       failFirst: null,
       labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
     } as const;
     const paths = {
       skillsDir: '/s',

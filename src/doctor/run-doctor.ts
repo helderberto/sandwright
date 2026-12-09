@@ -90,6 +90,7 @@ const specsFor = async ({
           machineEnvFile: paths.envFile,
           hostEnv: facts.hostEnv,
           home,
+          now: facts.now,
         }),
     },
     {

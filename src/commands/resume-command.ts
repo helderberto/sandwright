@@ -1,5 +1,5 @@
 import { createInterface } from 'node:readline/promises';
-import { loadConfig } from '#/config';
+import { loadConfig, resolveSettings } from '#/config';
 import { createExec, createHostGit } from '#/exec';
 import { parseResumeArgs, resumeBatches } from '#/resume';
 import { createSaveRecord } from '#/run-state';
@@ -24,7 +24,7 @@ export const resumeCommand = (argv: string[]) =>
     batchesDir: MACHINE_PATHS.batchesDir,
     actions: actionDeps(),
     publish: async (input) => {
-      const { project } = await loadConfig({
+      const { machine, project } = await loadConfig({
         machinePath: MACHINE_PATHS.configFile,
         repo: input.record.repo,
       });
@@ -33,6 +33,7 @@ export const resumeCommand = (argv: string[]) =>
         git: createHostGit(input.record.repo),
         secrets: machineSecrets([input.record.repo]),
         labels: project.labels,
+        settings: resolveSettings([machine.settings, project.settings]),
         save: createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn }),
         holdPaths: project.holdPaths,
       });

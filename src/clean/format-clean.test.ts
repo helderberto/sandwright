@@ -71,7 +71,7 @@ describe('formatClean', () => {
         '  sandwright-e     kept: locked, git worktree unlock it first',
         "  stray            kept: not a git worktree, delete the folder yourself if it's yours to delete",
         '',
-        'sandwright/ branches, against origin/main:',
+        'sandwright branches, against origin/main:',
         '  sandwright/a  would delete',
         '  sandwright/b  would delete',
         '  sandwright/f  kept: not merged (3 commits ahead)',
@@ -126,6 +126,6 @@ describe('formatClean', () => {
   it('says when there are no sandwright branches', () => {
     const plan: CleanPlan = { ...EMPTY, branches: { defaultBranch: 'main', delete: [], kept: [] } };
 
-    expect(formatClean({ plan, applied: false, errors: [] })).toContain('No sandwright/ branches.');
+    expect(formatClean({ plan, applied: false, errors: [] })).toContain('No sandwright branches.');
   });
 });

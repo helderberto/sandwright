@@ -35,6 +35,8 @@ export interface DoctorDeps {
   readonly exists: (path: string) => Promise<boolean>;
   readonly isDirectory: (path: string) => Promise<boolean>;
   readonly fileMode: (path: string) => Promise<number | null>;
+  // A file's text, or null when it can't be read.
+  readonly readText: (path: string) => Promise<string | null>;
   readonly ensureWritableDir: (path: string) => Promise<void>;
   readonly readEnvFile: (path: string) => EnvSource;
   readonly readEngines: () => Promise<string | null>;

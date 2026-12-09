@@ -24,7 +24,7 @@ const newRepo = (dir: string) => {
 };
 
 const facts = (repo: string, branches = false) =>
-  readCleanFacts({ repo, git: createHostGit(repo), branches });
+  readCleanFacts({ repo, git: createHostGit(repo), branches, prefixes: ['sandwright/'] });
 
 describe('readCleanFacts', () => {
   it('finds nothing in a repo no run has used', async ({ tempDir }) => {

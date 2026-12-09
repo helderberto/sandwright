@@ -9,6 +9,7 @@ const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
   exists: async () => true,
   isDirectory: async () => true,
   fileMode: async (path) => (path.includes('.codex') ? null : 0o100600),
+  readText: async () => null,
   ensureWritableDir: async () => {},
   readEnvFile: () => ({ CLAUDE_CODE_OAUTH_TOKEN: 'token' }),
   readEngines: async () => '>=24.14',
