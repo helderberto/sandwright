@@ -206,7 +206,7 @@ Back and Forward move through views. Choosing a project, tab or summary window, 
 | Status | Means |
 |---|---|
 | Queued | waiting for a free slot: "waiting for a slot (2 of 2 running in this batch)" under `--parallel`, or "waiting for the machine cap (3 of 3 agents)" under `maxAgents` |
-| Running | an agent is working in its sandbox |
+| Running | an agent is working in its sandbox. Its phase can be waiting: "Waiting for a check slot", or for the load to drop, as [Take turns for checks](./check-and-merge.md#take-turns-for-checks) explains |
 | Paused | the agent's plan limit stopped it. It resumes on its branch when the limit resets, as [Pause at the plan limit](./commands-and-runs.md#pause-at-the-plan-limit) explains |
 | Done | the agent printed the completion signal |
 | Incomplete | it reached `--iterations` before finishing |

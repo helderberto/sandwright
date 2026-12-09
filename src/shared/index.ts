@@ -94,6 +94,7 @@ export type {
   RunContext,
   TrackActivity,
   TrackCheck,
+  TrackWait,
   TrackPass,
   TrackPassEnd,
   Updater,

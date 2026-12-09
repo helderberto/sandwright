@@ -36,6 +36,7 @@ describe('resolvePlan', () => {
         testCommand: null,
         notes: 'issue-and-pr' as const,
       },
+      cores: 8,
     });
 
     expect(plan).toEqual({
@@ -44,10 +45,29 @@ describe('resolvePlan', () => {
       setup: [],
       checks: [],
       copyToWorktree: [],
-      env: {},
+      env: { VITEST_MAX_WORKERS: '8', JEST_WORKERS: '8' },
       failFirst: null,
       ...BUILT_IN_DEFAULTS,
     });
+  });
+
+  it('caps the test workers in the sandbox env, under the project env', () => {
+    const project = {
+      setup: [],
+      checks: [],
+      copyToWorktree: [],
+      env: { JEST_WORKERS: '1' },
+      defaults: {},
+      triage: { trustedAuthors: [] },
+      failFirst: false,
+      testFiles: [],
+      testCommand: null,
+      notes: 'issue-and-pr' as const,
+    };
+
+    expect(
+      resolvePlan({ cli, machine: { defaults: {}, maxChecks: 2 }, project, cores: 8 }).env,
+    ).toEqual({ VITEST_MAX_WORKERS: '4', JEST_WORKERS: '1' });
   });
 
   it("runs the fail-first step with the project's test files and command", () => {
@@ -65,12 +85,12 @@ describe('resolvePlan', () => {
     };
     const machine = { defaults: {} };
 
-    expect(resolvePlan({ cli, machine, project }).failFirst).toEqual({
+    expect(resolvePlan({ cli, machine, project, cores: 8 }).failFirst).toEqual({
       testFiles: ['**/*.test.ts'],
       testCommand: 'npm test -- {files}',
     });
     expect(
-      resolvePlan({ cli, machine, project: { ...project, failFirst: false } }).failFirst,
+      resolvePlan({ cli, machine, project: { ...project, failFirst: false }, cores: 8 }).failFirst,
     ).toBeNull();
   });
 
@@ -90,6 +110,7 @@ describe('resolvePlan', () => {
         testCommand: null,
         notes: 'issue-and-pr' as const,
       },
+      cores: 8,
     });
 
     expect(plan).toMatchObject({ budgetMs: null, sandbox: sandboxFor(process.platform) });
@@ -109,15 +130,16 @@ describe('resolvePlan', () => {
       notes: 'issue-and-pr' as const,
     };
 
-    expect(resolvePlan({ cli, machine: { defaults: {} }, project }).merge).toBe(true);
-    expect(resolvePlan({ cli, machine: { defaults: { merge: false } }, project }).merge).toBe(
-      false,
-    );
+    expect(resolvePlan({ cli, machine: { defaults: {} }, project, cores: 8 }).merge).toBe(true);
+    expect(
+      resolvePlan({ cli, machine: { defaults: { merge: false } }, project, cores: 8 }).merge,
+    ).toBe(false);
     expect(
       resolvePlan({
         cli: { ...cli, overrides: { merge: false } },
         machine: { defaults: {} },
         project,
+        cores: 8,
       }).merge,
     ).toBe(false);
   });
@@ -137,7 +159,7 @@ describe('resolvePlan', () => {
     };
     const machine = { defaults: {} };
 
-    expect(resolvePlan({ cli, machine, project })).toMatchObject({
+    expect(resolvePlan({ cli, machine, project, cores: 8 })).toMatchObject({
       review: true,
       reviewModel: null,
     });
@@ -146,10 +168,12 @@ describe('resolvePlan', () => {
         cli,
         machine,
         project: { ...project, defaults: { review: false, reviewModel: 'claude-sonnet-5-5' } },
+        cores: 8,
       }),
     ).toMatchObject({ review: false, reviewModel: 'claude-sonnet-5-5' });
     expect(
-      resolvePlan({ cli: { ...cli, overrides: { review: false } }, machine, project }).review,
+      resolvePlan({ cli: { ...cli, overrides: { review: false } }, machine, project, cores: 8 })
+        .review,
     ).toBe(false);
   });
 
@@ -169,6 +193,7 @@ describe('resolvePlan', () => {
         testCommand: null,
         notes: 'issue-and-pr' as const,
       },
+      cores: 8,
     });
 
     expect(plan).toMatchObject({

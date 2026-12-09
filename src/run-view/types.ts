@@ -51,7 +51,7 @@ export interface Usage {
   readonly outputTokens: number;
 }
 
-export type RunPhase = 'setup' | 'working' | 'checking' | 'reviewing';
+export type RunPhase = 'setup' | 'working' | 'checking' | 'reviewing' | 'waiting';
 
 export interface RunPhaseEntry {
   readonly phase: RunPhase;

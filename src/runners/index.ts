@@ -6,6 +6,7 @@ import {
   createRunner,
   createUpdater,
   sandcastleSandbox,
+  type Gates,
 } from './sandcastle/index.ts';
 
 type Secrets = Readonly<Record<string, string>>;
@@ -26,14 +27,16 @@ export const createSandcastlePreflight = (secrets: Secrets) =>
   createPreflight({ sandbox: sandcastleSandbox, secrets });
 
 export const createSandcastleRunner =
-  (secrets: Secrets): Runner =>
+  ({ secrets, gates }: { secrets: Secrets; gates: Gates }): Runner =>
   (job, context) =>
-    createRunner(defaults({ job, secrets }))(job, context);
+    createRunner({ ...defaults({ job, secrets }), gates })(job, context);
 
 export const createSandcastleUpdater =
   (secrets: Secrets): Updater =>
   (request, signal) =>
     createUpdater(defaults({ job: request.job, secrets }))(request, signal);
+
+export type { Gates };
 
 export type {
   AgentRun,

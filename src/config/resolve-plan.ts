@@ -1,13 +1,16 @@
+import { availableParallelism } from 'node:os';
 import { agentNamed } from '#/agents';
 import { AGENT, type CliArgs, type RunPlan } from '#/shared';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
+import { resolveCheckLimits, workerEnv } from './resolve-check-limits.ts';
 import type { LoadedConfig } from './types.ts';
 
 export const resolvePlan = ({
   cli,
   machine,
   project,
-}: { cli: CliArgs } & LoadedConfig): RunPlan => {
+  cores = availableParallelism(),
+}: { cli: CliArgs; cores?: number } & LoadedConfig): RunPlan => {
   const chosen = { ...machine.defaults, ...project.defaults, ...cli.overrides };
   const agent = chosen.agent ?? BUILT_IN_DEFAULTS.agent;
   return {
@@ -22,7 +25,7 @@ export const resolvePlan = ({
     setup: project.setup,
     checks: project.checks ?? [],
     copyToWorktree: project.copyToWorktree,
-    env: project.env,
+    env: { ...workerEnv(resolveCheckLimits({ machine, cores }).checkWorkers), ...project.env },
     failFirst:
       project.failFirst && project.testCommand !== null
         ? { testFiles: project.testFiles, testCommand: project.testCommand }

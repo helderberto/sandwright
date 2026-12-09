@@ -1,6 +1,7 @@
 import { claudeCode, codex } from '#/agents';
 import type { Job } from '#/shared';
 import { createSandcastleAsker, createSandcastleRunner, createSandcastleUpdater } from './index.ts';
+import type { Gates } from './index.ts';
 import { createAsker, createRunner, createUpdater } from './sandcastle/index.ts';
 
 vi.mock('./sandcastle/index.ts', () => ({
@@ -12,11 +13,12 @@ vi.mock('./sandcastle/index.ts', () => ({
 }));
 
 const jobOf = (agent: Job['agent']) => ({ agent }) as Job;
+const gates = {} as Gates;
 const context = {} as Parameters<ReturnType<typeof createSandcastleRunner>>[1];
 
 describe('the Sandcastle factories', () => {
   it('run each job with the agent the job names', () => {
-    const runner = createSandcastleRunner({});
+    const runner = createSandcastleRunner({ secrets: {}, gates });
     void runner(jobOf('codex'), context);
     void runner(jobOf('claude-code'), context);
 

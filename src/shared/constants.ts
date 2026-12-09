@@ -111,6 +111,8 @@ export const RUN_PHASE = {
   working: 'working',
   checking: 'checking',
   reviewing: 'reviewing',
+  // Held back by a check slot or the machine's load.
+  waiting: 'waiting',
 } as const;
 
 // Why a queued run waits: its batch's --parallel, the machine-wide maxAgents cap,

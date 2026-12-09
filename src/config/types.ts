@@ -7,6 +7,12 @@ export interface MachineConfig {
   readonly keepAwake?: boolean;
   // The most agents running at once across every batch on the machine. Unset means no cap.
   readonly maxAgents?: number;
+  // The most runs executing their full checks at once across the machine. Unset means 1.
+  readonly maxChecks?: number;
+  // A run holds back its agent and checks while the 1-minute load average is above this. Unset means the cores.
+  readonly maxLoad?: number;
+  // The workers each check may start, set as env vars for the common test runners. Unset means the cores split between maxChecks.
+  readonly checkWorkers?: number;
   // The projects sandwright watch covers, in the machine file only.
   readonly projects?: readonly WatchedProject[];
   readonly defaults: Partial<RunDefaults>;

@@ -49,6 +49,13 @@ export const parseBoolean = ({ file, path, value }: Field) => {
   return value;
 };
 
+export const parsePositive = ({ file, path, value }: Field) => {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+    throw new Error(`${file}: ${path} must be a number above 0`);
+  }
+  return value;
+};
+
 export const parseCount = ({ file, path, value }: Field) => {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
     throw new Error(`${file}: ${path} must be a whole number of 1 or more`);

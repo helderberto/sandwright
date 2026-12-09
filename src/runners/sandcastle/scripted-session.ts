@@ -51,5 +51,6 @@ export const scriptedSession = ({
     vi.fn<CheckSession['handoff']>().mockResolvedValue({ note: '', log: '', status: '' }),
   );
   const dropNote = vi.fn<CheckSession['dropNote']>().mockResolvedValue();
-  return { run, exec, diff, review, failFirst, handoff, dropNote };
+  const turn = async <T>(work: () => Promise<T>) => work();
+  return { run, exec, turn, diff, review, failFirst, handoff, dropNote };
 };

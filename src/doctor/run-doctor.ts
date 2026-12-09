@@ -8,6 +8,7 @@ import { checkGh } from './check-gh.ts';
 import { checkLeftoverWorktrees } from './check-leftover-worktrees.ts';
 import { checkLinger } from './check-linger.ts';
 import { checkLogin } from './check-login.ts';
+import { checkLoad } from './check-load.ts';
 import { checkMachineConfig, checkSkills, loadMachine } from './check-machine-config.ts';
 import { checkNode } from './check-node.ts';
 import { checkPriorityLabels } from './check-priority-labels.ts';
@@ -91,6 +92,12 @@ const specsFor = async ({
       label: 'Machine config',
       optional: false,
       run: async () => checkMachineConfig({ load: machine, path: paths.configFile, home }),
+    },
+    {
+      id: 'load',
+      label: 'Machine load',
+      optional: true,
+      run: async () => checkLoad({ config: machine.config, cores: facts.cores }),
     },
     {
       id: 'skills',

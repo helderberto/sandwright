@@ -61,6 +61,7 @@ describe('createSystemDeps', () => {
         user: 'me',
         headless: false,
         nodeVersion: process.versions.node,
+        cores: 8,
         hostEnv: {},
         paths,
         repo,

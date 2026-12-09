@@ -28,11 +28,17 @@ const jobIn = async (dir: string) => {
   } as unknown as Job;
 };
 
+const noGates = (tempDir: string) => ({
+  checkSlots: { dir: join(tempDir, 'slots'), max: 1, intervalMs: 5 },
+  load: { maxLoad: 8, read: () => 0, intervalMs: 5 },
+});
+
 const context = (): RunContext => ({
   signal: new AbortController().signal,
   trackPass,
   trackPassEnd,
   trackCheck: async () => {},
+  trackWait: async () => {},
   trackReview,
   trackActivity: () => {},
 });
@@ -45,7 +51,12 @@ describe('createRunner', () => {
     });
     const job = await jobIn(tempDir);
 
-    await createRunner({ sandbox, agent: claudeCode, secrets: { K: 'v' } })(job, context());
+    await createRunner({
+      sandbox,
+      agent: claudeCode,
+      secrets: { K: 'v' },
+      gates: noGates(tempDir),
+    })(job, context());
 
     expect(sandbox.create).toHaveBeenCalledOnce();
     expect(sandbox.create).toHaveBeenCalledWith({ job, secrets: { K: 'v' } });
@@ -58,6 +69,24 @@ describe('createRunner', () => {
     expect(session.close).toHaveBeenCalledOnce();
   });
 
+  it('holds the agent while the load is above the cap, and says why', async ({ tempDir }) => {
+    const { sandbox, session } = fakeSandbox({
+      commands: { 'git rev-parse HEAD': { stdout: 'abc\n' } },
+      passes: [{ iterations: [{}], commits: [{}], completionSignal: COMPLETE_SIGNAL, stdout: '' }],
+    });
+    const read = vi.fn<() => number>().mockReturnValueOnce(20).mockReturnValue(1);
+    const trackWait = vi.fn(async () => {});
+    const gates = { ...noGates(tempDir), load: { maxLoad: 8, read, intervalMs: 5 } };
+
+    await createRunner({ sandbox, agent: claudeCode, secrets: {}, gates })(await jobIn(tempDir), {
+      ...context(),
+      trackWait,
+    });
+
+    expect(trackWait).toHaveBeenCalledWith('Waiting for the load to drop: 20.0, above 8');
+    expect(session.run).toHaveBeenCalledOnce();
+  });
+
   it('tears the sandbox down when the agent fails', async ({ tempDir }) => {
     const { sandbox, session } = fakeSandbox({
       commands: { 'git rev-parse HEAD': { stdout: 'abc\n' } },
@@ -65,7 +94,10 @@ describe('createRunner', () => {
     session.run.mockRejectedValue(new Error('agent crashed'));
 
     await expect(
-      createRunner({ sandbox, agent: claudeCode, secrets: {} })(await jobIn(tempDir), context()),
+      createRunner({ sandbox, agent: claudeCode, secrets: {}, gates: noGates(tempDir) })(
+        await jobIn(tempDir),
+        context(),
+      ),
     ).rejects.toThrow('agent crashed');
     expect(session.close).toHaveBeenCalledOnce();
   });

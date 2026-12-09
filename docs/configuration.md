@@ -9,7 +9,7 @@ Each setting lives in one place, chosen by whose it is:
 | File | Committed | Holds |
 |---|---|---|
 | `.sandwright/config.json` | yes | this repo's `setup` commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `copyToWorktree`, `env`, run `defaults` and `triage` |
-| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `maxAgents`, the `projects` to watch and your run `defaults` |
+| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch and your run `defaults` |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex, and `GH_TOKEN` only for briefs that call `gh` themselves |
 
@@ -20,6 +20,14 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 `defaults` takes `agent` (`claude-code` or `codex`: see [Choose the agent](#choose-the-agent)), `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewModel`, the [reviewer](./check-and-merge.md#review)'s model, and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
 
 `maxAgents` caps how many agents run at once across every `sandwright run` on the machine, such as `"maxAgents": 3`. It must be a whole number of 1 or more, and only the machine file may set it. Left out, nothing caps the total. `sandwright doctor` shows the cap when one is set.
+
+`maxChecks`, `maxLoad` and `checkWorkers` keep parallel runs from overloading the machine: `maxAgents` caps agents, but each run's checks start their own test workers. Only the machine file may set them. See [Take turns for checks](./check-and-merge.md#take-turns-for-checks).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `maxChecks` | `1` | How many runs execute their full checks at once across the machine. A whole number of 1 or more. |
+| `maxLoad` | the number of cores | A run holds its agent and its checks while the 1-minute load average is above this. A number above 0. |
+| `checkWorkers` | cores ÷ `maxChecks` | The workers each check may start. A whole number of 1 or more. |
 
 `projects` lists the repos [`sandwright watch`](./human-in-the-loop.md#run-several-projects-at-once) covers. Each entry needs `repo`, a path, which may start with `~`. `dailyBudget`, like `"6h"`, caps that project's agent time per day, and `parallel` its runs at once. Left out, they're no daily cap and your run `defaults`. Only the machine file may list projects: a project's own config can't add itself. `sandwright watch add <path>` and `sandwright watch rm <path>` edit the list for you.
 
