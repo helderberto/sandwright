@@ -52,7 +52,7 @@ describe('parseMachineConfig', () => {
 
   it('rejects a sandbox it does not know', () => {
     expect(() => parseMachineConfig({ sandbox: 'docker' })).toThrow(
-      'config.json: sandbox must be one of seatbelt, bwrap',
+      'config.json: sandbox must be one of seatbelt, bwrap, sandwright',
     );
   });
 

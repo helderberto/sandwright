@@ -107,4 +107,17 @@ describe('checkSandbox', () => {
       });
     });
   });
+
+  describe('sandwright', () => {
+    it("checks sandwright's own sandbox, not Sandcastle's", async () => {
+      const exec = execBy({
+        'bwrap --version': passed('bubblewrap 0.9.0'),
+        'bwrap --unshare-all --die-with-parent --ro-bind / / true': passed(),
+      });
+
+      await expect(
+        checkSandbox({ sandbox: 'sandwright', platform: 'linux', exec, exists }),
+      ).resolves.toMatchObject({ status: 'ok', detail: 'sandwright sandbox on bubblewrap 0.9.0' });
+    });
+  });
 });
