@@ -87,6 +87,7 @@ const MACHINE_KEYS = [
   'skillsDir',
   'sandbox',
   'keepAwake',
+  'machineName',
   'maxAgents',
   'maxChecks',
   'maxLoad',
@@ -108,6 +109,15 @@ export const parseMachineConfig = (value: unknown): MachineConfig => {
       ? {}
       : {
           keepAwake: parseBoolean({ file: MACHINE_FILE, path: 'keepAwake', value: raw.keepAwake }),
+        }),
+    ...(raw.machineName === undefined
+      ? {}
+      : {
+          machineName: parseString({
+            file: MACHINE_FILE,
+            path: 'machineName',
+            value: raw.machineName,
+          }),
         }),
     ...(raw.maxAgents === undefined
       ? {}
