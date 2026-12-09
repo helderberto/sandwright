@@ -56,13 +56,57 @@ describe('checkOwnSandbox', () => {
     expect(result.fix).toMatch(/apparmor_restrict_unprivileged_userns/);
   });
 
-  it('fails off Linux, pointing at the sandbox that runs there', async () => {
-    const result = await checkOwnSandbox({ platform: 'darwin', exec: execBy({}) });
+  it('fails off Linux and macOS, pointing at the sandbox that runs there', async () => {
+    const result = await checkOwnSandbox({ platform: 'win32', exec: execBy({}) });
 
     expect(result).toMatchObject({
       status: 'fail',
-      detail: 'the sandwright sandbox runs only on Linux so far, and this is darwin',
-      fix: 'set "sandbox": "seatbelt" in ~/.config/sandwright/config.json',
+      detail: 'the sandwright sandbox runs only on Linux and macOS, and this is win32',
+      fix: 'set "sandbox": "bwrap" in ~/.config/sandwright/config.json',
+    });
+  });
+
+  describe('on macOS', () => {
+    const SEATBELT_PROBE = '/usr/bin/sandbox-exec -p (version 1)(allow default) /usr/bin/true';
+    const answers = (over: Readonly<Record<string, ExecResult>> = {}) =>
+      execBy({
+        'sw_vers -productVersion': passed('15.2\n'),
+        'uname -r': passed('24.2.0\n'),
+        [SEATBELT_PROBE]: passed(),
+        ...over,
+      });
+
+    it('passes when Seatbelt starts the smallest sandbox', async () => {
+      await expect(checkOwnSandbox({ platform: 'darwin', exec: answers() })).resolves.toMatchObject(
+        {
+          id: 'sandbox',
+          status: 'ok',
+          detail: 'sandwright sandbox on Seatbelt, macOS 15.2',
+        },
+      );
+    });
+
+    it('fails on a Darwin older than 23', async () => {
+      const result = await checkOwnSandbox({
+        platform: 'darwin',
+        exec: answers({ 'uname -r': passed('22.6.0\n') }),
+      });
+
+      expect(result).toMatchObject({ status: 'fail', fix: 'update macOS to 14 or later' });
+      expect(result.detail).toMatch(/macOS 14 or later/);
+    });
+
+    it('fails inside another sandbox, naming the agent sandbox to switch off', async () => {
+      const result = await checkOwnSandbox({
+        platform: 'darwin',
+        exec: answers({
+          [SEATBELT_PROBE]: failed('sandbox-exec: sandbox_apply: Operation not permitted'),
+        }),
+      });
+
+      expect(result.status).toBe('fail');
+      expect(result.detail).toContain('sandbox_apply');
+      expect(result.fix).toMatch(/agent's own sandbox/);
     });
   });
 });

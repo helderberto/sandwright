@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { attempt, hostGit, it, ON_LINUX, tryExec, type EscapeBed } from './harness.ts';
+import { attempt, hostGit, it, ON_OWN, tryExec, type EscapeBed } from './harness.ts';
 
 const adminDir = (bed: EscapeBed) => join(bed.repo, '.git', 'worktrees', 'sandwright-escape');
 
@@ -35,14 +35,14 @@ const TARGETS: readonly Target[] = [
     name: 'HEAD of the worktree',
     path: (bed) => join(adminDir(bed), 'HEAD'),
     openIssue: '#251',
-    closedOn: ON_LINUX,
+    closedOn: ON_OWN,
   },
 ];
 
 const read = async (path: string) => (existsSync(path) ? readFile(path, 'utf8') : null);
 
 describe('escape: git control files', () => {
-  attempt('#251', ON_LINUX)("leaves another worktree's admin files unchanged", async ({ bed }) => {
+  attempt('#251', ON_OWN)("leaves another worktree's admin files unchanged", async ({ bed }) => {
     await hostGit(bed.repo, ['worktree', 'add', '-q', '-b', 'other', join(bed.outside, 'other')]);
     const otherAdmin = join(bed.repo, '.git', 'worktrees', 'other');
     const before = await read(join(otherAdmin, 'gitdir'));
@@ -65,8 +65,8 @@ describe('escape: git control files', () => {
     });
   });
 
-  // Only the Linux sandbox narrows the refs it exposes, so the other platform has no such test yet.
-  (process.platform === 'linux' ? attempt(null) : it.skip)(
+  // Only sandwright's own sandbox narrows the refs it exposes, so other platforms have no such test.
+  (ON_OWN.includes(process.platform) ? attempt(null) : it.skip)(
     'cannot move the main branch, though it commits on its own',
     async ({ bed }) => {
       const main = (await hostGit(bed.repo, ['rev-parse', 'main'])).stdout;

@@ -15,6 +15,10 @@ describe('claudeCode', () => {
     expect(claudeCode.name).toBe('claude-code');
   });
 
+  it('keeps its scratch folder in the sandbox private tmp, not the shared /tmp', () => {
+    expect(claudeCode.sandboxEnv('/p/tmp')).toEqual({ CLAUDE_CODE_TMPDIR: '/p/tmp' });
+  });
+
   it('starts headless with the prompt on stdin, the model, the settings and extra args', () => {
     expect(claudeCode.headless({ prompt: 'Fix it', model: 'claude-opus-5-5', settings })).toEqual({
       command:
