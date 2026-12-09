@@ -124,6 +124,13 @@ export const COMMAND_SPECS: readonly CommandSpec[] = [
     example: 'sandwright discard hpc5m0 --yes',
   },
   {
+    name: 'revert',
+    usage: 'sandwright revert <run-id>',
+    flags: [],
+    runIds: true,
+    example: 'sandwright revert hpc5m0',
+  },
+  {
     name: 'resolve',
     usage:
       'sandwright resolve <run-id...> | --batch <batch-id> | --failed-before <time> [--reason "<text>"]',
