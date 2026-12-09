@@ -355,6 +355,24 @@ flowchart LR
 - `sandwright runs <id>` on the blocker's run shows the chains it holds up, as `Stops` lines.
 - The dashboard's Needs attention shows the same lines on the blocker's row, and sorts a stuck blocker first.
 
+### Runs that change the same file
+
+Two runs without area labels can edit the same file, and nobody notices until the merge conflicts. While runs work, sandwright compares the files each running run has changed against its base, as each pass ends. When two runs of a repo share a file, both are flagged. The later run is told in its next prompt:
+
+```mermaid
+flowchart LR
+    a["Run A (earlier) changes src/b.ts"] --> c{"Same file<br/>as run B?"}
+    b["Run B (later) changes src/b.ts"] --> c
+    c -- yes --> f["Both flagged in runs<br/>and the dashboard"]
+    f --> p["B's next prompt names the file and A:<br/>narrow the change, or wait for A to merge"]
+    c -- no --> n["Nothing to flag"]
+```
+
+- `sandwright runs` adds `(overlaps #12)` to the status of each flagged run, and `sandwright runs <id>` an `Overlap` line naming the files and the other run.
+- The dashboard shows the same lines on both runs' rows.
+- Only the later run is asked to narrow its change, or to say in its handoff note that it should wait. The earlier run's prompt doesn't change.
+- A flag clears once either run stops running.
+
 ## Make the gate stronger
 
 Your checks run the agent's version of your tests, so an agent can weaken them on its branch. [Guarded checks](#guarded-checks) hold back a change to the check config and scripts, not to the tests. For issue runs, the stronger gate is GitHub's: protect your default branch with required CI and allow auto-merge in the repo's settings. CI runs from `.github/`, which a run can't change, so a pull request only merges once your real pipeline passes. Start with low-risk tasks, and read what merged. [ADR 0012](./adr/0012-checks-in-the-loop-and-opt-in-merge.md) and [ADR 0013](./adr/0013-merge-by-default.md) explain the design.
