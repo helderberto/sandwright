@@ -112,6 +112,17 @@ describe('waitText', () => {
     ).toBe('waits for area:dashboard (#119)');
   });
 
+  it('names the area a run waits for and the pull request holding it', () => {
+    expect(
+      waitText(
+        makeRun({
+          status: 'queued',
+          waitingFor: { reason: 'pull', area: 'dashboard', pull: 1010 },
+        }),
+      ),
+    ).toBe('waits for area:dashboard (PR #1010)');
+  });
+
   it('says nothing for a run that waits for nothing, or has started', () => {
     expect(waitText(makeRun({ status: 'queued', waitingFor: null }))).toBeNull();
     expect(

@@ -78,7 +78,14 @@ export interface AreaWait {
   readonly holder: number;
 }
 
-export type RunWait = LimitWait | AreaWait;
+// An open sandwright pull request has the area, so this run waits for it to merge or close.
+export interface PullWait {
+  readonly reason: 'pull';
+  readonly area: string;
+  readonly pull: number;
+}
+
+export type RunWait = LimitWait | AreaWait | PullWait;
 
 export type PassReason = 'first' | 'check-failed' | 'review-changes' | 'continue' | 'handoff';
 

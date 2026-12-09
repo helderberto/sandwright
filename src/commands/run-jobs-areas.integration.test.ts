@@ -106,4 +106,34 @@ describe('runJobs areas', () => {
       true,
     );
   });
+
+  it('holds a run while an open sandwright pull request holds its area, then starts it', async ({
+    tempDir,
+  }) => {
+    const held = { reason: 'pull', area: 'dashboard', pull: 1010 } as const;
+    const pullHold = vi
+      .fn<() => Promise<typeof held | null>>()
+      .mockResolvedValueOnce(held)
+      .mockResolvedValue(null);
+    const runner = vi.fn(async () => ({ commits: 1, completed: true }));
+    const save = vi.fn<(record: RunRecord) => Promise<void>>(async () => {});
+
+    await runJobs({
+      items: [itemFor({ number: 130, areas: ['dashboard'] })],
+      limit: 1,
+      signal: new AbortController().signal,
+      runner,
+      save,
+      control: { dir: join(tempDir, 'control'), since, intervalMs: 5 },
+      slots: { dir: join(tempDir, 'slots'), max: null },
+      pause: { path: join(tempDir, 'pauses', 'claude.json') },
+      pullHold,
+      pullHoldMs: 5,
+    });
+
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'queued', waitingFor: held }),
+    );
+    expect(runner).toHaveBeenCalledTimes(1);
+  });
 });

@@ -53,6 +53,7 @@ export { splitAttention } from './split-attention.ts';
 export { type BlockedIssue, type StuckChain, stuckChains } from './stuck-chains.ts';
 export type {
   AreaWait,
+  PullWait,
   DeviceAction,
   DeviceActionName,
   LimitWait,
