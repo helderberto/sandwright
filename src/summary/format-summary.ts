@@ -4,6 +4,7 @@ import {
   failFirstLine,
   NotStartedError,
   type Job,
+  type MainCheck,
   type Outcome,
   type RunBudget,
 } from '#/shared';
@@ -15,6 +16,8 @@ export interface RunReport {
   readonly pr?: string | Error;
   // What merging it did, such as "merged", or why it didn't merge.
   readonly merge?: string | Error;
+  // What checking main after the merge found.
+  readonly mainCheck?: MainCheck;
   // The follow-up issue for criteria only a person can check, or why it wasn't opened.
   readonly followUp?: string | Error;
 }
@@ -87,6 +90,26 @@ const merged = ({ merge, known }: { merge: RunReport['merge']; known: Known }) =
   return [merge instanceof Error ? `not merged: ${explained({ error: merge, known })}` : merge];
 };
 
+const failedMain = ({ failed, revert, held }: MainCheck) => {
+  const what = `failed \`${failed?.command ?? 'a check'}\``;
+  if (revert instanceof Error) {
+    return `${what}, not reverted: ${revert.message}`;
+  }
+  if (revert !== undefined) {
+    return `${what}, reverted by ${revert}`;
+  }
+  return held === 'person'
+    ? `${what}, a person's merge: not reverted`
+    : `${what}, main was red before: not reverted`;
+};
+
+const mainChecked = (mainCheck: MainCheck | undefined) => {
+  if (mainCheck === undefined) {
+    return [];
+  }
+  return [`main checked after merge: ${mainCheck.passed ? 'passed' : failedMain(mainCheck)}`];
+};
+
 const notStarted = ({ outcome }: RunReport) => Number(outcome instanceof NotStartedError);
 
 // budget: the batch's, so a run it stopped says how long it was and where it was set.
@@ -94,7 +117,7 @@ const notStarted = ({ outcome }: RunReport) => Number(outcome instanceof NotStar
 export const formatSummary = (reports: readonly RunReport[], budget: RunBudget | null = null) =>
   reports
     .toSorted((a, b) => notStarted(a) - notStarted(b))
-    .map(({ job, outcome, pr, merge }) => {
+    .map(({ job, outcome, pr, merge, mainCheck }) => {
       const known = { budget, prUrl: typeof pr === 'string' ? pr : null };
       return [
         status(outcome).padEnd(10),
@@ -103,5 +126,6 @@ export const formatSummary = (reports: readonly RunReport[], budget: RunBudget |
         detail({ outcome, known }),
         ...published({ pr, known }),
         ...merged({ merge, known }),
+        ...mainChecked(mainCheck),
       ].join('  ');
     });
