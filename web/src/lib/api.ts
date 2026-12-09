@@ -1,5 +1,7 @@
 import type { MachinePayload } from './machine-types';
 import type {
+  FollowUpItem,
+  FollowUpsPayload,
   HealthPayload,
   LogPayload,
   ProjectLinks,
@@ -16,6 +18,7 @@ export const EVENTS_URL = '/api/events';
 export const HEALTH_URL = '/api/health';
 export const MACHINE_URL = '/api/machine';
 export const PROJECTS_URL = '/api/projects';
+export const FOLLOW_UPS_URL = '/api/follow-ups';
 export const LOG_LINES = 400;
 
 export class HttpError extends Error {
@@ -100,6 +103,11 @@ export const fetchMachine = async (signal: AbortSignal): Promise<MachinePayload>
 export const fetchProjectLinks = async (signal: AbortSignal): Promise<readonly ProjectLinks[]> => {
   const body = await getJson<Partial<ProjectsPayload>>(PROJECTS_URL, signal);
   return Array.isArray(body.projects) ? body.projects : [];
+};
+
+export const fetchFollowUps = async (signal: AbortSignal): Promise<readonly FollowUpItem[]> => {
+  const body = await getJson<Partial<FollowUpsPayload>>(FOLLOW_UPS_URL, signal);
+  return Array.isArray(body.followUps) ? body.followUps : [];
 };
 
 // Only repos with a GitHub remote get a link.

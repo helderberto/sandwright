@@ -83,4 +83,35 @@ describe('RunDetails', () => {
 
     expect(screen.queryByText('New tests fail without the change')).toBeNull();
   });
+
+  it('shows main checked after the merge', () => {
+    const mainCheck = { passed: true, failed: null, revert: null, held: null };
+
+    render(<RunDetails run={makeRun({ mainCheck })} now={now} />);
+
+    expect(screen.getByText('checked after merge: passed')).toBeDefined();
+  });
+
+  it('shows a red merge and its revert', () => {
+    const mainCheck = {
+      passed: false,
+      failed: 'npm test',
+      revert: 'https://github.com/me/app/pull/31',
+      held: null,
+    };
+
+    render(<RunDetails run={makeRun({ mainCheck })} now={now} />);
+
+    expect(
+      screen.getByText(
+        'checked after merge: failed npm test, reverted by https://github.com/me/app/pull/31',
+      ),
+    ).toBeDefined();
+  });
+
+  it('shows no main row for a run whose main was not checked', () => {
+    render(<RunDetails run={makeRun()} now={now} />);
+
+    expect(screen.queryByText('Main')).toBeNull();
+  });
 });

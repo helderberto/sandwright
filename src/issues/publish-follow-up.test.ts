@@ -28,6 +28,7 @@ describe('publishFollowUp', () => {
       run: {
         issue: { number: 670, title: 'Sort' },
         pr: PR,
+        runId: 'sandwright-670-s1',
         criteria: ['Run it on a Mac'],
         secrets: [],
         labels: DEFAULT_LABEL_NAMES,
@@ -43,5 +44,6 @@ describe('publishFollowUp', () => {
     expect(body).toContain('- [ ] Run it on a Mac');
     expect(body).toContain(`Pull request: ${PR}`);
     expect(body).toContain('Original issue: #670');
+    expect(body).toContain('<!-- sandwright:follow-up:sandwright-670-s1 -->');
   });
 });

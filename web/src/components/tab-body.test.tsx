@@ -13,6 +13,7 @@ const renderTab = (tab: RunTab) =>
       onResolve={null}
       onBulk={null}
       onTriage={vi.fn()}
+      onAct={null}
     >
       <p>The run list</p>
     </TabBody>,
@@ -36,6 +37,52 @@ describe('TabBody', () => {
         expect(screen.queryByRole('region', { name: 'Reviews' })).toBeNull();
       },
     );
+  });
+
+  describe('Follow-ups', () => {
+    const followUps = [
+      {
+        repo: '/a',
+        number: 12,
+        title: 'Check by hand: Sort (#670)',
+        url: 'https://github.com/me/app/issues/12',
+        runId: 'run-1',
+        criteria: [{ text: 'Run it on a Mac', done: false }],
+      },
+    ];
+
+    const renderWithFollowUps = (tab: RunTab) => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => Response.json({ followUps })),
+      );
+      render(
+        <TabBody
+          tab={tab}
+          runs={[]}
+          now={0}
+          onOpen={vi.fn()}
+          onResolve={null}
+          onBulk={null}
+          onTriage={vi.fn()}
+          onAct={null}
+        >
+          <p>The run list</p>
+        </TabBody>,
+      );
+    };
+
+    it('shows them on the attention tab', async () => {
+      renderWithFollowUps('attention');
+
+      expect(await screen.findByText('To check: Run it on a Mac')).toBeInTheDocument();
+    });
+
+    it('leaves them off the other tabs', () => {
+      renderWithFollowUps('all');
+
+      expect(fetch).not.toHaveBeenCalled();
+    });
   });
 
   describe('Edge Cases', () => {

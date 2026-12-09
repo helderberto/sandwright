@@ -10,6 +10,7 @@ export { mergePullRequest } from './merge-pull-request.ts';
 export { postFindings } from './post-review.ts';
 export { postReplies } from './post-replies.ts';
 export { reopenIssue } from './reopen-issue.ts';
+export { holdPull } from './hold-pull.ts';
 export { publishFollowUp } from './publish-follow-up.ts';
 export { publishRun } from './publish-run.ts';
 export { publishToPull } from './publish-to-pull.ts';

@@ -9,7 +9,6 @@ import {
   type AgentName,
   type IssueRef,
   type LineageKind,
-  type RunBase,
   type RunBatch,
   type RunLineage,
   type RunOrigin,
@@ -21,9 +20,11 @@ import {
   type FailFirstResult,
 } from '#/shared';
 import { RUN_ID_PATTERN } from './constants.ts';
+import { parseBase } from './parse-base.ts';
 import { parseBudget } from './parse-budget.ts';
 import { parseDiff } from './parse-diff.ts';
 import { parseHandoff } from './parse-handoff.ts';
+import { parseMainCheck } from './parse-main-check.ts';
 import { parseNote } from './parse-note.ts';
 import { parseReviews } from './parse-reviews.ts';
 import { isPhase, parseTimeline } from './parse-timeline.ts';
@@ -57,11 +58,6 @@ const parseIssue = (value: unknown): IssueRef | null | undefined => {
 
 const isLineageKind = (value: unknown): value is LineageKind =>
   value === 'retry' || value === 'continue';
-
-const parseBase = (value: unknown): RunBase | null =>
-  isObject(value) && isString(value.branch) && isString(value.sha)
-    ? { branch: value.branch, sha: value.sha }
-    : null;
 
 const parseBatch = (value: unknown): RunBatch | null =>
   isObject(value) &&
@@ -204,6 +200,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     reviewModel: stringOrNull(value.reviewModel),
     proposal: stringOrNull(value.proposal),
     needsYou: Array.isArray(value.needsYou) ? value.needsYou.filter(isString) : [],
+    mainCheck: parseMainCheck(value.mainCheck),
     failFirst: parseFailFirst(value.failFirst),
     handoff: parseHandoff(value.handoff),
     note: parseNote(value.note),

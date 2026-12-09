@@ -1,10 +1,12 @@
 import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
-import { mergePullRequest, publishFollowUp, publishRun, publishToPull } from '#/issues';
+import { holdPull, mergePullRequest, publishFollowUp, publishRun, publishToPull } from '#/issues';
 import { mergeIntoHead, readBaseState } from '#/merge';
+import { runId } from '#/run-state';
 import { prefixesOf, type Job, type MainCheck, type RunRecord, type Settings } from '#/shared';
 import type { RunReport } from '#/summary';
 import { holdForPerson } from './hold-for-person.ts';
+import { heldProposal } from './held-proposal.ts';
 
 type LandingJob = RunReport['job'] & Pick<Job, 'pull'>;
 
@@ -81,15 +83,6 @@ const upToDate = async <J extends LandingJob>({
   }
 };
 
-// A person applies the proposal to the branch, the same way as a branch that changes .github/.
-const held = <J extends LandingJob>(report: LandingReport<J>) => {
-  const brief = report.job.issue === null;
-  const error = new Error(
-    `it proposes a change to a guarded path: apply the proposal to the branch, then ${brief ? 'merge' : 'push'} it yourself`,
-  );
-  return brief ? { ...report, merge: error } : { ...report, pr: error };
-};
-
 // Where sandwright's branches start: the configured prefix, and those earlier runs used.
 const prefixes = async ({ settings, tools }: Pick<Landing, 'settings' | 'tools'>) =>
   prefixesOf({
@@ -124,7 +117,7 @@ const landOne = async <J extends LandingJob>({
   const failFirst = report.outcome instanceof Error ? undefined : report.outcome.failFirst;
   const flaky = report.outcome instanceof Error ? undefined : report.outcome.flaky;
   if (proposed !== undefined) {
-    return held(report);
+    return heldProposal(report);
   }
   const needsYou = report.outcome instanceof Error ? [] : (report.outcome.needsYou ?? []);
   const forPerson =
@@ -177,8 +170,15 @@ const landOne = async <J extends LandingJob>({
               })
             : publishToPull({ tools, run: { pull, issue, secrets, labels, reviews } }),
         );
-  if (pr instanceof Error || forPerson) {
+  if (pr instanceof Error) {
     return { ...report, pr };
+  }
+  if (forPerson) {
+    const alreadyOpen = pull !== null || reviewed !== undefined;
+    const drafted = alreadyOpen
+      ? await settle(holdPull({ gh: tools.gh, run: { pr, criteria: needsYou, secrets } }))
+      : undefined;
+    return { ...report, pr: drafted instanceof Error ? drafted : pr };
   }
   const followUp = () =>
     needsYou.length === 0
@@ -186,7 +186,7 @@ const landOne = async <J extends LandingJob>({
       : settle(
           publishFollowUp({
             gh: tools.gh,
-            run: { issue, pr, criteria: needsYou, secrets, labels },
+            run: { issue, pr, runId: runId(branch), criteria: needsYou, secrets, labels },
           }),
         ).then((made) => ({ followUp: made }));
   if (!mergePull) {

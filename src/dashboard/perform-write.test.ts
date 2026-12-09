@@ -23,6 +23,7 @@ const fakeDeps = (record: RunRecord, git: Readonly<Record<string, string>> = {})
   unlockStart: unexpected,
   fileExists: () => true,
   publishRun: vi.fn(async () => 'https://github.com/me/app/pull/7'),
+  openFix: vi.fn(async () => 'https://github.com/me/app/issues/20'),
   now: () => new Date('2026-12-05T11:02:03.000Z'),
 });
 
@@ -34,6 +35,18 @@ describe('performWrite', () => {
 
     expect(result).toMatchObject({ ok: true });
     expect(deps.requestStop).toHaveBeenCalledWith(id);
+  });
+
+  it('opens a fix issue for "It failed", with the note', async () => {
+    const deps = fakeDeps(runRecord({ status: 'done' }));
+
+    const result = await performWrite(
+      { action: 'fail', id, body: { note: 'Safari flips it' } },
+      deps,
+    );
+
+    expect(result).toMatchObject({ ok: true });
+    expect(deps.openFix).toHaveBeenCalledWith(expect.anything(), 'Safari flips it');
   });
 
   it('stops a batch by its id', async () => {
