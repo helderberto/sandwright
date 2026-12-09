@@ -2,6 +2,7 @@ import type { Exec } from '#/exec';
 import { checkBranch } from '#/merge';
 import { failFirstLine, type FailFirstResult, type IssueRef, type Review } from '#/shared';
 import { READY_LABEL } from './constants.ts';
+import { checklistSection } from './publish-follow-up.ts';
 import { reviewSection } from './review-section.ts';
 
 export const publishRun = async ({
@@ -17,6 +18,8 @@ export const publishRun = async ({
     draft: boolean;
     reviews: readonly Review[];
     failFirst?: FailFirstResult;
+    // Criteria only a person can check, on a run held for them: a draft that leaves the issue open.
+    held?: readonly string[];
   };
 }) => {
   const { branch, issue } = run;
@@ -25,14 +28,15 @@ export const publishRun = async ({
   const url = await tools.gh([
     'pr',
     'create',
-    ...(run.draft ? ['--draft'] : []),
+    ...(run.draft || run.held !== undefined ? ['--draft'] : []),
     '--head',
     branch,
     '--title',
     `${issue.title} (#${issue.number})`,
     '--body',
     [
-      `Closes #${issue.number}`,
+      `${run.held === undefined ? 'Closes' : 'Refs'} #${issue.number}`,
+      run.held === undefined ? '' : checklistSection({ criteria: run.held, secrets: run.secrets }),
       run.failFirst === undefined ? '' : `## Checks\n\n${failFirstLine(run.failFirst)}`,
       reviewSection({ reviews: run.reviews, secrets: run.secrets }),
     ]

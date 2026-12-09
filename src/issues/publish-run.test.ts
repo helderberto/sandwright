@@ -181,4 +181,27 @@ describe('publishRun', () => {
       }),
     ).resolves.toBe('https://github.com/me/app/pull/9');
   });
+
+  it('opens a draft with the checklist that leaves the issue open when held for a person', async () => {
+    const gh = vi.fn<Exec>(async () => 'https://github.com/me/app/pull/9');
+
+    await publishRun({
+      tools: { gh, git: vi.fn(async () => '') },
+      run: {
+        branch: 'b',
+        issue: { number: 1, title: 'T' },
+        secrets: [],
+        draft: false,
+        reviews: [],
+        held: ['Run it on a Mac'],
+      },
+    });
+
+    const args = gh.mock.calls[0]?.[0] ?? [];
+    expect(args).toContain('--draft');
+    const body = args[args.indexOf('--body') + 1] ?? '';
+    expect(body).toContain('- [ ] Run it on a Mac');
+    expect(body).toContain('Refs #1');
+    expect(body).not.toContain('Closes');
+  });
 });

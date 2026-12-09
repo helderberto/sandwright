@@ -43,6 +43,8 @@ export interface ProjectConfig {
   readonly testCommand: string | null;
   // Where sandwright posts a run's notes: the issue and the pull request, the pull request only, or nowhere.
   readonly notes: NotesMode;
+  // A run that touches one of these, with criteria only a person can check, opens its PR as a draft.
+  readonly holdPaths?: readonly string[];
 }
 
 export interface TriageConfig {
