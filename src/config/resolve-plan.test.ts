@@ -26,6 +26,8 @@ describe('resolvePlan', () => {
       machine: { defaults: {} },
       project: {
         setup: [],
+        beforeRun: [],
+        afterRun: [],
         checks: [],
         copyToWorktree: [],
         env: {},
@@ -42,6 +44,8 @@ describe('resolvePlan', () => {
       briefs: ['/w/a.md'],
       repo: '/w',
       setup: [],
+      beforeRun: [],
+      afterRun: [],
       checks: [],
       copyToWorktree: [],
       env: {},
@@ -53,6 +57,8 @@ describe('resolvePlan', () => {
   it("runs the fail-first step with the project's test files and command", () => {
     const project = {
       setup: [],
+      beforeRun: [],
+      afterRun: [],
       checks: [],
       copyToWorktree: [],
       env: {},
@@ -80,6 +86,8 @@ describe('resolvePlan', () => {
       machine: { defaults: {} },
       project: {
         setup: [],
+        beforeRun: [],
+        afterRun: [],
         checks: [],
         copyToWorktree: [],
         env: {},
@@ -98,6 +106,8 @@ describe('resolvePlan', () => {
   it('merges finished runs unless told not to, so agents never wait on a person', () => {
     const project = {
       setup: [],
+      beforeRun: [],
+      afterRun: [],
       checks: [],
       copyToWorktree: [],
       env: {},
@@ -125,6 +135,8 @@ describe('resolvePlan', () => {
   it("reviews runs on the run's own model unless told otherwise", () => {
     const project = {
       setup: [],
+      beforeRun: [],
+      afterRun: [],
       checks: [],
       copyToWorktree: [],
       env: {},
@@ -159,6 +171,8 @@ describe('resolvePlan', () => {
       machine: { defaults: { parallel: 3, model: 'machine-model', maxIterations: 7 } },
       project: {
         setup: ['npm ci'],
+        beforeRun: [],
+        afterRun: [],
         checks: [],
         copyToWorktree: ['node_modules'],
         env: { CI: '1' },
@@ -176,6 +190,8 @@ describe('resolvePlan', () => {
       model: 'project-model',
       maxIterations: 7,
       setup: ['npm ci'],
+      beforeRun: [],
+      afterRun: [],
       checks: [],
       copyToWorktree: ['node_modules'],
       env: { CI: '1' },

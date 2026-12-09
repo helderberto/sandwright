@@ -21,6 +21,9 @@ export interface WatchedProject {
 
 export interface ProjectConfig {
   readonly setup: readonly string[];
+  // Host commands around each run, with SANDWRIGHT_RUN_ID, _SLOT and _PORT_BASE in their env.
+  readonly beforeRun: readonly string[];
+  readonly afterRun: readonly string[];
   // null until loaded, when the config sets none: then the project's default checks.
   readonly checks: readonly string[] | null;
   readonly copyToWorktree: readonly string[];

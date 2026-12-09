@@ -25,6 +25,8 @@ const plan = {
   reviewModel: null,
   failFirst: null,
   setup: [],
+  beforeRun: [],
+  afterRun: [],
   checks: [],
   copyToWorktree: [],
   env: {},

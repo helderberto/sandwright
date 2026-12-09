@@ -12,6 +12,8 @@ describe('buildJob, the context limit', () => {
     reviewModel: null,
     briefs: [],
     setup: [],
+    beforeRun: [],
+    afterRun: [],
     checks: [],
     copyToWorktree: [],
     env: {},

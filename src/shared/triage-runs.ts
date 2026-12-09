@@ -1,6 +1,7 @@
 import { RUN_STATUS } from './constants.ts';
 import { isHeld } from './held-run.ts';
-import type { RunRecord, RunStatus, RunTriage, Supersession } from './types.ts';
+import type { RunTriage, Supersession } from './task-types.ts';
+import type { RunRecord, RunStatus } from './types.ts';
 
 // The fields the rule reads, so the dashboard page's mirror of RunRecord fits too.
 export type TriageRecord = Pick<

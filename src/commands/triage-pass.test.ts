@@ -15,6 +15,8 @@ const plan: RunPlan = {
   briefs: [],
   repo: '/w/repo',
   setup: ['npm ci'],
+  beforeRun: [],
+  afterRun: [],
   checks: ['npm test'],
   copyToWorktree: ['node_modules'],
   env: {},
@@ -51,6 +53,8 @@ describe('triagePass', () => {
     expect(job).toMatchObject({
       branch: 'sandwright/triage-20261206-1950',
       setup: [],
+      beforeRun: [],
+      afterRun: [],
       checks: [],
       copyToWorktree: [],
     });
