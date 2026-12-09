@@ -106,7 +106,34 @@ describe('failureOutput', () => {
 
   it('names the tests that pass without the change', () => {
     expect(
-      failureOutput({ command: 'new tests fail without the change', passing: ['a.test.ts'] }),
+      failureOutput({
+        command: 'new tests fail without the change',
+        passing: ['a.test.ts'],
+        unloadable: [],
+      }),
     ).toBe('These tests pass without the change: a.test.ts');
+  });
+
+  it("names the tests that can't load on the default branch", () => {
+    expect(
+      failureOutput({
+        command: 'new tests fail without the change',
+        passing: [],
+        unloadable: ['a.test.ts'],
+      }),
+    ).toBe("These tests can't load without the change: a.test.ts");
+  });
+
+  it('asks for a test that fails on behaviour when the tests only fail to load', () => {
+    const lines = failedCheckLines({
+      command: 'new tests fail without the change',
+      passing: [],
+      unloadable: ['a.test.ts', 'b.test.ts'],
+    }).join('\n');
+
+    expect(lines).toContain(
+      "These tests can't load on the default branch's code: `a.test.ts`, `b.test.ts`.",
+    );
+    expect(lines).toContain('fails on behaviour');
   });
 });

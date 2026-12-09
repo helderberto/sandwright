@@ -51,7 +51,9 @@ const forgiven = async ({
     return { file, how: FLAKY_HOW.passedAlone };
   }
   const [onBase] = await filesOnBase({ exec, run, files: [file] });
-  return onBase?.failed === true ? { file, how: FLAKY_HOW.failedOnBase } : null;
+  return onBase?.failed === true || onBase?.unloadable === true
+    ? { file, how: FLAKY_HOW.failedOnBase }
+    : null;
 };
 
 // Reruns the test files a check failed on, each alone. Null unless every one of them is flaky:

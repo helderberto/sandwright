@@ -34,13 +34,13 @@ Parallel runs overload a machine fast, and checks that time out on a busy machin
 
 ### New tests must fail first
 
-A passing suite doesn't prove the change was tested: a test that passes with or without the change checks nothing. So once the checks pass, sandwright takes the test files the run added or changed and runs them on the default branch's code. At least one must fail there.
+A passing suite doesn't prove the change was tested: a test that passes with or without the change checks nothing. So once the checks pass, sandwright takes the test files the run added or changed and runs them on the default branch's code. At least one must fail there by an assertion.
 
 In the run's sandbox, sandwright:
 
 1. Lists the files matching `testFiles` that the run added or changed since its branch started.
 2. Checks out the commit the branch started from in a fresh git worktree, and puts those files over it. The worktree shares the run's `node_modules`.
-3. Runs each file alone with `testCommand`, and counts the ones that fail.
+3. Runs each file alone with `testCommand`, and counts the ones that fail an assertion.
 4. Removes the worktree.
 
 ```mermaid
@@ -54,6 +54,16 @@ flowchart LR
 ```
 
 If they all pass, the run gets another pass that says "These tests pass without your change: <files>. Add or fix a test that fails without it." That counts toward `--iterations` like a failed check. A run whose passes run out ends `incomplete`, with "new tests fail without the change" as its failing check.
+
+A file that can't load there doesn't count: a missing import or export, a syntax error, or no tests collected. It fails there only because the branch adds what it imports, which proves nothing about behaviour. When every file fails only that way, the run gets another pass that says "These tests can't load on the default branch's code: <files>" and asks for a test that fails on behaviour. For example, keep the new helper out of the test's imports, or drive the change through code the default branch already has.
+
+sandwright tells the two apart from the runner's JSON report in the command's output. Vitest (`--reporter=json`) and Jest (`--json`) are supported:
+
+```json
+{ "testCommand": "vitest run --reporter=json {files}" }
+```
+
+With any other output, such as `node --test`, sandwright has only the exit code, so every non-zero exit counts as a failure, as before.
 
 The result shows as "New tests fail without the change: yes (3 of 4 failed on the default branch)" in the run's drawer, the summary and the pull request's body.
 

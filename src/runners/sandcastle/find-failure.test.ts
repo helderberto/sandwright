@@ -72,6 +72,20 @@ describe('failFirstResult and notFailingFirst', () => {
     expect(notFailingFirst({ tests, result: failFirstResult(tests) })).toEqual({
       command: 'new tests fail without the change',
       passing: ['a.test.ts'],
+      unloadable: [],
+    });
+  });
+
+  it("splits the tests that can't load from those that pass", () => {
+    const tests = [
+      { file: 'a.test.ts', failed: false },
+      { file: 'b.test.ts', failed: false, unloadable: true },
+    ];
+
+    expect(notFailingFirst({ tests, result: failFirstResult(tests) })).toEqual({
+      command: 'new tests fail without the change',
+      passing: ['a.test.ts'],
+      unloadable: ['b.test.ts'],
     });
   });
 
