@@ -12,6 +12,7 @@ import {
 import { createHostShell } from '#/exec';
 import { runEnv, withSlot, type Slots } from '#/slots';
 import { NotStartedError, WAIT_REASON, type Job, type RunRecord, type Runner } from '#/shared';
+import { takeMainChanges } from '#/main-notes';
 import { areaHold } from './area-hold.ts';
 import { budgetGrace } from './budget-grace.ts';
 import { BUDGET_GRACE_MS, PULL_HOLD_POLL_MS } from './constants.ts';
@@ -132,7 +133,11 @@ export const runJobs = async ({
               () =>
                 trackRun({ record, save, signal: jobSignal, readDiff }, (trackers, track) =>
                   runPastLimits({ gate: pause, signal: jobSignal, track }, (resumed) =>
-                    runner(resumed ? afterPlanLimit(own) : own, { signal: jobSignal, ...trackers }),
+                    runner(resumed ? afterPlanLimit(own) : own, {
+                      signal: jobSignal,
+                      ...trackers,
+                      mainChanges: () => takeMainChanges({ dir: control.dir, runId: record.id }),
+                    }),
                   ),
                 ),
             );

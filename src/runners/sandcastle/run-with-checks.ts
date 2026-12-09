@@ -16,6 +16,7 @@ import { flakyOf, noCommands, withFlaky } from './flaky-found.ts';
 import { carryOnPrompt, contextLines, HANDOFF_CAP, withNoteAsk } from './handoff-prompt.ts';
 import { REVIEW_ROUNDS } from './constants.ts';
 import { commandFailed, failFirstResult, notFailingFirst, secretFound } from './find-failure.ts';
+import { mainChangeLines } from './main-change-prompt.ts';
 import { needsYouOf, passFacts } from './pass-facts.ts';
 import { parseReview } from './parse-review.ts';
 import { withPersonNote } from './person-note.ts';
@@ -41,15 +42,6 @@ export const runWithChecks = ({
   run: ChecksRun;
 }): Promise<Outcome> => {
   const reviewed = (reviews: readonly Review[]) => (run.review ? { reviews } : {});
-  const carryOn = ({
-    note,
-    from,
-    task = run.task,
-  }: {
-    note: string;
-    from: readonly string[];
-    task?: string;
-  }) => carryOnPrompt({ task, checks: run.checks, note, from });
   const pass = async ({
     reason,
     prompt: unasked,
@@ -69,6 +61,9 @@ export const runWithChecks = ({
       session.run({ prompt, maxIterations: left }),
     );
     const state = await session.handoff();
+    const moved = mainChangeLines(await (run.mainChanges?.() ?? []));
+    const carryOn = ({ note, from }: { note: string; from: readonly string[] }) =>
+      carryOnPrompt({ task: run.task, checks: run.checks, note, from: [...from, ...moved] });
     const end = ({ ended, failure = null }: { ended: PassEndReason; failure?: Failure | null }) =>
       trackPassEnd({
         ended,

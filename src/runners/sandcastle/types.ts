@@ -4,6 +4,7 @@ import type {
   PassReason,
   PostedReview,
   Reply,
+  MainChange,
   Review,
   ReviewFinding,
   RunNote,
@@ -84,6 +85,8 @@ export interface ChecksRun {
   readonly earlier?: Earlier;
   // The note sandwright continue gave, for the first pass only.
   readonly note?: RunNote;
+  // Takes the pull requests that merged into main since the last pass, for the next prompt.
+  readonly mainChanges?: () => Promise<readonly MainChange[]>;
 }
 
 // What one agent pass of the loop starts from: its prompt, what is left, and what the run holds so far.
