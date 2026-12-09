@@ -54,6 +54,7 @@ export const fakeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   reviewModel: null,
   proposal: null,
   needsYou: [],
+  blockedHosts: [],
   mainCheck: null,
   failFirst: null,
   handoff: null,

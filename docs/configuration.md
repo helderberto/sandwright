@@ -102,6 +102,8 @@ These settings go in either file. The machine file sets them for every repo, and
 | `merge.method` | `"squash"` | How a pull request merges: `squash`, `merge`, `rebase` |
 | `merge.deleteBranch` | `true` | Delete the branch after its pull request merges |
 | `labels.extra` | `[]` | More labels `sandwright labels` creates, each with a name, color and description |
+| `network.allow` | `[]` | Hosts an agent in sandwright's own sandbox may reach besides its API, such as `registry.npmjs.org` or `*.example.com` |
+| `network.mode` | `"enforce"` | Refuse hosts off the list, or only record them to build it: `enforce`, `observe` |
 <!-- settings:end -->
 
 ```json
@@ -119,6 +121,19 @@ These settings go in either file. The machine file sets them for every repo, and
 - With `pullRequest.draft` on, pull requests open as drafts and sandwright leaves them for you to mark ready and merge, since GitHub refuses to merge a draft.
 - A direct merge with `merge.deleteBranch` on deletes the branch on GitHub. If branch protection holds the merge back, auto-merge is asked to delete it when it lands. The run's local branch stays until `sandwright clean --branches`.
 - Changing `branchPrefix` leaves earlier runs alone. Each run record keeps the prefix it was made under, so sandwright still finds those branches and pull requests, continues them, and tells them from a person's. Records from before the setting count as `sandwright/`.
+
+### Network
+
+`network.allow` and `network.mode` shape what an agent reaches in [sandwright's own sandbox](./sandbox-and-safety.md#the-network-allowlist). Other sandboxes ignore them.
+
+```json
+{ "network": { "allow": ["registry.npmjs.org", "*.example.com"], "mode": "enforce" } }
+```
+
+- An entry is a host, or `*.domain` for its subdomains at any depth, not the bare domain. A URL, a port, a path and a bare `*` are refused.
+- The agent's own API host is always allowed: `api.anthropic.com` and `console.anthropic.com` for Claude Code, `api.openai.com`, `auth.openai.com` and `chatgpt.com` for Codex.
+- `"observe"` reaches every host and logs each one in the run's log, so a few real nights build the list. Switch to `"enforce"` once it holds what the project needs.
+- Setup commands run with the network open, so install dependencies there. Checks and the agent run behind the allowlist.
 
 ### See and change them
 

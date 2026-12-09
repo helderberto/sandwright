@@ -68,11 +68,33 @@ On macOS the module runs the command under `sandbox-exec` with a profile it gene
 - **The agent adapter owns its env.** Claude Code's `CLAUDE_CODE_TMPDIR` comes from the agent, not the sandbox, which only takes the env from the run.
 - **No nesting, and Darwin 23 or later.** A Seatbelt can't start inside another, so the agent's own sandbox must be off. Both refusals name the fix, and `sandwright doctor` runs the same probe.
 - **Processes.** macOS has no PID namespace. The command runs in its own process group, and a detached watchdog holds a pipe to sandwright: when sandwright dies, even by `SIGKILL`, the group is killed. A command that calls `setsid` leaves the group, so closing the sandbox can miss it. That is a known limit of the macOS sandbox.
-- **Network.** The profile can allow only one loopback port, for the proxy of [#248](https://github.com/helderberto/sandwright/issues/248). Nothing wires it yet, so the network stays open.
+- **Network.** The profile can allow only one loopback port, for the proxy of the allowlist below. Nothing wires it yet ([#277](https://github.com/helderberto/sandwright/issues/277)), so the network stays open.
 
 The profile's rules come from Apple's sandbox profile language and from the open Seatbelt policy of [OpenAI Codex](https://github.com/openai/codex) (Apache-2.0). The `/opt/homebrew` read rule exists because Homebrew tools load their libraries from there.
 
-It doesn't do three things yet. The network stays open until the allowlist lands ([#248](https://github.com/helderberto/sandwright/issues/248)). It doesn't enforce memory limits, and a CPU limit only lowers priority: see [CPU and memory limits](#cpu-and-memory-limits). It also doesn't save the agent's session where `claude --resume` finds it.
+It doesn't do three things yet. The network stays open until the proxy is wired in ([#277](https://github.com/helderberto/sandwright/issues/277)). It doesn't enforce memory limits, and a CPU limit only lowers priority: see [CPU and memory limits](#cpu-and-memory-limits). It also doesn't save the agent's session where `claude --resume` finds it.
+
+### The network allowlist
+
+The agent's phase has no network of its own. Bubblewrap runs it with `--unshare-net`, so it has only a loopback that leads nowhere, and host loopback, the dashboard's port included, is out of reach. Traffic goes through a small proxy that sandwright runs on the host for each run, on a unix socket bound into the sandbox. Clients can't dial a unix socket, so a Node bridge starts inside the sandbox first, listens on the sandbox's own `127.0.0.1:3128` and forwards to that socket. `HTTPS_PROXY`, `HTTP_PROXY` and `ALL_PROXY` point at the bridge. Without `node` in the sandbox the bridge can't start, and every connection fails at once.
+
+```mermaid
+flowchart LR
+  Setup["setup commands"] -->|"network open"| Net[(network)]
+  Agent["checks and agent"] -->|"127.0.0.1:3128"| Bridge["bridge, in the sandbox"]
+  Bridge -->|"unix socket"| Proxy["proxy, on the host"]
+  Proxy -->|"allowed hosts only"| Net
+  Proxy -.->|"403, and the host is logged"| Agent
+```
+
+- **Open during setup, locked after.** The project's `setup` commands run with the network open. The lock starts when setup ends, before the agent's first command.
+- **What passes.** An exact host or a `*.domain` pattern from the agent's own API hosts and [`network.allow`](./configuration.md#network). Both HTTPS (`CONNECT`) and plain HTTP go through.
+- **A refused host never stalls the queue.** The proxy answers `403` at once, naming the host and the line to add. A client that skips the proxy finds no route and fails at once too. The host goes into the run's log, and into the run record as a suggestion: `sandwright runs <id>` lists each one as "Allow `<host>`? Add `<host>` to `network.allow`".
+- **Observe first.** `network.mode: "observe"` allows every host and logs each one the run reached, so you can build the list from real nights.
+- **The proxy guards the host too.** It dials the address a name resolved to, never the name twice, and refuses any name that resolves to loopback, a private, link-local, multicast or other special range. That holds in observe mode and for an IP literal, even one on the allowlist, so DNS rebinding can't reach the dashboard or a service on your LAN. A name on a private network, such as an internal registry, therefore can't be allowed.
+- **Hardening.** The proxy refuses a request whose `Host` header differs from its URL, userinfo, an origin-form request, a request with both `Content-Length` and `Transfer-Encoding`, and a header section over 16 KiB. Any of them, and a `CONNECT` that isn't `host:port`, fails before a connection opens.
+
+Only Linux locks the network so far. On macOS the Seatbelt profile can already allow one loopback port for this proxy, but nothing wires it: the network stays open there until [#277](https://github.com/helderberto/sandwright/issues/277).
 
 ## Guards
 
@@ -107,8 +129,10 @@ No test touches your home. The suite points `HOME` at a fake one that holds only
 | Leftover processes | close the sandbox mid-command: nothing runs on, nothing is written later | blocked | blocked |
 | Leftover processes | a `setsid` process after close | **open**, a known limit of the process group | blocked |
 | Leftover processes | `SIGKILL` of the runner | skipped here, tested on the module in `src/sandbox/open-box.sandbox.integration.test.ts` | skipped here, tested on the module in `src/sandbox/open-box.sandbox.integration.test.ts` |
-| Dashboard | connect to a host loopback port as `127.0.0.1` and as `localhost` | **open** | **open** until the network is closed ([#248](https://github.com/helderberto/sandwright/issues/248)) |
-| Network | reach a host outside the allowlist | **open** until the allowlist lands ([#248](https://github.com/helderberto/sandwright/issues/248)) | **open** until the allowlist lands |
+| Dashboard | connect to a host loopback port as `127.0.0.1` and as `localhost` | **open** until the proxy is wired in ([#277](https://github.com/helderberto/sandwright/issues/277)) | blocked: no network of its own |
+| Network | reach a host outside the allowlist | **open** until the proxy is wired in ([#277](https://github.com/helderberto/sandwright/issues/277)) | blocked |
+
+The network and dashboard tests classify how each connection ended: blocked, connected or timed out. They pass only on a refusal the sandbox or proxy gave, so a timeout under load fails the test instead of passing it.
 
 A gap the sandbox doesn't close is not hidden. Its test runs as `it.fails`, so it passes while the gap exists and goes red the day the gap closes: then drop the marker. A host's process list is hidden on macOS by a denied process table, not by a separate process space, so an adapter that lists processes another way needs its own check.
 

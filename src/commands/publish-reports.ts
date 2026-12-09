@@ -5,6 +5,7 @@ import { mergeIntoHead, readBaseState } from '#/merge';
 import { runId } from '#/run-state';
 import { prefixesOf, type Job, type MainCheck, type RunRecord, type Settings } from '#/shared';
 import type { RunReport } from '#/summary';
+import { afterMerge } from './after-merge.ts';
 import { holdForPerson } from './hold-for-person.ts';
 import { heldProposal } from './held-proposal.ts';
 
@@ -31,6 +32,7 @@ export interface Landing<J extends LandingJob = LandingJob> {
   // Paths where a run with criteria only a person can check waits as a draft, issue open.
   readonly holdPaths?: readonly string[];
   readonly update?: (input: { job: J; base: string }) => Promise<void>;
+  readonly merged?: (input: { job: J; pr: string }) => Promise<void>;
   // Checks main once a pull request merged. wasGreen: the merge before it left main green.
   readonly mainCheck?: (input: { job: J; pr: string; wasGreen: boolean }) => Promise<MainCheck>;
 }
@@ -199,10 +201,7 @@ const landOne = async <J extends LandingJob>({
   if (merged instanceof Error) {
     return { ...report, pr, merge: merged };
   }
-  const mainCheck =
-    merged === 'merged' && landing.mainCheck !== undefined
-      ? await landing.mainCheck({ job: report.job, pr, wasGreen })
-      : undefined;
+  const mainCheck = await afterMerge({ merged, landing, run: { job: report.job, pr, wasGreen } });
   return {
     ...report,
     pr,

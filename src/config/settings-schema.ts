@@ -2,6 +2,7 @@ import {
   DEFAULT_SETTINGS,
   isBranchPrefix,
   MERGE_METHODS,
+  NETWORK_MODES,
   TITLE_PLACEHOLDERS,
   type ExtraLabel,
 } from '#/shared';
@@ -65,6 +66,30 @@ const parseMethod = ({ file, path, value }: Field) => {
     throw new Error(`${file}: ${path} must be one of ${MERGE_METHODS.join(', ')}`);
   }
   return method;
+};
+
+const parseNetworkMode = ({ file, path, value }: Field) => {
+  const mode = NETWORK_MODES.find((name) => name === value);
+  if (mode === undefined) {
+    throw new Error(`${file}: ${path} must be one of ${NETWORK_MODES.join(', ')}`);
+  }
+  return mode;
+};
+
+const HOST_PATTERN = /^(\*\.)?[a-z0-9]([a-z0-9._-]*[a-z0-9])?$/i;
+
+const parseHosts = ({ file, path, value }: Field) => {
+  if (!Array.isArray(value)) {
+    throw new Error(`${file}: ${path} must be a list`);
+  }
+  return value.map((host, i) => {
+    if (typeof host !== 'string' || !HOST_PATTERN.test(host)) {
+      throw new Error(
+        `${file}: ${path}[${i}] must be a host such as api.example.com, or *.example.com for its subdomains`,
+      );
+    }
+    return host;
+  });
 };
 
 const parseExtraLabel = ({ file, path, value }: Field): ExtraLabel => {
@@ -144,5 +169,20 @@ export const SETTINGS: readonly SettingDef[] = [
     default: DEFAULT_SETTINGS.labels.extra,
     description: 'More labels `sandwright labels` creates, each with a name, color and description',
     parse: parseExtraLabels,
+  },
+  {
+    key: 'network.allow',
+    kind: 'list',
+    default: DEFAULT_SETTINGS.network.allow,
+    description:
+      "Hosts an agent in sandwright's own sandbox may reach besides its API, such as `registry.npmjs.org` or `*.example.com`",
+    parse: parseHosts,
+  },
+  {
+    key: 'network.mode',
+    kind: 'choice',
+    default: DEFAULT_SETTINGS.network.mode,
+    description: `Refuse hosts off the list, or only record them to build it: ${NETWORK_MODES.map((name) => `\`${name}\``).join(', ')}`,
+    parse: parseNetworkMode,
   },
 ];

@@ -25,7 +25,16 @@ export {
 export { changedCheckScript, checkGuard, isGuardedPath } from './check-guard.ts';
 export { createRedact } from './create-redact.ts';
 export { explainError } from './explain-error.ts';
+export {
+  DECISION_NOTES,
+  decisionBrief,
+  decisionOf,
+  disagreementQuestion,
+  isDisagreement,
+  type Decision,
+} from './disagreement.ts';
 export { heldArea } from './held-area.ts';
+export type { MainChange } from './main-change.ts';
 export { overlapText, overlapsOf, type RunOverlap } from './overlaps.ts';
 export { findSecret } from './find-secret.ts';
 export { findSecretInDiff } from './find-secret-in-diff.ts';
@@ -45,9 +54,11 @@ export {
   DEFAULT_PULL_TITLE,
   DEFAULT_SETTINGS,
   MERGE_METHODS,
+  NETWORK_MODES,
   TITLE_PLACEHOLDERS,
   type ExtraLabel,
   type MergeMethod,
+  type NetworkMode,
   type Settings,
 } from './settings.ts';
 export { isHeld } from './held-run.ts';

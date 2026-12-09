@@ -7,6 +7,8 @@ export interface PrivateDirs {
   readonly home: string;
   readonly tmp: string;
   readonly bin: string;
+  // Holds the sockets of the run's network proxies. The sandbox mounts it read-only.
+  readonly net: string;
   readonly remove: () => void;
 }
 
@@ -16,8 +18,13 @@ const SIGNALS = ['SIGINT', 'SIGTERM'] as const;
 // One home, tmp and bin for a session, apart from the host's. Removed on close, exit and fatal signals.
 export const makePrivateDirs = (base = tmpdir()): PrivateDirs => {
   const root = realpathSync(mkdtempSync(join(realpathSync(base), 'sandwright-box-')));
-  const [home, tmp, bin] = [join(root, 'home'), join(root, 'tmp'), join(root, 'bin')];
-  [home, tmp, bin].forEach((dir) => mkdirSync(dir));
+  const [home, tmp, bin, net] = [
+    join(root, 'home'),
+    join(root, 'tmp'),
+    join(root, 'bin'),
+    join(root, 'net'),
+  ];
+  [home, tmp, bin, net].forEach((dir) => mkdirSync(dir));
   const handlers = SIGNALS.map((signal) => ({
     signal,
     handler: () => {
@@ -32,5 +39,5 @@ export const makePrivateDirs = (base = tmpdir()): PrivateDirs => {
   }
   process.on('exit', remove);
   handlers.forEach(({ signal, handler }) => process.once(signal, handler));
-  return { root, home, tmp, bin, remove };
+  return { root, home, tmp, bin, net, remove };
 };

@@ -76,7 +76,7 @@ const runChecked = async ({
       agent: agentSettings(job),
       hook: { checks: job.checks, base, sections: sessionSections(job) },
     });
-    return await runWithChecks({
+    const outcome = await runWithChecks({
       session: {
         turn: checkTurn({ gates, holder: job.branch, signal, trackWait }),
         run: async ({ prompt, maxIterations }) => {
@@ -141,7 +141,7 @@ const runChecked = async ({
               run: {
                 checks: job.checks,
                 log: (text) => log({ job, text }),
-                review: { task, base, model: job.reviewModel, proposal },
+                review: { task, base, model: job.reviewModel, proposal, decision: job.decision },
               },
             }),
           }),
@@ -153,6 +153,7 @@ const runChecked = async ({
         secrets: Object.values(secrets),
         failFirst: job.failFirst !== null,
         handoff: job.contextLimit !== undefined,
+        ...(context.mainChanges === undefined ? {} : { mainChanges: context.mainChanges }),
         ...(context.overlaps === undefined ? {} : { overlaps: context.overlaps }),
         ...(earlier === undefined ? {} : { earlier }),
       },
@@ -166,6 +167,8 @@ const runChecked = async ({
       trackReview: context.trackReview,
       postReview: context.postReview,
     });
+    const blockedHosts = session.network?.().blocked ?? [];
+    return blockedHosts.length === 0 ? outcome : { ...outcome, blockedHosts };
   } finally {
     await writeBackRunLogin({ job, agent, session, log: (text) => log({ job, text }) });
     await session.close();

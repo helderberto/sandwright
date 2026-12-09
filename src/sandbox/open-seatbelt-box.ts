@@ -35,6 +35,7 @@ export const openSeatbeltBox = async (): Promise<Box> => {
     home: dirs.home,
     tmp: dirs.tmp,
     bin: dirs.bin,
+    network: () => ({ reached: [], blocked: [] }),
     run: async (spec, options = {}) => {
       assertMounts({ paths: spec.readOnly, home: homedir() });
       const profile = buildProfile(

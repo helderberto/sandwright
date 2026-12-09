@@ -9,7 +9,7 @@ import { SANDBOX_EXEC, SEATBELT_NESTED_ARGS } from './seatbelt-constants.ts';
 const sh = (worktree: string, script: string): RunSpec => ({
   worktree,
   env: {},
-  allowHosts: [],
+  network: { mode: 'open' },
   limits: {},
   argv: ['sh', '-c', script],
   readOnly: [],

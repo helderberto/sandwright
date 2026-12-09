@@ -1,4 +1,4 @@
-import { HANDOFF_NOTE, REVIEW_VERDICT, type Review } from '#/shared';
+import { decisionBrief, HANDOFF_NOTE, REVIEW_VERDICT, type Decision, type Review } from '#/shared';
 import { parseReview } from './parse-review.ts';
 import { reviewerPrompt, type HeadFile } from './review-prompt.ts';
 
@@ -42,7 +42,14 @@ export const runReviewer = async ({
 }: {
   exec: SandboxExec;
   log: (text: string) => Promise<void>;
-  review: { task: string; base: string; main?: string; model: string; proposal?: string | null };
+  review: {
+    task: string;
+    base: string;
+    main?: string;
+    model: string;
+    proposal?: string | null;
+    decision?: Decision;
+  };
 }) => {
   await log(`\nsandwright: review by ${review.model}\n`);
   const diff = await exec(reviewDiffCommand(review.base, review.main));
@@ -53,6 +60,7 @@ export const runReviewer = async ({
       diff: diff.stdout,
       agents: agents.stdout,
       proposal: review.proposal ?? null,
+      decision: review.decision === undefined ? null : decisionBrief(review.decision),
       files,
     });
     const result = await exec(reviewCommand(review.model), { stdin: prompt });

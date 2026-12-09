@@ -59,6 +59,7 @@ export const buildJob = (input: {
     copyToWorktree: input.plan.copyToWorktree,
     env: { ...input.plan.env, ...input.paths.toolchain.env, ...NO_PUSH_GIT_ENV },
     sandbox: input.plan.sandbox,
+    network: input.plan.settings.network,
     promptArgs: input.promptArgs ?? {},
     issue,
     pull: input.pull ?? null,

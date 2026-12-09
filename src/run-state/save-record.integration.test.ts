@@ -53,6 +53,7 @@ const record = {
   reviewModel: null,
   proposal: null,
   needsYou: [],
+  blockedHosts: [],
   mainCheck: null,
   failFirst: null,
   handoff: null,

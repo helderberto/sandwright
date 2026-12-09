@@ -68,8 +68,8 @@ describe('baseSpec', () => {
     expect(built.worktree).toBe('/w');
   });
 
-  it('carries the allowlist through, unenforced', () => {
-    expect(spec().allowHosts).toEqual([]);
+  it('starts open, for setup', () => {
+    expect(spec().network).toEqual({ mode: 'open' });
   });
 
   it('sets no limits for a job with none', () => {
