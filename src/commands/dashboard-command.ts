@@ -15,6 +15,7 @@ import {
 import { createExec, createHostGit } from '#/exec';
 import { isProcessAlive } from '#/run-state';
 import { readQueues } from '#/queue';
+import { readReports } from '#/report';
 import { identityCheckFor } from '#/remote';
 import { readUsage } from '#/usage';
 import { machineSecrets } from './agent-secrets.ts';
@@ -22,6 +23,7 @@ import { projectStatusesNow } from './machine-projects.ts';
 import { devicesCommand, pairCommand } from './dashboard-devices.ts';
 import { watchDashboard } from './dashboard-watch.ts';
 import { MACHINE_PATHS } from './constants.ts';
+import { REPORTS_FILE } from './report-files.ts';
 import { packageVersion } from './package-version.ts';
 import { publishApproved } from './publish-approved.ts';
 
@@ -132,6 +134,7 @@ export const dashboardCommand = async (argv: string[]) => {
     installedVersion: () => packageVersion(),
     readSecrets: machineSecrets,
     readMachine,
+    readReports: () => readReports(REPORTS_FILE),
     publishRun: async (record) =>
       publishApproved(record, {
         gh: createExec({ bin: 'gh', cwd: record.repo }),

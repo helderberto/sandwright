@@ -12,6 +12,12 @@ export interface ReportedRevert {
   readonly reason: string;
 }
 
+// A report as kept: when it went out, and what it said.
+export interface StoredReport {
+  readonly at: string;
+  readonly report: Report;
+}
+
 // The sections of the morning report, in the order it shows them.
 export interface Report {
   readonly needsYou: readonly string[];

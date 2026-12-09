@@ -7,6 +7,7 @@ describe('routeRequest', () => {
     ['/api/health', { kind: 'health' }],
     ['/api/machine', { kind: 'machine' }],
     ['/api/projects', { kind: 'projects' }],
+    ['/api/reports', { kind: 'reports' }],
     ['/api/runs', { kind: 'runs' }],
     ['/api/runs?x=1', { kind: 'runs' }],
     ['/api/events', { kind: 'events' }],

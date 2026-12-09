@@ -29,6 +29,7 @@ const RULES: Readonly<Record<Route['kind'], RemoteRule>> = {
   machine: 'session',
   projects: 'session',
   runs: 'session',
+  reports: 'session',
   events: 'session',
   log: 'session',
   work: 'session',

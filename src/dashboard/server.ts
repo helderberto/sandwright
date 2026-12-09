@@ -13,6 +13,7 @@ import { remoteRule } from './remote-access.ts';
 import { serveDeviceRoute } from './serve-device-route.ts';
 import { serveLog } from './serve-log.ts';
 import { serveStatic } from './serve-static.ts';
+import { redactReports } from './redact-reports.ts';
 import { serveProjects } from './serve-projects.ts';
 import { serveWork } from './serve-work.ts';
 import { serveProjectWrite } from './serve-project-write.ts';
@@ -82,6 +83,12 @@ const handle = async ({
       });
     case 'projects':
       return serveProjects({ res, runsDir: options.runsDir });
+    case 'reports':
+      return sendJson({
+        res,
+        status: 200,
+        body: { reports: redactReports((await options.readReports?.()) ?? []) },
+      });
     case 'runs':
       return sendJson({ res, status: 200, body: { runs: await readRuns() } });
     case 'log':

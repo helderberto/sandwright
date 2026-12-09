@@ -1,5 +1,6 @@
 import type { ActionDeps } from '#/actions';
 import type { DeviceFiles } from '#/devices';
+import type { StoredReport } from '#/report';
 import type { MachineState } from './machine-state.ts';
 import type { RemoteAccess } from './remote-gate.ts';
 
@@ -24,6 +25,8 @@ export interface DashboardOptions {
   readonly readSecrets?: (repos: readonly string[]) => readonly string[];
   // The agent cap and live watches, for the control rail.
   readonly readMachine?: () => Promise<MachineState>;
+  // The morning reports kept on this machine, newest first.
+  readonly readReports?: () => Promise<readonly StoredReport[]>;
   // Opens the pull request of a run you approve over its reviewer.
   readonly publishRun?: ActionDeps['publishRun'];
 }
