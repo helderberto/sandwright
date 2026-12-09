@@ -11,7 +11,7 @@ import type { Box, RunSpec } from './types.ts';
 const specFor = (worktree: string, argv: readonly string[]): RunSpec => ({
   worktree,
   env: {},
-  allowHosts: [],
+  network: { mode: 'open' },
   limits: {},
   argv,
   readOnly: [],
@@ -154,7 +154,7 @@ describe.runIf(process.platform === 'linux' || process.platform === 'darwin')('o
       const box = await openBox();
       await box.run({
         worktree: ${JSON.stringify(worktree)},
-        env: {}, allowHosts: [], limits: {}, readOnly: [], writable: [], protectedPaths: [], pathDirs: [],
+        env: {}, network: { mode: 'open' }, limits: {}, readOnly: [], writable: [], protectedPaths: [], pathDirs: [],
         argv: ['sh', '-c', 'sleep 4; echo late > late'],
       });
     `;

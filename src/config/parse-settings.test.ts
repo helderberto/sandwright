@@ -105,6 +105,34 @@ describe('labels.extra', () => {
   });
 });
 
+describe('network', () => {
+  it('enforces an empty allowlist by default', () => {
+    expect(resolved({}).network).toEqual({ allow: [], mode: 'enforce' });
+  });
+
+  it('takes hosts, wildcards and a mode', () => {
+    expect(
+      resolved({ network: { allow: ['registry.npmjs.org', '*.pypi.org'], mode: 'observe' } })
+        .network,
+    ).toEqual({ allow: ['registry.npmjs.org', '*.pypi.org'], mode: 'observe' });
+  });
+
+  it.each(['*', 'https://a.com', 'a.com/path', 'a.com:443', '*.', 'a b', 'user@a.com'])(
+    'refuses the host %j',
+    (host) => {
+      refuses({ network: { allow: [host] } }, /network.allow\[0\] must be a host/);
+    },
+  );
+
+  it('refuses a mode that is not enforce or observe', () => {
+    refuses({ network: { mode: 'off' } }, /network.mode must be one of enforce, observe/);
+  });
+
+  it('refuses allow that is not a list', () => {
+    refuses({ network: { allow: 'a.com' } }, /network.allow must be a list/);
+  });
+});
+
 describe('layers', () => {
   it('lets a later layer override an earlier one, key by key', () => {
     const machine = parseSettings({

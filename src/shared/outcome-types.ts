@@ -25,6 +25,8 @@ export interface Outcome {
   readonly flaky?: readonly FlakyTest[];
   // What the agent said it needs to finish, when it stopped as blocked. Agent text: untrusted.
   readonly blocked?: string;
+  // Hosts the agent's network lock refused, each a suggestion for network.allow. Hosts the agent named: untrusted.
+  readonly blockedHosts?: readonly string[];
   // Criteria only a person can check. The run still finishes done; a follow-up issue lists them.
   readonly needsYou?: readonly string[];
 }

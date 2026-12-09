@@ -68,6 +68,7 @@ describe('buildJob', () => {
       env: { CI: '1', ...NO_PUSH_GIT_ENV },
       toolchainMounts: [],
       sandbox: 'seatbelt',
+      network: { allow: [], mode: 'enforce' },
       promptArgs: {},
       issue: null,
       pull: null,

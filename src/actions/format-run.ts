@@ -28,6 +28,18 @@ const note = (record: RunRecord) =>
         ...redact(record.handoff.note.trimEnd()).split('\n'),
       ];
 
+// A host's name comes from the agent, so it is masked and shown as a quoted suggestion.
+const blocked = ({ blockedHosts }: RunRecord) =>
+  blockedHosts.length === 0
+    ? []
+    : [
+        '',
+        'Refused hosts:',
+        ...blockedHosts.map(
+          (host) => `Allow ${redact(host)}? Add "${redact(host)}" to network.allow`,
+        ),
+      ];
+
 const cost = (record: RunRecord) => {
   const usd = runCost(record);
   return usd === null ? null : `${formatCost(usd)}, ${COST_LABEL}`;
@@ -55,6 +67,7 @@ export const formatRun = (record: RunRecord, stops: readonly string[] = []): rea
   ...row({ term: 'Diff', value: diffUrl(record) }),
   ...stops.flatMap((value) => row({ term: 'Stops', value })),
   ...row({ term: record.status === RUN_STATUS.blocked ? 'Blocked' : 'Error', value: record.error }),
+  ...blocked(record),
   ...files(record),
   ...note(record),
   ...(record.proposal === null

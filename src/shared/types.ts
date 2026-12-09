@@ -89,6 +89,8 @@ export interface Job {
   readonly copyToWorktree: readonly string[];
   readonly env: Readonly<Record<string, string>>;
   readonly sandbox: SandboxKind;
+  // What the agent reaches in sandwright's own sandbox. Absent counts as enforce with no extra hosts.
+  readonly network?: Settings['network'];
   readonly promptArgs: Readonly<Record<string, string>>;
   // What branchPrefix was when the run was planned. Absent counts as the default.
   readonly branchPrefix?: string;
@@ -242,6 +244,9 @@ export interface RunRecord {
   // Criteria only a person can check. The run is done; a follow-up issue holds them.
   // Agent text: untrusted. Empty without any, and in records written before.
   readonly needsYou: readonly string[];
+  // Hosts the agent's network lock refused, each one a suggestion for network.allow.
+  // Agent-chosen text: untrusted. Empty without any, and in records written before.
+  readonly blockedHosts: readonly string[];
   // What checking main found after this run's pull request merged. Null when it wasn't checked,
   // and in records written before.
   readonly mainCheck: RunMainCheck | null;

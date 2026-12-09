@@ -41,6 +41,8 @@ export interface PassRequest {
 
 // A jail for one job's worktree: its branch, env, copied files and setup are in place.
 export interface SandboxSession {
+  // The hosts the agent's phase was refused so far. Absent when the sandbox has no allowlist.
+  readonly network?: () => { readonly blocked: readonly string[] };
   readonly exec: (command: string, options?: { stdin?: string }) => Promise<ExecResult>;
   readonly run: (request: PassRequest) => Promise<AgentRun>;
   readonly close: () => Promise<void>;

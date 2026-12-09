@@ -4,7 +4,7 @@ import type { RunSpec } from './types.ts';
 const run: RunSpec = {
   worktree: '/var/w',
   env: {},
-  allowHosts: [],
+  network: { mode: 'open' },
   limits: {},
   argv: ['true'],
   readOnly: ['/opt/tools'],

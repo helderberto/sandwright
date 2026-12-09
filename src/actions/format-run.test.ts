@@ -29,6 +29,19 @@ describe('formatRun', () => {
     ]);
   });
 
+  it('lists each refused host with the line to add to network.allow', () => {
+    const lines = formatRun({
+      ...record,
+      blockedHosts: ['registry.example.com', 'cdn.example.org'],
+    });
+
+    expect(lines).toContain(
+      'Allow registry.example.com? Add "registry.example.com" to network.allow',
+    );
+    expect(lines).toContain('Allow cdn.example.org? Add "cdn.example.org" to network.allow');
+    expect(formatRun(record).join('\n')).not.toContain('network.allow');
+  });
+
   it('adds its pull request and its error when it has them', () => {
     const lines = formatRun({
       ...record,

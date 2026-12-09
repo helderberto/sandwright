@@ -78,6 +78,7 @@ const record: RunRecord = {
   reviewModel: 'claude-sonnet-5-5',
   proposal: 'Add `timeout-minutes: 30` to the CI job.',
   needsYou: [],
+  blockedHosts: [],
   mainCheck: null,
   failFirst: null,
   handoff: null,
@@ -165,6 +166,7 @@ describe('parseRunRecord', () => {
       agent: null,
       proposal: null,
       needsYou: [],
+      blockedHosts: [],
       note: null,
       diff: null,
       revert: null,
@@ -208,9 +210,8 @@ describe('parseRunRecord', () => {
   });
 
   it('drops a malformed current pass, keeping the record', () => {
-    expect(parseRunRecord({ ...record, currentPass: '2' })).toEqual({
-      ...record,
-      currentPass: null,
-    });
+    const parsed = parseRunRecord({ ...record, currentPass: '2' });
+
+    expect(parsed).toEqual({ ...record, currentPass: null });
   });
 });
