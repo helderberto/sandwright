@@ -1,5 +1,5 @@
 import type { MachineConfig } from '#/config';
-import { createSandcastleRunner } from '#/runners';
+import { createJobRunner } from '#/runners';
 import type { Exec } from '#/exec';
 import type { RunPlan } from '#/shared';
 import { checkAdopted } from './check-adopted.ts';
@@ -21,7 +21,7 @@ export const makeRunner = ({
 }) =>
   withPullReview({
     runner: checkAdopted({
-      runner: createSandcastleRunner({ secrets, gates: checkGates({ machine }) }),
+      runner: createJobRunner({ secrets, gates: checkGates({ machine }) }),
       git: tools.git,
     }),
     tools,

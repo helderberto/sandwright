@@ -7,7 +7,6 @@
     "coding-agents",
     "claude-code",
     "sandbox",
-    "sandcastle",
     "bubblewrap",
     "seatbelt",
     "git-worktree",
@@ -91,7 +90,6 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@ai-hero/sandcastle": "0.18.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "ink": "8.0.0",
     "react": "19.3.1",

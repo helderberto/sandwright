@@ -32,7 +32,7 @@ import { failFirstSteps } from './fail-first-steps.ts';
 // Run in the sandbox, so the diff never leaves it except as a file and line.
 const BRANCH_DIFF = 'git diff --no-ext-diff --no-textconv --no-color --unified=0';
 
-// Sandcastle may still run a prompt file's shell blocks, which a host can't know ahead.
+// The brief's placeholders are filled on the host.
 export const briefPrompt = async (job: Job) =>
   fillPrompt({ text: await readFile(job.brief, 'utf8'), args: job.promptArgs });
 

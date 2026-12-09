@@ -22,7 +22,7 @@ const toUsage = (usage: IterationUsage): Usage => ({
   outputTokens: usage.outputTokens,
 });
 
-// Sandcastle reports usage per iteration, and only for agents it can parse.
+// Usage comes per iteration, and only for agents whose stream sandwright can parse.
 export const sumUsage = (
   iterations: readonly { readonly usage?: IterationUsage }[],
 ): Usage | undefined =>
@@ -31,7 +31,7 @@ export const sumUsage = (
     undefined,
   );
 
-// The pass's final context size: Sandcastle records each iteration's last model call.
+// The pass's final context size: each iteration records its last model call.
 export const lastContextSize = (
   iterations: readonly { readonly contextWindow?: { readonly tokens: number } }[],
 ): number | null => iterations.at(-1)?.contextWindow?.tokens ?? null;

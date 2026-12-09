@@ -5,37 +5,33 @@ import {
   createPreflight,
   createRunner,
   createUpdater,
-  sandcastleSandbox,
   type Gates,
-} from './sandcastle/index.ts';
-import { chosenSandbox } from './choose-sandbox.ts';
+} from './pipeline/index.ts';
 import { sandwrightSandbox } from './sandwright/index.ts';
 
 type Secrets = Readonly<Record<string, string>>;
 
-// Sandcastle is the sandbox, unless the job names sandwright's own. Each job brings its own agent.
-const sandbox = chosenSandbox({ own: sandwrightSandbox, other: sandcastleSandbox });
-
+// Each job brings its own agent.
 const defaults = ({ job, secrets }: { job: Job; secrets: Secrets }) => ({
-  sandbox,
+  sandbox: sandwrightSandbox,
   agent: agentNamed(job.agent),
   secrets,
 });
 
-export const createSandcastleAsker =
+export const createJobAsker =
   (secrets: Secrets): Asker =>
   (request, signal) =>
     createAsker(defaults({ job: request.job, secrets }))(request, signal);
 
-export const createSandcastlePreflight = (secrets: Secrets) =>
-  createPreflight({ sandbox, secrets });
+export const createJobPreflight = (secrets: Secrets) =>
+  createPreflight({ sandbox: sandwrightSandbox, secrets });
 
-export const createSandcastleRunner =
+export const createJobRunner =
   ({ secrets, gates }: { secrets: Secrets; gates: Gates }): Runner =>
   (job, context) =>
     createRunner({ ...defaults({ job, secrets }), gates })(job, context);
 
-export const createSandcastleUpdater =
+export const createJobUpdater =
   (secrets: Secrets): Updater =>
   (request, signal) =>
     createUpdater(defaults({ job: request.job, secrets }))(request, signal);
@@ -52,5 +48,5 @@ export type {
   SandboxSpec,
 } from './sandbox-types.ts';
 
-export { sandcastleSandbox, withRunLogin } from './sandcastle/index.ts';
+export { withRunLogin } from './pipeline/index.ts';
 export { sandwrightSandbox } from './sandwright/index.ts';
