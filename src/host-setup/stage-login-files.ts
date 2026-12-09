@@ -8,8 +8,10 @@ const exists = (path: string) =>
     () => false,
   );
 
-// Where a run's login files wait, beside the staged Claude home so neither reads the other.
-export const loginHomeOf = (claudeHome: string) => `${claudeHome}-login`;
+// Where one run's login files wait, beside the staged Claude home so neither reads the other.
+// Each run has its own, so a run finishing never takes the files from one still starting.
+export const loginHomeOf = ({ claudeHome, branch }: { claudeHome: string; branch: string }) =>
+  `${claudeHome}-login-${branch.replaceAll('/', '-')}`;
 
 export const presentLoginFiles = async ({
   home,

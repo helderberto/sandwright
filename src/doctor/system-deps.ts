@@ -72,6 +72,7 @@ export const createSystemDeps = ({ packageJson }: { packageJson: string }): Doct
       (stats) => stats.mode,
       () => null,
     ),
+  readText: (path) => readFile(path, 'utf8').catch(() => null),
   ensureWritableDir: async (path) => {
     await mkdir(path, { recursive: true });
     await access(path, constants.W_OK);

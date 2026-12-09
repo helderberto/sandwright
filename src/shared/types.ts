@@ -75,6 +75,8 @@ export interface Job {
   readonly logPath: string;
   readonly skillsDir: string | null;
   readonly claudeHome: string;
+  // The host home that holds the agent's login files. Absent: no login to stage or write back.
+  readonly loginHome?: string;
   readonly toolchainMounts: readonly string[];
   readonly setup: readonly string[];
   // Run on the host, before the agent starts and after the run ends, however it ends.
@@ -120,6 +122,7 @@ export interface ToolchainAccess {
 
 export interface SetupPaths {
   readonly skillsDir: string | null;
+  readonly home?: string;
   readonly claudeHome: string;
   readonly logsDir: string;
   readonly toolchain: ToolchainAccess;

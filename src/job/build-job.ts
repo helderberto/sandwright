@@ -50,6 +50,7 @@ export const buildJob = (input: {
     logPath: join(input.paths.logsDir, `${name}-${input.stamp}.log`),
     skillsDir: input.paths.skillsDir,
     claudeHome: input.paths.claudeHome,
+    ...(input.paths.home === undefined ? {} : { loginHome: input.paths.home }),
     toolchainMounts: input.paths.toolchain.mounts,
     setup: input.plan.setup,
     beforeRun: input.plan.beforeRun,

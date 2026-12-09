@@ -57,6 +57,7 @@ export const prepareAgents = async ({
       machine.skillsDir === undefined
         ? null
         : expandHome({ path: machine.skillsDir, home: MACHINE_PATHS.home }),
+    home: MACHINE_PATHS.home,
     claudeHome: MACHINE_PATHS.claudeHome,
     logsDir: MACHINE_PATHS.logsDir,
     toolchain: versionManagerAccess({ env: process.env, home: MACHINE_PATHS.home }),
@@ -67,7 +68,6 @@ export const prepareAgents = async ({
     repo: plan.repo,
     claudeHome: paths.claudeHome,
     logsDir: paths.logsDir,
-    loginFiles: agent.loginFiles,
   });
   return { secrets, paths };
 };

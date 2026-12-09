@@ -19,6 +19,7 @@ import { fillPrompt } from './fill-prompt.ts';
 import { BLOCKED_SIGNAL, COMPLETE_SIGNAL } from './parse-blocked.ts';
 import { keepSessions } from './keep-sessions.ts';
 import { passFrom } from './pass-from.ts';
+import { withRunLogin, writeBackRunLogin } from './run-login.ts';
 import { fetchMainOf, reviewOnMain } from './review-on-main.ts';
 import { runWithChecks } from './run-with-checks.ts';
 import { readHandoff } from './read-handoff.ts';
@@ -27,8 +28,7 @@ import { DROP_NOTE_COMMAND } from './drop-note.ts';
 import { stdout } from './stdout.ts';
 import { limitTokens } from './context-watch.ts';
 import { watchedPass } from './watched-pass.ts';
-import { flakyTests } from './flaky-check.ts';
-import { testsOnBase } from './tests-on-base.ts';
+import { failFirstSteps } from './fail-first-steps.ts';
 
 // Run in the sandbox, so the diff never leaves it except as a file and line.
 const BRANCH_DIFF = 'git diff --no-ext-diff --no-textconv --no-color --unified=0';
@@ -145,29 +145,7 @@ const runChecked = async ({
               },
             }),
           }),
-        flaky: (failure) =>
-          job.failFirst === null
-            ? Promise.resolve(null)
-            : abortable({
-                signal,
-                work: flakyTests({
-                  exec: (command) => session.exec(command),
-                  log: (text) => log({ job, text }),
-                  run: { base, failFirst: job.failFirst },
-                  failure,
-                }),
-              }),
-        failFirst: () =>
-          job.failFirst === null
-            ? Promise.resolve([])
-            : abortable({
-                signal,
-                work: testsOnBase({
-                  exec: (command) => session.exec(command),
-                  log: (text) => log({ job, text }),
-                  run: { base, failFirst: job.failFirst },
-                }),
-              }),
+        ...failFirstSteps({ job, session, base, signal, log: (text) => log({ job, text }) }),
       },
       run: {
         ...job,
@@ -188,6 +166,7 @@ const runChecked = async ({
       postReview: context.postReview,
     });
   } finally {
+    await writeBackRunLogin({ job, agent, session, log: (text) => log({ job, text }) });
     await session.close();
   }
 };
@@ -206,6 +185,10 @@ export const createRunner =
     gates: Gates;
   }): Runner =>
   (job, context) =>
-    runChecked({ job, sandbox, agent, context, secrets, gates }).catch((error: unknown) => {
+    withRunLogin({
+      job,
+      agent,
+      run: () => runChecked({ job, sandbox, agent, context, secrets, gates }),
+    }).catch((error: unknown) => {
       throw asPlanLimit({ error, now: new Date() });
     });

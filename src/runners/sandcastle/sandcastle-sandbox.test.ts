@@ -14,7 +14,7 @@ vi.mock('@ai-hero/sandcastle', async (importOriginal) => ({
 
 const stage = mkdtempSync(join(tmpdir(), 'sandbox-test-'));
 const claudeHome = join(stage, 'claude-home');
-mkdirSync(loginHomeOf(claudeHome));
+mkdirSync(loginHomeOf({ claudeHome, branch: 'sandwright/a-s1' }));
 afterAll(() => {
   rmSync(stage, { recursive: true, force: true });
 });

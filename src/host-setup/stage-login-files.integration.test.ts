@@ -22,10 +22,18 @@ describe('presentLoginFiles', () => {
   });
 });
 
+describe('loginHomeOf', () => {
+  it('is one folder per run, beside the Claude home', () => {
+    expect(loginHomeOf({ claudeHome: '/c/claude-home', branch: 'sandwright/r-s1' })).toBe(
+      '/c/claude-home-login-sandwright-r-s1',
+    );
+  });
+});
+
 describe('stageLoginFiles', () => {
   it('copies only the login files, readable by their owner alone', async ({ tempDir: dir }) => {
     const home = await homeWithAuth(dir);
-    const target = loginHomeOf(join(dir, 'stage'));
+    const target = loginHomeOf({ claudeHome: join(dir, 'stage'), branch: 'sandwright/r-s1' });
 
     await stageLoginFiles({ home, files: [AUTH], target });
 
@@ -40,7 +48,7 @@ describe('stageLoginFiles', () => {
     tempDir: dir,
   }) => {
     const home = await homeWithAuth(dir);
-    const target = loginHomeOf(join(dir, 'stage'));
+    const target = loginHomeOf({ claudeHome: join(dir, 'stage'), branch: 'sandwright/r-s1' });
     await stageLoginFiles({ home, files: [AUTH], target });
 
     await stageLoginFiles({ home, files: [CONFIG], target });
