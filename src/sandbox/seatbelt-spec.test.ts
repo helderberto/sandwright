@@ -9,6 +9,7 @@ const run: RunSpec = {
   argv: ['true'],
   readOnly: ['/opt/tools'],
   writable: ['/var/r/.git/objects'],
+  writableFiles: ['/var/r/.git/refs/heads/b'],
   protectedPaths: ['/var/w/.git'],
   pathDirs: [],
 };
@@ -28,6 +29,12 @@ describe('profileSpecOf', () => {
         '/private/var/r/.git/objects',
       ],
     );
+  });
+
+  it('writes the single files by real path', () => {
+    expect(
+      profileSpecOf({ run, box, developerDir: null, real, proxyPort: null }).writableFiles,
+    ).toEqual(['/private/var/r/.git/refs/heads/b']);
   });
 
   it('reads the private bin, the read-only folders and the developer folder', () => {

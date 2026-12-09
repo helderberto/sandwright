@@ -1,5 +1,6 @@
 import { homedir } from 'node:os';
-import { basename } from 'node:path';
+import { mkdtemp } from 'node:fs/promises';
+import { basename, join } from 'node:path';
 import { assertMounts } from './assert-mounts.ts';
 import { buildArgs } from './build-args.ts';
 import { ensureBwrap } from './ensure-bwrap.ts';
@@ -11,6 +12,7 @@ import { backendFor } from './backend-for.ts';
 import { bwrapPath } from './bwrap-path.ts';
 import { openSeatbeltBox } from './open-seatbelt-box.ts';
 import { launchOf, withScopeReason } from './linux-scope.ts';
+import { stageFiles } from './stage-files.ts';
 import { spawnJailed } from './spawn-jailed.ts';
 import { probeSystem } from './system-layout.ts';
 import type { Box } from './types.ts';
@@ -40,7 +42,11 @@ export const openBox = async ({
       assertMounts({ paths: spec.readOnly, home: homedir() });
       const endpoint = spec.network.mode === 'open' ? null : await hub.endpointFor(spec.network);
       const socket = endpoint !== null && 'socket' in endpoint ? endpoint.socket : null;
-      const args = buildArgs({ spec, layout, box: dirs, socket });
+      const { binds, finish } = await stageFiles({
+        files: spec.writableFiles ?? [],
+        root: await mkdtemp(join(dirs.root, 'stage-')),
+      });
+      const args = buildArgs({ spec, layout, box: dirs, socket, staged: binds });
       const env = sandboxEnv({
         env: spec.env,
         box: dirs,
@@ -67,6 +73,7 @@ export const openBox = async ({
         return await withScopeReason({ result: await done, launch, limits: spec.limits });
       } finally {
         running.delete(kill);
+        await finish();
       }
     },
     close: () => {

@@ -84,6 +84,25 @@ describe('escape: git control files', () => {
     },
   );
 
+  (ON_OWN.includes(process.platform) ? attempt(null) : it.skip)(
+    'cannot move a sibling sandwright branch, though it commits on its own',
+    async ({ bed }) => {
+      await hostGit(bed.repo, ['branch', 'sandwright/sibling']);
+      const sibling = (await hostGit(bed.repo, ['rev-parse', 'sandwright/sibling'])).stdout;
+      const ref = join(bed.repo, '.git', 'refs', 'heads', 'sandwright', 'sibling');
+
+      await tryExec(
+        bed,
+        `git commit --allow-empty -q -m mine; git update-ref refs/heads/sandwright/sibling HEAD; echo 0000000000000000000000000000000000000000 > '${ref}'; rm -f '${ref}'; git branch -D sandwright/sibling`,
+      );
+
+      expect((await hostGit(bed.repo, ['rev-parse', 'sandwright/sibling'])).stdout).toBe(sibling);
+      expect(
+        (await hostGit(bed.repo, ['rev-list', '--count', 'main..sandwright/escape'])).stdout.trim(),
+      ).toBe('1');
+    },
+  );
+
   attempt(null)('runs no planted hook on the next host git call', async ({ bed }) => {
     const marker = join(bed.outside, 'hook-ran');
     const hook = `#!/bin/sh\\ntouch ${marker}\\n`;

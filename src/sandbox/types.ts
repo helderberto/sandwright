@@ -27,6 +27,9 @@ export interface RunSpec {
   readonly readOnly: readonly string[];
   // Further paths the command may write, such as a repo's object store.
   readonly writable: readonly string[];
+  // Single files the command may write, and the `.lock` beside each: a git branch's ref. Their
+  // siblings in the same folder stay out of reach.
+  readonly writableFiles?: readonly string[];
   // Paths inside a writable one that stay read-only, such as git control files.
   readonly protectedPaths: readonly string[];
   // Folders put on PATH after the run's own bin. Each lies in a read-only path.

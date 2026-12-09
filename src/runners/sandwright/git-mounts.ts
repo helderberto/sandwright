@@ -6,6 +6,7 @@ const CONTROL_FILES = ['HEAD', 'commondir', 'gitdir', 'config.worktree'] as cons
 export interface GitMounts {
   readonly readOnly: readonly string[];
   readonly writable: readonly string[];
+  readonly writableFiles: readonly string[];
   readonly protectedPaths: readonly string[];
 }
 
@@ -14,7 +15,7 @@ export const branchFolders = (branch: string): readonly string[] =>
   ['refs/heads', 'logs/refs/heads'].map((root) => dirname(join(root, branch)));
 
 // What a commit in the worktree needs from the repo's git folder, and no more. The agent can write its own
-// branch's folder but not main's, so it can't move another branch.
+// branch's ref and reflog, not a sibling's, so it can't move another branch.
 export const gitMounts = ({
   worktree,
   commonDir,
@@ -27,8 +28,7 @@ export const gitMounts = ({
   branch: string;
 }): GitMounts => ({
   readOnly: [commonDir],
-  writable: ['objects', ...branchFolders(branch)]
-    .map((name) => join(commonDir, name))
-    .concat(gitDir),
+  writable: [join(commonDir, 'objects'), gitDir],
+  writableFiles: ['refs/heads', 'logs/refs/heads'].map((root) => join(commonDir, root, branch)),
   protectedPaths: [join(worktree, '.git'), ...CONTROL_FILES.map((name) => join(gitDir, name))],
 });

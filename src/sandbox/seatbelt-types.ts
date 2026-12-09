@@ -6,6 +6,8 @@ export type NetworkRule =
 export interface ProfileSpec {
   // Roots the command may write.
   readonly writable: readonly string[];
+  // Single files it may write, and the `.lock` beside each.
+  readonly writableFiles: readonly string[];
   // Folders it may read, beyond the system's own.
   readonly readOnly: readonly string[];
   // Paths inside a writable root that stay read-only.

@@ -63,6 +63,8 @@ const checkedMach = (name: string) => {
 export const buildProfile = (spec: ProfileSpec): Profile => {
   const reads = named({ prefix: 'R', values: spec.readOnly.map(checkedPath) });
   const writes = named({ prefix: 'W', values: spec.writable.map(checkedPath) });
+  const files = named({ prefix: 'F', values: spec.writableFiles.map(checkedPath) });
+  const locks = named({ prefix: 'L', values: files.map(({ value }) => `${value}.lock`) });
   const protectedPaths = named({ prefix: 'P', values: spec.protectedPaths.map(checkedPath) });
   const anchors = named({
     prefix: 'A',
@@ -76,6 +78,10 @@ export const buildProfile = (spec: ProfileSpec): Profile => {
     `(allow file-read* ${each({ values: SYSTEM_READS, wrap: (path) => `(subpath "${path}")` })})`,
     ...[...reads, ...writes].map((item) => `(allow file-read* (subpath ${param(item)}))`),
     ...writes.map((item) => `(allow file-write* (subpath ${param(item)}))`),
+    ...files.map(
+      (item, index) =>
+        `(allow file-write* (literal ${param(item)}) (literal ${param(locks[index] ?? item)}))`,
+    ),
     `(allow sysctl-read ${each({ values: SYSCTLS, wrap: (name) => `(sysctl-name "${name}")` })} ${each({ values: SYSCTL_PREFIXES, wrap: (prefix) => `(sysctl-name-prefix "${prefix}")` })})`,
     `(allow mach-lookup ${each({ values: MACH_SERVICES, wrap: (name) => `(global-name "${name}")` })})`,
     ...mach.map((item) => `(allow mach-lookup (global-name ${param(item)}))`),
@@ -89,10 +95,9 @@ export const buildProfile = (spec: ProfileSpec): Profile => {
   return {
     text,
     params: Object.fromEntries(
-      [...reads, ...writes, ...protectedPaths, ...anchors, ...mach].map((item) => [
-        item.key,
-        item.value,
-      ]),
+      [...reads, ...writes, ...files, ...locks, ...protectedPaths, ...anchors, ...mach].map(
+        (item) => [item.key, item.value],
+      ),
     ),
   };
 };

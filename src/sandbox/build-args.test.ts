@@ -1,4 +1,5 @@
 import { buildArgs } from './build-args.ts';
+import type { StagedFolder } from './stage-files.ts';
 import type { RunSpec, SystemLayout } from './types.ts';
 
 const spec: RunSpec = {
@@ -19,13 +20,25 @@ const layout: SystemLayout = {
 };
 const box = { home: '/p/home', tmp: '/p/tmp', bin: '/p/bin' };
 
-const args = (overrides: Partial<RunSpec> = {}) =>
-  buildArgs({ spec: { ...spec, ...overrides }, layout, box, socket: null });
+const args = (overrides: Partial<RunSpec> = {}, staged: readonly StagedFolder[] = []) =>
+  buildArgs({ spec: { ...spec, ...overrides }, layout, box, socket: null, staged });
 
 const has = (list: readonly string[], ...run: string[]) =>
   list.some((_, index) => run.every((part, offset) => list[index + offset] === part));
 
 describe('buildArgs', () => {
+  it('binds a staged folder over its parent, after the read-only git folder', () => {
+    const list = args({ readOnly: ['/r/.git'] }, [
+      { dir: '/p/stage/0', parent: '/r/.git/refs/heads/sandwright' },
+    ]);
+
+    expect(has(list, '--bind', '/p/stage/0', '/r/.git/refs/heads/sandwright')).toBe(true);
+    expect(list.indexOf('/p/stage/0')).toBeGreaterThan(list.indexOf('/r/.git'));
+    expect(
+      has(list, '--bind', '/r/.git/refs/heads/sandwright', '/r/.git/refs/heads/sandwright'),
+    ).toBe(false);
+  });
+
   it('unshares everything, shares the network of an open spec, and dies with the parent', () => {
     const list = args();
 
