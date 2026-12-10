@@ -43,4 +43,18 @@ describe('createPreflight', () => {
     expect(session.close).toHaveBeenCalledOnce();
     expect(await readFile(join(tempDir, 'p.log'), 'utf8')).toContain('sandwright: preflight');
   });
+
+  it("writes a check's output to the log while it runs", async ({ tempDir }) => {
+    const { sandbox, session } = fakeSandbox();
+    session.exec.mockImplementation(async (_command, options) => {
+      options?.onLine?.('3 files done');
+      expect(await readFile(join(tempDir, 'p.log'), 'utf8')).toContain('3 files done');
+      return { exitCode: 0, stdout: '3 files done\n', stderr: '' };
+    });
+
+    await createPreflight({ sandbox, secrets: {} })(
+      jobWith({ checks: ['npm test'], dir: tempDir }),
+      new AbortController().signal,
+    );
+  });
 });
