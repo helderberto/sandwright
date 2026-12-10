@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { delimiter, join, sep } from 'node:path';
 import type { ToolchainAccess } from '#/shared';
 
@@ -13,6 +14,11 @@ interface VersionManagerInput {
   home: string;
 }
 
+// An asdf installed as a git clone holds a .git, which no mount may expose.
+const CLONE_FOLDERS = ['bin', 'lib', 'libexec', 'installs', 'shims', 'plugins', 'downloads'];
+
+const holdsGitDir = (dir: string) => existsSync(join(dir, '.git'));
+
 const asdfOnPath = ({ env, home }: VersionManagerInput) => {
   const dataDir = env[ASDF.dataDirKey] || join(home, ASDF.defaultDir);
   const entries = (env.PATH ?? '').split(delimiter);
@@ -20,12 +26,18 @@ const asdfOnPath = ({ env, home }: VersionManagerInput) => {
 };
 
 // Shims find their installs under $HOME, which the sandbox replaces with a private one.
-export const versionManagerAccess = (input: VersionManagerInput): ToolchainAccess => {
+export const versionManagerAccess = ({
+  holdsGit = holdsGitDir,
+  ...input
+}: VersionManagerInput & { holdsGit?: (dir: string) => boolean }): ToolchainAccess => {
   const { dataDir, onPath } = asdfOnPath(input);
   if (!onPath) {
     return { env: {}, mounts: [] };
   }
-  return { env: { [ASDF.dataDirKey]: dataDir }, mounts: [dataDir] };
+  return {
+    env: { [ASDF.dataDirKey]: dataDir },
+    mounts: holdsGit(dataDir) ? CLONE_FOLDERS.map((folder) => join(dataDir, folder)) : [dataDir],
+  };
 };
 
 // `asdf exec` puts the version sandwright runs on before the shims, which would override the project's pin.

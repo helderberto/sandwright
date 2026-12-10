@@ -24,7 +24,7 @@ const rawValue = ({ kind, text }: { kind: SettingKind; text: string }): unknown 
           .map((name) => name.trim())
           .filter((name) => name !== '');
   }
-  return kind === 'labels' ? asJson(text) : text;
+  return kind === 'labels' || kind === 'stacks' ? asJson(text) : text;
 };
 
 // The value config set stores, or the reason the schema refuses it.

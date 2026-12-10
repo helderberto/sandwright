@@ -71,7 +71,7 @@ On macOS the module runs the command under `sandbox-exec` with a profile it gene
 - **The agent adapter owns its env.** Claude Code's `CLAUDE_CODE_TMPDIR` comes from the agent, not the sandbox, which only takes the env from the run.
 - **No nesting, and Darwin 23 or later.** A Seatbelt can't start inside another, so the agent's own sandbox must be off. Both refusals name the fix, and `sandwright doctor` runs the same probe.
 - **Processes.** macOS has no PID namespace. The command runs in its own process group, and a detached watchdog holds a pipe to sandwright: when sandwright dies, even by `SIGKILL`, the group is killed. A command that calls `setsid` leaves the group, so closing the sandbox can miss it. That is a known limit of the macOS sandbox.
-- **Network.** Setup and the agent's phase alike: the profile denies every network address except one loopback port, where the run's proxy listens (see the allowlist below). It allows no bind and no inbound. Other loopback ports, the dashboard's included, are denied.
+- **Network.** Setup and the agent's phase alike: the profile denies every network address except one loopback port, where the run's proxy listens (see the allowlist below). It allows no TCP bind and no inbound. It does allow a UDP bind on loopback, and the routing-table sysctl that lists the network interfaces: Gradle needs both before it locks a cache. A bound UDP socket is inert, since nothing reaches it and nothing leaves it. Other loopback ports, the dashboard's included, are denied.
 
 The profile's rules come from Apple's sandbox profile language and from the open Seatbelt policy of [OpenAI Codex](https://github.com/openai/codex) (Apache-2.0). The `/opt/homebrew` read rule exists because Homebrew tools load their libraries from there.
 
@@ -102,7 +102,7 @@ flowchart LR
 
 On macOS the sandbox can't bind a unix socket in, and has no network namespace. The proxy listens on a host loopback port instead, and the profile allows outbound connections to that port only. `HTTPS_PROXY` and the other variables name that port, with no bridge. The allowlist, observe mode and the "Allow `<host>`?" suggestions work as on Linux. A client that skips the proxy is refused by the profile at once.
 
-`NO_PROXY` lists `localhost`, `127.0.0.1` and `::1`, so a client calls loopback directly, never through the proxy, which refuses it. The walls stay as they are: a call to a loopback port that isn't open is refused at once, and a test can't start a server of its own on macOS, since the profile allows no bind. A test that needs one fails there, not hangs.
+`NO_PROXY` lists `localhost`, `127.0.0.1` and `::1`, so a client calls loopback directly, never through the proxy, which refuses it. The walls stay as they are: a call to a loopback port that isn't open is refused at once, and a test can't start a server of its own on macOS, since the profile allows no TCP bind. A test that needs one fails there, not hangs. Run such tests on the Linux server, or in the VM mode planned in [#276](https://github.com/helderberto/sandwright/issues/276).
 
 ## Guards
 

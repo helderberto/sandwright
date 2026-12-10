@@ -7,6 +7,8 @@ const MAX_DEPTH = 4;
 const PARSED = [
   'package.json',
   'Makefile',
+  'justfile',
+  'Justfile',
   'pnpm-workspace.yaml',
   '.env.example',
   'compose.yaml',

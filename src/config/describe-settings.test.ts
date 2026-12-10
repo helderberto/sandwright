@@ -18,6 +18,7 @@ describe('describeSettings', () => {
       'labels.extra',
       'network.allow',
       'network.mode',
+      'stacks',
     ]);
   });
 

@@ -5,17 +5,16 @@ import { checkClaude } from './check-claude.ts';
 import { checkCodex } from './check-codex.ts';
 import { checkDashboard } from './check-dashboard.ts';
 import { checkGh } from './check-gh.ts';
-import { checkLeftoverWorktrees } from './check-leftover-worktrees.ts';
 import { checkLimits } from './check-limits.ts';
 import { checkLinger } from './check-linger.ts';
 import { checkLogin } from './check-login.ts';
 import { checkLoad } from './check-load.ts';
 import { checkMachineConfig, checkSkills, loadMachine } from './check-machine-config.ts';
 import { checkNode } from './check-node.ts';
-import { checkLabels } from './check-labels.ts';
 import { checkRemote } from './check-remote.ts';
 import { checkProject } from './check-project.ts';
 import { agentOf } from './agent-of.ts';
+import { repoSpecs } from './repo-specs.ts';
 import { reviewerSpecs } from './reviewer-specs.ts';
 import { checkOwnSandbox } from './check-own-sandbox.ts';
 import { checkService } from './check-service.ts';
@@ -121,18 +120,7 @@ const specsFor = async ({
             run: () =>
               checkProject({ ...deps, repo, home, machineHostPorts: machine.config?.hostPorts }),
           },
-          {
-            id: 'leftover-worktrees',
-            label: 'Leftover worktrees',
-            optional: true,
-            run: () => checkLeftoverWorktrees({ ...deps, repo, runsDir: paths.runsDir }),
-          },
-          {
-            id: 'labels',
-            label: 'Labels',
-            optional: true,
-            run: () => checkLabels({ ...deps, repo }),
-          },
+          ...repoSpecs({ deps, repo, runsDir: paths.runsDir, machine: machine.config }),
         ]),
     { id: 'gh', label: 'gh', optional: true, run: () => checkGh(deps) },
     {

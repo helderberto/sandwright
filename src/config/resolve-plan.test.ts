@@ -1,4 +1,5 @@
 import { DEFAULT_LABEL_NAMES } from '#/labels';
+import { BUILT_IN_STACKS } from '#/stacks';
 import { DEFAULT_SETTINGS } from '#/shared';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
 import { resolvePlan } from './resolve-plan.ts';
@@ -45,6 +46,7 @@ describe('resolvePlan', () => {
     });
 
     expect(plan).toEqual({
+      stacks: BUILT_IN_STACKS,
       briefs: ['/w/a.md'],
       repo: '/w',
       ...noCommands,

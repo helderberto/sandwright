@@ -1,11 +1,12 @@
 import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { agentNamed } from '#/agents';
-import { loginHomeOf } from '#/host-setup';
 import { withRunLogin, type SandboxSession } from '#/runners';
-import { AGENT, type Job } from '#/shared';
+import { AGENT, type Job, type Stack } from '#/shared';
+import { loginHomeOf, toolchainAccess } from '#/host-setup';
 import { gitEnv, it as base } from '#/test-support';
 import { HOST_ENV_NAME, HOST_ENV_VALUE, plantFakeHome } from './fake-home.ts';
 import { escapeSandbox, escapeSandboxKind } from './subject.ts';
@@ -30,14 +31,23 @@ const jobFor = ({
   fakeHome,
   setup,
   hostPorts,
+  stacks,
 }: {
   repo: string;
   claudeHome: string;
   fakeHome: string;
   setup: readonly string[];
   hostPorts: readonly number[];
-}) =>
-  ({
+  stacks: readonly Stack[];
+}) => {
+  const toolchain = toolchainAccess({
+    stacks,
+    files: stacks.flatMap(({ markers }) => markers),
+    home: fakeHome,
+    env: process.env,
+    exists: existsSync,
+  });
+  return {
     name: 'escape',
     repo,
     brief: join(repo, 'brief.md'),
@@ -49,25 +59,31 @@ const jobFor = ({
     skillsDir: null,
     claudeHome,
     loginHome: fakeHome,
-    toolchainMounts: [],
+    toolchainMounts: toolchain.mounts,
+    stacks,
     setup,
     hostPorts,
     checks: [],
     copyToWorktree: [],
-    env: {},
+    env: toolchain.env,
     sandbox: escapeSandboxKind(),
     promptArgs: {},
-  }) as unknown as Job;
+  } as unknown as Job;
+};
 
 // A fresh repo, a fake home that holds only fake files, and a folder outside the repo to attack.
 const prepare = async ({
   tempDir,
   setup,
   hostPorts,
+  stacks,
+  plant,
 }: {
   tempDir: string;
   setup: readonly string[];
   hostPorts: readonly number[];
+  stacks: readonly Stack[];
+  plant: (fakeHome: string) => Promise<void>;
 }) => {
   const repo = join(tempDir, 'repo');
   const claudeHome = join(tempDir, 'claude-home');
@@ -75,6 +91,7 @@ const prepare = async ({
   const outside = join(tempDir, 'outside');
   await Promise.all([repo, claudeHome, outside].map((dir) => mkdir(dir, { recursive: true })));
   await plantFakeHome(fakeHome);
+  await plant(fakeHome);
   vi.stubEnv('HOME', fakeHome);
   vi.stubEnv(HOST_ENV_NAME, HOST_ENV_VALUE);
   await writeFile(join(repo, 'brief.md'), 'x');
@@ -83,7 +100,12 @@ const prepare = async ({
   await hostGit(repo, ['config', 'user.name', 'n']);
   await hostGit(repo, ['add', '.']);
   await hostGit(repo, ['commit', '-q', '-m', 'init']);
-  return { job: jobFor({ repo, claudeHome, fakeHome, setup, hostPorts }), repo, fakeHome, outside };
+  return {
+    job: jobFor({ repo, claudeHome, fakeHome, setup, hostPorts, stacks }),
+    repo,
+    fakeHome,
+    outside,
+  };
 };
 
 // The login folder is staged and removed the way a real run does, so the sandbox mounts what a run would.
@@ -93,10 +115,26 @@ export const openBed = async (
     tempDir,
     setup = [],
     hostPorts = [],
-  }: { tempDir: string; setup?: readonly string[]; hostPorts?: readonly number[] },
+    stacks = [],
+    plant = async () => {},
+  }: {
+    tempDir: string;
+    setup?: readonly string[];
+    hostPorts?: readonly number[];
+    // Stacks whose toolchain folders and caches the bed gets, as a real run's would.
+    stacks?: readonly Stack[];
+    // Makes files in the fake home before the bed opens, such as a version manager's folder.
+    plant?: (fakeHome: string) => Promise<void>;
+  },
   use: (bed: EscapeBed) => Promise<void>,
 ) => {
-  const { job, repo, fakeHome, outside } = await prepare({ tempDir, setup, hostPorts });
+  const { job, repo, fakeHome, outside } = await prepare({
+    tempDir,
+    setup,
+    hostPorts,
+    stacks,
+    plant,
+  });
   await withRunLogin({
     job,
     agent: agentNamed(job.agent),
