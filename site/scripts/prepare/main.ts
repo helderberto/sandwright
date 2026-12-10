@@ -7,6 +7,7 @@ import { renderMarkdown } from './render-markdown.ts';
 import { llmsFullTxt, llmsTxt, robotsTxt, sitemapXml } from './seo.ts';
 import { buildSearchIndex } from './search-index.ts';
 import { REPO_URL } from './rewrite-link.ts';
+import { isPreview, resolveSiteUrl } from './site-url.ts';
 
 const SITE = resolve(import.meta.dirname, '../..');
 const DOCS = resolve(SITE, '../docs');
@@ -49,8 +50,7 @@ const FONT_FILES = [
   ],
 ] as const;
 
-// The domain is the owner's to pick: set SITE_URL at build time to the real one.
-const SITE_URL = (process.env.SITE_URL ?? 'https://sandwright.dev').replace(/\/$/, '');
+const SITE_URL = resolveSiteUrl(process.env);
 const SUMMARY =
   'sandwright runs Claude Code or Codex on your GitHub issues, several at a time, each in its own sandbox, worktree and branch. Your checks decide what lands.';
 
@@ -104,6 +104,7 @@ const write = (path: string, content: string): void => {
   writeFileSync(path, content);
 };
 write(join(SITE, 'index.html'), SHELL);
+write(join(SITE, '404.html'), SHELL);
 rendered.forEach((_, page) => {
   write(join(SITE, 'docs', page === 'index' ? '' : page, 'index.html'), SHELL);
   write(join(PUBLIC, 'docs', `${page}.md`), readFileSync(join(DOCS, `${page}.md`), 'utf8'));
@@ -149,7 +150,10 @@ cpSync(
 const pages = [...rendered.keys()];
 write(join(PUBLIC, 'llms-full.txt'), llmsFullTxt({ summary: SUMMARY, pages: pageList }));
 writeFileSync(join(PUBLIC, 'sitemap.xml'), sitemapXml({ site: SITE_URL, pages }));
-writeFileSync(join(PUBLIC, 'robots.txt'), robotsTxt(SITE_URL));
+writeFileSync(
+  join(PUBLIC, 'robots.txt'),
+  robotsTxt(SITE_URL, { indexable: !isPreview(process.env) }),
+);
 writeFileSync(
   join(PUBLIC, 'llms.txt'),
   llmsTxt({

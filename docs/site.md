@@ -43,8 +43,42 @@ CI builds the site and runs Lighthouse on `/` and `/docs/getting-started/`, once
 
 ## Deploy it
 
-Nothing deploys the site yet: no host, no domain. To put it online, the owner picks a static host and:
+The site deploys to Vercel as static files. `vercel.json` at the repo root holds the build and the headers.
 
-1. Points the host at the repo root, since `site` is a workspace package, with `pnpm install --frozen-lockfile` as the install command, `pnpm site:build` as the build command and `site/dist` as the output folder.
-2. Picks the domain and sets `SITE_URL` to it for the build. Canonical links, Open Graph tags, JSON-LD, the sitemap and `llms.txt` all use it, and default to a placeholder.
-3. Decides on analytics and a privacy page, if the site needs them. The site sets no cookies and loads nothing from other hosts.
+1. In Vercel, choose Add New, Project, and import the GitHub repo.
+2. Leave Root Directory at the repo root, since `site` is a workspace package and the root lockfile drives the install. The framework preset stays Other. `vercel.json` sets the rest: install with pnpm filtered to the site, build with `pnpm site:build`, serve `site/dist`.
+3. Set Node.js Version to 24.x in Settings, General. Vercel doesn't read `.tool-versions`; the root `engines` range only asks for 24.14 or newer.
+4. Deploy. No env var is needed: the build takes the site URL from Vercel.
+
+### The site URL
+
+Canonical links, Open Graph tags, JSON-LD, the sitemap, `robots.txt` and `llms.txt` all use one URL. The build picks it in this order:
+
+1. `SITE_URL`, if set.
+2. On a production build, `VERCEL_PROJECT_PRODUCTION_URL`, which Vercel sets to the production domain: the `*.vercel.app` one at first, then the custom domain once you add it.
+3. On a preview, `VERCEL_URL`.
+4. Elsewhere, the placeholder `https://sandwright.dev`.
+
+A production build fails when neither `SITE_URL` nor `VERCEL_PROJECT_PRODUCTION_URL` is set, or when `SITE_URL` is still the placeholder.
+
+### Adding a domain
+
+Add it in Settings, Domains, and make it the production domain. Vercel then points `VERCEL_PROJECT_PRODUCTION_URL` at it, so the next production build uses it with no env var. Set `SITE_URL` only to override that, such as when a redirecting domain should stay out of the canonical links. Redeploy so the build picks the domain up.
+
+### Headers
+
+| Rule | Value |
+|---|---|
+| URLs | `cleanUrls` and `trailingSlash`, so `/docs/concepts/` is canonical, as the build writes it |
+| 404 | `404.html`, built from the same layout and marked `noindex` |
+| Content types | `.md` as `text/markdown`, `llms.txt` and `llms-full.txt` as `text/plain` |
+| Cache | `/_site/*` hashed assets for a year, `immutable`; fonts and brand files for a week; HTML revalidated on every load |
+| Security | CSP, HSTS, `nosniff`, a strict `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY` |
+
+The CSP allows only the site's own origin. The inline theme script in the head runs by hash, so `script-src` has no `unsafe-inline`. `style-src` keeps it, because Mermaid sets inline styles on its diagrams. If the theme script changes, update the hash in `vercel.json`: `site/vercel-config.test.ts` fails until you do.
+
+### Previews
+
+Previews are not indexed. Vercel adds `X-Robots-Tag: noindex` to preview deployments itself. The build adds a `noindex` meta tag and a `Disallow: /` robots file on top. Production, on `*.vercel.app` or a custom domain, is indexed.
+
+Analytics and a privacy page are still open, if the site needs them. It sets no cookies and loads nothing from other hosts.

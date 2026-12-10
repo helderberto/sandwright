@@ -27,8 +27,10 @@ export const sitemapXml = ({
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 };
 
-export const robotsTxt = (site: string): string =>
-  `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`;
+export const robotsTxt = (site: string, { indexable = true } = {}): string =>
+  indexable
+    ? `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`
+    : 'User-agent: *\nDisallow: /\n';
 
 export const llmsTxt = ({
   site,
