@@ -150,6 +150,15 @@ flowchart LR
 
 `sandwright service install` adds a login service: a launchd agent on macOS, in `~/Library/LaunchAgents/dev.sandwright.agent.plist`, or a systemd user unit on Linux, in `~/.config/systemd/user/sandwright.service`. At each login it runs `sandwright resume --yes`, then starts the dashboard. When the machine config lists [`projects`](./configuration.md), it also starts `sandwright watch` beside it, and stops it with the dashboard. Install again after you first add projects. It keeps the `PATH` you installed it with, and writes its output to `~/.local/state/sandwright/logs/service.log`. `sandwright service uninstall` removes it, and `sandwright doctor` shows whether it's installed.
 
+To restart the service, such as after updating sandwright so the watch runs the new code:
+
+```bash
+launchctl kickstart -k gui/$(id -u)/dev.sandwright.agent   # macOS
+systemctl --user restart sandwright.service                # Linux
+```
+
+A restart interrupts every active run, like a reboot. At start the service runs `sandwright resume --yes`, which resumes them, at most twice in a row. Restart between batches when you can.
+
 ## Queue batches
 
 To line up batches, such as "#164, then #176, then the TUI tickets", queue them. Each repo has its own queue, and one runner works through it, one batch at a time:
@@ -242,7 +251,7 @@ sandwright resolve --failed-before 2h --reason "fixed in 0.10.1"  # failures fro
 
 - `stop` works from any terminal. The batch's other runs go on, and a run still queued is skipped.
 - `stop --batch` asks each live run of the batch to stop, the same way. Each ends as stopped within a few seconds, and the batch still publishes what finished and prints its summary.
-- `retry` and `continue` start a new `sandwright run` in the background, with the run's repo, model and sandbox, and print where its output goes. `continue` takes `--iterations <n>`, and refuses a run that's done: use `retry` for that. Continuing a blocked run tells its agent what it said it needed, so give it that first. `sandwright runs <id>` shows the reason as `Blocked`.
+- `retry` and `continue` start a new `sandwright run` in the background, with the run's repo, model and sandbox, and print where its output goes. `continue` takes `--iterations <n>`, and refuses a run that's done: use `retry` for that. It starts a new run, so it runs the [preflight](#preflight) first. Continuing several runs at once repeats the full checks several times at once, which overloads the machine: continue them one at a time. Continuing a blocked run tells its agent what it said it needed, so give it that first. `sandwright runs <id>` shows the reason as `Blocked`.
 - `continue --note "<text>"` gives the next pass your guidance, such as what you learned from its log. The note goes after the task in that pass's prompt, in a section from the person running sandwright, and only that pass gets it: an agent can't receive anything mid-pass. It's refused when empty or over 2000 characters. The run's record keeps it with the time you gave it, so the first pass that started after that time is the one that got it.
 - `discard` deletes the run's local branch, even unmerged, and its record, but only with `--yes`. Without it, it lists the commits you'd lose.
 - `revert` opens a pull request that reverts the squash commit of a run's merged pull request, from a throwaway worktree. It refuses a run without a merged pull request.

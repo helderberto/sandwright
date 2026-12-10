@@ -25,6 +25,8 @@ pnpm test
 6. **Commit** in [conventional commits](https://www.conventionalcommits.org).
 7. **Open a pull request.** The template has a short checklist, and [CI](./docs/ci.md) runs the same checks as the hooks, on macOS and Linux.
 
+Prefer to let sandwright build it? See [Build sandwright with sandwright](./docs/build-sandwright-with-sandwright.md).
+
 ## Changes that touch the sandbox
 
 sandwright's safety comes from what the agent can't reach.

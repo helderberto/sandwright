@@ -119,4 +119,19 @@ From then on, open an issue, add `agent-ready`, and the factory builds it. Runs 
 
 Set machine-wide limits in `~/.config/sandwright/config.json`, such as `"maxAgents": 3` and `"maxChecks": 1`, so parallel test suites don't starve each other. To run it on a server instead, see [Run it on a server](./server.md).
 
+## Day to day
+
+With the factory running:
+
+- **Queue work.** Label an issue `agent-ready`. The watch picks it up within the poll interval, 5 minutes by default. Label what only a person can do `hitl`.
+- **Watch.** `sandwright status`, or the dashboard at http://localhost:4477.
+- **When a run needs you.** `sandwright continue <id> --note "..."` for another pass with your guidance, `sandwright retry <id>` for a fresh branch, `sandwright resolve <id>` once you've dealt with it yourself. Continue blocked runs one at a time: each one runs the [preflight](./commands-and-runs.md#preflight) checks again, and several at once overload the machine.
+- **After updating sandwright.** Restart the service so the watch runs the new code. A restart interrupts active runs, which resume on their own: see [Resume at login](./commands-and-runs.md#resume-at-login).
+- **After a reboot.** The service starts at login. Then:
+  1. On a Mac with [VM mode](./sandbox-vm.md), run `limactl start sandwright`.
+  2. Start the services your projects' tests need, such as `docker compose up -d --wait`.
+  3. Check the watch with `sandwright watch --list` and `sandwright doctor`.
+
+[Commands and runs](./commands-and-runs.md) lists every command.
+
 Next: [Concepts](./concepts.md).
