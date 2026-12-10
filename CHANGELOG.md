@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-10
+
+### Added
+
+- A project can list host loopback ports in `sandbox.hostPorts`, so a run's tests reach a local service such as Postgres on 5432. A port opens only when the machine config allows it too, so a cloned repo can't open one alone. Every other host port stays out of reach.
+
 ## [0.37.0] - 2026-12-10
 
 ### Added
@@ -507,7 +513,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.37.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.38.0...HEAD
+[0.38.0]: https://github.com/helderberto/sandwright/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/helderberto/sandwright/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/helderberto/sandwright/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/helderberto/sandwright/compare/v0.34.0...v0.35.0
