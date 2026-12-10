@@ -175,7 +175,7 @@ flowchart LR
         skills["skillsDir, if set"]
         env[".sandwright/.env<br/>or ~/.config/sandwright/env"]
         project[".sandwright/config.json"]
-        stage["~/.cache/sandwright/claude-home"]
+        stage["~/.cache/sandwright/stage/PID-ID"]
     end
     subgraph sandbox["Sandbox: Seatbelt or Bubblewrap"]
         home["private $HOME"]
@@ -191,7 +191,7 @@ flowchart LR
     claude --> wt
 ```
 
-Why a staged copy and not `~` itself: [ADR 0003](./adr/0003-stage-claude-home-into-sandbox.md).
+Each sandwright process stages its own folder, so runs started together never touch each other's mounts. It is removed on exit, and a later start prunes folders of dead processes. Why a staged copy and not `~` itself: [ADR 0003](./adr/0003-stage-claude-home-into-sandbox.md).
 
 Nothing else gets in:
 

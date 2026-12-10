@@ -37,7 +37,8 @@ export const MACHINE_PATHS = {
   home,
   configFile: join(configDir, 'config.json'),
   envFile: join(configDir, 'env'),
-  claudeHome: join(home, '.cache', 'sandwright', 'claude-home'),
+  // One folder per sandwright process, holding its staged Claude home and skills.
+  stageDir: join(home, '.cache', 'sandwright', 'stage'),
   logsDir: join(home, '.local', 'state', 'sandwright', 'logs'),
   runsDir: join(home, '.local', 'state', 'sandwright', 'runs'),
   // Requests to a running batch, such as stopping one job, one file per run.

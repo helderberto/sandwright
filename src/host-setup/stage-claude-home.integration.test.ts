@@ -27,16 +27,4 @@ describe('stageClaudeHome', () => {
 
     await expect(stageClaudeHome({ home, target: join(dir, 'stage') })).resolves.toBeUndefined();
   });
-
-  it('replaces a previous stage, so deleted rules disappear', async ({ tempDir: dir }) => {
-    const home = join(dir, 'home');
-    await mkdir(join(home, '.claude', 'rules'), { recursive: true });
-    const target = join(dir, 'stage');
-    await mkdir(join(target, '.claude', 'rules'), { recursive: true });
-    await writeFile(join(target, '.claude', 'rules', 'old.md'), 'old');
-
-    await stageClaudeHome({ home, target });
-
-    await expect(readFile(join(target, '.claude', 'rules', 'old.md'))).rejects.toThrow();
-  });
 });
