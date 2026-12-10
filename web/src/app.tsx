@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 
 import { AnnounceContext } from '@/components/announce-context';
 import { DisplayContext } from '@/components/display-context';
@@ -11,6 +11,9 @@ import {
   LazyRunsPage,
   LazySettingsView,
 } from '@/lazy-pages';
+import { HeaderShell } from '@/components/header-frame';
+import { RunsSkeleton } from '@/components/page-skeletons';
+import { loadRunsPage } from '@/load-runs-page';
 import { ScreenSkeleton } from '@/components/states';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useAnnouncement } from '@/hooks/use-announcement';
@@ -30,6 +33,7 @@ import { usePageSize } from '@/hooks/use-run-pages';
 import { useRuns } from '@/hooks/use-runs';
 import { useTheme } from '@/hooks/use-theme';
 import { attentionCount } from '@/lib/notify';
+import { pageState } from '@/lib/page-class';
 import { readCsrfToken } from '@/lib/run-actions';
 import { isThisMachine } from '@/lib/this-machine';
 
@@ -47,7 +51,13 @@ export const App = () => {
   const display = useDisplaySettings();
   const pageSize = usePageSize();
   const install = useInstallPrompt();
+  const loadingRuns = pageState({ runs, connection }).loading;
   const phone = usePhoneLayout() && page === 'runs' && connection !== 'unauthorized';
+  useEffect(() => {
+    if (!phone) {
+      void loadRunsPage();
+    }
+  }, [phone]);
 
   // Notifications and the tab's badge follow the runs as they are, even while the list is paused.
   useRunNotifications({
@@ -66,7 +76,7 @@ export const App = () => {
       <TooltipProvider>
         <DisplayContext value={display.display}>
           {phone ? null : (
-            <Suspense fallback={null}>
+            <Suspense fallback={<HeaderShell />}>
               <LazyHeader
                 connection={connection}
                 notifications={notifications}
@@ -121,16 +131,20 @@ export const App = () => {
               <LazyPhonePage runs={live.runs ?? []} connection={connection} />
             </Suspense>
           ) : (
-            <Suspense fallback={<ScreenSkeleton label="Loading runs" />}>
-              <LazyRunsPage
-                live={live}
-                connection={connection}
-                health={health}
-                rail={rail}
-                theme={theme}
-                notifications={notifications}
-                pageSize={pageSize.size}
-              />
+            <Suspense fallback={<RunsSkeleton />}>
+              {loadingRuns ? (
+                <RunsSkeleton />
+              ) : (
+                <LazyRunsPage
+                  live={live}
+                  connection={connection}
+                  health={health}
+                  rail={rail}
+                  theme={theme}
+                  notifications={notifications}
+                  pageSize={pageSize.size}
+                />
+              )}
             </Suspense>
           )}
         </DisplayContext>

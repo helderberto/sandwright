@@ -1,12 +1,14 @@
 import { lazy } from 'react';
 
+import { loadRunsPage } from '@/load-runs-page';
+
 // Each page loads in its own chunk: a phone never loads the desktop page, nor Settings until opened.
 export const LazyHeader = lazy(async () =>
   import('@/components/header').then(({ Header }) => ({ default: Header })),
 );
 
 export const LazyRunsPage = lazy(async () =>
-  import('@/runs-page').then(({ RunsPage }) => ({ default: RunsPage })),
+  loadRunsPage().then(({ RunsPage }) => ({ default: RunsPage })),
 );
 
 export const LazyPhonePage = lazy(async () =>
