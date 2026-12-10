@@ -3,6 +3,7 @@ name: CI
 on:
   pull_request:
   workflow_call:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -18,13 +19,14 @@ jobs:
     outputs:
       code: ${{ steps.diff.outputs.code }}
       sandbox: ${{ steps.diff.outputs.sandbox }}
+      platform: ${{ steps.diff.outputs.platform }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'pull_request'
         with:
           fetch-depth: 0
-      # A pull request touching only docs/**, changes/** or root *.md skips the checks.
-      # Other Markdown, such as prompt templates in src/, is code. Any other event always runs them.
+      # A pull request touching only docs/**, changes/** or root *.md skips static.
+      # Other Markdown, such as prompt templates in src/, is code. Any other event always runs everything.
       - id: diff
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -33,12 +35,19 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
             echo code=true >> "$GITHUB_OUTPUT"
             echo sandbox=true >> "$GITHUB_OUTPUT"
+            echo platform=true >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if git diff --name-only "$BASE...$HEAD" | grep -qE '^src/(sandbox|runners)/'; then
             echo sandbox=true >> "$GITHUB_OUTPUT"
           else
             echo sandbox=false >> "$GITHUB_OUTPUT"
+          fi
+          # Code that behaves differently on macOS, or a change to the engines floor or the toolchain.
+          if git diff --name-only "$BASE...$HEAD" | grep -qE '^(src/(sandbox|runners|host-setup|service)/|package\.json$|pnpm-lock\.yaml$|\.tool-versions$|\.github/)'; then
+            echo platform=true >> "$GITHUB_OUTPUT"
+          else
+            echo platform=false >> "$GITHUB_OUTPUT"
           fi
           if git diff --name-only "$BASE...$HEAD" | grep -vE '^(docs/|changes/|[^/]+\.md$)' | grep -q .; then
             echo code=true >> "$GITHUB_OUTPUT"
@@ -65,21 +74,38 @@ jobs:
       - run: pnpm format:check
       - run: pnpm dashboard:build
 
+  # The suite doesn't depend on the platform, so every pull request runs it once, on Linux,
+  # docs-only ones too: tests read the README and docs, and a docs change can break them.
   test:
+    name: test (ubuntu-latest, Node .tool-versions)
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+
+  # The engines floor and macOS, whose runners are scarce, run on a push to main,
+  # and on a pull request that changes platform code.
+  test-platforms:
     name: test (${{ matrix.os }}, Node ${{ matrix.node }})
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.platform == 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        # Linux runs bwrap, on the engines floor in package.json and the version .tool-versions pins.
-        os: [ubuntu-latest]
-        node: ['24.14', '.tool-versions']
-        # macOS is the main platform, but its runners are scarce: one Node version.
         include:
-          - os: macos-latest
+          - os: ubuntu-latest
+            node: '24.14'
+          - os: macos-15
             node: '.tool-versions'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -102,7 +128,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-15]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
@@ -117,7 +143,7 @@ jobs:
 
   # Passes when the checks pass or were skipped. Require this one if branch protection requires checks.
   ci:
-    needs: [changes, static, test, escape]
+    needs: [changes, static, test, test-platforms, escape]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -126,7 +152,8 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           STATIC: ${{ needs.static.result }}
           TEST: ${{ needs.test.result }}
+          PLATFORMS: ${{ needs.test-platforms.result }}
           ESCAPE: ${{ needs.escape.result }}
         run: |
           ok() { [ "$1" = success ] || [ "$1" = skipped ]; }
-          [ "$CHANGES" = success ] && ok "$STATIC" && ok "$TEST" && ok "$ESCAPE"
+          [ "$CHANGES" = success ] && ok "$STATIC" && [ "$TEST" = success ] && ok "$PLATFORMS" && ok "$ESCAPE"

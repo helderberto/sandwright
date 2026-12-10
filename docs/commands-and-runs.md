@@ -104,7 +104,7 @@ flowchart LR
 
 When a check fails, the batch starts no run and exits non-zero. It prints the check, the end of its output, and that the failure is in the project or the sandbox, not in a task. Fix it on the base branch, or pass `--skip-preflight` to start anyway.
 
-The preflight counts toward `--budget`. Its log is saved like a run's, as `preflight-<batch-id>.log` in `~/.local/state/sandwright/logs/`. A `--watch` batch skips it.
+The preflight counts toward `--budget`. Its log is saved like a run's, as `preflight-<repo>-<batch-id>-<random>.log`, so two repos started in the same minute keep their own in `~/.local/state/sandwright/logs/`. A `--watch` batch skips it.
 
 ## Keep the machine awake
 

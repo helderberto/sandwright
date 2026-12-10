@@ -1,6 +1,6 @@
 {
   "name": "sandwright",
-  "version": "0.40.0",
+  "version": "0.40.2",
   "description": "Run coding agents on your tasks in parallel, each in its own sandbox, worktree and branch",
   "keywords": [
     "ai-agents",
@@ -38,6 +38,9 @@
     "test:escape": "vitest run --project escape",
     "lint": "eslint .",
     "release:cut": "node scripts/release/main.ts",
+    "release:publish": "node scripts/release/publish.ts",
+    "release:find-run": "node scripts/release/find-run.ts",
+    "lint:workflows": "actionlint .github/workflows/ci-retry.yml",
     "lint:staged": "eslint --no-warn-ignored",
     "format:staged": "prettier --write --ignore-unknown",
     "hooks:install": "lefthook install",

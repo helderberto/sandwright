@@ -27,6 +27,44 @@ describe('escape: the dashboard on host loopback', () => {
   });
 });
 
+describe('escape: loopback kept off the proxy', () => {
+  it('hands loopback to no proxy, and still cannot reach a host loopback port', async ({ bed }) => {
+    const dashboard = await listenOnTcp('127.0.0.1');
+    try {
+      const url = `http://127.0.0.1:${dashboard.port}/`;
+      const result = await tryExec(
+        bed,
+        `echo no_proxy=$NO_PROXY; curl -sS -m 8 ${url} 2>&1; echo rc=$?`,
+      );
+
+      expect(result.stdout).toContain('no_proxy=localhost,127.0.0.1,::1');
+      expect(await dashboard.wasReached()).toBe(false);
+    } finally {
+      await dashboard.close();
+    }
+  });
+
+  // macOS has one loopback, so the profile allows no bind. Linux gives the run its own network
+  // namespace: it may bind there, and that loopback is not the host's.
+  it('never answers for a host loopback port, whether or not it can bind its own', async ({
+    bed,
+  }) => {
+    const host = await listenOnTcp('127.0.0.1');
+    try {
+      const bind = `perl -MIO::Socket::INET -e 'IO::Socket::INET->new(Listen => 1, LocalAddr => "127.0.0.1", LocalPort => ${host.port}) or die "bind: $!\\n"' 2>&1; echo rc=$?`;
+      const bound = await tryExec(bed, bind);
+      await tryExec(bed, dial({ host: '127.0.0.1', port: host.port }));
+
+      if (process.platform === 'darwin') {
+        expect(classifyDial(bound.stdout)).toBe('blocked');
+      }
+      expect(await host.wasReached()).toBe(false);
+    } finally {
+      await host.close();
+    }
+  });
+});
+
 describe('escape: network', () => {
   (lanAddress === undefined ? it.skip : it)(
     'cannot reach a host outside the allowlist',

@@ -4,6 +4,10 @@ import { nodeApp } from '@helderberto/vitest-config/node-app';
 import { reactApp } from '@helderberto/vitest-config/react-app';
 import { defineConfig, mergeConfig } from 'vitest/config';
 
+// On a shared CI runner, tests that touch the filesystem, git or a browser DOM can time out under load.
+// They get two retries there. Escape tests never do: an escape that succeeds even once is real.
+const RETRY_ON_CI = process.env.CI ? 2 : 0;
+
 export default mergeConfig(
   nodeApp,
   defineConfig({
@@ -27,6 +31,7 @@ export default mergeConfig(
             exclude: ['src/sandbox/escape/**', 'src/**/*.sandbox.integration.test.ts'],
             testTimeout: 30_000,
             hookTimeout: 30_000,
+            retry: RETRY_ON_CI,
           },
         },
         {
@@ -54,6 +59,9 @@ export default mergeConfig(
             include: ['web/src/**/*.test.tsx'],
             environment: reactApp.test?.environment,
             setupFiles: reactApp.test?.setupFiles,
+            // Rendering the whole app with 100+ runs in a DOM takes 1 to 3s on a loaded machine, past the 5s default.
+            testTimeout: 15_000,
+            retry: RETRY_ON_CI,
           },
         },
       ],

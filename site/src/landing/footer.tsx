@@ -59,7 +59,7 @@ export function Footer() {
             <div className="span-5 stack-4">
               <Logo />
               <p className="footer__lede">
-                Coding agents that work through your issues, each in its own sandbox.
+                Your backlog, built by coding agents. One sandbox each.
               </p>
             </div>
             {COLUMNS.map((column, index) => (
