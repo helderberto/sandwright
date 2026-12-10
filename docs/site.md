@@ -50,6 +50,8 @@ The site deploys to Vercel as static files. `vercel.json` at the repo root holds
 3. Set Node.js Version to 24.x in Settings, General. Vercel doesn't read `.tool-versions`; the root `engines` range only asks for 24.14 or newer.
 4. Deploy. No env var is needed: the build takes the site URL from Vercel.
 
+The production site is https://sandwright-factory.vercel.app, from the Vercel project that imports this repo. Every push to `main` redeploys it, and each pull request gets a preview.
+
 ### The site URL
 
 Canonical links, Open Graph tags, JSON-LD, the sitemap, `robots.txt` and `llms.txt` all use one URL. The build picks it in this order:
@@ -63,7 +65,7 @@ A production build fails when neither `SITE_URL` nor `VERCEL_PROJECT_PRODUCTION_
 
 ### Adding a domain
 
-Add it in Settings, Domains, and make it the production domain. Vercel then points `VERCEL_PROJECT_PRODUCTION_URL` at it, so the next production build uses it with no env var. Set `SITE_URL` only to override that, such as when a redirecting domain should stay out of the canonical links. Redeploy so the build picks the domain up.
+Add it in Settings, Domains, and make it the production domain. Vercel then points `VERCEL_PROJECT_PRODUCTION_URL` at it, so the next production build uses it with no env var. Set `SITE_URL` only to override that, such as when a redirecting domain should stay out of the canonical links. Redeploy so the build picks the domain up: in Vercel, open Deployments, then Redeploy on the latest production deployment. Until then the canonical links, sitemap and `llms.txt` still name the old URL.
 
 ### Headers
 
