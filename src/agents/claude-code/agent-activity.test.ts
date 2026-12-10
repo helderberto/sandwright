@@ -8,7 +8,8 @@ const assistant = (...content: readonly object[]) =>
 const tool = (name: string, input: object) =>
   assistant({ type: 'tool_use', id: 't1', name, input });
 
-const WORKTREE = '/home/me/app/.sandcastle/worktrees/fix-login-20261205-0930';
+const WORKTREE = '/home/me/app/.sandwright/worktrees/fix-login-20261205-0930';
+const OLD_WORKTREE = '/home/me/app/.sandcastle/worktrees/fix-login-20261205-0930';
 
 describe('activityOf', () => {
   it("takes an agent message's first line", () => {
@@ -22,6 +23,7 @@ describe('activityOf', () => {
     ['Write', { file_path: `${WORKTREE}/src/y.ts` }, 'Editing src/y.ts'],
     ['MultiEdit', { file_path: 'src/z.ts' }, 'Editing src/z.ts'],
     ['Read', { file_path: `${WORKTREE}/README.md` }, 'Reading README.md'],
+    ['Edit', { file_path: `${OLD_WORKTREE}/src/x.ts` }, 'Editing src/x.ts'],
     ['Bash', { command: 'pnpm test\n--run' }, 'Running pnpm test'],
     ['Grep', { pattern: 'login' }, 'Searching login'],
     ['TodoWrite', { todos: [] }, 'Using TodoWrite'],

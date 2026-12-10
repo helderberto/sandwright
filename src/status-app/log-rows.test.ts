@@ -1,6 +1,6 @@
 import { logRows } from './log-rows.ts';
 
-const WORKTREE = '/code/app/.sandcastle/worktrees/sandwright-docs-20260110-1000';
+const WORKTREE = '/code/app/.sandwright/worktrees/sandwright-docs-20260110-1000';
 
 describe('logRows', () => {
   it('folds the log into setup, agent, checks and review', () => {

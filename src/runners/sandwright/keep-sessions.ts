@@ -1,19 +1,19 @@
 import { homedir } from 'node:os';
 import type { Agent } from '#/agents';
-import { isSessionId, worktreeOf, type Job } from '#/shared';
+import { isSessionId } from '#/shared';
 
 // Keeping a session is a courtesy to whoever takes the run over: it never fails the run.
 // The sessions are copied out of the sandbox's private home before it goes.
 export const keepSessions = async ({
   result,
   agent,
-  job,
+  worktree,
   from,
   log,
 }: {
   result: { readonly iterations: readonly { readonly sessionId?: string }[] };
   agent: Agent;
-  job: Pick<Job, 'repo' | 'branch'>;
+  worktree: string;
   from: string;
   log: (text: string) => Promise<void>;
 }) => {
@@ -23,7 +23,7 @@ export const keepSessions = async ({
   await Promise.all(
     sessionIds.map((sessionId) =>
       (isSessionId(sessionId)
-        ? agent.keepSession({ sessionId, worktree: worktreeOf(job), from, to: homedir() })
+        ? agent.keepSession({ sessionId, worktree, from, to: homedir() })
         : Promise.reject(new Error('not a session id'))
       ).catch((error: unknown) =>
         log(

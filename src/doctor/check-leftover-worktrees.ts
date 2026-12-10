@@ -19,7 +19,7 @@ export const checkLeftoverWorktrees = async ({
     warn({
       id: 'leftover-worktrees',
       label: 'Leftover worktrees',
-      detail: `${count} under .sandcastle/worktrees/ not used by a running run`,
+      detail: `${count} under .sandwright/worktrees/ not used by a running run`,
       fix: 'sandwright clean',
     }),
   ];

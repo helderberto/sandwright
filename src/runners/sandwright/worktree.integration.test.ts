@@ -1,9 +1,9 @@
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { SANDBOX, worktreeOf, type Job } from '#/shared';
+import { SANDBOX, legacyWorktreeOf, worktreeOf, type Job } from '#/shared';
 import { gitEnv, it } from '#/test-support';
 import { closeWorktree, discardWorktree, openWorktree } from './worktree.ts';
 
@@ -23,6 +23,7 @@ const repoIn = async (tempDir: string) => {
   const job = {
     repo,
     branch: 'sandwright/w-1',
+    logPath: join(tempDir, 'run.log'),
     copyToWorktree: ['dep.txt', 'absent.txt'],
     sandbox: SANDBOX.sandwright,
   } as unknown as Job;
@@ -37,11 +38,52 @@ describe('openWorktree', () => {
 
     const worktree = await openWorktree(job);
 
-    expect(worktree.path.endsWith('/.sandcastle/worktrees/sandwright-w-1')).toBe(true);
+    expect(worktree.path.endsWith('/.sandwright/worktrees/sandwright~w-1')).toBe(true);
     expect((await git('rev-parse', '--abbrev-ref', 'sandwright/w-1')).stdout.trim()).toBe(
       'sandwright/w-1',
     );
     expect(worktree.made).toEqual({ worktree: true, branch: true });
+  });
+
+  it('reuses a worktree an older version made under .sandcastle/worktrees', async ({ tempDir }) => {
+    const { job, git } = await repoIn(tempDir);
+    const old = legacyWorktreeOf(job);
+    await git('worktree', 'add', '-b', job.branch, old);
+
+    const worktree = await openWorktree(job);
+
+    expect(worktree.path.endsWith('/.sandcastle/worktrees/sandwright-w-1')).toBe(true);
+    expect(worktree.made).toEqual({ worktree: false, branch: false });
+    expect(existsSync(worktreeOf(job))).toBe(false);
+  });
+
+  it('gives branches that differ only by a slash or a dash their own worktree', async ({
+    tempDir,
+  }) => {
+    const { job } = await repoIn(tempDir);
+
+    const slash = await openWorktree({ ...job, branch: 'a/b' });
+    const dash = await openWorktree({ ...job, branch: 'a-b' });
+
+    expect(slash.path).not.toBe(dash.path);
+    expect(dash.made.worktree).toBe(true);
+  });
+
+  it('refuses a folder that has another branch checked out, naming both', async ({ tempDir }) => {
+    const { job, git } = await repoIn(tempDir);
+    await git('worktree', 'add', '-b', 'sandwright/other', worktreeOf(job));
+
+    await expect(openWorktree(job)).rejects.toThrow(/sandwright\/other.*sandwright\/w-1/s);
+  });
+
+  it('skips an older folder that holds another branch and opens a new one', async ({ tempDir }) => {
+    const { job, git } = await repoIn(tempDir);
+    await git('worktree', 'add', '-b', 'sandwright/w-1', legacyWorktreeOf(job));
+
+    const worktree = await openWorktree({ ...job, branch: 'sandwright-w/1' });
+
+    expect(worktree.path.endsWith('/.sandwright/worktrees/sandwright-w~1')).toBe(true);
+    expect(worktree.made.worktree).toBe(true);
   });
 
   it('copies the files the job names and skips missing ones', async ({ tempDir }) => {
@@ -91,6 +133,20 @@ describe('closeWorktree', () => {
 
     expect(existsSync(path)).toBe(false);
     expect((await git('branch', '--list', 'sandwright/w-1')).stdout).toContain('w-1');
+  });
+
+  it('keeps a locked worktree and warns in the run log instead of throwing', async ({
+    tempDir,
+  }) => {
+    const { job: base, git } = await repoIn(tempDir);
+    const job = { ...base, copyToWorktree: [] };
+    const { path } = await openWorktree(job);
+    await git('worktree', 'lock', path);
+
+    await expect(closeWorktree({ job, path })).resolves.toBeUndefined();
+
+    expect(existsSync(path)).toBe(true);
+    expect(await readFile(job.logPath, 'utf8')).toContain(path);
   });
 
   it('keeps a worktree with uncommitted changes', async ({ tempDir }) => {
