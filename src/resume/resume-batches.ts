@@ -11,6 +11,8 @@ export const resumeBatches = async ({
   yes,
   confirm,
   batchesDir,
+  listed,
+  settle,
   actions,
   publish,
   log,
@@ -19,6 +21,9 @@ export const resumeBatches = async ({
   // Null when nobody can answer, such as without a terminal.
   confirm: (() => Promise<boolean>) | null;
   batchesDir: string;
+  listed: readonly string[];
+  // Gives a restarted watch time to fail before it counts as running.
+  settle: () => Promise<void>;
   actions: ResumeActions;
   publish: ResumeDeps['publish'];
   log: ResumeDeps['log'];
@@ -32,6 +37,7 @@ export const resumeBatches = async ({
   const plans = planResume({
     batches: open.filter((_, i) => !alive[i]),
     records,
+    listed,
     now: actions.now(),
   });
   formatResume(plans).forEach((line) => log(line));
@@ -47,6 +53,9 @@ export const resumeBatches = async ({
       return 0;
     }
   }
-  const failed = await applyResume(plans, createResumeDeps({ batchesDir, actions, publish, log }));
+  const failed = await applyResume(
+    plans,
+    createResumeDeps({ batchesDir, actions, publish, settle, log }),
+  );
   return failed > 0 ? 1 : 0;
 };

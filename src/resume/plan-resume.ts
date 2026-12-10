@@ -1,4 +1,5 @@
 import { TASK_STATUS, type BatchFile, type BatchTask } from '#/batches';
+import { parseRunArgs } from '#/plan';
 import { RUN_STATUS, type RunRecord } from '#/shared';
 import { BATCH_MAX_AGE_MS, LEFT_REASON, MAX_RESUMES } from './constants.ts';
 import type { ResumePlan } from './types.ts';
@@ -13,6 +14,16 @@ const isPending = ({ batch, now }: { batch: BatchFile; now: Date }) =>
   batch.endedAt === null &&
   batch.resumedAt === null &&
   now.getTime() - Date.parse(batch.updatedAt) <= BATCH_MAX_AGE_MS;
+
+// A watch the service starts afresh must not also come back from here: the two would race.
+const isListed = ({ batch, listed }: { batch: BatchFile; listed: readonly string[] }) => {
+  try {
+    const argv = batch.argv[0] === 'run' ? batch.argv.slice(1) : batch.argv;
+    return listed.includes(parseRunArgs({ argv, cwd: batch.cwd }).repo);
+  } catch {
+    return false;
+  }
+};
 
 const budgetLeft = ({ batch, now }: { batch: BatchFile; now: Date }) =>
   batch.options.budgetMs === null ||
@@ -62,10 +73,13 @@ const recordsOf = (steps: readonly Step[], kind: 'continue' | 'start' | 'publish
 export const planResume = ({
   batches,
   records,
+  listed,
   now,
 }: {
   batches: readonly BatchFile[];
   records: readonly RunRecord[];
+  // The repos the machine config lists, which the service watches afresh.
+  listed: readonly string[];
   now: Date;
 }): readonly ResumePlan[] =>
   batches
@@ -81,7 +95,11 @@ export const planResume = ({
         continue: recordsOf(steps, 'continue'),
         start: recordsOf(steps, 'start'),
         publish: recordsOf(steps, 'publish'),
-        watch: batch.options.watch && canRun && (batch.resume?.count ?? 0) < MAX_RESUMES,
+        watch:
+          batch.options.watch &&
+          canRun &&
+          (batch.resume?.count ?? 0) < MAX_RESUMES &&
+          !isListed({ batch, listed }),
         left: steps.flatMap((step) =>
           step.kind === 'left' ? [{ runId: step.runId, reason: step.reason }] : [],
         ),

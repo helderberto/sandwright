@@ -23,7 +23,7 @@ export const trackRunBatch = ({
       id: batch.id,
       pid: process.pid,
       cwd: process.cwd(),
-      argv: batch.argv,
+      argv: ['run', ...batch.argv],
       options: {
         parallel: batch.plan.parallel,
         merge: batch.plan.merge,
