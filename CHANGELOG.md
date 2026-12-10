@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-10
+
+### Changed
+
+- sandwright has a new look, Sand: warm near-black and paper, one dune-yellow accent, and new type (Bricolage Grotesque, Geist and Geist Mono). The dashboard's default theme is now Sand and a saved Perimeter choice moves to it. The mark, icons and README banner are redrawn to match. The "Needs you" chip on the projects rail is now at least 24px tall, 44px on touch screens.
+The dashboard summary is one row of six counts without repeats, section labels use the mono style, and the page no longer jumps while it loads.
+
 ## [0.39.0] - 2026-12-10
 
 ### Changed
@@ -523,7 +530,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.39.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.40.0...HEAD
+[0.40.0]: https://github.com/helderberto/sandwright/compare/v0.39.0...v0.40.0
 [0.39.0]: https://github.com/helderberto/sandwright/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/helderberto/sandwright/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/helderberto/sandwright/compare/v0.36.0...v0.37.0
