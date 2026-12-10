@@ -1,12 +1,12 @@
-import type { RunDefaults } from '#/shared';
-import { sandboxFor } from './sandbox-for.ts';
+import { SANDBOX, type RunDefaults } from '#/shared';
 
 export const BUILT_IN_DEFAULTS: RunDefaults = {
+  agent: 'claude-code',
   parallel: 2,
   budgetMs: null,
   maxIterations: 10,
   model: 'claude-opus-5-5',
-  sandbox: sandboxFor(process.platform),
+  sandbox: SANDBOX.sandwright,
   merge: true,
   review: true,
   reviewModel: null,
@@ -33,3 +33,17 @@ export const BRIEFS_DIR = '.sandwright/briefs';
 export const ACCESS_KEY_PATTERN = /mount|token|secret|password|api[_-]?key|credential/i;
 export const ENV_FILE_PATTERN = /^\.env(\..+)?$/;
 export const ENV_TEMPLATE_PATTERN = /\.(example|sample|template)$/;
+
+// The dashboard's palette ids. The dashboard's own list in web/src/lib/palettes.ts must match.
+export const DASHBOARD_THEMES = [
+  'perimeter',
+  'graphite',
+  'high-contrast',
+  'nord',
+  'catppuccin',
+  'solarized',
+  'gruvbox',
+  'rose-pine',
+  'tokyo-night',
+  'dracula',
+] as const;

@@ -1,9 +1,9 @@
-import { SettingsIcon } from 'lucide-react';
+import { NewspaperIcon, SettingsIcon } from 'lucide-react';
 
 import markDark from '@/assets/mark-dark.svg';
 import { Button } from '@/components/ui/button';
 import type { InstallPrompt } from '@/hooks/use-install-prompt';
-import { followLink, SETTINGS_PATH } from '@/hooks/use-page';
+import { followLink, REPORT_PATH, SETTINGS_PATH } from '@/hooks/use-page';
 import type { NotificationSettings } from '@/hooks/use-notification-settings';
 import type { PageSizeSetting } from '@/hooks/use-run-pages';
 import type { Connection } from '@/hooks/use-runs';
@@ -11,6 +11,7 @@ import type { ThemePreference } from '@/lib/theme';
 
 import { ConnectionIndicator } from './connection-indicator';
 import { InstallItems } from './install-items';
+import { MachineBadge } from './machine-badge';
 import { NotifyMenu } from './notify-menu';
 import { PageSizeItems } from './page-size-items';
 import { ThemeToggle } from './theme-toggle';
@@ -21,6 +22,7 @@ export const Header = ({
   theme,
   pageSize,
   install,
+  machineName,
 }: {
   readonly connection: Connection;
   readonly notifications: NotificationSettings;
@@ -30,6 +32,7 @@ export const Header = ({
   };
   readonly pageSize: PageSizeSetting;
   readonly install: InstallPrompt;
+  readonly machineName?: string;
 }) => (
   <header className="sticky top-0 z-40 bg-shell text-shell-foreground">
     <div className="mx-auto flex h-14 max-w-[120rem] items-center gap-3 px-4 sm:px-6">
@@ -45,12 +48,18 @@ export const Header = ({
       </a>
       <span className="hidden text-sm text-shell-muted sm:inline">Runs</span>
       <div className="ml-auto flex items-center gap-1.5">
+        <MachineBadge name={machineName} />
         <ConnectionIndicator connection={connection} />
         <NotifyMenu settings={notifications} />
         <ThemeToggle preference={theme.preference} setPreference={theme.setPreference}>
           <PageSizeItems setting={pageSize} />
           <InstallItems prompt={install} />
         </ThemeToggle>
+        <Button variant="shell" size="icon" asChild>
+          <a href={REPORT_PATH} aria-label="Morning report" onClick={followLink}>
+            <NewspaperIcon />
+          </a>
+        </Button>
         <Button variant="shell" size="icon" asChild>
           <a href={SETTINGS_PATH} aria-label="Settings" onClick={followLink}>
             <SettingsIcon />

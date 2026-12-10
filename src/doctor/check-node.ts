@@ -42,7 +42,7 @@ export const checkNode = ({
       id: ID,
       label: LABEL,
       detail: `${version}, but sandwright's package.json names no Node range it can read`,
-      fix: 'reinstall sandwright: git pull && npm ci',
+      fix: 'reinstall sandwright: git pull && pnpm install --frozen-lockfile',
     });
   }
   if (!meets) {

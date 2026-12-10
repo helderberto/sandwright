@@ -58,6 +58,8 @@ export interface ActionDeps {
   readonly unlockStart: (path: string) => Promise<void>;
   // Opens the run's pull request as it is, without merging: its url.
   readonly publishRun: (record: RunRecord) => Promise<string>;
+  // Opens the fix issue for what a person found failing on the run's follow-up: its url.
+  readonly openFix: (record: RunRecord, note: string) => Promise<string>;
   readonly fileExists: (path: string) => boolean;
   readonly now: () => Date;
 }

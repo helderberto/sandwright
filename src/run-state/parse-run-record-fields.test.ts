@@ -3,6 +3,16 @@ import { parseRunRecord } from './parse-run-record.ts';
 
 const record = runRecord();
 
+describe('parseRunRecord, needsYou', () => {
+  it('keeps the criteria, dropping what is not a string', () => {
+    expect(parseRunRecord({ ...record, needsYou: ['a', 3, 'b'] })?.needsYou).toEqual(['a', 'b']);
+  });
+
+  it('is empty in a record written before it', () => {
+    expect(parseRunRecord({ ...record, needsYou: undefined })?.needsYou).toEqual([]);
+  });
+});
+
 describe('parseRunRecord, malformed fields', () => {
   it.each([
     ['base', { base: { branch: 'main' } }],
@@ -22,6 +32,7 @@ describe('parseRunRecord, malformed fields', () => {
     ['activity', { activity: [] }],
     ['waitingFor', { waitingFor: { reason: 'lunch', limit: 2 } }],
     ['reviewModel', { reviewModel: 7 }],
+    ['agent', { agent: 'gemini' }],
     ['proposal', { proposal: [] }],
     ['diff', { diff: { files: [], added: '1', removed: 0, compareUrl: null } }],
   ])('drops a malformed %s, keeping the record', (field, value) => {

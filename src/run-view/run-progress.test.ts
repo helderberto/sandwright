@@ -12,6 +12,12 @@ describe('phaseDetail', () => {
     expect(phaseDetail({ ...working, currentPass: 2, maxIterations: 10 })).toBe('pass 2 of 10');
   });
 
+  it('gives what a waiting run waits for', () => {
+    expect(
+      phaseDetail({ ...working, phase: 'waiting', phaseDetail: 'Waiting for a check slot' }),
+    ).toBe('Waiting for a check slot');
+  });
+
   it('gives the check a checking run is on', () => {
     expect(phaseDetail({ ...working, phase: 'checking', phaseDetail: 'npm test, 2 of 3' })).toBe(
       'npm test, 2 of 3',
@@ -47,6 +53,7 @@ describe('PHASE_LABELS', () => {
       working: 'Working',
       checking: 'Checking',
       reviewing: 'Reviewing',
+      waiting: 'Waiting',
     });
   });
 });
@@ -103,6 +110,17 @@ describe('waitText', () => {
         }),
       ),
     ).toBe('waits for area:dashboard (#119)');
+  });
+
+  it('names the area a run waits for and the pull request holding it', () => {
+    expect(
+      waitText(
+        makeRun({
+          status: 'queued',
+          waitingFor: { reason: 'pull', area: 'dashboard', pull: 1010 },
+        }),
+      ),
+    ).toBe('waits for area:dashboard (PR #1010)');
   });
 
   it('says nothing for a run that waits for nothing, or has started', () => {

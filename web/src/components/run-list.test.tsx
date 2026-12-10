@@ -34,16 +34,22 @@ describe('RunList', () => {
     );
   });
 
-  it('hides the Model column while every run shares a model', () => {
+  it('hides the Agent column while every run shares an agent and a model', () => {
     render(listOf([makeRun({ id: 'a' }), makeRun({ id: 'b' })]));
 
-    expect(screen.queryByText('Model')).toBeNull();
+    expect(screen.queryByText('Agent')).toBeNull();
   });
 
-  it('shows the Model column when models differ', () => {
+  it('shows the Agent column when models differ', () => {
     render(listOf([makeRun({ id: 'a' }), makeRun({ id: 'b', model: 'claude-sonnet-5-5' })]));
 
-    expect(screen.getByText('Model')).toBeDefined();
+    expect(screen.getByText('Agent')).toBeDefined();
+  });
+
+  it('shows the Agent column when agents differ on the same model', () => {
+    render(listOf([makeRun({ id: 'a' }), makeRun({ id: 'b', agent: 'codex' })]));
+
+    expect(screen.getByText('Agent')).toBeDefined();
   });
 
   it('starts a batch that finished over a day ago collapsed, keeping its outcome', () => {
@@ -92,5 +98,33 @@ describe('RunList', () => {
       '2 wait to land',
     );
     expect(screen.getAllByText('Lands when the batch ends')).toHaveLength(2);
+  });
+
+  it('puts needs-attention runs in a section above the batches', () => {
+    render(
+      <TooltipProvider>
+        <RunList
+          attention={[makeRun({ id: 'x', name: 'broken-run', status: 'failed' })]}
+          batches={[
+            {
+              batchId: 'batch-1',
+              queuedAt: '2026-01-10T10:00:00.000Z',
+              runs: [makeRun({ id: 'y', name: 'fine-run' })],
+            },
+          ]}
+          now={now}
+          cursorId={null}
+          onOpen={() => {}}
+        />
+      </TooltipProvider>,
+    );
+
+    const section = screen.getByRole('region', { name: 'Needs attention' });
+
+    expect(section.textContent).toContain('broken-run');
+    expect(section.textContent).not.toContain('fine-run');
+    expect(
+      section.compareDocumentPosition(screen.getByRole('region', { name: 'Batch batch-1' })),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 });

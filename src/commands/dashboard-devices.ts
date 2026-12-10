@@ -1,3 +1,4 @@
+import type { AccessEvent } from '#/access-log';
 import { parseDevicesArgs, parsePairArgs } from '#/dashboard';
 import {
   awaitPairing,
@@ -43,7 +44,9 @@ export const pairCommand = async ({
   console.log(qrText(link));
   console.log(`Scan it with your phone, or open ${link} and type the code.`);
   fallbacks.forEach((url) => console.log(`If that name doesn't load: ${url}`));
-  console.log('The dashboard needs --lan for your phone to reach it. Ctrl-C closes the window.');
+  console.log(
+    'The dashboard needs --lan, or --remote for a tunnel, for the device to reach it. Ctrl-C closes the window.',
+  );
   const end = await awaitPairing({ files, since, intervalMs: PAIR_POLL_MS, signal });
   console.log(end.outcome === 'paired' ? `Paired ${end.name}.` : PAIRING_ENDS[end.outcome]);
   return end.outcome === 'paired' || end.outcome === 'stopped' ? 0 : 1;
@@ -52,9 +55,12 @@ export const pairCommand = async ({
 export const devicesCommand = async ({
   argv,
   files,
+  record,
 }: {
   argv: readonly string[];
   files: DeviceFiles;
+  // Told of each revocation, for the access log.
+  record?: (event: AccessEvent) => void;
 }) => {
   const args = parseDevicesArgs(argv);
   if (args.action === 'revoke') {
@@ -63,6 +69,7 @@ export const devicesCommand = async ({
       console.error(found.error);
       return 1;
     }
+    record?.({ at: new Date().toISOString(), kind: 'revoked', device: found.device.name });
     console.log(`Revoked ${found.device.name} (${found.device.id}).`);
     return 0;
   }

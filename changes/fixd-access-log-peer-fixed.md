@@ -1,0 +1,1 @@
+The dashboard's access log names the client behind a tunnel: the Cloudflare client address, or the Tailscale identity, for a request whose identity was verified. It no longer logs the tunnel's loopback address as the peer.

@@ -13,7 +13,8 @@ export { takeStopRequests, watchControl, writeStopRequest } from './control.ts';
 export { createActionDeps } from './create-action-deps.ts';
 export { discardRun } from './discard-run.ts';
 export { expandRunId } from './expand-run-id.ts';
-export { formatRun } from './format-run.ts';
+export { failRun } from './fail-run.ts';
+export { formatRun, overlapRows } from './format-run.ts';
 export { formatRuns, runsJson } from './format-runs.ts';
 export { isSandwrightRun } from './is-sandwright-run.ts';
 export { lineageFromEnv } from './lineage.ts';
@@ -22,12 +23,14 @@ export {
   parseContinueArgs,
   parseDiscardArgs,
   parseRetryArgs,
+  parseRevertArgs,
   parseRunsArgs,
   parseStopArgs,
 } from './parse-action-args.ts';
 export { parseResolveArgs, parseUnresolveArgs } from './parse-resolve-args.ts';
 export { resolveRun, unresolveRun } from './resolve-run.ts';
 export { resolveRuns } from './resolve-runs.ts';
+export { revertRun } from './revert-run.ts';
 export { retryRun } from './retry-run.ts';
 export { holdStartLock, startLockFromEnv } from './start-lock.ts';
 export { SANDWRIGHT_BIN } from './spawn-run.ts';

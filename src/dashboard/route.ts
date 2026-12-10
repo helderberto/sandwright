@@ -2,12 +2,15 @@ import { PROJECT_ID_PATTERN } from '#/projects';
 import { RUN_ID_PATTERN } from '#/run-state';
 import { ALLOWED_HOSTNAMES, LOG_LINES } from './constants.ts';
 import { deviceRoute, type DeviceRoute } from './device-route.ts';
+import { pushRoute, type PushRoute } from './push-route.ts';
 
 export type Route =
   | { readonly kind: 'health' }
   | { readonly kind: 'machine' }
   | { readonly kind: 'projects' }
+  | { readonly kind: 'followUps' }
   | { readonly kind: 'runs' }
+  | { readonly kind: 'reports' }
   | { readonly kind: 'events' }
   | { readonly kind: 'log'; readonly id: string; readonly lines: number }
   | { readonly kind: 'work'; readonly id: string }
@@ -17,7 +20,8 @@ export type Route =
   | { readonly kind: 'methodNotAllowed' }
   | { readonly kind: 'action'; readonly action: WriteAction; readonly id: string }
   | { readonly kind: 'projectAction'; readonly action: ProjectAction; readonly id: string }
-  | DeviceRoute;
+  | DeviceRoute
+  | PushRoute;
 
 export type WriteAction = (typeof WRITE_ACTIONS)[number] | 'stopBatch';
 
@@ -29,6 +33,7 @@ const WRITE_ACTIONS = [
   'continue',
   'discard',
   'approve',
+  'fail',
 ] as const;
 
 export type ProjectAction = 'pause' | 'resume';
@@ -77,6 +82,12 @@ const apiRoute = (url: URL): Route => {
   }
   if (url.pathname === '/api/projects') {
     return { kind: 'projects' };
+  }
+  if (url.pathname === '/api/reports') {
+    return { kind: 'reports' };
+  }
+  if (url.pathname === '/api/follow-ups') {
+    return { kind: 'followUps' };
   }
   if (url.pathname === '/api/runs') {
     return { kind: 'runs' };
@@ -137,12 +148,13 @@ export const routeRequest = ({
   method: string | undefined;
   url: string | undefined;
 }): Route => {
-  const device =
-    url?.startsWith('/') === true
-      ? deviceRoute({ method, pathname: new URL(url, 'http://localhost').pathname })
-      : null;
-  if (device !== null) {
-    return device;
+  const rawPath = url?.startsWith('/') === true ? new URL(url, 'http://localhost').pathname : null;
+  const own =
+    rawPath === null
+      ? null
+      : (deviceRoute({ method, pathname: rawPath }) ?? pushRoute({ method, pathname: rawPath }));
+  if (own !== null) {
+    return own;
   }
   if (method === 'POST' && url?.startsWith('/') === true) {
     return actionRoute(url);

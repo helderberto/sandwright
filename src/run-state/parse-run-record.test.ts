@@ -2,14 +2,19 @@ import type { RunRecord } from '#/shared';
 import { parseRunRecord } from './parse-run-record.ts';
 
 const record: RunRecord = {
+  version: 1,
   id: 'sandwright-42-sort-20261205-0930',
+  sessionId: null,
+  worktree: '/home/me/app/.sandcastle/worktrees/x',
+  updatedAt: '2026-12-05T10:00:00.000Z',
   batchId: '20261205-0930',
   name: '42-sort',
   repo: '/home/me/app',
   branch: 'sandwright/42-sort-20261205-0930',
   brief: '',
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
-  sandbox: 'seatbelt',
+  sandbox: 'sandwright',
   maxIterations: 10,
   issue: { number: 42, title: 'Sort' },
   status: 'done',
@@ -70,8 +75,12 @@ const record: RunRecord = {
   activity: 'Running npm test',
   waitingFor: { reason: 'machine', limit: 3 },
   reviews: [],
+  reviewAgent: null,
   reviewModel: 'claude-sonnet-5-5',
   proposal: 'Add `timeout-minutes: 30` to the CI job.',
+  needsYou: [],
+  blockedHosts: [],
+  mainCheck: null,
   failFirst: null,
   handoff: null,
   note: { text: 'The fixture is stale.', addedAt: '2026-12-05T09:29:00.000Z' },
@@ -81,6 +90,7 @@ const record: RunRecord = {
     removed: 3,
     compareUrl: 'https://github.com/me/app/compare/main...sandwright/fix-login',
   },
+  revert: null,
 };
 
 const NEW_FIELDS = {
@@ -104,9 +114,12 @@ const NEW_FIELDS = {
   activity: undefined,
   waitingFor: undefined,
   reviewModel: undefined,
+  agent: undefined,
   proposal: undefined,
+  mainCheck: undefined,
   note: undefined,
   diff: undefined,
+  revert: undefined,
 };
 
 describe('parseRunRecord', () => {
@@ -151,9 +164,13 @@ describe('parseRunRecord', () => {
       activity: null,
       waitingFor: null,
       reviewModel: null,
+      agent: null,
       proposal: null,
+      needsYou: [],
+      blockedHosts: [],
       note: null,
       diff: null,
+      revert: null,
     });
   });
 
@@ -188,15 +205,14 @@ describe('parseRunRecord', () => {
   });
 
   it('reads a malformed timeline as none, keeping the record', () => {
-    expect(
-      parseRunRecord({ ...record, timeline: [{ phase: 'napping', since: '2026-12-05' }] }),
-    ).toEqual({ ...record, timeline: [] });
+    const timeline = [{ phase: 'napping', since: '2026-12-05' }];
+
+    expect(parseRunRecord({ ...record, timeline })).toEqual({ ...record, timeline: [] });
   });
 
   it('drops a malformed current pass, keeping the record', () => {
-    expect(parseRunRecord({ ...record, currentPass: '2' })).toEqual({
-      ...record,
-      currentPass: null,
-    });
+    const parsed = parseRunRecord({ ...record, currentPass: '2' });
+
+    expect(parsed).toEqual({ ...record, currentPass: null });
   });
 });

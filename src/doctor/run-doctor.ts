@@ -1,15 +1,23 @@
 import { join } from 'node:path';
-import { PROJECT_ENV_FILE, sandboxFor } from '#/config';
+import { PROJECT_ENV_FILE } from '#/config';
+import { AGENT } from '#/shared';
 import { checkClaude } from './check-claude.ts';
+import { checkCodex } from './check-codex.ts';
 import { checkDashboard } from './check-dashboard.ts';
 import { checkGh } from './check-gh.ts';
 import { checkLeftoverWorktrees } from './check-leftover-worktrees.ts';
+import { checkLimits } from './check-limits.ts';
+import { checkLinger } from './check-linger.ts';
 import { checkLogin } from './check-login.ts';
+import { checkLoad } from './check-load.ts';
 import { checkMachineConfig, checkSkills, loadMachine } from './check-machine-config.ts';
 import { checkNode } from './check-node.ts';
-import { checkPriorityLabels } from './check-priority-labels.ts';
+import { checkLabels } from './check-labels.ts';
+import { checkRemote } from './check-remote.ts';
 import { checkProject } from './check-project.ts';
-import { checkSandbox } from './check-sandbox.ts';
+import { agentOf } from './agent-of.ts';
+import { reviewerSpecs } from './reviewer-specs.ts';
+import { checkOwnSandbox } from './check-own-sandbox.ts';
 import { checkService } from './check-service.ts';
 import { checkStateDirs } from './check-state-dirs.ts';
 import { checkUsage } from './check-usage.ts';
@@ -35,7 +43,7 @@ const specsFor = async ({
 }): Promise<readonly CheckSpec[]> => {
   const { paths, repo } = facts;
   const machine = await loadMachine({ path: paths.configFile, ...deps });
-  const sandbox = machine.config?.defaults.sandbox ?? sandboxFor(facts.platform);
+  const { agent, defaults } = await agentOf({ deps, repo, machine });
   const home = paths.home;
   return [
     {
@@ -48,10 +56,27 @@ const specsFor = async ({
       id: 'sandbox',
       label: 'Sandbox',
       optional: false,
-      run: () => checkSandbox({ sandbox, platform: facts.platform, ...deps }),
+      run: () => checkOwnSandbox({ platform: facts.platform, exec: deps.exec }),
+    },
+    {
+      id: 'limits',
+      label: 'Run limits',
+      optional: true,
+      run: () =>
+        checkLimits({
+          ...deps,
+          platform: facts.platform,
+          uid: facts.uid,
+          limited: defaults.cpuQuota !== undefined || defaults.memoryMb !== undefined,
+        }),
     },
     { id: 'user', label: 'User', optional: false, run: async () => checkUser({ uid: facts.uid }) },
-    { id: 'claude', label: 'Claude Code', optional: false, run: () => checkClaude(deps) },
+    ...(agent.name === AGENT.claudeCode
+      ? [{ id: 'claude', label: 'Claude Code', optional: false, run: () => checkClaude(deps) }]
+      : []),
+    ...(agent.name === AGENT.codex
+      ? [{ id: 'codex', label: 'Codex', optional: false, run: () => checkCodex(deps) }]
+      : []),
     {
       id: 'login',
       label: 'Agent login',
@@ -59,17 +84,26 @@ const specsFor = async ({
       run: () =>
         checkLogin({
           ...deps,
+          agent,
           projectEnvFile: repo === null ? null : join(repo, PROJECT_ENV_FILE),
           machineEnvFile: paths.envFile,
           hostEnv: facts.hostEnv,
           home,
+          now: facts.now,
         }),
     },
+    ...reviewerSpecs({ agent, defaults, deps, facts }),
     {
       id: 'machine-config',
       label: 'Machine config',
       optional: false,
       run: async () => checkMachineConfig({ load: machine, path: paths.configFile, home }),
+    },
+    {
+      id: 'load',
+      label: 'Machine load',
+      optional: true,
+      run: async () => checkLoad({ config: machine.config, cores: facts.cores }),
     },
     {
       id: 'skills',
@@ -93,10 +127,10 @@ const specsFor = async ({
             run: () => checkLeftoverWorktrees({ ...deps, repo, runsDir: paths.runsDir }),
           },
           {
-            id: 'priority-labels',
-            label: 'Priority labels',
+            id: 'labels',
+            label: 'Labels',
             optional: true,
-            run: () => checkPriorityLabels({ ...deps, repo }),
+            run: () => checkLabels({ ...deps, repo }),
           },
         ]),
     { id: 'gh', label: 'gh', optional: true, run: () => checkGh(deps) },
@@ -114,11 +148,28 @@ const specsFor = async ({
       run: () => checkDashboard({ ...deps, distDir: paths.distDir }),
     },
     {
+      id: 'remote',
+      label: 'Remote access',
+      optional: false,
+      run: async () => checkRemote(machine.config?.remote),
+    },
+    {
       id: 'service',
       label: 'Login service',
       optional: true,
-      run: () => checkService({ ...deps, platform: facts.platform, home }),
+      run: () =>
+        checkService({ ...deps, platform: facts.platform, home, headless: facts.headless }),
     },
+    ...(facts.headless
+      ? [
+          {
+            id: 'linger',
+            label: 'Lingering',
+            optional: false,
+            run: () => checkLinger({ ...deps, user: facts.user }),
+          },
+        ]
+      : []),
     {
       id: 'plan-usage',
       label: 'Plan usage',
@@ -150,16 +201,4 @@ export const runDoctor = async (input: {
     ),
   );
   return results.flat();
-};
-
-export const resolveRepo = async ({
-  repo,
-  cwd,
-  exec,
-}: Pick<DoctorDeps, 'exec'> & { repo: string | null; cwd: string }) => {
-  if (repo !== null) {
-    return repo;
-  }
-  const git = await exec({ bin: 'git', args: ['rev-parse', '--is-inside-work-tree'], cwd });
-  return git.ok ? cwd : null;
 };

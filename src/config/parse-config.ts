@@ -1,14 +1,20 @@
-import { parseBudget, parseContextLimit, parseSandbox } from '#/plan';
+import { parseAgent, parseBudget, parseContextLimit, parseSandbox } from '#/plan';
 import type { RunDefaults } from '#/shared';
 import { MACHINE_FILE } from './constants.ts';
 import {
   asRecord,
   parseBoolean,
   parseCount,
+  parsePositive,
   parseString,
   rejectUnknownKeys,
 } from './parse-fields.ts';
+import { parseMemoryMax } from './parse-memory-max.ts';
+import { parseDashboard } from './parse-dashboard.ts';
 import { parseProjects } from './parse-projects.ts';
+import { parseSettings, SETTINGS_TOP_KEYS, settingsField } from './parse-settings.ts';
+import { parseRemote } from './parse-remote.ts';
+import { parseReport } from './parse-report.ts';
 import type { MachineConfig } from './types.ts';
 
 export {
@@ -20,14 +26,18 @@ export {
 } from './parse-fields.ts';
 
 const DEFAULT_KEYS = [
+  'agent',
   'parallel',
   'budget',
   'iterations',
   'model',
   'merge',
   'review',
+  'reviewAgent',
   'reviewModel',
   'contextLimit',
+  'cpuQuota',
+  'memoryMax',
 ] as const;
 
 export const parseDefaults = ({
@@ -40,6 +50,9 @@ export const parseDefaults = ({
   const raw = asRecord({ file, path: 'defaults', value });
   rejectUnknownKeys({ file, raw, allowed: DEFAULT_KEYS });
   return {
+    ...(raw.agent === undefined
+      ? {}
+      : { agent: parseAgent({ label: `${file}: defaults.agent`, value: raw.agent }) }),
     ...(raw.parallel === undefined
       ? {}
       : { parallel: parseCount({ file, path: 'defaults.parallel', value: raw.parallel }) }),
@@ -62,6 +75,14 @@ export const parseDefaults = ({
     ...(raw.review === undefined
       ? {}
       : { review: parseBoolean({ file, path: 'defaults.review', value: raw.review }) }),
+    ...(raw.reviewAgent === undefined
+      ? {}
+      : {
+          reviewAgent: parseAgent({
+            label: `${file}: defaults.reviewAgent`,
+            value: raw.reviewAgent,
+          }),
+        }),
     ...(raw.reviewModel === undefined
       ? {}
       : {
@@ -75,6 +96,14 @@ export const parseDefaults = ({
             value: raw.contextLimit,
           }),
         }),
+    ...(raw.cpuQuota === undefined
+      ? {}
+      : { cpuQuota: parsePositive({ file, path: 'defaults.cpuQuota', value: raw.cpuQuota }) }),
+    ...(raw.memoryMax === undefined
+      ? {}
+      : {
+          memoryMb: parseMemoryMax({ label: `${file}: defaults.memoryMax`, value: raw.memoryMax }),
+        }),
   };
 };
 
@@ -82,9 +111,17 @@ const MACHINE_KEYS = [
   'skillsDir',
   'sandbox',
   'keepAwake',
+  'machineName',
+  'dashboard',
   'maxAgents',
+  'maxChecks',
+  'maxLoad',
+  'checkWorkers',
   'projects',
+  'remote',
+  'report',
   'defaults',
+  ...SETTINGS_TOP_KEYS,
 ] as const;
 
 export const parseMachineConfig = (value: unknown): MachineConfig => {
@@ -101,12 +138,42 @@ export const parseMachineConfig = (value: unknown): MachineConfig => {
       : {
           keepAwake: parseBoolean({ file: MACHINE_FILE, path: 'keepAwake', value: raw.keepAwake }),
         }),
+    ...(raw.machineName === undefined
+      ? {}
+      : {
+          machineName: parseString({
+            file: MACHINE_FILE,
+            path: 'machineName',
+            value: raw.machineName,
+          }),
+        }),
+    ...(raw.dashboard === undefined ? {} : { dashboard: parseDashboard(raw.dashboard) }),
     ...(raw.maxAgents === undefined
       ? {}
       : {
           maxAgents: parseCount({ file: MACHINE_FILE, path: 'maxAgents', value: raw.maxAgents }),
         }),
+    ...(raw.maxChecks === undefined
+      ? {}
+      : {
+          maxChecks: parseCount({ file: MACHINE_FILE, path: 'maxChecks', value: raw.maxChecks }),
+        }),
+    ...(raw.maxLoad === undefined
+      ? {}
+      : { maxLoad: parsePositive({ file: MACHINE_FILE, path: 'maxLoad', value: raw.maxLoad }) }),
+    ...(raw.checkWorkers === undefined
+      ? {}
+      : {
+          checkWorkers: parseCount({
+            file: MACHINE_FILE,
+            path: 'checkWorkers',
+            value: raw.checkWorkers,
+          }),
+        }),
     ...(raw.projects === undefined ? {} : { projects: parseProjects(raw.projects) }),
+    ...settingsField(parseSettings({ file: MACHINE_FILE, raw })),
+    ...(raw.remote === undefined ? {} : { remote: parseRemote(raw.remote) }),
+    ...(raw.report === undefined ? {} : { report: parseReport(raw.report) }),
     defaults: {
       ...parseDefaults({ file: MACHINE_FILE, value: raw.defaults }),
       ...(raw.sandbox === undefined

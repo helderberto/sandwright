@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { ProjectConfig } from '#/config';
 import { checkProject } from './check-project.ts';
 import type { ExecResult } from './types.ts';
@@ -7,6 +8,8 @@ const passed: ExecResult = { ok: true, stdout: 'true\n', error: '', missing: fal
 
 const config = (copyToWorktree: readonly string[] = []): ProjectConfig => ({
   setup: [],
+  beforeRun: [],
+  afterRun: [],
   checks: ['npm run typecheck', 'npm run test'],
   copyToWorktree,
   env: {},
@@ -16,6 +19,7 @@ const config = (copyToWorktree: readonly string[] = []): ProjectConfig => ({
   testFiles: [],
   testCommand: null,
   notes: 'issue-and-pr',
+  labels: DEFAULT_LABEL_NAMES,
 });
 
 const deps = (overrides: Partial<Parameters<typeof checkProject>[0]> = {}) => ({

@@ -1,8 +1,10 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setImmediate as tick } from 'node:timers/promises';
 import { createNotes } from '#/notes';
 import type { Runner, RunPlan } from '#/shared';
+import { DEFAULT_SETTINGS } from '#/shared';
 import { fakeExec, it } from '#/test-support';
 import type { RunContext } from './run-items.ts';
 import { watchProjects } from './watch-projects.ts';
@@ -31,16 +33,21 @@ const ghWith = (number: number) =>
 const plan = (repo: string): RunPlan => ({
   parallel: 2,
   budgetMs: null,
-  sandbox: 'bwrap',
+  sandbox: 'sandwright',
   maxIterations: 10,
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   merge: false,
   review: false,
   reviewModel: null,
   failFirst: null,
+  labels: DEFAULT_LABEL_NAMES,
+  settings: DEFAULT_SETTINGS,
   briefs: [],
   repo,
   setup: [],
+  beforeRun: [],
+  afterRun: [],
   checks: [],
   copyToWorktree: [],
   env: {},
@@ -69,13 +76,20 @@ const machine = ({ tempDir, runs }: { tempDir: string; runs: number }) => {
     signal: controller.signal,
     save: vi.fn(async () => {}),
     controlDir: join(tempDir, 'control'),
-    landing: { tools: { gh: ghWith(number), git: fakeExec({}) }, secrets: [], merge: false },
+    landing: {
+      tools: { gh: ghWith(number), git: fakeExec({}) },
+      secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
+      merge: false,
+    },
     slots: { dir: join(tempDir, 'slots'), max: 1, intervalMs: 5 },
     landed: vi.fn(),
     notes: createNotes({
       mode: 'off',
       tools: { gh: vi.fn(), git: vi.fn() },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       warn: vi.fn(),
     }),
     pause: { path: join(tempDir, 'pauses', 'claude.json') },

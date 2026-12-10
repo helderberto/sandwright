@@ -7,7 +7,7 @@ export interface CleanArgs {
   readonly yes: boolean;
 }
 
-// One folder under .sandcastle/worktrees/, or a worktree git lists there.
+// One folder under .sandwright/worktrees/ or .sandcastle/worktrees/, or a worktree git lists there.
 export interface WorktreeFact {
   readonly path: string;
   readonly name: string;
@@ -35,7 +35,7 @@ export interface BranchFacts {
 
 export interface RepoFacts {
   readonly worktrees: readonly WorktreeFact[];
-  // Branches checked out in worktrees outside .sandcastle/worktrees/.
+  // Branches checked out in worktrees outside those folders.
   readonly checkedOutElsewhere: readonly string[];
   readonly currentBranch: string | null;
   // Null unless --branches.

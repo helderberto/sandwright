@@ -1,10 +1,12 @@
 import { RUN_STATUS } from './constants.ts';
-import type { RunRecord, RunStatus, RunTriage, Supersession } from './types.ts';
+import { isHeld } from './held-run.ts';
+import type { RunTriage, Supersession } from './task-types.ts';
+import type { RunRecord, RunStatus } from './types.ts';
 
 // The fields the rule reads, so the dashboard page's mirror of RunRecord fits too.
 export type TriageRecord = Pick<
   RunRecord,
-  'id' | 'repo' | 'brief' | 'status' | 'queuedAt' | 'resolvedAt' | 'prUrl' | 'issueUrl'
+  'id' | 'repo' | 'brief' | 'status' | 'error' | 'queuedAt' | 'resolvedAt' | 'prUrl' | 'issueUrl'
 > & { readonly issue: { readonly number: number } | null };
 
 // Statuses of a run that ended short, for a person to look at until it's resolved.
@@ -60,7 +62,7 @@ const triageTask = ({
         attention:
           latest &&
           supersededBy === null &&
-          ENDED_SHORT.includes(run.status) &&
+          (ENDED_SHORT.includes(run.status) || isHeld(run)) &&
           run.resolvedAt === null,
         earlier: runs
           .slice(0, i)

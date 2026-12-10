@@ -1,3 +1,4 @@
+import type { AccessEvent } from '#/access-log';
 import type { BatchQueue } from '#/batch-queue';
 import type { BatchFile } from '#/batches';
 import { projectId, type ProjectStatus } from '#/projects';
@@ -15,6 +16,10 @@ export interface MachineWatch {
 
 // What the dashboard shows about the whole machine: the control rail and the About settings.
 export interface MachineState {
+  // The name the dashboard header shows for the machine it runs on.
+  readonly machineName?: string;
+  // The palette devices that haven't chosen one start with.
+  readonly theme?: string;
   readonly maxAgents: number | null;
   readonly defaults: Partial<RunDefaults>;
   readonly watches: readonly MachineWatch[];
@@ -26,6 +31,8 @@ export interface MachineState {
   readonly projects: readonly MachineProject[];
   // Each repo's batches waiting in sandwright queue.
   readonly batchQueues: readonly BatchQueue[];
+  // The latest refused remote requests, for the machine view.
+  readonly refusals?: readonly AccessEvent[];
 }
 
 export interface MachineProject extends ProjectStatus {
@@ -41,6 +48,7 @@ export const NO_MACHINE_STATE: MachineState = {
   queues: [],
   projects: [],
   batchQueues: [],
+  refusals: [],
 };
 
 // The watch's daily budget is kept only in the arguments it started with.
@@ -56,6 +64,8 @@ const watchArgs = (batch: BatchFile) => {
 };
 
 export const machineState = ({
+  machineName,
+  theme,
   maxAgents,
   defaults,
   batches,
@@ -64,7 +74,10 @@ export const machineState = ({
   queues,
   projects = [],
   batchQueues,
+  refusals = [],
 }: {
+  machineName?: string;
+  theme?: string;
   maxAgents: number | null;
   defaults: Partial<RunDefaults>;
   batches: readonly BatchFile[];
@@ -73,7 +86,10 @@ export const machineState = ({
   queues: readonly IssueQueue[];
   projects?: readonly ProjectStatus[];
   batchQueues: readonly BatchQueue[];
+  refusals?: readonly AccessEvent[];
 }): MachineState => ({
+  ...(machineName === undefined ? {} : { machineName }),
+  ...(theme === undefined ? {} : { theme }),
   maxAgents,
   defaults,
   watches: batches
@@ -86,4 +102,5 @@ export const machineState = ({
   queues,
   projects: projects.map((project) => ({ ...project, id: projectId(project.repo) })),
   batchQueues,
+  refusals,
 });

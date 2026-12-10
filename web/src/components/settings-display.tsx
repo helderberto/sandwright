@@ -41,6 +41,13 @@ export const SettingsDisplay = ({
       }}
     />
     <SwitchField
+      label="Show times in UTC"
+      checked={display.utc}
+      onChange={(utc) => {
+        changeDisplay({ utc });
+      }}
+    />
+    <SwitchField
       label="Start finished batches collapsed"
       checked={display.collapseFinished}
       onChange={(collapseFinished) => {

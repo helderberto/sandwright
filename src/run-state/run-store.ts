@@ -17,11 +17,21 @@ const recordFiles = async (dir: string) => {
 };
 
 // A reader never sees half a file: the record lands under its name in one rename.
-export const writeRunRecord = async ({ dir, record }: { dir: string; record: RunRecord }) => {
+const isoNow = () => new Date().toISOString();
+
+export const writeRunRecord = async ({
+  dir,
+  record,
+  now = isoNow,
+}: {
+  dir: string;
+  record: RunRecord;
+  now?: () => string;
+}) => {
   await mkdir(dir, { recursive: true });
   const path = join(dir, `${record.id}${RECORD_EXTENSION}`);
   const temp = `${path}.${process.pid}.tmp`;
-  await writeFile(temp, `${JSON.stringify(record, null, 2)}\n`);
+  await writeFile(temp, `${JSON.stringify({ ...record, updatedAt: now() }, null, 2)}\n`);
   await rename(temp, path);
 };
 

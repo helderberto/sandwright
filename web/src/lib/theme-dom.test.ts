@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { PALETTE_STORAGE_KEY } from './palettes';
-import { applyPalette, prepareStoredPalette, readStoredPalette, storePalette } from './theme-dom';
+import {
+  applyPalette,
+  prepareStoredPalette,
+  readChosenPalette,
+  readStoredPalette,
+  storePalette,
+} from './theme-dom';
 
 const root = document.documentElement;
 
@@ -31,20 +37,20 @@ describe('prepareStoredPalette', () => {
     );
   });
 
-  it('falls back to Workshop for an unknown stored palette', () => {
+  it('falls back to Perimeter for an unknown stored palette', () => {
     window.localStorage.setItem(PALETTE_STORAGE_KEY, 'sepia');
 
     prepareStoredPalette();
 
-    expect(root.dataset.palette).toBe('workshop');
+    expect(root.dataset.palette).toBe('perimeter');
   });
 
-  it('falls back to Workshop when storage is blocked', () => {
+  it('falls back to Perimeter when storage is blocked', () => {
     blockStorage();
 
     prepareStoredPalette();
 
-    expect(root.dataset.palette).toBe('workshop');
+    expect(root.dataset.palette).toBe('perimeter');
   });
 });
 
@@ -64,5 +70,20 @@ describe('storePalette', () => {
     applyPalette('graphite');
 
     expect(root.dataset.palette).toBe('graphite');
+  });
+});
+
+describe('readChosenPalette', () => {
+  it('is null until the device picks a palette', () => {
+    expect(readChosenPalette()).toBeNull();
+    storePalette('nord');
+    expect(readChosenPalette()).toBe('nord');
+  });
+
+  it('is null for an unknown stored value or blocked storage', () => {
+    window.localStorage.setItem(PALETTE_STORAGE_KEY, 'sepia');
+    expect(readChosenPalette()).toBeNull();
+    blockStorage();
+    expect(readChosenPalette()).toBeNull();
   });
 });

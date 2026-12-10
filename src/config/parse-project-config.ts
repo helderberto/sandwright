@@ -17,7 +17,9 @@ import {
 } from './parse-config.ts';
 import type { ProjectConfig } from './types.ts';
 import { NOTES_MODE, NOTES_MODES, type NotesMode } from '#/notes';
+import { DEFAULT_LABEL_NAMES, LABEL_ROLES, type LabelNames } from '#/labels';
 import { SECRET_PATTERN } from '#/shared';
+import { parseSettings, SETTINGS_TOP_KEYS, settingsField } from './parse-settings.ts';
 
 const rejectAccessWidening = (value: unknown) => {
   if (typeof value === 'string' && SECRET_PATTERN.test(value)) {
@@ -72,6 +74,16 @@ const parseRepoPaths = (value: unknown) =>
     return path;
   });
 
+const parseHoldPaths = (value: unknown) =>
+  parseList({ path: 'holdPaths', value }).map((path, i) => {
+    if (!isInsideRepo(path)) {
+      throw new Error(
+        `${PROJECT_FILE}: holdPaths[${i}] must be a path inside the repo, got "${path}"`,
+      );
+    }
+    return path;
+  });
+
 const parseEnv = (value: unknown): Readonly<Record<string, string>> =>
   Object.fromEntries(
     Object.entries(asRecord({ file: PROJECT_FILE, path: 'env', value })).map(([key, inner]) => {
@@ -114,6 +126,22 @@ const parseNotes = (value: unknown): NotesMode => {
   return value;
 };
 
+const parseLabels = (value: unknown): LabelNames => {
+  const raw = asRecord({ file: PROJECT_FILE, path: 'labels', value });
+  rejectUnknownKeys({ file: PROJECT_FILE, raw, allowed: [...LABEL_ROLES, 'extra'] });
+  return {
+    ...DEFAULT_LABEL_NAMES,
+    ...Object.fromEntries(
+      Object.entries(raw)
+        .filter(([role]) => role !== 'extra')
+        .map(([role, name]) => [
+          role,
+          parseString({ file: PROJECT_FILE, path: `labels.${role}`, value: name }),
+        ]),
+    ),
+  };
+};
+
 export const parseProjectConfig = (value: unknown): ProjectConfig => {
   rejectAccessWidening(value);
   const raw = asRecord({ file: PROJECT_FILE, path: '', value });
@@ -125,6 +153,8 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
     raw,
     allowed: [
       'setup',
+      'beforeRun',
+      'afterRun',
       'checks',
       'checkGuard',
       'copyToWorktree',
@@ -135,12 +165,17 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
       'testFiles',
       'testCommand',
       'notes',
+      'labels',
+      'holdPaths',
+      ...SETTINGS_TOP_KEYS,
     ],
   });
   // Only checked here: the guard hook and the publish hold read it from the repo itself.
   parseList({ path: 'checkGuard', value: raw.checkGuard });
   return {
     setup: parseList({ path: 'setup', value: raw.setup }),
+    beforeRun: parseList({ path: 'beforeRun', value: raw.beforeRun }),
+    afterRun: parseList({ path: 'afterRun', value: raw.afterRun }),
     // null: not set, so the project's own typecheck and test scripts are used.
     checks: raw.checks === undefined ? null : parseList({ path: 'checks', value: raw.checks }),
     copyToWorktree: parseRepoPaths(raw.copyToWorktree),
@@ -157,5 +192,8 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
         : parseList({ path: 'testFiles', value: raw.testFiles }),
     testCommand: parseTestCommand(raw.testCommand),
     notes: parseNotes(raw.notes),
+    labels: parseLabels(raw.labels),
+    holdPaths: parseHoldPaths(raw.holdPaths),
+    ...settingsField(parseSettings({ file: PROJECT_FILE, raw, shared: LABEL_ROLES })),
   };
 };

@@ -1,9 +1,12 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { DEFAULT_TEST_FILES } from './constants.ts';
 import { parseProjectConfig } from './parse-project-config.ts';
 
 describe('parseProjectConfig', () => {
   const EMPTY = {
     setup: [],
+    beforeRun: [],
+    afterRun: [],
     checks: null,
     copyToWorktree: [],
     env: {},
@@ -13,7 +16,19 @@ describe('parseProjectConfig', () => {
     testFiles: DEFAULT_TEST_FILES,
     testCommand: null,
     notes: 'issue-and-pr',
+    labels: DEFAULT_LABEL_NAMES,
+    holdPaths: [],
   };
+
+  it('reads the agent to use, and rejects one it does not support', () => {
+    expect(parseProjectConfig({ defaults: { agent: 'codex' } })).toEqual({
+      ...EMPTY,
+      defaults: { agent: 'codex' },
+    });
+    expect(() => parseProjectConfig({ defaults: { agent: 'gemini' } })).toThrow(
+      'defaults.agent must be one of claude-code, codex',
+    );
+  });
 
   it('reads setup commands, files to copy, env and run defaults', () => {
     const raw = {
@@ -21,6 +36,15 @@ describe('parseProjectConfig', () => {
       copyToWorktree: ['node_modules', 'apps/api/node_modules'],
       env: { pnpm_config_verify_deps_before_run: 'false' },
       defaults: { parallel: 1 },
+    };
+
+    expect(parseProjectConfig(raw)).toEqual({ ...EMPTY, ...raw });
+  });
+
+  it('reads the host commands to run before and after each run', () => {
+    const raw = {
+      beforeRun: ['createdb app_$SANDWRIGHT_SLOT'],
+      afterRun: ['dropdb app_$SANDWRIGHT_SLOT'],
     };
 
     expect(parseProjectConfig(raw)).toEqual({ ...EMPTY, ...raw });
@@ -37,6 +61,17 @@ describe('parseProjectConfig', () => {
       ...EMPTY,
       checks: ['npm test', 'npm run lint'],
     });
+  });
+
+  it('reads the paths whose runs open a draft when a person must check something', () => {
+    expect(parseProjectConfig({ holdPaths: ['src/auth', 'migrations'] })).toEqual({
+      ...EMPTY,
+      holdPaths: ['src/auth', 'migrations'],
+    });
+  });
+
+  it('refuses holdPaths outside the repo', () => {
+    expect(() => parseProjectConfig({ holdPaths: ['../x'] })).toThrow('holdPaths[0]');
   });
 
   it('keeps an empty checks list, which turns the default checks off', () => {
@@ -162,7 +197,7 @@ describe('parseProjectConfig', () => {
   });
 
   it('does not let a project choose the sandbox', () => {
-    expect(() => parseProjectConfig({ sandbox: 'bwrap' })).toThrow(
+    expect(() => parseProjectConfig({ sandbox: 'sandwright' })).toThrow(
       '.sandwright/config.json: unknown key "sandbox"',
     );
   });

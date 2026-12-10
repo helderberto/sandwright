@@ -1,3 +1,5 @@
+import { DEFAULT_SETTINGS } from '#/shared';
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import { publishRun } from './publish-run.ts';
 
@@ -19,6 +21,8 @@ describe('publishRun', () => {
         branch: 'sandwright/670-sort-s1',
         issue: { number: 670, title: 'Sort' },
         secrets: ['tok-123456789'],
+        labels: DEFAULT_LABEL_NAMES,
+        pullRequest: DEFAULT_SETTINGS.pullRequest,
         draft: true,
         reviews: [],
       },
@@ -45,6 +49,8 @@ describe('publishRun', () => {
         branch: 'b',
         issue: { number: 1, title: 'T' },
         secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
+        pullRequest: DEFAULT_SETTINGS.pullRequest,
         draft: false,
         reviews: [],
       },
@@ -71,6 +77,8 @@ describe('publishRun', () => {
         branch: 'b',
         issue: { number: 1, title: 'T' },
         secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
+        pullRequest: DEFAULT_SETTINGS.pullRequest,
         draft: false,
         reviews: [
           { verdict: 'changes', findings: [{ file: 'a.ts', line: 2, problem: 'Off by one' }] },
@@ -84,26 +92,6 @@ describe('publishRun', () => {
     expect(body).toContain('a.ts:2: Off by one');
     expect(body).toContain('Round 2: approve');
     expect(body.endsWith('Built by sandwright.')).toBe(true);
-  });
-
-  it("says in the pull request's body whether the new tests fail without the change", async () => {
-    const gh = vi.fn<Exec>(async () => 'https://github.com/me/app/pull/9');
-
-    await publishRun({
-      tools: { gh, git: vi.fn(async () => '') },
-      run: {
-        branch: 'b',
-        issue: { number: 1, title: 'T' },
-        secrets: [],
-        draft: false,
-        reviews: [],
-        failFirst: { failed: 3, total: 4 },
-      },
-    });
-
-    expect(gh.mock.calls[0]?.[0].at(-1)).toContain(
-      '## Checks\n\nNew tests fail without the change: yes (3 of 4 failed on the default branch)',
-    );
   });
 
   it.each(['.github/workflows/ci.yml', '.github/actions/setup/action.yml'])(
@@ -121,6 +109,8 @@ describe('publishRun', () => {
             branch: 'sandwright/670-sort-s1',
             issue: { number: 670, title: 'Sort' },
             secrets: ['tok-123456789'],
+            labels: DEFAULT_LABEL_NAMES,
+            pullRequest: DEFAULT_SETTINGS.pullRequest,
             draft: true,
             reviews: [],
           },
@@ -149,6 +139,8 @@ describe('publishRun', () => {
         branch: 'sandwright/670-sort-s1',
         issue: { number: 670, title: 'Sort' },
         secrets: ['tok-123456789'],
+        labels: DEFAULT_LABEL_NAMES,
+        pullRequest: DEFAULT_SETTINGS.pullRequest,
         draft: true,
         reviews: [],
       },
@@ -175,6 +167,8 @@ describe('publishRun', () => {
           branch: 'b',
           issue: { number: 1, title: 'T' },
           secrets: [],
+          labels: DEFAULT_LABEL_NAMES,
+          pullRequest: DEFAULT_SETTINGS.pullRequest,
           draft: true,
           reviews: [],
         },

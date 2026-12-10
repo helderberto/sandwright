@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHostGit } from '#/exec';
-import { it } from '#/test-support';
+import { gitEnv, it } from '#/test-support';
 import { mergeIntoHead } from './merge-into-head.ts';
 
 const AUTHOR = {
@@ -15,7 +15,7 @@ const AUTHOR = {
 const BRANCH = 'sandwright/readme-20261206-0930';
 
 const git = (cwd: string, args: readonly string[]) =>
-  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: { ...process.env, ...AUTHOR } });
+  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: gitEnv(AUTHOR) });
 
 const commitFile = ({ repo, text }: { repo: string; text: string }) => {
   writeFileSync(join(repo, 'README.md'), text);
@@ -47,7 +47,10 @@ describe('mergeIntoHead', () => {
     const repo = repoWithRun(tempDir);
 
     await expect(
-      mergeIntoHead({ git: createHostGit(repo), run: { branch: BRANCH, secrets: [] } }),
+      mergeIntoHead({
+        git: createHostGit(repo),
+        run: { branch: BRANCH, secrets: [], prefixes: ['sandwright/'] },
+      }),
     ).resolves.toBe('merged into main');
     expect(git(repo, ['log', '-1', '--format=%s'])).toBe(`Merge ${BRANCH} (sandwright)\n`);
     expect(git(repo, ['show', 'HEAD:README.md'])).toBe('from the agent\n');
@@ -61,7 +64,10 @@ describe('mergeIntoHead', () => {
     const before = git(repo, ['rev-parse', 'HEAD']);
 
     await expect(
-      mergeIntoHead({ git: createHostGit(repo), run: { branch: BRANCH, secrets: [] } }),
+      mergeIntoHead({
+        git: createHostGit(repo),
+        run: { branch: BRANCH, secrets: [], prefixes: ['sandwright/'] },
+      }),
     ).rejects.toThrow("it doesn't merge cleanly into main");
     expect(git(repo, ['rev-parse', 'HEAD'])).toBe(before);
     expect(git(repo, ['status', '--porcelain'])).toBe('');

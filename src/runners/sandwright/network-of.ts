@@ -1,0 +1,27 @@
+import type { Agent } from '#/agents';
+import type { Network, ObservedHost } from '#/sandbox';
+import type { Job } from '#/shared';
+
+// Setup reaches any public host through the proxy, which still refuses loopback and private
+// addresses. Each host it reaches is logged, as in observe mode.
+export const SETUP_NETWORK: Network = { mode: 'observe', allow: [] };
+
+// What the agent's phase reaches: its own API, plus the hosts the config adds.
+export const networkOf = ({
+  job,
+  agent,
+}: {
+  job: Job;
+  agent: Pick<Agent, 'networkHosts'>;
+}): Network => ({
+  mode: job.network?.mode ?? 'enforce',
+  allow: [...new Set([...agent.networkHosts, ...(job.network?.allow ?? [])])],
+});
+
+// The log line for a host the agent's phase reached or was refused. Reached hosts are logged in observe mode, which setup runs in.
+export const hostLogLine = ({ event }: { event: ObservedHost }) => {
+  if (event.blocked) {
+    return `sandwright: blocked host ${event.host}. To allow it, add "${event.host}" to network.allow.\n`;
+  }
+  return event.mode === 'observe' ? `sandwright: reached host ${event.host}\n` : null;
+};

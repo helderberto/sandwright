@@ -1,4 +1,5 @@
 import { CATPPUCCIN } from './palettes/catppuccin';
+import { DRACULA } from './palettes/dracula';
 import { GRAPHITE } from './palettes/graphite';
 import { GRUVBOX } from './palettes/gruvbox';
 import { HIGH_CONTRAST } from './palettes/high-contrast';
@@ -8,16 +9,16 @@ import { SOLARIZED } from './palettes/solarized';
 import { TOKYO_NIGHT } from './palettes/tokyo-night';
 import { PALETTE_TOKENS } from './palettes/types';
 import type { Palette, PaletteId, PaletteToken, Swatch } from './palettes/types';
-import { WORKSHOP } from './palettes/workshop';
+import { PERIMETER } from './palettes/perimeter';
 
 export type { Palette, PaletteId, PaletteTokens, Swatch } from './palettes/types';
 
 const SWATCH_ROLES: readonly PaletteToken[] = ['background', 'surface', 'primary', 'foreground'];
 
 export const PALETTE_STORAGE_KEY = 'sandwright:palette';
-export const DEFAULT_PALETTE: PaletteId = 'workshop';
+export const DEFAULT_PALETTE: PaletteId = 'perimeter';
 export const PALETTES: readonly Palette[] = [
-  WORKSHOP,
+  PERIMETER,
   GRAPHITE,
   HIGH_CONTRAST,
   NORD,
@@ -26,10 +27,11 @@ export const PALETTES: readonly Palette[] = [
   GRUVBOX,
   ROSE_PINE,
   TOKYO_NIGHT,
+  DRACULA,
 ];
 
 const paletteById = (id: PaletteId): Palette =>
-  PALETTES.find((palette) => palette.id === id) ?? WORKSHOP;
+  PALETTES.find((palette) => palette.id === id) ?? PERIMETER;
 
 export const parsePalette = (value: string | null): PaletteId =>
   PALETTES.find((palette) => palette.id === value)?.id ?? DEFAULT_PALETTE;

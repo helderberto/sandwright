@@ -1,9 +1,11 @@
+import { DEFAULT_SETTINGS } from '#/shared';
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { batchStamp, branchFor, buildJob } from './build-job.ts';
 import { NO_PUSH_GIT_ENV } from './constants.ts';
 
 describe('branchFor', () => {
   it('names the branch after a name and a stamp', () => {
-    expect(branchFor({ name: 'deep-ocean', stamp: '20261203-1015' })).toBe(
+    expect(branchFor({ prefix: 'sandwright/', name: 'deep-ocean', stamp: '20261203-1015' })).toBe(
       'sandwright/deep-ocean-20261203-1015',
     );
   });
@@ -20,6 +22,7 @@ describe('buildJob', () => {
     const plan = {
       repo: '/w/repo',
       maxIterations: 4,
+      agent: 'claude-code',
       model: 'claude-opus-5-5',
       budgetMs: 1000,
       parallel: 1,
@@ -28,11 +31,15 @@ describe('buildJob', () => {
       reviewModel: null,
       briefs: [],
       setup: ['npm ci'],
+      beforeRun: [],
+      afterRun: [],
       checks: [],
       copyToWorktree: ['node_modules'],
       env: { CI: '1' },
-      sandbox: 'seatbelt',
+      sandbox: 'sandwright',
       failFirst: null,
+      labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
     } as const;
     const paths = {
       skillsDir: '/s',
@@ -46,30 +53,40 @@ describe('buildJob', () => {
       repo: '/w/repo',
       brief: '/w/briefs/a.md',
       branch: 'sandwright/a-s1',
+      branchPrefix: 'sandwright/',
+      agent: 'claude-code',
       model: 'claude-opus-5-5',
       maxIterations: 4,
       logPath: '/logs/a-s1.log',
       skillsDir: '/s',
       claudeHome: '/h',
       setup: ['npm ci'],
+      beforeRun: [],
+      afterRun: [],
       checks: [],
       copyToWorktree: ['node_modules'],
       env: { CI: '1', ...NO_PUSH_GIT_ENV },
       toolchainMounts: [],
-      sandbox: 'seatbelt',
+      sandbox: 'sandwright',
+      network: { allow: [], mode: 'enforce' },
       promptArgs: {},
       issue: null,
       pull: null,
       review: true,
+      reviewAgent: 'claude-code',
       reviewModel: 'claude-opus-5-5',
       failFirst: null,
     });
+    expect(
+      buildJob({ plan, brief: '/w/briefs/a.md', stamp: 's1', paths: { ...paths, home: '/me' } }),
+    ).toMatchObject({ loginHome: '/me' });
   });
 
   it("works on an adopted pull request's own branch", () => {
     const plan = {
       repo: '/w/repo',
       maxIterations: 1,
+      agent: 'claude-code',
       model: 'm',
       budgetMs: null,
       parallel: 1,
@@ -78,11 +95,15 @@ describe('buildJob', () => {
       reviewModel: null,
       briefs: [],
       setup: [],
+      beforeRun: [],
+      afterRun: [],
       checks: [],
       copyToWorktree: [],
       env: {},
-      sandbox: 'seatbelt',
+      sandbox: 'sandwright',
       failFirst: null,
+      labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
     } as const;
     const paths = {
       skillsDir: '/s',
@@ -113,6 +134,7 @@ describe('buildJob', () => {
     const plan = {
       repo: '/w/repo',
       maxIterations: 4,
+      agent: 'claude-code',
       model: 'claude-opus-5-5',
       budgetMs: null,
       parallel: 1,
@@ -121,11 +143,15 @@ describe('buildJob', () => {
       reviewModel: null,
       briefs: [],
       setup: [],
+      beforeRun: [],
+      afterRun: [],
       checks: [],
       copyToWorktree: [],
       env: {},
-      sandbox: 'seatbelt',
+      sandbox: 'sandwright',
       failFirst: null,
+      labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
     } as const;
     const paths = {
       skillsDir: '/s',

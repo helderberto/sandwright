@@ -39,11 +39,13 @@ describe('dashboard machine', () => {
       queues: [],
       projects: [],
       batchQueues: [],
+      refusals: [],
     });
   });
 
   it('reports the cap, the defaults and the live watches it reads', async ({ tempDir }) => {
     const state = {
+      machineName: 'laptop',
       maxAgents: 3,
       defaults: { parallel: 2 },
       watches: [

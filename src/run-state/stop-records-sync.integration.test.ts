@@ -6,6 +6,10 @@ const now = '2026-12-05T09:45:00.000Z';
 const alive = () => true;
 
 describe('stopRecordsSync', () => {
+  beforeEach(() => {
+    vi.setSystemTime(new Date('2026-12-05T10:00:00.000Z'));
+  });
+
   it('ends running and queued records as stopped, before an exit in the same tick', async ({
     tempDir,
   }) => {
@@ -19,6 +23,7 @@ describe('stopRecordsSync', () => {
       ...running,
       status: 'stopped',
       finishedAt: now,
+      updatedAt: now,
       error: 'Stopped with Ctrl-C',
     });
     expect(await readRunRecord({ dir: tempDir, id: 'b', isAlive: alive })).toMatchObject({

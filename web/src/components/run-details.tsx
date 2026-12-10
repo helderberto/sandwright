@@ -3,6 +3,7 @@ import {
   FAIL_FIRST_LABEL,
   failFirstAnswer,
   formatCost,
+  runAgent,
   runCost,
   shortRunId,
 } from '#/shared';
@@ -11,24 +12,22 @@ import { formatDuration, runDuration } from '#/run-view';
 import { formatTokens } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
+import { formatStamp } from '@/lib/display';
+import { mainCheckText } from '@/lib/main-check';
+
+import { useDisplay } from './display-context';
 import { Path, Row } from './detail-row';
 
-const STAMP: Intl.DateTimeFormatOptions = {
-  month: 'short',
-  day: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-};
-
-const When = ({ iso }: { readonly iso: string | null }) =>
-  iso === null ? (
+const When = ({ iso }: { readonly iso: string | null }) => {
+  const { utc } = useDisplay();
+  return iso === null ? (
     <span className="text-muted-foreground">—</span>
   ) : (
     <time dateTime={iso} className="tabular-nums">
-      {new Date(iso).toLocaleString(undefined, STAMP)}
+      {formatStamp({ iso, utc })}
     </time>
   );
+};
 
 export const RunDetails = ({ run, now }: { readonly run: RunRecord; readonly now: number }) => {
   const duration = runDuration(run, now);
@@ -54,6 +53,7 @@ export const RunDetails = ({ run, now }: { readonly run: RunRecord; readonly now
       </Row>
       <div className="mt-2 grid border-t pt-2 sm:grid-cols-2 sm:gap-x-6">
         <div>
+          <Row term="Agent">{runAgent(run)}</Row>
           <Row term="Model">{run.model}</Row>
           <Row term="Sandbox">
             {run.sandbox}, {run.maxIterations} iterations max
@@ -75,6 +75,11 @@ export const RunDetails = ({ run, now }: { readonly run: RunRecord; readonly now
           )}
           {run.failFirst === null ? null : (
             <Row term={FAIL_FIRST_LABEL}>{failFirstAnswer(run.failFirst)}</Row>
+          )}
+          {run.mainCheck == null ? null : (
+            <Row term="Main">
+              <span>{`checked after merge: ${mainCheckText(run.mainCheck)}`}</span>
+            </Row>
           )}
           <Row term="Process">
             <span className="font-mono text-[0.8125rem] tabular-nums">{run.pid}</span>

@@ -1,7 +1,7 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/banner/banner-dark.png">
-    <img alt="sandwright" src="./docs/assets/banner/banner-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/banner/banner-dark.png 1x, ./docs/assets/banner/banner-dark@2x.png 2x">
+    <img alt="sandwright" width="1280" src="./docs/assets/banner/banner.png" srcset="./docs/assets/banner/banner.png 1x, ./docs/assets/banner/banner@2x.png 2x">
   </picture>
 </h1>
 
@@ -80,12 +80,12 @@ sandwright isn't published to npm. You install it from a clone:
 
 ```bash
 git clone https://github.com/helderberto/sandwright.git
-cd sandwright && npm ci && npm run dashboard:build && npm link
+cd sandwright && pnpm install --frozen-lockfile && pnpm dashboard:build && npm link
 ```
 
-With a system-wide Node, `npm link` may need `sudo`. A version manager such as asdf or nvm avoids that.
+Contributors use pnpm, which `corepack enable` provides. `npm link` installs the command, so you need no global pnpm setup. With a system-wide Node, `npm link` may need `sudo`. A version manager such as asdf or nvm avoids that.
 
-To update later, run `git pull && npm ci && npm run dashboard:build` in the same folder.
+To update later, run `git pull && pnpm install --frozen-lockfile && pnpm dashboard:build` in the same folder.
 
 **2. Give the agents a login**
 
@@ -111,7 +111,7 @@ sandwright doctor
 It checks Node, the sandbox, Claude Code and its login, your config, and, inside a repo, the project. Each problem comes with a fix:
 
 ```text
-✓ Sandbox: bwrap can start a sandbox
+✓ Sandbox: sandwright sandbox on bubblewrap 0.9.0
 ✗ Agent login: no CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY in .sandwright/.env, ~/.config/sandwright/env, your shell environment
     Fix: run claude setup-token, put CLAUDE_CODE_OAUTH_TOKEN=<token> in ~/.config/sandwright/env, then chmod 600 it
 ! gh: not signed in: needed only for --issues
@@ -146,7 +146,7 @@ A run's worktree holds only what git tracks: no `node_modules`, no `.env`. Tell 
 { "setup": ["cp .env.example .env"], "copyToWorktree": ["node_modules"] }
 ```
 
-[Set up a project](./docs/project-setup.md) has recipes for pnpm, `.env` files and local services. Already using Sandcastle? [Use sandwright with Sandcastle](./docs/with-sandcastle.md) maps your `.sandcastle/main.ts` to this file.
+[Set up a project](./docs/project-setup.md) has recipes for pnpm, `.env` files and local services. Coming from Sandcastle? [Moving from Sandcastle](./docs/with-sandcastle.md) maps your `.sandcastle/main.ts` to this file.
 
 **5. Run**
 
@@ -195,7 +195,7 @@ Read these in order the first time:
 7. [Configuration](./docs/configuration.md) and [Set up a project](./docs/project-setup.md): settings, skills, sandboxes, and recipes for real repos.
 8. [Sandbox and safety](./docs/sandbox-and-safety.md): what an agent can reach, and the limits to know before you start.
 
-Questions people ask first, such as what it costs or whether it runs on a server, are in the [FAQ](./docs/faq.md). Coming from Sandcastle? See [Use sandwright with Sandcastle](./docs/with-sandcastle.md). [The docs index](./docs/index.md) lists every page, with how sandwright is built and why.
+Questions people ask first, such as what it costs or whether it runs on a server, are in the [FAQ](./docs/faq.md). Coming from Sandcastle? See [Moving from Sandcastle](./docs/with-sandcastle.md). [The docs index](./docs/index.md) lists every page, with how sandwright is built and why.
 
 ## Know the limits
 
@@ -211,17 +211,17 @@ The walls are real, but they aren't complete. The three to know first:
 
 Coding agents are fast. Watching them is not. With Claude Code in my terminal I spent the day as its doorman: approve this command, allow that edit, check back, approve again. The agent could work for hours; it kept waiting for me.
 
-The walls I wanted already existed in [Sandcastle](https://github.com/mattpocock/sandcastle), which runs each agent in Seatbelt on macOS or Bubblewrap on Linux. On top of those walls, sandwright adds the parts I need every day: my rules and skills inside the sandbox, tasks in parallel, a budget, a way to see and act on every run, and a summary when it's over.
+I wanted walls: each agent in Seatbelt on macOS or Bubblewrap on Linux. sandwright began on top of [Sandcastle](https://github.com/mattpocock/sandcastle) and now builds its own sandbox. Around those walls, sandwright adds the parts I need every day: my rules and skills inside the sandbox, tasks in parallel, a budget, a way to see and act on every run, and a summary when it's over.
 
 ## Why "sandwright"?
 
-A *wright* is a maker: a shipwright builds ships, a playwright builds plays. A sandwright builds in sand. The sand is Sandcastle, and the builders are your agents.
+A *wright* is a maker: a shipwright builds ships, a playwright builds plays. A sandwright builds in sand. The sand is the sandbox, and the builders are your agents.
 
 ## Status
 
 sandwright is young. It's built on macOS first and checked on Linux too. It works on its own, and gets better with your rules in `~/AGENTS.md` and your [skills](./docs/configuration.md#skills).
 
-Today a task is a Markdown brief or a GitHub issue, and the agent is Claude Code, in Seatbelt or Bubblewrap. Runs can prove their work with your checks and merge what passes. `doctor` checks your setup, the dashboard and `sandwright mcp` show your runs, `stop`, `retry`, `continue` and `discard` act on one, and `clean` tidies up after them.
+Today a task is a Markdown brief or a GitHub issue, and the agent is Claude Code or Codex, chosen per run with `--agent`, in Seatbelt or Bubblewrap. Runs can prove their work with your checks and merge what passes. `doctor` checks your setup, the dashboard and `sandwright mcp` show your runs, `stop`, `retry`, `continue` and `discard` act on one, and `clean` tidies up after them.
 
 Next, toward a loop where you only steer: agents that can ask you a question mid-run and take notes from you without stopping, a reviewer pass that reads each run's diff before it merges, and a continuous mode that keeps picking up new tasks within a daily budget.
 

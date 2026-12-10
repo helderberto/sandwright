@@ -25,4 +25,10 @@ describe('createExec', () => {
       node(['-e', 'process.stdout.write("partial"); process.exit(3)']),
     ).rejects.toMatchObject({ stdout: 'partial', exitCode: 3 });
   });
+
+  it('adds env to the command', async ({ tempDir }) => {
+    const node = createExec({ bin: process.execPath, cwd: tempDir, env: { SLOT: '3' } });
+
+    await expect(node(['-e', 'process.stdout.write(process.env.SLOT)'])).resolves.toBe('3');
+  });
 });

@@ -23,10 +23,11 @@ export const BWRAP_SMOKE_ARGS = [
   'true',
 ] as const;
 
-export const LOGIN_KEYS = ['CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY'] as const;
-
 // Group and others: an env file with any of these bits set is readable beyond its owner.
 export const SHARED_MODE_BITS = 0o077;
+
+// A plan login nobody refreshed for this long has probably lost its refresh token.
+export const LOGIN_STALE_DAYS = 30;
 
 export const LINKS = {
   claude: 'https://docs.claude.com/en/docs/claude-code',

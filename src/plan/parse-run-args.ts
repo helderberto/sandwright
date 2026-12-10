@@ -1,7 +1,13 @@
 import { resolve } from 'node:path';
-import { parseBudget, parseDuration, parsePositiveInt, parseSandbox } from './parse-values.ts';
+import {
+  parseAgent,
+  parseBudget,
+  parseDuration,
+  parsePositiveInt,
+  parseSandbox,
+} from './parse-values.ts';
 import { parseContextLimit } from './parse-context-limit.ts';
-import { BRANCH_PREFIX, isSandwrightBranch, type CliArgs } from '#/shared';
+import { isBranchPrefix, isSandwrightBranch, type CliArgs } from '#/shared';
 
 interface FlagInput {
   readonly args: CliArgs;
@@ -20,10 +26,12 @@ const withOverride = ({
   overrides: { ...args.overrides, ...override },
 });
 
+// Only the shape: the prefix is a setting, so the run command checks it once the config is read.
 const parseBranch = (value: string) => {
-  if (!isSandwrightBranch(value)) {
+  const prefix = value.slice(0, value.indexOf('/') + 1);
+  if (!isBranchPrefix(prefix) || !isSandwrightBranch({ branch: value, prefix })) {
     throw new Error(
-      `Invalid branch "${value}": --branch takes a branch sandwright made, under ${BRANCH_PREFIX}`,
+      `Invalid branch "${value}": --branch takes a branch sandwright made, under its branch prefix`,
     );
   }
   return value;
@@ -44,6 +52,13 @@ const FLAGS = {
     withOverride({
       args,
       override: { maxIterations: parsePositiveInt({ label: '--iterations', value }) },
+    }),
+  '--agent': ({ args, value }: FlagInput) =>
+    withOverride({ args, override: { agent: parseAgent({ label: '--agent', value }) } }),
+  '--review-agent': ({ args, value }: FlagInput) =>
+    withOverride({
+      args,
+      override: { reviewAgent: parseAgent({ label: '--review-agent', value }) },
     }),
   '--model': ({ args, value }: FlagInput) => withOverride({ args, override: { model: value } }),
   '--context-limit': ({ args, value }: FlagInput) =>
@@ -76,6 +91,7 @@ const checkWatch = (args: CliArgs) => {
 const SWITCHES = {
   '--triage': { triage: true },
   '--adopt-any': { adoptAny: true },
+  '--fresh': { fresh: true },
   '--ignore-blockers': { ignoreBlockers: true },
   '--no-keep-awake': { keepAwake: false },
   '--skip-preflight': { skipPreflight: true },
@@ -166,6 +182,7 @@ export const parseRunArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: stri
       triage: false,
       pulls: null,
       adoptAny: false,
+      fresh: false,
       ignoreBlockers: false,
       skipPreflight: false,
     },

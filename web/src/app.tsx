@@ -6,6 +6,8 @@ import {
   LazyHeader,
   LazyPairDevice,
   LazyPhonePage,
+  LazyReportPage,
+  LazyRunPage,
   LazyRunsPage,
   LazySettingsView,
 } from '@/lazy-pages';
@@ -18,8 +20,9 @@ import { useHealth } from '@/hooks/use-health';
 import { useInstallPrompt } from '@/hooks/use-install-prompt';
 import { useLiveRuns } from '@/hooks/use-live-runs';
 import { useNotificationSettings } from '@/hooks/use-notification-settings';
+import { useDefaultPalette } from '@/hooks/use-palette';
 import { usePhoneLayout } from '@/hooks/use-phone-layout';
-import { navigate, usePage } from '@/hooks/use-page';
+import { navigate, runPagePath, usePage, useRunPageId } from '@/hooks/use-page';
 import { useRail } from '@/hooks/use-rail';
 import { useRunAnnouncements } from '@/hooks/use-run-announcements';
 import { useRunNotifications } from '@/hooks/use-run-notifications';
@@ -35,9 +38,11 @@ export const App = () => {
   const { runs, connection, receivedAt } = useRuns();
   const live = useLiveRuns(runs);
   const page = usePage();
+  const runPageId = useRunPageId();
   const health = useHealth();
   const rail = useRail();
   const theme = useTheme();
+  useDefaultPalette(rail.machine.theme);
   const notifications = useNotificationSettings();
   const display = useDisplaySettings();
   const pageSize = usePageSize();
@@ -68,6 +73,7 @@ export const App = () => {
                 theme={theme}
                 pageSize={pageSize}
                 install={install}
+                machineName={rail.machine.machineName}
               />
             </Suspense>
           )}
@@ -94,6 +100,20 @@ export const App = () => {
                 lan={readCsrfToken() === null || !isThisMachine()}
                 writeToken={isThisMachine() ? readCsrfToken() : null}
                 install={install}
+              />
+            </Suspense>
+          ) : page === 'report' ? (
+            <Suspense fallback={<ScreenSkeleton label="Loading the report" />}>
+              <LazyReportPage />
+            </Suspense>
+          ) : page === 'run' && runPageId !== null ? (
+            <Suspense fallback={<ScreenSkeleton label="Loading the run" />}>
+              <LazyRunPage
+                runs={live.runs}
+                id={runPageId}
+                onOpen={(id) => {
+                  navigate(runPagePath(id));
+                }}
               />
             </Suspense>
           ) : phone ? (

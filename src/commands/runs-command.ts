@@ -1,18 +1,33 @@
-import { expandRunId, formatRun, formatRuns, parseRunsArgs, runsJson } from '#/actions';
+import {
+  expandRunId,
+  formatRun,
+  overlapRows,
+  formatRuns,
+  parseRunsArgs,
+  runsJson,
+} from '#/actions';
+import { loadProjectConfig } from '#/config';
 import { createExec } from '#/exec';
-import { writeQueue } from '#/queue';
+import { readQueues, writeQueue } from '#/queue';
+import { stuckChains } from '#/run-view';
 import { isProcessAlive, readRunRecords } from '#/run-state';
-import type { RunRecord } from '#/shared';
+import { overlapText, overlapsOf, type RunRecord } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
 import { runsNext } from './runs-next.ts';
 
-const nextIssues = ({ json, repo }: { json: boolean; repo: string }) =>
+const nextIssues = async ({ json, repo }: { json: boolean; repo: string }) =>
   runsNext({
     tools: {
       gh: createExec({ bin: 'gh', cwd: repo }),
       writeQueue: (queue) => writeQueue({ dir: MACHINE_PATHS.queuesDir, queue }),
+      records: () => readRunRecords({ dir: MACHINE_PATHS.runsDir }),
     },
-    options: { repo, json, now: new Date() },
+    options: {
+      repo,
+      labels: (await loadProjectConfig(repo)).labels,
+      json,
+      now: new Date(),
+    },
   });
 
 const showRun = async ({
@@ -35,7 +50,17 @@ const showRun = async ({
     console.log(JSON.stringify(run, null, 2));
     return 0;
   }
-  console.log(formatRun(record).join('\n'));
+  const queues = await readQueues(MACHINE_PATHS.queuesDir);
+  const stops = stuckChains({
+    blocked: queues.filter(({ repo }) => repo === record.repo).flatMap(({ blocked }) => blocked),
+    records: records.filter(({ repo }) => repo === record.repo),
+  })
+    .filter(({ blocker }) => blocker === record.issue?.number)
+    .map(({ text }) => text);
+  const overlaps = overlapsOf(records)
+    .filter(({ runId }) => runId === record.id)
+    .map(overlapText);
+  console.log([...formatRun(record, stops), ...overlapRows(overlaps)].join('\n'));
   return 0;
 };
 

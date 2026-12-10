@@ -2,12 +2,14 @@ import { lineageFromEnv, resumeFromEnv } from '#/actions';
 import { catchingUp, findStalePulls } from '#/catch-up';
 import { batchStamp } from '#/job';
 import { readDefaultHead } from '#/merge';
-import type { ReadyQueue } from '#/issues';
-import type { Job, RunBudget, RunPlan, SetupPaths } from '#/shared';
+import type { Issue, ReadyQueue } from '#/issues';
+import type { Earlier, Job, RunBudget, RunPlan, SetupPaths } from '#/shared';
 import type { RunReport } from '#/summary';
-import { watchIssues, type PickedIssue, type PickedPull, type Sleep } from '#/watch';
+import { watchIssues, type PickedPull, type Sleep } from '#/watch';
 import { batchRecords, readBase } from './batch-records.ts';
 import { planJobs } from './plan-jobs.ts';
+import { succeeded } from './report-reason.ts';
+import { restartAfterCatchUp } from './restart-after-catch-up.ts';
 import { runItems, type RunContext } from './run-items.ts';
 
 interface WatchInput {
@@ -27,13 +29,6 @@ interface WatchInput {
 }
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
-
-// Done, and published and merged where that was asked for.
-const succeeded = ({ outcome, pr, merge }: RunReport) =>
-  !(outcome instanceof Error) &&
-  outcome.completed &&
-  !(pr instanceof Error) &&
-  !(merge instanceof Error);
 
 // Plans one job, records it in the watch batch, and runs it.
 const runOne = async ({
@@ -88,23 +83,29 @@ const planFor = ({ watch, context }: { watch: WatchInput; context: RunContext })
 });
 
 // A retry gets its own branch, even within the minute of the first try.
+// A restart starts from the default branch, whatever a run kept, with what the closed pull request did.
 const runIssue = ({
   pick,
+  restart,
   watch,
   context,
 }: {
-  pick: PickedIssue;
+  pick: { issue: Pick<Issue, 'number'>; retry: boolean };
+  restart?: Earlier;
   watch: WatchInput;
   context: RunContext;
 }) =>
   runOne({
     label: `#${pick.issue.number}`,
-    plan: (stamp) =>
-      planJobs({
-        issues: [pick.issue.number],
-        stamp: `${stamp}${pick.retry ? '-retry' : ''}`,
-        ...planFor({ watch, context }),
-      }),
+    plan: async (stamp) =>
+      (
+        await planJobs({
+          issues: [pick.issue.number],
+          stamp: `${stamp}${pick.retry ? '-retry' : restart === undefined ? '' : '-restart'}`,
+          fresh: restart !== undefined,
+          ...planFor({ watch, context }),
+        })
+      ).map((job) => (restart === undefined ? job : { ...job, earlier: restart })),
     watched: true,
     watch,
     context,
@@ -144,6 +145,7 @@ export const watchRuns = async ({
 }): Promise<readonly RunReport[]> => {
   const results = await watchIssues({
     gh: context.landing.tools.gh,
+    labels: watch.plan.labels,
     start: (pick) =>
       runIssue({ pick, watch, context }).catch((error: unknown) => {
         watch.warn(`Couldn't run #${pick.issue.number}: ${message(error)}`);
@@ -152,12 +154,36 @@ export const watchRuns = async ({
     succeeded,
     catchUp: {
       head: () => readDefaultHead(context.landing.tools.git),
-      stale: () => findStalePulls(context.landing.tools),
-      start: (pick) =>
-        runPull({ pick, watch, context }).catch((error: unknown) => {
-          watch.warn(`Couldn't catch up PR #${pick.stale.pull}: ${message(error)}`);
-          throw error;
+      stale: () =>
+        findStalePulls({
+          ...context.landing.tools,
+          current: watch.plan.settings.branchPrefix,
+          records: context.landing.tools.records ?? (async () => []),
         }),
+      start: async (pick) => {
+        const restart = () =>
+          restartAfterCatchUp({
+            pick,
+            context,
+            warn: watch.warn,
+            run: ({ issue, earlier }) =>
+              runIssue({
+                pick: { issue: { number: issue }, retry: false },
+                restart: earlier,
+                watch,
+                context,
+              }),
+          });
+        const report = await runPull({ pick, watch, context }).catch(async (error: unknown) => {
+          watch.warn(`Couldn't catch up PR #${pick.stale.pull}: ${message(error)}`);
+          await restart();
+          throw error;
+        });
+        if (!succeeded(report)) {
+          await restart();
+        }
+        return report;
+      },
     },
     limit: watch.plan.parallel,
     pollMs: watch.pollMs,

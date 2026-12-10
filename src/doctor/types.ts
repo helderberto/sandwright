@@ -35,6 +35,8 @@ export interface DoctorDeps {
   readonly exists: (path: string) => Promise<boolean>;
   readonly isDirectory: (path: string) => Promise<boolean>;
   readonly fileMode: (path: string) => Promise<number | null>;
+  // A file's text, or null when it can't be read.
+  readonly readText: (path: string) => Promise<string | null>;
   readonly ensureWritableDir: (path: string) => Promise<void>;
   readonly readEnvFile: (path: string) => EnvSource;
   readonly readEngines: () => Promise<string | null>;
@@ -60,7 +62,11 @@ export interface DoctorPaths {
 export interface DoctorFacts {
   readonly platform: NodeJS.Platform;
   readonly uid: number | null;
+  readonly user: string;
+  // A Linux host with no display: a server.
+  readonly headless: boolean;
   readonly nodeVersion: string;
+  readonly cores: number;
   readonly hostEnv: EnvSource;
   readonly paths: DoctorPaths;
   // The repo to check, or null outside one.

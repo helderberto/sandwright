@@ -1,4 +1,5 @@
-import { resolveRepo, runDoctor } from './run-doctor.ts';
+import { projectConfig } from '#/test-support';
+import { runDoctor } from './run-doctor.ts';
 import type { DoctorDeps, DoctorExec, DoctorFacts, ExecResult } from './types.ts';
 
 const passed: ExecResult = { ok: true, stdout: 'v1\n', error: '', missing: false };
@@ -7,23 +8,13 @@ const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
   exec: async () => passed,
   exists: async () => true,
   isDirectory: async () => true,
-  fileMode: async () => 0o100600,
+  fileMode: async (path) => (path.includes('.codex') ? null : 0o100600),
+  readText: async () => null,
   ensureWritableDir: async () => {},
   readEnvFile: () => ({ CLAUDE_CODE_OAUTH_TOKEN: 'token' }),
   readEngines: async () => '>=24.14',
   loadMachineConfig: async () => ({ defaults: {} }),
-  loadProjectConfig: async () => ({
-    setup: [],
-    checks: ['npm run test'],
-    copyToWorktree: [],
-    env: {},
-    defaults: {},
-    triage: { trustedAuthors: [] },
-    failFirst: true,
-    testFiles: [],
-    testCommand: null,
-    notes: 'issue-and-pr',
-  }),
+  loadProjectConfig: async () => projectConfig({ checks: ['npm run test'] }),
   checkCopyPaths: async () => {},
   findBriefs: async () => ['/home/me/app/.sandwright/briefs/a.md'],
   countLeftoverWorktrees: async () => 0,
@@ -38,7 +29,10 @@ const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
 const facts = (overrides: Partial<DoctorFacts> = {}): DoctorFacts => ({
   platform: 'linux',
   uid: 1000,
+  user: 'me',
+  headless: false,
   nodeVersion: '24.22.3',
+  cores: 8,
   hostEnv: {},
   paths: {
     home: '/home/me',
@@ -63,23 +57,82 @@ describe('runDoctor', () => {
     expect(results.map(({ id, status }) => `${id}:${status}`)).toEqual([
       'node:ok',
       'sandbox:ok',
+      'limits:warn',
       'user:ok',
       'claude:ok',
       'login:ok',
       'machine-config:ok',
+      'load:ok',
       'skills:ok',
       'project:ok',
       'project-config:ok',
       'copy-paths:ok',
       'checks:ok',
       'briefs:ok',
-      'priority-labels:ok',
+      'labels:ok',
       'gh:ok',
       'state-dirs:ok',
       'dashboard:ok',
+      'remote:ok',
       'service:ok',
       'plan-usage:ok',
     ]);
+  });
+
+  it("checks the login of the machine config's agent, and skips the Claude Code check for Codex", async () => {
+    const results = await runDoctor({
+      deps: deps({
+        loadMachineConfig: async () => ({ defaults: { agent: 'codex' } }),
+        readEnvFile: () => ({ OPENAI_API_KEY: 'key' }),
+      }),
+      facts: facts(),
+    });
+
+    expect(results.find(({ id }) => id === 'login')).toMatchObject({
+      status: 'ok',
+      detail: 'OPENAI_API_KEY from .sandwright/.env',
+    });
+    expect(results.map(({ id }) => id)).toContain('codex');
+  });
+
+  it("lets the project's agent beat the machine's, and fails without that agent's login", async () => {
+    const base = await deps().loadProjectConfig('/home/me/app');
+    const results = await runDoctor({
+      deps: deps({
+        loadProjectConfig: async () => ({ ...base, defaults: { agent: 'codex' } }),
+      }),
+      facts: facts(),
+    });
+
+    expect(results.find(({ id }) => id === 'login')).toMatchObject({
+      status: 'fail',
+      detail: expect.stringContaining('no OPENAI_API_KEY'),
+    });
+  });
+
+  it("also checks the reviewer agent's login and CLI when it differs from the author's", async () => {
+    const results = await runDoctor({
+      deps: deps({
+        loadMachineConfig: async () => ({ defaults: { reviewAgent: 'codex' } }),
+      }),
+      facts: facts(),
+    });
+
+    expect(results.find(({ id }) => id === 'review-login')).toMatchObject({
+      status: 'fail',
+      label: 'Reviewer login',
+      detail: expect.stringContaining('no OPENAI_API_KEY'),
+    });
+    expect(results.map(({ id }) => id)).toContain('review-codex');
+  });
+
+  it('warns when the check slots times the workers exceed the cores', async () => {
+    const results = await runDoctor({
+      deps: deps({ loadMachineConfig: async () => ({ defaults: {}, checkWorkers: 100 }) }),
+      facts: facts(),
+    });
+
+    expect(results.find(({ id }) => id === 'load')?.status).toBe('warn');
   });
 
   it('checks every state folder a run writes to, the control folder too', async () => {
@@ -103,7 +156,7 @@ describe('runDoctor', () => {
       facts: facts(),
     });
 
-    expect(results.map(({ id }) => id).slice(8, 13)).toEqual([
+    expect(results.map(({ id }) => id).slice(10, 15)).toEqual([
       'project-config',
       'copy-paths',
       'checks',
@@ -112,24 +165,26 @@ describe('runDoctor', () => {
     ]);
   });
 
+  it('checks lingering only on a headless host', async () => {
+    const desktop = await runDoctor({ deps: deps(), facts: facts() });
+    const server = await runDoctor({ deps: deps(), facts: facts({ headless: true }) });
+
+    expect(desktop.map(({ id }) => id)).not.toContain('linger');
+    expect(server.map(({ id }) => id)).toContain('linger');
+  });
+
+  it('checks the run limits, which only warn when they fail', async () => {
+    const results = await runDoctor({ deps: deps(), facts: facts() });
+
+    expect(results.map(({ id }) => id)).toContain('limits');
+  });
+
   it('skips the project checks outside a repo', async () => {
     const results = await runDoctor({ deps: deps(), facts: facts({ repo: null }) });
 
     expect(results.map(({ id }) => id)).not.toContain('project');
     expect(results.map(({ id }) => id)).not.toContain('leftover-worktrees');
-    expect(results.map(({ id }) => id)).not.toContain('priority-labels');
-  });
-
-  it("honors the machine config's sandbox choice", async () => {
-    const results = await runDoctor({
-      deps: deps({ loadMachineConfig: async () => ({ defaults: { sandbox: 'seatbelt' } }) }),
-      facts: facts({ platform: 'linux' }),
-    });
-
-    expect(results.find(({ id }) => id === 'sandbox')).toMatchObject({
-      status: 'fail',
-      detail: 'seatbelt runs only on macOS, and this is linux',
-    });
+    expect(results.map(({ id }) => id)).not.toContain('labels');
   });
 
   it('fails a check that hangs, and only warns for an optional one', async () => {
@@ -146,29 +201,5 @@ describe('runDoctor', () => {
       detail: "the check didn't finish: no answer within 15s",
     });
     expect(results.find(({ id }) => id === 'gh')).toMatchObject({ status: 'warn' });
-  });
-});
-
-describe('resolveRepo', () => {
-  it('uses --repo when given, without asking git', async () => {
-    const exec = vi.fn(async () => passed);
-
-    await expect(resolveRepo({ repo: '/home/me/app', cwd: '/home/me', exec })).resolves.toBe(
-      '/home/me/app',
-    );
-    expect(exec).not.toHaveBeenCalled();
-  });
-
-  it('uses the current folder inside a git repo, and none outside', async () => {
-    await expect(
-      resolveRepo({ repo: null, cwd: '/home/me/app', exec: async () => passed }),
-    ).resolves.toBe('/home/me/app');
-    await expect(
-      resolveRepo({
-        repo: null,
-        cwd: '/home/me',
-        exec: async () => ({ ...passed, ok: false }),
-      }),
-    ).resolves.toBeNull();
   });
 });

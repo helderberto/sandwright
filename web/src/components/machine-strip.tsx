@@ -1,11 +1,11 @@
-import { PauseIcon } from 'lucide-react';
-
 import { formatRelative } from '#/run-view';
 import { machineLoad, machineLoadText } from '@/lib/machine-load';
 import { planStatus } from '#/run-view';
 import { isUsageStale, usageText } from '@/lib/plan-usage';
 import type { PlanUsage, RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
+
+import { Icon } from './icon';
 
 const UsageLine = ({
   usage,
@@ -78,7 +78,7 @@ export const MachineStrip = ({
       <span className="text-muted-foreground">Across all projects</span>
       {plan === null ? null : (
         <span className="flex items-center gap-1.5 text-status-queued">
-          <PauseIcon className="size-3.5 shrink-0" aria-hidden="true" />
+          <Icon name="paused" className="shrink-0" />
           {plan}
         </span>
       )}

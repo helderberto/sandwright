@@ -1,0 +1,83 @@
+import { profileSpecOf } from './seatbelt-spec.ts';
+import type { RunSpec } from './types.ts';
+
+const run: RunSpec = {
+  worktree: '/var/w',
+  env: {},
+  network: { mode: 'observe', allow: [] },
+  limits: {},
+  argv: ['true'],
+  readOnly: ['/opt/tools'],
+  writable: ['/var/r/.git/objects'],
+  writableFiles: ['/var/r/.git/refs/heads/b'],
+  protectedPaths: ['/var/w/.git'],
+  pathDirs: [],
+};
+
+const box = { home: '/var/b/home', tmp: '/var/b/tmp', bin: '/var/b/bin' };
+
+// Seatbelt matches real paths: /var is /private/var.
+const real = (path: string) => (path.startsWith('/var') ? `/private${path}` : path);
+
+describe('profileSpecOf', () => {
+  it('writes the private home and tmp, the worktree and the extra roots, by real path', () => {
+    expect(profileSpecOf({ run, box, developerDir: null, real, proxyPort: 4123 }).writable).toEqual(
+      [
+        '/private/var/b/home',
+        '/private/var/b/tmp',
+        '/private/var/w',
+        '/private/var/r/.git/objects',
+      ],
+    );
+  });
+
+  it('writes the single files by real path', () => {
+    expect(
+      profileSpecOf({ run, box, developerDir: null, real, proxyPort: 4123 }).writableFiles,
+    ).toEqual(['/private/var/r/.git/refs/heads/b']);
+  });
+
+  it('reads the private bin, the read-only folders and the developer folder', () => {
+    expect(
+      profileSpecOf({
+        run,
+        box,
+        developerDir: '/Library/Developer/CommandLineTools',
+        real,
+        proxyPort: 4123,
+      }).readOnly,
+    ).toEqual(['/opt/tools', '/private/var/b/bin', '/Library/Developer/CommandLineTools']);
+  });
+
+  it('reads the app bundle and license record of a full Xcode, which its tools check before running', () => {
+    expect(
+      profileSpecOf({
+        run,
+        box,
+        developerDir: '/Applications/Xcode.app/Contents/Developer',
+        real,
+        proxyPort: 4123,
+      }).readOnly,
+    ).toEqual([
+      '/opt/tools',
+      '/private/var/b/bin',
+      '/Applications/Xcode.app/Contents/Developer',
+      '/Applications/Xcode.app/Contents',
+      '/Library/Preferences/com.apple.dt.Xcode.plist',
+    ]);
+  });
+
+  it('keeps protected paths by real path and opens no Mach service', () => {
+    expect(profileSpecOf({ run, box, developerDir: null, real, proxyPort: 4123 })).toMatchObject({
+      protectedPaths: ['/private/var/w/.git'],
+      machServices: [],
+      network: { kind: 'loopback', port: 4123 },
+    });
+  });
+
+  it('refuses a run that has no proxy port', () => {
+    expect(() => profileSpecOf({ run, box, developerDir: null, real, proxyPort: null })).toThrow(
+      /proxy/,
+    );
+  });
+});

@@ -30,6 +30,12 @@ const whyItStopped = ({ record, secrets }: { record: RunRecord; secrets: readonl
   return [safeText({ text: explained, secrets }), '', `Next: ${cause.action}`];
 };
 
+// Names the reviewer's agent and model, when the record has them.
+const reviewer = ({ reviewAgent, reviewModel }: RunRecord) => {
+  const named = [reviewAgent, reviewModel].filter((part) => part !== null && part !== '');
+  return named.length === 0 ? '' : ` (${named.join(' on ')})`;
+};
+
 const evidence = ({ record, secrets }: { record: RunRecord; secrets: readonly string[] }) => {
   const check = record.handoff?.failedCheck ?? null;
   const findings = (record.reviews.at(-1)?.findings ?? []).map(
@@ -50,7 +56,7 @@ const evidence = ({ record, secrets }: { record: RunRecord; secrets: readonly st
     ...(findings.length === 0
       ? []
       : [
-          "The reviewer's findings:",
+          `The reviewer's findings${reviewer(record)}:`,
           '',
           ...fenced(safeText({ text: findings.join('\n'), secrets })),
         ]),

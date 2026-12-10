@@ -10,12 +10,12 @@ sequenceDiagram
     participant CLI as sandwright run
     participant Host as host-setup
     participant Pool as pool
-    participant Runner as runners/sandcastle
+    participant Runner as runners/pipeline
     participant Agent as Claude Code in the sandbox
 
     You->>CLI: briefs or --issues, repo, --parallel, --budget
     CLI->>CLI: load machine and project config, resolve the plan
-    CLI->>Host: exclude .sandcastle/, stage Claude home, create logs dir
+    CLI->>Host: exclude .sandwright/worktrees/ (where worktrees live), stage Claude home, create logs dir
     CLI->>CLI: with --issues, read ready issues and their specs with gh
     CLI->>Pool: one job per brief or issue
     loop up to --parallel at once
@@ -50,7 +50,8 @@ flowchart LR
     commands --> notes["#/notes<br/>createNotes"]
     commands --> job["#/job<br/>buildJob"]
     commands --> pool["#/pool<br/>runPool"]
-    commands --> runners["#/runners<br/>createSandcastleRunner"]
+    commands --> runners["#/runners<br/>createJobRunner"]
+    runners --> agents["#/agents<br/>Agent, claudeCode"]
     commands --> summary["#/summary<br/>formatSummary"]
     commands --> runstate["#/run-state<br/>queuedRecord, trackRun, readRunRecords"]
     commands --> dashboard["#/dashboard<br/>startDashboard"]
@@ -74,23 +75,34 @@ flowchart LR
     config --> notes
     init --> config
     config & job & plan & runners & summary & runstate & dashboard & doctor & clean & mcp & actions --> shared["#/shared<br/>Job, Runner, RunPlan, …"]
-    runners -.-> sandcastle[("@ai-hero/sandcastle")]
     mcp -.-> sdk[("@modelcontextprotocol/sdk")]
 ```
 
 `#/config` reads the machine and project files and merges them with the CLI flags ([ADR 0005](./adr/0005-machine-and-project-config.md)).
 
-The modules share types through `#/shared`, such as the sandbox-neutral `Job` and the `Runner` type. Only `#/runners` knows about Sandcastle ([ADR 0001](./adr/0001-sandcastle-seatbelt-behind-runner-adapter.md)).
+The modules share types through `#/shared`, such as the sandbox-neutral `Job` and the `Runner` type.
 
 `#/issues` is the only module that talks to GitHub, and only from the host ([ADR 0006](./adr/0006-github-work-on-the-host.md)). Unless `--no-merge` is given, it also merges a finished issue run's pull request, or turns on auto-merge.
 
 `#/merge` holds what a branch must pass before it leaves the agent's hands, no change under `.github/` and no secret in its added lines, and merges a finished brief run into the repo's checked-out branch, aborting on a conflict ([ADR 0012](./adr/0012-checks-in-the-loop-and-opt-in-merge.md)).
 
-The Sandcastle runner runs a project's `checks` in the run's sandbox after the completion signal, through a pure loop in `run-with-checks.ts` that sends a failure back as the agent's next pass.
+The runner, asker, updater and preflight talk to two seams of sandwright's own ([ADR 0018](./adr/0018-own-agent-and-sandbox-layers.md)). An `Agent` in `#/agents` builds the headless command for a prompt and model, reads its output stream and checks its login, and `claudeCode` is the first. A `Sandbox` in `#/runners` creates a worktree's jail, runs a command or an agent pass in it, and tears it down. `sandwrightSandbox` in `src/runners/sandwright/` is the only `Sandbox`. The runner's logic, such as the checks loop, review and handoff, lives in `src/runners/pipeline/` and knows no sandbox but the seam.
+
+```mermaid
+flowchart LR
+    commands["#/commands"] --> logic["runner, asker, updater, preflight"]
+    logic --> agent{{"Agent<br/>headless, parseLine, hasLogin"}}
+    logic --> sandbox{{"Sandbox<br/>create, exec, run, close, ask"}}
+    agent -.-> claude["claudeCode<br/>src/agents/claude-code/"]
+    sandbox -.-> own["sandwrightSandbox<br/>src/runners/sandwright/"]
+    own -.-> module["src/sandbox"]
+```
+
+The runner runs a project's `checks` in the run's sandbox after the completion signal, through a pure loop in `run-with-checks.ts` that sends a failure back as the agent's next pass.
 
 `#/doctor` backs `sandwright doctor`. Each check is a small function that reaches the machine only through injected dependencies (commands, files, config loaders), so its unit tests run against fakes. The checks run at once, each under a timeout, and reuse `#/config` so they judge the setup the way a run would.
 
-`#/clean` backs `sandwright clean`. It reads the worktrees under `.sandcastle/worktrees/`, the `sandwright/` branches and the live run records, then a pure function plans what to remove: never a live run's worktree or branch, never uncommitted changes without `--force`, never an unmerged branch. Without `--yes` it prints that plan and stops.
+`#/clean` backs `sandwright clean`. It reads the worktrees under `.sandwright/worktrees/`, and the older `.sandcastle/worktrees/`, the `sandwright/` branches and the live run records, then a pure function plans what to remove: never a live run's worktree or branch, never uncommitted changes without `--force`, never an unmerged branch. Without `--yes` it prints that plan and stops.
 
 `#/keep-awake` holds an inhibitor process while `sandwright run`'s jobs work: `caffeinate -i -w <pid>` on macOS, `systemd-inhibit` around `tail --pid=<pid>` on Linux. Both end with the sandwright process, even after a crash. The run stops the inhibitor when the batch ends, and only warns if it can't start one.
 
@@ -149,8 +161,8 @@ sequenceDiagram
 
 - Each job's signal combines its own `AbortController` with the batch's, so Ctrl-C and `--budget` still stop every job. A job stopped while queued is skipped.
 - `stop --batch <batch-id>` writes a request for each live run of the batch, after checking that a live record of that batch names the pid and that `ps` shows a `sandwright run` there.
-- Ctrl-C saves the batch's live records as stopped synchronously, then aborts. Sandcastle's own `SIGINT` handler exits the process in the same tick, so async saves, publishing and the summary never run.
-- `retry` and `continue` spawn a detached `sandwright run` for the same brief or issue, repo, model and sandbox, with its output in `logs/retry-…` or `logs/continue-…`. `retry` gets a fresh branch. `continue` passes `--branch` to keep working on the run's branch, and Sandcastle reuses the run's leftover worktree if there is one.
+- Ctrl-C saves the batch's live records as stopped synchronously, then aborts. A `SIGINT` handler may exit the process in the same tick, so async saves, publishing and the summary never run.
+- `retry` and `continue` spawn a detached `sandwright run` for the same brief or issue, repo, model and sandbox, with its output in `logs/retry-…` or `logs/continue-…`. `retry` gets a fresh branch. `continue` passes `--branch` to keep working on the run's branch, and sandwright reuses the run's leftover worktree if there is one.
 - `discard` deletes the local branch with `git branch -D` and the record, only with `--yes`. Without it, it lists the commits that would be lost. It never touches a remote.
 
 ## What reaches the sandbox
@@ -184,11 +196,10 @@ Why a staged copy and not `~` itself: [ADR 0003](./adr/0003-stage-claude-home-in
 Nothing else gets in:
 
 - The env files' tokens reach only the sandbox. sandwright parses the files without loading them into its own process, so `gh` and `git` on the host keep your login.
-- Sandcastle loads a repo's `.sandcastle/.env` and fills its empty keys from the host's environment. sandwright blanks every one of those keys in the sandbox.
-- Issue text goes in as prompt values, which Sandcastle never runs as shell.
+- Issue text goes in as prompt values, never run as shell.
 - With asdf, its data folder is mounted read-only and named in `ASDF_DATA_DIR`, because its shims look for installs under a `$HOME` the sandbox replaces.
 - `copyToWorktree` is checked on disk before a run: no env file inside a copied folder, and no symlink out of the repo.
-- The repo's `.git` is mounted read-write, so the agent can commit. Sandcastle mounts its `config`, `hooks` and `info`, and each worktree's own config and pointers, read-only on top, so an agent can't plant a hook or change a remote that runs later on your machine.
+- The repo's `.git` is mounted read-write, so the agent can commit. The sandbox mounts its `config`, `hooks` and `info`, and each worktree's own config and pointers, read-only on top, so an agent can't plant a hook or change a remote that runs later on your machine.
 
 What comes out is checked too. Inside the run, git's own config blocks every `git push` ([ADR 0007](./adr/0007-vendor-neutral-agents.md)), so the work leaves only through sandwright.
 

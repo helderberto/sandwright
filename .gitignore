@@ -6,3 +6,4 @@ node_modules/
 !.specs/issue-tracker.md
 web/dist/
 .claude/worktrees/
+.sandwright/worktrees/

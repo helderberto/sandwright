@@ -6,6 +6,7 @@ describe('run records, with reviews', () => {
     const { reviews } = queuedRecord({
       job: {
         ...runRecord(),
+        agent: 'claude-code' as const,
         note: undefined,
         issue: null,
         review: false,
@@ -33,6 +34,7 @@ describe('run records, with reviews', () => {
     const record = queuedRecord({
       job: {
         ...runRecord(),
+        agent: 'claude-code' as const,
         note: undefined,
         issue: null,
         review,
@@ -52,6 +54,39 @@ describe('run records, with reviews', () => {
 
     expect(record.reviewModel).toBe(reviewModel);
   });
+
+  it.each([
+    [true, 'codex', 'codex'],
+    [true, undefined, 'claude-code'],
+    [false, 'codex', null],
+  ] as const)(
+    'records the reviewer agent: review %s, reviewAgent %s gives %s',
+    (review, reviewAgent, recorded) => {
+      const record = queuedRecord({
+        job: {
+          ...runRecord(),
+          agent: 'claude-code' as const,
+          note: undefined,
+          issue: null,
+          review,
+          reviewAgent,
+          reviewModel: 'm',
+        },
+        run: {
+          batchId: 's1',
+          pid: 1,
+          now: '2026-12-05T09:30:00.000Z',
+          base: null,
+          batch: null,
+          lineage: null,
+          resume: null,
+          origin: 'brief',
+        },
+      });
+
+      expect(record.reviewAgent).toBe(recorded);
+    },
+  );
 
   it('is incomplete, as review not passed, when the reviewer never approved', () => {
     const record = runRecord({ status: 'running' });

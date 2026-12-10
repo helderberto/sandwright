@@ -1,10 +1,24 @@
 import { shortRunId } from '#/shared';
 import { runRecord } from '#/test-support';
-import { formatRun } from './format-run.ts';
+import { formatRun, overlapRows } from './format-run.ts';
 
 const record = runRecord({ status: 'done', commits: 2, error: null });
 
+describe('overlapRows', () => {
+  it('names each overlap, one row a line', () => {
+    expect(overlapRows(['src/b.ts also changed by #13'])).toEqual([
+      'Overlap  src/b.ts also changed by #13',
+    ]);
+  });
+});
+
 describe('formatRun', () => {
+  it('shows the chains its stuck run stops', () => {
+    const lines = formatRun(record, ['#12 waits on #9, stuck: conflicts with main']);
+
+    expect(lines).toContain('Stops    #12 waits on #9, stuck: conflicts with main');
+  });
+
   it("names the run's id, status, task, branch and commits", () => {
     expect(formatRun(record)).toEqual([
       `ID       ${shortRunId(record.id)}  ${record.id}`,
@@ -13,6 +27,19 @@ describe('formatRun', () => {
       `Branch   ${record.branch}`,
       'Commits  2',
     ]);
+  });
+
+  it('lists each refused host with the line to add to network.allow', () => {
+    const lines = formatRun({
+      ...record,
+      blockedHosts: ['registry.example.com', 'cdn.example.org'],
+    });
+
+    expect(lines).toContain(
+      'Allow registry.example.com? Add "registry.example.com" to network.allow',
+    );
+    expect(lines).toContain('Allow cdn.example.org? Add "cdn.example.org" to network.allow');
+    expect(formatRun(record).join('\n')).not.toContain('network.allow');
   });
 
   it('adds its pull request and its error when it has them', () => {

@@ -29,7 +29,7 @@ export const batchRunIdsSync = ({ dir, batchId }: { dir: string; batchId: string
     .filter((record): record is RunRecord => record?.batchId === batchId)
     .map(({ id }) => id);
 
-// Sandcastle's SIGINT handler exits the process in the same tick, so nothing async would land.
+// A SIGINT handler may exit the process in the same tick, so nothing async would land.
 export const stopRecordsSync = ({
   dir,
   ids,
@@ -47,7 +47,10 @@ export const stopRecordsSync = ({
     if (record === null || !ACTIVE.includes(record.status)) {
       return;
     }
-    const stopped = finishedRecord({ record, outcome: new Error(reason), aborted: true, now });
+    const stopped = {
+      ...finishedRecord({ record, outcome: new Error(reason), aborted: true, now }),
+      updatedAt: now,
+    };
     const temp = `${path}.${process.pid}.sync.tmp`;
     writeFileSync(temp, `${JSON.stringify(stopped, null, 2)}\n`);
     renameSync(temp, path);

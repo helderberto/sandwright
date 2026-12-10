@@ -1,7 +1,7 @@
 import { loadConfig, resolvePlan } from '#/config';
 import { createExec, createHostGit } from '#/exec';
 import { batchStamp } from '#/job';
-import { createSandcastleAsker } from '#/runners';
+import { createJobAsker } from '#/runners';
 import { parseTriageArgs, triageJson } from '#/triage';
 import { enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { MACHINE_PATHS } from './constants.ts';
@@ -20,6 +20,7 @@ export const triageCommand = async (argv: string[]) => {
     triage: true,
     pulls: null,
     adoptAny: false,
+    fresh: false,
     ignoreBlockers: false,
     skipPreflight: false,
     watch: false,
@@ -28,11 +29,11 @@ export const triageCommand = async (argv: string[]) => {
   };
   const plan = resolvePlan({ cli, ...config });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
-  enterSandboxEnv(plan);
+  enterSandboxEnv();
   const controller = new AbortController();
   process.once('SIGINT', () => controller.abort(new Error('Stopped with Ctrl-C')));
   const results = await triagePass({
-    setup: { plan, paths, asker: createSandcastleAsker(secrets), signal: controller.signal },
+    setup: { plan, paths, asker: createJobAsker(secrets), signal: controller.signal },
     tools: {
       gh: createExec({ bin: 'gh', cwd: plan.repo }),
       git: createHostGit(plan.repo),
@@ -41,6 +42,7 @@ export const triageCommand = async (argv: string[]) => {
     },
     options: {
       trustedAuthors: config.project.triage.trustedAuthors,
+      labels: plan.labels,
       dryRun: args.dryRun,
       stamp: batchStamp(new Date()),
     },

@@ -1,8 +1,11 @@
+import { DEFAULT_SETTINGS } from '#/shared';
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { buildJob } from './build-job.ts';
 
 const plan = {
   repo: '/w/repo',
   maxIterations: 4,
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   budgetMs: null,
   parallel: 1,
@@ -11,11 +14,15 @@ const plan = {
   reviewModel: null,
   briefs: [],
   setup: [],
+  beforeRun: [],
+  afterRun: [],
   checks: [],
   copyToWorktree: [],
   env: {},
-  sandbox: 'seatbelt',
+  sandbox: 'sandwright',
   failFirst: null,
+  labels: DEFAULT_LABEL_NAMES,
+  settings: DEFAULT_SETTINGS,
 } as const;
 
 const paths = {
@@ -31,6 +38,19 @@ describe('buildJob, review', () => {
       review: true,
       reviewModel: 'claude-opus-5-5',
     });
+  });
+
+  it("takes the reviewer's agent from the plan, else the run's own", () => {
+    const build = (reviewAgent?: 'codex') =>
+      buildJob({
+        plan: { ...plan, ...(reviewAgent === undefined ? {} : { reviewAgent }) },
+        brief: '/w/briefs/a.md',
+        stamp: 's1',
+        paths,
+      });
+
+    expect(build('codex').reviewAgent).toBe('codex');
+    expect(build().reviewAgent).toBe('claude-code');
   });
 
   it('takes the review setting and model from the plan', () => {

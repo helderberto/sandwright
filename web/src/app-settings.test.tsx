@@ -2,7 +2,7 @@ import { App } from '@/app';
 import { useRuns } from '@/hooks/use-runs';
 import { formatTime } from '@/lib/display';
 import { makeRun } from '#/test-support';
-import { render, screen, within } from '@/test-support/testing-library';
+import { render, screen, waitFor, within } from '@/test-support/testing-library';
 
 vi.mock('@/hooks/use-runs');
 
@@ -93,6 +93,36 @@ describe('settings view', () => {
       reload(unmount);
       expect(group('Appearance').getByRole('radio', { name: /Nord/ })).toBeChecked();
       expect(root.dataset.palette).toBe('nord');
+    });
+
+    it("starts on the machine config's theme until the device picks a palette", async () => {
+      vi.mocked(fetch).mockImplementation((input) =>
+        Promise.resolve(
+          String(input).endsWith('/api/machine')
+            ? Response.json({ theme: 'dracula' })
+            : Response.json({}),
+        ),
+      );
+      const { user } = render(<App />);
+
+      await waitFor(() => {
+        expect(root.dataset.palette).toBe('dracula');
+      });
+      expect(window.localStorage.getItem('sandwright:palette')).toBeNull();
+
+      await user.click(group('Appearance').getByRole('radio', { name: /Nord/ }));
+      expect(root.dataset.palette).toBe('nord');
+    });
+
+    it("keeps the palette a device chose over the machine config's theme", async () => {
+      window.localStorage.setItem('sandwright:palette', 'graphite');
+      vi.mocked(fetch).mockImplementation(() =>
+        Promise.resolve(Response.json({ theme: 'dracula' })),
+      );
+      render(<App />);
+
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(root.dataset.palette).toBe('graphite');
     });
 
     it('applies the density at once and keeps it across a reload', async () => {

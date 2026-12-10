@@ -1,0 +1,10 @@
+packages:
+  - site
+
+savePrefix: ''
+
+allowBuilds:
+  lefthook: false
+
+minimumReleaseAgeExclude:
+  - '@helderberto/*'

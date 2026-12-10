@@ -2,13 +2,16 @@ import {
   cleanCommand,
   COMMAND,
   commandHelp,
+  configCommand,
   completionCommand,
   continueCommand,
   dashboardCommand,
   discardCommand,
+  revertCommand,
   doctorCommand,
   HELP_ARGS,
   initCommand,
+  labelsCommand,
   mcpCommand,
   queueCommand,
   resolveCommand,
@@ -38,6 +41,12 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.init) {
     return initCommand();
+  }
+  if (command === COMMAND.labels) {
+    return labelsCommand(rest);
+  }
+  if (command === COMMAND.config) {
+    return configCommand(rest);
   }
   if (command === COMMAND.dashboard) {
     return dashboardCommand(rest);
@@ -71,6 +80,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.discard) {
     return discardCommand(rest);
+  }
+  if (command === COMMAND.revert) {
+    return revertCommand(rest);
   }
   if (command === COMMAND.resolve) {
     return resolveCommand(rest);

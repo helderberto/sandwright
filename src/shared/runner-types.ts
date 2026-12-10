@@ -1,7 +1,10 @@
 import type { PASS_REASON } from './constants.ts';
 import type { PassEnd } from './pass-types.ts';
-import type { TrackReview } from './review-types.ts';
-import type { Job, Outcome } from './types.ts';
+import type { PostReview, TrackReview } from './review-types.ts';
+import type { MainChange } from './main-change.ts';
+import type { RunOverlap } from './overlaps.ts';
+import type { Outcome } from './outcome-types.ts';
+import type { Job } from './types.ts';
 
 export type PassReason = (typeof PASS_REASON)[keyof typeof PASS_REASON];
 
@@ -24,6 +27,9 @@ export interface CheckStart {
   readonly total: number;
 }
 
+// The run holds back, and says why: a check slot, or the machine's load.
+export type TrackWait = (why: string) => Promise<void>;
+
 export type TrackCheck = (check: CheckStart) => Promise<void>;
 
 // The agent printed a line. text is its latest step, or null when the line names none.
@@ -34,8 +40,15 @@ export interface RunContext {
   readonly trackPass: TrackPass;
   readonly trackPassEnd: TrackPassEnd;
   readonly trackCheck: TrackCheck;
+  readonly trackWait: TrackWait;
   readonly trackReview: TrackReview;
   readonly trackActivity: TrackActivity;
+  // Absent for a run with no pull request to review on.
+  readonly postReview?: PostReview;
+  // Takes the pull requests that merged into main since the last call. Absent: nothing reports them.
+  readonly mainChanges?: () => Promise<readonly MainChange[]>;
+  // The running runs that change the same files as this one. Absent when nothing compares them.
+  readonly overlaps?: () => Promise<readonly RunOverlap[]>;
 }
 
 export type Runner = (job: Job, context: RunContext) => Promise<Outcome>;

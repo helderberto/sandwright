@@ -10,6 +10,7 @@ sandwright run [brief.md...] [options]            # no files: every brief in .sa
 sandwright run --issues [n...] [options]          # GitHub issues instead of briefs
 sandwright run --issues --watch [options]         # keep picking up ready issues until stopped
 sandwright triage [--repo <path>] [--dry-run] [--json]  # an agent labels issues it can finish
+sandwright labels [--repo <path>] [--dry-run]     # create or update the GitHub labels sandwright reads
 sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
 sandwright dashboard [--port <n>] [--lan] [--watch] # watch runs in the browser, or on your phone
 sandwright dashboard pair [--port <n>]            # pair a phone with a one-time code
@@ -23,6 +24,7 @@ sandwright stop --batch <batch-id>                # stop a whole batch
 sandwright retry <run-id>                         # the same task again, on a fresh branch
 sandwright continue <run-id> [--iterations <n>] [--note "<text>"]   # more passes on the same branch
 sandwright discard <run-id> [--yes]               # delete a run's local branch and record
+sandwright revert <run-id>                        # open a pull request that reverts a merged run
 sandwright resolve <run-id...> [--reason "<text>"]  # mark runs handled, keeping everything
 sandwright resolve --batch <batch-id>             # every run of a batch that needs attention
 sandwright resolve --failed-before <time>         # every failed run that ended before then
@@ -58,10 +60,13 @@ Colour and symbols show only on a terminal. With `NO_COLOR` set, or output piped
 | `--daily-budget <4h\|30m>` | none | With `--watch`: most agent time per day, added up across runs. Once spent, no run starts until the next day |
 | `--iterations <n>` | `10` | Most agent passes per task |
 | `--context-limit <200000\|70%>` | off | Hand a pass off to a fresh agent once its context passes this many tokens or this share of the model's window. See [Context handoff](./concepts.md#context-handoff) |
-| `--model <id>` | `claude-opus-5-5` | Claude model |
-| `--sandbox <seatbelt\|bwrap>` | `seatbelt` on macOS, `bwrap` elsewhere | Which [sandbox](./configuration.md#choose-a-sandbox) contains the agents |
+| `--review-agent <claude-code\|codex>` | the run's agent | The agent that reviews. See [Choose the reviewer](./configuration.md#choose-the-reviewer) |
+| `--agent <claude-code\|codex>` | `claude-code` | The coding agent for the run. See [Choose the agent](./configuration.md#choose-the-agent) |
+| `--model <id>` | `claude-opus-5-5` for `claude-code`, `gpt-5.1-codex-max` for `codex` | The agent's model |
+| `--sandbox sandwright` | `sandwright` | The only [sandbox](./configuration.md#choose-a-sandbox), kept so old scripts keep working. `seatbelt`, `bwrap` and `sandcastle` are refused |
 | `--no-keep-awake` | kept awake | Let the machine sleep while the batch runs |
 | `--ignore-blockers` | off | With `--issues` and numbers: run the issues named even when a blocker is still open. Without it, a named issue with an open blocker is skipped, with a line such as `skipped #126: blocked by #73 (open)`, and the rest run. When every one is blocked, the command says so and exits non-zero |
+| `--fresh` | off | With `--issues`: start each issue on a new branch, though an earlier run kept one with commits. See [Continue a kept branch](./tasks.md#continue-a-kept-branch) |
 | `--triage` | off | With `--issues` and no numbers: [triage](./tasks.md#let-an-agent-triage) open issues first, then pick the ready ones |
 | `--review`, `--no-review` | review | Have a [reviewer agent](./check-and-merge.md#review) approve each run after its checks pass, or skip it |
 | `--merge`, `--no-merge` | merge | [Merge runs](./check-and-merge.md) that finish and pass their checks, or leave every run on its branch for you |
@@ -240,6 +245,7 @@ sandwright resolve --failed-before 2h --reason "fixed in 0.10.1"  # failures fro
 - `retry` and `continue` start a new `sandwright run` in the background, with the run's repo, model and sandbox, and print where its output goes. `continue` takes `--iterations <n>`, and refuses a run that's done: use `retry` for that. Continuing a blocked run tells its agent what it said it needed, so give it that first. `sandwright runs <id>` shows the reason as `Blocked`.
 - `continue --note "<text>"` gives the next pass your guidance, such as what you learned from its log. The note goes after the task in that pass's prompt, in a section from the person running sandwright, and only that pass gets it: an agent can't receive anything mid-pass. It's refused when empty or over 2000 characters. The run's record keeps it with the time you gave it, so the first pass that started after that time is the one that got it.
 - `discard` deletes the run's local branch, even unmerged, and its record, but only with `--yes`. Without it, it lists the commits you'd lose.
+- `revert` opens a pull request that reverts the squash commit of a run's merged pull request, from a throwaway worktree. It refuses a run without a merged pull request.
 - `resolve` marks runs as handled, such as failures a released fix already covers. A resolved run keeps its branch, log and record, gets `resolvedAt` and the `--reason` you give, and leaves Needs attention. `sandwright runs` shows it as `resolved`, and a run that a later run of its task replaced as `superseded`, as [Needs attention](./dashboard.md#needs-attention) explains. Its task column counts earlier tries, and `--json` adds each run's `triage`. Give run ids, `--batch <batch-id>` for every run of a batch that needs attention, or `--failed-before <time>` for every failed run that ended longer ago than `2h`, `30m` or `90s`. Only failed, incomplete, blocked, stopped and interrupted runs can be resolved. `unresolve <run-id>` undoes it.
 - None of them touches a remote branch or a pull request. Each refuses a run in the wrong state, such as stopping one that already ended, and says why.
 - `sandwright runs --json` prints the records, with each run's `shortId` and the actions it allows, for scripts.
@@ -362,7 +368,7 @@ The same flag means the same thing in every command. This table is the result of
 
 ## Clean up
 
-A run that crashes, or a laptop that sleeps mid-batch, can leave worktrees behind in `.sandcastle/worktrees/`. Sandcastle also keeps a run's worktree when it has uncommitted changes. `sandwright clean` lists them:
+A run that crashes, or a laptop that sleeps mid-batch, can leave worktrees behind in `.sandwright/worktrees/` or, for runs from older versions, `.sandcastle/worktrees/`. A run also keeps its worktree when it has uncommitted changes. `sandwright clean` lists them:
 
 ```bash
 sandwright clean         # print what it would remove, changing nothing

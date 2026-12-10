@@ -7,14 +7,19 @@ const unexpected = (name: string) => () => {
 
 // For tests: a finished run, changed only where a test cares.
 export const fakeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
+  version: 1,
   id: 'sandwright-fix-login-s1',
+  sessionId: null,
+  worktree: '/home/me/app/.sandwright/worktrees/sandwright-fix-login-s1',
+  updatedAt: '2026-12-05T10:00:00.000Z',
   batchId: 's1',
   name: 'fix-login',
   repo: '/home/me/code/app',
   branch: 'sandwright/fix-login-s1',
   brief: '/home/me/code/app/.sandwright/briefs/fix-login.md',
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
-  sandbox: 'bwrap',
+  sandbox: 'sandwright',
   maxIterations: 10,
   issue: null,
   status: 'done',
@@ -46,12 +51,17 @@ export const fakeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
   activity: null,
   waitingFor: null,
   reviews: [],
+  reviewAgent: null,
   reviewModel: null,
   proposal: null,
+  needsYou: [],
+  blockedHosts: [],
+  mainCheck: null,
   failFirst: null,
   handoff: null,
   note: null,
   diff: null,
+  revert: null,
   ...overrides,
 });
 

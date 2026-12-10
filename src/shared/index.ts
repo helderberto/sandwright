@@ -1,16 +1,22 @@
 export {
-  BRANCH_PREFIX,
+  AGENT,
+  AGENTS,
+  type AgentName,
   CHECK_SCRIPTS,
+  DEFAULT_BRANCH_PREFIX,
   EARLIER_END,
+  FLAKY_HOW,
   HANDOFF_NOTE,
   PASS_END,
   PASS_REASON,
   PROJECT_FILE,
   REVIEW_VERDICT,
   RUN_ORIGIN,
+  RUN_FILE_VERSION,
   RUN_ORIGINS,
   RUN_PHASE,
   RUN_STATUS,
+  REMOVED_SANDBOXES,
   SANDBOX,
   SANDBOXES,
   SECRET_PATTERN,
@@ -20,36 +26,57 @@ export {
 export { changedCheckScript, checkGuard, isGuardedPath } from './check-guard.ts';
 export { createRedact } from './create-redact.ts';
 export { explainError } from './explain-error.ts';
+export {
+  DECISION_NOTES,
+  decisionBrief,
+  decisionOf,
+  disagreementQuestion,
+  isDisagreement,
+  type Decision,
+} from './disagreement.ts';
 export { heldArea } from './held-area.ts';
+export type { MainChange } from './main-change.ts';
+export { overlapText, overlapsOf, type RunOverlap } from './overlaps.ts';
 export { findSecret } from './find-secret.ts';
 export { findSecretInDiff } from './find-secret-in-diff.ts';
-export { isSandwrightBranch } from './is-sandwright-branch.ts';
+export { isSessionId } from './session-id.ts';
+export { isMadeBySandwright, prefixOf, prefixesOf } from './branch-prefixes.ts';
+export { isBranchPrefix, isSandwrightBranch } from './is-sandwright-branch.ts';
 export { matchRunId } from './match-run-id.ts';
 export { NotStartedError } from './not-started-error.ts';
 export { PlanLimitError } from './plan-limit-error.ts';
 export { redact } from './redact.ts';
+export { legacyWorktreeOf, worktreeOf } from './worktree-of.ts';
+export { agentModel, runAgent } from './run-agent.ts';
 export { COST_LABEL, formatCost, runCost, totalCost } from './run-cost.ts';
 export { redactHandoff, redactRecord } from './redact-record.ts';
 export { shortRunId } from './short-run-id.ts';
 export { statusLabel } from './status-label.ts';
+export {
+  DEFAULT_PULL_TITLE,
+  DEFAULT_SETTINGS,
+  MERGE_METHODS,
+  NETWORK_MODES,
+  TITLE_PLACEHOLDERS,
+  type ExtraLabel,
+  type MergeMethod,
+  type NetworkMode,
+  type Settings,
+} from './settings.ts';
+export { isHeld } from './held-run.ts';
+export { firstTry, type FirstTry } from './first-try.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
 export type {
-  CliArgs,
-  EarlierTry,
   IssueRef,
   Job,
   LineageKind,
-  Outcome,
   PlanLimit,
-  PullRef,
   RunBase,
   RunBatch,
   RunDefaults,
   RunLineage,
   RunOrigin,
   RunResume,
-  RunTriage,
-  Supersession,
   RunPhase,
   RunPhaseEntry,
   RunPlan,
@@ -61,7 +88,11 @@ export type {
   ToolchainAccess,
 } from './types.ts';
 export { FAIL_FIRST_LABEL, failFirstAnswer, failFirstLine } from './fail-first-line.ts';
+export type { CliArgs } from './cli-types.ts';
+export type { CloudflareRemote, RemoteConfig, TailscaleRemote } from './remote-config.ts';
 export type { FailFirst, FailFirstResult } from './fail-first-types.ts';
+export type { Outcome } from './outcome-types.ts';
+export type { FlakyHow, FlakyTest } from './flaky-types.ts';
 export type {
   Earlier,
   EarlierEnd,
@@ -70,11 +101,15 @@ export type {
   RunNote,
 } from './handoff-types.ts';
 export type { ContextLimit, PassEnd, PassEndReason, RunPass } from './pass-types.ts';
-export type { AreaHolder, AreaWait, HeldArea, LimitWait, RunWait } from './wait-types.ts';
+export type { AreaHolder, AreaWait, HeldArea, LimitWait, PullWait, RunWait } from './wait-types.ts';
 export type { BudgetSource, CauseStep, ErrorCause, RunBudget } from './cause-types.ts';
 export type {
+  PostedReview,
+  PostReview,
+  Reply,
   Review,
   ReviewFinding,
+  ReviewPost,
   ReviewVerdict,
   RunReview,
   TrackReview,
@@ -90,10 +125,17 @@ export type {
   RunContext,
   TrackActivity,
   TrackCheck,
+  TrackWait,
   TrackPass,
   TrackPassEnd,
   Updater,
 } from './runner-types.ts';
 export type { DiffFile, RunDiff } from './diff-types.ts';
+export type { PullRef } from './pull-types.ts';
+export type { MainCheck, RunMainCheck } from './main-check-types.ts';
+export type { RunRevert } from './revert-types.ts';
 export { githubRepoUrl } from './github-repo-url.ts';
 export { diffUrl } from './diff-url.ts';
+export { isHeadless } from './is-headless.ts';
+export type { EarlierTry, RunTriage, Supersession } from './task-types.ts';
+export { repoGitEnvKeys, withoutRepoGitEnv } from './repo-git-env.ts';

@@ -1,8 +1,9 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { createNotes } from '#/notes';
 import { join } from 'node:path';
 import { queuedRecord } from '#/run-state';
 import type { Job, RunRecord } from '#/shared';
-import { fakeExec, it } from '#/test-support';
+import { fakeExec, it, testLanding } from '#/test-support';
 import { runItems } from './run-items.ts';
 
 const job = {
@@ -10,6 +11,7 @@ const job = {
   repo: '/home/me/app',
   brief: '/home/me/app/.sandwright/briefs/fix-login.md',
   branch: 'sandwright/fix-login-20261205-0930',
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   maxIterations: 10,
   logPath: '/home/me/.local/state/sandwright/logs/fix-login-20261205-0930.log',
@@ -20,7 +22,7 @@ const job = {
   checks: [],
   copyToWorktree: [],
   env: {},
-  sandbox: 'bwrap',
+  sandbox: 'sandwright',
   promptArgs: {},
   issue: null,
   pull: null,
@@ -59,13 +61,14 @@ describe('runItems', () => {
         signal: new AbortController().signal,
         save,
         controlDir: join(tempDir, 'control'),
-        landing: { tools: { gh: fakeExec({}), git: fakeExec({}) }, secrets: [], merge: false },
+        landing: testLanding({ tools: { gh: fakeExec({}), git: fakeExec({}) }, merge: false }),
         slots: { dir: join(tempDir, 'slots'), max: null },
         landed,
         notes: createNotes({
           mode: 'off',
           tools: { gh: vi.fn(), git: vi.fn() },
           secrets: [],
+          labels: DEFAULT_LABEL_NAMES,
           warn: vi.fn(),
         }),
         pause: { path: join(tempDir, 'pauses', 'claude.json') },
@@ -116,13 +119,14 @@ describe('runItems', () => {
         signal: new AbortController().signal,
         save,
         controlDir: join(tempDir, 'control'),
-        landing: { tools: { gh, git }, secrets: [], merge: true },
+        landing: testLanding({ tools: { gh, git }, merge: true }),
         slots: { dir: join(tempDir, 'slots'), max: null },
         landed: vi.fn(),
         notes: createNotes({
           mode: 'off',
           tools: { gh: vi.fn(), git: vi.fn() },
           secrets: [],
+          labels: DEFAULT_LABEL_NAMES,
           warn: vi.fn(),
         }),
         pause: { path: join(tempDir, 'pauses', 'claude.json') },
@@ -173,13 +177,14 @@ describe('runItems', () => {
         signal: new AbortController().signal,
         save: vi.fn(async () => {}),
         controlDir: join(tempDir, 'control'),
-        landing: { tools: { gh, git }, secrets: [], merge: true },
+        landing: testLanding({ tools: { gh, git }, merge: true }),
         slots: { dir: join(tempDir, 'slots'), max: null },
         landed: vi.fn(),
         notes: createNotes({
           mode: 'issue-and-pr',
           tools: { gh, git },
           secrets: [],
+          labels: DEFAULT_LABEL_NAMES,
           warn: vi.fn(),
         }),
         pause: { path: join(tempDir, 'pauses', 'claude.json') },

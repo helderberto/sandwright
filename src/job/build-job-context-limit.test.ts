@@ -1,9 +1,12 @@
+import { DEFAULT_SETTINGS } from '#/shared';
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { buildJob } from './build-job.ts';
 
 describe('buildJob, the context limit', () => {
   const plan = {
     repo: '/w/repo',
     maxIterations: 4,
+    agent: 'claude-code',
     model: 'claude-opus-5-5',
     budgetMs: null,
     parallel: 1,
@@ -12,11 +15,15 @@ describe('buildJob, the context limit', () => {
     reviewModel: null,
     briefs: [],
     setup: [],
+    beforeRun: [],
+    afterRun: [],
     checks: [],
     copyToWorktree: [],
     env: {},
-    sandbox: 'seatbelt',
+    sandbox: 'sandwright',
     failFirst: null,
+    labels: DEFAULT_LABEL_NAMES,
+    settings: DEFAULT_SETTINGS,
   } as const;
   const paths = {
     skillsDir: null,

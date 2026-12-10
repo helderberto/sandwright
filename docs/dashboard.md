@@ -11,13 +11,16 @@ sandwright dashboard pair         # pair your phone with a one-time code
 sandwright dashboard devices      # list paired devices; devices revoke <name|id> ends one
 ```
 
-It publishes a run only when you approve it over its reviewer. On this machine only, it can stop, retry, continue, discard, resolve and approve runs, through the same code as the commands. You can open it before, during or after a batch, in another terminal. Build its page once with `npm run dashboard:build` in the sandwright folder, and again after each update.
+It publishes a run only when you approve it over its reviewer. On this machine only, it can stop, retry, continue, discard, resolve and approve runs, through the same code as the commands. You can open it before, during or after a batch, in another terminal. Build its page once with `pnpm dashboard:build` in the sandwright folder, and again after each update.
 
 ## Use it
 
 ### What's on the page
 
 - **The summary** counts runs that are running, queued, done, and need attention, and gives the landed rate. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, what the runs needing attention are, and how many merged of how many finished. [The summary window](#the-summary-window) says which runs it counts.
+- **The number tiles**, under the summary, follow its window and the project filter: **Running now**, with the agents active, **Runs started**, **Need attention**, the **Success rate** (done against finished) and the **First try** rate, the runs that merged without a second pass, which says whether the fresh-context design works.
+- **The Started and Duration columns** show when a run started, as how long ago with the exact time under it, and how long it ran, live while it runs.
+- **The machine badge**, in the header, names the host serving the dashboard, from `machineName` in the [machine config](./configuration.md), else its hostname.
 - **Limits**, under the summary, shows the time limits you set, across every project. [Limits](#limits) explains each line.
 - **The runs** are grouped by batch, one batch per `sandwright run`, newest first. Each run shows its status, the brief or `#issue title`, the repo, its branch with a copy button, the model, its time, its commits, its pull request's number and [landing state](#landing), and the start of its error when it has one. While a run is running, it also shows its phase and, while the agent works, its latest step, as [Phases](#phases) explains. A queued run says what it waits for.
 - **The batch header** names the batch, when it started, its runs and repo, and its [estimated cost](#estimated-cost), summed over its runs. While the batch runs, it shows its progress, as "2 of 3 done" with a thin bar, the time budget left, such as "1h 12m left", and whether it merges or waits for review. A watch batch says "watching" and when it last checked for issues, even between runs, and never counts as finished. Beside it, **Stop batch** stops the batch after you confirm. Where the dashboard can't write, as on the LAN, a button copies `sandwright stop --batch <id>` instead. A finished batch shows its outcome in one line, such as "3 merged · 1 needs attention".
@@ -50,8 +53,12 @@ It publishes a run only when you approve it over its reviewer. On this machine o
   - **Phases:** each phase the run went through, and how long it took.
   - **Passes:** each time the agent was started, with why: the first pass, a check that failed, the reviewer's findings, or a continued run. Each pass opens to the prompt the agent got: the task, then on later passes the failed check's output or the findings. Prompts are masked like the log.
   - **Review:** each [review](./check-and-merge.md#review) round in order, with its verdict and its findings grouped by file. Once the run has a pull request, each finding links to its line in the diff. Findings are the reviewer agent's text: shown as plain, untrusted text, never as HTML, and masked like the log.
+  - **A full page** for the run opens from **Open run page**, at `/runs/<id>`. It holds the same content, and its log uses the page's height.
+  - **The log tools** filter the log by level (all, info, warning or error), **Wrap** long lines, **Copy** and **Download** the lines shown, and **Latest** jumps to the end and turns Follow back on.
   - **The log**, as steps: agent messages, tool calls and check results each look different. A long tool call folds to one line and opens on click. The worktree path shows as `<worktree>`. **Raw** shows the log as written. While the run is running, the log follows the end. Scroll up and Follow turns off, so you can read. A finished run has no Follow switch, and one with no log says "No log: the run failed before its agent started".
 - **Needs attention rows act in one click.** Each row's recommended step is a button: **Continue**, **Retry** or **Resolve**, whichever [its error's action](#what-an-error-means) leads to. A run with no error retries if it failed, and continues otherwise. The **⋯** menu beside it holds the run's other allowed actions. Continue, Retry and Resolve act at once. **Discard** asks to confirm, then deletes without listing the commits first. The run leaves the list as soon as its action starts. If the action fails, the run comes back with the reason under its button.
+- **Needs attention comes first.** Failed, incomplete, stopped and interrupted runs leave their batches for a Needs attention section above them, on every tab but Finished. The project and the search still apply.
+- **A project overview heads the page once you choose a project.** It shows a strip of the last finished runs, one mark per run by outcome, the progress of the project's current batch, and its open branches: branches with commits that no merged pull request holds and no one resolved.
 - **Needs attention groups runs that failed the same way.** Runs whose errors match, ignoring ids, paths and numbers, show as one group above the list, with the count and the shared error's cause and action, the raw error behind **Details**. Eight runs failing on one bug read as one problem, not eight. **Copy all commands** copies one line per run, such as `sandwright retry <id>`. **Continue all** or **Retry all**, whichever the group's error recommends, **Resolve all** and **Discard all** act on every run of the group that allows it, after you confirm the count, as in "Retry 3 runs?". Continue all and Retry all list the runs in their confirm. Resolve all takes one optional reason. Discard all deletes without listing the commits first.
 - **Triage mode steps through Needs attention one run at a time.** Press `t` on Needs attention, or **Triage** above its list. Each run shows on one screen: why it stopped and the recommended step, the reviewer's findings, the last 20 log lines, the files changed, and a note for the next pass. `c` continues, with the note if you typed one, `r` retries, `e` resolves, and `x` discards after you confirm. `n` skips to the next run, and `p` goes back. Buttons do the same, and on a phone triage fills the screen. After each action the next run opens, with a counter such as "3 of 10". When none are left, it says so and offers to go back. `Esc` leaves. A paired device gets continue, retry and resolve, never discard. Without the write guard, triage shows the runs but no actions.
 - **Each action shows its result** in a toast at the bottom right. A refusal, such as resolving a run that's already resolved, shows its reason and stays until you dismiss it. A Resolve from a row's button offers **Undo** while its toast shows, for 5 seconds.
@@ -195,7 +202,7 @@ The page's address holds what you're looking at, so a reload keeps it and a link
 | `run` | the id of the run whose drawer is open | closed |
 | `window` | the summary window: `1h`, `24h`, `7d` or `all` | the last one picked in this browser, else `24h` |
 
-For example, `/?project=%2FUsers%2Fme%2Fcode%2Fcorpore&tab=attention&run=a1b2` opens corpore's runs that need attention, with run `a1b2` open. A value the page doesn't know falls back to its default. `/settings` opens [Settings](#settings).
+For example, `/?project=%2FUsers%2Fme%2Fcode%2Fcorpore&tab=attention&run=a1b2` opens corpore's runs that need attention, with run `a1b2` open. A value the page doesn't know falls back to its default. `/settings` opens [Settings](#settings). `/runs/<id>` opens one run's page.
 
 Back and Forward move through views. Choosing a project, tab or summary window, or opening or closing a run, adds a step. Typing in the search, or moving between runs with the drawer open, updates the current step instead.
 
@@ -204,7 +211,7 @@ Back and Forward move through views. Choosing a project, tab or summary window, 
 | Status | Means |
 |---|---|
 | Queued | waiting for a free slot: "waiting for a slot (2 of 2 running in this batch)" under `--parallel`, or "waiting for the machine cap (3 of 3 agents)" under `maxAgents` |
-| Running | an agent is working in its sandbox |
+| Running | an agent is working in its sandbox. Its phase can be waiting: "Waiting for a check slot", or for the load to drop, as [Take turns for checks](./check-and-merge.md#take-turns-for-checks) explains |
 | Paused | the agent's plan limit stopped it. It resumes on its branch when the limit resets, as [Pause at the plan limit](./commands-and-runs.md#pause-at-the-plan-limit) explains |
 | Done | the agent printed the completion signal |
 | Incomplete | it reached `--iterations` before finishing |
@@ -257,7 +264,18 @@ flowchart LR
   merge -->|no| failed["#84 not merged"]
 ```
 
-Failed, incomplete, blocked, stopped and interrupted runs count as **needs attention**, until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
+Failed, incomplete, blocked, stopped and interrupted runs count as **needs attention**, and so does a done run held back at publish. Its row gives the reason, and its drawer the next step:
+
+| Row label | Meaning | Next step |
+|---|---|---|
+| held: .github change | the branch changes `.github/` | read the branch, then push it yourself |
+| held: looks like a secret | the branch adds something shaped like a secret | read the branch, then push it yourself |
+| held: guarded change | the branch changes the checks, or proposes a change to a guarded path | read the branch, then push it yourself |
+| held: not published | the push or the pull request failed | read the branch, then push it yourself |
+| PR open: conflicts | the pull request conflicts with something merged first | `sandwright run --pr <n>` |
+| PR open: not merged | the merge failed for another reason | continue the run |
+
+They stay until you [resolve](./commands-and-runs.md#manage-runs) them. A resolved run leaves Needs attention and its counts. It shows under Finished, with a **Resolved** badge and the reason given.
 
 ### What an error means
 
@@ -306,7 +324,7 @@ The gear in the header opens **Settings**, at `/settings`. The browser keeps eac
 | **Appearance** | the mode, System, Light or Dark, and the palette, each with its swatch. The header's Appearance menu is a shortcut to the same settings |
 | **Live updates** | on or paused. Paused keeps the list still, and says "Paused, 3 changes waiting" above it, with **Resume**. The group shows whether the live connection is up, and when the last update came |
 | **Notifications** | when a run needs attention, when runs finish or a batch ends, and the chime. The browser asks for permission when you turn the first one on |
-| **Display** | density, comfortable or compact; times, relative such as "5m ago" or absolute; runs per page; and whether finished batches start collapsed |
+| **Display** | density, comfortable or compact; times, relative such as "5m ago" or absolute; runs per page; whether finished batches start collapsed; and **Show times in UTC**, so times read the same on the server and your devices |
 | **Install** | **Install app**, when the browser offers it, or on iOS how to add it to the Home Screen. See [Install it as an app](#install-it-as-an-app) |
 | **Devices** | on this machine only: **Pair a phone**, and each paired device with when it paired and was last seen, and **Revoke**. See [On your phone](#on-your-phone) |
 | **About** | the running and installed versions, whether this page is this machine or another device, the machine's `maxAgents` and run defaults, and each project's run defaults, with the file to edit for each |
@@ -362,13 +380,13 @@ In triage mode, the keys are its own: `c` continue, `r` retry, `e` resolve, `x` 
 
 The header's display menu, or the Appearance group in [Settings](#settings), picks System, Light or Dark. System follows your operating system as it changes, and the page draws in the right theme from the first frame. The choice is kept in the browser.
 
-The same menu picks a palette. Each shows a swatch of its colours. A palette follows the mode, light or dark, and is kept in the browser too. If the browser blocks storage, the choice lasts until the page closes.
+The same menu picks a palette. Each shows a swatch of its colours. A palette follows the mode, light or dark, and is kept in the browser too. Until a device picks one, it starts with the palette that `dashboard.theme` sets in the [machine config](./configuration.md#what-each-setting-does). If the browser blocks storage, the choice lasts until the page closes.
 
 It also sets how many finished runs a page shows, as [What's on the page](#whats-on-the-page) says.
 
 | Palette | Light | Dark |
 |---|---|---|
-| Workshop, the default | paper, sand, clay and ink | the same at night |
+| Perimeter, the default | black on white, with a deep peach accent | white on near-black, with a peach accent |
 | Graphite | neutral greys, one blue accent | the same at night |
 | High contrast | black on white, strong status colours | white on black |
 | Nord | Snow Storm | Polar Night |
@@ -377,10 +395,11 @@ It also sets how many finished runs a page shows, as [What's on the page](#whats
 | Gruvbox | Gruvbox Light | Gruvbox Dark |
 | Rosé Pine | Dawn | Main |
 | Tokyo Night | Day | Night |
+| Dracula | Alucard | Dracula |
 
 Where an original colour falls short of the contrast checks below, the dashboard darkens it in light mode or lightens it in dark mode.
 
-The community palettes are based on these projects, each under the MIT licence:
+The editor palettes are based on these projects, each under the MIT licence. Dracula's violet accent comes from its own spec: no other palette uses violet as its accent.
 
 - [Nord](https://github.com/nordtheme/nord), by Arctic Ice Studio and Sven Greb
 - [Catppuccin](https://github.com/catppuccin/catppuccin), by the Catppuccin Org
@@ -388,6 +407,7 @@ The community palettes are based on these projects, each under the MIT licence:
 - [Gruvbox](https://github.com/morhetz/gruvbox), by Pavel Pertsev
 - [Rosé Pine](https://github.com/rose-pine/rose-pine-theme), by the Rosé Pine team
 - [Tokyo Night](https://github.com/folke/tokyonight.nvim), by Folke Lemaitre
+- [Dracula](https://github.com/dracula/dracula-theme), by Zeno Rocha and the Dracula team, with Alucard, its light variant, from the [Dracula colour spec](https://draculatheme.com/spec)
 
 ### After an update
 
@@ -397,8 +417,8 @@ Every minute the page asks the server which version is installed, from the `pack
 
 To update:
 
-1. Pull sandwright and run `npm install`.
-2. Run `npm run dashboard:build`.
+1. Pull sandwright and run `pnpm install --frozen-lockfile`.
+2. Run `pnpm dashboard:build`.
 3. Restart the dashboard: Ctrl-C, then `sandwright dashboard` again. Paired phones stay paired.
 
 With `--watch`, step 3 happens by itself. The dashboard checks every two seconds whether the installed version or `web/dist` changed, and restarts on the same port.
@@ -432,6 +452,74 @@ sandwright dashboard devices revoke iPhone   # end one device's session, by name
 ```
 
 Settings on the machine lists the same devices, with **Revoke**. Revoking ends that session at once, the open page's live updates included. The first time, macOS may ask whether to allow incoming connections for `node`.
+
+### From anywhere
+
+`sandwright dashboard --remote` reaches the dashboard from outside your network, through a tunnel that opens connections out. No port opens on the machine: the dashboard listens on loopback only, so `--remote` and `--lan` can't go together.
+
+Every request must carry an identity the tunnel verified, and that identity must be in `remote.allow`. Anything else is refused: 401 with no verified identity, 403 for one off the list. There are no public pages. A device then pairs with a code, as on the LAN, so a stolen tunnel login alone shows nothing. The session works only for the identity that paired it, and only over the tunnel. A remote session is read-only, as [ADR 0020](./adr/0020-remote-sessions-are-read-only.md) records. The Host check, the Origin check on writes and the write guard apply behind the tunnel as they do locally.
+
+```mermaid
+flowchart LR
+  B[Browser] -->|HTTPS| T[Cloudflare Access or Tailscale Serve]
+  T -->|login| T
+  T -->|outbound tunnel, identity header| D[sandwright, loopback only]
+  D --> H{Host is remote.hostname?}
+  H -->|no| X1[403]
+  H -->|yes| V{Identity verified?}
+  V -->|no| X2[401]
+  V -->|yes| A{On remote.allow?}
+  A -->|no| X3[403]
+  A -->|yes| S{Paired session for this identity?}
+  S -->|no| P[Page and pairing only]
+  S -->|yes| R[Read-only dashboard]
+```
+
+Set `remote` in `~/.config/sandwright/config.json` (see [Configuration](./configuration.md#reach-the-dashboard-from-anywhere)), then run `sandwright dashboard --remote`. `sandwright doctor` checks the setup and fails when the dashboard could be reached without an identity. It never prints the audience tag.
+
+#### Cloudflare Tunnel with Access
+
+1. Create a tunnel that points a hostname, such as `agents.example.com`, at `http://localhost:4477`.
+2. Add a self-hosted Access application for that hostname, with a policy that allows only you.
+3. Copy the application's AUD tag, and your team name from `<team>.cloudflareaccess.com`.
+4. Set `remote` to `{ "provider": "cloudflare-access", "hostname": "agents.example.com", "team": "<team>", "audience": "<AUD tag>", "allow": ["you@example.com"] }`.
+
+sandwright checks the `Cf-Access-Jwt-Assertion` token on each request. It fetches the team's keys from `https://<team>.cloudflareaccess.com/cdn-cgi/access/certs`, picks the one named by the token's `kid`, and fetches again when it sees an unknown `kid`, so a key rotation needs nothing from you. It accepts RS256 only, and checks the signature, the issuer, the audience, and the expiry and start times, with a minute of clock skew.
+
+#### Tailscale Serve
+
+1. Run `tailscale serve --bg 4477` on the machine. Don't use Funnel: it adds no identity, so every request would be refused.
+2. Set `remote` to `{ "provider": "tailscale-serve", "hostname": "<machine>.<tailnet>.ts.net", "allow": ["you@example.com"] }`.
+
+Serve adds the caller's `Tailscale-User-Login` header and strips any copy the client sent. sandwright trusts the header only from a loopback peer, which is `tailscaled` itself, so a header from anywhere else is ignored.
+
+#### Pair and revoke
+
+Open `https://<hostname>/`, then on the machine run `sandwright dashboard pair` and type its code on the page. `sandwright dashboard devices` lists the remote devices with the LAN ones, and `devices revoke` ends one at once.
+
+#### The access log
+
+With `--remote`, the dashboard logs each refused request, each pairing and each revocation. A line holds the time, the kind, the reason, the identity if the tunnel verified one, and the peer. Behind a tunnel the socket is always loopback, so for a request with a verified identity the peer is the client: the `CF-Connecting-IP` address with Cloudflare Access, or the Tailscale login with Tailscale Serve. A value that isn't a plain address or identity, or any request without a verified identity, logs the socket address instead. It never holds a token, cookie, header value or pairing code.
+
+| Reason | Why the request was refused |
+|---|---|
+| `no identity` | The tunnel sent no identity |
+| `bad token` | The Cloudflare token failed its checks |
+| `identity off the list` | A verified identity not on `remote.allow` |
+| `wrong host` | The `Host` isn't the tunnel's `hostname` |
+| `wrong origin` | A write whose `Origin` isn't the tunnel's name |
+| `remote write` | A write, or device management, which a remote session never does |
+| `no session` | A listed identity from a device that hasn't paired |
+| `wrong code`, `no pairing window` | A pairing that failed |
+
+A device pairing logs `paired` with the identity its session is bound to. Revoking, from the dashboard or `devices revoke`, logs `revoked` with the device's name.
+
+The log is `~/.local/state/sandwright/access.log`, one JSON line per event. At 128 KiB it moves to `access.log.1`, which replaces the older one, so it holds at most twice that. Under a service, the same lines go to the journal. `sandwright dashboard log` prints the latest 50 events, and the rail shows the latest refusals under the machine strip.
+
+#### Limits
+
+- **Removing an identity.** The dashboard reads `remote.allow` from the config on each request, and every second for each open live-update stream. Removing an identity stops its requests at once and ends its open streams within a minute, with no restart. `devices revoke` still ends a device's session. A config that can't be read lets nobody in until you fix it.
+- **Cloudflare unreachable.** sandwright keeps the signing keys it fetched last. If Cloudflare can't be reached, it goes on using them, even past their hour, so tokens signed by those keys still verify.
 
 Under 640 pixels wide, or on a touch screen, the dashboard switches to a layout for one thumb. [Act from your phone](#act-from-your-phone) describes it.
 
@@ -478,7 +566,7 @@ The **Install app** entry shows only when the browser offers an install. It's go
 
 The installed app opens at once: a service worker keeps the app shell, its scripts, styles, fonts and icons, in a cache. It caches every script on install, the screens that load on demand included, so Settings or a run opens offline too. Run data never comes from that cache. The page itself, the API and the live connection always go to the network, so what you see is always current. When the dashboard isn't running, the app says "Can't reach sandwright on this machine", with the command to start it.
 
-After `npm run dashboard:build`, the next load gets the new build and drops the old shell. A stale shell never shows new data in an old UI.
+After `pnpm dashboard:build`, the next load gets the new build and drops the old shell. A stale shell never shows new data in an old UI.
 
 Notifications work from the installed app as from a tab. On Android, where an installed app can't show one itself, they go through the service worker, and a click opens the run.
 
@@ -495,7 +583,7 @@ A restart keeps your phone paired, so the app keeps working.
 ## Accessibility
 
 - **Color is never the only signal.** Each status has its own icon and label as well as its color.
-- **Contrast.** Text meets WCAG AA in every palette, light and dark, and a test checks it. Status dots keep 3:1.
+- **Contrast.** Text and control colours meet WCAG AA in every palette, light and dark, and High contrast meets AAA (7:1). A test checks them. Status dots keep 3:1, and every status has a label and a mark besides its colour.
 - **Copy buttons** are reached with Tab and announce "Copied".
 - **Keyboard.** Everything works without a mouse, with a visible focus ring, and the shortcuts above for speed. The drawer and dialogs trap focus and close on `Esc`.
 - **Screen readers.** Controls have labels, shortcuts are announced with `aria-keyshortcuts`, and status changes are announced politely. One hidden live region speaks what matters, such as a run finishing or needing attention, once. Rows have no live region of their own, so a busy list stays quiet. A pull request link is named with what it shows, such as "PR #84 open".
@@ -528,14 +616,14 @@ flowchart LR
 
 - **Run state.** Each run's file holds its status, branch, issue, times, commits, pull request and log path. It also holds the commit the run started from, its place in its batch, the run it retries or continues, and the tokens its agent used. It also holds the pass the run is on, and each pass: its number, why it started, when it started and ended, and its prompt. The file is replaced whole on each change, so a reader never sees half a file. Files older than seven days are removed when a run starts. A run marked running whose process has died reads as interrupted.
 - **Live updates.** The server checks the folder every second and pushes the new list over server-sent events. If the stream drops, the page polls every five seconds and reconnects.
-- **The page.** A React app in `web/`, built with Vite, Tailwind CSS and shadcn/ui into `web/dist/`, which the server serves. `npm run dashboard:build` builds it. Fonts and icons are bundled: the page loads nothing from the internet.
+- **The page.** A React app in `web/`, built with Vite, Tailwind CSS and shadcn/ui into `web/dist/`, which the server serves. `pnpm dashboard:build` builds it. Fonts and icons are bundled: the page loads nothing from the internet.
 
 ### API
 
 | Request | Answer |
 |---|---|
 | `GET /api/health` | `{ "ok": true, "version": "…", "installed": "…", "outdated": false }`: the running version, the installed one, and whether they differ |
-| `GET /api/machine` | `{ "maxAgents": 4, "defaults": { … }, "watches": [{ "batchId", "nextCheckAt" }], "usage": { "recordedAt", "fiveHour", "sevenDay" }, "queues": [{ "repo", "checkedAt", "ready", "blocked" }] }`: the machine's agent cap, or `null`, the run `defaults` its config sets, each live watch with its next check for ready issues, and the Claude plan usage `sandwright statusline` last recorded, or `null`. Each window is `{ "usedPercentage", "resetsAt" }`, or `null`. `queues` holds each repo's agent-ready issues as last saved, for [Up next](#up-next) |
+| `GET /api/machine` | `{ "maxAgents": 4, "defaults": { … }, "watches": [{ "batchId", "nextCheckAt" }], "usage": { "recordedAt", "fiveHour", "sevenDay" }, "queues": [{ "repo", "checkedAt", "ready", "blocked" }] }`: the machine's agent cap, or `null`, the run `defaults` its config sets, each live watch with its next check for ready issues, and the Claude plan usage `sandwright statusline` last recorded, or `null`. Each window is `{ "usedPercentage", "resetsAt" }`, or `null`. `queues` holds each repo's agent-ready issues as last saved, for [Up next](#up-next). `refusals` holds the latest refused remote requests, from the [access log](#the-access-log) |
 | `GET /api/projects` | `{ "projects": [{ "repo", "readyIssuesUrl", "defaults" }] }`: each repo with runs, the link to its open `agent-ready` issues from its `origin` remote, or `null` when `origin` isn't on GitHub, and the run `defaults` its config sets, or `null` when its config can't be read |
 | `GET /api/runs` | `{ "runs": [...] }`, newest first, each with the `allowedActions` it allows now, and its `triage`: whether it needs `attention`, its `earlier` tries, and what it's `supersededBy` |
 | `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |
@@ -608,14 +696,14 @@ The session cookie travels in plain HTTP, so someone reading traffic on the same
 
 ```bash
 sandwright dashboard       # the API, on port 4477
-npm run dashboard:dev      # the page with hot reload, proxying /api to port 4477
-npm run dashboard:build    # build web/dist/ for sandwright dashboard to serve
-npm run docs:screenshots   # retake the screenshots in docs/assets/screenshots/
+pnpm dashboard:dev     # the page with hot reload, proxying /api to port 4477
+pnpm dashboard:build   # build web/dist/ for sandwright dashboard to serve
+pnpm docs:screenshots   # retake the screenshots in docs/assets/screenshots/
 ```
 
 The page's logic lives in pure functions, with a test beside each. What a terminal can show too, such as grouping by project, cause groups, the next step, run facts, progress and log steps, is in `src/run-view/`, imported as `#/run-view`. What only a browser needs, such as storage, theme, notifications and shortcuts, stays in `web/src/lib/`. Components have tests beside them too, run in jsdom with Testing Library. `npm test` runs them with the rest. The run record's type is in `src/shared/types.ts`, and `src/run-view/types.ts` mirrors the record the dashboard serves.
 
-When a change shows on the page, rerun `npm run docs:screenshots` and commit the images it changed. It takes each screenshot from sample runs in `scripts/screenshots/`, never your own runs, at a fixed clock, so an image changes only when the page does.
+When a change shows on the page, rerun `pnpm docs:screenshots` and commit the images it changed. It takes each screenshot from sample runs in `scripts/screenshots/`, never your own runs, at a fixed clock, so an image changes only when the page does.
 
 ---
 

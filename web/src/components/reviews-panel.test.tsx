@@ -23,6 +23,7 @@ const RUNS = [
     status: 'running',
     phase: 'reviewing',
     phaseSince: '2026-01-10T10:58:00.000Z',
+    reviewAgent: 'codex',
     reviewModel: 'claude-sonnet-5-5',
   }),
   makeRun({
@@ -50,6 +51,7 @@ describe('ReviewsPanel', () => {
       expect(row(/theme\.md/).getByText('1/2')).toBeInTheDocument();
       expect(row(/theme\.md/).getByText('Reviewing')).toBeInTheDocument();
       expect(row(/theme\.md/).getByText('claude-sonnet-5-5')).toBeInTheDocument();
+      expect(row(/theme\.md/).getByText('codex')).toBeInTheDocument();
       expect(row(/theme\.md/).getByText('2m ago')).toBeInTheDocument();
       expect(row(/Fix login/).getByText('#41')).toBeInTheDocument();
       expect(row(/Fix login/).getByText('2/2')).toBeInTheDocument();

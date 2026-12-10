@@ -2,14 +2,19 @@ import type { RunRecord } from '#/shared';
 import { liveBranches } from './live-branches.ts';
 
 const record = (overrides: Partial<RunRecord>): RunRecord => ({
+  version: 1,
   id: 'sandwright-a',
+  sessionId: null,
+  worktree: '/home/me/app/.sandcastle/worktrees/x',
+  updatedAt: '2026-12-05T10:00:00.000Z',
   batchId: '20261205-1010',
   name: 'a',
   repo: '/home/me/app',
   branch: 'sandwright/a',
   brief: '',
+  agent: 'claude-code',
   model: 'm',
-  sandbox: 'bwrap',
+  sandbox: 'sandwright',
   maxIterations: 10,
   issue: null,
   status: 'running',
@@ -41,12 +46,17 @@ const record = (overrides: Partial<RunRecord>): RunRecord => ({
   activity: null,
   waitingFor: null,
   reviews: [],
+  reviewAgent: null,
   reviewModel: null,
   proposal: null,
+  needsYou: [],
+  blockedHosts: [],
+  mainCheck: null,
   failFirst: null,
   handoff: null,
   note: null,
   diff: null,
+  revert: null,
   ...overrides,
 });
 

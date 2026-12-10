@@ -1,4 +1,4 @@
-export { BLOCKED_LABEL, PRIORITY, PRIORITY_LABELS, PULL_PROMPT, READY_LABEL } from './constants.ts';
+export { PRIORITY, PULL_PROMPT } from './constants.ts';
 export { fetchFailedCheckNames } from './failed-check-names.ts';
 export { fetchOpenPulls, fetchPull } from './open-pulls.ts';
 export { fetchPullContext } from './pull-context.ts';
@@ -7,6 +7,13 @@ export { fetchIssues, fetchOpenBlockers, fetchQueue, fetchSpec } from './github-
 export { issuePromptArgs } from './prompt-args.ts';
 export { issuePromptFile } from './issue-prompt-file.ts';
 export { mergePullRequest } from './merge-pull-request.ts';
+export { readMergedChange } from './read-merged-change.ts';
+export { postFindings } from './post-review.ts';
+export { postReplies } from './post-replies.ts';
+export { postReport } from './post-report.ts';
+export { reopenIssue } from './reopen-issue.ts';
+export { holdPull } from './hold-pull.ts';
+export { publishFollowUp } from './publish-follow-up.ts';
 export { publishRun } from './publish-run.ts';
 export { publishToPull } from './publish-to-pull.ts';
 export type { Issue, OpenPull, Priority, QueuedIssue, ReadyQueue, Spec } from './types.ts';

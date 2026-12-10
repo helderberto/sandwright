@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { it } from '#/test-support';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -18,6 +19,8 @@ describe('loadConfig', () => {
       machine: { skillsDir: '/s', defaults: {} },
       project: {
         setup: ['npm ci'],
+        beforeRun: [],
+        afterRun: [],
         checks: [],
         copyToWorktree: [],
         env: {},
@@ -27,6 +30,8 @@ describe('loadConfig', () => {
         testFiles: DEFAULT_TEST_FILES,
         testCommand: null,
         notes: 'issue-and-pr',
+        labels: DEFAULT_LABEL_NAMES,
+        holdPaths: [],
       },
     });
   });
@@ -37,6 +42,8 @@ describe('loadConfig', () => {
       machine: { defaults: {} },
       project: {
         setup: [],
+        beforeRun: [],
+        afterRun: [],
         checks: [],
         copyToWorktree: [],
         env: {},
@@ -46,6 +53,8 @@ describe('loadConfig', () => {
         testFiles: DEFAULT_TEST_FILES,
         testCommand: null,
         notes: 'issue-and-pr',
+        labels: DEFAULT_LABEL_NAMES,
+        holdPaths: [],
       },
     });
   });
@@ -108,9 +117,9 @@ describe('loadConfig', () => {
 describe('loadMachineConfig', () => {
   it('reads the machine file alone', async ({ tempDir: dir }) => {
     const path = join(dir, 'config.json');
-    await writeFile(path, JSON.stringify({ sandbox: 'bwrap' }));
+    await writeFile(path, JSON.stringify({ sandbox: 'sandwright' }));
 
-    await expect(loadMachineConfig(path)).resolves.toEqual({ defaults: { sandbox: 'bwrap' } });
+    await expect(loadMachineConfig(path)).resolves.toEqual({ defaults: { sandbox: 'sandwright' } });
   });
 });
 

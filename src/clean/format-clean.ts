@@ -1,4 +1,4 @@
-import { BRANCH_KEPT, BRANCH_PREFIX, WORKTREE_KEPT, WORKTREES_DIR } from './constants.ts';
+import { BRANCH_KEPT, WORKTREE_KEPT, WORKTREES_DIR } from './constants.ts';
 import type {
   BranchKept,
   CleanPlan,
@@ -104,8 +104,8 @@ const branchLines = ({
     ),
   ];
   return rows.length === 0
-    ? [`No ${BRANCH_PREFIX} branches.`]
-    : [`${BRANCH_PREFIX} branches, against ${branches.defaultBranch}:`, ...table(rows)];
+    ? ['No sandwright branches.']
+    : [`sandwright branches, against ${branches.defaultBranch}:`, ...table(rows)];
 };
 
 // Counts per group, in first-seen order, without the empty ones.

@@ -4,6 +4,7 @@ import { KeyHints } from '@/components/key-hints';
 import { LimitsLine } from '@/components/limits-line';
 import { ProjectSidebar } from '@/components/project-sidebar';
 import { PageNotices } from '@/components/page-notices';
+import { ProjectOverview } from '@/components/project-overview';
 import { RunFilters } from '@/components/run-filters';
 import { RunSheet } from '@/components/run-sheet';
 import { RunToolbar } from '@/components/run-toolbar';
@@ -52,8 +53,8 @@ export const RunsPage = (props: RunsPageProps) => {
       runs: filterRuns(projectRuns ?? [], { tab: value, query }),
       hidden: quick?.hidden ?? new Set(),
     });
-  const pages = useRunPages(tabRuns(tab), pageSize);
-  const ids = pages.batches.flatMap((batch) => batch.runs.map((run) => run.id));
+  const pages = useRunPages({ runs: tabRuns(tab), tab, size: pageSize });
+  const { ids } = pages;
   const cursorOrRun = view.run ?? cursorId;
   const cursor = runs?.find((run) => run.id === cursorOrRun) ?? null;
   const setProject = (repo: string | null) => {
@@ -126,6 +127,7 @@ export const RunsPage = (props: RunsPageProps) => {
               <LimitsLine runs={runs} watches={rail.machine.watches} now={now} onOpen={openRun} />
             )}
             {blocked ? null : <UpNext queues={rail.machine.queues} project={project} now={now} />}
+            {blocked ? null : <ProjectOverview project={project} runs={projectRuns ?? []} />}
             <Tabs hidden={blocked} value={tab} onValueChange={changeTab} className="gap-4">
               <RunToolbar
                 query={query}
@@ -147,6 +149,7 @@ export const RunsPage = (props: RunsPageProps) => {
                     onResolve={onResolve}
                     onBulk={onBulk}
                     onTriage={triage.open}
+                    onAct={onAct}
                   >
                     <RunsPanel
                       runs={runs}

@@ -76,12 +76,14 @@ describe('dashboard server', () => {
       runs: [
         {
           ...newer,
+          updatedAt: expect.any(String),
           allowedActions: ['retry', 'discard'],
           triage: expect.any(Object),
           deviceActions: [],
         },
         {
           ...older,
+          updatedAt: expect.any(String),
           allowedActions: ['retry', 'discard'],
           triage: expect.any(Object),
           deviceActions: [],
@@ -147,7 +149,7 @@ describe('dashboard server', () => {
     const reply = await at(dashboard, '/');
 
     expect(reply.status).toBe(200);
-    expect(reply.body).toContain('npm run dashboard:build');
+    expect(reply.body).toContain('pnpm dashboard:build');
   });
 
   it('serves the built UI, with a fallback to index.html for app routes', async ({ tempDir }) => {
@@ -201,6 +203,8 @@ describe('dashboard server', () => {
 
     const text = await events;
     expect(text).toMatch(/^event: runs\ndata: \{"runs":\[\]\}\n\n/);
-    expect(text).toContain('event: runs\ndata: {"runs":[{"id":"sandwright-fix-login-s1"');
+    expect(text).toContain(
+      'event: runs\ndata: {"runs":[{"version":1,"id":"sandwright-fix-login-s1"',
+    );
   });
 });

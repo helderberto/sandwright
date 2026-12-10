@@ -44,6 +44,8 @@ export const redactRecord = ({
           ...record.diff,
           files: record.diff.files.map((file) => ({ ...file, path: redact(file.path) })),
         },
+  revert:
+    record.revert === null ? null : { ...record.revert, reason: redact(record.revert.reason) },
   passes: record.passes.map((pass) => ({ ...pass, prompt: redact(pass.prompt) })),
   reviews: record.reviews.map((review) => ({
     ...review,

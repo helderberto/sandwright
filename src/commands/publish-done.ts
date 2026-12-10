@@ -1,6 +1,7 @@
 import type { Exec } from '#/exec';
+import type { LabelNames } from '#/labels';
 import { publishedRecord, type SaveRecord } from '#/run-state';
-import type { PullRef, RunRecord } from '#/shared';
+import type { PullRef, RunRecord, Settings } from '#/shared';
 import { publishReports } from './publish-reports.ts';
 
 interface FoundPull {
@@ -23,7 +24,25 @@ const text = (value: string | Error | undefined) =>
 // Lands a run that finished before a crash kept its batch from landing it.
 export const publishDone = async (
   { record, merge }: { record: RunRecord; merge: boolean },
-  { gh, git, secrets, save }: { gh: Exec; git: Exec; secrets: readonly string[]; save: SaveRecord },
+  {
+    gh,
+    git,
+    secrets,
+    labels,
+    settings,
+    save,
+    holdPaths,
+    merged,
+  }: {
+    gh: Exec;
+    git: Exec;
+    secrets: readonly string[];
+    labels: LabelNames;
+    settings: Settings;
+    save: SaveRecord;
+    holdPaths?: readonly string[];
+    merged?: (input: { job: { repo: string; branch: string }; pr: string }) => Promise<void>;
+  },
 ) => {
   const found = record.issue === null ? null : await existingPull({ gh, branch: record.branch });
   if (found !== null && found.state !== 'OPEN') {
@@ -35,18 +54,29 @@ export const publishDone = async (
   const [report] = await publishReports({
     reports: [
       {
-        job: { brief: record.brief, branch: record.branch, issue: record.issue, pull },
+        job: {
+          repo: record.repo,
+          brief: record.brief,
+          branch: record.branch,
+          issue: record.issue,
+          pull,
+        },
         outcome: {
           commits: record.commits ?? 0,
           completed: true,
           reviews: record.reviews,
           ...(record.proposal === null ? {} : { proposal: record.proposal }),
+          ...(record.needsYou.length === 0 ? {} : { needsYou: record.needsYou }),
         },
       },
     ],
     tools: { gh, git },
     secrets,
+    labels,
+    settings,
     merge,
+    ...(holdPaths === undefined ? {} : { holdPaths }),
+    ...(merged === undefined ? {} : { merged }),
   });
   await save(publishedRecord({ record, pr: report?.pr }));
   if (report?.pr instanceof Error) {

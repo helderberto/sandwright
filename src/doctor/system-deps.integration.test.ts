@@ -58,7 +58,10 @@ describe('createSystemDeps', () => {
       facts: {
         platform: 'linux',
         uid: 1000,
+        user: 'me',
+        headless: false,
         nodeVersion: process.versions.node,
+        cores: 8,
         hostEnv: {},
         paths,
         repo,

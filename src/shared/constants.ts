@@ -1,9 +1,19 @@
-export const SANDBOX = { seatbelt: 'seatbelt', bwrap: 'bwrap' } as const;
+// sandwright's own sandbox module, the only one: Seatbelt on macOS, Bubblewrap on Linux.
+export const SANDBOX = { sandwright: 'sandwright' } as const;
 
 export const SANDBOXES = Object.values(SANDBOX);
 
-// Every branch sandwright makes is under this, and it only ever deletes or reuses one there.
-export const BRANCH_PREFIX = 'sandwright/';
+// Names of the sandboxes that ran through Sandcastle, which sandwright no longer has.
+export const REMOVED_SANDBOXES = ['seatbelt', 'bwrap', 'sandcastle'] as const;
+
+export const AGENT = { claudeCode: 'claude-code', codex: 'codex' } as const;
+
+export const AGENTS = Object.values(AGENT);
+
+export type AgentName = (typeof AGENT)[keyof typeof AGENT];
+
+// Where branches start unless branchPrefix says otherwise. Runs from before that setting used it.
+export const DEFAULT_BRANCH_PREFIX = 'sandwright/';
 
 // Token shapes, each matched whole: the body runs on through dashes, so none is half masked.
 const SECRET_SHAPES = [
@@ -79,6 +89,15 @@ export const PASS_END = {
   blocked: 'blocked',
 } as const;
 
+// The format of a run file, which is the run record. Bumped when a field changes meaning.
+export const RUN_FILE_VERSION = 1;
+
+// Why a failing test file counts as flaky: it passed when rerun alone, or failed on the base commit too.
+export const FLAKY_HOW = {
+  passedAlone: 'passed alone',
+  failedOnBase: 'failed on the base commit',
+} as const;
+
 // The run's handoff note, in its worktree. Agents commit it; sandwright drops it before a merge.
 export const HANDOFF_NOTE = '.sandwright/handoff.md';
 
@@ -105,14 +124,17 @@ export const RUN_PHASE = {
   working: 'working',
   checking: 'checking',
   reviewing: 'reviewing',
+  // Held back by a check slot or the machine's load.
+  waiting: 'waiting',
 } as const;
 
 // Why a queued run waits: its batch's --parallel, the machine-wide maxAgents cap,
-// or an area another run in its batch holds.
+// an area another run in its batch holds, or an area an open sandwright pull request holds.
 export const WAIT_REASON = {
   parallel: 'parallel',
   machine: 'machine',
   area: 'area',
+  pull: 'pull',
 } as const;
 
 // The project's own config. It names the checks, so a change to it is a change to the checks.

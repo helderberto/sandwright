@@ -1,6 +1,6 @@
 # Configuration
 
-Where each setting lives, what it does, how to bring your skills, and which sandbox runs the agents. For recipes that get a repo building and testing in the sandbox, see [Set up a project](./project-setup.md).
+Where each setting lives, what it does, how to bring your skills, and the sandbox that runs the agents. For recipes that get a repo building and testing in the sandbox, see [Set up a project](./project-setup.md).
 
 ## Where settings live
 
@@ -8,18 +8,36 @@ Each setting lives in one place, chosen by whose it is:
 
 | File | Committed | Holds |
 |---|---|---|
-| `.sandwright/config.json` | yes | this repo's `setup` commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `copyToWorktree`, `env`, run `defaults` and `triage` |
-| `~/.config/sandwright/config.json` | no | your `sandbox`, your `skillsDir`, `keepAwake`, `maxAgents`, the `projects` to watch and your run `defaults` |
+| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `copyToWorktree`, `env`, run `defaults`, `triage`, `labels` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
+| `~/.config/sandwright/config.json` | no | your `skillsDir`, `keepAwake`, `machineName`, `dashboard`, `report`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch, your run `defaults` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
-| `~/.config/sandwright/env` | no | the agent's tokens: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`, and `GH_TOKEN` only for briefs that call `gh` themselves |
+| `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex (or its plan login, below), and `GH_TOKEN` only for briefs that call `gh` themselves |
 
 A CLI flag beats the project file, which beats the machine file, which beats the built-in default. Tokens work the same way, key by key: `.sandwright/.env`, then `~/.config/sandwright/env`, then your shell's environment.
 
 ## What each setting does
 
-`defaults` takes `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewModel`, the [reviewer](./check-and-merge.md#review)'s model, and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
+`defaults` takes `agent` (`claude-code` or `codex`: see [Choose the agent](#choose-the-agent)), `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewAgent` and `reviewModel`, the [reviewer](./check-and-merge.md#review)'s agent and model (see [Choose the reviewer](#choose-the-reviewer)), and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
+
+`cpuQuota` and `memoryMax`, in `defaults`, cap what each command of the [sandbox](#choose-a-sandbox) may use. `cpuQuota` is a percent of one core, so `200` is two cores. `memoryMax` is a size such as `"512M"` or `"4G"`. Unset, a run has no cap. Your machine file sets a ceiling: a project may lower a limit, never raise it. A project value above the machine's is capped to it, and the run logs one line saying so. With no machine limit, the project's applies.
+
+On Linux each command runs in its own cgroup through `systemd-run --user --scope`, named `sandwright-<box id>-<run id>`. A command the kernel kills for passing `memoryMax` ends with the memory reason and a line in its output, not a plain failure. Without the user's systemd manager, a run with `cpuQuota` or `memoryMax` set is refused, with an error naming the fix, `loginctl enable-linger <user>`. With no limit set, nothing changes. `sandwright doctor` reports the missing manager as a failure when a limit is set.
+
+macOS has no cgroups: `cpuQuota` only lowers the run's priority, and `memoryMax` is not enforced. See [CPU and memory limits](./sandbox-and-safety.md#cpu-and-memory-limits).
+
+`machineName` names the machine in the dashboard's header, such as `"machineName": "laptop"`. Left out, it shows the hostname. Only the machine file may set it.
+
+`dashboard.theme` sets the [palette](./dashboard.md#appearance) devices start with until they pick their own, such as `"dashboard": { "theme": "dracula" }`. It is one of `perimeter`, `graphite`, `high-contrast`, `nord`, `catppuccin`, `solarized`, `gruvbox`, `rose-pine`, `tokyo-night` or `dracula`. Left out, it is `perimeter`. The old name `workshop` still reads as `perimeter`. Only the machine file may set it.
 
 `maxAgents` caps how many agents run at once across every `sandwright run` on the machine, such as `"maxAgents": 3`. It must be a whole number of 1 or more, and only the machine file may set it. Left out, nothing caps the total. `sandwright doctor` shows the cap when one is set.
+
+`maxChecks`, `maxLoad` and `checkWorkers` keep parallel runs from overloading the machine: `maxAgents` caps agents, but each run's checks start their own test workers. Only the machine file may set them. See [Take turns for checks](./check-and-merge.md#take-turns-for-checks).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `maxChecks` | `1` | How many runs execute their full checks at once across the machine. A whole number of 1 or more. |
+| `maxLoad` | the number of cores | A run holds its agent and its checks while the 1-minute load average is above this. A number above 0. |
+| `checkWorkers` | cores ÷ `maxChecks` | The workers each check may start. A whole number of 1 or more. |
 
 `projects` lists the repos [`sandwright watch`](./human-in-the-loop.md#run-several-projects-at-once) covers. Each entry needs `repo`, a path, which may start with `~`. `dailyBudget`, like `"6h"`, caps that project's agent time per day, and `parallel` its runs at once. Left out, they're no daily cap and your run `defaults`. Only the machine file may list projects: a project's own config can't add itself. `sandwright watch add <path>` and `sandwright watch rm <path>` edit the list for you.
 
@@ -32,9 +50,15 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 `checks` lists the commands a run must pass before it counts as done. Left out, they're the project's `typecheck` and `test` scripts: see [Check and merge](./check-and-merge.md).
 
-`testFiles` and `testCommand` set how a run's [new tests must fail without its change](./check-and-merge.md#new-tests-must-fail-first). `testFiles` lists globs for test files, by default `**/*.test.*`, `**/*.spec.*`, `**/*_test.*` and `**/test_*.*`. `testCommand` runs one of them, given as `{files}`, such as `"node --test {files}"`. Left out, it's the project's test script, such as `npm run test -- {files}`. `"failFirst": false` turns the step off.
+`testFiles` and `testCommand` set how a run's [new tests must fail without its change](./check-and-merge.md#new-tests-must-fail-first). `testFiles` lists globs for test files, by default `**/*.test.*`, `**/*.spec.*`, `**/*_test.*` and `**/test_*.*`. `testCommand` runs one of them, given as `{files}`, such as `"node --test {files}"`. Left out, it's the project's test script, such as `npm run test -- {files}`. To count only assertion failures, have it print a Vitest or Jest JSON report, such as `"vitest run --reporter=json {files}"`. `"failFirst": false` turns the step off.
+
+`holdPaths` lists paths where a run with [criteria only a person can check](./tasks.md#criteria-only-a-person-can-check) opens its pull request as a draft, such as `["src/auth", "migrations"]`. Left out, none.
 
 `checkGuard` lists more paths or globs that define the checks, such as `["scripts/check/**"]`. Agents may not change them, like the check config and the tool configs sandwright finds itself: see [Guarded checks](./check-and-merge.md#guarded-checks).
+
+`labels` maps a label role to the name your repo already uses, such as `{ "ready": "ai" }`. The roles, their default names and what each label means are in [Labels](./tasks.md#labels). `sandwright labels` creates them under your names.
+
+`branchPrefix`, `pullRequest`, `merge` and `labels.extra` are the [settings below](#branches-pull-requests-and-merging).
 
 `notes` sets where sandwright posts a run's [notes](./tasks.md#notes-on-the-issue): `"issue-and-pr"` (the default) on the issue and the pull request, `"pr-only"`, or `"off"`.
 
@@ -48,6 +72,80 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push rights.
 
+`report.at` sets the local time of day, such as `"08:00"`, when `sandwright watch` sends the [morning report](./human-in-the-loop.md#the-morning-report). `report.github: true` also comments each project's report on one pinned issue in its repo. Left out, none is sent. Only the machine file may set it.
+
+## Reach the dashboard from anywhere
+
+`remote` in the machine file sets up `sandwright dashboard --remote`: see [From anywhere](./dashboard.md#from-anywhere). Only the machine file may set it.
+
+| Key | Meaning |
+|---|---|
+| `provider` | `cloudflare-access` or `tailscale-serve` |
+| `hostname` | The public name the tunnel serves the dashboard under, with no port |
+| `allow` | The identities that may in, such as `["you@example.com"]`. Full identities only, no wildcards, and at least one |
+| `team` | Cloudflare only: your team name, from `<team>.cloudflareaccess.com` |
+| `audience` | Cloudflare only: the Access application's AUD tag |
+
+A file that breaks one of these rules fails to load, and `sandwright doctor` says why. Unset, `--remote` refuses to start.
+
+## Branches, pull requests and merging
+
+These settings go in either file. The machine file sets them for every repo, and `.sandwright/config.json` overrides each one key by key, so `merge.method` in a project leaves `merge.deleteBranch` as the machine file has it. The table is generated from the schema by `npm run docs:settings`.
+
+<!-- settings:start -->
+| Setting | Default | What it changes |
+|---|---|---|
+| `branchPrefix` | `"sandwright/"` | How run branches start, such as `ai/` or `bot/` |
+| `pullRequest.labels` | `[]` | Labels added to every pull request sandwright opens |
+| `pullRequest.draft` | `false` | Open pull requests as drafts |
+| `pullRequest.title` | `"{title} (#{issue})"` | A title template: `{type}`, `{title}` and `{issue}` stand for the run's values |
+| `merge.method` | `"squash"` | How a pull request merges: `squash`, `merge`, `rebase` |
+| `merge.deleteBranch` | `true` | Delete the branch after its pull request merges |
+| `labels.extra` | `[]` | More labels `sandwright labels` creates, each with a name, color and description |
+| `network.allow` | `[]` | Hosts an agent in sandwright's own sandbox may reach besides its API, such as `registry.npmjs.org` or `*.example.com` |
+| `network.mode` | `"enforce"` | Refuse hosts off the list, or only record them to build it: `enforce`, `observe` |
+<!-- settings:end -->
+
+```json
+{
+  "branchPrefix": "ai/",
+  "pullRequest": { "labels": ["ai"], "title": "{type}: {title} (#{issue})" },
+  "merge": { "method": "rebase", "deleteBranch": false },
+  "labels": { "extra": [{ "name": "ai", "color": "0e8a16", "description": "Made by an agent" }] }
+}
+```
+
+- `{type}` is `refactor` for an issue labelled so, and `feat` for the rest. A title template must hold `{title}` or `{issue}`.
+- A pull request label has to exist: list it in `labels.extra`, then run `sandwright labels` to create it.
+- `merge` here is how a pull request merges. It is not `defaults.merge`, the `true` or `false` that turns merging on, which stays as it is.
+- With `pullRequest.draft` on, pull requests open as drafts and sandwright leaves them for you to mark ready and merge, since GitHub refuses to merge a draft.
+- A direct merge with `merge.deleteBranch` on deletes the branch on GitHub. If branch protection holds the merge back, auto-merge is asked to delete it when it lands. The run's local branch stays until `sandwright clean --branches`.
+- Changing `branchPrefix` leaves earlier runs alone. Each run record keeps the prefix it was made under, so sandwright still finds those branches and pull requests, continues them, and tells them from a person's. Records from before the setting count as `sandwright/`.
+
+### Network
+
+`network.allow` and `network.mode` shape what an agent reaches in the [sandbox](./sandbox-and-safety.md#the-network-allowlist).
+
+```json
+{ "network": { "allow": ["registry.npmjs.org", "*.example.com"], "mode": "enforce" } }
+```
+
+- An entry is a host, or `*.domain` for its subdomains at any depth, not the bare domain. A URL, a port, a path and a bare `*` are refused.
+- The agent's own API host is always allowed: `api.anthropic.com` and `console.anthropic.com` for Claude Code, `api.openai.com`, `auth.openai.com` and `chatgpt.com` for Codex.
+- `"observe"` reaches every host and logs each one in the run's log, so a few real nights build the list. Switch to `"enforce"` once it holds what the project needs.
+- Setup commands go through the same proxy, allowed any public host, never loopback or private addresses, and run without the run's secrets. Install dependencies there. Checks and the agent run behind the allowlist.
+
+### See and change them
+
+```sh
+sandwright config list
+sandwright config get merge.method
+sandwright config set branchPrefix ai/
+sandwright config set merge.method rebase --project
+```
+
+`list` shows every setting, its value and where it comes from: the default, the machine file or the project file. `set` writes `~/.config/sandwright/config.json`, or with `--project` this repo's `.sandwright/config.json`. It refuses an unknown key or a bad value and says why, with the same checks the files get. Give a list as JSON or as names split on commas, and `labels.extra` as JSON.
+
 ## Skills
 
 Skills are optional. To give the agents yours, point `skillsDir` in `~/.config/sandwright/config.json` at a folder that Claude Code can load as a plugin, such as a clone of [agent-skills](https://github.com/helderberto/agent-skills):
@@ -57,6 +155,33 @@ Skills are optional. To give the agents yours, point `skillsDir` in `~/.config/s
 ```
 
 Each run mounts it read-only and loads it with `--plugin-dir`. If the folder is missing, the run stops before it starts and names it, and `sandwright doctor` checks it too. Without `skillsDir`, the agents run with Claude Code's built-in tools only.
+
+## Choose the agent
+
+`--agent <name>` on `sandwright run`, or `defaults.agent` in either config, picks the coding agent. It is `claude-code` unless you say otherwise, and any other name is refused with the list of supported ones: `claude-code` and `codex`.
+
+`--model` and `defaults.model` go to the chosen agent. Without one, each agent runs its own default model.
+
+| Agent | Login | Gets |
+|---|---|---|
+| `claude-code` | `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or `ANTHROPIC_API_KEY` | Your [skills](#skills), the staged Claude home, and the repo's `AGENTS.md` |
+| `codex` | your ChatGPT plan (`codex login`) or `OPENAI_API_KEY` | The repo's `AGENTS.md` only |
+
+Put a key in `.sandwright/.env` or `~/.config/sandwright/env`, like the Claude token.
+
+Codex also logs in with a ChatGPT plan. Run `codex login`, or `codex login --device-auth` on a host with no browser. A run copies `~/.codex/auth.json` into its sandbox home, only that file, and the rest of your home stays hidden. Codex rotates the refresh token, so after the run sandwright writes the file back to `~/.codex/auth.json` when the run's copy is valid, its `last_refresh` is newer than yours, and the refresh really rotated: a new `refresh_token`, and an `id_token` and `access_token` that are well-formed JWTs for the same account (subject, email and ChatGPT account) and expire later than yours. sandwright reads the tokens without checking their signatures or calling the network. Only the tokens and `last_refresh` may differ: another `account_id`, auth mode or an added `OPENAI_API_KEY` is refused. On any doubt your file stays as it was, and the run's log says why, never with a token. It writes one run at a time, through a temp file and a rename, with mode 600, so parallel runs never put an older token over a newer one. The copy staged for the run is deleted when the run ends. With no browser, you can instead run `codex login` on another machine and copy its `auth.json` over. If Codex keeps credentials in your OS keyring, set `cli_auth_credentials_store = "file"` in `~/.codex/config.toml` and log in again, so the file exists.
+
+`sandwright doctor` checks the login of the agent your config chooses: the plan file or the key it found, and in which file, never the value. It warns, with `codex login` as the fix, when the plan login has no usable token or was last refreshed over 30 days ago and has probably expired. It also checks that `codex` is installed, and gives `npm install -g @openai/codex` when it isn't. Codex runs show their current step and context size, and no cost, since Codex reports tokens only. With no `model`, Codex runs the model in its own config.
+
+The [reviewer](./check-and-merge.md#review) runs on the run's agent unless you [choose another](#choose-the-reviewer), and a Codex run skips the review unless you pass `--review` or set `reviewAgent`. The dashboard, the run summary and the run record show which agent ran.
+
+### Choose the reviewer
+
+The reviewer is the run's own agent by default, often on the same model, so it tends to miss the same mistakes. Set `reviewAgent` in `defaults`, in the machine or the project config, or pass `--review-agent <claude-code|codex>`, to have the other agent review: Codex can review Claude Code's work, and the other way round. An unknown agent is refused. The project beats the machine, and the flag beats both.
+
+With `reviewAgent` set, `reviewModel` names a model of that agent. Left out, the reviewer uses its agent's default model, not the run's. Setting `reviewAgent` also turns the review on for a Codex run, which skips it by default. The reviewer reads the same prompt and gives the same typed verdict, whichever agent it is.
+
+The reviewer's agent needs its own login. A run stages both logins into its sandbox, and `sandwright doctor` checks the reviewer's CLI and login as well, as "Reviewer login", when it differs from the run's agent. The run record, the Reviews tab and the pull request's findings name the reviewer's agent and model.
 
 ## Show your Claude plan usage
 
@@ -83,14 +208,16 @@ sandwright never edits your Claude settings. Claude Code sends usage only on Pro
 >
 > The agents skip permission prompts because the sandbox is the safety boundary. Without one, an agent with no prompts could read your keys, push your code, or touch any repo on your machine.
 
-sandwright runs agents through [Sandcastle](https://github.com/mattpocock/sandcastle), which is what I use. It doesn't replace Sandcastle or the sandbox: they isolate the agent, and sandwright decides what runs.
+sandwright runs agents in its own sandbox, and it is the only one: Seatbelt on macOS 14 or later, Bubblewrap on Linux and Windows with WSL2. There is nothing to choose. See [The sandwright sandbox](./sandbox-and-safety.md#the-sandwright-sandbox) for what it allows.
 
-It picks the sandbox for your platform. To choose another, set `{ "sandbox": "bwrap" }` in your machine config, or pass `--sandbox`:
+| Platform | Setup |
+|---|---|
+| macOS 14 or later | Built in: nothing to install |
+| Linux, Windows with WSL2 | Install [Bubblewrap](https://github.com/containers/bubblewrap): `sudo apt install bubblewrap` |
 
-| Sandbox | Platform | Setup |
-|---|---|---|
-| `seatbelt` | macOS 14 or later | Built into macOS: nothing to install |
-| `bwrap` | Linux, Windows with WSL2 | Install [Bubblewrap](https://github.com/containers/bubblewrap): `sudo apt install bubblewrap` |
+`"sandbox": "sandwright"` and `--sandbox sandwright` are accepted and change nothing. The old `seatbelt`, `bwrap` and `sandcastle` values are refused with a message to delete the setting.
+
+When Bubblewrap can't start a sandbox, the run stops with the fix. sandwright never falls back to running with none. `sandwright doctor` runs the same check and names the install command for your distro. On macOS the sandbox needs Darwin 23 or later, and it can't start inside another sandbox: Seatbelt doesn't nest, so switch off an agent's own sandbox first.
 
 <details>
 <summary>Other sandboxes popular for agent work, not supported yet</summary>
@@ -99,14 +226,12 @@ Each one would be a new adapter in `src/runners/`.
 
 | Sandbox | Isolation | Good for |
 |---|---|---|
-| Sandcastle's [Docker and Podman providers](https://github.com/mattpocock/sandcastle/blob/main/docs/guide/sandbox-providers.md) | Containers, in a VM on macOS | Toolchains you'd rather not install on your machine |
+| Docker and Podman | Containers, in a VM on macOS | Toolchains you'd rather not install on your machine |
 | [Docker Sandboxes](https://www.docker.com/products/docker-sandboxes/) | A microVM per agent, with its own kernel | The strongest local isolation |
 | [E2B](https://e2b.dev) | Firecracker microVMs, in the cloud | Short tasks run remotely |
 | [Daytona](https://www.daytona.io) | Containers or VMs, in the cloud | Long-lived agent workspaces |
 | [Modal](https://modal.com) | gVisor, in the cloud | Agents that need GPUs |
 | [Vercel Sandbox](https://vercel.com/docs/vercel-sandbox) | microVMs, in the cloud | Billing for CPU time only, not time spent waiting on the model |
-
-Sandcastle already supports E2B, Daytona, Modal and Vercel, so those are the easiest to add.
 
 </details>
 

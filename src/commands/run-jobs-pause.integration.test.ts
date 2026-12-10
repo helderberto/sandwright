@@ -4,7 +4,6 @@ import { queuedRecord } from '#/run-state';
 import { PlanLimitError, type Job, type Outcome, type RunContext, type RunRecord } from '#/shared';
 import { it } from '#/test-support';
 import { runJobs } from './run-jobs.ts';
-
 const NOW = new Date('2026-12-07T15:00:00.000Z');
 const RESET = '2026-12-07T18:00:00.000Z';
 const HOUR = 60 * 60 * 1000;
@@ -15,6 +14,7 @@ const job = ({ name, batch }: { name: string; batch: string }) =>
     repo: '/home/me/app',
     brief: `/home/me/app/.sandwright/briefs/${name}.md`,
     branch: `sandwright/${name}-${batch}`,
+    agent: 'claude-code',
     model: 'claude-opus-5-5',
     maxIterations: 10,
     logPath: `/home/me/.local/state/sandwright/logs/${name}-${batch}.log`,
@@ -25,7 +25,7 @@ const job = ({ name, batch }: { name: string; batch: string }) =>
     checks: [],
     copyToWorktree: [],
     env: {},
-    sandbox: 'bwrap',
+    sandbox: 'sandwright',
     promptArgs: {},
     issue: null,
     pull: null,
@@ -99,8 +99,7 @@ const batchRun = ({
     slots: { dir: join(dir, 'slots'), max: null },
     pause: { path: join(dir, 'pauses', 'claude.json'), intervalMs: 60_000 },
   });
-  const last = (name: string) =>
-    save.mock.calls.map(([record]) => record).findLast((record) => record.name === name);
+  const last = (name: string) => save.mock.calls.map(([r]) => r).findLast((r) => r.name === name);
   return { done, last };
 };
 
@@ -127,9 +126,12 @@ describe('runJobs at a plan limit', () => {
     tempDir,
   }) => {
     const limited = Promise.withResolvers<undefined>();
+    const quickStarted = Promise.withResolvers<undefined>();
     const { runner, calls } = scriptedRunner({
-      limited: limitOnce,
+      // A run that starts after the pause began counts as through it, and clears it.
+      limited: async (call, context) => (await quickStarted.promise, limitOnce(call, context)),
       quick: async () => {
+        quickStarted.resolve(undefined);
         await limited.promise;
         return { commits: 1, completed: true };
       },
@@ -156,9 +158,7 @@ describe('runJobs at a plan limit', () => {
     await expect(statuses(batch.done)).resolves.toEqual(['done', 'done', 'done']);
     expect(calls('limited')).toBe(2);
     expect(batch.last('limited')).toMatchObject({ resumesAt: null, passes: [{}, {}] });
-    const limitedJobs = runner.mock.calls
-      .map(([job]) => job)
-      .filter((job) => job.name === 'limited');
+    const limitedJobs = runner.mock.calls.map(([job]) => job).filter((j) => j.name === 'limited');
     expect(limitedJobs.map((job) => job.earlier?.ended)).toEqual([undefined, 'plan-limit']);
   });
 
@@ -199,14 +199,13 @@ describe('runJobs at a plan limit', () => {
   });
 
   it('shares the pause with another batch through the state file', async ({ tempDir }) => {
-    const first = scriptedRunner({ limited: limitOnce });
     const second = scriptedRunner({});
     const one = batchRun({
       dir: tempDir,
       batch: '20261207-1500',
       names: ['limited'],
       limit: 1,
-      runner: first.runner,
+      runner: scriptedRunner({ limited: limitOnce }).runner,
     });
     await vi.waitFor(() => expect(one.last('limited')?.status).toBe('paused'));
 

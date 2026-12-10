@@ -9,6 +9,8 @@ export interface MachineProject {
   readonly state: WatchState;
   readonly dailyBudgetMs: number | null;
   readonly parallel: number | null;
+  // The factory-health issue that paused the project, when one did.
+  readonly healthIssue?: number;
 }
 
 // Mirrors QueuedBatch and BatchQueue in src/batch-queue/types.ts: batches sandwright queue holds.
@@ -25,8 +27,22 @@ export interface BatchQueue {
   readonly batches: readonly QueuedBatch[];
 }
 
+// Mirrors AccessEvent in src/access-log/types.ts: a refused remote request.
+export interface AccessRefusal {
+  readonly at: string;
+  readonly kind: 'refused' | 'paired' | 'revoked';
+  readonly reason?: string;
+  readonly login?: string;
+  readonly peer?: string;
+  readonly device?: string;
+}
+
 // Mirrors /api/machine: the agent cap, the machine's run defaults, the live watches, plan usage and queues.
 export interface MachinePayload {
+  // Absent from a server that doesn't name its machine.
+  readonly machineName?: string;
+  // The palette devices that haven't chosen one start with, from dashboard.theme.
+  readonly theme?: string;
   readonly maxAgents: number | null;
   readonly defaults: Partial<RunDefaults>;
   readonly watches: readonly MachineWatch[];
@@ -34,4 +50,6 @@ export interface MachinePayload {
   readonly queues: readonly IssueQueue[];
   readonly projects: readonly MachineProject[];
   readonly batchQueues: readonly BatchQueue[];
+  // The latest refused remote requests. Absent from a server before the access log.
+  readonly refusals?: readonly AccessRefusal[];
 }

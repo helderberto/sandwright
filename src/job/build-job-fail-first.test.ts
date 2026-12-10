@@ -1,3 +1,5 @@
+import { DEFAULT_SETTINGS } from '#/shared';
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { buildJob } from './build-job.ts';
 
 describe('buildJob, the fail-first step', () => {
@@ -5,6 +7,7 @@ describe('buildJob, the fail-first step', () => {
   const plan = {
     repo: '/w/repo',
     maxIterations: 4,
+    agent: 'claude-code',
     model: 'claude-opus-5-5',
     budgetMs: null,
     parallel: 1,
@@ -13,11 +16,15 @@ describe('buildJob, the fail-first step', () => {
     reviewModel: null,
     briefs: [],
     setup: [],
+    beforeRun: [],
+    afterRun: [],
     checks: [],
     copyToWorktree: [],
     env: {},
-    sandbox: 'seatbelt',
+    sandbox: 'sandwright',
     failFirst,
+    labels: DEFAULT_LABEL_NAMES,
+    settings: DEFAULT_SETTINGS,
   } as const;
   const paths = {
     skillsDir: null,

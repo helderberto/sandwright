@@ -15,8 +15,10 @@ import {
 } from '#/issues';
 import { buildJob } from '#/job';
 import { readBaseState } from '#/merge';
-import type { Job, RunPlan, RunRecord, SetupPaths } from '#/shared';
+import { earlierFrom } from '#/run-state';
+import { prefixesOf, type Job, type RunPlan, type RunRecord, type SetupPaths } from '#/shared';
 import { adoptBranch } from './adopt-branch.ts';
+import { keptRun } from './kept-branch.ts';
 
 interface PlanContext {
   readonly plan: RunPlan;
@@ -26,6 +28,8 @@ interface PlanContext {
   readonly git: Exec;
   // The run records, so adoption refuses a branch a live run holds. None without it.
   readonly records?: () => Promise<readonly RunRecord[]>;
+  // Start issues on new branches, though an earlier run kept one with commits.
+  readonly fresh?: boolean;
 }
 
 const parentsOf = (issues: readonly Issue[]) => [
@@ -43,7 +47,7 @@ const issueJob = async ({
   spec: Spec | null;
   context: PlanContext;
 }) => {
-  const { plan, stamp, paths, gh, git, records = async () => [] } = context;
+  const { plan, stamp, paths, gh, git, records = async () => [], fresh = false } = context;
   const ref = {
     number: issue.number,
     title: issue.title,
@@ -53,7 +57,7 @@ const issueJob = async ({
   };
   if (pull === undefined) {
     const promptArgs = issuePromptArgs({ issue, spec });
-    return buildJob({
+    const job = buildJob({
       plan,
       brief: issuePromptFile(plan.repo),
       stamp,
@@ -61,6 +65,14 @@ const issueJob = async ({
       issue: ref,
       promptArgs,
     });
+    const kept = fresh
+      ? null
+      : await keptRun({ git, records: await records(), repo: plan.repo, issue: issue.number });
+    if (kept === null) {
+      return job;
+    }
+    const earlier = earlierFrom(kept);
+    return { ...job, branch: kept.branch, ...(earlier === undefined ? {} : { earlier }) };
   }
   const [facts, baseState] = await Promise.all([
     fetchPullContext({ gh, pull }),
@@ -114,7 +126,18 @@ const pullsToAdopt = ({
   context: PlanContext;
   adoptAny: boolean;
   branch: string | null;
-}) => (branch === null ? fetchOpenPulls({ gh: context.gh, adoptAny }) : Promise.resolve([]));
+}) => {
+  if (branch !== null) {
+    return Promise.resolve([]);
+  }
+  return (context.records ?? (async () => []))().then((records) =>
+    fetchOpenPulls({
+      gh: context.gh,
+      adoptAny,
+      prefixes: prefixesOf({ current: context.plan.settings.branchPrefix, records }),
+    }),
+  );
+};
 
 const planFreshJobs = async (input: {
   issues: readonly number[] | null;
@@ -128,20 +151,25 @@ const planFreshJobs = async (input: {
   if (input.pulls !== null) {
     const pulls = await Promise.all(input.pulls.map((number) => fetchPull({ gh, number })));
     const numbers = pulls.flatMap(({ issues }) => issues.slice(0, 1));
-    return issueJobs({ issues: await fetchIssues({ gh, numbers }), pulls, context });
+    return issueJobs({
+      issues: await fetchIssues({ gh, numbers, labels: plan.labels }),
+      pulls,
+      context,
+    });
   }
   if (input.issues === null) {
     return plan.briefs.map((brief) => buildJob({ plan, brief, stamp, paths }));
   }
   const [issues, pulls] = await Promise.all([
-    fetchIssues({ gh, numbers: input.issues }),
+    fetchIssues({ gh, numbers: input.issues, labels: plan.labels }),
     pullsToAdopt({ context, adoptAny: input.adoptAny, branch: input.branch }),
   ]);
   return issueJobs({ issues, pulls, context });
 };
 
 // An issue with an open pull request works on that pull request's branch. pulls adopts those
-// named. With branch, the job works on that existing branch instead of a new one.
+// named. With branch, the job works on that existing branch instead of a new one. Without a
+// pull request, an issue continues the branch an earlier run kept, unless fresh.
 export const planJobs = async ({
   issues,
   pulls = null,

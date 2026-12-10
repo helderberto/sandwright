@@ -12,10 +12,18 @@ export interface DeviceAction {
   readonly at: string;
 }
 
-export type Sandbox = 'seatbelt' | 'bwrap';
+export type Sandbox = 'seatbelt' | 'bwrap' | 'sandwright';
 
 export type RunAction =
-  'stop' | 'stopBatch' | 'retry' | 'continue' | 'discard' | 'resolve' | 'unresolve' | 'approve';
+  | 'stop'
+  | 'stopBatch'
+  | 'retry'
+  | 'continue'
+  | 'discard'
+  | 'resolve'
+  | 'unresolve'
+  | 'approve'
+  | 'fail';
 
 export interface RunIssue {
   readonly number: number;
@@ -51,7 +59,7 @@ export interface Usage {
   readonly outputTokens: number;
 }
 
-export type RunPhase = 'setup' | 'working' | 'checking' | 'reviewing';
+export type RunPhase = 'setup' | 'working' | 'checking' | 'reviewing' | 'waiting';
 
 export interface RunPhaseEntry {
   readonly phase: RunPhase;
@@ -70,7 +78,14 @@ export interface AreaWait {
   readonly holder: number;
 }
 
-export type RunWait = LimitWait | AreaWait;
+// An open sandwright pull request has the area, so this run waits for it to merge or close.
+export interface PullWait {
+  readonly reason: 'pull';
+  readonly area: string;
+  readonly pull: number;
+}
+
+export type RunWait = LimitWait | AreaWait | PullWait;
 
 export type PassReason = 'first' | 'check-failed' | 'review-changes' | 'continue' | 'handoff';
 
@@ -104,8 +119,12 @@ export interface RunRecord {
   readonly batchId: string;
   readonly name: string;
   readonly repo: string;
+  // Where the run's worktree is: .sandwright/worktrees/, or .sandcastle/worktrees/ for older runs.
+  readonly worktree: string;
   readonly branch: string;
   readonly brief: string;
+  // Null for a run recorded before agents were chosen: it ran Claude Code.
+  readonly agent: string | null;
   readonly model: string;
   readonly sandbox: Sandbox;
   readonly maxIterations: number;
@@ -140,8 +159,16 @@ export interface RunRecord {
   readonly activity: string | null;
   readonly waitingFor: RunWait | null;
   readonly reviews: readonly RunReview[];
+  readonly reviewAgent: string | null;
   readonly reviewModel: string | null;
   readonly proposal: string | null;
+  // What checking main found after the run's pull request merged. Null or absent when it wasn't.
+  readonly mainCheck?: {
+    readonly passed: boolean;
+    readonly failed: string | null;
+    readonly revert: string | null;
+    readonly held: 'person' | 'red' | null;
+  } | null;
   // How many of its new tests failed on the default branch. Null when that step was skipped.
   readonly failFirst: { readonly failed: number; readonly total: number } | null;
   // The note a continue gave, for the next pass. Null without one.
@@ -158,6 +185,10 @@ export interface RunRecord {
   // Served by the dashboard, not stored: where the run stands among the runs of its task.
   readonly triage: RunTriage;
   readonly deviceActions?: readonly DeviceAction[];
+  // Served by the dashboard, not stored: blocked issues waiting on this run, worded for a person.
+  readonly stops?: readonly string[];
+  // Served by the dashboard, not stored: files another running run changed too, worded for a person.
+  readonly overlaps?: readonly string[];
 }
 
 export interface MachineWatch {

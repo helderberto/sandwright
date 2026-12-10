@@ -10,6 +10,7 @@ export const PHASE_LABELS: Readonly<Record<RunPhase, string>> = {
   working: 'Working',
   checking: 'Checking',
   reviewing: 'Reviewing',
+  waiting: 'Waiting',
 };
 
 const passText = (run: RunRecord) =>
@@ -17,7 +18,7 @@ const passText = (run: RunRecord) =>
 
 // What the phase is on: the pass while working, the check while checking, the round while reviewing.
 export const phaseDetail = (run: RunRecord): string | null => {
-  if (run.phase === 'checking') {
+  if (run.phase === 'checking' || run.phase === 'waiting') {
     return run.phaseDetail;
   }
   if (run.phase === 'reviewing') {
@@ -55,6 +56,9 @@ export const waitText = (run: RunRecord): string | null => {
   const wait = run.waitingFor;
   if (wait.reason === 'area') {
     return `waits for area:${wait.area} (#${wait.holder})`;
+  }
+  if (wait.reason === 'pull') {
+    return `waits for area:${wait.area} (PR #${wait.pull})`;
   }
   return wait.reason === 'parallel'
     ? `waiting for a slot (${wait.limit} of ${wait.limit} running in this batch)`

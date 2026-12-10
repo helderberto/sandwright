@@ -10,11 +10,22 @@ const execFileAsync = promisify(execFile);
 
 // The prefix goes before every call's arguments, and stays out of error messages.
 export const createExec =
-  ({ bin, cwd, prefix = [] }: { bin: string; cwd: string; prefix?: readonly string[] }): Exec =>
+  ({
+    bin,
+    cwd,
+    prefix = [],
+    env,
+  }: {
+    bin: string;
+    cwd: string;
+    prefix?: readonly string[];
+    env?: NodeJS.ProcessEnv;
+  }): Exec =>
   async (args) => {
     try {
       const { stdout } = await execFileAsync(bin, [...prefix, ...args], {
         cwd,
+        env,
         maxBuffer: MAX_OUTPUT_BYTES,
       });
       return stdout;

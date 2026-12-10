@@ -1,5 +1,9 @@
+import type { StoredReport } from '#/report';
+
 import type { MachinePayload } from './machine-types';
 import type {
+  FollowUpItem,
+  FollowUpsPayload,
   HealthPayload,
   LogPayload,
   ProjectLinks,
@@ -16,6 +20,8 @@ export const EVENTS_URL = '/api/events';
 export const HEALTH_URL = '/api/health';
 export const MACHINE_URL = '/api/machine';
 export const PROJECTS_URL = '/api/projects';
+export const REPORTS_URL = '/api/reports';
+export const FOLLOW_UPS_URL = '/api/follow-ups';
 export const LOG_LINES = 400;
 
 export class HttpError extends Error {
@@ -67,6 +73,9 @@ export const fetchWork = async (options: {
 export const fetchHealth = (signal: AbortSignal): Promise<HealthPayload> =>
   getJson<HealthPayload>(HEALTH_URL, signal);
 
+export const fetchReports = async (signal: AbortSignal): Promise<readonly StoredReport[]> =>
+  (await getJson<{ readonly reports: readonly StoredReport[] }>(REPORTS_URL, signal)).reports;
+
 export const NO_MACHINE: MachinePayload = {
   maxAgents: null,
   defaults: {},
@@ -81,6 +90,8 @@ export const NO_MACHINE: MachinePayload = {
 export const fetchMachine = async (signal: AbortSignal): Promise<MachinePayload> => {
   const body = await getJson<Partial<MachinePayload>>(MACHINE_URL, signal);
   return {
+    ...(typeof body.machineName === 'string' ? { machineName: body.machineName } : {}),
+    ...(typeof body.theme === 'string' ? { theme: body.theme } : {}),
     maxAgents: typeof body.maxAgents === 'number' ? body.maxAgents : NO_MACHINE.maxAgents,
     defaults:
       typeof body.defaults === 'object' && body.defaults !== null
@@ -91,12 +102,18 @@ export const fetchMachine = async (signal: AbortSignal): Promise<MachinePayload>
     queues: Array.isArray(body.queues) ? body.queues : NO_MACHINE.queues,
     projects: Array.isArray(body.projects) ? body.projects : NO_MACHINE.projects,
     batchQueues: Array.isArray(body.batchQueues) ? body.batchQueues : NO_MACHINE.batchQueues,
+    ...(Array.isArray(body.refusals) ? { refusals: body.refusals } : {}),
   };
 };
 
 export const fetchProjectLinks = async (signal: AbortSignal): Promise<readonly ProjectLinks[]> => {
   const body = await getJson<Partial<ProjectsPayload>>(PROJECTS_URL, signal);
   return Array.isArray(body.projects) ? body.projects : [];
+};
+
+export const fetchFollowUps = async (signal: AbortSignal): Promise<readonly FollowUpItem[]> => {
+  const body = await getJson<Partial<FollowUpsPayload>>(FOLLOW_UPS_URL, signal);
+  return Array.isArray(body.followUps) ? body.followUps : [];
 };
 
 // Only repos with a GitHub remote get a link.

@@ -1,0 +1,1 @@
+Choose the coding agent per run with `--agent <claude-code|codex>` or `defaults.agent`. Claude Code stays the default. `sandwright doctor` checks the chosen agent's login, and the run record, the dashboard and the run summary show which agent ran.

@@ -1,9 +1,9 @@
-import { explainError, shortRunId } from '#/shared';
+import { agentModel, explainError, shortRunId } from '#/shared';
 import { AlertCircleIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { errorExcerpt } from '#/run-view';
+import { attentionLabel, errorExcerpt } from '#/run-view';
 import type { QuickActs } from '@/hooks/use-quick-acts';
 import type { Landing } from '@/lib/landing';
 import { pausedText } from '#/run-view';
@@ -12,24 +12,27 @@ import type { RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { BranchNode } from './branch-graph';
+import { Overlaps } from './overlaps';
+import { StuckChains } from './stuck-chains';
 import { CopyButton } from './copy-button';
 import { OriginLabel } from './origin-label';
 import { LandingNote, PrLanding } from './pr-landing';
 import { ResolvedBadge, ResolvedReason } from './resolved-badge';
 import { RunProgress } from './run-progress';
 import { RunQuickActions } from './run-quick-actions';
+import { RunStarted } from './run-started';
 import { RunTime } from './run-time';
 import { EarlierTries, SupersededBadge } from './run-tries';
 import { STATUS_STYLES } from './status';
 import { StatusBadge } from './status-badge';
 
-// Run | Status | Model | Time | Commits | PR | (room for a future actions menu)
+// Run | Status | Model | Started | Duration | Commits | PR | (room for a future actions menu)
 export const rowGrid = (showModel: boolean): string =>
   cn(
     'lg:grid lg:items-start lg:gap-x-4',
     showModel
-      ? 'lg:grid-cols-[minmax(0,1fr)_8rem_9.5rem_5.5rem_4.5rem_7.5rem_2rem]'
-      : 'lg:grid-cols-[minmax(0,1fr)_8rem_5.5rem_4.5rem_7.5rem_2rem]',
+      ? 'lg:grid-cols-[minmax(0,1fr)_8rem_9.5rem_7rem_5.5rem_4.5rem_7.5rem_2rem]'
+      : 'lg:grid-cols-[minmax(0,1fr)_8rem_7rem_5.5rem_4.5rem_7.5rem_2rem]',
   );
 
 const PrColumn = ({ landing }: { readonly landing: Landing | null }) =>
@@ -90,6 +93,7 @@ export const RunRow = ({
   readonly quick?: QuickActs | null;
 }) => {
   const rowRef = useRef<HTMLLIElement>(null);
+  const label = attentionLabel(run);
 
   useEffect(() => {
     if (selected) {
@@ -140,10 +144,12 @@ export const RunRow = ({
           <EarlierTries run={run} className="mt-1" />
           <RunProgress run={run} now={now} />
           <LandingNote landing={landing} className="mt-1" />
+          <StuckChains run={run} />
+          <Overlaps run={run} />
           {run.status === 'paused' ? (
             <p className="mt-1 text-xs text-status-queued tabular-nums">{pausedText(run)}</p>
           ) : null}
-          {run.error !== null && run.status !== 'done' ? (
+          {run.error !== null && (run.status !== 'done' || label !== null) ? (
             <p
               className={cn(
                 'mt-1.5 flex items-start gap-1.5 text-xs',
@@ -152,7 +158,7 @@ export const RunRow = ({
             >
               <AlertCircleIcon className="mt-px size-3.5 shrink-0" aria-hidden="true" />
               <span className="line-clamp-2">
-                {errorExcerpt(explainError({ error: run.error }).title)}
+                {label ?? errorExcerpt(explainError({ error: run.error }).title)}
               </span>
             </p>
           ) : null}
@@ -160,7 +166,7 @@ export const RunRow = ({
             <RunQuickActions run={run} quick={quick} />
           )}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums lg:hidden">
-            <span>{run.model}</span>
+            <span>{agentModel(run)}</span>
             <RunTime run={run} now={now} />
             {run.commits === null ? null : <span>{run.commits} commits</span>}
             <PrColumn landing={landing} />
@@ -173,9 +179,12 @@ export const RunRow = ({
         </div>
         {showModel ? (
           <span className="hidden truncate pt-0.5 text-sm text-muted-foreground lg:block">
-            {run.model}
+            {agentModel(run)}
           </span>
         ) : null}
+        <span className="hidden pt-0.5 text-sm tabular-nums lg:block">
+          <RunStarted run={run} now={now} />
+        </span>
         <span className="hidden pt-0.5 text-right text-sm tabular-nums lg:block">
           <RunTime run={run} now={now} />
         </span>

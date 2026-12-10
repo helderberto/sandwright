@@ -14,13 +14,28 @@ describe('branchState', () => {
     expect(await branchState({ git, branch })).toEqual({ exists: true, worktree: null });
   });
 
-  it('finds the leftover worktree a stopped run kept under .sandcastle/worktrees/', async () => {
+  it('finds the leftover worktree a stopped run kept under the older .sandcastle/worktrees/', async () => {
     const git = fakeExec({ ...exists, ...list([main, leftover]) });
 
     expect(await branchState({ git, branch })).toEqual({
       exists: true,
       worktree: {
         path: '/home/me/app/.sandcastle/worktrees/sandwright-fix-login-20261205-0930',
+        leftover: true,
+      },
+    });
+  });
+
+  it('finds the leftover worktree a stopped run kept under .sandwright/worktrees/', async () => {
+    const git = fakeExec({
+      ...exists,
+      ...list([main, leftover.replace('.sandcastle', '.sandwright')]),
+    });
+
+    expect(await branchState({ git, branch })).toEqual({
+      exists: true,
+      worktree: {
+        path: '/home/me/app/.sandwright/worktrees/sandwright-fix-login-20261205-0930',
         leftover: true,
       },
     });

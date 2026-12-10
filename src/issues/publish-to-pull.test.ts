@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import { publishToPull } from './publish-to-pull.ts';
 
@@ -21,7 +22,13 @@ describe('publishToPull', () => {
 
     const url = await publishToPull({
       tools: { gh, git },
-      run: { pull, issue: { number: 670, title: 'Sort' }, secrets: [], reviews: [] },
+      run: {
+        pull,
+        issue: { number: 670, title: 'Sort' },
+        secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
+        reviews: [],
+      },
     });
 
     expect(url).toBe('https://github.com/me/app/pull/686');
@@ -46,6 +53,7 @@ describe('publishToPull', () => {
         pull,
         issue: { number: 670, title: 'Sort' },
         secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
         reviews: [{ verdict: 'approve', findings: [] }],
       },
     });
@@ -62,11 +70,36 @@ describe('publishToPull', () => {
     await expect(
       publishToPull({
         tools: { gh, git },
-        run: { pull, issue: { number: 670, title: 'Sort' }, secrets: [], reviews: [] },
+        run: {
+          pull,
+          issue: { number: 670, title: 'Sort' },
+          secrets: [],
+          labels: DEFAULT_LABEL_NAMES,
+          reviews: [],
+        },
       }),
     ).rejects.toThrow(
       'it changes .github/workflows/ci.yml: review the branch, then push it yourself',
     );
     expect(gh).not.toHaveBeenCalled();
+  });
+});
+
+describe('publishToPull with a mapped ready label', () => {
+  it('takes the mapped label off the issue', async () => {
+    const gh = vi.fn<Exec>(async () => '');
+
+    await publishToPull({
+      tools: { gh, git: vi.fn<Exec>(async () => '') },
+      run: {
+        pull,
+        issue: { number: 670, title: 'Sort' },
+        secrets: [],
+        labels: { ...DEFAULT_LABEL_NAMES, ready: 'ai' },
+        reviews: [],
+      },
+    });
+
+    expect(gh).toHaveBeenCalledWith(['issue', 'edit', '670', '--remove-label', 'ai']);
   });
 });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { FollowUps } from '@/components/follow-ups';
 import { PhoneHeader } from '@/components/phone-header';
 import { PhoneRunList } from '@/components/phone-run-list';
 import { PhoneTabBar } from '@/components/phone-tab-bar';
@@ -7,6 +8,7 @@ import { PhoneTriage } from '@/components/phone-triage';
 import { RunSheet } from '@/components/run-sheet';
 import { Toasts } from '@/components/toasts';
 import { useDrag } from '@/hooks/use-drag';
+import { useFollowUps } from '@/hooks/use-follow-ups';
 import { useHeldActs } from '@/hooks/use-held-acts';
 import { useNow } from '@/hooks/use-now';
 import { usePageWriters } from '@/hooks/use-page-writers';
@@ -33,6 +35,7 @@ export const PhonePage = ({
   readonly onRefresh?: () => void;
 }) => {
   const { toaster, onResolve, onAct, quick } = usePageWriters(runs);
+  const { followUps } = useFollowUps();
   const held = useHeldActs({ quick, show: toaster.show });
   const [tab, setTab] = useState<PhoneTab>('attention');
   const [openId, setOpenId] = useState<string | null>(null);
@@ -59,7 +62,10 @@ export const PhonePage = ({
       <PhoneHeader connection={connection} pulling={isPull({ delta: pull.delta, atTop: true })} />
       <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-24">
         {tab === 'attention' ? (
-          <PhoneTriage runs={lists.attention} canAct={quick !== null} onStep={held.hold} />
+          <>
+            <FollowUps followUps={followUps} onFail={null} />
+            <PhoneTriage runs={lists.attention} canAct={quick !== null} onStep={held.hold} />
+          </>
         ) : (
           <PhoneRunList
             runs={lists[tab]}

@@ -1,7 +1,10 @@
 import {
   redact,
+  RUN_FILE_VERSION,
   RUN_PHASE,
   RUN_STATUS,
+  worktreeOf,
+  type AgentName,
   type Job,
   type Outcome,
   type RunBase,
@@ -20,7 +23,9 @@ type RecordedJob = Pick<
   | 'name'
   | 'repo'
   | 'branch'
+  | 'branchPrefix'
   | 'brief'
+  | 'agent'
   | 'model'
   | 'sandbox'
   | 'maxIterations'
@@ -29,13 +34,13 @@ type RecordedJob = Pick<
   | 'review'
   | 'reviewModel'
   | 'note'
->;
+> & { readonly reviewAgent?: AgentName | null };
 
 export const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running, RUN_STATUS.paused];
 
 export const runId = (branch: string) => branch.replaceAll('/', '-');
 
-const errorText = (error: Error) =>
+export const errorText = (error: Error) =>
   error.name === 'TimeoutError' ? 'Budget exceeded' : redact(error.message);
 
 export const queuedRecord = ({
@@ -54,12 +59,18 @@ export const queuedRecord = ({
     origin: RunOrigin;
   };
 }): RunRecord => ({
+  version: RUN_FILE_VERSION,
   id: runId(job.branch),
+  sessionId: null,
+  worktree: worktreeOf(job),
+  updatedAt: run.now,
   batchId: run.batchId,
   name: job.name,
   repo: job.repo,
   branch: job.branch,
+  ...(job.branchPrefix === undefined ? {} : { branchPrefix: job.branchPrefix }),
   brief: job.issue === null ? job.brief : '',
+  agent: job.agent,
   model: job.model,
   sandbox: job.sandbox,
   maxIterations: job.maxIterations,
@@ -93,12 +104,17 @@ export const queuedRecord = ({
   activity: null,
   waitingFor: null,
   reviews: [],
+  reviewAgent: job.review ? (job.reviewAgent ?? job.agent) : null,
   reviewModel: job.review ? job.reviewModel : null,
   proposal: null,
+  needsYou: [],
+  blockedHosts: [],
+  mainCheck: null,
   failFirst: null,
   handoff: null,
   note: job.note ?? null,
   diff: null,
+  revert: null,
 });
 
 export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord =>
@@ -152,37 +168,13 @@ export const finishedRecord = ({
   error: outcomeError(outcome),
   usage: outcome instanceof Error ? record.usage : (outcome.usage ?? null),
   proposal: proposalOf(outcome),
+  needsYou: outcome instanceof Error ? [] : (outcome.needsYou ?? []).map(redact),
+  blockedHosts: outcome instanceof Error ? [] : (outcome.blockedHosts ?? []).map(redact),
   failFirst: outcome instanceof Error ? null : (outcome.failFirst ?? null),
   waitingFor: null,
   resumesAt: null,
   passes: endOpenPasses({ passes: record.passes, now }),
 });
-
-// A pull request left open, though merging was asked for, needs a person: the run needs attention.
-export const publishedRecord = ({
-  record,
-  pr,
-  merge,
-}: {
-  record: RunRecord;
-  pr: string | Error | undefined;
-  merge?: string | Error | undefined;
-}): RunRecord => {
-  if (pr === undefined) {
-    return record;
-  }
-  if (pr instanceof Error) {
-    return { ...record, error: `Not published: ${errorText(pr)}` };
-  }
-  return merge instanceof Error
-    ? {
-        ...record,
-        prUrl: pr,
-        status: RUN_STATUS.incomplete,
-        error: `Not merged: ${errorText(merge)}`,
-      }
-    : { ...record, prUrl: pr };
-};
 
 // A record left queued or running by a process that no longer exists will never finish.
 export const withLiveness = ({

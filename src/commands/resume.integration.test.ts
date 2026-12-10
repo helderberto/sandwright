@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { createNotes } from '#/notes';
 import { join } from 'node:path';
 import { createActionDeps, type SpawnRunInput } from '#/actions';
@@ -5,7 +6,7 @@ import { newBatch, readBatch, trackBatch, writeBatchSync } from '#/batches';
 import { resumeBatches } from '#/resume';
 import { createSaveRecord, queuedRecord, writeRunRecord } from '#/run-state';
 import type { Job, Outcome } from '#/shared';
-import { fakeExec, it, runRecord } from '#/test-support';
+import { fakeExec, it, runRecord, testLanding } from '#/test-support';
 import { runItems } from './run-items.ts';
 
 // No process has this pid: the batch's process was killed.
@@ -18,6 +19,7 @@ const job = (name: string): Job => ({
   repo: '/home/me/app',
   brief: `/home/me/app/.sandwright/briefs/${name}.md`,
   branch: `sandwright/${name}-${STAMP}`,
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   maxIterations: 10,
   logPath: `/logs/${name}.log`,
@@ -28,7 +30,7 @@ const job = (name: string): Job => ({
   checks: [],
   copyToWorktree: [],
   env: {},
-  sandbox: 'bwrap',
+  sandbox: 'sandwright',
   promptArgs: {},
   issue: null,
   pull: null,
@@ -101,13 +103,14 @@ const killedBatch = async (tempDir: string) => {
       signal: controller.signal,
       save,
       controlDir: dirs.controlDir,
-      landing: { tools: { gh: fakeExec({}), git: fakeExec({}) }, secrets: [], merge: false },
+      landing: testLanding({ tools: { gh: fakeExec({}), git: fakeExec({}) }, merge: false }),
       slots: { dir: dirs.slotsDir, max: null },
       landed: batch.landed,
       notes: createNotes({
         mode: 'off',
         tools: { gh: vi.fn(), git: vi.fn() },
         secrets: [],
+        labels: DEFAULT_LABEL_NAMES,
         warn: vi.fn(),
       }),
       pause: { path: join(tempDir, 'pauses', 'claude.json') },

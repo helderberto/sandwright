@@ -1,56 +1,35 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { createActionDeps, type ActionDeps } from '#/actions';
-import { runsSignature } from '#/run-state';
-import { checkSession, recordDeviceAction, type DeviceAction, type DeviceFiles } from '#/devices';
+import { createActionDeps } from '#/actions';
+import { recordDeviceAction, type DeviceAction } from '#/devices';
 import { generateToken } from './auth.ts';
-import { BIND_HOST, LAN_BIND_HOST, PING_MS, POLL_MS, SECURITY_HEADERS } from './constants.ts';
-import { streamRuns } from './events.ts';
+import { peerOf } from './client-address.ts';
+import { BIND_HOST, LAN_BIND_HOST, SECURITY_HEADERS } from './constants.ts';
 import { health } from './health.ts';
-import { NO_MACHINE_STATE, type MachineState } from './machine-state.ts';
+import { NO_MACHINE_STATE } from './machine-state.ts';
 import { readMaskedRuns } from './read-masked-runs.ts';
-import { isLocal, remoteRule } from './remote-access.ts';
+import { accessLogger } from './log-access.ts';
+import { remoteRule } from './remote-access.ts';
+import { stillIn } from './remote-gate.ts';
 import { serveDeviceRoute } from './serve-device-route.ts';
+import { serveEvents } from './serve-events.ts';
 import { serveLog } from './serve-log.ts';
 import { serveStatic } from './serve-static.ts';
+import { serveFollowUps, serveReports } from './serve-feeds.ts';
+import { servePush } from './serve-push.ts';
 import { serveProjects } from './serve-projects.ts';
 import { serveWork } from './serve-work.ts';
 import { serveProjectWrite } from './serve-project-write.ts';
 import { serveWrite } from './serve-write.ts';
-import { isAllowedHost, routeRequest } from './route.ts';
+import { routeRequest } from './route.ts';
 import { writeContext } from './write-context.ts';
 import { pageCsrf } from './device-guard.ts';
+import { deviceFor, requestAccess } from './request-access.ts';
 import { sendError, sendJson } from './respond.ts';
-import { sessionSignal } from './session-signal.ts';
 import { isWorkerScript } from './static-file.ts';
+import type { Dashboard, DashboardOptions } from './types.ts';
 
-export interface DashboardOptions {
-  readonly port: number;
-  readonly runsDir: string;
-  readonly logsDir: string;
-  // Where stop requests go, for the run process to pick up.
-  readonly controlDir: string;
-  readonly distDir: string;
-  readonly version: string;
-  // The version in the package.json it started from, read again on each health check.
-  readonly installedVersion?: () => Promise<string>;
-  readonly pollMs?: number;
-  readonly pingMs?: number;
-  // Set by --lan: listen on every interface. Other devices need a session, from pairing.
-  readonly lan?: { readonly hostnames: readonly string[]; readonly devices: DeviceFiles } | null;
-  readonly now?: () => number;
-  // The agent's secret values sandwright knows for these repos, only ever to mask them.
-  readonly readSecrets?: (repos: readonly string[]) => readonly string[];
-  // The agent cap and live watches, for the control rail.
-  readonly readMachine?: () => Promise<MachineState>;
-  // Opens the pull request of a run you approve over its reviewer.
-  readonly publishRun?: ActionDeps['publishRun'];
-}
-
-export interface Dashboard {
-  readonly port: number;
-  readonly close: () => Promise<void>;
-}
+export type { Dashboard, DashboardOptions } from './types.ts';
 
 const handle = async ({
   req,
@@ -68,27 +47,36 @@ const handle = async ({
   csrfToken: string;
 }) => {
   Object.entries(SECURITY_HEADERS).forEach(([name, value]) => res.setHeader(name, value));
-  const lan = options.lan ?? null;
-  if (!isAllowedHost({ host: req.headers.host, port, hostnames: lan?.hostnames })) {
-    sendError({ res, status: 403 });
-    return;
+  const access = await requestAccess({
+    headers: req.headers,
+    method: req.method,
+    remoteAddress: req.socket.remoteAddress,
+    port,
+    options,
+  });
+  const { refusal, source: lan, local, login } = access;
+  const now = options.now ?? Date.now;
+  const log = accessLogger({ options, now, peer: peerOf({ req, remote: options.remote, login }) });
+  if (refusal !== null) {
+    if (refusal.reason !== undefined) {
+      log({ kind: 'refused', reason: refusal.reason, login });
+    }
+    return refusal.error === null
+      ? sendError({ res, status: refusal.status })
+      : sendJson({ res, status: refusal.status, body: { error: refusal.error } });
   }
   const route = routeRequest({ method: req.method, url: req.url });
-  const now = options.now ?? Date.now;
-  const local =
-    lan === null ||
-    isLocal({ remoteAddress: req.socket.remoteAddress, host: req.headers.host, port });
   // Another device writes only as a paired device, and says so before asking for its session.
   const rule = local ? 'open' : remoteRule(route.kind);
   if (rule === 'forbidden') {
+    log({ kind: 'refused', reason: 'remote write', login });
     return sendError({ res, status: 403 });
   }
   const findDevice = () =>
-    lan === null
-      ? null
-      : checkSession({ files: lan.devices, cookie: req.headers.cookie, now: now() });
+    deviceFor({ source: lan, login, cookie: req.headers.cookie, now: now() });
   const session = () => lan === null || findDevice() !== null;
   if (rule === 'session' && !session()) {
+    log({ kind: 'refused', reason: 'no session', login });
     return sendJson({ res, status: 401, body: { error: 'Unauthorized' } });
   }
   const readRuns = () => readMaskedRuns({ options, device: !local });
@@ -103,34 +91,28 @@ const handle = async ({
       });
     case 'projects':
       return serveProjects({ res, runsDir: options.runsDir });
+    case 'reports':
+      return serveReports({ res, options });
+    case 'followUps':
+      return serveFollowUps({ res, options });
     case 'runs':
       return sendJson({ res, status: 200, body: { runs: await readRuns() } });
     case 'log':
       return serveLog({ res, options, route });
     case 'work':
       return serveWork({ res, options, id: route.id });
-    case 'events': {
-      const closed = new AbortController();
-      req.once('close', () => closed.abort());
-      const sources = {
+    case 'events':
+      return serveEvents({
+        req,
+        res,
+        options,
+        signal,
+        session:
+          rule === 'session'
+            ? async () => session() && (await stillIn({ remote: options.remote, login }))
+            : null,
         readRuns,
-        signature: () => runsSignature(options.runsDir),
-        pollMs: options.pollMs ?? POLL_MS,
-        pingMs: options.pingMs ?? PING_MS,
-      };
-      const open = AbortSignal.any([closed.signal, signal]);
-      // A revoked device's stream ends at the next check, not when it reconnects.
-      const live =
-        rule === 'session'
-          ? sessionSignal({
-              check: session,
-              ms: sources.pollMs,
-              signal: open,
-              onEnd: () => res.end(),
-            })
-          : open;
-      return streamRuns({ res, sources, signal: live });
-    }
+      });
     case 'static':
       // The worker's script lives in /assets/, yet it serves the whole dashboard.
       if (
@@ -145,8 +127,8 @@ const handle = async ({
         csrfToken: local ? csrfToken : pageCsrf({ device: findDevice(), csrfToken }),
       });
     case 'action': {
-      const { runsDir, controlDir, logsDir, publishRun } = options;
-      const deps = createActionDeps({ runsDir, controlDir, logsDir, publishRun });
+      const { runsDir, controlDir, logsDir, publishRun, openFix } = options;
+      const deps = createActionDeps({ runsDir, controlDir, logsDir, publishRun, openFix });
       const device = local ? null : findDevice();
       const record = (entry: DeviceAction) =>
         lan !== null && recordDeviceAction({ files: lan.devices, entry });
@@ -159,11 +141,27 @@ const handle = async ({
       const readMachine = options.readMachine ?? (async () => NO_MACHINE_STATE);
       return serveProjectWrite({ req, res, route, context: { ...context, readMachine } });
     }
+    case 'pushKey':
+    case 'pushSubscribe':
+    case 'pushUnsubscribe': {
+      const device = local ? null : findDevice();
+      return servePush({
+        req,
+        res,
+        route,
+        context: { push: options.push, port, csrfToken, device, login, log },
+      });
+    }
     case 'pair':
     case 'openPairing':
     case 'devices':
     case 'revokeDevice':
-      return serveDeviceRoute({ req, res, route, context: { lan, port, csrfToken, now } });
+      return serveDeviceRoute({
+        req,
+        res,
+        route,
+        context: { lan, port, csrfToken, now, login, log },
+      });
     case 'methodNotAllowed':
       res.setHeader('Allow', 'GET');
       return sendJson({ res, status: 405, body: { error: 'Method not allowed' } });
@@ -175,6 +173,11 @@ const handle = async ({
 };
 
 export const startDashboard = async (options: DashboardOptions): Promise<Dashboard> => {
+  if (options.remote && options.lan) {
+    throw new Error(
+      '--remote and --lan can not go together: remote access listens on loopback only',
+    );
+  }
   const stopping = new AbortController();
   // Made fresh on each start, and only ever sent inside the page.
   const csrfToken = generateToken();

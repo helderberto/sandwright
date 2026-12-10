@@ -16,5 +16,5 @@ export const checkDashboard = async ({
         id: ID,
         label: LABEL,
         detail: 'page not built: sandwright dashboard shows only a placeholder',
-        fix: 'npm run dashboard:build, in the sandwright folder',
+        fix: 'pnpm dashboard:build, in the sandwright folder',
       });

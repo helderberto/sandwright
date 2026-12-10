@@ -14,6 +14,7 @@ describe('parseRunArgs', () => {
       triage: false,
       pulls: null,
       adoptAny: false,
+      fresh: false,
       ignoreBlockers: false,
       skipPreflight: false,
     });
@@ -55,6 +56,7 @@ describe('parseRunArgs', () => {
       triage: false,
       pulls: null,
       adoptAny: false,
+      fresh: false,
       ignoreBlockers: false,
       skipPreflight: false,
     });
@@ -74,6 +76,7 @@ describe('parseRunArgs', () => {
       triage: false,
       pulls: null,
       adoptAny: false,
+      fresh: false,
       ignoreBlockers: false,
       skipPreflight: false,
     });
@@ -89,18 +92,6 @@ describe('parseRunArgs', () => {
     expect(parseRunArgs({ argv: ['--budget', 'none'], cwd: '/w' }).overrides).toEqual({
       budgetMs: null,
     });
-  });
-
-  it('reads the sandbox to use', () => {
-    expect(parseRunArgs({ argv: ['--sandbox', 'bwrap'], cwd: '/w' }).overrides).toEqual({
-      sandbox: 'bwrap',
-    });
-  });
-
-  it('rejects a sandbox it does not know, listing the ones it does', () => {
-    expect(() => parseRunArgs({ argv: ['--sandbox', 'docker'], cwd: '/w' })).toThrow(
-      '--sandbox must be one of seatbelt, bwrap',
-    );
   });
 
   it('reads --no-keep-awake, which takes no value', () => {
@@ -202,10 +193,16 @@ describe('parseRunArgs', () => {
     'refuses the branch name %s',
     (name) => {
       expect(() => parseRunArgs({ argv: ['a.md', '--branch', name], cwd: '/w' })).toThrow(
-        `Invalid branch "${name}": --branch takes a branch sandwright made, under sandwright/`,
+        `Invalid branch "${name}": --branch takes a branch sandwright made, under its branch prefix`,
       );
     },
   );
+
+  it('takes a branch under any prefix, which the run command checks against the config', () => {
+    expect(parseRunArgs({ argv: ['a.md', '--branch', 'ai/a-1'], cwd: '/w' })).toMatchObject({
+      branch: 'ai/a-1',
+    });
+  });
 
   it('refuses an issue run on the default branch', () => {
     expect(() => parseRunArgs({ argv: ['--issues', '5', '--branch', 'main'], cwd: '/w' })).toThrow(

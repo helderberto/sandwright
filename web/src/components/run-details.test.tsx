@@ -17,6 +17,13 @@ describe('RunDetails', () => {
     expect(screen.getByText('12.3k in, 2.5k out')).toBeDefined();
   });
 
+  it('shows which agent ran', () => {
+    render(<RunDetails run={makeRun({ agent: 'codex' })} now={now} />);
+
+    expect(screen.getByText('Agent')).toBeDefined();
+    expect(screen.getByText('codex')).toBeDefined();
+  });
+
   it('hides usage when none is reported', () => {
     render(<RunDetails run={makeRun()} now={now} />);
 
@@ -75,5 +82,36 @@ describe('RunDetails', () => {
     render(<RunDetails run={makeRun()} now={now} />);
 
     expect(screen.queryByText('New tests fail without the change')).toBeNull();
+  });
+
+  it('shows main checked after the merge', () => {
+    const mainCheck = { passed: true, failed: null, revert: null, held: null };
+
+    render(<RunDetails run={makeRun({ mainCheck })} now={now} />);
+
+    expect(screen.getByText('checked after merge: passed')).toBeDefined();
+  });
+
+  it('shows a red merge and its revert', () => {
+    const mainCheck = {
+      passed: false,
+      failed: 'npm test',
+      revert: 'https://github.com/me/app/pull/31',
+      held: null,
+    };
+
+    render(<RunDetails run={makeRun({ mainCheck })} now={now} />);
+
+    expect(
+      screen.getByText(
+        'checked after merge: failed npm test, reverted by https://github.com/me/app/pull/31',
+      ),
+    ).toBeDefined();
+  });
+
+  it('shows no main row for a run whose main was not checked', () => {
+    render(<RunDetails run={makeRun()} now={now} />);
+
+    expect(screen.queryByText('Main')).toBeNull();
   });
 });

@@ -2,7 +2,7 @@
 
 ## Does it merge anything for me?
 
-Yes, by default, so agents never wait on you, as with Sandcastle's `merge-to-head`. Runs that finish with commits and pass your `checks` land on their own. Issue pull requests open ready and are merged, or set to auto-merge when branch protection waits for CI, and their issues close. Brief branches merge into the branch your repo has checked out. To review a batch first, pass `--no-merge`: brief runs stay on their branches, and issue runs are pushed as **draft** pull requests. `"merge": false` in a config's `defaults` makes that the default. [Check and merge](./check-and-merge.md) has the details.
+Yes, by default, so agents never wait on you. Runs that finish with commits and pass your `checks` land on their own. Issue pull requests open ready and are merged, or set to auto-merge when branch protection waits for CI, and their issues close. Brief branches merge into the branch your repo has checked out. To review a batch first, pass `--no-merge`: brief runs stay on their branches, and issue runs are pushed as **draft** pull requests. `"merge": false` in a config's `defaults` makes that the default. [Check and merge](./check-and-merge.md) has the details.
 
 ## Do failing tests stop the batch?
 
@@ -40,7 +40,7 @@ Through WSL2, with Bubblewrap installed (`sudo apt install bubblewrap`). Run `sa
 
 ## Can I run it on a server, or overnight on my laptop?
 
-Yes. On Linux, run it as a regular user, since Claude Code refuses to skip permission prompts as root. On a laptop, sandwright keeps the machine from sleeping while a batch runs, but closing the lid on battery can still sleep it, so plug it in.
+Yes: [Run sandwright on a server](./server.md) covers a headless Linux host, kept running with nobody logged in. On Linux, run it as a regular user, since Claude Code refuses to skip permission prompts as root. On a laptop, sandwright keeps the machine from sleeping while a batch runs, but closing the lid on battery can still sleep it, so plug it in.
 
 ## What happens when a run doesn't finish?
 

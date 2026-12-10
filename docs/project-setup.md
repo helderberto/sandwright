@@ -2,7 +2,7 @@
 
 A run starts from a fresh git worktree, in a sandbox that can't see your home folder. Whatever the project needs to install, build and test must reach it through `.sandwright/config.json`.
 
-These recipes come from running Sandcastle on a pnpm monorepo.
+These recipes come from running sandwright on a pnpm monorepo.
 
 Start with `sandwright init`, which creates the file and an example brief.
 
@@ -55,7 +55,41 @@ Check with `node --version` in the project before a run. With nvm, that's the ve
 
 Seatbelt shares your network, `localhost` included, so tests reach the databases and mail servers you run. Start them before the batch, for example with `docker compose up -d`.
 
-Runs share them too, with each other and with your own dev server. A test that binds a fixed port or resets a shared database clashes when two run at once. Run those tests with `--parallel 1` and your dev server stopped, or leave them to CI.
+Runs share them too, with each other and with your own dev server. A test that binds a fixed port or resets a shared database clashes when two run at once. Give each run its own with the env sandwright sets, below.
+
+### One database and port range per run
+
+Every run gets a slot, the lowest number no running run holds, counted across the machine. With `maxAgents` set, slots run from 0 to `maxAgents` - 1. A slot frees when its run ends, however it ends, and a later run may take it. The run's env, in the sandbox and in `beforeRun` and `afterRun`, holds:
+
+| Variable | Value |
+|---|---|
+| `SANDWRIGHT_RUN_ID` | the run's id |
+| `SANDWRIGHT_SLOT` | its slot, such as `2` |
+| `SANDWRIGHT_PORT_BASE` | the first of 100 ports for that slot: `20000` + 100 × slot |
+
+Ranges never overlap, so slot 0 owns 20000 to 20099 and slot 1 owns 20100 to 20199. Nothing checks that those ports are free on your machine.
+
+`beforeRun` and `afterRun` are commands run on the host, in the repo, in order. `beforeRun` runs before the agent starts. `afterRun` runs once the run ends, whether it passed, failed or was stopped, and also when `beforeRun` fails. A failing `afterRun` only prints a warning. `setup` is different: it runs inside the sandbox.
+
+Postgres, Redis and a dev server port, for slot `$SANDWRIGHT_SLOT`:
+
+```json
+{
+  "beforeRun": [
+    "createdb \"app_test_$SANDWRIGHT_SLOT\"",
+    "redis-server --port $((SANDWRIGHT_PORT_BASE + 1)) --daemonize yes --pidfile \"/tmp/redis-$SANDWRIGHT_SLOT.pid\""
+  ],
+  "afterRun": [
+    "dropdb --if-exists \"app_test_$SANDWRIGHT_SLOT\"",
+    "redis-cli -p $((SANDWRIGHT_PORT_BASE + 1)) shutdown nosave || true"
+  ],
+  "setup": [
+    "printf 'DATABASE_URL=postgres://localhost/app_test_%s\\nREDIS_URL=redis://localhost:%s\\nPORT=%s\\n' \"$SANDWRIGHT_SLOT\" \"$((SANDWRIGHT_PORT_BASE + 1))\" \"$SANDWRIGHT_PORT_BASE\" > .env"
+  ]
+}
+```
+
+The database name, the Redis port and the dev server's `PORT` all come from the slot, so two runs never touch each other's data. The `setup` line writes them into the worktree's `.env`, which your test runner reads. Reading `process.env.DATABASE_URL` or `$SANDWRIGHT_PORT_BASE` directly works the same way. Seatbelt shares your network, so these services run on your machine. A run also needs its schema: run your migrations in `setup`, against `DATABASE_URL`.
 
 ## Tests that need host access
 
@@ -69,7 +103,7 @@ it.skipIf(process.env.SANDWRIGHT_SANDBOX === '1')('reads the process table', () 
 
 ## Temp folders on macOS
 
-Nothing to set. macOS caps socket paths at 104 characters, and Seatbelt's default temp folder pushes tools like tsx past it, so sandwright puts each sandbox's temp folder under `/private/tmp`.
+Nothing to set. macOS caps socket paths at 104 characters, so sandwright gives each sandbox a short private temp folder.
 
 ## GitHub issues
 
@@ -96,4 +130,4 @@ The built-in prompt tells the agent to follow the repo's own `AGENTS.md` or `CLA
 
 ---
 
-Previous: [Configuration](./configuration.md) · Next: [Use sandwright with Sandcastle](./with-sandcastle.md)
+Previous: [Configuration](./configuration.md) · Next: [Moving from Sandcastle](./with-sandcastle.md)

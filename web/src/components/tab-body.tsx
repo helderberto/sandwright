@@ -2,11 +2,12 @@ import { ListChecksIcon } from 'lucide-react';
 import { Suspense, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
-import type { ActOnRuns, ResolveRuns } from '@/lib/run-actions';
+import type { ActOnRun, ActOnRuns, ResolveRuns } from '@/lib/run-actions';
 import type { RunTab } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 import { CauseGroups } from './cause-groups';
+import { FollowUpsPanel } from './follow-ups-panel';
 import { LazyReviewsPanel } from './lazy-screens';
 import { ListSkeleton } from './states';
 
@@ -19,6 +20,7 @@ export const TabBody = ({
   onResolve,
   onBulk,
   onTriage,
+  onAct,
   children,
 }: {
   readonly tab: RunTab;
@@ -29,6 +31,8 @@ export const TabBody = ({
   readonly onResolve: ResolveRuns | null;
   readonly onBulk: ActOnRuns | null;
   readonly onTriage: () => void;
+  // Reports a follow-up's check failed. Null where the page can't write.
+  readonly onAct: ActOnRun | null;
   // The run list.
   readonly children: ReactNode;
 }) => {
@@ -49,6 +53,7 @@ export const TabBody = ({
           </Button>
         </div>
       ) : null}
+      {tab === 'attention' ? <FollowUpsPanel onAct={onAct} /> : null}
       {tab === 'attention' ? (
         <CauseGroups runs={runs} onOpen={onOpen} onResolve={onResolve} onBulk={onBulk} />
       ) : null}

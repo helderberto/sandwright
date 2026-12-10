@@ -1,9 +1,10 @@
 import { join } from 'node:path';
 
-// Where Sandcastle puts each run's worktree, relative to the repo.
-export const WORKTREES_DIR = join('.sandcastle', 'worktrees');
+// Where each run's worktree sits, relative to the repo.
+export const WORKTREES_DIR = join('.sandwright', 'worktrees');
 
-export const BRANCH_PREFIX = 'sandwright/';
+// Where runs before the rename put theirs. Those stay there until clean removes them.
+export const LEGACY_WORKTREES_DIR = join('.sandcastle', 'worktrees');
 
 // The default branch, tried in order after origin/HEAD.
 export const FALLBACK_DEFAULT_BRANCHES = ['main', 'master'] as const;

@@ -1,8 +1,10 @@
+import { DEFAULT_SETTINGS } from '#/shared';
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHostGit } from '#/exec';
-import { it } from '#/test-support';
+import { gitEnv, it } from '#/test-support';
 import { planJobs } from './plan-jobs.ts';
 
 const AUTHOR = {
@@ -17,6 +19,7 @@ const plan = {
   repo: '/w/repo',
   briefs: [],
   maxIterations: 4,
+  agent: 'claude-code',
   model: 'claude-opus-5-5',
   budgetMs: null,
   parallel: 1,
@@ -24,11 +27,15 @@ const plan = {
   review: false,
   reviewModel: null,
   failFirst: null,
+  labels: DEFAULT_LABEL_NAMES,
+  settings: DEFAULT_SETTINGS,
   setup: [],
+  beforeRun: [],
+  afterRun: [],
   checks: [],
   copyToWorktree: [],
   env: {},
-  sandbox: 'seatbelt',
+  sandbox: 'sandwright',
 } as const;
 const paths = {
   skillsDir: null,
@@ -38,7 +45,7 @@ const paths = {
 };
 
 const git = (cwd: string, args: readonly string[]) =>
-  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: { ...process.env, ...AUTHOR } });
+  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: gitEnv(AUTHOR) });
 
 const commitFile = ({ repo, file, text }: { repo: string; file: string; text: string }) => {
   writeFileSync(join(repo, file), text);

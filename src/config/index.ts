@@ -1,10 +1,12 @@
 export {
   BRIEFS_DIR,
+  DASHBOARD_THEMES,
   PROJECT_DIR,
   PROJECT_ENV_FILE,
   PROJECT_FILE,
   PROJECT_GITIGNORE,
 } from './constants.ts';
+export { capLimits } from './cap-limits.ts';
 export { checkCopyPaths } from './check-copy-paths.ts';
 export { expandHome } from './expand-home.ts';
 export { findBriefs } from './find-briefs.ts';
@@ -12,12 +14,20 @@ export { loadConfig, loadMachineConfig, loadProjectConfig } from './load-config.
 export { parseMachineConfig } from './parse-config.ts';
 export { readEnvFile } from './read-env-file.ts';
 export { resolveBudget } from './resolve-budget.ts';
+export { resolveCheckLimits } from './resolve-check-limits.ts';
+export type { CheckLimits } from './resolve-check-limits.ts';
+export { describeSettings, findSetting } from './describe-settings.ts';
+export type { SettingRow } from './describe-settings.ts';
+export { settingsTable, withSettingsTable } from './settings-table.ts';
+export { resolveSettings } from './resolve-settings.ts';
+export { CONFIG_SCOPE, setConfigValue } from './set-config-file.ts';
 export { resolvePlan } from './resolve-plan.ts';
-export { sandboxFor } from './sandbox-for.ts';
 export type {
+  DashboardConfig,
   LoadedConfig,
   MachineConfig,
   ProjectConfig,
+  ReportConfig,
   TriageConfig,
   WatchedProject,
 } from './types.ts';

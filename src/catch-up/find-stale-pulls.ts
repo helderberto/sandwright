@@ -1,6 +1,7 @@
 import type { Exec } from '#/exec';
 import { fetchFailedCheckNames, fetchOpenPulls, type OpenPull } from '#/issues';
 import { compareWithBase, fetchDefault } from '#/merge';
+import { prefixesOf, type RunRecord } from '#/shared';
 import type { StalePull } from './types.ts';
 
 const reasonOf = ({
@@ -43,11 +44,20 @@ const check = async ({
 export const findStalePulls = async ({
   gh,
   git,
+  current,
+  records,
 }: {
   gh: Exec;
   git: Exec;
+  // branchPrefix now, and the run records that name the prefixes earlier runs used.
+  current: string;
+  records: () => Promise<readonly Pick<RunRecord, 'branchPrefix'>[]>;
 }): Promise<readonly StalePull[]> => {
-  const pulls = await fetchOpenPulls({ gh, adoptAny: false });
+  const pulls = await fetchOpenPulls({
+    gh,
+    adoptAny: false,
+    prefixes: prefixesOf({ current, records: await records() }),
+  });
   if (pulls.length === 0) {
     return [];
   }

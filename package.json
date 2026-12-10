@@ -7,7 +7,6 @@
     "coding-agents",
     "claude-code",
     "sandbox",
-    "sandcastle",
     "bubblewrap",
     "seatbelt",
     "git-worktree",
@@ -28,13 +27,15 @@
     "url": "https://github.com/helderberto"
   },
   "type": "module",
+  "packageManager": "pnpm@12.25.1",
   "prettier": "@helderberto/prettier-config",
   "scripts": {
     "start": "node src/cli.ts",
-    "test": "vitest run",
+    "test": "vitest run --project unit --project integration --project web --project web-dom",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.release.json && tsc --noEmit -p web/tsconfig.json",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
+    "test:escape": "vitest run --project escape",
     "lint": "eslint .",
     "release:cut": "node scripts/release/main.ts",
     "lint:staged": "eslint --no-warn-ignored",
@@ -45,14 +46,20 @@
     "test:web": "vitest run --project web --project web-dom",
     "dashboard:dev": "vite web",
     "dashboard:build": "vite build web && node scripts/precache-list/main.ts && node scripts/chunk-budget/main.ts",
-    "docs:screenshots": "playwright install chromium && npm run dashboard:build && node scripts/screenshots/main.ts"
+    "site:dev": "pnpm --filter sandwright-site dev",
+    "site:build": "pnpm --filter sandwright-site build",
+    "site:check": "pnpm --filter sandwright-site typecheck && pnpm --filter sandwright-site lint && pnpm --filter sandwright-site format:check && pnpm --filter sandwright-site test",
+    "brand:assets": "playwright install chromium && node scripts/brand/main.ts",
+    "docs:settings": "node scripts/settings-docs/main.ts",
+    "docs:screenshots": "playwright install chromium && pnpm dashboard:build && node scripts/screenshots/main.ts"
   },
   "engines": {
     "node": ">=24.14"
   },
   "devDependencies": {
-    "@fontsource-variable/archivo": "5.3.0",
-    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource-variable/bricolage-grotesque": "5.3.1",
+    "@fontsource-variable/hanken-grotesk": "5.3.1",
+    "@fontsource/fragment-mono": "5.3.1",
     "@helderberto/eslint-config": "0.1.0",
     "@helderberto/lefthook-config": "0.1.0",
     "@helderberto/prettier-config": "0.1.0",
@@ -89,7 +96,6 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@ai-hero/sandcastle": "0.18.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "ink": "8.0.0",
     "react": "19.3.1",

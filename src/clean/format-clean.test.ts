@@ -55,14 +55,14 @@ const FULL: CleanPlan = {
 describe('formatClean', () => {
   it('says so when there is nothing to clean', () => {
     expect(formatClean({ plan: EMPTY, applied: false, errors: [] })).toBe(
-      ['No worktrees in .sandcastle/worktrees/.', '', 'Nothing to clean.'].join('\n'),
+      ['No worktrees in .sandwright/worktrees/.', '', 'Nothing to clean.'].join('\n'),
     );
   });
 
   it('lists the plan, item by item, and changes nothing without --yes', () => {
     expect(formatClean({ plan: FULL, applied: false, errors: [] })).toBe(
       [
-        'Worktrees in .sandcastle/worktrees/:',
+        'Worktrees in .sandwright/worktrees/:',
         '  sandwright-a     would remove',
         '  sandwright-b     would remove, with its uncommitted changes (1 file)',
         '  sandwright-gone  would prune: its folder is gone',
@@ -71,7 +71,7 @@ describe('formatClean', () => {
         '  sandwright-e     kept: locked, git worktree unlock it first',
         "  stray            kept: not a git worktree, delete the folder yourself if it's yours to delete",
         '',
-        'sandwright/ branches, against origin/main:',
+        'sandwright branches, against origin/main:',
         '  sandwright/a  would delete',
         '  sandwright/b  would delete',
         '  sandwright/f  kept: not merged (3 commits ahead)',
@@ -126,6 +126,6 @@ describe('formatClean', () => {
   it('says when there are no sandwright branches', () => {
     const plan: CleanPlan = { ...EMPTY, branches: { defaultBranch: 'main', delete: [], kept: [] } };
 
-    expect(formatClean({ plan, applied: false, errors: [] })).toContain('No sandwright/ branches.');
+    expect(formatClean({ plan, applied: false, errors: [] })).toContain('No sandwright branches.');
   });
 });

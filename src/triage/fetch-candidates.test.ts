@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import { COMMENT_MARKER } from './constants.ts';
 import { fetchCandidates } from './fetch-candidates.ts';
 
@@ -22,13 +23,16 @@ describe('fetchCandidates', () => {
         raw({ number: 5, comments: [{ body: `${COMMENT_MARKER}\nMissing: criteria` }] }),
         raw({
           number: 4,
-          comments: [{ body: `${COMMENT_MARKER}\nMissing: criteria` }, { body: 'Added them' }],
+          comments: [
+            { body: `${COMMENT_MARKER}\nMissing: criteria`, author: { login: 'bot' } },
+            { body: 'Added them', author: { login: 'owner' } },
+          ],
         }),
         raw({ number: 3, labels: [{ name: 'bug' }] }),
       ]),
     );
 
-    const issues = await fetchCandidates(gh);
+    const issues = await fetchCandidates({ gh, labels: DEFAULT_LABEL_NAMES });
 
     expect(issues.map(({ number }) => number)).toEqual([3, 4, 9]);
     expect(issues[0]).toEqual({
@@ -36,7 +40,9 @@ describe('fetchCandidates', () => {
       title: 'Sort the table',
       body: 'Body',
       author: 'owner',
+      answers: [],
     });
+    expect(issues[1]?.answers).toEqual([{ author: 'owner', body: 'Added them' }]);
     expect(gh).toHaveBeenCalledWith([
       'issue',
       'list',

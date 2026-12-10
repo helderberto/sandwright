@@ -1,15 +1,29 @@
-import type { RUN_ORIGIN, RUN_PHASE, RUN_STATUS, SANDBOX } from './constants.ts';
-import type { Review, ReviewFinding, RunReview } from './review-types.ts';
+import type { LabelNames } from '#/labels';
+import type {
+  AgentName,
+  RUN_FILE_VERSION,
+  RUN_ORIGIN,
+  RUN_PHASE,
+  RUN_STATUS,
+  SANDBOX,
+} from './constants.ts';
+import type { ReviewFinding, RunReview } from './review-types.ts';
 import type { RunBudget } from './cause-types.ts';
 import type { RunWait } from './wait-types.ts';
+import type { Settings } from './settings.ts';
 import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 import type { ContextLimit, RunPass } from './pass-types.ts';
+import type { Decision } from './disagreement.ts';
 import type { Earlier, RunHandoff, RunNote } from './handoff-types.ts';
 import type { RunDiff } from './diff-types.ts';
+import type { PullRef } from './pull-types.ts';
+import type { RunRevert } from './revert-types.ts';
+import type { RunMainCheck } from './main-check-types.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
 export interface RunDefaults {
+  readonly agent: AgentName;
   readonly parallel: number;
   readonly budgetMs: number | null;
   readonly sandbox: SandboxKind;
@@ -20,47 +34,34 @@ export interface RunDefaults {
   readonly merge: boolean;
   // A reviewer agent reads each run that passes its checks, before it lands.
   readonly review: boolean;
+  // The reviewer's agent. Absent means the run's own agent.
+  readonly reviewAgent?: AgentName;
   // The reviewer's model. Null means the run's own model.
   readonly reviewModel: string | null;
   // A pass whose context grows past this hands off to a fresh agent. Absent means off.
   readonly contextLimit?: ContextLimit;
-}
-
-export interface CliArgs {
-  readonly briefs: readonly string[];
-  readonly repo: string;
-  readonly overrides: Partial<RunDefaults>;
-  readonly issues: readonly number[] | null;
-  // False with --no-keep-awake, null when the flag isn't given.
-  readonly keepAwake: false | null;
-  // An existing branch to work on instead of a new one, for a single task.
-  readonly branch: string | null;
-  // Keep checking GitHub for ready issues until the budget runs out or the watch is stopped.
-  readonly watch: boolean;
-  // Null when the flag isn't given.
-  readonly pollMs: number | null;
-  readonly dailyBudgetMs: number | null;
-  // With --triage, a triage pass labels issues before the ready ones are read.
-  readonly triage: boolean;
-  // Open pull requests to adopt, with --pr.
-  readonly pulls: readonly number[] | null;
-  // Adopt an open pull request from any branch, not only sandwright/ ones.
-  readonly adoptAny: boolean;
-  // Run issues named with --issues even when a blocker is still open.
-  readonly ignoreBlockers: boolean;
-  // Start the batch without first running its checks on the base branch.
-  readonly skipPreflight: boolean;
+  // The sandwright sandbox's cap on each command: percent of one core, such as 200 for two cores.
+  // Linux enforces it in a cgroup scope; macOS only lowers priority. Absent means none.
+  readonly cpuQuota?: number;
+  // The same sandbox's memory cap in megabytes. Linux only. Absent means none.
+  readonly memoryMb?: number;
 }
 
 export interface RunPlan extends RunDefaults {
   readonly briefs: readonly string[];
   readonly repo: string;
   readonly setup: readonly string[];
+  readonly beforeRun: readonly string[];
+  readonly afterRun: readonly string[];
   readonly checks: readonly string[];
   readonly copyToWorktree: readonly string[];
   readonly env: Readonly<Record<string, string>>;
   // Null when the project turns the step off, or has no command to run its tests.
   readonly failFirst: FailFirst | null;
+  // The name each label role has in the repo.
+  readonly labels: LabelNames;
+  // Branch prefix, pull request and merge style, and extra labels.
+  readonly settings: Settings;
 }
 
 export interface IssueRef {
@@ -73,68 +74,58 @@ export interface IssueRef {
   readonly refactor?: boolean;
 }
 
-// An open pull request a run works on, pushing to its branch instead of opening a new one.
-export interface PullRef {
-  readonly number: number;
-  readonly url: string;
-  readonly branch: string;
-}
-
 export interface Job {
   readonly name: string;
   readonly repo: string;
   readonly brief: string;
   readonly branch: string;
+  readonly agent: AgentName;
   readonly model: string;
   readonly maxIterations: number;
   readonly logPath: string;
   readonly skillsDir: string | null;
   readonly claudeHome: string;
+  // The host home that holds the agent's login files. Absent: no login to stage or write back.
+  readonly loginHome?: string;
   readonly toolchainMounts: readonly string[];
   readonly setup: readonly string[];
+  // Run on the host, before the agent starts and after the run ends, however it ends.
+  readonly beforeRun?: readonly string[];
+  readonly afterRun?: readonly string[];
   // Run in the sandbox each time the agent says it's done; a failure starts its next pass.
   readonly checks: readonly string[];
   readonly copyToWorktree: readonly string[];
   readonly env: Readonly<Record<string, string>>;
   readonly sandbox: SandboxKind;
+  // What the agent reaches in sandwright's own sandbox. Absent counts as enforce with no extra hosts.
+  readonly network?: Settings['network'];
   readonly promptArgs: Readonly<Record<string, string>>;
+  // What branchPrefix was when the run was planned. Absent counts as the default.
+  readonly branchPrefix?: string;
   readonly issue: IssueRef | null;
   // The open pull request it adopted, whose branch it works on, or null for a fresh branch.
   readonly pull: PullRef | null;
   readonly review: boolean;
+  // Absent in jobs planned before the setting: the run's own agent.
+  readonly reviewAgent?: AgentName;
   readonly reviewModel: string;
   // A continued run's last findings, for its first pass to fix. Absent or empty for any other run.
   readonly findings?: readonly ReviewFinding[];
   readonly failFirst: FailFirst | null;
   readonly contextLimit?: ContextLimit;
+  readonly cpuQuota?: number;
+  readonly memoryMb?: number;
   // What the run or attempt before this one left. Absent for a task's first run.
   readonly earlier?: Earlier;
   // The note a continue gave, for this run's first pass. Absent without one.
   readonly note?: RunNote;
+  // The person's answer to a review that didn't converge, for this run's first pass and its reviewer.
+  readonly decision?: Decision;
 }
 
 export interface Usage {
   readonly inputTokens: number;
   readonly outputTokens: number;
-}
-
-export interface Outcome {
-  readonly commits: number;
-  // Tokens the agent reported over its passes, when it reports any.
-  readonly usage?: Usage;
-  readonly completed: boolean;
-  // The check still failing when an agent that said it was done ran out of passes.
-  readonly failedCheck?: string;
-  // Each review round, in order, when the run was reviewed.
-  readonly reviews?: readonly Review[];
-  // The reviewer still asked for changes when its rounds or the passes ran out.
-  readonly reviewNotPassed?: boolean;
-  // A change to a guarded path the reviewer approved, for a person to apply. Holds the run unpublished.
-  readonly proposal?: string;
-  // The fail-first step's last result. Absent when the step was skipped.
-  readonly failFirst?: FailFirstResult;
-  // What the agent said it needs to finish, when it stopped as blocked. Agent text: untrusted.
-  readonly blocked?: string;
 }
 
 // The agent vendor's plan limit stopped a pass. resetAt is null when the agent gave no time.
@@ -149,6 +140,7 @@ export interface ToolchainAccess {
 
 export interface SetupPaths {
   readonly skillsDir: string | null;
+  readonly home?: string;
   readonly claudeHome: string;
   readonly logsDir: string;
   readonly toolchain: ToolchainAccess;
@@ -198,12 +190,23 @@ export interface RunPhaseEntry {
 
 // The dashboard reads these from disk. Its UI mirrors the fields, so rename none of them.
 export interface RunRecord {
+  // The run file's format. A reader skips a version it doesn't know.
+  readonly version: typeof RUN_FILE_VERSION;
   readonly id: string;
+  // The agent's session as of the last pass's end. Null before the first pass ends.
+  readonly sessionId: string | null;
+  // Where the run's branch is checked out, and where its session resumes.
+  readonly worktree: string;
+  // When sandwright last wrote the file.
+  readonly updatedAt: string;
   readonly batchId: string;
   readonly name: string;
   readonly repo: string;
   readonly branch: string;
+  // The branchPrefix the run was made under. Absent in records from before the setting: the default.
+  readonly branchPrefix?: string;
   readonly brief: string;
+  readonly agent: AgentName | null;
   readonly model: string;
   readonly sandbox: SandboxKind;
   readonly maxIterations: number;
@@ -247,11 +250,22 @@ export interface RunRecord {
   readonly waitingFor: RunWait | null;
   // Each review round, in order. Empty before the first, and in records written before reviews.
   readonly reviews: readonly RunReview[];
+  // The reviewer's agent. Null when the run has no reviewer, and in records written before it.
+  readonly reviewAgent: AgentName | null;
   // The reviewer's model. Null when the run has no reviewer, and in records written before it.
   readonly reviewModel: string | null;
   // A change to a guarded path the reviewer approved, for a person to apply. Agent text: untrusted.
   // Null without one, and in records written before proposals were.
   readonly proposal: string | null;
+  // Criteria only a person can check. The run is done; a follow-up issue holds them.
+  // Agent text: untrusted. Empty without any, and in records written before.
+  readonly needsYou: readonly string[];
+  // Hosts the agent's network lock refused, each one a suggestion for network.allow.
+  // Agent-chosen text: untrusted. Empty without any, and in records written before.
+  readonly blockedHosts: readonly string[];
+  // What checking main found after this run's pull request merged. Null when it wasn't checked,
+  // and in records written before.
+  readonly mainCheck: RunMainCheck | null;
   // The fail-first step's last result. Null when it was skipped, and in records written before it.
   readonly failFirst: FailFirstResult | null;
   // The latest handoff note, and the check that failed the latest pass. Agent text: untrusted.
@@ -263,26 +277,6 @@ export interface RunRecord {
   // What the branch changed against its base, as of the latest pass's end.
   // Null before the first pass ends, when git can't tell, and in records written before.
   readonly diff: RunDiff | null;
-}
-
-// One earlier try at a run's task.
-export interface EarlierTry {
-  readonly id: string;
-  readonly status: RunStatus;
-  readonly queuedAt: string;
-}
-
-// What replaced a run: a later run of its task that is done, or its closed issue.
-export interface Supersession {
-  readonly runId: string | null;
-  readonly url: string | null;
-}
-
-// Where a run stands among the runs of its task: the same issue, or the same brief, in a repo.
-export interface RunTriage {
-  // Only a task's latest run can need attention, and only until something supersedes it.
-  readonly attention: boolean;
-  // Newest first.
-  readonly earlier: readonly EarlierTry[];
-  readonly supersededBy: Supersession | null;
+  // Set when keeping main green reverted this run's merge. Null otherwise, and in older records.
+  readonly revert: RunRevert | null;
 }

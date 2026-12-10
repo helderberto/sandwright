@@ -1,4 +1,4 @@
-import { GitPullRequestIcon } from 'lucide-react';
+import { ExpandIcon } from 'lucide-react';
 import { Suspense } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -9,11 +9,13 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
+import { followLink, runPagePath } from '@/hooks/use-page';
 import type { ActOnRun, ResolveRuns } from '@/lib/run-actions';
 import { repoName, runTitle } from '#/run-view';
 import { sentNotes } from '@/lib/sent-notes';
 import type { RunRecord } from '@/lib/types';
 
+import { Icon } from './icon';
 import { LazyRunBody } from './lazy-screens';
 import { ResolvedBadge } from './resolved-badge';
 import { RunSubject } from './run-links';
@@ -61,6 +63,12 @@ export const RunSheet = ({
             <StatusBadge status={run.status} />
             <ResolvedBadge run={run} />
             <SupersededBadge run={run} />
+            <Button asChild variant="outline" size="sm" className="h-6 rounded-full px-2.5 text-xs">
+              <a href={runPagePath(run.id)} onClick={followLink}>
+                <ExpandIcon className="size-3.5" aria-hidden="true" />
+                Open run page
+              </a>
+            </Button>
             {run.prUrl === null ? null : (
               <Button
                 asChild
@@ -69,7 +77,7 @@ export const RunSheet = ({
                 className="h-6 rounded-full px-2.5 text-xs"
               >
                 <a href={run.prUrl} target="_blank" rel="noreferrer">
-                  <GitPullRequestIcon className="size-3.5" aria-hidden="true" />
+                  <Icon name="pull-request" size={14} />
                   Pull request
                 </a>
               </Button>

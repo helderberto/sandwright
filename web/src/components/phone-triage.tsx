@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 
 import { explainError } from '#/shared';
 
@@ -12,10 +12,9 @@ import { repoName, runTitle } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
+import { DecisionButtons } from './decision-buttons';
+import { NoteBox } from './note-box';
 import { StatusBadge } from './status-badge';
-
-// sandwright continue takes no longer note.
-const NOTE_CAP = 2000;
 
 type Step = 'continue' | 'retry' | 'resolve';
 
@@ -27,47 +26,10 @@ const HELD: Readonly<Record<Step, string>> = {
 
 export type HoldStep = (request: QuickRequest, text: string) => void;
 
-// Focused as the tap that opened it commits, so the keyboard opens and dictation is one tap away.
-const focusOnMount = (element: HTMLTextAreaElement | null) => {
-  element?.focus();
-};
-
 const reasonOf = (run: RunRecord) =>
   run.error === null
     ? null
     : explainError({ error: run.error, budget: run.batch?.budget, prUrl: run.prUrl }).title;
-
-const NoteBox = ({
-  note,
-  onNote,
-}: {
-  readonly note: string;
-  readonly onNote: (note: string) => void;
-}) => {
-  const id = useId();
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm text-muted-foreground">
-        Note for the next pass
-      </label>
-      <textarea
-        ref={focusOnMount}
-        id={id}
-        value={note}
-        maxLength={NOTE_CAP}
-        rows={3}
-        enterKeyHint="send"
-        className={cn(
-          TAP,
-          'w-full rounded-lg border border-input bg-surface px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25',
-        )}
-        onChange={(event) => {
-          onNote(event.target.value);
-        }}
-      />
-    </div>
-  );
-};
 
 const TriageCard = ({
   run,
@@ -86,8 +48,8 @@ const TriageCard = ({
   const step = canAct ? quickActions(run).primary : null;
   const resolve = canAct && run.allowedActions.includes('resolve');
   const title = runTitle(run);
-  const send = (action: Step) => {
-    const text = note?.trim() ?? '';
+  const send = (action: Step, answer?: string) => {
+    const text = answer ?? note?.trim() ?? '';
     const request = {
       action,
       id: run.id,
@@ -128,6 +90,16 @@ const TriageCard = ({
           </p>
         )}
       </article>
+      <DecisionButtons
+        run={run}
+        onChoose={
+          canAct
+            ? (answer) => {
+                send('continue', answer);
+              }
+            : null
+        }
+      />
       {note === null ? null : <NoteBox note={note} onNote={setNote} />}
       <div className="mt-auto flex flex-col gap-2">
         <div className="grid grid-cols-3 gap-2">

@@ -11,6 +11,21 @@ vi.mock('@/hooks/use-runs');
 
 const RUN = makeRun({ id: 'r1', name: 'theme.md' });
 
+// Vite transforms each lazy chunk on first import. Under load that outlasts findBy's 1s,
+// so load them once here, in a hook with a longer limit. The skeleton still shows first.
+beforeAll(async () => {
+  await Promise.all([
+    import('@/components/header'),
+    import('@/runs-page'),
+    import('@/phone-page'),
+    import('@/components/settings-view'),
+    import('@/components/pair-device'),
+    import('@/components/run-page'),
+    import('@/components/reviews-panel'),
+    import('@/components/run-body'),
+  ]);
+}, 30_000);
+
 // happy-dom has no scrollTo, which the drawer's log calls to follow its end.
 beforeAll(() => {
   Object.defineProperty(HTMLElement.prototype, 'scrollTo', { value: vi.fn(), configurable: true });
@@ -71,6 +86,7 @@ describe('screens loaded on demand', () => {
           onResolve={null}
           onBulk={null}
           onTriage={vi.fn()}
+          onAct={null}
         >
           {null}
         </TabBody>,

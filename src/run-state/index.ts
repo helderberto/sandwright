@@ -5,7 +5,8 @@ export { pendingNote } from './pending-note.ts';
 export { isReviewNotPassed, notPassedFindings } from './review-not-passed.ts';
 export { runOrigin } from './run-origin.ts';
 export { notStartedRecord } from './not-started-record.ts';
-export { publishedRecord, queuedRecord, runId, withLiveness } from './run-record.ts';
+export { publishedRecord } from './published-record.ts';
+export { queuedRecord, runId, withLiveness } from './run-record.ts';
 export {
   pruneRunRecords,
   readRunRecord,
@@ -14,6 +15,7 @@ export {
   runsSignature,
   writeRunRecord,
 } from './run-store.ts';
+export { revertedRecord } from './reverted-record.ts';
 export { createSaveRecord } from './save-record.ts';
 export { batchRunIdsSync, stopRecordsSync } from './stop-records-sync.ts';
 export { trackRun } from './track-run.ts';

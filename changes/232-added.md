@@ -1,0 +1,1 @@
+Run sandwright on a headless Linux server: `sandwright service install` enables lingering so the watch and dashboard keep running with nobody logged in, `sandwright doctor` checks lingering and the service there, the keep-awake inhibitor is skipped, and a new server guide covers the setup.

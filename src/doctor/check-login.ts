@@ -1,5 +1,7 @@
+import { join } from 'node:path';
 import { PROJECT_ENV_FILE } from '#/config';
-import { LOGIN_KEYS, SHARED_MODE_BITS } from './constants.ts';
+import type { Agent, LoginFile } from '#/agents';
+import { LOGIN_STALE_DAYS, SHARED_MODE_BITS } from './constants.ts';
 import { displayPath } from './display-path.ts';
 import { fail, ok, warn } from './result.ts';
 import type { CheckResult, DoctorDeps, EnvSource } from './types.ts';
@@ -13,12 +15,14 @@ interface Source {
   readonly env: EnvSource;
 }
 
-interface LoginInput extends Pick<DoctorDeps, 'readEnvFile' | 'fileMode'> {
+interface LoginInput extends Pick<DoctorDeps, 'readEnvFile' | 'fileMode' | 'readText'> {
+  readonly agent: Agent;
   // The project's .sandwright/.env, or null outside a repo.
   readonly projectEnvFile: string | null;
   readonly machineEnvFile: string;
   readonly hostEnv: EnvSource;
   readonly home: string;
+  readonly now: Date;
 }
 
 const sourcesOf = (input: LoginInput): readonly Source[] => [
@@ -57,19 +61,74 @@ const sharedFiles = async ({
 
 const octal = (mode: number | null) => ((mode ?? 0) & 0o777).toString(8);
 
+const loginFileSources = async (input: LoginInput) => {
+  const found = await Promise.all(
+    input.agent.loginFiles.map(async (file) => {
+      const path = join(input.home, file.path);
+      return (await input.fileMode(path)) === null
+        ? []
+        : [`${file.name} from ${displayPath({ path, home: input.home })}`];
+    }),
+  );
+  return found.flat();
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Plan logins rotate their token on use, and the file has no expiry of its own to read.
+// One nobody refreshed for a month has probably lost its token.
+const fileProblem = async ({ input, file }: { input: LoginInput; file: LoginFile }) => {
+  const path = join(input.home, file.path);
+  if (file.refreshedAt === undefined || (await input.fileMode(path)) === null) {
+    return [];
+  }
+  const content = await input.readText(path);
+  const stamp = content === null ? null : file.refreshedAt(content);
+  const from = `${file.name} from ${displayPath({ path, home: input.home })}`;
+  if (stamp === null) {
+    return [`${from}, but it holds no usable login`];
+  }
+  const days = Math.floor((input.now.getTime() - stamp.getTime()) / DAY_MS);
+  return days > LOGIN_STALE_DAYS
+    ? [`${from}, but it was last refreshed ${days} days ago and has probably expired`]
+    : [];
+};
+
+const fileProblems = async (input: LoginInput) =>
+  (await Promise.all(input.agent.loginFiles.map((file) => fileProblem({ input, file })))).flat();
+
+const missingFiles = (input: LoginInput) =>
+  input.agent.loginFiles.map(
+    ({ name, path }) =>
+      `, and no ${name} at ${displayPath({ path: join(input.home, path), home: input.home })}`,
+  );
+
 // Same precedence as a run, key by key: project file, machine file, shell. Never the value.
 export const checkLogin = async (input: LoginInput): Promise<CheckResult> => {
   const sources = sourcesOf(input);
-  const found = LOGIN_KEYS.flatMap((key) => {
-    const source = sources.find(({ env }) => Boolean(env[key]));
-    return source === undefined ? [] : [`${key} from ${source.name}`];
-  });
+  const found = [
+    ...(await loginFileSources(input)),
+    ...input.agent.loginKeys.flatMap((key) => {
+      const source = sources.find(({ env }) => Boolean(env[key]));
+      return source === undefined ? [] : [`${key} from ${source.name}`];
+    }),
+  ];
   if (found.length === 0) {
     return fail({
       id: ID,
       label: LABEL,
-      detail: `no ${LOGIN_KEYS.join(' or ')} in ${sources.map(({ name }) => name).join(', ')}`,
-      fix: `run claude setup-token, put CLAUDE_CODE_OAUTH_TOKEN=<token> in ${displayPath({ path: input.machineEnvFile, home: input.home })}, then chmod 600 it`,
+      detail: `no ${input.agent.loginKeys.join(' or ')} in ${sources.map(({ name }) => name).join(', ')}${missingFiles(input).join('')}`,
+      fix: input.agent.loginFix(displayPath({ path: input.machineEnvFile, home: input.home })),
+    });
+  }
+  const keyed = input.agent.loginKeys.some((key) => sources.some(({ env }) => Boolean(env[key])));
+  const problems = keyed ? [] : await fileProblems(input);
+  if (problems.length > 0) {
+    return warn({
+      id: ID,
+      label: LABEL,
+      detail: problems.join(', '),
+      fix: input.agent.loginFix(displayPath({ path: input.machineEnvFile, home: input.home })),
     });
   }
   const detail = found.join(', ');

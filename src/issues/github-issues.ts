@@ -1,16 +1,6 @@
-import {
-  AREA_PREFIX,
-  BLOCKED_LABEL,
-  ISSUE_FIELDS,
-  LIST_LIMIT,
-  PRIORITY,
-  PRIORITY_LABELS,
-  PRIORITY_RANK,
-  READY_LABEL,
-  REFACTOR_LABEL,
-  SPEC_FIELDS,
-} from './constants.ts';
+import { ISSUE_FIELDS, LIST_LIMIT, PRIORITY, PRIORITY_RANK, SPEC_FIELDS } from './constants.ts';
 import type { Exec } from '#/exec';
+import type { LabelNames } from '#/labels';
 import type { Issue, OpenBlockers, Priority, QueuedIssue, ReadyQueue, Spec } from './types.ts';
 
 interface RawIssue {
@@ -29,26 +19,26 @@ interface RawSpec extends Omit<Spec, 'comments'> {
   readonly comments: readonly { readonly body: string }[];
 }
 
-const toIssue = (raw: RawIssue): Issue => ({
+const toIssue = ({ raw, labels }: { raw: RawIssue; labels: LabelNames }): Issue => ({
   number: raw.number,
   title: raw.title,
   body: raw.body,
   url: raw.url,
   parent: raw.parent?.number ?? null,
   areas: raw.labels.flatMap(({ name }) =>
-    name.startsWith(AREA_PREFIX) ? [name.slice(AREA_PREFIX.length)] : [],
+    name.startsWith(labels.area) ? [name.slice(labels.area.length)] : [],
   ),
-  ...(raw.labels.some(({ name }) => name === REFACTOR_LABEL) ? { refactor: true } : {}),
+  ...(raw.labels.some(({ name }) => name === labels.refactor) ? { refactor: true } : {}),
 });
 
 const hasLabel = ({ raw, label }: { raw: RawIssue; label: string }) =>
   raw.labels.some(({ name }) => name === label);
 
-const priorityOf = (raw: RawIssue): Priority => {
-  if (hasLabel({ raw, label: PRIORITY_LABELS.high })) {
+const priorityOf = ({ raw, labels }: { raw: RawIssue; labels: LabelNames }): Priority => {
+  if (hasLabel({ raw, label: labels.priorityHigh })) {
     return PRIORITY.high;
   }
-  return hasLabel({ raw, label: PRIORITY_LABELS.low }) ? PRIORITY.low : PRIORITY.normal;
+  return hasLabel({ raw, label: labels.priorityLow }) ? PRIORITY.low : PRIORITY.normal;
 };
 
 const openBlockers = (raw: RawIssue) =>
@@ -56,9 +46,9 @@ const openBlockers = (raw: RawIssue) =>
     .filter(({ state }) => state !== 'CLOSED')
     .map(({ number }) => number);
 
-const toQueued = (raw: RawIssue): QueuedIssue => ({
-  ...toIssue(raw),
-  priority: priorityOf(raw),
+const toQueued = ({ raw, labels }: { raw: RawIssue; labels: LabelNames }): QueuedIssue => ({
+  ...toIssue({ raw, labels }),
+  priority: priorityOf({ raw, labels }),
   blockers: openBlockers(raw),
 });
 
@@ -66,21 +56,33 @@ const toQueued = (raw: RawIssue): QueuedIssue => ({
 const inRunOrder = (a: QueuedIssue, b: QueuedIssue) =>
   PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] || a.number - b.number;
 
-const listQueued = async (gh: Exec): Promise<readonly QueuedIssue[]> => {
+const listQueued = async ({
+  gh,
+  labels,
+}: {
+  gh: Exec;
+  labels: LabelNames;
+}): Promise<readonly QueuedIssue[]> => {
   // A full list, filtered here: gh's --label goes through a search index that can lag.
   const raws: readonly RawIssue[] = JSON.parse(
     await gh(['issue', 'list', '--state', 'open', '--limit', LIST_LIMIT, '--json', ISSUE_FIELDS]),
   );
   return raws
     .filter(
-      (raw) => hasLabel({ raw, label: READY_LABEL }) && !hasLabel({ raw, label: BLOCKED_LABEL }),
+      (raw) => hasLabel({ raw, label: labels.ready }) && !hasLabel({ raw, label: labels.waiting }),
     )
-    .map(toQueued)
+    .map((raw) => toQueued({ raw, labels }))
     .toSorted(inRunOrder);
 };
 
-export const fetchQueue = async ({ gh }: { gh: Exec }): Promise<ReadyQueue> => {
-  const queued = await listQueued(gh);
+export const fetchQueue = async ({
+  gh,
+  labels,
+}: {
+  gh: Exec;
+  labels: LabelNames;
+}): Promise<ReadyQueue> => {
+  const queued = await listQueued({ gh, labels });
   return {
     ready: queued.filter(({ blockers }) => blockers.length === 0),
     blocked: queued.filter(({ blockers }) => blockers.length > 0),
@@ -111,15 +113,20 @@ const viewIssue = async ({ gh, number }: { gh: Exec; number: number }): Promise<
 export const fetchIssues = async ({
   gh,
   numbers,
+  labels,
 }: {
   gh: Exec;
   numbers: readonly number[];
+  labels: LabelNames;
 }): Promise<readonly Issue[]> => {
   if (numbers.length > 0) {
     const raws = await Promise.all(numbers.map((number) => viewIssue({ gh, number })));
-    return raws.map(toQueued).toSorted(inRunOrder).map(withoutQueue);
+    return raws
+      .map((raw) => toQueued({ raw, labels }))
+      .toSorted(inRunOrder)
+      .map(withoutQueue);
   }
-  return (await fetchQueue({ gh })).ready.map(withoutQueue);
+  return (await fetchQueue({ gh, labels })).ready.map(withoutQueue);
 };
 
 export const fetchOpenBlockers = async ({

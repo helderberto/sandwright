@@ -37,15 +37,23 @@ export const projectStatuses = ({
   projects,
   watches,
   paused,
+  issues = [],
 }: {
   projects: readonly WatchedProject[];
   watches: readonly LiveWatch[];
   paused: readonly string[];
+  // The factory-health issue holding each project, by repo.
+  issues?: readonly { readonly repo: string; readonly issue: number }[];
 }): readonly ProjectStatus[] =>
-  projects.map((project) => ({
-    ...project,
-    state: stateOf({
+  projects.map((project) => {
+    const state = stateOf({
       watch: watches.find(({ repo }) => repo === project.repo),
       paused: paused.includes(project.repo),
-    }),
-  }));
+    });
+    const held = issues.find(({ repo }) => repo === project.repo);
+    return {
+      ...project,
+      state,
+      ...(state === 'paused' && held !== undefined ? { healthIssue: held.issue } : {}),
+    };
+  });

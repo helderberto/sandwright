@@ -1,5 +1,8 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import type { IssueQueue } from '#/queue';
+import { runRecord } from '#/test-support';
+import type { RunRecord } from '#/shared';
 import { runsNext } from './runs-next.ts';
 
 const raw = ({
@@ -34,10 +37,16 @@ const NOW = new Date('2026-12-07T10:00:00.000Z');
 const next = ({
   json,
   writeQueue = vi.fn(async () => undefined),
+  records = [],
 }: {
   json: boolean;
+  records?: readonly RunRecord[];
   writeQueue?: (queue: IssueQueue) => Promise<void>;
-}) => runsNext({ tools: { gh, writeQueue }, options: { repo: '/code/app', json, now: NOW } });
+}) =>
+  runsNext({
+    tools: { gh, writeQueue, records: async () => records },
+    options: { repo: '/code/app', labels: DEFAULT_LABEL_NAMES, json, now: NOW },
+  });
 
 describe('runsNext', () => {
   it('lists ready issues in run order, then blocked ones with what they wait for', async () => {
@@ -82,5 +91,23 @@ describe('runsNext', () => {
     expect(writeQueue).toHaveBeenCalledWith(
       expect.objectContaining({ repo: '/code/app', checkedAt: NOW.toISOString() }),
     );
+  });
+
+  it('shows a chain stopped by a stuck blocker, in the text and the JSON', async () => {
+    const records = [
+      runRecord({
+        id: 'run-4',
+        status: 'incomplete',
+        issue: { number: 4, title: 'Issue 4' },
+        prUrl: 'https://github.com/me/app/pull/4',
+        error: 'Not merged: origin/main moved, and the branch conflicts with it in a.ts',
+      }),
+    ];
+
+    await expect(next({ json: false, records })).resolves.toContain(
+      '\nStuck:\n  #6 waits on #4, stuck: conflicts with main',
+    );
+    const json = JSON.parse(await next({ json: true, records }));
+    expect(json.stuck).toEqual([expect.objectContaining({ issue: 6, blocker: 4 })]);
   });
 });

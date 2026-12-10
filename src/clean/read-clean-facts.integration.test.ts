@@ -1,6 +1,6 @@
-import { it } from '#/test-support';
+import { gitEnv, it } from '#/test-support';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHostGit } from '#/exec';
 import { readCleanFacts } from './read-clean-facts.ts';
@@ -13,18 +13,18 @@ const AUTHOR = {
 };
 
 const git = (cwd: string, args: readonly string[]) =>
-  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: { ...process.env, ...AUTHOR } });
+  execFileSync('git', [...args], { cwd, encoding: 'utf8', env: gitEnv(AUTHOR) });
 
 const newRepo = (dir: string) => {
   mkdirSync(dir, { recursive: true });
   git(dir, ['init', '-q', '-b', 'main']);
   git(dir, ['commit', '-q', '--allow-empty', '-m', 'first']);
-  writeFileSync(join(dir, '.git', 'info', 'exclude'), '.sandcastle/\n');
+  writeFileSync(join(dir, '.git', 'info', 'exclude'), '.sandcastle/\n.sandwright/worktrees/\n');
   return dir;
 };
 
 const facts = (repo: string, branches = false) =>
-  readCleanFacts({ repo, git: createHostGit(repo), branches });
+  readCleanFacts({ repo, git: createHostGit(repo), branches, prefixes: ['sandwright/'] });
 
 describe('readCleanFacts', () => {
   it('finds nothing in a repo no run has used', async ({ tempDir }) => {
@@ -102,6 +102,43 @@ describe('readCleanFacts', () => {
       },
     ]);
     expect(found.checkedOutElsewhere).toEqual(['main', 'mine']);
+  });
+
+  it('reads worktrees under .sandwright/worktrees and the older .sandcastle/worktrees together', async ({
+    tempDir,
+  }) => {
+    const repo = newRepo(join(tempDir, 'app'));
+    git(repo, [
+      'worktree',
+      'add',
+      '-q',
+      '-b',
+      'sandwright/new',
+      '.sandwright/worktrees/sandwright-new',
+    ]);
+    git(repo, [
+      'worktree',
+      'add',
+      '-q',
+      '-b',
+      'sandwright/old',
+      '.sandcastle/worktrees/sandwright-old',
+    ]);
+    mkdirSync(join(repo, '.sandwright/worktrees/stray'));
+
+    const found = await facts(repo);
+
+    expect(
+      found.worktrees.map(({ name, branch, registered }) => [name, branch, registered]),
+    ).toEqual([
+      ['sandwright-new', 'sandwright/new', true],
+      ['stray', null, false],
+      ['sandwright-old', 'sandwright/old', true],
+    ]);
+    expect(found.checkedOutElsewhere).toEqual(['main']);
+    expect(found.worktrees.find(({ name }) => name === 'sandwright-old')?.path).toBe(
+      join(realpathSync(repo), '.sandcastle/worktrees/sandwright-old'),
+    );
   });
 
   it('lists a worktree whose folder is gone', async ({ tempDir }) => {

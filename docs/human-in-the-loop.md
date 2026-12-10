@@ -51,6 +51,7 @@ These are the runs that stop and wait. Everything else either landed or is still
 
 | What you see | Usual cause | Your move |
 |---|---|---|
+| Blocked, "Reviewer and author disagree" | The review rounds ran out with the reviewer still asking for changes | Answer the one question. See [A review that doesn't converge](#a-review-that-doesnt-converge) |
 | Incomplete | It used every pass, often on a check that kept failing | Read the end of the log. Fix the issue's text, then `sandwright retry <id>`. Or `sandwright continue <id>` for more passes on the same branch |
 | Failed | The sandbox, setup or the agent errored | `sandwright doctor`, fix the cause, then `sandwright retry <id>` |
 | Stopped | You stopped it, or the time budget you set ran out ("Budget exceeded") | `sandwright continue <id>` to pick up from its branch |
@@ -61,7 +62,99 @@ These are the runs that stop and wait. Everything else either landed or is still
 | Already handled | You fixed it another way, or a later run did | `sandwright resolve <id>` clears it from Needs attention, keeping its branch and log |
 | Work you don't want | Any of the above | `sandwright discard <id>` removes its branch and worktree |
 
-A run "not published" shows as done, so the dashboard doesn't count it as needing attention yet ([#76](https://github.com/helderberto/sandwright/issues/76)). Check the summary, or `sandwright runs`, for its reason.
+A run "not published" shows as done, and counts as needing attention. Its row says why, such as "held: .github change", and `sandwright resolve <id>` clears it once you've pushed the branch.
+
+## A review that doesn't converge
+
+After 2 [review rounds](./check-and-merge.md#review) without approval, you don't read the diff. The run stops as blocked with one question: what the reviewer says (its findings), what the author says (its replies on the pull request, or that it changed the code and didn't reply), and the options. The question shows in Needs attention, as a comment on the issue, which gets the `sandwright-blocked` label, and on a paired phone.
+
+You answer with one of:
+
+- **Keep the author's approach**: the author keeps its code, and the reviewer judges against your decision.
+- **Do what the reviewer asks**: the author fixes each finding.
+- **A short note**: your note is the decision.
+
+Answer with one tap in the run's drawer or on the phone's Needs attention card. Or reply on the issue with the option's words or your note, as for any [blocked run](#what-needs-you), or use `sandwright continue <id> --note "..."`. The answer becomes the brief for one more pass, and the reviewer then judges the result against it. If the reviewer still asks for changes after that, you get a new question.
+
+A paired phone on the same network answers like any other [action](./dashboard.md#act-from-your-phone). A [remote session](./dashboard.md#from-anywhere) only reads: it shows the question, and the answer waits for the machine's dashboard or a phone on the network. The question is agent text, so the dashboard shows it as untrusted text.
+
+```mermaid
+flowchart LR
+    r[review round 2<br/>still asks for changes] --> q[one question:<br/>reviewer says, author says]
+    q --> a{your answer}
+    a -- "keep the author's approach" --> p[one more pass,<br/>code kept]
+    a -- "do what the reviewer asks" --> f[one more pass,<br/>findings fixed]
+    a -- a note --> n[one more pass,<br/>your note]
+    p --> j[reviewer judges<br/>against your decision]
+    f --> j
+    n --> j
+```
+
+## The morning report
+
+Set `report.at` in the machine file, such as `"report": { "at": "08:00" }`, and `sandwright watch` builds one short report a day from that local time. It covers the last 24 hours across your projects, in this order:
+
+1. Needs you: runs that ended short, follow-ups with criteria to check by hand, and paused projects.
+2. Merged, with each pull request's link.
+3. Reverted: merges that turned main red and were [reverted](./check-and-merge.md#main-stays-green), each with the revert pull request and the check that failed. A reverted run is not counted as merged, nor in the first-try rate.
+4. Flaky tests a run saw.
+5. Estimated cost, at list price.
+6. The first-try rate: the share of merges that needed one pass.
+
+The last send is kept in `~/.local/state/sandwright/report.json`, so a restart doesn't repeat it, and a report missed while the machine was off goes out when the watch is back. Left out, no report is sent.
+
+### Where it goes
+
+The report reaches you in up to four places. Each stands alone: one failing never stops the others.
+
+```mermaid
+flowchart LR
+    w[sandwright watch<br/>at report.at] --> k[keep the report<br/>on the machine]
+    k --> d[Report view<br/>in the dashboard]
+    w --> n[notification<br/>on the machine]
+    w --> p[web push to<br/>paired phones]
+    w --> g[comment on a pinned<br/>issue per project]
+```
+
+| Where | How | Needs |
+|---|---|---|
+| The dashboard's Report view | The last 7 reports, newest first, kept in `~/.local/state/sandwright/reports.json`. Open it from the newspaper icon in the header, or at `/report`. Read-only, so it also opens [from anywhere](./dashboard.md#from-anywhere) | Nothing |
+| A push to your phone | Turn on "Morning report on this device" in Settings, Notifications. The push says how many need you, merged and reverted, and a tap opens the Report view | A paired device, and the dashboard over HTTPS: `--remote`, or `localhost` on the machine |
+| A notification on the machine | The macOS notification centre | macOS |
+| A comment on a GitHub issue | `"report": { "at": "08:00", "github": true }` comments each project's own report on one issue titled "Sandwright morning report", opens and pins it on first use, and edits the same comment each day instead of opening new issues | `gh` signed in to the project's repo |
+
+The Report view is the one that always works. A headless Linux server has no desktop to notify, yet the report is kept before any other delivery is tried, so it is never lost: open the dashboard to read it.
+
+Web push keys live in `~/.local/state/sandwright/push-keys.json`, made on first use with mode 600 and never printed. `push.json` beside it holds each phone's subscription, also mode 600. A device you revoke stops getting pushes. sandwright posts only to a browser's own push service, such as Google, Mozilla, Apple or Microsoft, whatever a page sends.
+
+## Criteria only you can check
+
+A criterion that needs a person never holds up a run. The run merges, and sandwright opens one issue labelled `hitl` with the checklist, linked to the pull request and the original issue. Go through those issues in one sitting.
+
+They show under Needs attention in the dashboard, with their checklists, and on a paired phone. While `sandwright run --issues --watch` runs, each check of the backlog closes the loop:
+
+- Tick every box and sandwright closes the issue.
+- Comment `fail: <what failed>` and sandwright opens a fix issue labelled `agent-ready`, with your note, the original criteria and links to the run, the pull request and the follow-up. The dashboard's "It failed" button does the same.
+- Comment `revert:` and sandwright runs `sandwright revert <run-id>`, which opens a pull request that reverts the run.
+
+Only comments from the `gh` user on your machine count. Anyone else's `fail:` or `revert:` is ignored. A paired phone and a remote session only read, so "It failed" works from the machine's own dashboard.
+
+A project's `holdPaths` are the exception: a run that touches one opens a draft pull request instead, and its issue stays open. If the review already opened the pull request, sandwright turns it back into a draft and comments why. See [Criteria only a person can check](./tasks.md#criteria-only-a-person-can-check).
+
+```mermaid
+flowchart LR
+    r[run merges] --> f[hitl follow-up issue<br/>with the checklist]
+    f --> c{you check each box}
+    c -- all pass --> x[close it]
+    c -- one fails --> y["comment fail: or revert:"]
+    y -- fail --> z[agent-ready fix issue]
+    y -- revert --> u[sandwright revert]
+    h[run touches holdPaths] --> d[draft PR, issue stays open]
+```
+
+## After the merge
+
+A run that merged is checked on main. The dashboard's run drawer shows "checked after merge", passed or failed, and for a red merge sandwright reverted, the revert's pull request. The same line is in the batch summary.
 
 ## Your stops stay stopped
 
@@ -82,6 +175,7 @@ Your attention is the scarce part, so spend it at the edges of the day, not on w
 - **One watch for every repo.** List your repos once with `sandwright watch add <path>`, then run `sandwright watch`. It watches each listed project in one process, with the same rules as `sandwright run --issues --watch`: blockers, priority labels and areas, each project within its own `dailyBudget`. A project whose repo is gone, or whose `gh` fails, is reported and skipped, and the others keep going. `sandwright watch --list` shows each project's state.
 - **In the background, across logins.** With `projects` set, `sandwright service install` starts `sandwright watch` at each login, beside the dashboard. Label an issue `agent-ready` from your phone, and a run starts within the poll interval, 5 minutes by default.
 - **Pause one project.** The dashboard rail lists each watched project: watching, paused, or budget spent for today. Pause stops new runs there until you resume it. Running ones finish.
+- **A project that pauses itself.** When flaky checks or a broken machine make every run fail the same way, a watch pauses its project after 3 runs in a row with the same cause, and opens one issue labelled `factory-health`. The dashboard rail, `sandwright watch --list` and a notification show the paused project and its issue. Fix the cause, then close the issue or resume the project: the watch restarts and counts again from there.
 - **A rhythm.** In the evening, read and label issues. In the morning, open Needs attention, and read what merged.
 
 ```mermaid
@@ -90,6 +184,29 @@ flowchart TB
     w --> m["Morning: needs attention,<br/>then read what merged"]
     m --> e
 ```
+
+## When a project keeps failing the same way
+
+sandwright groups a project's runs that ended failed, incomplete or blocked by their cause. A run's cause is one line:
+
+- The failing check's command, plus the first test file in its output (a name like `login.test.ts`), such as `npm test: src/login.test.ts`.
+- Without a failing check, the first line of the run's error, lowercased, with every number replaced by `#`, such as `error: sandbox # died`. Ids, ports and times don't tell causes apart.
+- A failure that names neither has no cause and never counts.
+
+The project's 3 newest finished runs decide. Only done, failed, incomplete and blocked runs count. A run that got through (done), a different cause, or an unknown cause ends the streak. Stopped, interrupted and not-started runs are skipped, since you or the budget ended them.
+
+```mermaid
+flowchart LR
+    r[a run ends] --> s{last 3 runs<br/>share one cause?}
+    s -- no --> w[watch goes on]
+    s -- yes --> p[pause the project<br/>and open one factory-health issue]
+    p --> n[notification, dashboard and<br/>watch --list show it]
+    n --> c{issue closed, or<br/>project resumed?}
+    c -- yes --> f[watch restarts and<br/>counts from zero]
+    c -- no --> n
+```
+
+Pausing is the same pause as the dashboard's button: running ones finish, nothing new starts. The issue names the cause and lists the 3 runs. The issue is made on your machine with your `gh` login, like every other write to GitHub. Runs that ended before the resume never count again, so a fixed cause that is still in old runs doesn't pause the project twice.
 
 ## What sandwright never does without you
 

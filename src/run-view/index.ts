@@ -1,3 +1,4 @@
+export { attentionLabel } from './attention-label.ts';
 export { errorExcerpt, formatDuration, formatRelative, runDuration } from './format.ts';
 export { type LogStep, logSteps } from './log-steps.ts';
 export { type NextStep, nextStep } from './next-step.ts';
@@ -5,6 +6,7 @@ export { formatClock, pausedText, planLimitNotice, planStatus } from './plan-lim
 export {
   type Outcome,
   OUTCOME_LABELS,
+  outcomeStrip,
   type ProjectState,
   type RunOutcome,
 } from './project-card.ts';
@@ -47,8 +49,11 @@ export {
   totalCommits,
 } from './runs.ts';
 export { type CauseGroup, groupCommands, sameCauseGroups } from './same-cause.ts';
+export { splitAttention } from './split-attention.ts';
+export { type BlockedIssue, type StuckChain, stuckChains } from './stuck-chains.ts';
 export type {
   AreaWait,
+  PullWait,
   DeviceAction,
   DeviceActionName,
   LimitWait,

@@ -1,3 +1,4 @@
+import { availableParallelism, userInfo } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { DIST_DIR } from '#/dashboard';
 import {
@@ -10,6 +11,7 @@ import {
   resolveRepo,
   runDoctor,
 } from '#/doctor';
+import { isHeadless } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
 import { useColor } from './use-color.ts';
 
@@ -23,7 +25,10 @@ export const machineDoctor = async ({ repo, cwd }: { repo: string | null; cwd: s
     facts: {
       platform: process.platform,
       uid: process.getuid?.() ?? null,
+      user: userInfo().username,
+      headless: isHeadless({ platform: process.platform, env: process.env }),
       nodeVersion: process.versions.node,
+      cores: availableParallelism(),
       hostEnv: process.env,
       paths: { ...MACHINE_PATHS, distDir: DIST_DIR },
       repo: await resolveRepo({ repo, cwd, exec: deps.exec }),

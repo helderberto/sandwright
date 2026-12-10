@@ -44,6 +44,23 @@ describe('sandwright runs --json', () => {
     expect(JSON.parse(result.stdout)).toEqual([expect.objectContaining(shape)]);
   });
 
+  it('carries the run file fields', async ({ tempDir }) => {
+    await seed(tempDir);
+
+    const [run] = JSON.parse(runs({ home: tempDir, args: ['--json'] }).stdout);
+
+    expect(run).toMatchObject({
+      version: 1,
+      agent: 'claude-code',
+      sessionId: null,
+      worktree: expect.stringContaining('.sandwright/worktrees/'),
+      updatedAt: expect.any(String),
+      repo: '/home/me/app',
+      branch: 'sandwright/fix-login-20261205-0930',
+      model: 'claude-opus-5-5',
+    });
+  });
+
   it('prints one run as a JSON object, by its short id', async ({ tempDir }) => {
     await seed(tempDir);
 

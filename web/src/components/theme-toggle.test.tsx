@@ -26,7 +26,7 @@ describe('ThemeToggle', () => {
       const group = screen.getByRole('group', { name: 'Palette' });
       const items = within(group).getAllByRole('menuitemradio');
       expect(items.map((item) => item.textContent)).toEqual([
-        'Workshop',
+        'Perimeter',
         'Graphite',
         'High contrast',
         'Nord',
@@ -35,6 +35,7 @@ describe('ThemeToggle', () => {
         'Gruvbox',
         'Rosé Pine',
         'Tokyo Night',
+        'Dracula',
       ]);
       items.forEach((item) => {
         expect(within(item).getByTestId('swatch')).toBeDefined();
@@ -45,7 +46,7 @@ describe('ThemeToggle', () => {
       const error = vi.spyOn(console, 'error');
       await openMenu();
 
-      expect(screen.getAllByTestId('swatch')).toHaveLength(9);
+      expect(screen.getAllByTestId('swatch')).toHaveLength(10);
       expect(error).not.toHaveBeenCalled();
     });
 
@@ -57,7 +58,7 @@ describe('ThemeToggle', () => {
         screen.getByRole('menuitemradio', { name: 'Graphite' }).getAttribute('aria-checked'),
       ).toBe('true');
       expect(
-        screen.getByRole('menuitemradio', { name: 'Workshop' }).getAttribute('aria-checked'),
+        screen.getByRole('menuitemradio', { name: 'Perimeter' }).getAttribute('aria-checked'),
       ).toBe('false');
     });
   });

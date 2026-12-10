@@ -5,9 +5,15 @@ import { installStamp } from './install-stamp.ts';
 
 const WATCH_MS = 2000;
 
+interface DashboardMode {
+  readonly port: number;
+  readonly lan: boolean;
+  readonly remote: boolean;
+}
+
 // A new process each time, so a restart runs the code installed now, not the code in memory.
 // Paired devices keep their sessions: those live in the state folder, not the process.
-const spawnDashboard = ({ port, lan }: { port: number; lan: boolean }) => {
+const spawnDashboard = ({ port, lan, remote }: DashboardMode) => {
   const child = spawn(
     process.execPath,
     [
@@ -17,6 +23,7 @@ const spawnDashboard = ({ port, lan }: { port: number; lan: boolean }) => {
       '--port',
       String(port),
       ...(lan ? ['--lan'] : []),
+      ...(remote ? ['--remote'] : []),
     ],
     { stdio: 'inherit' },
   );
@@ -30,13 +37,13 @@ const spawnDashboard = ({ port, lan }: { port: number; lan: boolean }) => {
   });
 };
 
-export const watchDashboard = async ({ port, lan }: { port: number; lan: boolean }) => {
+export const watchDashboard = async ({ port, lan, remote }: DashboardMode) => {
   const stopping = new AbortController();
   const stop = () => stopping.abort();
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
   await superviseDashboard({
-    start: () => spawnDashboard({ port, lan }),
+    start: () => spawnDashboard({ port, lan, remote }),
     readStamp: () => installStamp({ distDir: DIST_DIR }),
     intervalMs: WATCH_MS,
     signal: stopping.signal,

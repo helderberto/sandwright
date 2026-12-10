@@ -22,7 +22,9 @@ describe('fetchOpenPulls', () => {
   it('finds an open pull request that closes an issue, from a sandwright/ branch', async () => {
     const gh = vi.fn(async () => JSON.stringify([raw({})]));
 
-    await expect(fetchOpenPulls({ gh, adoptAny: false })).resolves.toEqual([adopted]);
+    await expect(
+      fetchOpenPulls({ gh, adoptAny: false, prefixes: ['sandwright/'] }),
+    ).resolves.toEqual([adopted]);
     expect(gh).toHaveBeenCalledWith([
       'pr',
       'list',
@@ -45,15 +47,31 @@ describe('fetchOpenPulls', () => {
   ])('ignores %s', async (_, overrides) => {
     const gh = vi.fn(async () => JSON.stringify([raw(overrides)]));
 
-    await expect(fetchOpenPulls({ gh, adoptAny: false })).resolves.toEqual([]);
+    await expect(
+      fetchOpenPulls({ gh, adoptAny: false, prefixes: ['sandwright/'] }),
+    ).resolves.toEqual([]);
+  });
+
+  it('finds pull requests under the new prefix and under one an earlier run used', async () => {
+    const gh = vi.fn(async () =>
+      JSON.stringify([
+        raw({ headRefName: 'ai/670-sort-s1' }),
+        raw({ number: 687, headRefName: 'sandwright/671-x-s1' }),
+        raw({ number: 688, headRefName: 'bot/672-y-s1' }),
+      ]),
+    );
+
+    const found = await fetchOpenPulls({ gh, adoptAny: false, prefixes: ['ai/', 'sandwright/'] });
+
+    expect(found.map(({ number }) => number)).toEqual([686, 687]);
   });
 
   it('widens to any branch with --adopt-any', async () => {
     const gh = vi.fn(async () => JSON.stringify([raw({ headRefName: 'fix/sort' })]));
 
-    await expect(fetchOpenPulls({ gh, adoptAny: true })).resolves.toEqual([
-      { ...adopted, branch: 'fix/sort' },
-    ]);
+    await expect(
+      fetchOpenPulls({ gh, adoptAny: true, prefixes: ['sandwright/'] }),
+    ).resolves.toEqual([{ ...adopted, branch: 'fix/sort' }]);
   });
 });
 

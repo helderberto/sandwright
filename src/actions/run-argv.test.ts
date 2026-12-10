@@ -3,17 +3,34 @@ import { runArgv } from './run-argv.ts';
 
 describe('runArgv', () => {
   it('runs a brief again with the same repo, model, sandbox and iterations', () => {
-    expect(runArgv({ record: runRecord({ sandbox: 'seatbelt' }) })).toEqual([
+    expect(runArgv({ record: runRecord({ sandbox: 'sandwright' }) })).toEqual([
       'run',
       '/home/me/app/.sandwright/briefs/fix-login.md',
       '--repo',
       '/home/me/app',
+      '--agent',
+      'claude-code',
       '--model',
       'claude-opus-5-5',
       '--sandbox',
-      'seatbelt',
+      'sandwright',
       '--iterations',
       '10',
+    ]);
+  });
+
+  it('runs a record from before agents were chosen with Claude Code', () => {
+    expect(runArgv({ record: runRecord({ agent: null }) })).toContain('claude-code');
+  });
+
+  it('runs a Codex run again with Codex', () => {
+    const argv = runArgv({ record: runRecord({ agent: 'codex', model: 'gpt-5.1-codex-max' }) });
+
+    expect(argv.slice(argv.indexOf('--agent'), argv.indexOf('--agent') + 4)).toEqual([
+      '--agent',
+      'codex',
+      '--model',
+      'gpt-5.1-codex-max',
     ]);
   });
 

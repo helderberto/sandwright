@@ -1,0 +1,47 @@
+{
+  "name": "sandwright-site",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/prepare/main.ts",
+    "dev": "vite",
+    "prebuild": "node scripts/prepare/main.ts",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.1",
+    "@fontsource-variable/hanken-grotesk": "5.3.1",
+    "@fontsource/fragment-mono": "5.3.1",
+    "marked": "16.4.2",
+    "mermaid": "11.17.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@helderberto/eslint-config": "0.4.0",
+    "@helderberto/prettier-config": "0.1.1",
+    "@helderberto/tsconfig": "0.2.0",
+    "@helderberto/vite-config": "0.1.1",
+    "@helderberto/vitest-config": "0.2.0",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "10.16.0",
+    "jsdom": "29.1.1",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  },
+  "prettier": "@helderberto/prettier-config"
+}

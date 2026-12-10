@@ -1,27 +1,37 @@
+import { claudeCode, codex, type Agent } from '#/agents';
 import { checkLogin } from './check-login.ts';
 import type { EnvSource } from './types.ts';
 
 const TOKEN = 'sk-ant-oat01-not-a-real-token';
 const PROJECT = '/home/me/app/.sandwright/.env';
 const MACHINE = '/home/me/.config/sandwright/env';
+const NOW = new Date('2026-12-09T12:00:00Z');
 
 const input = ({
   files = {},
   modes = {},
   hostEnv = {},
   projectEnvFile = PROJECT,
+  agent = claudeCode,
+  present = [],
 }: {
+  present?: readonly string[];
   files?: Readonly<Record<string, EnvSource>>;
   modes?: Readonly<Record<string, number>>;
   hostEnv?: EnvSource;
   projectEnvFile?: string | null;
+  agent?: Agent;
 }) => ({
+  agent,
   projectEnvFile,
   machineEnvFile: MACHINE,
   hostEnv,
   home: '/home/me',
+  now: NOW,
+  readText: async () =>
+    JSON.stringify({ tokens: { refresh_token: 'r_x' }, last_refresh: '2026-12-08T12:00:00Z' }),
   readEnvFile: (path: string) => files[path] ?? {},
-  fileMode: async (path: string) => modes[path] ?? null,
+  fileMode: async (path: string) => (present.includes(path) ? 0o100600 : (modes[path] ?? null)),
 });
 
 describe('checkLogin', () => {
@@ -95,6 +105,73 @@ describe('checkLogin', () => {
       detail:
         'CLAUDE_CODE_OAUTH_TOKEN from ~/.config/sandwright/env, but ~/.config/sandwright/env (mode 644) can be read by other users',
       fix: 'chmod 600 ~/.config/sandwright/env',
+    });
+  });
+
+  describe('for codex', () => {
+    const KEY = ['sk', 'proj', 'a'.repeat(24)].join('-');
+
+    it('names the file the key comes from, never the key', async () => {
+      const result = await checkLogin(
+        input({
+          agent: codex,
+          files: { [MACHINE]: { OPENAI_API_KEY: KEY } },
+          modes: { [MACHINE]: 0o100600 },
+        }),
+      );
+
+      expect(result).toEqual({
+        id: 'login',
+        label: 'Agent login',
+        status: 'ok',
+        detail: 'OPENAI_API_KEY from ~/.config/sandwright/env',
+        fix: null,
+      });
+      expect(JSON.stringify(result)).not.toContain(KEY);
+    });
+
+    it('fails when only a Claude login is there, saying where to put the key', async () => {
+      const result = await checkLogin(
+        input({ agent: codex, hostEnv: { CLAUDE_CODE_OAUTH_TOKEN: 'x' } }),
+      );
+
+      expect(result).toMatchObject({
+        status: 'fail',
+        detail:
+          'no OPENAI_API_KEY in .sandwright/.env, ~/.config/sandwright/env, your shell environment, and no ChatGPT plan login at ~/.codex/auth.json',
+        fix: codex.loginFix('~/.config/sandwright/env'),
+      });
+    });
+
+    it('reports the plan login by its file, never its content', async () => {
+      const result = await checkLogin(
+        input({ agent: codex, present: ['/home/me/.codex/auth.json'] }),
+      );
+
+      expect(result).toEqual({
+        id: 'login',
+        label: 'Agent login',
+        status: 'ok',
+        detail: 'ChatGPT plan login from ~/.codex/auth.json',
+        fix: null,
+      });
+    });
+
+    it('reports the plan login and the key when both are there', async () => {
+      const result = await checkLogin(
+        input({
+          agent: codex,
+          present: ['/home/me/.codex/auth.json'],
+          files: { [MACHINE]: { OPENAI_API_KEY: KEY } },
+          modes: { [MACHINE]: 0o100600 },
+        }),
+      );
+
+      expect(result).toMatchObject({
+        status: 'ok',
+        detail:
+          'ChatGPT plan login from ~/.codex/auth.json, OPENAI_API_KEY from ~/.config/sandwright/env',
+      });
     });
   });
 });

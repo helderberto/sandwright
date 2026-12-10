@@ -25,6 +25,14 @@ describe('WatchedProjects', () => {
       expect(within(second as HTMLElement).getByText('budget spent for today')).toBeInTheDocument();
     });
 
+    it('names the factory-health issue behind a paused project', () => {
+      render(
+        <WatchedProjects projects={[{ ...app, state: 'paused', healthIssue: 77 }]} token={null} />,
+      );
+
+      expect(screen.getByText('paused, issue #77')).toBeInTheDocument();
+    });
+
     it('offers no buttons without the write token', () => {
       render(<WatchedProjects projects={[app]} token={null} />);
 

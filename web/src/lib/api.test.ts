@@ -56,6 +56,7 @@ describe('fetchHealth', () => {
 describe('fetchMachine', () => {
   it('reads the agent cap, the run defaults, the live watches and the plan usage', async () => {
     const machine = {
+      theme: 'dracula',
       maxAgents: 4,
       defaults: { parallel: 2 },
       watches: [{ batchId: 'b1', nextCheckAt: null }],
@@ -94,6 +95,13 @@ describe('fetchMachine', () => {
 
     await expect(fetchMachine(new AbortController().signal)).resolves.toEqual(machine);
     expect(fetchMock).toHaveBeenCalledWith('/api/machine', expect.anything());
+  });
+
+  it('reads the refused remote requests when the server sends them', async () => {
+    const refusals = [{ at: '2026-12-09T10:00:00.000Z', kind: 'refused', reason: 'bad token' }];
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ refusals })));
+
+    await expect(fetchMachine(new AbortController().signal)).resolves.toMatchObject({ refusals });
   });
 
   it('reads no cap, no defaults, no watches, no usage and no queues from an older server', async () => {

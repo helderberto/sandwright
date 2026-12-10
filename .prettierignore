@@ -1,8 +1,10 @@
-package-lock.json
+pnpm-lock.yaml
 .sandcastle/
+.sandwright/worktrees/
 docs/assets/
 # Docs are edited by hand and revised with /hb:revise; Prettier would pad every table.
 *.md
 eslint-suppressions.json
 web/dist/
 .claude/
+site/

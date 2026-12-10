@@ -1,9 +1,10 @@
-import { SmartphoneIcon } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { defaultDeviceName, pairCodeFromUrl, pairThisDevice, type PairResult } from '@/lib/devices';
+
+import { Icon } from './icon';
 
 const PROBLEMS: Readonly<Record<Exclude<PairResult, 'paired'>, string>> = {
   wrong: 'That code is wrong. Check it and try again.',
@@ -33,7 +34,7 @@ export const PairDevice = ({ onPaired }: { readonly onPaired: () => void }) => {
 
   return (
     <main className="mx-auto flex max-w-md flex-col gap-5 px-4 py-10">
-      <SmartphoneIcon className="size-8 text-muted-foreground" aria-hidden="true" />
+      <Icon name="phone" size={32} className="text-muted-foreground" />
       <h1 className="text-2xl font-bold tracking-tight">Pair this device</h1>
       <p className="text-sm text-pretty text-muted-foreground">
         On the machine running sandwright, run{' '}

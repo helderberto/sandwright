@@ -15,6 +15,7 @@ describe('COMMAND', () => {
       retry: 'retry',
       continue: 'continue',
       discard: 'discard',
+      revert: 'revert',
       resolve: 'resolve',
       unresolve: 'unresolve',
       resume: 'resume',
@@ -24,11 +25,17 @@ describe('COMMAND', () => {
       statusline: 'statusline',
       completion: 'completion',
       queue: 'queue',
+      labels: 'labels',
+      config: 'config',
     });
   });
 });
 
 describe('USAGE', () => {
+  it('lists sandwright config', () => {
+    expect(USAGE).toContain('sandwright config ');
+  });
+
   it('lists every state folder sandwright writes to', () => {
     expect(USAGE).toContain('~/.local/state/sandwright/logs/');
     expect(USAGE).toContain('~/.local/state/sandwright/runs/');

@@ -1,31 +1,34 @@
-import { styleText } from 'node:util';
-import { newBatch, trackBatch } from '#/batches';
+import { agentNamed } from '#/agents';
 import { catchingUp, findStalePulls } from '#/catch-up';
 import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
-import { checkCopyPaths, findBriefs, loadConfig, resolveBudget, resolvePlan } from '#/config';
+import { checkCopyPaths, findBriefs, loadConfig } from '#/config';
 import { batchStamp } from '#/job';
 import { createNotes } from '#/notes';
-import { keepAwakeFor, keepingAwake } from '#/keep-awake';
+import { keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
-import { isProjectPaused } from '#/projects';
 import { queueSaver } from '#/queue';
 import { batchRunIdsSync, createSaveRecord, pruneRunRecords, readRunRecord } from '#/run-state';
-import { createSandcastleAsker, createSandcastleRunner, createSandcastleUpdater } from '#/runners';
+import { createJobAsker, createJobUpdater } from '#/runners';
+import { awakeSetup } from './awake-setup.ts';
 import { agentPause, enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
 import { batchSummary } from './batch-summary.ts';
-import { checkAdopted } from './check-adopted.ts';
 import { carriedJobs } from './earlier-for.ts';
 import { failedCount } from './failed-count.ts';
-import { hostTools } from './host-tools.ts';
+import { hostTools, landingFor, mainGreenContext } from './host-tools.ts';
+import { makeRunner } from './make-runner.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
 import { namedIssues } from './named-issues.ts';
+import { planRun } from './plan-run.ts';
 import { planBatch } from './plan-batch.ts';
 import { planJobs } from './plan-jobs.ts';
 import { budgetClock, preflightBatch } from './preflight-batch.ts';
-import { checkReplies } from './reply-runs.ts';
+import { projectHealth } from './project-health.ts';
+import { checkIssues } from './check-follow-ups.ts';
 import { runItems } from './run-items.ts';
+import { checkRunBranch } from './check-run-branch.ts';
+import { trackRunBatch } from './track-run-batch.ts';
 import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
 import { triagePass } from './triage-pass.ts';
 import { watchRuns } from './watch-runs.ts';
@@ -44,21 +47,31 @@ export const runBatch = async ({
     cli.issues !== null || cli.pulls !== null || cli.briefs.length > 0
       ? cli.briefs
       : await findBriefs(cli.repo);
-  const plan = resolvePlan({ cli: { ...cli, briefs }, ...config });
-  const budget = resolveBudget({ cli, ...config });
+  const { plan, budget } = planRun({ cli: { ...cli, briefs }, config, log: console.log });
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
   const tools = hostTools(plan.repo);
-  const runner = checkAdopted({ runner: createSandcastleRunner(secrets), git: tools.git });
+  const { labels, settings } = plan;
+  await checkRunBranch({
+    branch: cli.branch,
+    current: settings.branchPrefix,
+    records: tools.records,
+  });
+  const runner = makeRunner({ secrets, machine: config.machine, tools, plan });
   const stamp = batchStamp(new Date());
-  enterSandboxEnv(plan);
+  enterSandboxEnv();
   const controller = new AbortController();
   process.once('SIGINT', () => controller.abort(new Error('Stopped with Ctrl-C')));
   if (cli.triage) {
     await triagePass({
-      setup: { plan, paths, asker: createSandcastleAsker(secrets), signal: controller.signal },
+      setup: { plan, paths, asker: createJobAsker(secrets), signal: controller.signal },
       tools: { ...tools, log: console.log },
-      options: { trustedAuthors: config.project.triage.trustedAuthors, dryRun: false, stamp },
+      options: {
+        trustedAuthors: config.project.triage.trustedAuthors,
+        labels,
+        dryRun: false,
+        stamp,
+      },
     });
   }
   const named = await namedIssues({ gh: tools.gh, cli });
@@ -67,13 +80,14 @@ export const runBatch = async ({
     cli: { ...cli, issues: named.numbers },
     deps: {
       planJobs: (input) => planJobs({ ...input, plan, stamp, paths, ...tools }),
-      findStale: () => findStalePulls(tools),
-      checkReplies: checkReplies(tools.gh),
+      findStale: () =>
+        findStalePulls({ ...tools, current: settings.branchPrefix, records: tools.records }),
+      checkReplies: checkIssues({ gh: tools.gh, labels }),
       warn: console.warn,
     },
   });
   if (!cli.watch && jobs.length === 0) {
-    console.log('No open agent-ready issues with every blocker closed.');
+    console.log('No open ready issues with every blocker closed.');
     return 0;
   }
   const { signal, runs } = budgetClock({ signal: controller.signal, budgetMs: plan.budgetMs });
@@ -109,24 +123,17 @@ export const runBatch = async ({
         : () => items.map(({ record }) => record.id),
     },
   });
-  const batch = trackBatch({
+  const batch = trackRunBatch({
     dir: MACHINE_PATHS.batchesDir,
-    batch: newBatch({
+    batch: {
       id: stamp,
-      pid: process.pid,
-      cwd: process.cwd(),
       argv,
-      options: {
-        parallel: plan.parallel,
-        merge: plan.merge,
-        budgetMs: plan.budgetMs,
-        watch: cli.watch,
-      },
+      plan,
+      watch: cli.watch,
       runIds: items.map(({ record }) => record.id),
       resume: resumeFromEnv(process.env),
       now: run.now,
-    }),
-    warn: console.warn,
+    },
   });
   process.prependOnceListener('SIGINT', batch.stop);
   const save = batch.save(createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn }));
@@ -137,29 +144,25 @@ export const runBatch = async ({
   for (const { job, record } of items) {
     console.log(`start  ${job.branch}  id: ${record.id}  log: ${job.logPath}`);
   }
-  const awake = {
-    enabled: keepAwakeFor({ cli: cli.keepAwake, machine: config.machine.keepAwake }),
-    platform: process.platform,
-    pid: process.pid,
-    log: console.log,
-    warn: (message: string) => console.log(styleText('dim', message)),
-  };
+  const awake = awakeSetup({ cli: cli.keepAwake, machine: config.machine.keepAwake });
   const context = {
     runner: catchingUp({ runner, stale }),
-    updater: createSandcastleUpdater(secrets),
+    updater: createJobUpdater(secrets),
     ...runs,
     save,
     controlDir: MACHINE_PATHS.controlDir,
-    landing: { tools, secrets: Object.values(secrets), merge: plan.merge },
+    landing: landingFor({ tools, secrets, plan, project: config.project }),
+    ...mainGreenContext({ plan, tools, secrets, config, signal: controller.signal }),
     slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
     landed: batch.landed,
     notes: createNotes({
       mode: config.project.notes,
+      labels,
       tools,
       secrets: Object.values(secrets),
       warn: console.warn,
     }),
-    pause: agentPause(secrets),
+    pause: agentPause({ agent: agentNamed(plan.agent), secrets }),
   };
   const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
   if (cli.watch) {
@@ -181,8 +184,8 @@ export const runBatch = async ({
             warn: console.warn,
             onNextCheck: batch.nextCheck,
             onQueue: queueSaver({ dir: MACHINE_PATHS.queuesDir, repo: plan.repo }),
-            onCheck: checkReplies(tools.gh),
-            paused: () => isProjectPaused({ dir: MACHINE_PATHS.controlDir, repo: plan.repo }),
+            onCheck: checkIssues({ gh: tools.gh, labels }),
+            paused: projectHealth({ repo: plan.repo, gh: tools.gh, labels }),
           },
           context,
         })

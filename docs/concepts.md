@@ -17,8 +17,8 @@ flowchart TD
 | **Issue run** | A task taken from a GitHub issue labelled `agent-ready`. When it finishes with commits, sandwright pushes its branch and opens a draft pull request that closes the issue. |
 | **Batch** | Everything one `sandwright run` starts. Its runs share a budget and `--parallel` limit, and one batch id, such as `20261205-2210`. |
 | **Run** | One task in one batch, with its own sandbox, worktree, branch, log and record. Its id is its branch with `/` made `-`, such as `sandwright-dark-mode-20261205-2210`. |
-| **Sandbox** | The walls around the agent: Seatbelt on macOS, Bubblewrap on Linux, through [Sandcastle](https://github.com/mattpocock/sandcastle). The agent sees only [what sandwright hands it](./sandbox-and-safety.md#what-the-sandbox-gets). |
-| **Worktree** | A separate checkout of your repo under `.sandcastle/worktrees/`, so parallel runs never share files. It holds only what git tracks, plus what `copyToWorktree` brings in. |
+| **Sandbox** | The walls around the agent: Seatbelt on macOS, Bubblewrap on Linux, built into sandwright. The agent sees only [what sandwright hands it](./sandbox-and-safety.md#what-the-sandbox-gets). |
+| **Worktree** | A separate checkout of your repo under `.sandwright/worktrees/` (runs from older versions keep theirs in `.sandcastle/worktrees/`), so parallel runs never share files. It holds only what git tracks, plus what `copyToWorktree` brings in. |
 | **Branch** | Where a run's commits land: `sandwright/<task>-<time>`. Merged when the run is done, unless you pass `--no-merge`. |
 | **Iteration** | One pass of the agent, starting with an empty context and the brief. A run repeats iterations until the agent prints the completion signal, or reaches `--iterations` (10 by default). |
 | **Handoff note** | `.sandwright/handoff.md`, which each agent of a run keeps for the next, and which the next reads first. See [Handoff note](#handoff-note). |

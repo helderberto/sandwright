@@ -6,7 +6,16 @@ import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescrip
 const WEB = 'web';
 
 export default [
-  { ignores: ['node_modules/', '.sandcastle/', '.claude/', 'web/dist/'] },
+  {
+    ignores: [
+      'node_modules/',
+      '.sandcastle/',
+      '.sandwright/worktrees/',
+      '.claude/',
+      'web/dist/',
+      'site/',
+    ],
+  },
   ...nodeApp.map((config) => ({ ...config, ignores: [...(config.ignores ?? []), `${WEB}/**`] })),
   ...reactApp.map((config) => ({ ...config, basePath: WEB })),
   {
@@ -14,6 +23,24 @@ export default [
     basePath: WEB,
     settings: {
       'import-x/resolver-next': [createTypeScriptImportResolver({ project: 'web/tsconfig.json' })],
+    },
+  },
+  {
+    // The sandbox module takes plain data and knows no other sandwright module (ADR 0018).
+    files: ['src/sandbox/**/*.ts'],
+    ignores: ['src/sandbox/escape/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(#/|\\.\\./)',
+              message: 'src/sandbox imports nothing from other sandwright modules.',
+            },
+          ],
+        },
+      ],
     },
   },
   { rules: { 'no-param-reassign': ['error', { props: true }] } },

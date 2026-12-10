@@ -17,7 +17,7 @@ describe('checkLeftoverWorktrees', () => {
         id: 'leftover-worktrees',
         label: 'Leftover worktrees',
         status: 'warn',
-        detail: '3 under .sandcastle/worktrees/ not used by a running run',
+        detail: '3 under .sandwright/worktrees/ not used by a running run',
         fix: 'sandwright clean',
       },
     ]);

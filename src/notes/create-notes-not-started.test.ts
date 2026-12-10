@@ -1,3 +1,4 @@
+import { DEFAULT_LABEL_NAMES } from '#/labels';
 import type { Exec } from '#/exec';
 import { runRecord } from '#/test-support';
 import { createNotes } from './create-notes.ts';
@@ -15,6 +16,7 @@ describe('createNotes: a run that never started', () => {
       mode: 'issue-and-pr',
       tools: { gh, git: gh },
       secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
       warn: vi.fn(),
     });
 

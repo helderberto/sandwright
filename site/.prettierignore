@@ -1,0 +1,4 @@
+dist/
+public/
+.taste-skill/
+pnpm-lock.yaml

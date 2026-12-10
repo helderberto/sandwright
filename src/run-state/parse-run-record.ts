@@ -1,37 +1,41 @@
 import {
+  AGENTS,
   PASS_END,
   PASS_REASON,
+  RUN_FILE_VERSION,
   RUN_ORIGINS,
-  RUN_PHASE,
   RUN_STATUS,
+  REMOVED_SANDBOXES,
+  SANDBOX,
   SANDBOXES,
+  type AgentName,
   type IssueRef,
   type LineageKind,
-  type RunBase,
   type RunBatch,
   type RunLineage,
   type RunOrigin,
   type RunPass,
-  type RunPhase,
-  type RunPhaseEntry,
-  type RunResume,
   type RunRecord,
-  type Usage,
-  type FailFirstResult,
+  legacyWorktreeOf,
 } from '#/shared';
 import { RUN_ID_PATTERN } from './constants.ts';
+import { parseBase } from './parse-base.ts';
 import { parseBudget } from './parse-budget.ts';
 import { parseDiff } from './parse-diff.ts';
 import { parseHandoff } from './parse-handoff.ts';
+import { parseMainCheck } from './parse-main-check.ts';
 import { parseNote } from './parse-note.ts';
+import { parseFailFirst, parseResume, parseUsage } from './parse-counts.ts';
+import { parseRevert } from './parse-revert.ts';
 import { parseReviews } from './parse-reviews.ts';
+import { isPhase, parseTimeline } from './parse-timeline.ts';
 import { parseWait } from './parse-wait.ts';
 
 const STATUSES: readonly unknown[] = Object.values(RUN_STATUS);
-const SANDBOX_NAMES: readonly unknown[] = SANDBOXES;
+// A record from before the Seatbelt and Bubblewrap sandboxes went names one of them: it ran in the sandbox sandwright has.
+const SANDBOX_NAMES: readonly unknown[] = [...SANDBOXES, ...REMOVED_SANDBOXES];
 const PASS_REASONS: readonly unknown[] = Object.values(PASS_REASON);
 const PASS_ENDS: readonly unknown[] = Object.values(PASS_END);
-const PHASES: readonly unknown[] = Object.values(RUN_PHASE);
 const ORIGINS: readonly unknown[] = RUN_ORIGINS;
 
 type Fields = Readonly<Record<string, unknown>>;
@@ -57,11 +61,6 @@ const parseIssue = (value: unknown): IssueRef | null | undefined => {
 const isLineageKind = (value: unknown): value is LineageKind =>
   value === 'retry' || value === 'continue';
 
-const parseBase = (value: unknown): RunBase | null =>
-  isObject(value) && isString(value.branch) && isString(value.sha)
-    ? { branch: value.branch, sha: value.sha }
-    : null;
-
 const parseBatch = (value: unknown): RunBatch | null =>
   isObject(value) &&
   isNumber(value.position) &&
@@ -82,22 +81,9 @@ const parseLineage = (value: unknown): RunLineage | null =>
     ? { kind: value.kind, runId: value.runId }
     : null;
 
+const isAgent = (value: unknown): value is AgentName => AGENTS.some((agent) => agent === value);
+
 const isOrigin = (value: unknown): value is RunOrigin => ORIGINS.includes(value);
-
-const parseResume = (value: unknown): RunResume | null =>
-  isObject(value) && isNumber(value.count) && isNumber(value.gapMs)
-    ? { count: value.count, gapMs: value.gapMs }
-    : null;
-
-const parseUsage = (value: unknown): Usage | null =>
-  isObject(value) && isNumber(value.inputTokens) && isNumber(value.outputTokens)
-    ? { inputTokens: value.inputTokens, outputTokens: value.outputTokens }
-    : null;
-
-const parseFailFirst = (value: unknown): FailFirstResult | null =>
-  isObject(value) && isNumber(value.failed) && isNumber(value.total)
-    ? { failed: value.failed, total: value.total }
-    : null;
 
 const isPass = (value: unknown): value is RunPass =>
   isObject(value) &&
@@ -122,16 +108,6 @@ const parsePasses = (value: unknown): readonly RunPass[] =>
       }))
     : [];
 
-const isPhase = (value: unknown): value is RunPhase => PHASES.includes(value);
-
-const isPhaseEntry = (value: unknown): value is RunPhaseEntry =>
-  isObject(value) && isPhase(value.phase) && isString(value.since);
-
-const parseTimeline = (value: unknown): readonly RunPhaseEntry[] =>
-  Array.isArray(value) && value.every(isPhaseEntry)
-    ? value.map((entry: RunPhaseEntry) => ({ phase: entry.phase, since: entry.since }))
-    : [];
-
 const stringOrNull = (value: unknown) => (isString(value) ? value : null);
 
 const hasStrings = (fields: Fields) =>
@@ -146,6 +122,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
   }
   const issue = parseIssue(value.issue);
   const valid =
+    (value.version === undefined || value.version === RUN_FILE_VERSION) &&
     hasStrings(value) &&
     issue !== undefined &&
     STATUSES.includes(value.status) &&
@@ -158,14 +135,17 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
   }
   const record = value as unknown as RunRecord;
   return {
+    version: RUN_FILE_VERSION,
     id: record.id,
     batchId: record.batchId,
     name: record.name,
     repo: record.repo,
     branch: record.branch,
+    ...(isString(value.branchPrefix) ? { branchPrefix: value.branchPrefix } : {}),
     brief: record.brief,
+    agent: isAgent(value.agent) ? value.agent : null,
     model: record.model,
-    sandbox: record.sandbox,
+    sandbox: SANDBOX.sandwright,
     maxIterations: record.maxIterations,
     issue,
     status: record.status,
@@ -177,6 +157,12 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     prUrl: record.prUrl,
     logPath: record.logPath,
     pid: record.pid,
+    // Records written before the run file had none of these.
+    sessionId: stringOrNull(value.sessionId),
+    worktree: isString(value.worktree) ? value.worktree : legacyWorktreeOf(record),
+    updatedAt: isString(value.updatedAt)
+      ? value.updatedAt
+      : (record.finishedAt ?? record.startedAt ?? record.queuedAt),
     // Added later: a record without them, or with them malformed, still shows.
     issueUrl: isString(value.issueUrl) ? value.issueUrl : null,
     base: parseBase(value.base),
@@ -198,12 +184,17 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     activity: stringOrNull(value.activity),
     waitingFor: parseWait(value.waitingFor),
     reviews: parseReviews(value.reviews),
+    reviewAgent: isAgent(value.reviewAgent) ? value.reviewAgent : null,
     reviewModel: stringOrNull(value.reviewModel),
     proposal: stringOrNull(value.proposal),
+    needsYou: Array.isArray(value.needsYou) ? value.needsYou.filter(isString) : [],
+    blockedHosts: Array.isArray(value.blockedHosts) ? value.blockedHosts.filter(isString) : [],
+    mainCheck: parseMainCheck(value.mainCheck),
     failFirst: parseFailFirst(value.failFirst),
     handoff: parseHandoff(value.handoff),
     note: parseNote(value.note),
     diff: parseDiff(value.diff),
+    revert: parseRevert(value.revert),
   };
 };
 

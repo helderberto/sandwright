@@ -23,3 +23,18 @@ describe('Clay discipline', () => {
     });
   });
 });
+
+describe('never colour alone', () => {
+  const styles = Object.values(STATUS_STYLES);
+
+  it('gives every status its own label', () => {
+    expect(new Set(styles.map((style) => style.label)).size).toBe(styles.length);
+  });
+
+  it('gives every status a mark, each its own, the running one being the pulsing dot', () => {
+    const icons = styles.flatMap((style) => (style.icon === null ? [] : [style.icon]));
+    expect(styles.length - icons.length).toBe(1);
+    expect(STATUS_STYLES.running.icon).toBeNull();
+    expect(new Set(icons).size).toBe(icons.length);
+  });
+});

@@ -23,8 +23,22 @@ export default mergeConfig(
           test: {
             name: 'integration',
             include: ['src/**/*.integration.test.ts', 'scripts/**/*.integration.test.ts'],
+            // Tests that start a real sandbox run in the escape project.
+            exclude: ['src/sandbox/escape/**', 'src/**/*.sandbox.integration.test.ts'],
             testTimeout: 30_000,
             hookTimeout: 30_000,
+          },
+        },
+        {
+          extends: true,
+          test: {
+            name: 'escape',
+            include: [
+              'src/sandbox/escape/**/*.integration.test.ts',
+              'src/**/*.sandbox.integration.test.ts',
+            ],
+            testTimeout: 60_000,
+            hookTimeout: 60_000,
           },
         },
         {

@@ -47,14 +47,25 @@ describe('parseMachineConfig', () => {
   });
 
   it('reads the sandbox to use', () => {
-    expect(parseMachineConfig({ sandbox: 'bwrap' })).toEqual({ defaults: { sandbox: 'bwrap' } });
+    expect(parseMachineConfig({ sandbox: 'sandwright' })).toEqual({
+      defaults: { sandbox: 'sandwright' },
+    });
   });
 
   it('rejects a sandbox it does not know', () => {
     expect(() => parseMachineConfig({ sandbox: 'docker' })).toThrow(
-      'config.json: sandbox must be one of seatbelt, bwrap',
+      'config.json: sandbox must be sandwright, its own and only sandbox',
     );
   });
+
+  it.each(['seatbelt', 'bwrap', 'sandcastle'])(
+    'tells a config that still names the removed sandbox %s to drop it',
+    (name) => {
+      expect(() => parseMachineConfig({ sandbox: name })).toThrow(
+        `config.json: sandbox "${name}" is a removed sandbox: delete the setting, since sandwright's own sandbox is the only one`,
+      );
+    },
+  );
 
   it('reads a budget of "none" as no time limit', () => {
     expect(parseMachineConfig({ defaults: { budget: 'none' } })).toEqual({
@@ -96,6 +107,18 @@ describe('parseMachineConfig', () => {
     );
   });
 
+  it('reads the agent that reviews', () => {
+    expect(parseMachineConfig({ defaults: { reviewAgent: 'codex' } })).toMatchObject({
+      defaults: { reviewAgent: 'codex' },
+    });
+  });
+
+  it('rejects a reviewAgent it does not support', () => {
+    expect(() => parseMachineConfig({ defaults: { reviewAgent: 'gemini' } })).toThrow(
+      'config.json: defaults.reviewAgent must be one of claude-code, codex',
+    );
+  });
+
   it('rejects an empty reviewModel', () => {
     expect(() => parseMachineConfig({ defaults: { reviewModel: '' } })).toThrow(
       'config.json: defaults.reviewModel must be a non-empty string',
@@ -106,9 +129,69 @@ describe('parseMachineConfig', () => {
     expect(parseMachineConfig({ maxAgents: 3 })).toEqual({ maxAgents: 3, defaults: {} });
   });
 
+  it('reads the machine name', () => {
+    expect(parseMachineConfig({ machineName: 'laptop' })).toEqual({
+      machineName: 'laptop',
+      defaults: {},
+    });
+  });
+
+  it('reads the dashboard theme', () => {
+    expect(parseMachineConfig({ dashboard: { theme: 'dracula' } })).toEqual({
+      dashboard: { theme: 'dracula' },
+      defaults: {},
+    });
+  });
+
+  it('reads the retired workshop theme as perimeter', () => {
+    expect(parseMachineConfig({ dashboard: { theme: 'workshop' } })).toEqual({
+      dashboard: { theme: 'perimeter' },
+      defaults: {},
+    });
+  });
+
+  it('rejects a dashboard theme it does not know', () => {
+    expect(() => parseMachineConfig({ dashboard: { theme: 'sepia' } })).toThrow(
+      'config.json: dashboard.theme must be one of perimeter, graphite',
+    );
+  });
+
+  it('rejects an unknown dashboard key', () => {
+    expect(() => parseMachineConfig({ dashboard: { colour: 'red' } })).toThrow(
+      'config.json: unknown key "colour"',
+    );
+  });
+
+  it('rejects an empty machine name', () => {
+    expect(() => parseMachineConfig({ machineName: '' })).toThrow(
+      'config.json: machineName must be a non-empty string',
+    );
+  });
+
   it.each([0, -1, 1.5, '2'])('rejects a maxAgents of %s', (maxAgents) => {
     expect(() => parseMachineConfig({ maxAgents })).toThrow(
       'config.json: maxAgents must be a whole number of 1 or more',
+    );
+  });
+
+  it('reads the check limits', () => {
+    expect(parseMachineConfig({ maxChecks: 2, maxLoad: 4.5, checkWorkers: 3 })).toEqual({
+      maxChecks: 2,
+      maxLoad: 4.5,
+      checkWorkers: 3,
+      defaults: {},
+    });
+  });
+
+  it.each(['maxChecks', 'checkWorkers'])('rejects a %s that is not a whole number', (key) => {
+    expect(() => parseMachineConfig({ [key]: 1.5 })).toThrow(
+      `config.json: ${key} must be a whole number of 1 or more`,
+    );
+  });
+
+  it.each([0, -1, '2'])('rejects a maxLoad of %s', (maxLoad) => {
+    expect(() => parseMachineConfig({ maxLoad })).toThrow(
+      'config.json: maxLoad must be a number above 0',
     );
   });
 

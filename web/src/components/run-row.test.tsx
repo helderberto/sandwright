@@ -1,5 +1,8 @@
 import { shortRunId } from '#/shared';
 
+import { DisplayContext } from '@/components/display-context';
+import { DEFAULT_DISPLAY } from '@/lib/display';
+
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { Landing } from '@/lib/landing';
 import type { RunRecord } from '@/lib/types';
@@ -12,22 +15,36 @@ const now = Date.parse('2026-01-10T10:15:00.000Z');
 
 const renderRow = (run: RunRecord, landing: Landing | null = null) =>
   render(
-    <TooltipProvider>
-      <ul>
-        <RunRow
-          run={run}
-          landing={landing}
-          now={now}
-          last={false}
-          selected={false}
-          showModel
-          onOpen={() => {}}
-        />
-      </ul>
-    </TooltipProvider>,
+    <DisplayContext value={{ ...DEFAULT_DISPLAY, utc: true }}>
+      <TooltipProvider>
+        <ul>
+          <RunRow
+            run={run}
+            landing={landing}
+            now={now}
+            last={false}
+            selected={false}
+            showModel
+            onOpen={() => {}}
+          />
+        </ul>
+      </TooltipProvider>
+    </DisplayContext>,
   );
 
 describe('RunRow', () => {
+  it('names the agent beside the model', () => {
+    renderRow(makeRun({ agent: 'codex', model: 'gpt-5.1-codex-max' }));
+
+    expect(screen.getAllByText('codex · gpt-5.1-codex-max').length).toBeGreaterThan(0);
+  });
+
+  it('names Claude Code for a run recorded before agents were chosen', () => {
+    renderRow(makeRun({ agent: null, model: 'claude-opus-5-5' }));
+
+    expect(screen.getAllByText('claude-code · claude-opus-5-5').length).toBeGreaterThan(0);
+  });
+
   it('shows the short id with a copy button', () => {
     renderRow(makeRun({ id: 'sandwright-dark-mode-20260110-1000' }));
 
@@ -41,6 +58,24 @@ describe('RunRow', () => {
 
     const title = screen.getByRole('button', { name: '#42 Sort' });
     expect(title.parentElement).toContainElement(screen.getByTitle('Origin: PR'));
+  });
+
+  it('says why a done run was held back at publish', () => {
+    renderRow(makeRun({ status: 'done', error: 'Not published: it changes .github/ci.yml' }));
+
+    expect(screen.getByText('held: .github change')).toBeDefined();
+  });
+
+  it('says a pull request was left open by a conflict', () => {
+    renderRow(
+      makeRun({
+        status: 'incomplete',
+        prUrl: 'https://github.com/me/app/pull/84',
+        error: 'Not merged: the branch conflicts with origin/main',
+      }),
+    );
+
+    expect(screen.getByText('PR open: conflicts')).toBeDefined();
   });
 
   it('shows no origin label for a run recorded before origins were', () => {
@@ -157,5 +192,27 @@ describe('RunRow', () => {
 
     const links = screen.getAllByRole('link', { name: 'PR #84 merged' });
     expect(links.map((link) => link.textContent)).toEqual(['#84 merged', '#84 merged']);
+  });
+
+  it('shows when it started, relative and exact, and how long it took', () => {
+    renderRow(
+      makeRun({
+        status: 'done',
+        startedAt: '2026-01-10T10:00:00.000Z',
+        finishedAt: '2026-01-10T10:05:30.000Z',
+      }),
+    );
+
+    expect(screen.getAllByText('15m ago').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Jan 10, 10:00:00').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('5m 30s').length).toBeGreaterThan(0);
+  });
+
+  it('shows a running run duration up to now', () => {
+    renderRow(
+      makeRun({ status: 'running', startedAt: '2026-01-10T10:10:00.000Z', finishedAt: null }),
+    );
+
+    expect(screen.getAllByText('5m 00s').length).toBeGreaterThan(0);
   });
 });

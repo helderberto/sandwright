@@ -1,24 +1,46 @@
-import type { CliArgs, RunPlan } from '#/shared';
+import { availableParallelism } from 'node:os';
+import { agentNamed } from '#/agents';
+import { AGENT, type CliArgs, type RunPlan } from '#/shared';
+import { capLimits } from './cap-limits.ts';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
+import { resolveCheckLimits, workerEnv } from './resolve-check-limits.ts';
+import { resolveSettings } from './resolve-settings.ts';
 import type { LoadedConfig } from './types.ts';
 
 export const resolvePlan = ({
   cli,
   machine,
   project,
-}: { cli: CliArgs } & LoadedConfig): RunPlan => ({
-  ...BUILT_IN_DEFAULTS,
-  ...machine.defaults,
-  ...project.defaults,
-  ...cli.overrides,
-  briefs: cli.briefs,
-  repo: cli.repo,
-  setup: project.setup,
-  checks: project.checks ?? [],
-  copyToWorktree: project.copyToWorktree,
-  env: project.env,
-  failFirst:
-    project.failFirst && project.testCommand !== null
-      ? { testFiles: project.testFiles, testCommand: project.testCommand }
-      : null,
-});
+  cores = availableParallelism(),
+}: { cli: CliArgs; cores?: number } & LoadedConfig): RunPlan => {
+  const chosen = { ...machine.defaults, ...project.defaults, ...cli.overrides };
+  const agent = chosen.agent ?? BUILT_IN_DEFAULTS.agent;
+  const reviewAgent = chosen.reviewAgent ?? agent;
+  return {
+    ...BUILT_IN_DEFAULTS,
+    ...chosen,
+    ...capLimits({ machine: machine.defaults, project: project.defaults }).limits,
+    agent,
+    model: chosen.model ?? agentNamed(agent).defaultModel,
+    reviewAgent,
+    // Another agent's model name means nothing to the reviewer: it gets its own default.
+    reviewModel:
+      chosen.reviewModel ?? (reviewAgent === agent ? null : agentNamed(reviewAgent).defaultModel),
+    // Reviewing on Claude, which a Codex run has no login for, stays off unless a reviewer is set.
+    review: chosen.review ?? (chosen.reviewAgent !== undefined || agent === AGENT.claudeCode),
+    briefs: cli.briefs,
+    repo: cli.repo,
+    setup: project.setup,
+    beforeRun: project.beforeRun,
+    afterRun: project.afterRun,
+    checks: project.checks ?? [],
+    copyToWorktree: project.copyToWorktree,
+    env: { ...workerEnv(resolveCheckLimits({ machine, cores }).checkWorkers), ...project.env },
+    labels: project.labels,
+    settings: resolveSettings([machine.settings, project.settings]),
+    failFirst:
+      project.failFirst && project.testCommand !== null
+        ? { testFiles: project.testFiles, testCommand: project.testCommand }
+        : null,
+  };
+};
