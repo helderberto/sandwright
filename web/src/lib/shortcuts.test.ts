@@ -154,4 +154,15 @@ describe('SHORTCUT_GROUPS', () => {
       [['x'], 'Resolve it'],
     ]);
   });
+
+  it('lists the palette and the go-to keys', () => {
+    const group = SHORTCUT_GROUPS.find(({ title }) => title === 'Go to');
+
+    expect(group?.items.map((item) => [item.keys, item.label])).toEqual([
+      [['⌘K', 'Ctrl K'], 'Command palette'],
+      [['g', 'r'], 'Runs'],
+      [['g', 'p'], 'Projects'],
+      [['g', 'a'], 'Needs attention'],
+    ]);
+  });
 });
