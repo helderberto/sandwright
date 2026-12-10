@@ -14,6 +14,7 @@ export default [
       '.claude/',
       'web/dist/',
       'site/',
+      'src/test-support/stack-fixtures/',
     ],
   },
   ...nodeApp.map((config) => ({ ...config, ignores: [...(config.ignores ?? []), `${WEB}/**`] })),

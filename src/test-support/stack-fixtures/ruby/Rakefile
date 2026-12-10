@@ -1,0 +1,3 @@
+task :test do
+  ruby "test_add.rb"
+end
