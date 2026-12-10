@@ -1,1 +1,0 @@
-Setup now shares its Go module cache with the checks, so a Go project that runs `go mod download` in setup passes its checks behind the allowlist. The run log shows each setup command and how it ended, and `sandwright init` proposes `go mod download` for Go projects.
