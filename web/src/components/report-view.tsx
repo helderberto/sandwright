@@ -91,20 +91,20 @@ export const ReportView = ({ reports }: { readonly reports: readonly StoredRepor
         <ArrowLeftIcon className="size-4" aria-hidden="true" />
         Back to runs
       </a>
-      <h1 className="text-2xl font-bold tracking-tight">Morning report</h1>
+      <h1 className="text-xl font-semibold tracking-tight">Morning report</h1>
       {latest === undefined ? (
         <EmptyPanel heading="No report yet">
           Set report.at in the machine file and keep sandwright watch running.
         </EmptyPanel>
       ) : (
         <article className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">{day(latest.at)}</h2>
+          <h2 className="text-base font-semibold">{day(latest.at)}</h2>
           <ReportBody report={latest.report} />
         </article>
       )}
       {earlier.length === 0 ? null : (
         <section className="flex flex-col gap-6">
-          <h2 className="text-lg font-semibold">Earlier reports</h2>
+          <h2 className="text-base font-semibold">Earlier reports</h2>
           {earlier.map(({ at, report }) => (
             <article key={at} className="flex flex-col gap-3">
               <h3 className="text-base font-semibold">{day(at)}</h3>

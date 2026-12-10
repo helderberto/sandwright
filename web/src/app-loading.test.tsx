@@ -19,14 +19,14 @@ beforeEach(() => {
 });
 
 describe('first load', () => {
-  it('holds the page back, unseen, until the runs arrive, so notices cannot push it', () => {
+  it('shows the runs page skeleton in place until the runs arrive', () => {
     vi.mocked(useRuns).mockReturnValue({ runs: null, connection: 'connecting', receivedAt: null });
 
     render(<App />);
 
-    const summary = screen.getByRole('region', { name: 'Summary' });
-    expect(summary.closest('.invisible')).not.toBeNull();
-    expect(summary.closest('[aria-busy="true"]')).not.toBeNull();
+    expect(screen.getByRole('status', { name: 'Loading runs' })).toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByRole('region', { name: 'Summary' })).toBeNull();
   });
 
   it('shows the page once the runs are in', () => {
@@ -38,6 +38,7 @@ describe('first load', () => {
 
     render(<App />);
 
-    expect(screen.getByRole('region', { name: 'Summary' }).closest('.invisible')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Summary' })).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Loading runs' })).toBeNull();
   });
 });

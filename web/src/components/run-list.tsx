@@ -10,7 +10,6 @@ import type { IssueQueue, MachineWatch, RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { BatchHeader } from './batch-header';
-import { Icon } from './icon';
 import { useDisplay } from './display-context';
 import { rowGrid, RunRow } from './run-row';
 
@@ -120,9 +119,14 @@ const AttentionGroup = ({
   readonly batchContext: BatchContext;
 }) => (
   <section aria-label="Needs attention" className="animate-in fade-in-0 duration-300">
-    <h2 className="flex min-h-9 items-center gap-2 text-sm font-semibold">
-      <Icon name="needs-you" className="text-status-failed" />
-      Needs attention
+    <h2 className="flex min-h-9 items-center text-sm">
+      <span className="flex w-9 shrink-0 items-center pl-[7px]" aria-hidden="true">
+        <span className="size-2.5 rounded-full bg-status-failed" />
+      </span>
+      <span className="pl-1 font-semibold">Needs attention</span>
+      <span className="ml-2 rounded-full bg-status-failed/10 px-2 text-xs font-medium text-status-failed tabular-nums">
+        {runs.length}
+      </span>
     </h2>
     <ul>
       {runs.map((run, index) => (

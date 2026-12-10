@@ -126,7 +126,7 @@ const Frame = ({
   </section>
 );
 
-const VALUE = 'text-3xl leading-tight font-semibold tracking-tight';
+const VALUE = 'text-2xl leading-tight font-semibold tracking-tight';
 
 const CELL =
   'flex flex-col gap-1 border-border p-4 sm:p-5 [&:nth-child(odd)]:border-r [&:nth-child(-n+4)]:border-b lg:border-r lg:last:border-r-0 lg:[&:nth-child(-n+4)]:border-b-0';

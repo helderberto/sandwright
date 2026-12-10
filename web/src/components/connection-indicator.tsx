@@ -15,7 +15,7 @@ export const ConnectionIndicator = ({ connection }: { readonly connection: Conne
     <div
       role="status"
       aria-live="polite"
-      className="inline-flex h-7 items-center gap-2 rounded-full border border-shell-border px-2.5 text-xs font-medium text-shell-foreground"
+      className="inline-flex h-7 items-center gap-2 rounded-full sm:w-[8.25rem] sm:justify-center border border-shell-border px-2.5 text-xs font-medium text-shell-foreground"
     >
       <span
         className={cn('size-2 rounded-full transition-colors duration-300', dot)}
