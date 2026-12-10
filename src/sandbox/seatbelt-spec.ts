@@ -49,4 +49,5 @@ export const profileSpecOf = ({
   protectedPaths: run.protectedPaths.map(real),
   machServices: [],
   network: networkRuleOf(proxyPort),
+  hostPorts: run.network.hostPorts ?? [],
 });

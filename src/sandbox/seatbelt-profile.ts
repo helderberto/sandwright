@@ -24,12 +24,20 @@ const param = (item: Named) => `(param "${item.key}")`;
 const each = ({ values, wrap }: { values: readonly string[]; wrap: (value: string) => string }) =>
   values.map(wrap).join(' ');
 
-const networkRules = (network: NetworkRule): readonly string[] => {
-  if (!Number.isInteger(network.port) || network.port < 1 || network.port > 65_535) {
-    throw new Error(`${network.port} is not a port`);
+const loopbackRule = (port: number) => {
+  if (!Number.isInteger(port) || port < 1 || port > 65_535) {
+    throw new Error(`${port} is not a port`);
   }
-  return [`(allow network-outbound (remote ip "localhost:${network.port}"))`];
+  return `(allow network-outbound (remote ip "localhost:${port}"))`;
 };
+
+const networkRules = ({
+  network,
+  hostPorts,
+}: {
+  network: NetworkRule;
+  hostPorts: readonly number[];
+}): readonly string[] => [network.port, ...hostPorts].map(loopbackRule);
 
 // A relative path or a `..` would match somewhere else than the caller meant: the paths must be real.
 const checkedPath = (path: string) => {
@@ -76,7 +84,7 @@ export const buildProfile = (spec: ProfileSpec): Profile => {
     `(allow sysctl-read ${each({ values: SYSCTLS, wrap: (name) => `(sysctl-name "${name}")` })} ${each({ values: SYSCTL_PREFIXES, wrap: (prefix) => `(sysctl-name-prefix "${prefix}")` })})`,
     `(allow mach-lookup ${each({ values: MACH_SERVICES, wrap: (name) => `(global-name "${name}")` })})`,
     ...mach.map((item) => `(allow mach-lookup (global-name ${param(item)}))`),
-    ...networkRules(spec.network),
+    ...networkRules(spec),
     ...protectedPaths.map((item) => `(deny file-write* (subpath ${param(item)}))`),
     ...anchors.map((item) => `(deny file-write-unlink (literal ${param(item)}))`),
     `(deny network-outbound (remote unix-socket (path-regex ${each({ values: ENGINE_SOCKETS, wrap: (pattern) => `#"${pattern}"` })})))`,

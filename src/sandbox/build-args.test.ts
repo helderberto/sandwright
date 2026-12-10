@@ -130,3 +130,29 @@ describe('buildArgs, locked', () => {
     expect(locked[locked.indexOf('-c') + 1]).toContain('kill -KILL -1');
   });
 });
+
+describe('buildArgs, locked with host ports', () => {
+  const hostSockets = [{ port: 5432, socket: '/p/net/host-5432.sock' }];
+  const list = buildArgs({
+    spec: { ...spec, network: { mode: 'enforce', allow: [], hostPorts: [5432] } },
+    layout,
+    box,
+    socket: '/p/net/proxy-0.sock',
+    hostSockets,
+  });
+  const script = list[list.indexOf('-c') + 1] ?? '';
+
+  it('binds the socket of each host port, read-only', () => {
+    expect(has(list, '--ro-bind', '/p/net/host-5432.sock', '/p/net/host-5432.sock')).toBe(true);
+  });
+
+  it('bridges the port on the sandbox loopback before the command, and waits for it', () => {
+    expect(script).toContain("node '/p/bin/net-bridge.cjs' 5432 '/p/net/host-5432.sock'");
+    expect(script).toContain('/tmp/.sandwright-net-ready-5432');
+    expect(script.endsWith('exec "$@"')).toBe(true);
+  });
+
+  it('still bridges the proxy', () => {
+    expect(script).toContain("node '/p/bin/net-bridge.cjs' 3128 '/p/net/proxy-0.sock'");
+  });
+});

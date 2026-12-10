@@ -41,11 +41,12 @@ export const openBox = async ({
       assertMounts({ paths: spec.readOnly, home: homedir() });
       const endpoint = await hub.endpointFor(spec.network);
       const socket = endpoint !== null && 'socket' in endpoint ? endpoint.socket : null;
+      const hostSockets = await hub.hostSocketsFor(spec.network);
       const { binds, finish } = await stageFiles({
         files: spec.writableFiles ?? [],
         root: await mkdtemp(join(dirs.root, 'stage-')),
       });
-      const args = buildArgs({ spec, layout, box: dirs, socket, staged: binds });
+      const args = buildArgs({ spec, layout, box: dirs, socket, staged: binds, hostSockets });
       const env = sandboxEnv({
         env: spec.env,
         box: dirs,
