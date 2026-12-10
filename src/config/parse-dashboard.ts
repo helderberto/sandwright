@@ -8,7 +8,8 @@ export const parseDashboard = (value: unknown): DashboardConfig => {
   if (raw.theme === undefined) {
     return {};
   }
-  const theme = DASHBOARD_THEMES.find((id) => id === raw.theme);
+  const named = raw.theme === 'workshop' ? 'perimeter' : raw.theme;
+  const theme = DASHBOARD_THEMES.find((id) => id === named);
   if (theme === undefined) {
     throw new Error(
       `${MACHINE_FILE}: dashboard.theme must be one of ${DASHBOARD_THEMES.join(', ')}`,

@@ -37,20 +37,20 @@ describe('prepareStoredPalette', () => {
     );
   });
 
-  it('falls back to Workshop for an unknown stored palette', () => {
+  it('falls back to Perimeter for an unknown stored palette', () => {
     window.localStorage.setItem(PALETTE_STORAGE_KEY, 'sepia');
 
     prepareStoredPalette();
 
-    expect(root.dataset.palette).toBe('workshop');
+    expect(root.dataset.palette).toBe('perimeter');
   });
 
-  it('falls back to Workshop when storage is blocked', () => {
+  it('falls back to Perimeter when storage is blocked', () => {
     blockStorage();
 
     prepareStoredPalette();
 
-    expect(root.dataset.palette).toBe('workshop');
+    expect(root.dataset.palette).toBe('perimeter');
   });
 });
 
