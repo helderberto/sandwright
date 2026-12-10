@@ -1,1 +1,0 @@
-A project can turn off Node's env-proxy in the sandbox with `"env": { "NODE_USE_ENV_PROXY": "0" }`, so request-mocking libraries such as msw intercept `fetch` and `http` in tests. Unmocked requests still fail, and every other proxy variable stays fixed.

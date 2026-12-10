@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.42.0] - 2026-12-10
+
+### Added
+
+- A project can turn off Node's env-proxy in the sandbox with `"env": { "NODE_USE_ENV_PROXY": "0" }`, so request-mocking libraries such as msw intercept `fetch` and `http` in tests. Unmocked requests still fail, and every other proxy variable stays fixed.
+- The website is ready to deploy on Vercel: a `vercel.json` sets the build, clean URLs, a 404 page, content types, caching and security headers including a CSP. The site URL comes from Vercel, or from `SITE_URL` when set, and previews are not indexed.
+
 ## [0.41.0] - 2026-12-10
 
 ### Added
@@ -566,7 +573,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.41.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.42.0...HEAD
+[0.42.0]: https://github.com/helderberto/sandwright/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/helderberto/sandwright/compare/v0.40.2...v0.41.0
 [0.40.2]: https://github.com/helderberto/sandwright/compare/v0.40.1...v0.40.2
 [0.40.1]: https://github.com/helderberto/sandwright/compare/v0.40.0...v0.40.1
