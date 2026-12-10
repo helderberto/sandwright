@@ -1,0 +1,1 @@
+A project can list host loopback ports in `sandbox.hostPorts`, so a run's tests reach a local service such as Postgres on 5432. Only the listed ports open, and every other host port stays out of reach.
