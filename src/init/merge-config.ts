@@ -54,3 +54,12 @@ export const withMachineHostPorts = ({ raw, ports }: { raw: Raw; ports: readonly
     sandbox: { ...sandbox, hostPorts: union({ current: sandbox.hostPorts, ports }) },
   };
 };
+
+// Whether the project config already asks for the VM mode.
+export const asksForVm = (raw: Raw): boolean => record(raw.sandbox).vm === true;
+
+// The project config with sandbox.vm set, beside the other sandbox keys.
+export const withProjectVm = (raw: Raw) => ({
+  ...raw,
+  sandbox: { ...record(raw.sandbox), vm: true },
+});

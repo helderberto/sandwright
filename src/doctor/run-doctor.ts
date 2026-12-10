@@ -17,7 +17,7 @@ import { checkRemote } from './check-remote.ts';
 import { checkProject } from './check-project.ts';
 import { agentOf } from './agent-of.ts';
 import { reviewerSpecs } from './reviewer-specs.ts';
-import { checkOwnSandbox } from './check-own-sandbox.ts';
+import { sandboxSpecs } from './check-vm.ts';
 import { checkService } from './check-service.ts';
 import { checkStateDirs } from './check-state-dirs.ts';
 import { checkUsage } from './check-usage.ts';
@@ -52,12 +52,7 @@ const specsFor = async ({
       optional: false,
       run: async () => checkNode({ version: facts.nodeVersion, engine: await deps.readEngines() }),
     },
-    {
-      id: 'sandbox',
-      label: 'Sandbox',
-      optional: false,
-      run: () => checkOwnSandbox({ platform: facts.platform, exec: deps.exec }),
-    },
+    ...sandboxSpecs({ platform: facts.platform, vm: machine.config?.vm, exec: deps.exec }),
     {
       id: 'limits',
       label: 'Run limits',
@@ -118,8 +113,7 @@ const specsFor = async ({
             id: 'project',
             label: 'Project',
             optional: false,
-            run: () =>
-              checkProject({ ...deps, repo, home, machineHostPorts: machine.config?.hostPorts }),
+            run: () => checkProject({ ...deps, repo, home, machine: machine.config ?? undefined }),
           },
           {
             id: 'leftover-worktrees',

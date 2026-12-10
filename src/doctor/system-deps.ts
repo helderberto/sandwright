@@ -10,6 +10,7 @@ import {
   loadProjectConfig,
   readEnvFile,
 } from '#/config';
+import { findServerTests, readRepoFacts } from '#/init';
 import { redact } from '#/shared';
 import { readUsage } from '#/usage';
 import { EXEC_TIMEOUT_MS } from './constants.ts';
@@ -83,6 +84,7 @@ export const createSystemDeps = ({ packageJson }: { packageJson: string }): Doct
   loadProjectConfig,
   checkCopyPaths,
   findBriefs,
+  findServerTests: async (repo) => findServerTests(await readRepoFacts(repo)).slice(),
   countLeftoverWorktrees,
   readUsage,
 });
