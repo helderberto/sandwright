@@ -11,6 +11,11 @@ sandwright dashboard pair         # pair your phone with a one-time code
 sandwright dashboard devices      # list paired devices; devices revoke <name|id> ends one
 ```
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/screenshots/dashboard-desktop-dark.png">
+  <img alt="The dashboard: a plan limit banner, the projects rail with each repo's state, the summary of running, queued, done, needs attention and landed rate, then each batch's runs with status, phase, branch, model, time and commits" src="./assets/screenshots/dashboard-desktop-light.png">
+</picture>
+
 It publishes a run only when you approve it over its reviewer. On this machine only, it can stop, retry, continue, discard, resolve and approve runs, through the same code as the commands. You can open it before, during or after a batch, in another terminal. Build its page once with `pnpm dashboard:build` in the sandwright folder, and again after each update.
 
 ## Use it
