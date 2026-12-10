@@ -123,7 +123,8 @@ export const BUILT_IN_STACKS: readonly Stack[] = [
     cache: { GRADLE_USER_HOME: '.gradle' },
     requires: ['java'],
     installHint: 'install a JDK (brew install openjdk) and Gradle (brew install gradle)',
-    toolchainPaths: ['~/.sdkman/candidates'],
+    // A distro JDK links its security and config files into /etc/java-<version>.
+    toolchainPaths: ['~/.sdkman/candidates', '/etc/java-*'],
   }),
   entry({
     name: 'maven',
@@ -132,7 +133,7 @@ export const BUILT_IN_STACKS: readonly Stack[] = [
     cache: { MAVEN_USER_HOME: '.m2' },
     requires: ['java', 'mvn'],
     installHint: 'install a JDK (brew install openjdk) and Maven (brew install maven)',
-    toolchainPaths: ['~/.sdkman/candidates'],
+    toolchainPaths: ['~/.sdkman/candidates', '/etc/java-*'],
   }),
   entry({
     name: 'php',
@@ -142,6 +143,8 @@ export const BUILT_IN_STACKS: readonly Stack[] = [
     cache: { COMPOSER_HOME: '.composer' },
     requires: ['php', 'composer'],
     installHint: 'brew install php composer',
+    // The ini files that load extensions such as phar and mbstring, which composer needs.
+    toolchainPaths: ['/etc/php'],
   }),
   entry({
     name: 'dotnet',

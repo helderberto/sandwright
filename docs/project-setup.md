@@ -78,6 +78,8 @@ Setup runs through the proxy, so a package registry must be on `network.allow`. 
 
 The sandbox reads the install folders of asdf, mise, rustup, nvm, pyenv, rbenv and uv's managed Pythons, read-only, when they exist on the host and the repo uses a stack that lists them. It points each manager at its root, since the box's home is empty. Nothing they write lands outside the box: a manager that tries to install a version into its folder is refused, so install the versions you need before a run.
 
+The sandbox also finds each program a stack `requires` the way a shell does, on your `PATH`, and follows its link to the install folder. A runner image that links `/usr/bin/go` into `/opt/hostedtoolcache` works for that reason. The folder is mounted read-only, unless it lies in the system folders, is the home, would hold the home's secrets or holds a `.git`. Then only the folder of the program itself is mounted.
+
 Managers installed as a git clone (nvm, pyenv, rbenv, asdf) hold a `.git`, which no mount may expose. The sandbox mounts only their working subfolders, such as `~/.pyenv/versions` and `~/.pyenv/shims`, never the root. Credentials never come with them: `~/.cargo` is not mounted, only `~/.cargo/bin`.
 
 ### Add your own stack
@@ -108,7 +110,7 @@ A stack is data, in the same shape the built-in ones have. Add one under `stacks
 | `setup`, `checks` | The commands `sandwright init` proposes. |
 | `cache` | Env vars set to a folder in the box home. Values are relative to it: an absolute path or `..` is refused. |
 | `env` | Env vars set to the value as written, such as a flag. |
-| `toolchainPaths` | Host folders the sandbox reads and never writes, as `~/folder` or an absolute path. Only a stack the repo uses gets its folders mounted. List subfolders, not a root that holds a `.git`. The home, and folders that are or hold `~/.ssh`, `~/.aws`, `~/.config/gh` and other secrets, are refused. |
+| `toolchainPaths` | Host folders the sandbox reads and never writes, as `~/folder` or an absolute path. Only a stack the repo uses gets its folders mounted. List subfolders, not a root that holds a `.git`. A `*` in the last name matches the folders the host has, as `/etc/java-*` does for each JDK's config. The home, and folders that are or hold `~/.ssh`, `~/.aws`, `~/.config/gh` and other secrets, are refused. |
 | `toolchainEnv` | Env vars that point a version manager at its root, which must be one of the `toolchainPaths` or hold one, as `{ "ZIGUP_ROOT": "~/.local/share/zigup" }`. The root itself is not mounted. |
 | `requires`, `installHint` | The programs `sandwright doctor` looks for when the repo has this stack, and what it tells you to run when one is missing. |
 

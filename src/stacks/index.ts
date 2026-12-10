@@ -6,3 +6,4 @@ export { matchStacks } from './detect.ts';
 export { mergeStacks } from './merge-stacks.ts';
 export type { DroppedPath } from './merge-stacks.ts';
 export { stackToolchain } from './toolchain-access.ts';
+export { toolRoots } from './tool-roots.ts';

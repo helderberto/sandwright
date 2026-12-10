@@ -4,10 +4,9 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { agentNamed } from '#/agents';
-import { loginHomeOf } from '#/host-setup';
 import { withRunLogin, type SandboxSession } from '#/runners';
 import { AGENT, type Job, type Stack } from '#/shared';
-import { stackToolchain } from '#/stacks';
+import { loginHomeOf, toolchainAccess } from '#/host-setup';
 import { gitEnv, it as base } from '#/test-support';
 import { HOST_ENV_NAME, HOST_ENV_VALUE, plantFakeHome } from './fake-home.ts';
 import { escapeSandbox, escapeSandboxKind } from './subject.ts';
@@ -41,7 +40,13 @@ const jobFor = ({
   hostPorts: readonly number[];
   stacks: readonly Stack[];
 }) => {
-  const toolchain = stackToolchain({ stacks, home: fakeHome, exists: existsSync });
+  const toolchain = toolchainAccess({
+    stacks,
+    files: stacks.flatMap(({ markers }) => markers),
+    home: fakeHome,
+    env: process.env,
+    exists: existsSync,
+  });
   return {
     name: 'escape',
     repo,

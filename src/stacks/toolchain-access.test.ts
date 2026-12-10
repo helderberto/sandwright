@@ -53,4 +53,28 @@ describe('stackToolchain', () => {
       }).mounts,
     ).toEqual(['/home/me/.pyenv/versions', '/home/me/.pyenv/shims', '/home/me/.uv']);
   });
+
+  it('expands a * in the last folder name to the folders the host has, as /etc/java-* for each JDK', () => {
+    const java = stack({ toolchainPaths: ['/etc/java-*'] });
+
+    expect(
+      stackToolchain({
+        stacks: [java],
+        home: '/home/me',
+        exists: () => true,
+        list: (dir) => (dir === '/etc' ? ['java-21-openjdk', 'hosts', 'java-common'] : []),
+      }).mounts,
+    ).toEqual(['/etc/java-21-openjdk', '/etc/java-common']);
+  });
+
+  it('mounts nothing for a * that matches no folder', () => {
+    expect(
+      stackToolchain({
+        stacks: [stack({ toolchainPaths: ['/etc/java-*'] })],
+        home: '/home/me',
+        exists: () => true,
+        list: () => [],
+      }).mounts,
+    ).toEqual([]);
+  });
 });

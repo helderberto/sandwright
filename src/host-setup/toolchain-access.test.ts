@@ -52,4 +52,26 @@ describe('toolchainAccess', () => {
       }),
     ).toEqual({ mounts: [], env: {} });
   });
+
+  it('mounts the install folder of a program a link leads out of the system folders', () => {
+    const go = {
+      ...rust,
+      name: 'go',
+      markers: ['go.mod'],
+      requires: ['go'],
+      toolchainPaths: [],
+      toolchainEnv: {},
+    };
+
+    expect(
+      toolchainAccess({
+        stacks: [go],
+        files: ['go.mod'],
+        home: '/home/me',
+        env: { PATH: '/usr/bin' },
+        exists: (path) => path === '/usr/bin/go',
+        realpath: () => '/opt/hostedtoolcache/go/1.24.0/x64/bin/go',
+      }).mounts,
+    ).toEqual(['/opt/hostedtoolcache/go/1.24.0/x64']);
+  });
 });

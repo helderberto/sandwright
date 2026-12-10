@@ -1,3 +1,10 @@
 plugins {
     id 'java'
 }
+
+// The fixture's test is a plain main class, so no test framework is downloaded.
+test {
+    if (it.hasProperty('failOnNoDiscoveredTests')) {
+        failOnNoDiscoveredTests = false
+    }
+}
