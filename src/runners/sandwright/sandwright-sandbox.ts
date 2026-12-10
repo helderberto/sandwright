@@ -100,7 +100,10 @@ const sessionOf = ({
       return { blocked };
     },
     exec: (command, options) =>
-      box.run({ ...spec, argv: [...SHELL, command], stdin: options?.stdin }),
+      box.run(
+        { ...spec, argv: [...SHELL, command], stdin: options?.stdin },
+        { onLine: options?.onLine },
+      ),
     run: async (request) => {
       const head = (await git(['rev-parse', 'HEAD'])).trim();
       const result = await runAgentPass({

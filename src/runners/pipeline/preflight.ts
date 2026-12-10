@@ -1,3 +1,4 @@
+import { appendFileSync } from 'node:fs';
 import { appendFile } from 'node:fs/promises';
 import type { Preflight } from '#/shared';
 import type { Sandbox } from '#/runners';
@@ -19,8 +20,9 @@ export const createPreflight =
       return await firstFailure({
         checks: job.checks,
         shell: {
-          exec: (command) => abortable({ signal, work: session.exec(command) }),
+          exec: (command, options) => abortable({ signal, work: session.exec(command, options) }),
           log: (text) => appendFile(job.logPath, text),
+          logLine: (line) => appendFileSync(job.logPath, `${line}\n`),
         },
       });
     } finally {

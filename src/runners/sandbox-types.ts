@@ -43,7 +43,10 @@ export interface PassRequest {
 export interface SandboxSession {
   // The hosts the agent's phase was refused so far. Absent when the sandbox has no allowlist.
   readonly network?: () => { readonly blocked: readonly string[] };
-  readonly exec: (command: string, options?: { stdin?: string }) => Promise<ExecResult>;
+  readonly exec: (
+    command: string,
+    options?: { stdin?: string; onLine?: (line: string) => void },
+  ) => Promise<ExecResult>;
   readonly run: (request: PassRequest) => Promise<AgentRun>;
   readonly close: () => Promise<void>;
 }
