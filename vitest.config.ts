@@ -59,6 +59,8 @@ export default mergeConfig(
             include: ['web/src/**/*.test.tsx'],
             environment: reactApp.test?.environment,
             setupFiles: reactApp.test?.setupFiles,
+            // Rendering the whole app with 100+ runs in a DOM takes 1 to 3s on a loaded machine, past the 5s default.
+            testTimeout: 15_000,
             retry: RETRY_ON_CI,
           },
         },

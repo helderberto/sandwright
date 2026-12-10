@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { setImmediate as nextTick } from 'node:timers/promises';
 import { writeStopRequest } from '#/actions';
 import { queuedRecord } from '#/run-state';
 import { PlanLimitError, type Job, type Outcome, type RunContext, type RunRecord } from '#/shared';
@@ -114,6 +115,15 @@ const limitedBatch = ({ dir, signal }: { dir: string; signal?: AbortSignal }) =>
     signal,
   });
 
+// A waiting run reads the pause file for real, then sets its next fake timer. One advance can end
+// before that timer exists, so keep advancing until the batch is done.
+const finish = async (done: Promise<unknown>): Promise<void> => {
+  if (!(await Promise.race([done.then(() => true), nextTick().then(() => false)]))) {
+    await vi.advanceTimersByTimeAsync(60_000);
+    await finish(done);
+  }
+};
+
 const statuses = async (done: ReturnType<typeof batchRun>['done']) =>
   (await done).map((run) => (run instanceof Error ? run.message : run.record.status));
 
@@ -154,7 +164,7 @@ describe('runJobs at a plan limit', () => {
     expect(batch.last('limited')?.status).toBe('paused');
     expect(calls('later')).toBe(0);
 
-    await vi.advanceTimersByTimeAsync(HOUR);
+    await finish(batch.done);
     await expect(statuses(batch.done)).resolves.toEqual(['done', 'done', 'done']);
     expect(calls('limited')).toBe(2);
     expect(batch.last('limited')).toMatchObject({ resumesAt: null, passes: [{}, {}] });
@@ -169,7 +179,7 @@ describe('runJobs at a plan limit', () => {
     await vi.advanceTimersByTimeAsync(HOUR);
 
     expect(batch.last('limited')).toMatchObject({ status: 'paused', error: null });
-    await vi.advanceTimersByTimeAsync(2 * HOUR);
+    await finish(batch.done);
     await expect(statuses(batch.done)).resolves.toEqual(['done']);
   });
 
@@ -200,13 +210,7 @@ describe('runJobs at a plan limit', () => {
 
   it('shares the pause with another batch through the state file', async ({ tempDir }) => {
     const second = scriptedRunner({});
-    const one = batchRun({
-      dir: tempDir,
-      batch: '20261207-1500',
-      names: ['limited'],
-      limit: 1,
-      runner: scriptedRunner({ limited: limitOnce }).runner,
-    });
+    const one = limitedBatch({ dir: tempDir });
     await vi.waitFor(() => expect(one.last('limited')?.status).toBe('paused'));
 
     const two = batchRun({
@@ -220,7 +224,7 @@ describe('runJobs at a plan limit', () => {
     expect(second.calls('other')).toBe(0);
     expect(two.last('other')).toBeUndefined();
 
-    await vi.advanceTimersByTimeAsync(2 * HOUR);
+    await finish(two.done);
     await expect(statuses(two.done)).resolves.toEqual(['done']);
     await expect(statuses(one.done)).resolves.toEqual(['done']);
   });
