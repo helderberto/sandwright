@@ -6,7 +6,15 @@ import type { RunRecord } from '@/lib/types';
 import type { ViewState } from '@/lib/view-state';
 
 import { RunList, type BatchContext } from './run-list';
-import { EmptyState, ListSkeleton, NoMatches, NoProjectRuns, NothingNeedsYou } from './states';
+import {
+  EmptyState,
+  ListSkeleton,
+  NoMatches,
+  NoProjectRuns,
+  NothingFinished,
+  NothingNeedsYou,
+  NothingRunning,
+} from './states';
 
 export const RunsPanel = ({
   runs,
@@ -41,6 +49,12 @@ export const RunsPanel = ({
   if (pages.batches.length === 0 && pages.attention.length === 0) {
     if (view.tab === 'attention' && view.query === '') {
       return <NothingNeedsYou />;
+    }
+    if (view.tab === 'running' && view.query === '') {
+      return <NothingRunning />;
+    }
+    if (view.tab === 'finished' && view.query === '') {
+      return <NothingFinished />;
     }
     return <NoMatches onReset={onReset} />;
   }

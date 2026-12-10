@@ -46,7 +46,7 @@ const CollapsedCard = ({ project }: { readonly project: ProjectActivity }) => {
       {count > 0 ? (
         <span
           aria-hidden="true"
-          className="absolute -top-1 -right-1 rounded-full bg-foreground px-1 text-[0.625rem] text-background tabular-nums"
+          className="absolute -top-1 -right-1 rounded-full bg-foreground px-1 text-xs text-background tabular-nums"
         >
           {count}
         </span>

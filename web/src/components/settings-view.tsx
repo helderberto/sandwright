@@ -49,7 +49,7 @@ export const SettingsView = (props: SettingsProps) => (
       <ArrowLeftIcon className="size-4" aria-hidden="true" />
       Back to runs
     </a>
-    <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
+    <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
     <SettingsAppearance
       preference={props.theme.preference}
       setPreference={props.theme.setPreference}

@@ -1,0 +1,1 @@
+The dashboard uses your system fonts, so it paints at once and loads no font files. Its loading page now matches the real layout, so nothing jumps when the runs arrive. Empty tabs say what they mean and what to do next, and the Needs attention group shows a count beside a quiet status dot.

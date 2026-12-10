@@ -35,7 +35,7 @@ export const PairDevice = ({ onPaired }: { readonly onPaired: () => void }) => {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-5 px-4 py-10">
       <Icon name="phone" size={32} className="text-muted-foreground" />
-      <h1 className="text-2xl font-bold tracking-tight">Pair this device</h1>
+      <h1 className="text-xl font-semibold tracking-tight">Pair this device</h1>
       <p className="text-sm text-pretty text-muted-foreground">
         On the machine running sandwright, run{' '}
         <code className="font-mono text-[0.8125rem]">sandwright dashboard pair</code>, or open

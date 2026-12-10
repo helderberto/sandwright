@@ -1,0 +1,41 @@
+import type { ReactNode } from 'react';
+
+import markDark from '@/assets/mark-dark.svg';
+
+// The bar and brand, drawn at once and in place; the controls fill in when their chunk lands.
+export const HeaderFrame = ({ children }: { readonly children: ReactNode }) => (
+  <header className="sticky top-0 z-40 bg-shell text-shell-foreground">
+    <div className="mx-auto flex h-14 max-w-[120rem] items-center gap-3 px-4 sm:px-6">
+      <a
+        href="/"
+        className="flex items-center gap-2.5 rounded-md focus-visible:outline-shell-foreground"
+        aria-label="sandwright dashboard"
+      >
+        <img src={markDark} alt="" className="size-8" width={32} height={32} />
+        <span className="text-[0.9375rem] font-extrabold tracking-[-0.02em] uppercase">
+          sandwright
+        </span>
+      </a>
+      <span className="hidden text-sm text-shell-muted sm:inline">Runs</span>
+      {children}
+    </div>
+  </header>
+);
+
+const CONTROLS = 'ml-auto flex items-center gap-1.5';
+
+export const HeaderControls = ({ children }: { readonly children: ReactNode }) => (
+  <div className={CONTROLS}>{children}</div>
+);
+
+// Same sizes as the real controls: the connection pill and four icon buttons.
+export const HeaderShell = () => (
+  <HeaderFrame>
+    <div className={CONTROLS} data-skeleton="controls" aria-hidden="true">
+      <span className="h-7 w-[8.25rem] rounded-full bg-shell-border/60" />
+      {[0, 1, 2, 3].map((key) => (
+        <span key={key} className="size-9 rounded-md bg-shell-border/40" />
+      ))}
+    </div>
+  </HeaderFrame>
+);

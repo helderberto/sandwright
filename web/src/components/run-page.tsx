@@ -48,7 +48,7 @@ export const RunPage = ({
               <StatusBadge status={run.status} />
               <ResolvedBadge run={run} />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight">{runTitle(run)}</h1>
+            <h1 className="text-xl font-semibold tracking-tight">{runTitle(run)}</h1>
             <p className="text-sm text-muted-foreground">
               {repoName(run.repo)} · <RunSubject run={run} />
             </p>

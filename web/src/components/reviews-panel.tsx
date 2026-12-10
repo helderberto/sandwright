@@ -1,9 +1,11 @@
-import { SearchXIcon } from 'lucide-react';
 import { useState } from 'react';
+
+import { Button } from '@/components/ui/button';
 
 import { filterReviews, type ReviewState } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
+import { EmptyPanel } from './empty-panel';
 import { ReviewList } from './review-list';
 import { VerdictFilter } from './verdict-filter';
 
@@ -25,13 +27,24 @@ export const ReviewsPanel = ({
         <VerdictFilter value={verdict} onChange={setVerdict} />
       </div>
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center rounded-xl border border-dashed bg-surface/60 px-6 py-14 text-center">
-          <SearchXIcon className="size-8 text-muted-foreground" aria-hidden="true" />
-          <h2 className="mt-4 text-base font-semibold">No reviews match</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            A reviewer agent reads each run that passes its checks, when review is on.
-          </p>
-        </div>
+        <EmptyPanel
+          heading={verdict === null ? 'No reviews yet' : 'No reviews match'}
+          action={
+            verdict === null ? undefined : (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setVerdict(null);
+                }}
+              >
+                Show every verdict
+              </Button>
+            )
+          }
+        >
+          A reviewer agent reads each run that passes its checks, when review is on.
+        </EmptyPanel>
       ) : (
         <ReviewList rows={rows} now={now} onOpen={onOpen} />
       )}

@@ -1,5 +1,5 @@
 import { LayersIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { groupProjects, projectsFrom, railTotals, type ProjectGroup } from '#/run-view';
 import { useMediaQuery } from '@/hooks/use-media-query';
@@ -7,6 +7,7 @@ import type { Rail } from '@/hooks/use-rail';
 import type { RunRecord } from '@/lib/types';
 import { readCsrfToken } from '@/lib/run-actions';
 import type { ViewState } from '@/lib/view-state';
+import { writeRailSeen } from '@/lib/rail-seen';
 import { cn } from '@/lib/utils';
 
 import { AddProject } from './add-project';
@@ -120,7 +121,13 @@ export const ProjectSidebar = ({
     ...(timeZone === undefined ? {} : { timeZone }),
   });
   const wide = useMediaQuery(WIDE_QUERY);
-  if (!wide || projects.length < 2) {
+  const shown = wide && projects.length >= 2;
+  useEffect(() => {
+    if (wide && runs.length > 0) {
+      writeRailSeen(shown);
+    }
+  }, [wide, runs.length, shown]);
+  if (!shown) {
     return null;
   }
   const handlers: RailHandlers = {

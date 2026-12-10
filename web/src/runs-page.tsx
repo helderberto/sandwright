@@ -67,7 +67,7 @@ export const RunsPage = (props: RunsPageProps) => {
       setProject(null);
     },
   });
-  const { blocked, loading } = pageState({ runs, connection });
+  const { blocked } = pageState({ runs, connection });
   const changeTab = (value: string) => {
     if (isRunTab(value)) {
       changeView({ tab: value });
@@ -109,7 +109,7 @@ export const RunsPage = (props: RunsPageProps) => {
 
   return (
     <>
-      <main aria-busy={loading} className={pageClass(loading)}>
+      <main className={pageClass()}>
         <PageNotices health={health} live={live} notifications={notifications} />
         <div className="flex flex-col gap-6 md:flex-row md:items-start">
           <ProjectSidebar

@@ -27,57 +27,59 @@ export const RunToolbar = ({
   readonly searchRef: RefObject<HTMLInputElement | null>;
   readonly children?: ReactNode;
 }) => (
-  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-    <TabsList
-      aria-label="Filter runs by status"
-      className="w-full justify-start overflow-x-auto sm:w-fit sm:shrink-0"
-    >
-      {RUN_TABS.map((value, index) => (
-        <TabsTrigger
-          key={value}
-          value={value}
-          aria-keyshortcuts={String(index + 1)}
-          className="flex-1 px-2.5 sm:flex-none sm:px-3"
-        >
-          {value === 'attention' ? (
-            <>
-              <span className="sm:hidden">Attention</span>
-              <span className="hidden sm:inline">{TAB_LABELS[value]}</span>
-            </>
-          ) : (
-            TAB_LABELS[value]
-          )}
-          <span className="text-xs text-muted-foreground tabular-nums">{counts[value]}</span>
-        </TabsTrigger>
-      ))}
-    </TabsList>
-    <div className="flex min-w-0 flex-col gap-3 sm:flex-1 sm:flex-row sm:items-center sm:justify-end">
-      {children}
-      <label className="relative block min-w-0 sm:max-w-md sm:flex-1">
-        <span className="sr-only">Search runs</span>
-        <SearchIcon
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <Input
-          ref={searchRef}
-          type="search"
-          name="search"
-          aria-keyshortcuts="/"
-          value={query}
-          placeholder="Search name, branch, repo, issue"
-          className="pl-9"
-          onChange={(event) => {
-            onQueryChange(event.target.value);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              onQueryChange('');
-              event.currentTarget.blur();
-            }
-          }}
-        />
-      </label>
+  <div className="@container">
+    <div className="flex flex-col gap-3 @3xl:flex-row @3xl:items-center">
+      <TabsList
+        aria-label="Filter runs by status"
+        className="w-full justify-start overflow-x-auto @3xl:w-fit @3xl:shrink-0"
+      >
+        {RUN_TABS.map((value, index) => (
+          <TabsTrigger
+            key={value}
+            value={value}
+            aria-keyshortcuts={String(index + 1)}
+            className="flex-1 px-2.5 sm:flex-none sm:px-3"
+          >
+            {value === 'attention' ? (
+              <>
+                <span className="sm:hidden">Attention</span>
+                <span className="hidden sm:inline">{TAB_LABELS[value]}</span>
+              </>
+            ) : (
+              TAB_LABELS[value]
+            )}
+            <span className="text-xs text-muted-foreground tabular-nums">{counts[value]}</span>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <div className="flex min-w-0 flex-col gap-3 @3xl:flex-1 @3xl:flex-row @3xl:items-center @3xl:justify-end">
+        {children}
+        <label className="relative block min-w-0 @3xl:max-w-md @3xl:flex-1">
+          <span className="sr-only">Search runs</span>
+          <SearchIcon
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            ref={searchRef}
+            type="search"
+            name="search"
+            aria-keyshortcuts="/"
+            value={query}
+            placeholder="Search name, branch, repo, issue"
+            className="pl-9"
+            onChange={(event) => {
+              onQueryChange(event.target.value);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                onQueryChange('');
+                event.currentTarget.blur();
+              }
+            }}
+          />
+        </label>
+      </div>
     </div>
   </div>
 );

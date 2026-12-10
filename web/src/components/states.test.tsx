@@ -8,14 +8,17 @@ describe('EmptyState', () => {
 
     expect(screen.getByRole('heading', { name: 'No runs yet' })).toBeInTheDocument();
     expect(screen.getByText('sandwright run --issues')).toBeInTheDocument();
+    expect(screen.getByText('agent-ready')).toBeInTheDocument();
   });
 });
 
 describe('NothingNeedsYou', () => {
-  it('says every run landed or is still working', () => {
+  it('says all is clear: every run landed or is still working', () => {
     render(<NothingNeedsYou />);
 
-    expect(screen.getByRole('heading', { name: 'Nothing needs you' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Nothing needs you: all clear' }),
+    ).toBeInTheDocument();
     expect(screen.getByText('Every run landed or is still working.')).toBeInTheDocument();
   });
 });
