@@ -1,1 +1,0 @@
-Tests that run `git` no longer act on the real repository when pushed from a linked worktree, and a run started from inside a git hook drops the hook's `GIT_DIR` and related variables before it runs `git`.

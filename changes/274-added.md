@@ -1,1 +1,0 @@
-With `--remote`, the dashboard logs refused requests, pairings and revocations to `~/.local/state/sandwright/access.log` and the journal, never a token, cookie or header value. `sandwright dashboard log` prints them, and the rail shows recent refusals. Removing an identity from `remote.allow` now stops it, and ends its open live-update streams within a minute, without a restart.

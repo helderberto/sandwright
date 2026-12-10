@@ -1,1 +1,0 @@
-The reviewer can be a different agent from the author. Set `reviewAgent` in `defaults`, or pass `--review-agent`, so Codex reviews Claude Code's work or the other way round. `sandwright doctor` checks the reviewer's login, and the run record, the Reviews tab and the pull request name the reviewer's agent and model.

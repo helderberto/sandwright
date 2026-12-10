@@ -1,1 +1,0 @@
-On macOS, the agent's network is now locked after setup, as on Linux. It reaches only the run's proxy on one loopback port, so allowed hosts, observe mode and "Allow `<host>`?" suggestions work the same, and the dashboard and other local ports are out of reach.

@@ -1,1 +1,0 @@
-A new test that can't load on the default branch, such as one importing a helper the branch adds, no longer passes the "new tests must fail first" step. Only a failed assertion counts, read from a Vitest or Jest JSON report. If every new test only fails to load, the run gets another pass asking for a test that fails on behaviour.

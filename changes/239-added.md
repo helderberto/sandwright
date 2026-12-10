@@ -1,1 +1,0 @@
-A project's watch pauses itself when its last 3 runs fail the same way, and opens one `factory-health` issue naming the cause. The dashboard, `sandwright watch --list` and a notification show the paused project and its issue. Closing the issue, or resuming the project, restarts the watch.

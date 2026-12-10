@@ -1,1 +1,0 @@
-A morning report: set `report.at` in the machine file, such as `"08:00"`, and `sandwright watch` sends one short notification a day with what needs you first, then what merged, flaky tests, the estimated cost and the first-try rate for the last 24 hours. It sends once a day, also after a restart.

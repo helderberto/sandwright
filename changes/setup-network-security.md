@@ -1,1 +1,0 @@
-Setup no longer runs with an open network. It goes through the run's proxy: any public host, never loopback, private or metadata addresses, and without the run's secrets. A `postinstall` script can no longer reach the dashboard, tunnel daemons or your LAN. Setup tools must honor `HTTPS_PROXY`.

@@ -1,1 +1,0 @@
-Sandcastle and the `seatbelt` and `bwrap` sandboxes are gone. A machine config or `--sandbox` that still names `seatbelt`, `bwrap` or `sandcastle` stops with a message to delete the setting. Old runs recorded under those names still show in the dashboard. The docs page "Moving from Sandcastle" maps a `.sandcastle/main.ts` to sandwright's config.

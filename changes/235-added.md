@@ -1,1 +1,0 @@
-Each run's file in `~/.local/state/sandwright/runs/` now has a format version, its agent, session id, worktree path and last update, so other tools can read it. The agent's session is copied where its CLI resumes it from the worktree, so `claude --resume <id>` there takes a run over by hand. See `docs/run-file.md`.

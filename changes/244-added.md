@@ -1,1 +1,0 @@
-Triage asks questions on an issue without testable acceptance criteria, and never suggests `agent-ready` for it. Once you answer in the issue, the next triage proposes acceptance criteria from your answers for you to accept.

@@ -1,1 +1,0 @@
-A chain stopped by a stuck blocker now shows in `sandwright runs --next`, the run view and the dashboard's Needs attention, with the stuck blocker first. A restarted run that ends `done` without merging now counts in the project's health gate.

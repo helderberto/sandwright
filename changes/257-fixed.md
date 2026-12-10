@@ -1,1 +1,0 @@
-`sandwright doctor` no longer warns about machine load on the recommended setup (`maxAgents: 3`, `maxChecks: 1`). The load check now multiplies `maxChecks` by `checkWorkers`, the real peak, and names `maxChecks` in its fix.

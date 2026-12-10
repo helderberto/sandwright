@@ -1,1 +1,0 @@
-Reach the dashboard from anywhere with `sandwright dashboard --remote`, behind a Cloudflare Access login or Tailscale Serve, with no port opened. Only the identities in `remote.allow` get in, each device still pairs with a code, and a remote session is read-only. `sandwright doctor` fails when the setup could be reached without an identity.
