@@ -121,6 +121,7 @@ describe('RunList', () => {
 
     const section = screen.getByRole('region', { name: 'Needs attention' });
 
+    expect(screen.getByRole('heading', { name: 'Needs attention1' })).toBeInTheDocument();
     expect(section.textContent).toContain('broken-run');
     expect(section.textContent).not.toContain('fine-run');
     expect(
