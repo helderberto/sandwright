@@ -11,6 +11,12 @@ import {
   LazyRunsPage,
   LazySettingsView,
 } from '@/lazy-pages';
+import {
+  PhoneSkeleton,
+  ReportSkeleton,
+  RunPageSkeleton,
+  SettingsSkeleton,
+} from '@/components/detail-skeletons';
 import { HeaderShell } from '@/components/header-frame';
 import { RunsSkeleton } from '@/components/page-skeletons';
 import { loadRunsPage } from '@/load-runs-page';
@@ -96,7 +102,7 @@ export const App = () => {
               />
             </Suspense>
           ) : page === 'settings' ? (
-            <Suspense fallback={<ScreenSkeleton label="Loading settings" />}>
+            <Suspense fallback={<SettingsSkeleton />}>
               <LazySettingsView
                 theme={theme}
                 live={live}
@@ -113,11 +119,11 @@ export const App = () => {
               />
             </Suspense>
           ) : page === 'report' ? (
-            <Suspense fallback={<ScreenSkeleton label="Loading the report" />}>
+            <Suspense fallback={<ReportSkeleton />}>
               <LazyReportPage />
             </Suspense>
           ) : page === 'run' && runPageId !== null ? (
-            <Suspense fallback={<ScreenSkeleton label="Loading the run" />}>
+            <Suspense fallback={<RunPageSkeleton />}>
               <LazyRunPage
                 runs={live.runs}
                 id={runPageId}
@@ -127,7 +133,7 @@ export const App = () => {
               />
             </Suspense>
           ) : phone ? (
-            <Suspense fallback={<ScreenSkeleton label="Loading runs" />}>
+            <Suspense fallback={<PhoneSkeleton />}>
               <LazyPhonePage runs={live.runs ?? []} connection={connection} />
             </Suspense>
           ) : (

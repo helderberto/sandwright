@@ -35,5 +35,9 @@ describe('HeaderShell', () => {
 
     expect(screen.getByRole('link', { name: 'sandwright dashboard' })).toBeInTheDocument();
     expect(document.querySelector('[data-skeleton="controls"]')).not.toBeNull();
+    expect(document.querySelector('[data-skeleton="machine"]')).not.toBeNull();
+    expect(document.querySelector('[data-skeleton="pill"]')?.className).toContain(
+      'w-[1.875rem] sm:w-[8.25rem]',
+    );
   });
 });

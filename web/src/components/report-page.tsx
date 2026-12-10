@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { fetchReports } from '@/lib/api';
 import type { StoredReport } from '#/report';
 
+import { ReportSkeleton } from './detail-skeletons';
 import { ReportView } from './report-view';
-import { ScreenSkeleton } from './states';
 
 // Reads the reports once, when the page opens: they change once a day.
 export const ReportPage = () => {
@@ -20,9 +20,5 @@ export const ReportPage = () => {
     };
   }, []);
 
-  return reports === null ? (
-    <ScreenSkeleton label="Loading the report" />
-  ) : (
-    <ReportView reports={reports} />
-  );
+  return reports === null ? <ReportSkeleton /> : <ReportView reports={reports} />;
 };

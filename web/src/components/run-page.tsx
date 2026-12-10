@@ -8,10 +8,10 @@ import { sentNotes } from '@/lib/sent-notes';
 import type { RunRecord } from '@/lib/types';
 import { repoName, runTitle } from '#/run-view';
 
+import { RunBodySkeleton } from './detail-skeletons';
 import { ResolvedBadge } from './resolved-badge';
 import { RunBody } from './run-body';
 import { RunSubject } from './run-links';
-import { ListSkeleton } from './states';
 import { StatusBadge } from './status-badge';
 import { Toasts } from './toasts';
 
@@ -39,7 +39,7 @@ export const RunPage = ({
         <ArrowLeftIcon className="size-4" aria-hidden="true" />
         Back to runs
       </a>
-      {runs === null ? <ListSkeleton label="Loading the run" /> : null}
+      {runs === null ? <RunBodySkeleton /> : null}
       {runs !== null && run === null ? <p>No run with this id.</p> : null}
       {run === null ? null : (
         <>
@@ -53,6 +53,7 @@ export const RunPage = ({
               {repoName(run.repo)} · <RunSubject run={run} />
             </p>
           </header>
+          <h2 className="sr-only">Run details</h2>
           <RunBody
             run={run}
             runs={runs ?? []}

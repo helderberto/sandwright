@@ -33,26 +33,28 @@ export const RunDetails = ({ run, now }: { readonly run: RunRecord; readonly now
   const duration = runDuration(run, now);
   const cost = runCost(run);
   return (
-    <dl className="flex flex-col">
-      <Row term="ID">
-        <Path value={shortRunId(run.id)} copy="Copy run id" />
-      </Row>
-      <Row term="Branch">
-        <Path value={run.branch} copy="Copy branch" />
-      </Row>
-      <Row term="Repo">
-        <Path value={run.repo} copy="Copy repo path" />
-      </Row>
-      {run.brief === '' ? null : (
-        <Row term="Brief">
-          <Path value={run.brief} copy="Copy brief path" />
+    <div className="flex flex-col">
+      <dl className="flex flex-col">
+        <Row term="ID">
+          <Path value={shortRunId(run.id)} copy="Copy run id" />
         </Row>
-      )}
-      <Row term="Log file">
-        <Path value={run.logPath} copy="Copy log path" />
-      </Row>
+        <Row term="Branch">
+          <Path value={run.branch} copy="Copy branch" />
+        </Row>
+        <Row term="Repo">
+          <Path value={run.repo} copy="Copy repo path" />
+        </Row>
+        {run.brief === '' ? null : (
+          <Row term="Brief">
+            <Path value={run.brief} copy="Copy brief path" />
+          </Row>
+        )}
+        <Row term="Log file">
+          <Path value={run.logPath} copy="Copy log path" />
+        </Row>
+      </dl>
       <div className="mt-2 grid border-t pt-2 sm:grid-cols-2 sm:gap-x-6">
-        <div>
+        <dl>
           <Row term="Agent">{runAgent(run)}</Row>
           <Row term="Model">{run.model}</Row>
           <Row term="Sandbox">
@@ -84,8 +86,8 @@ export const RunDetails = ({ run, now }: { readonly run: RunRecord; readonly now
           <Row term="Process">
             <span className="font-mono text-[0.8125rem] tabular-nums">{run.pid}</span>
           </Row>
-        </div>
-        <div>
+        </dl>
+        <dl>
           <Row term="Queued">
             <When iso={run.queuedAt} />
           </Row>
@@ -100,8 +102,8 @@ export const RunDetails = ({ run, now }: { readonly run: RunRecord; readonly now
               {duration === null ? '—' : formatDuration(duration)}
             </span>
           </Row>
-        </div>
+        </dl>
       </div>
-    </dl>
+    </div>
   );
 };
