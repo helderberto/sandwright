@@ -1,8 +1,8 @@
 import { spawn } from 'node:child_process';
-import { createInterface } from 'node:readline';
 import { appendTail } from './capped-tail.ts';
 import { OUTPUT_TAIL_BYTES } from './constants.ts';
 import { exitCodeOf } from './exit-code.ts';
+import { createLineReader } from './line-reader.ts';
 import type { RunOptions, RunResult } from './types.ts';
 
 const killGroup = (pid: number | undefined) => {
@@ -51,23 +51,21 @@ export const spawnJailed = ({
   });
   const kill = () => killGroup(child.pid);
   const output = { stdout: '', stderr: '' };
-  child.stdout.on('data', (chunk: Buffer) => {
-    output.stdout = appendTail({
-      tail: output.stdout,
-      chunk: chunk.toString(),
-      cap: OUTPUT_TAIL_BYTES,
-    });
+  const stdoutReader = createLineReader({
+    onText: (chunk) => {
+      output.stdout = appendTail({ tail: output.stdout, chunk, cap: OUTPUT_TAIL_BYTES });
+    },
+    onLine: options.onLine,
   });
-  child.stderr.on('data', (chunk: Buffer) => {
-    output.stderr = appendTail({
-      tail: output.stderr,
-      chunk: chunk.toString(),
-      cap: OUTPUT_TAIL_BYTES,
-    });
+  const stderrReader = createLineReader({
+    onText: (chunk) => {
+      output.stderr = appendTail({ tail: output.stderr, chunk, cap: OUTPUT_TAIL_BYTES });
+    },
   });
-  if (options.onLine !== undefined) {
-    createInterface({ input: child.stdout }).on('line', options.onLine);
-  }
+  child.stdout.on('data', stdoutReader.push);
+  child.stderr.on('data', stderrReader.push);
+  child.stdout.once('end', stdoutReader.end);
+  child.stderr.once('end', stderrReader.end);
   child.stdin.on('error', () => {});
   child.stdin.end(stdin ?? '');
   options.signal?.addEventListener('abort', kill, { once: true });
