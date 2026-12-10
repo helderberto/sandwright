@@ -33,9 +33,11 @@ jobs:
         run: |
           jobs=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs" --jq '.jobs[] | {id, conclusion}' | jq -s .)
           withAnnotations='[]'
-          for id in $(echo "$jobs" | jq -r '.[] | select(.conclusion == "failure") | .id'); do
+          for job in $(echo "$jobs" | jq -c '.[] | select(.conclusion == "failure" or .conclusion == "cancelled")'); do
+            id=$(jq -r .id <<< "$job")
+            conclusion=$(jq -r .conclusion <<< "$job")
             annotations=$(gh api "repos/$REPO/check-runs/$id/annotations" --jq '[.[] | {message}]')
-            withAnnotations=$(jq -c --argjson annotations "$annotations" '. + [{conclusion: "failure", annotations: $annotations}]' <<< "$withAnnotations")
+            withAnnotations=$(jq -c --argjson annotations "$annotations" --arg conclusion "$conclusion" '. + [{conclusion: $conclusion, annotations: $annotations}]' <<< "$withAnnotations")
           done
           retry=$(jq -n --argjson attempt "$RUN_ATTEMPT" --argjson jobs "$withAnnotations" '{runAttempt: $attempt, jobs: $jobs}' | node scripts/ci/main.ts)
           echo "retry=$retry" >> "$GITHUB_OUTPUT"

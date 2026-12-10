@@ -1,4 +1,6 @@
 const NOT_ACQUIRED = 'was not acquired by Runner';
+// GitHub marks a job that never got a runner as cancelled, sometimes as failed.
+const UNFINISHED = ['failure', 'cancelled'];
 
 interface Job {
   readonly conclusion: string | null;
@@ -16,6 +18,6 @@ export const shouldRetry = ({
   runAttempt === 1 &&
   jobs.some(
     (job) =>
-      job.conclusion === 'failure' &&
+      UNFINISHED.includes(job.conclusion ?? '') &&
       job.annotations.some(({ message }) => message.includes(NOT_ACQUIRED)),
   );
