@@ -13,6 +13,7 @@ import { ConnectionIndicator } from './connection-indicator';
 import { InstallItems } from './install-items';
 import { MachineBadge } from './machine-badge';
 import { NotifyMenu } from './notify-menu';
+import { PaletteHint } from './palette-hint';
 import { PageSizeItems } from './page-size-items';
 import { ThemeToggle } from './theme-toggle';
 
@@ -36,6 +37,7 @@ export const Header = ({
 }) => (
   <HeaderFrame>
     <HeaderControls>
+      <PaletteHint />
       <MachineBadge name={machineName} />
       <ConnectionIndicator connection={connection} />
       <NotifyMenu settings={notifications} />

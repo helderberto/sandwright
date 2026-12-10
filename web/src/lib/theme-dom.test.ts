@@ -37,6 +37,18 @@ describe('prepareStoredPalette', () => {
     );
   });
 
+  it('writes only the stored palette, and swaps it when another is applied', () => {
+    window.localStorage.setItem(PALETTE_STORAGE_KEY, 'graphite');
+
+    prepareStoredPalette();
+    applyPalette('nord');
+
+    const styles = document.head.querySelectorAll('style');
+    expect(styles).toHaveLength(1);
+    expect(styles[0]?.textContent).toContain(':root[data-palette="nord"]');
+    expect(styles[0]?.textContent).not.toContain('graphite');
+  });
+
   it('moves a saved Perimeter choice to Sand', () => {
     window.localStorage.setItem(PALETTE_STORAGE_KEY, 'perimeter');
 

@@ -1,0 +1,1 @@
+The dashboard has 34 more palettes, made from grove's themes, such as GitHub, Vesper, Kanagawa and Everforest. Settings shows all palettes as a searchable grid of live previews, and a theme with one mode pins the page to it. `dashboard.theme` accepts every palette id.

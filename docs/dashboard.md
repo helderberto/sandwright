@@ -361,6 +361,8 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 | `g`, `G` | first run, last run |
 | `Enter` or `o` | open the selected run |
 | `Esc` | close the run, or clear the search |
+| `⌘K` or `Ctrl K` | open the [command palette](#command-palette) |
+| `g` then `r`, `p`, `a` | go to the runs, the projects rail, Needs attention |
 | `/` | search |
 | `1` `2` `3` `4` `5` | All, Running, Finished, Needs attention, Reviews |
 | `f` | follow the log on or off |
@@ -382,11 +384,25 @@ The run action keys act only when the run allows the action, and not on a paired
 
 In triage mode, the keys are its own: `c` continue, `r` retry, `e` resolve, `x` discard, `n` next run, `p` previous run, `Esc` leave. The other shortcuts wait until you leave.
 
+### Command palette
+
+`⌘K` on a Mac, `Ctrl K` elsewhere, or the key hint in the top bar, opens one search box over everything. It works with the keyboard alone: focus stays inside it, and returns to where it was when it closes.
+
+- **Runs:** the newest first, found by run id, issue number, branch or title. Enter opens the run's drawer.
+- **Projects:** Enter shows that project.
+- **Actions:** **Stop**, **Retry**, **Continue** and **Resolve** the selected run, **Switch theme**, **Pair a phone** and **Open the morning report**. The selected run is the one the list's cursor or the drawer is on.
+- **The keys:** `↑` and `↓` move, `Enter` runs, `Esc` closes. Typing filters, and every word must match.
+- **Safety:** the actions go through the same write guard as the drawer's buttons. Where the buttons don't show, as on another device or in LAN mode, they show disabled, with the reason beside them. So do actions the selected run doesn't allow.
+- **Go-to keys:** `g` then `r`, `p` or `a` shows All runs, focuses the projects rail, or shows Needs attention. They're ignored while you type in a field, and the second key must come within a second.
+- **Motion:** the palette opens with a light scale and fade, its results arrive in sequence and the highlight slides. With `prefers-reduced-motion`, it opens without movement.
+
+It reads as a combobox over a listbox, so a screen reader announces each result and why an action is disabled.
+
 ### Appearance
 
 The header's display menu, or the Appearance group in [Settings](#settings), picks System, Light or Dark. System follows your operating system as it changes, and the page draws in the right theme from the first frame. The choice is kept in the browser.
 
-The same menu picks a palette. Each shows a swatch of its colours. A palette follows the mode, light or dark, and is kept in the browser too. Until a device picks one, it starts with the palette that `dashboard.theme` sets in the [machine config](./configuration.md#what-each-setting-does). If the browser blocks storage, the choice lasts until the page closes.
+The same menu picks a palette. Each shows a swatch of its colours. Settings shows them as a searchable grid of cards, grouped by the modes they have, each a small preview of a run row with its statuses, a button and the accent. Arrow keys move between the cards. A palette follows the mode, light or dark, and is kept in the browser too. A palette with one mode only, such as Vesper, is marked Dark only or Light only and pins the page to that mode. Until a device picks one, it starts with the palette that `dashboard.theme` sets in the [machine config](./configuration.md#what-each-setting-does). If the browser blocks storage, the choice lasts until the page closes.
 
 It also sets how many finished runs a page shows, as [What's on the page](#whats-on-the-page) says.
 
@@ -403,9 +419,11 @@ It also sets how many finished runs a page shows, as [What's on the page](#whats
 | Tokyo Night | Day | Night |
 | Dracula | Alucard | Dracula |
 
+Beyond these ten, [grove's other themes](./themes.md) are palettes too, made from its theme files by `pnpm themes:build <folder>`. The same page lists each source and every colour the script moved, and why. Those palettes keep their own accent, violet or not.
+
 Where an original colour falls short of the contrast checks below, the dashboard darkens it in light mode or lightens it in dark mode.
 
-The editor palettes are based on these projects, each under the MIT licence. Dracula's violet accent comes from its own spec: no other palette uses violet as its accent.
+The editor palettes are based on these projects, each under the MIT licence. Dracula's violet accent comes from its own spec: none of the ten above uses violet as its accent besides it.
 
 - [Nord](https://github.com/nordtheme/nord), by Arctic Ice Studio and Sven Greb
 - [Catppuccin](https://github.com/catppuccin/catppuccin), by the Catppuccin Org

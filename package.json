@@ -55,6 +55,7 @@
     "site:lighthouse": "pnpm --filter sandwright-site lighthouse",
     "site:check": "pnpm --filter sandwright-site typecheck && pnpm --filter sandwright-site lint && pnpm --filter sandwright-site format:check && pnpm --filter sandwright-site test",
     "brand:assets": "playwright install chromium && node scripts/brand/main.ts",
+    "themes:build": "node scripts/themes/main.ts",
     "docs:settings": "node scripts/settings-docs/main.ts",
     "docs:screenshots": "playwright install chromium && pnpm dashboard:build && node scripts/screenshots/main.ts"
   },

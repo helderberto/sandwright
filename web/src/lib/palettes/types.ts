@@ -34,23 +34,16 @@ export const PALETTE_TOKENS = [
 
 export type PaletteToken = (typeof PALETTE_TOKENS)[number];
 export type PaletteTokens = Readonly<Record<PaletteToken, string>>;
-export type PaletteId =
-  | 'sand'
-  | 'graphite'
-  | 'high-contrast'
-  | 'nord'
-  | 'catppuccin'
-  | 'solarized'
-  | 'gruvbox'
-  | 'rose-pine'
-  | 'tokyo-night'
-  | 'dracula';
+export type PaletteId = string;
 
 export interface Palette {
   readonly id: PaletteId;
   readonly name: string;
   readonly light: PaletteTokens;
   readonly dark: PaletteTokens;
+  // A palette that has one mode only fixes the page to it.
+  readonly pinned?: 'light' | 'dark';
+  readonly sources?: readonly string[];
 }
 
 export interface Swatch {

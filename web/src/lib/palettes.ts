@@ -3,6 +3,7 @@ import { DRACULA } from './palettes/dracula';
 import { GRAPHITE } from './palettes/graphite';
 import { GRUVBOX } from './palettes/gruvbox';
 import { HIGH_CONTRAST } from './palettes/high-contrast';
+import { GROVE_PALETTES } from './palettes/grove';
 import { NORD } from './palettes/nord';
 import { ROSE_PINE } from './palettes/rose-pine';
 import { SOLARIZED } from './palettes/solarized';
@@ -11,7 +12,7 @@ import { PALETTE_TOKENS } from './palettes/types';
 import type { Palette, PaletteId, PaletteToken, Swatch } from './palettes/types';
 import { SAND } from './palettes/sand';
 
-export type { Palette, PaletteId, PaletteTokens, Swatch } from './palettes/types';
+export type { Palette, PaletteId, PaletteToken, PaletteTokens, Swatch } from './palettes/types';
 
 const SWATCH_ROLES: readonly PaletteToken[] = [
   'background',
@@ -33,6 +34,7 @@ export const PALETTES: readonly Palette[] = [
   ROSE_PINE,
   TOKYO_NIGHT,
   DRACULA,
+  ...GROVE_PALETTES,
 ];
 
 const paletteById = (id: PaletteId): Palette =>
@@ -59,4 +61,10 @@ const paletteRule = (palette: Palette): string => {
   return [`:root[data-palette="${palette.id}"] {`, ...declarations, '}'].join('\n');
 };
 
-export const paletteCss = (): string => PALETTES.map(paletteRule).join('\n');
+export const paletteCss = (id?: PaletteId): string =>
+  PALETTES.filter((palette) => id === undefined || palette.id === id)
+    .map(paletteRule)
+    .join('\n');
+
+export const pinnedMode = (id: PaletteId): 'light' | 'dark' | null =>
+  paletteById(id).pinned ?? null;

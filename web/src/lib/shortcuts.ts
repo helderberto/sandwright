@@ -129,6 +129,15 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
     ],
   },
   {
+    title: 'Go to',
+    items: [
+      { keys: ['⌘K', 'Ctrl K'], label: 'Command palette' },
+      { keys: ['g', 'r'], label: 'Runs' },
+      { keys: ['g', 'p'], label: 'Projects' },
+      { keys: ['g', 'a'], label: 'Needs attention' },
+    ],
+  },
+  {
     title: 'Filter',
     items: [
       { keys: ['/'], label: 'Search' },

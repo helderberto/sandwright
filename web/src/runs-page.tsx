@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 
-import { KeyHints } from '@/components/key-hints';
+import { KeyboardLayer } from '@/components/keyboard-layer';
 import { LimitsLine } from '@/components/limits-line';
 import { ProjectSidebar } from '@/components/project-sidebar';
 import { PageNotices } from '@/components/page-notices';
@@ -11,7 +11,6 @@ import { RunToolbar } from '@/components/run-toolbar';
 import { RunsPanel } from '@/components/runs-panel';
 import { TabBody } from '@/components/tab-body';
 import { UpNext } from '@/components/up-next';
-import { ShortcutsDialog } from '@/components/shortcuts-dialog';
 import { Toasts } from '@/components/toasts';
 import { TriageMode } from '@/components/triage-view';
 import { ErrorState } from '@/components/states';
@@ -80,7 +79,8 @@ export const RunsPage = (props: RunsPageProps) => {
     changeView({ run: id }, sheetOpen ? 'replace' : 'push');
   };
 
-  useDashboardShortcuts({
+  const palette = useDashboardShortcuts({
+    runs: runs ?? [],
     ids: pages.ids,
     cursor,
     sheetOpen,
@@ -176,13 +176,12 @@ export const RunsPage = (props: RunsPageProps) => {
         </div>
         <VersionFooter health={health} />
       </main>
-      <KeyHints
+      <KeyboardLayer
         message={message}
-        onHelp={() => {
-          setHelpOpen(true);
-        }}
+        palette={palette}
+        helpOpen={helpOpen}
+        onHelpChange={setHelpOpen}
       />
-      <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
       <RunSheet
         run={cursor}
         runs={runs ?? []}

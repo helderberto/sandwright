@@ -48,13 +48,19 @@ export const storePalette = (palette: PaletteId): void => {
   }
 };
 
+const PALETTE_STYLE_ID = 'sandwright-palette';
+
+// Only the chosen palette's rule is in the page, so dozens of palettes cost nothing to load.
 export const applyPalette = (palette: PaletteId): void => {
   document.documentElement.dataset.palette = palette;
+  const style =
+    document.getElementById(PALETTE_STYLE_ID) ??
+    document.head.appendChild(
+      Object.assign(document.createElement('style'), { id: PALETTE_STYLE_ID }),
+    );
+  style.textContent = paletteCss(palette);
 };
 
 export const prepareStoredPalette = (): void => {
-  const style = document.createElement('style');
-  style.textContent = paletteCss();
-  document.head.append(style);
   applyPalette(readStoredPalette());
 };
