@@ -94,6 +94,8 @@ Each action is pinned to a commit, with its version in a comment. To update one,
 gh api repos/actions/checkout/git/ref/tags/v7.0.1 --jq .object.sha
 ```
 
+Checkouts in `ci.yml` and `ci-retry.yml` set `persist-credentials: false`, so no later step can push with the workflow's token. Only `release.yml` keeps it, because it pushes the release branch. `pnpm lint:workflows` runs actionlint on every workflow.
+
 ## Cost
 
 GitHub Actions is free on public repos. On a private repo, each run uses the account's minutes.
