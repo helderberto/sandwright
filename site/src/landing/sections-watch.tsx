@@ -32,7 +32,7 @@ export function Dashboard() {
             <div className="sw-win">
               <div className="sw-win__bar">
                 <img src="/brand/mark-dark.svg" alt="" />
-                <b>SANDWRIGHT</b>
+                <b>sandwright</b>
                 <span>Runs</span>
               </div>
               <div className="sw-body">

@@ -6,14 +6,14 @@ if (diagrams.length > 0) {
     startOnLoad: false,
     theme: 'base',
     themeVariables: {
-      fontFamily: 'Archivo, system-ui, sans-serif',
-      background: '#F4EEE6',
-      primaryColor: '#E3C99A',
-      primaryTextColor: '#1E1A17',
-      primaryBorderColor: '#5E554C',
-      lineColor: '#5E554C',
-      secondaryColor: '#F4EEE6',
-      tertiaryColor: '#F4EEE6',
+      fontFamily: 'Hanken Grotesk, system-ui, sans-serif',
+      background: '#FFFFFF',
+      primaryColor: '#EFEFEF',
+      primaryTextColor: '#0A0A0A',
+      primaryBorderColor: '#5F5F5F',
+      lineColor: '#5F5F5F',
+      secondaryColor: '#F7F7F7',
+      tertiaryColor: '#FFFFFF',
     },
   });
   await mermaid.run({ nodes: diagrams });

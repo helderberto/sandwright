@@ -1,17 +1,17 @@
-/* Workshop tokens for the product UI drawn in HTML: the dashboard's own palette. */
+/* Perimeter tokens for the product UI drawn in HTML: the dashboard's own palette. */
 :root {
   --sw-paper: color-mix(in oklab, var(--p-bg) 55%, white);
   --sw-ink: var(--p-ink);
-  --sw-muted: #4a4239;
+  --sw-muted: #5f5f5f;
   --sw-line: color-mix(in oklab, var(--p-ink) 14%, transparent);
   --sw-sand: color-mix(in oklab, var(--p-surface) 45%, var(--sw-paper));
-  --sw-done: #4f6b4a;
-  --sw-incomplete: #7a5718;
-  --sw-failed: #a44f2c;
-  --sw-running: #a44f2c;
-  --sw-queued: #5e554c;
-  --sw-bar: #1e1a17;
-  --sw-bar-ink: #f4eee6;
+  --sw-done: #2d6a43;
+  --sw-incomplete: #8a5a00;
+  --sw-failed: #b3261e;
+  --sw-running: #b8471c;
+  --sw-queued: #5f5f5f;
+  --sw-bar: #0a0a0a;
+  --sw-bar-ink: #ededed;
 }
 
 [data-moment] .mo-la__sub {
@@ -74,7 +74,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #8fbf85;
+  background: #8fd0a0;
 }
 
 .sw-body {
@@ -311,22 +311,50 @@
 }
 
 .sw-term .dim {
-  color: #c9bfb3;
+  color: #a1a1a1;
 }
 
 .sw-term .ok {
-  color: #8fbf85;
+  color: #8fd0a0;
 }
 
 .sw-term .warn {
-  color: #e3c99a;
+  color: #e6b450;
 }
 
 .sw-term .bad {
-  color: #e08a66;
+  color: #ff9a8c;
 }
 
-/* hero */
+/* hero: one soft peach glow and a faint grid that fades out */
+.hero--collage {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero--collage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 70% at 72% 40%, rgb(255 179 138 / 0.1), transparent 70%),
+    linear-gradient(rgb(10 10 10 / 0.04) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+    linear-gradient(90deg, rgb(10 10 10 / 0.04) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem;
+  mask: radial-gradient(90% 90% at 60% 40%, #000 40%, transparent);
+  pointer-events: none;
+}
+
+.hero__term {
+  display: inline-flex;
+  margin: var(--s-4) 0 0;
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  border: 1px solid var(--sw-line);
+  background: var(--p-surface);
+  font: 400 0.875rem/1.4 var(--font-mono);
+}
+
 .hero--collage .hero__art {
   background:
     radial-gradient(
@@ -498,12 +526,12 @@
   color: var(--sw-running);
 }
 
-/* the wordmark: Archivo ExtraBold in capitals, tracked tight */
+/* the wordmark: Bricolage Grotesque bold in lower case, tracked tight */
 .wordmark,
 .close__word {
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-transform: none;
 }
 
 .nav__logo img {
@@ -688,4 +716,20 @@
   #install .install-grid > div:last-child > :nth-child(n + 3) {
     display: none;
   }
+}
+
+/* sandwright's own icons: the accent marks only the live part */
+.icon {
+  flex: none;
+  vertical-align: -0.2em;
+  margin-inline-end: 0.5rem;
+}
+
+.icon .a {
+  stroke: var(--p-accent);
+}
+
+.icon .af {
+  fill: var(--p-accent);
+  stroke: none;
 }
