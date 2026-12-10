@@ -1,6 +1,6 @@
 # CI and releases
 
-Every pull request is checked, and every push to main can cut a release. Both workflows live in `.github/workflows/`.
+Every pull request is checked, and every push to main can open a release pull request. Both workflows live in `.github/workflows/`.
 
 ## Checks on a pull request
 
@@ -22,16 +22,29 @@ The `escape` job runs `pnpm test:escape` on `ubuntu-latest` and `macos-latest`. 
 
 Each change adds its changelog entry as a fragment: a file of its own, `changes/<issue or branch>-<section>.md`, such as `changes/41-fixed.md`, holding the entry's text. Runs of one batch each add their own file, so merging one doesn't conflict with the rest, as edits to `CHANGELOG.md` would.
 
-`release.yml` runs the same checks, all three, then releases the fragments together with any entries already under `[Unreleased]` in `CHANGELOG.md`. The release step checks out the latest main, not the commit that started the run: merges keep landing while the checks run, and a release commit on an older main couldn't be pushed. Only one release runs at a time, and a waiting run gives way to a newer one, which releases everything listed. The release commit writes them into `CHANGELOG.md` and deletes the fragments:
+`release.yml` runs the same checks, all three, then looks at the latest main. It checks out main, not the commit that started the run: merges keep landing while the checks run. Only one release runs at a time, and a waiting run gives way to a newer one, which releases everything listed.
+
+`main` takes changes only through pull requests, so the release is a pull request too:
 
 ```mermaid
-flowchart LR
+flowchart TD
     push[push to main] --> ci[checks]
-    ci --> cut["release:cut"]
+    ci --> head{"head is chore(release): vX.Y.Z?"}
+    head -- yes --> gh["GitHub Release vX.Y.Z, tag on that commit"]
+    head -- no --> cut["release:cut on a branch"]
     cut -- "no fragment, [Unreleased] empty" --> stop[no release]
-    cut -- entries --> commit["commit chore(release): vX.Y.Z"]
-    commit --> tag[tag vX.Y.Z] --> gh[GitHub Release]
+    cut -- entries --> pr["release/vX.Y.Z: commit, force-push, open or update the pull request"]
+    pr --> auto["gh pr merge --auto --squash"]
+    pr --> dispatch["gh workflow run ci.yml --ref release/vX.Y.Z"]
+    dispatch --> merged[auto-merge squashes it into main]
+    merged --> push
 ```
+
+A push whose head is not a release commit runs `pnpm release:cut` on a branch `release/vX.Y.Z`, commits `chore(release): vX.Y.Z`, force-pushes it and opens a pull request titled like the commit, with the notes as body. A release pull request already open is reused: the run recuts it from the latest main and force-pushes, and one for another version is closed and its branch deleted. Then it turns on auto-merge (squash) and dispatches `ci.yml` on the branch.
+
+Events from the workflow's token start no workflow, except `workflow_dispatch` and `repository_dispatch`, so the pull request alone gets no CI. The dispatched run reports the `ci` check on the branch head, which satisfies the required check, and auto-merge then merges. That is why `ci.yml` has a `workflow_dispatch` trigger.
+
+When the squash merge lands, its push to main has a release commit as head, so the run does not cut again. `pnpm release:publish` reads the version from the subject, takes the notes from that version's section of `CHANGELOG.md`, and the run creates the GitHub Release, which makes the tag `vX.Y.Z` on that commit. The changelog is the source of the notes: it travels with the commit, so they can't be lost or go stale.
 
 The sections of the fragments and of `[Unreleased]` pick the [SemVer](https://semver.org/spec/v2.0.0.html) bump:
 
@@ -41,7 +54,26 @@ The sections of the fragments and of `[Unreleased]` pick the [SemVer](https://se
 | `Added`, `Changed`, `Deprecated` | minor | minor |
 | `Fixed`, `Security` | patch | patch |
 
-The release commit is pushed with the workflow's own token, which starts no new run, so a release can't trigger another. After a release, pull before you commit again.
+The release commit holds the release's `CHANGELOG.md` and `package.json` edits and the deleted fragments. After a release, pull before you commit again.
+
+## Branch protection
+
+A ruleset on `main` enforces:
+
+- changes only through pull requests
+- the `ci` status check required
+- no force-push and no deletion
+- no bypass, for anyone
+
+Releases go through a pull request because the old flow pushed the release commit and tag straight to main, which this ruleset blocks. The workflow has only `GITHUB_TOKEN`, with no GitHub App to bypass the rules, so the release commit has to pass the same gate as any change.
+
+The repo setting "Allow auto-merge" must be on, or `gh pr merge --auto` fails. Check it:
+
+```bash
+gh api repos/helderberto/sandwright -q .allow_auto_merge
+```
+
+If the push to main from an auto-merge starts no `release.yml` run, run it by hand with `gh workflow run release.yml`: a head that is a release commit gets its GitHub Release.
 
 ## Sandbox on hosted runners
 

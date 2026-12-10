@@ -38,6 +38,7 @@
     "test:escape": "vitest run --project escape",
     "lint": "eslint .",
     "release:cut": "node scripts/release/main.ts",
+    "release:publish": "node scripts/release/publish.ts",
     "lint:staged": "eslint --no-warn-ignored",
     "format:staged": "prettier --write --ignore-unknown",
     "hooks:install": "lefthook install",

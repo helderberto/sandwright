@@ -35,7 +35,7 @@
 
 - Conventional commits. No hook checks them.
 - A change people notice gets an entry in its own file, `changes/<issue or branch>-<section>.md`, such as `changes/41-fixed.md`. The file holds the entry's text, written for its user. The section is a [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) one, in lowercase. Don't edit `CHANGELOG.md`: parallel changes would conflict there.
-- Each push to main releases what `changes/` and `[Unreleased]` in `CHANGELOG.md` list, then deletes the files. With neither, nothing is released.
+- `main` takes pull requests only. Each push to main opens or updates a release pull request with what `changes/` and `[Unreleased]` in `CHANGELOG.md` list, and auto-merge lands it. Its merge tags the release. With neither, nothing is released. See [docs/ci.md](./docs/ci.md).
 - The sections pick the [SemVer](https://semver.org/spec/v2.0.0.html) bump: `Removed` is major, `Added`, `Changed` and `Deprecated` are minor, `Fixed` and `Security` are patch. Before 1.0.0, major counts as minor.
 
 ## Docs

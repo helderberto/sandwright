@@ -1,9 +1,12 @@
 name: Release
 
-# Every push to main runs CI, then releases what CHANGELOG.md lists under [Unreleased].
+# Every push to main runs CI. Then a release commit gets its tag and GitHub Release, and any other
+# push opens or updates a release pull request, merged by auto-merge once its CI run passes.
+# main is protected, so nothing pushes to it directly.
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: release
@@ -21,6 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       # The latest main, not the commit that started the run: merges keep landing while CI runs,
       # and a release commit on an old main can't be pushed.
@@ -33,18 +40,36 @@ jobs:
           node-version-file: .tool-versions
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - id: head
+        run: pnpm release:publish "$(git log -1 --format=%s)"
+      - if: steps.head.outputs.version != ''
+        env:
+          VERSION: ${{ steps.head.outputs.version }}
+          NOTES_FILE: ${{ steps.head.outputs.notes-file }}
+        run: |
+          gh release view "v$VERSION" || gh release create "v$VERSION" --title "v$VERSION" --notes-file "$NOTES_FILE" --target "$(git rev-parse HEAD)"
       - id: cut
+        if: steps.head.outputs.version == ''
         run: pnpm release:cut
-      # A push with the workflow's token starts no new run, so the release commit can't loop.
+      # A pull request opened with the workflow's token starts no CI run, and a dispatched run does.
+      # The dispatched run reports `ci` on the branch head, which lets auto-merge go.
       - if: steps.cut.outputs.version != ''
         env:
-          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.cut.outputs.version }}
           NOTES_FILE: ${{ steps.cut.outputs.notes-file }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="release/v$VERSION"
+          stale=$(gh pr list --state open --json number,headRefName --jq ".[] | select(.headRefName | startswith(\"release/\") and . != \"$branch\") | .number")
+          for number in $stale; do
+            gh pr close "$number" --delete-branch
+          done
+          git switch --create "$branch"
           git commit --all --message "chore(release): v$VERSION"
-          git tag "v$VERSION"
-          git push origin HEAD:main "v$VERSION"
-          gh release create "v$VERSION" --title "v$VERSION" --notes-file "$NOTES_FILE" --verify-tag
+          git push --force origin "$branch"
+          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head "$branch" --base main --title "chore(release): v$VERSION" --body-file "$NOTES_FILE"
+          fi
+          gh pr merge "$branch" --auto --squash
+          gh workflow run ci.yml --ref "$branch"
