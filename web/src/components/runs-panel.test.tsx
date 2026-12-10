@@ -7,7 +7,10 @@ import { RunsPanel } from './runs-panel';
 
 const pages = { attention: [], batches: [], ids: [], hidden: 0, showMore: vi.fn() };
 
-const panel = (view: { tab: 'all' | 'attention'; query: string }, attention: RunRecord[] = []) => (
+const panel = (
+  view: { tab: 'all' | 'attention' | 'running' | 'finished'; query: string },
+  attention: RunRecord[] = [],
+) => (
   <RunsPanel
     runs={[makeRun({})]}
     view={view}
@@ -25,7 +28,22 @@ describe('RunsPanel', () => {
   it('says nothing needs you on an empty Needs attention tab', () => {
     render(panel({ tab: 'attention', query: '' }));
 
-    expect(screen.getByRole('heading', { name: 'Nothing needs you' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Nothing needs you: all clear' }),
+    ).toBeInTheDocument();
+  });
+
+  it('says nothing is running on an empty Running tab, and what starts a run', () => {
+    render(panel({ tab: 'running', query: '' }));
+
+    expect(screen.getByRole('heading', { name: 'Nothing is running' })).toBeInTheDocument();
+    expect(screen.getByText('sandwright run --issues')).toBeInTheDocument();
+  });
+
+  it('says nothing has finished on an empty Finished tab', () => {
+    render(panel({ tab: 'finished', query: '' }));
+
+    expect(screen.getByRole('heading', { name: 'Nothing finished yet' })).toBeInTheDocument();
   });
 
   it('says no runs match when a search finds nothing', () => {

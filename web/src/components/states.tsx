@@ -20,12 +20,29 @@ const Command = ({ children }: { readonly children: string }) => (
 
 export const EmptyState = () => (
   <EmptyPanel heading="No runs yet">
-    Start a batch from a repo with <Command>sandwright run --issues</Command>.
+    Label an issue <Command>agent-ready</Command>, then run{' '}
+    <Command>sandwright run --issues</Command> in its repo, or <Command>sandwright watch</Command>{' '}
+    to pick up new ones as they come.
+  </EmptyPanel>
+);
+
+export const NothingRunning = () => (
+  <EmptyPanel heading="Nothing is running">
+    Start a batch with <Command>sandwright run --issues</Command>. Queued runs show here once they
+    start.
+  </EmptyPanel>
+);
+
+export const NothingFinished = () => (
+  <EmptyPanel heading="Nothing finished yet">
+    Runs land here when they merge, stop or fail. Running ones are on the Running tab.
   </EmptyPanel>
 );
 
 export const NothingNeedsYou = () => (
-  <EmptyPanel heading="Nothing needs you">Every run landed or is still working.</EmptyPanel>
+  <EmptyPanel heading="Nothing needs you: all clear">
+    Every run landed or is still working.
+  </EmptyPanel>
 );
 
 export const NoMatches = ({ onReset }: { readonly onReset: () => void }) => (
@@ -73,7 +90,7 @@ export const NoProjectRuns = ({
 export const ErrorState = () => (
   <Panel>
     <ServerOffIcon className="size-8 text-status-failed" aria-hidden="true" />
-    <h2 className="mt-4 text-lg font-semibold">Can’t reach the dashboard server</h2>
+    <h2 className="mt-4 text-base font-semibold">Can’t reach the dashboard server</h2>
     <p className="mt-2 max-w-md text-sm text-pretty text-muted-foreground">
       The page keeps retrying every few seconds. If the server stopped, start it again from a
       terminal:

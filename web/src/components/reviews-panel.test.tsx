@@ -59,10 +59,10 @@ describe('ReviewsPanel', () => {
       expect(row(/Fix login/).getByText('2')).toBeInTheDocument();
     });
 
-    it('says when no review matches', () => {
+    it('says no run has been reviewed yet, and why', () => {
       render(<ReviewsPanel runs={[makeRun()]} now={NOW} onOpen={vi.fn()} />);
 
-      expect(screen.getByText('No reviews match')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'No reviews yet' })).toBeInTheDocument();
     });
   });
 
