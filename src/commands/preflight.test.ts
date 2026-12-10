@@ -6,6 +6,7 @@ const job = {
   name: '64-a-batch',
   branch: 'sandwright/64-a-batch-20261208-0050',
   logPath: '/logs/64-a-batch-20261208-0050.log',
+  repo: '/work/corpore',
   checks,
 } as Job;
 
@@ -17,9 +18,16 @@ describe('preflightJob', () => {
     expect(preflightJob({ job, stamp })).toMatchObject({
       name: 'preflight',
       branch: 'sandwright/preflight-20261208-0050',
-      logPath: '/logs/preflight-20261208-0050.log',
+      logPath: expect.stringMatching(/^\/logs\/preflight-corpore-20261208-0050-[0-9a-f]{6}\.log$/),
       checks: ['npm test'],
     });
+  });
+
+  it('names the log apart for two repos or two batches in the same minute', () => {
+    const other = { ...job, repo: '/work/grove' };
+    const paths = [job, other, job].map((each) => preflightJob({ job: each, stamp }).logPath);
+
+    expect(new Set(paths).size).toBe(3);
   });
 });
 
@@ -39,7 +47,7 @@ describe('passesPreflight', () => {
     expect(output).toContain('ps: Operation not permitted');
     expect(output).toContain('in the project or the sandbox, not in a task');
     expect(output).toContain('--skip-preflight');
-    expect(output).toContain('/logs/preflight-20261208-0050.log');
+    expect(output).toMatch(/\/logs\/preflight-corpore-20261208-0050-[0-9a-f]{6}\.log/);
   });
 
   it('checks the first job on its own branch', async () => {

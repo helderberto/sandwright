@@ -1,0 +1,1 @@
+A run's HTTP clients no longer send `localhost`, `127.0.0.1` and `::1` calls through the proxy, which refused them and hung tests. The preflight log is named with the repo and a random id, so two repos started in the same minute no longer share one.

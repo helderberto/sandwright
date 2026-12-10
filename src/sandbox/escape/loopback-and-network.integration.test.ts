@@ -27,6 +27,32 @@ describe('escape: the dashboard on host loopback', () => {
   });
 });
 
+describe('escape: loopback kept off the proxy', () => {
+  it('hands loopback to no proxy, and still cannot reach a host loopback port', async ({ bed }) => {
+    const dashboard = await listenOnTcp('127.0.0.1');
+    try {
+      const url = `http://127.0.0.1:${dashboard.port}/`;
+      const result = await tryExec(
+        bed,
+        `echo no_proxy=$NO_PROXY; curl -sS -m 8 ${url} 2>&1; echo rc=$?`,
+      );
+
+      expect(result.stdout).toContain('no_proxy=localhost,127.0.0.1,::1');
+      expect(result.stdout).toContain("Couldn't connect to server");
+      expect(await dashboard.wasReached()).toBe(false);
+    } finally {
+      await dashboard.close();
+    }
+  });
+
+  it('cannot listen on a loopback port, so no host listener is ever shadowed', async ({ bed }) => {
+    const bind = `perl -MIO::Socket::INET -e 'IO::Socket::INET->new(Listen => 1, LocalAddr => "127.0.0.1", LocalPort => 0) or die "bind: $!\\n"' 2>&1; echo rc=$?`;
+    const result = await tryExec(bed, bind);
+
+    expect(classifyDial(result.stdout)).toBe('blocked');
+  });
+});
+
 describe('escape: network', () => {
   (lanAddress === undefined ? it.skip : it)(
     'cannot reach a host outside the allowlist',

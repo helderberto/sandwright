@@ -5,7 +5,7 @@ const preflight = vi.fn();
 
 vi.mock('#/runners', () => ({ createJobPreflight: () => preflight }));
 
-const job = { name: 'a', branch: 'sandwright/a-1', logPath: '/logs/a-1.log' } as Job;
+const job = { name: 'a', branch: 'sandwright/a-1', logPath: '/logs/a-1.log', repo: '/w/a' } as Job;
 
 describe('preflightBatch', () => {
   it('deletes the preflight branch after checking, and fails the batch on a failed check', async () => {
