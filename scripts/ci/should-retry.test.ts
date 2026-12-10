@@ -25,8 +25,20 @@ describe('shouldRetry', () => {
     expect(shouldRetry({ runAttempt: 1, jobs })).toBe(false);
   });
 
-  it('ignores the annotation on a job that did not fail', () => {
+  it('retries a job GitHub cancelled because it never got a runner', () => {
     const jobs = [{ conclusion: 'cancelled', annotations: [{ message: NOT_ACQUIRED }] }];
+
+    expect(shouldRetry({ runAttempt: 1, jobs })).toBe(true);
+  });
+
+  it('does not retry a job cancelled by a newer push', () => {
+    const jobs = [{ conclusion: 'cancelled', annotations: [] }];
+
+    expect(shouldRetry({ runAttempt: 1, jobs })).toBe(false);
+  });
+
+  it('ignores the annotation on a job that passed', () => {
+    const jobs = [{ conclusion: 'success', annotations: [{ message: NOT_ACQUIRED }] }];
 
     expect(shouldRetry({ runAttempt: 1, jobs })).toBe(false);
   });
