@@ -72,10 +72,6 @@ The goal is a loop where you set the direction and review the results, and the a
 - **Triage from your coding agent.** [`sandwright mcp`](./docs/mcp.md) lets Claude Code or Codex read your runs, logs and diffs, so you can ask "what failed overnight, and why?"
 - **Upkeep.** `sandwright doctor` checks your setup, `sandwright clean` removes what stopped runs leave behind, and the machine stays awake while a batch runs.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/screenshots/dashboard-desktop-dark.png">
-  <img alt="The dashboard: a plan limit banner, the projects rail with each repo's state, the summary of running, queued, done, needs attention and landed rate, then each batch's runs with status, phase, branch, model, time and commits" src="./docs/assets/screenshots/dashboard-desktop-light.png">
-</picture>
 
 ## Who it's for
 
