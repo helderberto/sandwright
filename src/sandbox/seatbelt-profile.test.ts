@@ -8,6 +8,7 @@ const spec = (over: Partial<ProfileSpec> = {}): ProfileSpec => ({
   protectedPaths: ['/r/.git/worktrees/a/HEAD', '/w/a/.git'],
   machServices: [],
   network: { kind: 'loopback', port: 4123 },
+  hostPorts: [],
   ...over,
 });
 
@@ -121,6 +122,19 @@ describe('buildProfile', () => {
     expect(text).not.toContain('network-inbound');
     expect(text).toContain('(allow network-outbound (remote ip "localhost:4123"))');
     expect(text).not.toContain('mDNSResponder');
+  });
+
+  it('allows each host port listed, as a loopback outbound rule', () => {
+    const { text } = buildProfile(spec({ hostPorts: [5432, 6379] }));
+
+    expect(text).toContain('(allow network-outbound (remote ip "localhost:5432"))');
+    expect(text).toContain('(allow network-outbound (remote ip "localhost:6379"))');
+    expect(text.match(/network-outbound \(remote ip/g)).toHaveLength(3);
+  });
+
+  it('refuses a host port that is not a port', () => {
+    expect(() => buildProfile(spec({ hostPorts: [0] }))).toThrow(/port/);
+    expect(() => buildProfile(spec({ hostPorts: [1.5] }))).toThrow(/port/);
   });
 
   it('refuses a root that is relative or is the whole disk', () => {

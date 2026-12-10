@@ -1,3 +1,4 @@
+import { BRIDGE_PORT } from '#/sandbox';
 import { parseMachineConfig } from './parse-config.ts';
 
 describe('parseMachineConfig', () => {
@@ -50,6 +51,27 @@ describe('parseMachineConfig', () => {
     expect(parseMachineConfig({ sandbox: 'sandwright' })).toEqual({
       defaults: { sandbox: 'sandwright' },
     });
+  });
+
+  it('reads the host ports a project may open, from sandbox.hostPorts', () => {
+    expect(parseMachineConfig({ sandbox: { hostPorts: [5432] } })).toEqual({
+      defaults: {},
+      hostPorts: [5432],
+    });
+    expect(parseMachineConfig({ sandbox: { kind: 'sandwright', hostPorts: [5432] } })).toEqual({
+      defaults: { sandbox: 'sandwright' },
+      hostPorts: [5432],
+    });
+  });
+
+  it('refuses a bad host port, the bridge port and unknown sandbox keys in the machine file', () => {
+    expect(() => parseMachineConfig({ sandbox: { hostPorts: [0] } })).toThrow(
+      'config.json: sandbox.hostPorts[0]',
+    );
+    expect(() => parseMachineConfig({ sandbox: { hostPorts: [BRIDGE_PORT] } })).toThrow(
+      'proxy bridge',
+    );
+    expect(() => parseMachineConfig({ sandbox: { other: 1 } })).toThrow('other');
   });
 
   it('rejects a sandbox it does not know', () => {

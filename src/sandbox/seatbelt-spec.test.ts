@@ -75,6 +75,20 @@ describe('profileSpecOf', () => {
     });
   });
 
+  it('takes the host ports from the run, none by default', () => {
+    const open = (hostPorts?: readonly number[]) =>
+      profileSpecOf({
+        run: { ...run, network: { mode: 'observe', allow: [], hostPorts } },
+        box,
+        developerDir: null,
+        real,
+        proxyPort: 4123,
+      }).hostPorts;
+
+    expect(open([5432])).toEqual([5432]);
+    expect(open()).toEqual([]);
+  });
+
   it('refuses a run that has no proxy port', () => {
     expect(() => profileSpecOf({ run, box, developerDir: null, real, proxyPort: null })).toThrow(
       /proxy/,

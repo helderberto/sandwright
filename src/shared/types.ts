@@ -10,6 +10,7 @@ import type {
 import type { ReviewFinding, RunReview } from './review-types.ts';
 import type { RunBudget } from './cause-types.ts';
 import type { RunWait } from './wait-types.ts';
+import type { DroppedHostPorts } from './host-ports-types.ts';
 import type { Settings } from './settings.ts';
 import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 import type { ContextLimit, RunPass } from './pass-types.ts';
@@ -47,7 +48,7 @@ export interface RunDefaults {
   readonly memoryMb?: number;
 }
 
-export interface RunPlan extends RunDefaults {
+export interface RunPlan extends RunDefaults, DroppedHostPorts {
   readonly briefs: readonly string[];
   readonly repo: string;
   readonly setup: readonly string[];
@@ -62,6 +63,8 @@ export interface RunPlan extends RunDefaults {
   readonly labels: LabelNames;
   // Branch prefix, pull request and merge style, and extra labels.
   readonly settings: Settings;
+  // Host loopback ports the run's commands may reach. Absent means none.
+  readonly hostPorts?: readonly number[];
 }
 
 export interface IssueRef {
@@ -74,7 +77,7 @@ export interface IssueRef {
   readonly refactor?: boolean;
 }
 
-export interface Job {
+export interface Job extends DroppedHostPorts {
   readonly name: string;
   readonly repo: string;
   readonly brief: string;
@@ -99,6 +102,8 @@ export interface Job {
   readonly sandbox: SandboxKind;
   // What the agent reaches in sandwright's own sandbox. Absent counts as enforce with no extra hosts.
   readonly network?: Settings['network'];
+  // Host loopback ports the sandbox's commands may reach. Absent means none.
+  readonly hostPorts?: readonly number[];
   readonly promptArgs: Readonly<Record<string, string>>;
   // What branchPrefix was when the run was planned. Absent counts as the default.
   readonly branchPrefix?: string;

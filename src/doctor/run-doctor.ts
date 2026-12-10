@@ -118,7 +118,8 @@ const specsFor = async ({
             id: 'project',
             label: 'Project',
             optional: false,
-            run: () => checkProject({ ...deps, repo, home }),
+            run: () =>
+              checkProject({ ...deps, repo, home, machineHostPorts: machine.config?.hostPorts }),
           },
           {
             id: 'leftover-worktrees',

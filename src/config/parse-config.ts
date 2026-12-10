@@ -1,8 +1,10 @@
+import { parseMachineSandbox } from './parse-host-ports.ts';
 import { parseAgent, parseBudget, parseContextLimit, parseSandbox } from '#/plan';
 import type { RunDefaults } from '#/shared';
 import { MACHINE_FILE } from './constants.ts';
 import {
   asRecord,
+  isRecord,
   parseBoolean,
   parseCount,
   parsePositive,
@@ -127,7 +129,11 @@ const MACHINE_KEYS = [
 export const parseMachineConfig = (value: unknown): MachineConfig => {
   const raw = asRecord({ file: MACHINE_FILE, path: '', value });
   rejectUnknownKeys({ file: MACHINE_FILE, raw, allowed: MACHINE_KEYS });
+  const { kind, hostPorts } = isRecord(raw.sandbox)
+    ? parseMachineSandbox(raw.sandbox)
+    : { kind: raw.sandbox, hostPorts: undefined };
   return {
+    ...(hostPorts === undefined ? {} : { hostPorts }),
     ...(raw.skillsDir === undefined
       ? {}
       : {
@@ -176,9 +182,9 @@ export const parseMachineConfig = (value: unknown): MachineConfig => {
     ...(raw.report === undefined ? {} : { report: parseReport(raw.report) }),
     defaults: {
       ...parseDefaults({ file: MACHINE_FILE, value: raw.defaults }),
-      ...(raw.sandbox === undefined
+      ...(kind === undefined
         ? {}
-        : { sandbox: parseSandbox({ label: `${MACHINE_FILE}: sandbox`, value: raw.sandbox }) }),
+        : { sandbox: parseSandbox({ label: `${MACHINE_FILE}: sandbox`, value: kind }) }),
     },
   };
 };

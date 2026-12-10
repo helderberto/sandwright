@@ -17,6 +17,8 @@ export interface ProfileSpec {
   // Named Mach services the command may look up. Off by default.
   readonly machServices: readonly string[];
   readonly network: NetworkRule;
+  // Further host loopback ports the command may reach.
+  readonly hostPorts: readonly number[];
 }
 
 export interface Profile {

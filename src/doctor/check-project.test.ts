@@ -22,6 +22,8 @@ const config = (copyToWorktree: readonly string[] = []): ProjectConfig => ({
   labels: DEFAULT_LABEL_NAMES,
 });
 
+const withPorts = (hostPorts: readonly number[]): ProjectConfig => ({ ...config(), hostPorts });
+
 const deps = (overrides: Partial<Parameters<typeof checkProject>[0]> = {}) => ({
   repo: REPO,
   home: '/home/me',
@@ -35,6 +37,37 @@ const deps = (overrides: Partial<Parameters<typeof checkProject>[0]> = {}) => ({
 
 const statuses = (results: readonly { id: string; status: string }[]) =>
   results.map(({ id, status }) => `${id}:${status}`);
+
+describe('checkProject, host ports', () => {
+  it('warns about a project port the machine does not allow, with the fix', async () => {
+    const results = await checkProject(
+      deps({ loadProjectConfig: async () => withPorts([5432, 6379]), machineHostPorts: [6379] }),
+    );
+    const found = results.find(({ id }) => id === 'host-ports');
+
+    expect(found?.status).toBe('warn');
+    expect(found?.detail).toContain('5432');
+    expect(found?.detail).not.toContain('6379');
+    expect(found?.fix).toContain('sandbox.hostPorts');
+  });
+
+  it('shows the open ports when the machine allows them all', async () => {
+    const results = await checkProject(
+      deps({ loadProjectConfig: async () => withPorts([5432]), machineHostPorts: [5432] }),
+    );
+
+    expect(results.find(({ id }) => id === 'host-ports')).toMatchObject({
+      status: 'ok',
+      detail: '5432',
+    });
+  });
+
+  it('shows nothing when the project lists none', async () => {
+    const results = await checkProject(deps());
+
+    expect(results.map(({ id }) => id)).not.toContain('host-ports');
+  });
+});
 
 describe('checkProject', () => {
   it('passes a set-up project', async () => {

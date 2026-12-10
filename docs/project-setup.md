@@ -71,25 +71,34 @@ Ranges never overlap, so slot 0 owns 20000 to 20099 and slot 1 owns 20100 to 201
 
 `beforeRun` and `afterRun` are commands run on the host, in the repo, in order. `beforeRun` runs before the agent starts. `afterRun` runs once the run ends, whether it passed, failed or was stopped, and also when `beforeRun` fails. A failing `afterRun` only prints a warning. `setup` is different: it runs inside the sandbox.
 
-Postgres, Redis and a dev server port, for slot `$SANDWRIGHT_SLOT`:
+A port taken from the slot can't be listed in `sandbox.hostPorts`, which is a fixed list, so the sandbox can't reach a host service on it. A fixed service, such as Postgres, can: see below.
+
+### Local services, such as Postgres
+
+A run's sandbox can't reach the host's loopback, so a service that `beforeRun` starts on the host is out of reach, unless its port is open. Start the service once on the host, allow its port in the machine file, list it in the project file, and give each run its own database. In `~/.config/sandwright/config.json`:
+
+```json
+{ "sandbox": { "hostPorts": [5432] } }
+```
+
+In `.sandwright/config.json`:
 
 ```json
 {
-  "beforeRun": [
-    "createdb \"app_test_$SANDWRIGHT_SLOT\"",
-    "redis-server --port $((SANDWRIGHT_PORT_BASE + 1)) --daemonize yes --pidfile \"/tmp/redis-$SANDWRIGHT_SLOT.pid\""
-  ],
-  "afterRun": [
-    "dropdb --if-exists \"app_test_$SANDWRIGHT_SLOT\"",
-    "redis-cli -p $((SANDWRIGHT_PORT_BASE + 1)) shutdown nosave || true"
-  ],
+  "sandbox": { "hostPorts": [5432] },
+  "beforeRun": ["createdb \"app_test_$SANDWRIGHT_SLOT\""],
+  "afterRun": ["dropdb --if-exists \"app_test_$SANDWRIGHT_SLOT\""],
   "setup": [
-    "printf 'DATABASE_URL=postgres://localhost/app_test_%s\\nREDIS_URL=redis://localhost:%s\\nPORT=%s\\n' \"$SANDWRIGHT_SLOT\" \"$((SANDWRIGHT_PORT_BASE + 1))\" \"$SANDWRIGHT_PORT_BASE\" > .env"
+    "printf 'DATABASE_URL=postgres://localhost:5432/app_test_%s\\n' \"$SANDWRIGHT_SLOT\" > .env"
   ]
 }
 ```
 
-The database name, the Redis port and the dev server's `PORT` all come from the slot, so two runs never touch each other's data. The `setup` line writes them into the worktree's `.env`, which your test runner reads. Reading `process.env.DATABASE_URL` or `$SANDWRIGHT_PORT_BASE` directly works the same way. Seatbelt shares your network, so these services run on your machine. A run also needs its schema: run your migrations in `setup`, against `DATABASE_URL`.
+- Postgres runs on the host, on `127.0.0.1:5432`, before any run. sandwright doesn't start it. `beforeRun` and `afterRun` run on the host, so `createdb` and `dropdb` reach it directly.
+- A port opens only when both files list it, so a cloned repo can't open one alone. Without the machine entry, the run logs the port and the fix, and `sandwright doctor` warns.
+- Inside the run, `127.0.0.1:5432` leads to that same Postgres. Only `5432` does: every other host port stays refused. With nothing listening, the connection simply fails.
+- `SANDWRIGHT_SLOT` picks the database, so two runs never share data. `setup` writes the URL into the worktree's `.env`, which your test runner reads. A schema needs your migrations in `setup`, against that URL.
+- The service is shared and outside the walls, so the agent can reach every database on it, not only its own. Use a role that owns the test databases and nothing else, and keep real data off that server.
 
 ## Tests that need host access
 

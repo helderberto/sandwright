@@ -149,6 +149,7 @@ Run them with `pnpm test:escape`. `pnpm test` skips them: they start real sandbo
 
 The walls are real, but they aren't complete:
 
+- **An open host port is a door out.** [`sandbox.hostPorts`](./configuration.md#host-ports) opens named ports on the host's loopback, so tests reach a local service such as Postgres. The agent reaches that service too, with whatever access it grants, and every other host port stays refused. A port opens only when the project file and your machine file both list it. On Linux each port gets a socket bound into the sandbox and a bridge on the sandbox's own `127.0.0.1`, as the proxy has. On macOS the profile allows outbound connections to `localhost:<port>`. Allow in the machine file only ports whose service you accept the agent reaching.
 - **Allowed hosts can still receive data.** The sandbox lets the agent reach only the allowlist, but a host on it, or every host in observe mode, could be sent code. Only run briefs or issues on repos where that risk is acceptable.
 - **The agent sees its tokens.** Each token in `.sandwright/.env` or `~/.config/sandwright/env` reaches every run, so keep them narrow. No other secret does.
 - **Issue text is input you didn't write.** On a public repo anyone can open an issue, and its text could steer the agent. Label `agent-ready` only issues you've read. `--issues <n>` runs any issue you name. When a run picks up an open pull request, review comments from people without write access to the repo reach the prompt framed as untrusted, but framing only steers the agent: it isn't a wall.
@@ -159,7 +160,7 @@ The walls are real, but they aren't complete:
 - **Masking works the same way.** Logs, the dashboard and `sandwright mcp` mask the agent's tokens and common token shapes, not every secret a log could hold.
 - **The dashboard can stop, retry, continue, discard and resolve runs, from this machine only.** Its write routes need a `POST` from the dashboard's own page: the exact `Origin`, and a token made on each start that the server puts only in that page. So another website open in your browser can't act on a run. With `--lan`, every write is refused, because the LAN token travels in plain HTTP ([ADR 0014](./adr/0014-dashboard-write-guard.md)). Discard deletes a local branch only after a second, confirmed request, and never touches a remote.
 - **The agent writes to the repo's `.git`.** It needs to, to commit. The [sandbox](#the-sandwright-sandbox) mounts all of `.git` read-only except what a commit writes, so an agent can't plant a hook or change a remote that runs later on your machine.
-- **A cloned repo can't widen access.** sandwright refuses a project file that holds a token, a secret-named env variable, a mount, a path outside the repo, a folder holding an env file, or a sandbox choice.
+- **A cloned repo can't widen access.** sandwright refuses a project file that holds a token, a secret-named env variable, a mount, a path outside the repo, a folder holding an env file, or a sandbox choice. It can list host ports in `sandbox.hostPorts`, but a port stays shut until your machine file allows it too.
 - **A token without push rights is the real block.** Inside the sandbox, git's config and Claude Code's settings both block `git push`, but an agent can get around them. `--issues` pushes from your machine instead, after the run.
 
 ---

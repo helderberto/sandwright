@@ -41,3 +41,50 @@ describe('buildJob, network', () => {
     expect(job.network).toEqual(network);
   });
 });
+
+describe('buildJob, host ports', () => {
+  const plan = {
+    repo: '/w/repo',
+    maxIterations: 1,
+    agent: 'claude-code',
+    model: 'm',
+    budgetMs: null,
+    parallel: 1,
+    merge: false,
+    review: true,
+    reviewModel: null,
+    briefs: [],
+    setup: [],
+    beforeRun: [],
+    afterRun: [],
+    checks: [],
+    copyToWorktree: [],
+    env: {},
+    sandbox: 'sandwright',
+    failFirst: null,
+    labels: DEFAULT_LABEL_NAMES,
+    settings: DEFAULT_SETTINGS,
+  } as const;
+  const input = {
+    brief: '/w/repo/.sandwright/briefs/a.md',
+    stamp: 's1',
+    paths: {
+      logsDir: '/logs',
+      skillsDir: '/s',
+      claudeHome: '/h',
+      toolchain: { mounts: [], env: {} },
+    },
+  };
+
+  it('carries the plan host ports into the job, and none when unset', () => {
+    expect(buildJob({ ...input, plan: { ...plan, hostPorts: [5432] } }).hostPorts).toEqual([5432]);
+    expect(buildJob({ ...input, plan })).not.toHaveProperty('hostPorts');
+  });
+
+  it('carries the dropped host ports, to be logged', () => {
+    expect(
+      buildJob({ ...input, plan: { ...plan, droppedHostPorts: [6379] } }).droppedHostPorts,
+    ).toEqual([6379]);
+    expect(buildJob({ ...input, plan })).not.toHaveProperty('droppedHostPorts');
+  });
+});

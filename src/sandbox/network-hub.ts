@@ -8,6 +8,7 @@ import {
   type HostEvent,
   type Proxy,
 } from './proxy/index.ts';
+import { forwardHostPort } from './forward-host-port.ts';
 import type { Network } from './types.ts';
 
 // A host event with the mode of the policy that saw it.
@@ -31,6 +32,7 @@ export const openHub = ({
     writeFileSync(join(dirs.bin, BRIDGE_FILE), BRIDGE_SCRIPT);
   }
   const proxies = new Map<string, Promise<Proxy>>();
+  const forwards = new Map<number, Promise<{ close: () => void }>>();
   const reached = new Set<string>();
   const blocked = new Set<string>();
   const record = (mode: Network['mode']) => (event: HostEvent) => {
@@ -40,7 +42,7 @@ export const openHub = ({
   return {
     // The endpoint of the proxy that enforces this network, started on first use.
     endpointFor: async (network: Network): Promise<Endpoint> => {
-      const key = JSON.stringify(network);
+      const key = JSON.stringify({ mode: network.mode, allow: network.allow });
       const started =
         proxies.get(key) ??
         startProxy({
@@ -53,8 +55,25 @@ export const openHub = ({
       proxies.set(key, started);
       return (await started).endpoint;
     },
+    // A unix socket per listed host port, forwarding to it, started on first use.
+    hostSocketsFor: async (network: Network) =>
+      Promise.all(
+        (network.hostPorts ?? []).map(async (port) => {
+          const socket = join(dirs.net, `host-${port}.sock`);
+          const started = forwards.get(port) ?? forwardHostPort({ port, socket });
+          forwards.set(port, started);
+          await started;
+          return { port, socket };
+        }),
+      ),
     report: () => ({ reached: [...reached], blocked: [...blocked] }),
     close: () => {
+      forwards.forEach((started) => {
+        void started.then(
+          (forward) => forward.close(),
+          () => {},
+        );
+      });
       proxies.forEach((started) => {
         void started.then(
           (proxy) => proxy.close(),

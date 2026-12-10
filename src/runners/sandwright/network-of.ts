@@ -6,17 +6,33 @@ import type { Job } from '#/shared';
 // addresses. Each host it reaches is logged, as in observe mode.
 export const SETUP_NETWORK: Network = { mode: 'observe', allow: [] };
 
+const hostPortsOf = (job: Pick<Job, 'hostPorts'>) =>
+  job.hostPorts === undefined || job.hostPorts.length === 0 ? {} : { hostPorts: job.hostPorts };
+
+// Setup reaches the job's host ports too.
+export const setupNetworkOf = (job: Pick<Job, 'hostPorts'>): Network => ({
+  ...SETUP_NETWORK,
+  ...hostPortsOf(job),
+});
+
 // What the agent's phase reaches: its own API, plus the hosts the config adds.
 export const networkOf = ({
   job,
   agent,
 }: {
-  job: Job;
+  job: Pick<Job, 'network' | 'hostPorts'>;
   agent: Pick<Agent, 'networkHosts'>;
 }): Network => ({
   mode: job.network?.mode ?? 'enforce',
   allow: [...new Set([...agent.networkHosts, ...(job.network?.allow ?? [])])],
+  ...hostPortsOf(job),
 });
+
+// The log line for host ports the project listed and the machine file doesn't allow.
+export const droppedPortsLine = ({ droppedHostPorts }: Pick<Job, 'droppedHostPorts'>) =>
+  droppedHostPorts === undefined || droppedHostPorts.length === 0
+    ? null
+    : `sandwright: host ports ${droppedHostPorts.join(', ')} in sandbox.hostPorts are not open. To allow them, add them to sandbox.hostPorts in ~/.config/sandwright/config.json.\n`;
 
 // The log line for a host the agent's phase reached or was refused. Reached hosts are logged in observe mode, which setup runs in.
 export const hostLogLine = ({ event }: { event: ObservedHost }) => {

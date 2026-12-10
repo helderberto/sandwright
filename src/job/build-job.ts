@@ -60,6 +60,10 @@ export const buildJob = (input: {
     env: { ...input.plan.env, ...input.paths.toolchain.env, ...NO_PUSH_GIT_ENV },
     sandbox: input.plan.sandbox,
     network: input.plan.settings.network,
+    ...(input.plan.hostPorts === undefined ? {} : { hostPorts: input.plan.hostPorts }),
+    ...(input.plan.droppedHostPorts === undefined
+      ? {}
+      : { droppedHostPorts: input.plan.droppedHostPorts }),
     promptArgs: input.promptArgs ?? {},
     issue,
     pull: input.pull ?? null,

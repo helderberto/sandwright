@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { BRIEFS_DIR, PROJECT_FILE, type ProjectConfig } from '#/config';
+import { BRIEFS_DIR, PROJECT_FILE, splitHostPorts, type ProjectConfig } from '#/config';
 import { displayPath } from './display-path.ts';
 import { fail, ok, warn } from './result.ts';
 import type { CheckResult, DoctorDeps } from './types.ts';
@@ -11,6 +11,8 @@ type ProjectDeps = Pick<
 
 interface ProjectInput extends ProjectDeps {
   readonly repo: string;
+  // The ports the machine file lets a project open. Absent means none.
+  readonly machineHostPorts?: readonly number[];
   readonly home: string;
 }
 
@@ -86,6 +88,25 @@ const checkCopies = async ({
   });
 };
 
+const checkHostPorts = ({
+  ports,
+  machine,
+}: {
+  ports: readonly number[];
+  machine: readonly number[] | undefined;
+}): CheckResult => {
+  const { open, dropped } = splitHostPorts({ project: ports, machine });
+  if (dropped.length > 0) {
+    return warn({
+      id: 'host-ports',
+      label: 'Host ports',
+      detail: `${dropped.join(', ')} listed in sandbox.hostPorts but not allowed by the machine, so shut`,
+      fix: `add ${dropped.join(', ')} to sandbox.hostPorts in the machine config`,
+    });
+  }
+  return ok({ id: 'host-ports', label: 'Host ports', detail: open.join(', ') });
+};
+
 const checkChecks = (checks: readonly string[]): CheckResult =>
   checks.length === 0
     ? warn({
@@ -142,6 +163,9 @@ export const checkProject = async (input: ProjectInput): Promise<readonly CheckR
     project.result,
     ...(copies === null ? [] : [copies]),
     ...(project.config === null ? [] : [checkChecks(project.config.checks ?? [])]),
+    ...(project.config?.hostPorts === undefined || project.config.hostPorts.length === 0
+      ? []
+      : [checkHostPorts({ ports: project.config.hostPorts, machine: input.machineHostPorts })]),
     briefs,
   ];
 };

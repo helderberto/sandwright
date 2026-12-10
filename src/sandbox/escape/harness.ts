@@ -29,11 +29,13 @@ const jobFor = ({
   claudeHome,
   fakeHome,
   setup,
+  hostPorts,
 }: {
   repo: string;
   claudeHome: string;
   fakeHome: string;
   setup: readonly string[];
+  hostPorts: readonly number[];
 }) =>
   ({
     name: 'escape',
@@ -49,6 +51,7 @@ const jobFor = ({
     loginHome: fakeHome,
     toolchainMounts: [],
     setup,
+    hostPorts,
     checks: [],
     copyToWorktree: [],
     env: {},
@@ -57,7 +60,15 @@ const jobFor = ({
   }) as unknown as Job;
 
 // A fresh repo, a fake home that holds only fake files, and a folder outside the repo to attack.
-const prepare = async ({ tempDir, setup }: { tempDir: string; setup: readonly string[] }) => {
+const prepare = async ({
+  tempDir,
+  setup,
+  hostPorts,
+}: {
+  tempDir: string;
+  setup: readonly string[];
+  hostPorts: readonly number[];
+}) => {
   const repo = join(tempDir, 'repo');
   const claudeHome = join(tempDir, 'claude-home');
   const fakeHome = join(tempDir, 'home');
@@ -72,16 +83,20 @@ const prepare = async ({ tempDir, setup }: { tempDir: string; setup: readonly st
   await hostGit(repo, ['config', 'user.name', 'n']);
   await hostGit(repo, ['add', '.']);
   await hostGit(repo, ['commit', '-q', '-m', 'init']);
-  return { job: jobFor({ repo, claudeHome, fakeHome, setup }), repo, fakeHome, outside };
+  return { job: jobFor({ repo, claudeHome, fakeHome, setup, hostPorts }), repo, fakeHome, outside };
 };
 
 // The login folder is staged and removed the way a real run does, so the sandbox mounts what a run would.
 // The setup commands run in the sandbox before the bed opens, as a real run's would.
 export const openBed = async (
-  { tempDir, setup = [] }: { tempDir: string; setup?: readonly string[] },
+  {
+    tempDir,
+    setup = [],
+    hostPorts = [],
+  }: { tempDir: string; setup?: readonly string[]; hostPorts?: readonly number[] },
   use: (bed: EscapeBed) => Promise<void>,
 ) => {
-  const { job, repo, fakeHome, outside } = await prepare({ tempDir, setup });
+  const { job, repo, fakeHome, outside } = await prepare({ tempDir, setup, hostPorts });
   await withRunLogin({
     job,
     agent: agentNamed(job.agent),

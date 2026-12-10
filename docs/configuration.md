@@ -8,7 +8,7 @@ Each setting lives in one place, chosen by whose it is:
 
 | File | Committed | Holds |
 |---|---|---|
-| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `copyToWorktree`, `env`, run `defaults`, `triage`, `labels` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
+| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `sandbox.hostPorts`, `copyToWorktree`, `env`, run `defaults`, `triage`, `labels` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `~/.config/sandwright/config.json` | no | your `skillsDir`, `keepAwake`, `machineName`, `dashboard`, `report`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch, your run `defaults` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex (or its plan login, below), and `GH_TOKEN` only for briefs that call `gh` themselves |
@@ -51,6 +51,10 @@ macOS has no cgroups: `cpuQuota` only lowers the run's priority, and `memoryMax`
 `checks` lists the commands a run must pass before it counts as done. Left out, they're the project's `typecheck` and `test` scripts: see [Check and merge](./check-and-merge.md).
 
 `testFiles` and `testCommand` set how a run's [new tests must fail without its change](./check-and-merge.md#new-tests-must-fail-first). `testFiles` lists globs for test files, by default `**/*.test.*`, `**/*.spec.*`, `**/*_test.*` and `**/test_*.*`. `testCommand` runs one of them, given as `{files}`, such as `"node --test {files}"`. Left out, it's the project's test script, such as `npm run test -- {files}`. To count only assertion failures, have it print a Vitest or Jest JSON report, such as `"vitest run --reporter=json {files}"`. `"failFirst": false` turns the step off.
+
+`sandbox.hostPorts` lists host loopback ports a run's commands may reach, such as `{ "sandbox": { "hostPorts": [5432] } }` for a local Postgres. Each is an integer from 1 to 65535, and not 3128, which is the sandbox's own proxy bridge. Left out, none. A port opens only when the machine file allows it too: see [Host ports](#host-ports).
+
+An open port is reachable at the same number on `127.0.0.1` inside the sandbox, in setup, checks and the agent's commands, and nothing else on the host's loopback is. It is a door out of the walls: see [Know the limits](./sandbox-and-safety.md#know-the-limits). A port with nothing listening refuses the connection. [Local services](./project-setup.md#local-services-such-as-postgres) shows the pattern.
 
 `holdPaths` lists paths where a run with [criteria only a person can check](./tasks.md#criteria-only-a-person-can-check) opens its pull request as a draft, such as `["src/auth", "migrations"]`. Left out, none.
 
@@ -134,6 +138,16 @@ These settings go in either file. The machine file sets them for every repo, and
 - The agent's own API host is always allowed: `api.anthropic.com` and `console.anthropic.com` for Claude Code, `api.openai.com`, `auth.openai.com` and `chatgpt.com` for Codex.
 - `"observe"` reaches every host and logs each one in the run's log, so a few real nights build the list. Switch to `"enforce"` once it holds what the project needs.
 - Setup commands go through the same proxy, allowed any public host, never loopback or private addresses, and run without the run's secrets. Install dependencies there. Checks and the agent run behind the allowlist.
+
+### Host ports
+
+A cloned repo can't open host ports by itself. The project file lists the ports it needs in `sandbox.hostPorts`, and the machine file lists the ports you allow. A run opens the ports in both lists, and no port when the machine file lists none. The machine file's `sandbox` is a name or an object with the name and the list:
+
+```json
+{ "sandbox": { "kind": "sandwright", "hostPorts": [5432] } }
+```
+
+A project port the machine file doesn't allow stays shut. The run's log says so once, naming the port and the fix, and `sandwright doctor` warns in its project check. Add the port to `sandbox.hostPorts` in `~/.config/sandwright/config.json`. Both lists refuse 3128.
 
 ### See and change them
 

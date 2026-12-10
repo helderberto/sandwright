@@ -13,6 +13,12 @@ const READY_TRIES = 50;
 
 const bind = (flag: string, path: string) => [flag, path, path];
 
+// A host port and the unix socket that forwards to it.
+export interface HostSocket {
+  readonly port: number;
+  readonly socket: string;
+}
+
 interface Box {
   readonly home: string;
   readonly tmp: string;
@@ -21,8 +27,26 @@ interface Box {
 
 // A locked sandbox has no network of its own. A bridge on its loopback leads to the proxy's socket.
 // Without node the bridge can't start, and every connection then fails at once.
-const lockedWatcher = ({ bin, socket }: { bin: string; socket: string }) =>
-  `(cat <&3 >/dev/null; kill -KILL -1) & if command -v node >/dev/null; then node '${bin}/${BRIDGE_FILE}' ${BRIDGE_PORT} '${socket}' ${BRIDGE_READY} & i=0; while [ ! -e ${BRIDGE_READY} ] && [ $i -lt ${READY_TRIES} ]; do sleep 0.1; i=$((i+1)); done; fi; exec "$@"`;
+// A listed host port gets a bridge of its own, on the same port number, to the socket of its forwarder.
+const lockedWatcher = ({
+  bin,
+  socket,
+  hostSockets,
+}: {
+  bin: string;
+  socket: string;
+  hostSockets: readonly HostSocket[];
+}) => {
+  const bridges = [
+    { port: BRIDGE_PORT, socket, ready: BRIDGE_READY },
+    ...hostSockets.map((host) => ({ ...host, ready: `${BRIDGE_READY}-${host.port}` })),
+  ];
+  const start = bridges
+    .map((b) => `node '${bin}/${BRIDGE_FILE}' ${b.port} '${b.socket}' ${b.ready} &`)
+    .join(' ');
+  const ready = bridges.map((b) => `[ -e ${b.ready} ]`).join(' && ');
+  return `(cat <&3 >/dev/null; kill -KILL -1) & if command -v node >/dev/null; then ${start} i=0; while ! { ${ready}; } && [ $i -lt ${READY_TRIES} ]; do sleep 0.1; i=$((i+1)); done; fi; exec "$@"`;
+};
 
 // The whole bwrap argument list: a pure function of the spec and the host's layout.
 // The env stays out of it: argv shows in the host's process list, so bwrap inherits the env instead.
@@ -33,12 +57,14 @@ export const buildArgs = ({
   box,
   socket,
   staged = [],
+  hostSockets = [],
 }: {
   spec: RunSpec;
   layout: SystemLayout;
   box: Box;
   socket: string | null;
   staged?: readonly StagedFolder[];
+  hostSockets?: readonly HostSocket[];
 }): readonly string[] => [
   '--unshare-all',
   ...(socket === null ? ['--share-net'] : []),
@@ -56,6 +82,7 @@ export const buildArgs = ({
   ...bind('--bind', box.tmp),
   ...bind('--ro-bind', box.bin),
   ...(socket === null ? [] : bind('--ro-bind', socket)),
+  ...hostSockets.flatMap((host) => bind('--ro-bind', host.socket)),
   ...writeArgs(spec),
   ...staged.flatMap(({ dir, parent }) => ['--bind', dir, parent]),
   '--chdir',
@@ -63,7 +90,7 @@ export const buildArgs = ({
   '--',
   'sh',
   '-c',
-  socket === null ? WATCHER : lockedWatcher({ bin: box.bin, socket }),
+  socket === null ? WATCHER : lockedWatcher({ bin: box.bin, socket, hostSockets }),
   'sandbox',
   ...spec.argv,
 ];

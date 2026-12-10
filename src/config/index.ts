@@ -21,6 +21,7 @@ export type { SettingRow } from './describe-settings.ts';
 export { settingsTable, withSettingsTable } from './settings-table.ts';
 export { resolveSettings } from './resolve-settings.ts';
 export { CONFIG_SCOPE, setConfigValue } from './set-config-file.ts';
+export { splitHostPorts } from './split-host-ports.ts';
 export { resolvePlan } from './resolve-plan.ts';
 export type {
   DashboardConfig,

@@ -198,7 +198,7 @@ describe('parseProjectConfig', () => {
 
   it('does not let a project choose the sandbox', () => {
     expect(() => parseProjectConfig({ sandbox: 'sandwright' })).toThrow(
-      '.sandwright/config.json: unknown key "sandbox"',
+      '.sandwright/config.json: sandbox must be an object',
     );
   });
 

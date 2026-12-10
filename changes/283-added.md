@@ -1,0 +1,1 @@
+A project can list host loopback ports in `sandbox.hostPorts`, so a run's tests reach a local service such as Postgres on 5432. A port opens only when the machine config allows it too, so a cloned repo can't open one alone. Every other host port stays out of reach.
