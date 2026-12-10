@@ -121,6 +121,12 @@ export const BUILT_IN_STACKS: readonly Stack[] = [
     markers: ['build.gradle', 'build.gradle.kts'],
     checks: [GRADLE_CHECK],
     cache: { GRADLE_USER_HOME: '.gradle' },
+    // A daemon listens on a loopback port, which Seatbelt refuses. Gradle builds in its own process
+    // only when the client JVM runs with the heap flags the build asks for, so both get the same.
+    env: {
+      GRADLE_OPTS:
+        '-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs="-Xmx1g -Xms256m" -Xmx1g -Xms256m',
+    },
     requires: ['java'],
     installHint: 'install a JDK (brew install openjdk) and Gradle (brew install gradle)',
     // A distro JDK links its security and config files into /etc/java-<version>.

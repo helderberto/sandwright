@@ -64,4 +64,13 @@ describe('BUILT_IN_STACKS', () => {
       expect.arrayContaining(['~/.nvm/versions', '~/.pyenv/shims', '~/.rbenv/shims']),
     );
   });
+
+  it('runs Gradle in the client process, as a daemon can not listen in the sandbox', () => {
+    const gradle = BUILT_IN_STACKS.find(({ name }) => name === 'gradle');
+    const opts = gradle?.env.GRADLE_OPTS ?? '';
+
+    expect(opts).toContain('-Dorg.gradle.daemon=false');
+    expect(opts).toContain('-Dorg.gradle.jvmargs="-Xmx1g -Xms256m"');
+    expect(opts.endsWith(' -Xmx1g -Xms256m')).toBe(true);
+  });
 });

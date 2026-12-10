@@ -72,6 +72,8 @@ Check with `node --version` in the project before a run. With nvm, that's the ve
 | .NET | `*.sln`, `*.csproj`, `*.fsproj` | `dotnet restore` | `dotnet test` | `NUGET_PACKAGES`, `DOTNET_CLI_HOME` |
 | Elixir | `mix.exs` | `mix local.hex`, `mix deps.get` | `mix test` | `MIX_HOME`, `HEX_HOME` |
 
+Gradle runs without a daemon, in its own process, since a daemon listens on a loopback port and Seatbelt refuses that on macOS. For the same reason a Gradle build that forks test workers, which connect back over loopback, is not expected to run on macOS.
+
 Setup runs through the proxy, so a package registry must be on `network.allow`. The `setup` and `checks` in `.sandwright/config.json` replace what init proposes, as always.
 
 ### Version managers
