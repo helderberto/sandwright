@@ -2,4 +2,4 @@ blank_issues_enabled: true
 contact_links:
   - name: Report a security problem
     url: https://github.com/helderberto/sandwright/security/advisories/new
-    about: Report it privately, not in a public issue.
+    about: An agent left the sandbox, reached a host it shouldn't, or read a secret? Report it privately, not in a public issue.

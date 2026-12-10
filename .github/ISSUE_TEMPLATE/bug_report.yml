@@ -1,0 +1,82 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **If an agent got out of the sandbox, reached a host it shouldn't, or read a secret, don't file it here.** [Report it privately](https://github.com/helderberto/sandwright/security/advisories/new).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or evidence
+      description: Paste the `sandwright runs <id>` output, the run log excerpt, `sandwright doctor` output, or a config snippet. Add screenshots for the dashboard. Redact tokens and secrets.
+    validations:
+      required: true
+  - type: input
+    id: run-id
+    attributes:
+      label: Run id
+      description: The id from `sandwright runs`, if a run is involved
+  - type: dropdown
+    id: started-with
+    attributes:
+      label: How it was started
+      options:
+        - run
+        - watch
+        - dashboard
+        - phone
+        - other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: sandwright version
+      description: Output of `sandwright --version`
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host and OS version
+      placeholder: macOS laptop 26.2, Linux server Ubuntu 24.04
+    validations:
+      required: true
+  - type: dropdown
+    id: sandbox
+    attributes:
+      label: Sandbox engine
+      options:
+        - Seatbelt
+        - Bubblewrap
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and version
+      placeholder: Claude Code 2.1.0
+    validations:
+      required: true

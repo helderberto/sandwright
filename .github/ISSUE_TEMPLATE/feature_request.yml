@@ -1,0 +1,44 @@
+name: Feature request
+description: Suggest an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who hits it, and when.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposal
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checks that prove it's done, one per line. Issues labelled `agent-ready` are built from these.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: dropdown
+    id: sandbox-reach
+    attributes:
+      label: Changes what reaches the sandbox?
+      options:
+        - 'No'
+        - 'Yes, described in the proposal'
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Screenshots or references
+      description: Mockups, screenshots of the current behavior, or links.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
