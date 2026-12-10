@@ -1,0 +1,2 @@
+The settings, report and run pages, and the phone view, now show a loading page shaped like the real one, so nothing jumps when they fill in. The header holds room for the machine badge, and on a narrow screen the connection pill shows its dot alone, so the header no longer shifts as it loads. The run page's details are now proper lists, its issue link is underlined, and its headings are in order.
+On the narrowest screens the header drops the wordmark, so it never overlaps the connection pill.

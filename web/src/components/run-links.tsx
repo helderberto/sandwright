@@ -30,7 +30,7 @@ export const RunSubject = ({ run }: { readonly run: RunRecord }) => {
       href={run.issueUrl}
       target="_blank"
       rel="noreferrer"
-      className="rounded-sm text-primary underline-offset-4 hover:underline"
+      className="rounded-sm text-primary underline underline-offset-4"
     >
       {text}
     </a>

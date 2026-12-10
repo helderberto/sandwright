@@ -51,9 +51,9 @@
   --status-running-dot: light-dark(var(--ochre), var(--sand));
   --status-queued: light-dark(#5c5646, #a8a194);
   --status-done: light-dark(#1f6b3c, #7fcb9a);
-  --status-incomplete: light-dark(#1d5fb8, #7db4ec);
+  --status-incomplete: light-dark(#195bb4, #7db4ec);
   --status-failed: light-dark(#b3261e, #ee8a78);
-  --status-stopped: light-dark(#5e666f, #8f887a);
+  --status-stopped: light-dark(#565e67, #979082);
   --status-interrupted: light-dark(#8c4a12, #e0a06a);
 }
 
@@ -152,6 +152,7 @@
     accent-color: var(--foreground);
     caret-color: var(--primary);
     scrollbar-color: var(--input) transparent;
+    scrollbar-gutter: stable;
   }
 
   body {

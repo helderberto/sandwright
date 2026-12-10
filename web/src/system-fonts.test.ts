@@ -13,3 +13,9 @@ describe('dashboard fonts', () => {
     expect(css).toMatch(/--font-mono:\s*ui-monospace, 'SF Mono'/);
   });
 });
+
+describe('dashboard layout', () => {
+  it('keeps the scrollbar gutter, so a page that grows past the fold does not shift', () => {
+    expect(css).toMatch(/scrollbar-gutter:\s*stable/);
+  });
+});

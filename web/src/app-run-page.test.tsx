@@ -29,6 +29,37 @@ describe('run page', () => {
     expect(screen.queryByRole('tab', { name: /All/ })).not.toBeInTheDocument();
   });
 
+  it('keeps headings in order: the title, a hidden section heading, then the sections', async () => {
+    window.history.replaceState(null, '', '/runs/abcd1234');
+    render(<App />);
+
+    await screen.findByRole('region', { name: 'Log' });
+    const levels = screen.getAllByRole('heading').map((heading) => Number(heading.tagName[1]));
+
+    expect(levels[0]).toBe(1);
+    expect(levels.slice(1).every((level, index) => level - (levels[index] ?? 0) <= 1)).toBe(true);
+  });
+
+  it('underlines the issue link, so it does not rely on colour', async () => {
+    vi.mocked(useRuns).mockReturnValue({
+      runs: [
+        makeRun({
+          ...RUN,
+          issue: { number: 84, title: 'Rail' },
+          issueUrl: 'https://github.com/acme/app/issues/84',
+        }),
+      ],
+      connection: 'live',
+      receivedAt: null,
+    });
+    window.history.replaceState(null, '', '/runs/abcd1234');
+    render(<App />);
+
+    await screen.findByRole('region', { name: 'Log' });
+
+    expect(screen.getByRole('link', { name: /^issue #/ }).className).toContain('underline');
+  });
+
   it('says so when the run is unknown', async () => {
     window.history.replaceState(null, '', '/runs/nope');
     render(<App />);

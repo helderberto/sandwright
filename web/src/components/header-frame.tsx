@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 import markDark from '@/assets/mark-dark.svg';
 
+import { MachineBadge } from './machine-badge';
+
 // The bar and brand, drawn at once and in place; the controls fill in when their chunk lands.
 export const HeaderFrame = ({ children }: { readonly children: ReactNode }) => (
   <header className="sticky top-0 z-40 bg-shell text-shell-foreground">
@@ -12,7 +14,7 @@ export const HeaderFrame = ({ children }: { readonly children: ReactNode }) => (
         aria-label="sandwright dashboard"
       >
         <img src={markDark} alt="" className="size-8" width={32} height={32} />
-        <span className="text-[0.9375rem] font-extrabold tracking-[-0.02em] uppercase">
+        <span className="max-[24rem]:hidden text-[0.9375rem] font-extrabold tracking-[-0.02em] uppercase">
           sandwright
         </span>
       </a>
@@ -32,7 +34,11 @@ export const HeaderControls = ({ children }: { readonly children: ReactNode }) =
 export const HeaderShell = () => (
   <HeaderFrame>
     <div className={CONTROLS} data-skeleton="controls" aria-hidden="true">
-      <span className="h-7 w-[8.25rem] rounded-full bg-shell-border/60" />
+      <MachineBadge name={undefined} />
+      <span
+        data-skeleton="pill"
+        className="h-7 w-[1.875rem] sm:w-[8.25rem] rounded-full bg-shell-border/60"
+      />
       {[0, 1, 2, 3].map((key) => (
         <span key={key} className="size-9 rounded-md bg-shell-border/40" />
       ))}

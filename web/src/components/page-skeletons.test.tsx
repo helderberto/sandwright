@@ -30,10 +30,20 @@ describe('RunsSkeleton', () => {
 });
 
 describe('HeaderShell', () => {
+  it('drops the wordmark on the narrowest screens, so the brand never meets the controls', () => {
+    render(<HeaderShell />);
+
+    expect(screen.getByText('sandwright').className).toContain('max-[24rem]:hidden');
+  });
+
   it('shows the brand and holds room for the controls', () => {
     render(<HeaderShell />);
 
     expect(screen.getByRole('link', { name: 'sandwright dashboard' })).toBeInTheDocument();
     expect(document.querySelector('[data-skeleton="controls"]')).not.toBeNull();
+    expect(document.querySelector('[data-skeleton="machine"]')).not.toBeNull();
+    expect(document.querySelector('[data-skeleton="pill"]')?.className).toContain(
+      'w-[1.875rem] sm:w-[8.25rem]',
+    );
   });
 });
