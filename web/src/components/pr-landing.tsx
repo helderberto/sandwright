@@ -1,16 +1,13 @@
-import {
-  GitMergeIcon,
-  GitPullRequestClosedIcon,
-  GitPullRequestIcon,
-  HourglassIcon,
-} from 'lucide-react';
+import { GitPullRequestClosedIcon, HourglassIcon } from 'lucide-react';
 
 import { landingLabel, type Landing, type NotMerged, type Published } from '@/lib/landing';
 import { cn } from '@/lib/utils';
 
+import { markOf } from './icon';
+
 const PR_STYLES = {
-  open: { icon: GitPullRequestIcon, text: 'text-primary' },
-  merged: { icon: GitMergeIcon, text: 'text-status-done' },
+  open: { icon: markOf('pull-request'), text: 'text-primary' },
+  merged: { icon: markOf('merged'), text: 'text-status-done' },
   notMerged: { icon: GitPullRequestClosedIcon, text: 'text-status-failed' },
 } as const;
 

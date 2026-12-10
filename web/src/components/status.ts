@@ -1,21 +1,20 @@
-import {
-  CheckIcon,
-  CircleDashedIcon,
-  ClockIcon,
-  HandIcon,
-  OctagonXIcon,
-  PauseIcon,
-  SquareIcon,
-  TimerOffIcon,
-  UnplugIcon,
-  type LucideIcon,
-} from 'lucide-react';
+import { CheckIcon, CircleDashedIcon, SquareIcon, TimerOffIcon, UnplugIcon } from 'lucide-react';
+import type { ComponentType } from 'react';
 
 import type { RunStatus } from '@/lib/types';
 
+import { markOf, type MarkProps } from './icon';
+
+export type MarkIcon = ComponentType<MarkProps>;
+
+const BLOCKED = markOf('blocked');
+const FAILED = markOf('failed');
+const PAUSED = markOf('paused');
+const QUEUED = markOf('queued');
+
 export interface StatusStyle {
   readonly label: string;
-  readonly icon: LucideIcon | null;
+  readonly icon: MarkIcon | null;
   readonly text: string;
   readonly dot: string;
   readonly tint: string;
@@ -32,14 +31,14 @@ export const STATUS_STYLES: Readonly<Record<RunStatus, StatusStyle>> = {
   },
   queued: {
     label: 'Queued',
-    icon: ClockIcon,
+    icon: QUEUED,
     text: 'text-status-queued',
     dot: 'bg-status-queued',
     tint: 'bg-status-queued/10 border-status-queued/25',
   },
   paused: {
     label: 'Paused',
-    icon: PauseIcon,
+    icon: PAUSED,
     text: 'text-status-queued',
     dot: 'bg-status-queued',
     tint: 'bg-status-queued/10 border-status-queued/25',
@@ -61,14 +60,14 @@ export const STATUS_STYLES: Readonly<Record<RunStatus, StatusStyle>> = {
   // Shares incomplete's colour: both wait on a person. Its label and hand mark tell them apart.
   blocked: {
     label: 'Blocked',
-    icon: HandIcon,
+    icon: BLOCKED,
     text: 'text-status-incomplete',
     dot: 'bg-status-incomplete',
     tint: 'bg-status-incomplete/10 border-status-incomplete/30',
   },
   failed: {
     label: 'Failed',
-    icon: OctagonXIcon,
+    icon: FAILED,
     text: 'text-status-failed',
     dot: 'bg-status-failed',
     tint: 'bg-status-failed/10 border-status-failed/25',

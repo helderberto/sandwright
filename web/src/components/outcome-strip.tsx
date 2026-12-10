@@ -1,12 +1,15 @@
-import { CheckIcon, GitMergeIcon, OctagonXIcon, SquareIcon, type LucideIcon } from 'lucide-react';
+import { CheckIcon, SquareIcon } from 'lucide-react';
 
 import { OUTCOME_LABELS, type Outcome, type RunOutcome } from '#/run-view';
 
+import { markOf } from './icon';
+import type { MarkIcon } from './status';
+
 // A shape per outcome besides its colour, so colour is never the only cue.
-const MARKS: Readonly<Record<Outcome, { readonly icon: LucideIcon; readonly color: string }>> = {
-  merged: { icon: GitMergeIcon, color: 'text-status-done' },
+const MARKS: Readonly<Record<Outcome, { readonly icon: MarkIcon; readonly color: string }>> = {
+  merged: { icon: markOf('merged'), color: 'text-status-done' },
   done: { icon: CheckIcon, color: 'text-status-done' },
-  attention: { icon: OctagonXIcon, color: 'text-status-failed' },
+  attention: { icon: markOf('failed'), color: 'text-status-failed' },
   stopped: { icon: SquareIcon, color: 'text-status-stopped' },
 };
 

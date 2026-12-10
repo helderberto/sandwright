@@ -1,14 +1,18 @@
-import { EyeIcon, PauseIcon, type LucideIcon } from 'lucide-react';
+import { EyeIcon } from 'lucide-react';
 
 import type { ProjectState } from '#/run-view';
 import { cn } from '@/lib/utils';
 
+import { markOf } from './icon';
+import type { MarkIcon } from './status';
 import { PulseDot } from './status-badge';
+
+const PAUSED = markOf('paused');
 
 interface PillStyle {
   readonly label: string;
   readonly className: string;
-  readonly icon: LucideIcon | null;
+  readonly icon: MarkIcon | null;
 }
 
 export const PILLS: Readonly<Record<ProjectState, PillStyle>> = {
@@ -25,7 +29,7 @@ export const PILLS: Readonly<Record<ProjectState, PillStyle>> = {
   paused: {
     label: 'Paused',
     className: 'text-status-queued bg-status-queued/10 border-status-queued/25',
-    icon: PauseIcon,
+    icon: PAUSED,
   },
   watching: {
     label: 'Watching',

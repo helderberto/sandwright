@@ -1,4 +1,4 @@
-import { ExpandIcon, GitPullRequestIcon } from 'lucide-react';
+import { ExpandIcon } from 'lucide-react';
 import { Suspense } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ import { repoName, runTitle } from '#/run-view';
 import { sentNotes } from '@/lib/sent-notes';
 import type { RunRecord } from '@/lib/types';
 
+import { Icon } from './icon';
 import { LazyRunBody } from './lazy-screens';
 import { ResolvedBadge } from './resolved-badge';
 import { RunSubject } from './run-links';
@@ -76,7 +77,7 @@ export const RunSheet = ({
                 className="h-6 rounded-full px-2.5 text-xs"
               >
                 <a href={run.prUrl} target="_blank" rel="noreferrer">
-                  <GitPullRequestIcon className="size-3.5" aria-hidden="true" />
+                  <Icon name="pull-request" size={14} />
                   Pull request
                 </a>
               </Button>
