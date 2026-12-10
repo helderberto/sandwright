@@ -1,1 +1,0 @@
-Two watches started in the same minute, such as the ones the service starts together, now get their own batch. `watch --list`, the dashboard and `stop --batch` show and stop each one. The second batch of a minute gets a `-2` suffix, and so on.

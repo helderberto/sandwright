@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-10
+
+### Added
+
+- A new website: the landing page and every docs page share one Sand design, with a System, Light and Dark switch, a search box on ⌘K over the docs and commands, a sliding sidebar and page marker, copy buttons and a Markdown source for each page. `llms.txt` and `llms-full.txt` give language models the docs, and every page ships its own title, description, canonical link, share image and structured data. CI fails the build when Lighthouse scores under 100 on the home page or Getting started, on mobile or desktop.
+- VM mode on macOS: set `sandbox.vm` in your machine and project config to run a project's commands in the same Bubblewrap sandbox as a Linux server, inside a Lima VM. Tests that start local servers, such as Gradle, supertest and Go's `httptest`, now pass on a Mac, and the box still can't reach the Mac's own loopback. `sandwright doctor` and `sandwright init` say when a project needs it and how to set it up. See [VM mode on macOS](docs/sandbox-vm.md).
+- The dashboard has a command palette on `⌘K` or `Ctrl K`, or from the key hint in the top bar. Search runs by id, issue number, branch or title, switch project, and stop, retry, continue or resolve the selected run, all from the keyboard. Actions show disabled, with the reason, where the buttons would not work. `g r`, `g p` and `g a` go to the runs, the projects and Needs attention.
+- The dashboard has 34 more palettes, made from grove's themes, such as GitHub, Vesper, Kanagawa and Everforest. Settings shows all palettes as a searchable grid of live previews, and a theme with one mode pins the page to it. `dashboard.theme` accepts every palette id.
+- Any stack works: `sandwright init` now proposes setup and checks for Rust, Python (uv, Poetry, pip), Ruby, Java and Kotlin (Gradle, Maven), PHP, .NET, Elixir, Deno and Bun, besides Node and Go, and for the targets of a `justfile`. Each stack keeps its caches inside the run, version managers such as rustup, pyenv, rbenv, mise and nvm are readable and never writable, `doctor` names a missing toolchain with how to install it, and a `stacks` list in the config adds or overrides a stack without changing sandwright. On macOS, tests that start TCP servers, such as Gradle's test workers, still need the Linux server or the planned VM mode (#276).
+
+### Changed
+
+- The settings, report and run pages, and the phone view, now show a loading page shaped like the real one, so nothing jumps when they fill in. The header holds room for the machine badge, and on a narrow screen the connection pill shows its dot alone, so the header no longer shifts as it loads. The run page's details are now proper lists, its issue link is underlined, and its headings are in order.
+On the narrowest screens the header drops the wordmark, so it never overlaps the connection pill.
+- The dashboard uses your system fonts, so it paints at once and loads no font files. Its loading page now matches the real layout, so nothing jumps when the runs arrive. Empty tabs say what they mean and what to do next, and the Needs attention group shows a count beside a quiet status dot.
+- The preflight check's output reaches its log as it runs, not once the check ends. A slow suite shows progress instead of a silent log.
+
+### Fixed
+
+- The Blocked, Incomplete and Stopped badges now keep 4.5:1 contrast in the default theme, including on a hovered row.
+- Two watches started in the same minute, such as the ones the service starts together, now get their own batch. `watch --list`, the dashboard and `stop --batch` show and stop each one. The second batch of a minute gets a `-2` suffix, and so on.
+- `sandwright resume` restarts a watch again. It used to print the help and exit while saying "restarted as pid", and the batch stayed stuck. A restart that exits at once now counts as a failed step, and a watch of a project in your config is left to the fresh watch the service starts.
+
 ## [0.40.2] - 2026-12-10
 
 ### Fixed
@@ -543,7 +566,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.40.2...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.41.0...HEAD
+[0.41.0]: https://github.com/helderberto/sandwright/compare/v0.40.2...v0.41.0
 [0.40.2]: https://github.com/helderberto/sandwright/compare/v0.40.1...v0.40.2
 [0.40.1]: https://github.com/helderberto/sandwright/compare/v0.40.0...v0.40.1
 [0.40.0]: https://github.com/helderberto/sandwright/compare/v0.39.0...v0.40.0
