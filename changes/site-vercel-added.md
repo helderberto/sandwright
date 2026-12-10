@@ -1,1 +1,0 @@
-The website is ready to deploy on Vercel: a `vercel.json` sets the build, clean URLs, a 404 page, content types, caching and security headers including a CSP. The site URL comes from Vercel, or from `SITE_URL` when set, and previews are not indexed.
