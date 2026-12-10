@@ -9,9 +9,11 @@ import {
   pruneStageRoots,
   sandboxPath,
   stageSkills,
-  versionManagerAccess,
+  toolchainAccess,
 } from '#/host-setup';
+import { readRepoFacts } from '#/init';
 import { pausePath } from '#/pause';
+import { BUILT_IN_STACKS } from '#/stacks';
 import type { RunPlan } from '#/shared';
 import { agentNamed, type Agent } from '#/agents';
 import { agentEnv, agentLogin } from './agent-env.ts';
@@ -77,7 +79,13 @@ export const prepareAgents = async ({
     home: MACHINE_PATHS.home,
     claudeHome: join(root, 'claude-home'),
     logsDir: MACHINE_PATHS.logsDir,
-    toolchain: versionManagerAccess({ env: process.env, home: MACHINE_PATHS.home }),
+    toolchain: toolchainAccess({
+      stacks: plan.stacks ?? BUILT_IN_STACKS,
+      files: (await readRepoFacts(plan.repo)).files,
+      env: process.env,
+      home: MACHINE_PATHS.home,
+      exists: existsSync,
+    }),
   };
   if (skillsSource !== null && paths.skillsDir !== null) {
     await stageSkills({ source: skillsSource, target: paths.skillsDir });

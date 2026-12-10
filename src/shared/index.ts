@@ -24,6 +24,7 @@ export {
   WAIT_REASON,
 } from './constants.ts';
 export { changedCheckScript, checkGuard, isGuardedPath } from './check-guard.ts';
+export type { PlannedStacks, Stack } from './stack.ts';
 export { createRedact } from './create-redact.ts';
 export { explainError } from './explain-error.ts';
 export {

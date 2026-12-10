@@ -18,6 +18,7 @@ const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
   checkCopyPaths: async () => {},
   findBriefs: async () => ['/home/me/app/.sandwright/briefs/a.md'],
   findServerTests: async () => [],
+  listFiles: async () => [],
   countLeftoverWorktrees: async () => 0,
   readUsage: async () => ({
     recordedAt: '2026-12-07T14:50:00.000Z',
@@ -70,6 +71,7 @@ describe('runDoctor', () => {
       'copy-paths:ok',
       'checks:ok',
       'briefs:ok',
+      'stacks:ok',
       'labels:ok',
       'gh:ok',
       'state-dirs:ok',
@@ -157,11 +159,12 @@ describe('runDoctor', () => {
       facts: facts(),
     });
 
-    expect(results.map(({ id }) => id).slice(10, 15)).toEqual([
+    expect(results.map(({ id }) => id).slice(10, 16)).toEqual([
       'project-config',
       'copy-paths',
       'checks',
       'briefs',
+      'stacks',
       'leftover-worktrees',
     ]);
   });

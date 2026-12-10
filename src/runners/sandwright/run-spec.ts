@@ -1,8 +1,9 @@
-import { isAbsolute, join } from 'node:path';
+import { isAbsolute } from 'node:path';
 import { loginHomeOf } from '#/host-setup';
 import { SESSION_HOOK_DIR } from '#/session-hook';
 import { STOP_HOOK_DIR } from '#/stop-hook';
 import { AGENT, type Job } from '#/shared';
+import { BUILT_IN_STACKS, stackEnv } from '#/stacks';
 import type { RunSpec } from '#/sandbox';
 import { SANDBOX_MARKER } from './constants.ts';
 import type { GitMounts } from './git-mounts.ts';
@@ -39,10 +40,6 @@ const claudeMounts = (job: Job) =>
     ? [...(job.skillsDir === null ? [] : [job.skillsDir]), job.claudeHome]
     : [];
 
-// Go's module cache lives under the box home, so a Makefile or a version manager's shim can't point
-// it at a folder setup couldn't write. Read-write mode lets the box delete it on close.
-const cacheEnv = (home: string) => ({ GOPATH: join(home, 'go'), GOFLAGS: '-modcacherw' });
-
 // A job as the sandbox module's plain data, short of the command to run.
 export const baseSpec = ({
   job,
@@ -52,6 +49,7 @@ export const baseSpec = ({
   tools,
   identity,
   home,
+  repoFiles = [],
 }: {
   job: Job;
   secrets: Readonly<Record<string, string>>;
@@ -61,9 +59,17 @@ export const baseSpec = ({
   identity: Readonly<Record<string, string>>;
   // The run's private home, where what setup installs stays for the checks and the agent.
   home: string;
+  // Files of the host repo, outside the worktree, that tools read while they search upward.
+  repoFiles?: readonly string[];
 }): Omit<RunSpec, 'argv' | 'stdin' | 'network'> => ({
   worktree,
-  env: { ...cacheEnv(home), ...job.env, ...secrets, ...identity, [SANDBOX_MARKER]: '1' },
+  env: {
+    ...stackEnv({ stacks: job.stacks ?? BUILT_IN_STACKS, home }),
+    ...job.env,
+    ...secrets,
+    ...identity,
+    [SANDBOX_MARKER]: '1',
+  },
   limits: {
     ...(job.cpuQuota === undefined ? {} : { cpuQuota: job.cpuQuota }),
     ...(job.memoryMb === undefined ? {} : { memoryMb: job.memoryMb }),
@@ -73,6 +79,7 @@ export const baseSpec = ({
     ...claudeMounts(job),
     loginHomeOf(job),
     ...job.toolchainMounts,
+    ...repoFiles,
     ...tools.readOnly,
     SESSION_HOOK_DIR,
     ...(job.checks.length === 0 ? [] : [STOP_HOOK_DIR]),

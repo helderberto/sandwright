@@ -85,6 +85,7 @@ export const createSystemDeps = ({ packageJson }: { packageJson: string }): Doct
   checkCopyPaths,
   findBriefs,
   findServerTests: async (repo) => findServerTests(await readRepoFacts(repo)).slice(),
+  listFiles: async (repo) => (await readRepoFacts(repo)).files,
   countLeftoverWorktrees,
   readUsage,
 });

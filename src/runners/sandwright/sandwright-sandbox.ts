@@ -1,8 +1,10 @@
+import { existsSync } from 'node:fs';
 import { appendFile } from 'node:fs/promises';
 import { agentNamed } from '#/agents';
 import { createHostGit } from '#/exec';
 import { openBox, type Box, type RunSpec } from '#/sandbox';
 import { redact, type Job } from '#/shared';
+import { BUILT_IN_STACKS, markerFiles } from '#/stacks';
 import type { AskRequest, Sandbox, SandboxSession, SandboxSpec } from '#/runners';
 import { linkInto } from './agent-install.ts';
 import { runAgentPass } from './agent-pass.ts';
@@ -19,6 +21,14 @@ import {
 import { baseSpec } from './run-spec.ts';
 import { stageHome } from './stage-home.ts';
 import { closeWorktree, discardWorktree, openWorktree, type Worktree } from './worktree.ts';
+
+// Seatbelt answers a read of an unlisted path with a refusal, which tools that search upward, such
+// as cargo for a workspace, treat as an error. Bubblewrap shows the path as missing, which they
+// accept, and a mounted manifest would show its missing sources instead.
+const repoFilesOf = (job: Job) =>
+  process.platform === 'darwin'
+    ? markerFiles({ stacks: job.stacks ?? BUILT_IN_STACKS, repo: job.repo, exists: existsSync })
+    : [];
 
 const SHELL = ['sh', '-c'] as const;
 
@@ -164,6 +174,7 @@ export const sandwrightSandbox: Sandbox = {
             tools,
             identity,
             home: box.home,
+            repoFiles: repoFilesOf(job),
           });
         const base = specOf(secrets);
         const spec = { ...base, env: { ...agent.sandboxEnv(box.tmp), ...base.env } };

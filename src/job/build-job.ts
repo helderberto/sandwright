@@ -52,6 +52,7 @@ export const buildJob = (input: {
     claudeHome: input.paths.claudeHome,
     ...(input.paths.home === undefined ? {} : { loginHome: input.paths.home }),
     toolchainMounts: input.paths.toolchain.mounts,
+    ...(input.plan.stacks === undefined ? {} : { stacks: input.plan.stacks }),
     setup: input.plan.setup,
     beforeRun: input.plan.beforeRun,
     afterRun: input.plan.afterRun,

@@ -10,6 +10,9 @@ import {
   type InitArgs,
   type RepoFacts,
 } from '#/init';
+import { parseStacks } from '#/config';
+import type { Stack } from '#/shared';
+import { BUILT_IN_STACKS, mergeStacks } from '#/stacks';
 import type { Ask } from './ask-yes-no.ts';
 
 type Raw = Readonly<Record<string, unknown>>;
@@ -61,13 +64,23 @@ const offer = async ({
   return true;
 };
 
+const stacksOf = (raw: Raw): readonly Stack[] =>
+  raw.stacks === undefined
+    ? []
+    : parseStacks({ file: 'config.json', path: 'stacks', value: raw.stacks });
+
 const projectConfig = async ({ deps, args }: { deps: GuidedInitDeps; args: InitArgs }) => {
   if (!args.dryRun && !(await deps.hasProject())) {
     (await deps.scaffold()).forEach((file) => deps.log(`created  ${file}`));
   }
   const facts = await deps.readFacts();
   const existing = (await deps.readProject()) ?? {};
-  const { next, changes } = mergeConfig({ existing, proposal: detectStack(facts) });
+  const { stacks } = mergeStacks({
+    builtIn: BUILT_IN_STACKS,
+    machine: stacksOf(await deps.readMachine()),
+    project: stacksOf(existing),
+  });
+  const { next, changes } = mergeConfig({ existing, proposal: detectStack(facts, stacks) });
   deps.log(changes.length === 0 ? 'config.json already has everything detected.' : 'config.json:');
   changes.forEach((line) => deps.log(line));
   return { existing, next, ports: findPorts(facts), servers: findServerTests(facts) };

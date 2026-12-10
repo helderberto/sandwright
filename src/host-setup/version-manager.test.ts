@@ -18,6 +18,25 @@ describe('versionManagerAccess', () => {
     ).toEqual({ env: { ASDF_DATA_DIR: '/opt/asdf' }, mounts: ['/opt/asdf'] });
   });
 
+  it('mounts the subfolders asdf runs from when it is a git clone', () => {
+    const access = versionManagerAccess({
+      env: { PATH: '/Users/me/.asdf/shims:/usr/bin' },
+      home,
+      holdsGit: (dir) => dir === '/Users/me/.asdf',
+    });
+
+    expect(access.mounts).toEqual([
+      '/Users/me/.asdf/bin',
+      '/Users/me/.asdf/lib',
+      '/Users/me/.asdf/libexec',
+      '/Users/me/.asdf/installs',
+      '/Users/me/.asdf/shims',
+      '/Users/me/.asdf/plugins',
+      '/Users/me/.asdf/downloads',
+    ]);
+    expect(access.env).toEqual({ ASDF_DATA_DIR: '/Users/me/.asdf' });
+  });
+
   it('adds nothing without asdf shims on PATH', () => {
     expect(versionManagerAccess({ env: { PATH: '/opt/homebrew/bin:/usr/bin' }, home })).toEqual({
       env: {},

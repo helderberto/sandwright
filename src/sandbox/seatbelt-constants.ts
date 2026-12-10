@@ -79,7 +79,7 @@ export const SYSCTLS = [
   'vm.loadavg',
 ] as const;
 
-export const SYSCTL_PREFIXES = ['hw.optional.', 'hw.perflevel'] as const;
+export const SYSCTL_PREFIXES = ['hw.optional.', 'hw.perflevel', 'net.routetable'] as const;
 
 // Mach services every command needs: logging, user lookup, DNS and TLS trust.
 export const MACH_SERVICES = [

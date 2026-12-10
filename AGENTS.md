@@ -11,6 +11,7 @@
 - `src/runners/<sandbox>/`: one adapter per sandbox. Only adapters import a sandbox library. Adding a sandbox means a new adapter that returns a `Runner` from `#/job`.
 - `site/`: the website, its own package. The landing page is React rendered at build time; `docs/` is the one source of the docs pages. See [docs/site.md](./docs/site.md).
 - `src/agents/<agent>/`: one adapter per coding agent. Everything else stays agent-agnostic and vendor-neutral: no module outside an adapter names an agent, a vendor, a model or a login. Adding an agent means a new adapter, so any subscription or API key works. [ADR 0007](./docs/adr/0007-vendor-neutral-agents.md) and [ADR 0018](./docs/adr/0018-own-agent-and-sandbox-layers.md).
+- `src/stacks/`: the one table of stacks (marker files, setup, checks, cache env, toolchain folders). Everything else stays stack-neutral: no module outside the table names a language or a toolchain. Adding a stack means a new entry, or one in a user's config, never a code path.
 - `src/sandbox/`: sandwright's own sandbox. It runs any agent's command the same way, and imports nothing from other modules.
 - `scripts/<tool>/`: repo and CI tooling, such as the release. Same conventions as `src/`.
 

@@ -33,6 +33,7 @@ describe('sandwright config', () => {
       'labels.extra        []                    default',
       'network.allow       []                    default',
       'network.mode        "enforce"             default',
+      'stacks              []                    default',
     ]);
   });
 

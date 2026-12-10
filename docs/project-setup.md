@@ -51,6 +51,75 @@ The agent uses the tools on your `PATH` when you start sandwright, read-only. Wh
 
 Check with `node --version` in the project before a run. With nvm, that's the version the agent will use.
 
+## Stacks
+
+`sandwright init` looks for marker files and proposes `setup` and `checks` for each stack it finds. A repo with several stacks gets all of them. A Makefile, or a `justfile`, with `typecheck`, `lint` or `test` targets wins the checks. Each stack also places its caches inside the run's box home, so no tool writes to a host folder the sandbox keeps read-only, and `sandwright doctor` names a toolchain that's missing, with how to install it.
+
+| Stack | Found by | Setup | Checks | Caches in the box |
+|---|---|---|---|---|
+| Node | `package.json` | none: copy `node_modules` | your `typecheck` and `test` scripts | |
+| Bun | `bun.lock`, `bun.lockb` | | the Node scripts, run with `bun` | `BUN_INSTALL_CACHE_DIR` |
+| Deno | `deno.json`, `deno.jsonc` | | `deno test` | `DENO_DIR` |
+| Go | `go.mod` | `go mod download` | `go vet ./...`, `go test ./...` | `GOPATH`, `GOFLAGS=-modcacherw` |
+| Rust | `Cargo.toml` | `cargo fetch` | `cargo test` | `CARGO_HOME` |
+| Python with uv | `uv.lock` | `uv sync` | `uv run pytest` | `UV_CACHE_DIR`, `PIP_CACHE_DIR` |
+| Python with Poetry | `poetry.lock` | `poetry install` | `poetry run pytest` | `POETRY_CACHE_DIR`, `PIP_CACHE_DIR` |
+| Python with pip | `requirements.txt` | a `.venv`, then `pip install -r requirements.txt` | `.venv/bin/python -m pytest` | `PIP_CACHE_DIR` |
+| Ruby | `Gemfile` | `bundle install` | `bundle exec rake test` | `BUNDLE_PATH`, `GEM_HOME`, `BUNDLE_USER_HOME` |
+| Gradle (Java, Kotlin) | `build.gradle`, `build.gradle.kts` | | `./gradlew test`, or `gradle test` | `GRADLE_USER_HOME` |
+| Maven | `pom.xml` | | `mvn -B test` | `MAVEN_USER_HOME` |
+| PHP | `composer.json` | `composer install` | `composer test` | `COMPOSER_HOME` |
+| .NET | `*.sln`, `*.csproj`, `*.fsproj` | `dotnet restore` | `dotnet test` | `NUGET_PACKAGES`, `DOTNET_CLI_HOME` |
+| Elixir | `mix.exs` | `mix local.hex`, `mix deps.get` | `mix test` | `MIX_HOME`, `HEX_HOME` |
+
+Gradle runs without a daemon, in its own process, since a daemon listens on a loopback port and Seatbelt refuses that on macOS. For the same reason, on macOS tests that start TCP servers, such as Gradle's test workers or a project's server integration tests, need the Linux server or the VM mode planned in [#276](https://github.com/helderberto/sandwright/issues/276).
+
+Setup runs through the proxy, so a package registry must be on `network.allow`. The `setup` and `checks` in `.sandwright/config.json` replace what init proposes, as always.
+
+### Version managers
+
+The sandbox reads the install folders of asdf, mise, rustup, nvm, pyenv, rbenv and uv's managed Pythons, read-only, when they exist on the host and the repo uses a stack that lists them. It points each manager at its root, since the box's home is empty. Nothing they write lands outside the box: a manager that tries to install a version into its folder is refused, so install the versions you need before a run.
+
+The sandbox also finds each program a stack `requires` the way a shell does, on your `PATH`, and follows its link to the install folder. A runner image that links `/usr/bin/go` into `/opt/hostedtoolcache` works for that reason. The folder is mounted read-only, unless it lies in the system folders, is the home, would hold the home's secrets or holds a `.git`. Then only the folder of the program itself is mounted.
+
+Managers installed as a git clone (nvm, pyenv, rbenv, asdf) hold a `.git`, which no mount may expose. The sandbox mounts only their working subfolders, such as `~/.pyenv/versions` and `~/.pyenv/shims`, never the root. Credentials never come with them: `~/.cargo` is not mounted, only `~/.cargo/bin`.
+
+### Add your own stack
+
+A stack is data, in the same shape the built-in ones have. Add one under `stacks` in `~/.config/sandwright/config.json`, or in `.sandwright/config.json` for one repo. A stack with a built-in's name replaces it, and the project file wins over the machine file by name. Zig, for example:
+
+```json
+{
+  "stacks": [
+    {
+      "name": "zig",
+      "markers": ["build.zig"],
+      "setup": ["zig build --fetch"],
+      "checks": ["zig build test"],
+      "cache": { "ZIG_GLOBAL_CACHE_DIR": ".cache/zig", "ZIG_LOCAL_CACHE_DIR": ".cache/zig-local" },
+      "toolchainPaths": ["~/.local/share/zigup"],
+      "requires": ["zig"],
+      "installHint": "brew install zig"
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `name` | Unique within a file. |
+| `markers` | File names or globs, such as `build.zig` or `*.csproj`, matched against the name of every file in the repo, four folders deep. |
+| `setup`, `checks` | The commands `sandwright init` proposes. |
+| `cache` | Env vars set to a folder in the box home. Values are relative to it: an absolute path or `..` is refused. |
+| `env` | Env vars set to the value as written, such as a flag. |
+| `toolchainPaths` | Host folders the sandbox reads and never writes, as `~/folder` or an absolute path. Only a stack the repo uses gets its folders mounted. List subfolders, not a root that holds a `.git`. A `*` in the last name matches the folders the host has, as `/etc/java-*` does for each JDK's config. The home, and folders that are or hold `~/.ssh`, `~/.aws`, `~/.config/gh` and other secrets, are refused. |
+| `toolchainEnv` | Env vars that point a version manager at its root, which must be one of the `toolchainPaths` or hold one, as `{ "ZIGUP_ROOT": "~/.local/share/zigup" }`. The root itself is not mounted. |
+| `requires`, `installHint` | The programs `sandwright doctor` looks for when the repo has this stack, and what it tells you to run when one is missing. |
+
+The machine file is the ceiling for what reaches the host. A project may only list `toolchainPaths` that the built-in stacks or the machine file already list, and `sandwright doctor` warns about the rest, which are left out. Caches and env are safe in a project file, as they only name folders in the box.
+
+Check it with `sandwright init` in a repo of that stack, then `sandwright doctor`.
+
 ## Services on your machine
 
 The sandbox has no route to your `localhost`: a run reaches only the proxy and its allowed hosts. Tests that need a database or mail server must start their own inside the run, or use an in-process one.

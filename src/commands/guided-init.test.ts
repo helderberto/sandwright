@@ -33,6 +33,38 @@ const fakeDeps = (over: Partial<GuidedInitDeps> = {}) => {
 
 const logged = (log: ReturnType<typeof vi.fn>) => log.mock.calls.map(([line]) => String(line));
 
+describe('guidedInit, user stacks', () => {
+  it('proposes the setup and checks of a stack the machine config adds', async () => {
+    const { deps } = fakeDeps({
+      readFacts: vi.fn(async () => ({ files: ['build.zig'], contents: {} })),
+      readMachine: vi.fn(async () => ({
+        stacks: [{ name: 'zig', markers: ['build.zig'], checks: ['zig build test'] }],
+      })),
+    });
+
+    await guidedInit({ deps, args: { yes: true, dryRun: false } });
+
+    expect(deps.writeProject).toHaveBeenCalledWith(
+      expect.objectContaining({ checks: ['zig build test'] }),
+    );
+  });
+
+  it('lets the project config override a stack by name', async () => {
+    const { deps } = fakeDeps({
+      readFacts: vi.fn(async () => ({ files: ['go.mod'], contents: {} })),
+      readProject: vi.fn(async () => ({
+        stacks: [{ name: 'go', markers: ['go.mod'], checks: ['go test -race ./...'] }],
+      })),
+    });
+
+    await guidedInit({ deps, args: { yes: true, dryRun: false } });
+
+    expect(deps.writeProject).toHaveBeenCalledWith(
+      expect.objectContaining({ checks: ['go test -race ./...'] }),
+    );
+  });
+});
+
 describe('guidedInit', () => {
   it('scaffolds, writes the detected config with its ports, and runs every step', async () => {
     const { deps, log } = fakeDeps();

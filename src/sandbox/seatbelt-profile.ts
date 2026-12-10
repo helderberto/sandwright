@@ -85,6 +85,7 @@ export const buildProfile = (spec: ProfileSpec): Profile => {
     `(allow mach-lookup ${each({ values: MACH_SERVICES, wrap: (name) => `(global-name "${name}")` })})`,
     ...mach.map((item) => `(allow mach-lookup (global-name ${param(item)}))`),
     ...networkRules(spec),
+    '(allow network-bind (local udp "localhost:*"))',
     ...protectedPaths.map((item) => `(deny file-write* (subpath ${param(item)}))`),
     ...anchors.map((item) => `(deny file-write-unlink (literal ${param(item)}))`),
     `(deny network-outbound (remote unix-socket (path-regex ${each({ values: ENGINE_SOCKETS, wrap: (pattern) => `#"${pattern}"` })})))`,

@@ -1,8 +1,9 @@
 import { defaultChecks } from '#/config';
+import type { Stack } from '#/shared';
+import { BUILT_IN_STACKS, matchStacks } from '#/stacks';
+import { taskChecks } from './task-checks.ts';
 import type { Proposal, RepoFacts } from './types.ts';
 
-const GO_SETUP = ['go mod download'];
-const GO_CHECKS = ['go vet ./...', 'go test ./...'];
 const NODE_MODULES = 'node_modules';
 const ENV_EXAMPLE = '.env.example';
 
@@ -81,36 +82,28 @@ const nodeProposal = (facts: RepoFacts) => {
   };
 };
 
-const MAKE_TARGETS = ['typecheck', 'lint', 'test'] as const;
-
-const makeTargets = (makefile: string) =>
-  makefile.split('\n').flatMap((line) => {
-    const match = /^([A-Za-z0-9_-][A-Za-z0-9_.-]*)\s*:(?![:=])/.exec(line);
-    return match?.[1] === undefined ? [] : [match[1]];
-  });
-
-const makeChecks = (makefile: string | undefined) => {
-  const targets = makeTargets(makefile ?? '');
-  const wanted = MAKE_TARGETS.filter((name) => targets.includes(name));
-  const found = wanted.length === 0 && targets.includes('check') ? ['check'] : wanted;
-  return found.map((name) => `make ${name}`);
-};
-
-// The config this repo's files suggest: what to copy, set up and check.
-export const detectStack = (facts: RepoFacts): Proposal => {
-  const isNode = facts.files.includes('package.json');
-  const stack = isNode
+// The config this repo's files suggest: what to copy, set up and check. The stacks hold every
+// toolchain's commands; a Makefile or justfile with the targets wins the checks.
+export const detectStack = (
+  facts: RepoFacts,
+  stacks: readonly Stack[] = BUILT_IN_STACKS,
+): Proposal => {
+  const node = facts.files.includes('package.json')
     ? nodeProposal(facts)
-    : facts.files.includes('go.mod')
-      ? { copyToWorktree: [], checks: GO_CHECKS }
-      : { copyToWorktree: [], checks: [] };
-  const make = makeChecks(facts.contents.Makefile);
+    : { copyToWorktree: [], checks: [] };
+  const found = matchStacks({ stacks, files: facts.files });
+  const tasks = taskChecks(facts.contents);
   return {
     setup: [
-      ...(!isNode && facts.files.includes('go.mod') ? GO_SETUP : []),
-      ...(facts.files.includes(ENV_EXAMPLE) ? [`cp ${ENV_EXAMPLE} .env`] : []),
+      ...new Set([
+        ...found.flatMap(({ setup }) => setup),
+        ...(facts.files.includes(ENV_EXAMPLE) ? [`cp ${ENV_EXAMPLE} .env`] : []),
+      ]),
     ],
-    ...stack,
-    checks: make.length === 0 ? stack.checks : make,
+    copyToWorktree: node.copyToWorktree,
+    checks:
+      tasks.length === 0
+        ? [...new Set([...node.checks, ...found.flatMap(({ checks }) => checks)])]
+        : tasks,
   };
 };
