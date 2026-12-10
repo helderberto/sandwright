@@ -38,19 +38,39 @@ export const SUBLINE = 'Every run in its own sandbox, worktree and branch.';
 
 export const FONT_FILES = [
   {
-    family: 'Bricolage Grotesque',
-    weight: '200 800',
-    path: '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2',
+    family: 'Fraunces',
+    weight: '400',
+    path: '@fontsource/fraunces/files/fraunces-latin-400-normal.woff2',
   },
   {
-    family: 'Geist',
-    weight: '100 900',
-    path: '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2',
+    family: 'Fraunces',
+    weight: '600',
+    path: '@fontsource/fraunces/files/fraunces-latin-600-normal.woff2',
   },
   {
-    family: 'Geist Mono',
-    weight: '100 900',
-    path: '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2',
+    family: 'Instrument Sans',
+    weight: '400',
+    path: '@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff2',
+  },
+  {
+    family: 'Instrument Sans',
+    weight: '500',
+    path: '@fontsource/instrument-sans/files/instrument-sans-latin-500-normal.woff2',
+  },
+  {
+    family: 'Instrument Sans',
+    weight: '600',
+    path: '@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff2',
+  },
+  {
+    family: 'JetBrains Mono',
+    weight: '400',
+    path: '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2',
+  },
+  {
+    family: 'JetBrains Mono',
+    weight: '500',
+    path: '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2',
   },
 ] as const;
 

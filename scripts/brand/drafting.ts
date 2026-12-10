@@ -26,7 +26,7 @@ export const draftingFrame = ({ mode, unit, label }: DraftingOptions): string =>
     `.ruler{position:absolute;top:0;left:${arm * 1.6}px;right:${arm * 1.6}px;height:${tick}px;` +
     `background:repeating-linear-gradient(90deg,${iron} 0 1px,transparent 1px ${unit * 0.4}px);opacity:.45}` +
     `.dim{position:absolute;bottom:0;left:50%;transform:translateX(-50%);` +
-    `font:${unit * 0.22}px 'Geist Mono',monospace;letter-spacing:.08em;color:${muted};opacity:.8}</style>` +
+    `font:${unit * 0.22}px 'JetBrains Mono',monospace;letter-spacing:.08em;color:${muted};opacity:.8}</style>` +
     `<div class="frame">${CORNERS.map((c) => `<i class="bracket" style="${c}"></i>`).join('')}` +
     `<div class="ruler"></div><div class="dim">${label}</div></div>`
   );

@@ -47,10 +47,10 @@ export const socialBody = ({ canvas, mode }: { canvas: Canvas; mode: Mode }): st
     `<style>` +
     `body{width:${canvas.width}px;height:${canvas.height}px;color:${colours.ink};` +
     `background:radial-gradient(60% 90% at 72% 40%,${colours.glow},transparent 70%),${colours.ground};` +
-    `display:flex;align-items:center;justify-content:center;position:relative;font-family:'Geist',sans-serif}` +
+    `display:flex;align-items:center;justify-content:center;position:relative;font-family:'Instrument Sans',sans-serif}` +
     `.row{display:flex;align-items:center;width:100%;justify-content:center}` +
     `.col{display:flex;flex-direction:column;align-items:center}` +
-    `.word,h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-0.04em;line-height:1}` +
+    `.word,h1{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-0.03em;line-height:1}` +
     `h1{line-height:1.05}` +
     `.tag,.sub{color:${colours.muted};font-weight:500}` +
     `</style>${SCENES[canvas.layout]({ mode, unit: unitOf(canvas) })}` +
