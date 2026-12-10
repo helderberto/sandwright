@@ -3,8 +3,6 @@ packages:
 
 savePrefix: ''
 
-engineStrict: true
-
 allowBuilds:
   lefthook: false
 
