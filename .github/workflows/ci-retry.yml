@@ -1,9 +1,9 @@
 name: CI retry
 
-# A job that never got a runner fails the run for nothing. Rerun the failed jobs once.
+# A job that never got a runner fails the run for nothing, in CI or in a release. Rerun the failed jobs once.
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [CI, Release]
     types: [completed]
 
 permissions:
