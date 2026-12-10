@@ -27,7 +27,7 @@ The sandbox never talks to GitHub: `gh` and `git` run on the host.
 4. **Clone the repos** and add each one: `git clone <url> ~/code/app`, then `sandwright watch add ~/code/app`.
 5. **Install the service**: `sandwright service install`. It enables lingering, so the watch and dashboard keep running with nobody logged in. When that needs sudo, it prints `sudo loginctl enable-linger <user>` for you to run.
 6. **Check everything**: `sandwright doctor`. Each failing check prints the command that fixes it, including the user, `bwrap`, the token, `gh` and lingering. Without lingering there is no user systemd manager, and a run with `cpuQuota` or `memoryMax` set is refused until you enable it.
-7. **Reach the dashboard.** Put Cloudflare Access or Tailscale Serve in front of it, and list yourself in `remote.allow`: every request without your verified identity is refused, and a device must still pair. See [From anywhere](./dashboard.md#from-anywhere).
+7. **Reach the dashboard.** Run `sandwright dashboard --remote` behind Cloudflare Access or Tailscale Serve, and list yourself in `remote.allow`: every request without your verified identity is refused, and a device must still pair. See [From anywhere](./dashboard.md#from-anywhere).
 
 ## When something stops
 
