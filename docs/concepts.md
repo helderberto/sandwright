@@ -109,4 +109,4 @@ Each pass's record holds why it ended, `done`, `check-failed`, `handoff` or `out
 
 ---
 
-Previous: [Quick start](../README.md#quick-start) · Next: [Give it tasks](./tasks.md)
+Previous: [Getting started](./getting-started.md) · Next: [Give it tasks](./tasks.md)
