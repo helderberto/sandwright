@@ -40,7 +40,7 @@ const main = async ([command, ...rest]: string[]) => {
     return runCommand(rest);
   }
   if (command === COMMAND.init) {
-    return initCommand();
+    return initCommand(rest);
   }
   if (command === COMMAND.labels) {
     return labelsCommand(rest);

@@ -5,7 +5,7 @@ What each command does, the options of `sandwright run`, the JSON each read comm
 ## Every command
 
 ```bash
-sandwright init                                   # create .sandwright/ in the current repo
+sandwright init [--yes] [--dry-run]               # guided setup of the current repo: config, ports, labels, watch, service
 sandwright run [brief.md...] [options]            # no files: every brief in .sandwright/briefs/
 sandwright run --issues [n...] [options]          # GitHub issues instead of briefs
 sandwright run --issues --watch [options]         # keep picking up ready issues until stopped

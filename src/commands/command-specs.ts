@@ -10,10 +10,10 @@ export interface CommandSpec extends CompletionCommand {
 const FIRST_SPECS: readonly CommandSpec[] = [
   {
     name: 'init',
-    usage: 'sandwright init',
-    flags: [],
+    usage: 'sandwright init [--yes] [--dry-run]',
+    flags: ['--yes', '--dry-run'],
     runIds: false,
-    example: 'sandwright init',
+    example: 'sandwright init --dry-run',
   },
   {
     name: 'run',

@@ -41,7 +41,7 @@ Each module exposes one small surface through its `index.ts`, imported as `#/<mo
 flowchart LR
     cli[cli.ts] --> commands["#/commands<br/>runCommand, initCommand, dashboardCommand, doctorCommand"]
     commands --> config["#/config<br/>loadConfig, resolvePlan, findBriefs"]
-    commands --> init["#/init<br/>initProject"]
+    commands --> init["#/init<br/>initProject, detectStack, mergeConfig"]
     commands --> plan["#/plan<br/>parseRunArgs"]
     commands --> host["#/host-setup<br/>prepareHost"]
     commands --> issues["#/issues<br/>fetchIssues, publishRun, mergePullRequest"]

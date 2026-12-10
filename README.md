@@ -93,7 +93,7 @@ cd sandwright && pnpm install --frozen-lockfile && pnpm dashboard:build && npm l
 
 sandwright doctor          # checks the sandbox, the agent's login and your setup
 cd ~/code/my-app
-sandwright init            # creates .sandwright/ with a config and an example brief
+sandwright init            # guided setup: detects your stack, writes .sandwright/, offers ports, labels, watch
 sandwright labels          # creates agent-ready and the other labels on GitHub
 sandwright run --issues    # works through every issue labelled agent-ready
 ```
