@@ -52,6 +52,7 @@
     "dashboard:build": "vite build web && node scripts/precache-list/main.ts && node scripts/chunk-budget/main.ts",
     "site:dev": "pnpm --filter sandwright-site dev",
     "site:build": "pnpm --filter sandwright-site build",
+    "site:lighthouse": "pnpm --filter sandwright-site lighthouse",
     "site:check": "pnpm --filter sandwright-site typecheck && pnpm --filter sandwright-site lint && pnpm --filter sandwright-site format:check && pnpm --filter sandwright-site test",
     "brand:assets": "playwright install chromium && node scripts/brand/main.ts",
     "themes:build": "node scripts/themes/main.ts",

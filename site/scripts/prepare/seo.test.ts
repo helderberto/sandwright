@@ -1,4 +1,4 @@
-import { llmsTxt, robotsTxt, sitemapXml } from './seo.ts';
+import { llmsFullTxt, llmsTxt, robotsTxt, sitemapXml } from './seo.ts';
 
 const SITE = 'https://example.test';
 
@@ -41,7 +41,22 @@ describe('llmsTxt', () => {
   });
 
   it('links each docs page with its summary', () => {
-    expect(text).toContain('- [Concepts](https://example.test/docs/concepts/): The words');
-    expect(text).toContain('- [Documentation](https://example.test/docs/): Start here.');
+    expect(text).toContain('- [Concepts](https://example.test/docs/concepts.md): The words');
+    expect(text).toContain('- [Documentation](https://example.test/docs/index.md): Start here.');
+  });
+});
+
+describe('llmsFullTxt', () => {
+  const text = llmsFullTxt({
+    summary: 'Runs agents.',
+    pages: [
+      { page: 'concepts', markdown: '# Concepts\n' },
+      { page: 'adr/0001-x', markdown: '# ADR\n' },
+    ],
+  });
+
+  it('joins every guide and leaves the decisions out', () => {
+    expect(text).toContain('<!-- docs/concepts.md -->\n\n# Concepts');
+    expect(text).not.toContain('# ADR');
   });
 });

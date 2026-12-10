@@ -27,3 +27,26 @@ describe('renderMarkdown', () => {
     expect(page.summary).toBe('Use run and more.');
   });
 });
+
+describe('renderMarkdown callouts and code', () => {
+  it('turns a GitHub alert into a labelled callout', () => {
+    const page = renderMarkdown('# T\n\n> [!WARNING]\n> No way to turn it off.\n', 't.md');
+    expect(page.html).toContain('<aside class="callout" data-kind="warning" role="note">');
+    expect(page.html).toContain('No way to turn it off.');
+    expect(page.html).not.toContain('[!WARNING]');
+  });
+
+  it('puts a copy button on every code block', () => {
+    const page = renderMarkdown('# T\n\n```bash\nsandwright doctor\n```\n', 't.md');
+    expect(page.html).toContain('class="code-block" data-lang="bash"');
+    expect(page.html).toContain('data-copy');
+  });
+
+  it('lists the h2 and h3 headings for the page rail', () => {
+    const page = renderMarkdown('# T\n\n## One\n\n### Two\n', 't.md');
+    expect(page.headings).toEqual([
+      { id: 'one', text: 'One', depth: 2 },
+      { id: 'two', text: 'Two', depth: 3 },
+    ]);
+  });
+});

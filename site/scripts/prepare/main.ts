@@ -2,9 +2,10 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } f
 import { dirname, join, resolve } from 'node:path';
 
 import { buildNav } from './docs-nav.ts';
-import { docsPage } from './docs-page.ts';
+import { parseIndex } from './docs-index.ts';
 import { renderMarkdown } from './render-markdown.ts';
-import { llmsTxt, robotsTxt, sitemapXml } from './seo.ts';
+import { llmsFullTxt, llmsTxt, robotsTxt, sitemapXml } from './seo.ts';
+import { buildSearchIndex } from './search-index.ts';
 import { REPO_URL } from './rewrite-link.ts';
 
 const SITE = resolve(import.meta.dirname, '../..');
@@ -92,19 +93,36 @@ const rendered = new Map(
   ]),
 );
 
-const nav = buildNav(
-  readFileSync(join(DOCS, 'index.md'), 'utf8'),
-  sources
-    .filter((page) => page.startsWith('adr/'))
-    .map((page) => ({ page, label: rendered.get(page)?.title ?? page })),
-);
+const nav = buildNav([...rendered].map(([page, { title }]) => ({ page, label: title })));
 
 rmSync(join(PUBLIC, 'docs'), { recursive: true, force: true });
-rendered.forEach(({ html, title, summary }, page) => {
-  const out = join(PUBLIC, 'docs', page === 'index' ? '' : page, 'index.html');
-  mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, docsPage({ page, title, summary, body: html, nav }));
+rmSync(join(SITE, 'docs'), { recursive: true, force: true });
+const SHELL =
+  '<!doctype html>\n<html lang="en">\n<head><!--head--></head>\n<body><!--app--></body>\n</html>\n';
+const write = (path: string, content: string): void => {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, content);
+};
+write(join(SITE, 'index.html'), SHELL);
+rendered.forEach((_, page) => {
+  write(join(SITE, 'docs', page === 'index' ? '' : page, 'index.html'), SHELL);
+  write(join(PUBLIC, 'docs', `${page}.md`), readFileSync(join(DOCS, `${page}.md`), 'utf8'));
 });
+
+const pageList = [...rendered].map(([page, content]) => ({
+  page,
+  ...content,
+  markdown: readFileSync(join(DOCS, `${page}.md`), 'utf8'),
+}));
+write(
+  join(SITE, '.generated/docs.json'),
+  JSON.stringify({
+    pages: pageList,
+    nav,
+    index: parseIndex(readFileSync(join(DOCS, 'index.md'), 'utf8')),
+  }),
+);
+write(join(PUBLIC, 'search.json'), JSON.stringify(buildSearchIndex(pageList)));
 
 const images = new Set(
   [...rendered.values()].flatMap(({ html }) =>
@@ -129,6 +147,7 @@ cpSync(
 );
 
 const pages = [...rendered.keys()];
+write(join(PUBLIC, 'llms-full.txt'), llmsFullTxt({ summary: SUMMARY, pages: pageList }));
 writeFileSync(join(PUBLIC, 'sitemap.xml'), sitemapXml({ site: SITE_URL, pages }));
 writeFileSync(join(PUBLIC, 'robots.txt'), robotsTxt(SITE_URL));
 writeFileSync(

@@ -1,0 +1,119 @@
+.sec {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 56rem;
+}
+
+.site-footer {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 9rem;
+}
+
+.w-muted {
+  fill: var(--muted);
+}
+
+.w-no {
+  fill: var(--failed);
+}
+
+.w-arrow {
+  fill: var(--iron);
+}
+
+.hero__pause {
+  display: flex;
+}
+
+.brand {
+  transition: transform 0.15s var(--ease-ui);
+}
+
+.brand:active {
+  transform: scale(0.96);
+}
+
+.palette__loading {
+  display: none;
+  color: var(--accent);
+}
+
+.palette[data-loading] .palette__loading {
+  display: inline-flex;
+}
+
+@keyframes mk-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translate(0.3125rem, -0.3125rem);
+  }
+}
+
+@keyframes mk-travel {
+  0% {
+    transform: none;
+  }
+  12% {
+    transform: translate(-1.0625rem, 0);
+  }
+  30% {
+    transform: translate(-1.0625rem, 1.0625rem);
+  }
+  50% {
+    transform: translate(1.0625rem, 1.0625rem);
+  }
+  68% {
+    transform: translate(1.0625rem, -0.8125rem);
+  }
+  82% {
+    transform: translate(2rem, -2rem);
+  }
+  92% {
+    transform: translate(3rem, -3rem) scale(0.6);
+    opacity: 0;
+  }
+  93% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand:hover .mark__dot,
+  .brand:focus-visible .mark__dot {
+    animation: mk-nudge 0.5s var(--ease-ui);
+  }
+
+  .mark--loading .mark__dot {
+    animation: mk-travel 2.4s linear infinite;
+  }
+
+  .js .rv .reg path,
+  .js .rv .reg circle {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 0.6s var(--ease-in) 0.3s forwards;
+    animation-play-state: paused;
+  }
+
+  .js .rv.in .reg path,
+  .js .rv.in .reg circle {
+    animation-play-state: running;
+  }
+
+  .js .rv .title-block {
+    opacity: 0;
+    animation: fadein 0.6s var(--ease-ui) 0.3s forwards;
+    animation-play-state: paused;
+  }
+
+  .js .rv.in .title-block {
+    animation-play-state: running;
+  }
+}

@@ -6,6 +6,9 @@ export interface DocsEntry {
   readonly summary: string;
 }
 
+export const markdownUrl = (page: string): string =>
+  page === 'index' ? '/docs/index.md' : `/docs/${page}.md`;
+
 const escapeXml = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -38,7 +41,19 @@ export const llmsTxt = ({
 }): string => {
   const links = pages.map(
     ({ page, title, summary: about }) =>
-      `- [${page === 'index' ? 'Documentation' : oneLine(title)}](${site}${pageUrl(page)}): ${oneLine(about)}`,
+      `- [${page === 'index' ? 'Documentation' : oneLine(title)}](${site}${markdownUrl(page)}): ${oneLine(about)}`,
   );
   return `# sandwright\n\n> ${summary}\n\n## Docs\n\n${links.join('\n')}\n`;
 };
+
+export const llmsFullTxt = ({
+  summary,
+  pages,
+}: {
+  readonly summary: string;
+  readonly pages: readonly { readonly page: string; readonly markdown: string }[];
+}): string =>
+  `# sandwright\n\n> ${summary}\n\n${pages
+    .filter(({ page }) => !page.startsWith('adr/'))
+    .map(({ page, markdown }) => `<!-- docs/${page}.md -->\n\n${markdown.trim()}`)
+    .join('\n\n---\n\n')}\n`;

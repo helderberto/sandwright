@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "lighthouse": "lhci autorun --config=lighthouserc.mobile.json && lhci autorun --config=lighthouserc.desktop.json"
   },
   "dependencies": {
     "@fontsource/fraunces": "5.3.1",
@@ -30,6 +31,7 @@
     "@helderberto/tsconfig": "0.2.0",
     "@helderberto/vite-config": "0.1.1",
     "@helderberto/vitest-config": "0.2.0",
+    "@lhci/cli": "0.17.0",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
     "@types/node": "26.6.11",

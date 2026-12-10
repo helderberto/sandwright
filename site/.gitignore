@@ -1,6 +1,7 @@
 node_modules/
 dist/
-.taste-skill/
+.taste-skill/*
+!.taste-skill/waivers.json
 public/docs/
 public/fonts/
 public/brand/
@@ -8,3 +9,9 @@ shots/
 public/robots.txt
 public/sitemap.xml
 public/llms.txt
+/index.html
+/docs/
+.generated/
+public/search.json
+public/llms-full.txt
+.lighthouseci/
