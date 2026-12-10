@@ -1,0 +1,46 @@
+name: CI retry
+
+# A job that never got a runner fails the run for nothing. Rerun the failed jobs once.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          jobs=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs" --jq '.jobs[] | {id, conclusion}' | jq -s .)
+          withAnnotations='[]'
+          for id in $(echo "$jobs" | jq -r '.[] | select(.conclusion == "failure") | .id'); do
+            annotations=$(gh api "repos/$REPO/check-runs/$id/annotations" --jq '[.[] | {message}]')
+            withAnnotations=$(jq -c --argjson annotations "$annotations" '. + [{conclusion: "failure", annotations: $annotations}]' <<< "$withAnnotations")
+          done
+          retry=$(jq -n --argjson attempt "$RUN_ATTEMPT" --argjson jobs "$withAnnotations" '{runAttempt: $attempt, jobs: $jobs}' | node scripts/ci/main.ts)
+          echo "retry=$retry" >> "$GITHUB_OUTPUT"
+      - if: steps.decide.outputs.retry == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: gh run rerun "$RUN_ID" --repo "$REPO" --failed

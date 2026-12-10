@@ -30,7 +30,7 @@ export const pageRuns = ({
   const finished = runs.filter((run) => !alwaysShown(run));
   const kept = new Set(
     finished
-      .toSorted((a, b) => b.queuedAt.localeCompare(a.queuedAt))
+      .toSorted((a, b) => Date.parse(b.queuedAt) - Date.parse(a.queuedAt))
       .slice(0, limit)
       .map((run) => run.id),
   );

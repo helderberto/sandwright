@@ -1,5 +1,5 @@
 // Not the test-support wrappers: they load every screen up front.
-import { render, screen } from '@testing-library/react';
+import { configure, render, screen } from '@testing-library/react';
 
 import { App } from '@/app';
 import { RunSheet } from '@/components/run-sheet';
@@ -13,6 +13,9 @@ const RUN = makeRun({ id: 'r1', name: 'theme.md' });
 
 // Vite transforms each lazy chunk on first import. Under load that outlasts findBy's 1s,
 // so load them once here, in a hook with a longer limit. The skeleton still shows first.
+// The first render of a whole screen is cold too: about 1s alone, so findBy gets a ceiling
+// for a loaded machine. Each wait still ends as soon as the screen shows.
+configure({ asyncUtilTimeout: 10_000 });
 beforeAll(async () => {
   await Promise.all([
     import('@/components/header'),
