@@ -6,6 +6,12 @@ describe('scopeUnit', () => {
   });
 });
 
+describe('OOM_WATCH_SCRIPT', () => {
+  it('survives the SIGTERM systemd sends the scope after an OOM kill', () => {
+    expect(OOM_WATCH_SCRIPT).toMatch(/^trap : TERM; /);
+  });
+});
+
 describe('hasLimits', () => {
   it('is false for no limits and true for either one', () => {
     expect(hasLimits({})).toBe(false);
