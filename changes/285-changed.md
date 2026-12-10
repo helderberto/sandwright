@@ -1,1 +1,0 @@
-Running `sandwright init` is now a guided, re-runnable setup. It detects the package manager, workspace folders to copy, `.env.example` setup, check scripts and local service ports, shows the config changes as a diff, and offers host ports, labels, watch and the service, each with its own yes or no. `--yes` accepts every default and `--dry-run` writes nothing.

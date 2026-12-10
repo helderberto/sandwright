@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-10
+
+### Changed
+
+- Running `sandwright init` is now a guided, re-runnable setup. It detects the package manager, workspace folders to copy, `.env.example` setup, check scripts and local service ports, shows the config changes as a diff, and offers host ports, labels, watch and the service, each with its own yes or no. `--yes` accepts every default and `--dry-run` writes nothing.
+
+### Fixed
+
+- Runs started at the same time no longer clash while staging your Claude rules, and a skills folder that is a git clone works: it is copied without its `.git`.
+
 ## [0.38.0] - 2026-12-10
 
 ### Added
@@ -513,7 +523,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.38.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.39.0...HEAD
+[0.39.0]: https://github.com/helderberto/sandwright/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/helderberto/sandwright/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/helderberto/sandwright/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/helderberto/sandwright/compare/v0.35.0...v0.36.0
