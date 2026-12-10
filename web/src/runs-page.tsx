@@ -25,11 +25,12 @@ import { useRunPages } from '@/hooks/use-run-pages';
 import { usePageWriters } from '@/hooks/use-page-writers';
 import { useViewState } from '@/hooks/use-view-state';
 import { useTriageMode } from '@/hooks/use-triage-mode';
-import { filterByProject, listProjects, railOrder } from '#/run-view';
 import { missingProject } from '@/lib/missing-project';
 import { filterByOrigin } from '@/lib/origins';
 import { shownOnTab } from '@/lib/quick-actions';
+import { filterByProject, listProjects, railOrder } from '#/run-view';
 import { filterRuns, isRunTab, RUN_TABS, tabCounts, type RunTab } from '#/run-view';
+import { pageClass, pageState } from '@/lib/page-class';
 import type { RunsPageProps } from '@/runs-page-props';
 
 export const RunsPage = (props: RunsPageProps) => {
@@ -54,7 +55,6 @@ export const RunsPage = (props: RunsPageProps) => {
       hidden: quick?.hidden ?? new Set(),
     });
   const pages = useRunPages({ runs: tabRuns(tab), tab, size: pageSize });
-  const { ids } = pages;
   const cursorOrRun = view.run ?? cursorId;
   const cursor = runs?.find((run) => run.id === cursorOrRun) ?? null;
   const setProject = (repo: string | null) => {
@@ -67,7 +67,7 @@ export const RunsPage = (props: RunsPageProps) => {
       setProject(null);
     },
   });
-  const blocked = runs === null && (connection === 'offline' || connection === 'unauthorized');
+  const { blocked, loading } = pageState({ runs, connection });
   const changeTab = (value: string) => {
     if (isRunTab(value)) {
       changeView({ tab: value });
@@ -81,7 +81,7 @@ export const RunsPage = (props: RunsPageProps) => {
   };
 
   useDashboardShortcuts({
-    ids,
+    ids: pages.ids,
     cursor,
     sheetOpen,
     helpOpen,
@@ -109,7 +109,7 @@ export const RunsPage = (props: RunsPageProps) => {
 
   return (
     <>
-      <main className="mx-auto flex max-w-[120rem] flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16">
+      <main aria-busy={loading} className={pageClass(loading)}>
         <PageNotices health={health} live={live} notifications={notifications} />
         <div className="flex flex-col gap-6 md:flex-row md:items-start">
           <ProjectSidebar

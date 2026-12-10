@@ -31,10 +31,11 @@ export const docsPage = ({ page, title, summary, body, nav }: DocsPageInput): st
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${escapeHtml(heading)}: sandwright docs</title>
 <meta name="description" content="${escapeHtml(summary.slice(0, 200))}">
-<meta name="theme-color" content="#F4EEE6">
+<meta name="theme-color" content="#fbf9f3">
 <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/brand/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/docs.css">
 </head>

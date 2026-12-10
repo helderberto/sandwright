@@ -6,25 +6,28 @@ export interface Colours {
   readonly accent: string;
   readonly muted: string;
   readonly line: string;
+  readonly iron: string;
   readonly glow: string;
 }
 
 export const COLOURS: Readonly<Record<Mode, Colours>> = {
   light: {
-    ground: '#FFFFFF',
-    ink: '#0A0A0A',
-    accent: '#B8471C',
-    muted: '#5F5F5F',
-    line: '#E3E3E3',
-    glow: '#FFB38A1a',
+    ground: '#FBF9F3',
+    ink: '#14181D',
+    accent: '#7A5A0E',
+    muted: '#545C65',
+    line: '#E0DBCC',
+    iron: '#2B3138',
+    glow: '#E8C87226',
   },
   dark: {
-    ground: '#0A0A0A',
-    ink: '#EDEDED',
-    accent: '#FFB38A',
-    muted: '#A1A1A1',
-    line: '#262626',
-    glow: '#FFB38A1f',
+    ground: '#0F0E0B',
+    ink: '#F1EDE4',
+    accent: '#E8C872',
+    muted: '#A8A194',
+    line: '#2A2620',
+    iron: '#7F8C99',
+    glow: '#E8C87217',
   },
 };
 
@@ -35,19 +38,39 @@ export const SUBLINE = 'Every run in its own sandbox, worktree and branch.';
 
 export const FONT_FILES = [
   {
-    family: 'Bricolage Grotesque',
-    weight: '200 800',
-    path: '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2',
-  },
-  {
-    family: 'Hanken Grotesk',
-    weight: '100 900',
-    path: '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2',
-  },
-  {
-    family: 'Fragment Mono',
+    family: 'Fraunces',
     weight: '400',
-    path: '@fontsource/fragment-mono/files/fragment-mono-latin-400-normal.woff2',
+    path: '@fontsource/fraunces/files/fraunces-latin-400-normal.woff2',
+  },
+  {
+    family: 'Fraunces',
+    weight: '600',
+    path: '@fontsource/fraunces/files/fraunces-latin-600-normal.woff2',
+  },
+  {
+    family: 'Instrument Sans',
+    weight: '400',
+    path: '@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff2',
+  },
+  {
+    family: 'Instrument Sans',
+    weight: '500',
+    path: '@fontsource/instrument-sans/files/instrument-sans-latin-500-normal.woff2',
+  },
+  {
+    family: 'Instrument Sans',
+    weight: '600',
+    path: '@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff2',
+  },
+  {
+    family: 'JetBrains Mono',
+    weight: '400',
+    path: '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2',
+  },
+  {
+    family: 'JetBrains Mono',
+    weight: '500',
+    path: '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2',
   },
 ] as const;
 

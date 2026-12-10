@@ -36,8 +36,9 @@ const render = async ({
       `<!doctype html><meta charset="utf-8"><style>${css}html,body{margin:0;padding:0}svg{display:block}</style>${job.body}`,
     );
     await page.evaluate(async () => {
-      await document.fonts.load("700 1em 'Bricolage Grotesque'");
-      await document.fonts.load("500 1em 'Hanken Grotesk'");
+      await document.fonts.load("600 1em 'Fraunces'");
+      await document.fonts.load("500 1em 'Instrument Sans'");
+      await document.fonts.load("400 1em 'JetBrains Mono'");
       await document.fonts.ready;
     });
     return await page.screenshot({ omitBackground: job.transparent, type: 'png' });

@@ -19,6 +19,7 @@ import { MachineStrip } from './machine-strip';
 import type { RailActions } from './project-actions';
 import { ProjectCard, RAIL_LINK } from './project-card';
 import { WatchedProjects } from './watched-projects';
+import { SECTION_LABEL } from './section-label';
 
 export const WIDE_QUERY = '(min-width: 768px)';
 
@@ -63,11 +64,7 @@ const Section = ({
   readonly children: ReactNode;
 }) => (
   <section className="flex flex-col gap-1">
-    {collapsed ? null : (
-      <h2 className="px-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        {title}
-      </h2>
-    )}
+    {collapsed ? null : <h2 className={cn('px-2', SECTION_LABEL)}>{title}</h2>}
     {children}
   </section>
 );

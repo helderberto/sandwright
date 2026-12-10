@@ -3,6 +3,7 @@ import { shortRunId } from '#/shared';
 import { limits, type LimitLevel } from '@/lib/limits';
 import type { MachineWatch, RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { SECTION_LABEL } from './section-label';
 
 const LEVEL_TEXT: Record<LimitLevel, string> = {
   none: 'text-muted-foreground',
@@ -34,7 +35,7 @@ export const LimitsLine = ({
       aria-label="Limits"
       className="flex flex-col gap-1.5 rounded-xl border bg-surface px-4 py-3 text-sm sm:px-5"
     >
-      <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Limits</h2>
+      <h2 className={SECTION_LABEL}>Limits</h2>
       <ul className="flex flex-col gap-1">
         {items.map((limit) => (
           <li
@@ -48,8 +49,8 @@ export const LimitsLine = ({
               <button
                 key={id}
                 type="button"
-                aria-label={`Open run ${id}`}
-                className="rounded-sm font-mono text-[0.75rem] text-primary hover:underline"
+                aria-label={`Open run ${shortRunId(id)}`}
+                className="inline-flex min-h-6 items-center rounded-sm font-mono text-[0.75rem] text-primary hover:underline"
                 onClick={() => {
                   onOpen(id);
                 }}

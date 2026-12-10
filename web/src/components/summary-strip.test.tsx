@@ -1,5 +1,5 @@
 import { makeRun } from '#/test-support';
-import { render, screen } from '@/test-support/render';
+import { render, screen, within } from '@/test-support/render';
 
 import { SummaryStrip } from './summary-strip';
 
@@ -44,5 +44,28 @@ describe('SummaryStrip', () => {
     render(<SummaryStrip runs={[makeRun()]} now={now} choice={choice} />);
 
     expect(screen.queryByText(/estimated, at list price/)).toBeNull();
+  });
+
+  it('shows one row of six counts, with none repeated', () => {
+    const runs = [
+      makeRun({ id: 'a', status: 'running', startedAt: '2026-01-10T11:00:00.000Z' }),
+      makeRun({ id: 'b', status: 'failed', startedAt: '2026-01-10T10:00:00.000Z' }),
+    ];
+
+    render(<SummaryStrip runs={runs} now={now} choice={choice} />);
+
+    const names = within(screen.getByRole('region', { name: 'Summary' }))
+      .getAllByRole('group')
+      .map((group) => group.getAttribute('aria-label'))
+      .filter((name) => name !== 'Summary window');
+    expect(names).toEqual([
+      'Running',
+      'Queued',
+      'Needs attention',
+      'Landed',
+      'First try',
+      'Runs started',
+    ]);
+    expect(screen.queryByRole('region', { name: 'Tiles' })).toBeNull();
   });
 });

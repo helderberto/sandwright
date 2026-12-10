@@ -9,16 +9,21 @@ import { SOLARIZED } from './palettes/solarized';
 import { TOKYO_NIGHT } from './palettes/tokyo-night';
 import { PALETTE_TOKENS } from './palettes/types';
 import type { Palette, PaletteId, PaletteToken, Swatch } from './palettes/types';
-import { PERIMETER } from './palettes/perimeter';
+import { SAND } from './palettes/sand';
 
 export type { Palette, PaletteId, PaletteTokens, Swatch } from './palettes/types';
 
-const SWATCH_ROLES: readonly PaletteToken[] = ['background', 'surface', 'primary', 'foreground'];
+const SWATCH_ROLES: readonly PaletteToken[] = [
+  'background',
+  'surface',
+  'primary-fill',
+  'foreground',
+];
 
 export const PALETTE_STORAGE_KEY = 'sandwright:palette';
-export const DEFAULT_PALETTE: PaletteId = 'perimeter';
+export const DEFAULT_PALETTE: PaletteId = 'sand';
 export const PALETTES: readonly Palette[] = [
-  PERIMETER,
+  SAND,
   GRAPHITE,
   HIGH_CONTRAST,
   NORD,
@@ -31,10 +36,16 @@ export const PALETTES: readonly Palette[] = [
 ];
 
 const paletteById = (id: PaletteId): Palette =>
-  PALETTES.find((palette) => palette.id === id) ?? PERIMETER;
+  PALETTES.find((palette) => palette.id === id) ?? SAND;
+
+// Palette ids this dashboard used to ship, and the palette that replaced each.
+const RETIRED_PALETTES: Readonly<Record<string, PaletteId>> = { perimeter: 'sand' };
+
+export const findPalette = (value: string | null): PaletteId | null =>
+  PALETTES.find((palette) => palette.id === value)?.id ?? RETIRED_PALETTES[value ?? ''] ?? null;
 
 export const parsePalette = (value: string | null): PaletteId =>
-  PALETTES.find((palette) => palette.id === value)?.id ?? DEFAULT_PALETTE;
+  findPalette(value) ?? DEFAULT_PALETTE;
 
 export const paletteSwatch = (id: PaletteId): readonly Swatch[] => {
   const { light } = paletteById(id);

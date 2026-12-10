@@ -1,7 +1,7 @@
 // docs/assets/favicon/favicon-dark-32.png as SVG, with a dot in the failed colour when a run needs attention.
 const MARK =
-  '<rect width="100" height="100" rx="22" fill="#0A0A0A"/><g transform="translate(5 5) scale(0.9)"><path d="M60 18 H32 Q18 18 18 32 V68 Q18 82 32 82 H68 Q82 82 82 68 V42" fill="none" stroke="#EDEDED" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="50" r="12" fill="#FFB38A"/></g>';
-const BADGE = '<circle cx="80" cy="20" r="18" fill="#B3261E" stroke="#EDEDED" stroke-width="6"/>';
+  '<rect width="100" height="100" rx="22" fill="#0F0E0B"/><g transform="translate(5 5) scale(0.9)"><path d="M62 18 H34 Q18 18 18 34 V66 Q18 82 34 82 H66 Q82 82 82 66 V40" fill="none" stroke="#F1EDE4" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="50" r="11" fill="#E8C872"/></g>';
+const BADGE = '<circle cx="80" cy="20" r="18" fill="#B3261E" stroke="#F1EDE4" stroke-width="6"/>';
 
 export const faviconHref = (attention: boolean): string =>
   `data:image/svg+xml,${encodeURIComponent(

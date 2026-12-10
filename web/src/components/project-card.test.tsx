@@ -88,6 +88,13 @@ describe('ProjectCard', () => {
       expect(screen.getByRole('link', { name: /Needs you/ })).toBeInTheDocument();
     });
 
+    it('makes the Needs you link at least 24px tall, 44px on touch', () => {
+      renderCard([makeRun({ repo: REPO, status: 'failed', error: 'boom', ...DONE })]);
+      const pill = screen.getByRole('link', { name: /Needs you/ });
+      expect(pill).toHaveClass('h-6', 'pointer-coarse:h-11');
+      expect(pill).not.toHaveClass('h-5');
+    });
+
     it('shows Idle with its latest run', () => {
       renderCard([makeRun({ repo: REPO, issue: { number: 84, title: 'Rail' }, ...DONE })]);
       expect(card()).toHaveTextContent('Idle');

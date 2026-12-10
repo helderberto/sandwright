@@ -57,9 +57,6 @@
     "node": ">=24.14"
   },
   "devDependencies": {
-    "@fontsource-variable/bricolage-grotesque": "5.3.1",
-    "@fontsource-variable/hanken-grotesk": "5.3.1",
-    "@fontsource/fragment-mono": "5.3.1",
     "@helderberto/eslint-config": "0.1.0",
     "@helderberto/lefthook-config": "0.1.0",
     "@helderberto/prettier-config": "0.1.0",
@@ -96,6 +93,9 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
+    "@fontsource/fraunces": "5.3.1",
+    "@fontsource/instrument-sans": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
     "@modelcontextprotocol/sdk": "1.32.2",
     "ink": "8.0.0",
     "react": "19.3.1",

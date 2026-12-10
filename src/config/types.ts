@@ -5,7 +5,7 @@ import type { DASHBOARD_THEMES } from './constants.ts';
 import type { SettingsLayer } from './settings-types.ts';
 
 export interface DashboardConfig {
-  // The palette for devices that haven't chosen one. Unset means perimeter.
+  // The palette for devices that haven't chosen one. Unset means sand.
   readonly theme?: (typeof DASHBOARD_THEMES)[number];
 }
 

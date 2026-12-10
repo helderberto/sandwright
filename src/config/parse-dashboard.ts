@@ -8,7 +8,7 @@ export const parseDashboard = (value: unknown): DashboardConfig => {
   if (raw.theme === undefined) {
     return {};
   }
-  const named = raw.theme === 'workshop' ? 'perimeter' : raw.theme;
+  const named = raw.theme === 'workshop' || raw.theme === 'perimeter' ? 'sand' : raw.theme;
   const theme = DASHBOARD_THEMES.find((id) => id === named);
   if (theme === undefined) {
     throw new Error(

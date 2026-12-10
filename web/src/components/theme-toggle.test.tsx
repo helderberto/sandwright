@@ -26,7 +26,7 @@ describe('ThemeToggle', () => {
       const group = screen.getByRole('group', { name: 'Palette' });
       const items = within(group).getAllByRole('menuitemradio');
       expect(items.map((item) => item.textContent)).toEqual([
-        'Perimeter',
+        'Sand',
         'Graphite',
         'High contrast',
         'Nord',
@@ -57,9 +57,9 @@ describe('ThemeToggle', () => {
       expect(
         screen.getByRole('menuitemradio', { name: 'Graphite' }).getAttribute('aria-checked'),
       ).toBe('true');
-      expect(
-        screen.getByRole('menuitemradio', { name: 'Perimeter' }).getAttribute('aria-checked'),
-      ).toBe('false');
+      expect(screen.getByRole('menuitemradio', { name: 'Sand' }).getAttribute('aria-checked')).toBe(
+        'false',
+      );
     });
   });
 

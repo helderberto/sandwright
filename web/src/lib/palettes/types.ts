@@ -12,6 +12,8 @@ export const PALETTE_TOKENS = [
   'accent-foreground',
   'primary',
   'primary-foreground',
+  'primary-fill',
+  'primary-fill-foreground',
   'popover',
   'popover-foreground',
   'destructive',
@@ -33,7 +35,7 @@ export const PALETTE_TOKENS = [
 export type PaletteToken = (typeof PALETTE_TOKENS)[number];
 export type PaletteTokens = Readonly<Record<PaletteToken, string>>;
 export type PaletteId =
-  | 'perimeter'
+  | 'sand'
   | 'graphite'
   | 'high-contrast'
   | 'nord'

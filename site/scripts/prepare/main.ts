@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { buildNav } from './docs-nav.ts';
 import { docsPage } from './docs-page.ts';
 import { renderMarkdown } from './render-markdown.ts';
+import { llmsTxt, robotsTxt, sitemapXml } from './seo.ts';
 import { REPO_URL } from './rewrite-link.ts';
 
 const SITE = resolve(import.meta.dirname, '../..');
@@ -23,19 +24,34 @@ const BRAND_FILES = [
 ];
 
 const FONT_FILES = [
+  ['@fontsource/fraunces/files/fraunces-latin-400-normal.woff2', 'fraunces-400.woff2'],
+  ['@fontsource/fraunces/files/fraunces-latin-600-normal.woff2', 'fraunces-600.woff2'],
   [
-    '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2',
-    'hanken-grotesk.woff2',
+    '@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff2',
+    'instrument-sans-400.woff2',
   ],
   [
-    '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2',
-    'bricolage-grotesque.woff2',
+    '@fontsource/instrument-sans/files/instrument-sans-latin-500-normal.woff2',
+    'instrument-sans-500.woff2',
   ],
   [
-    '@fontsource/fragment-mono/files/fragment-mono-latin-400-normal.woff2',
-    'fragment-mono-400.woff2',
+    '@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff2',
+    'instrument-sans-600.woff2',
+  ],
+  [
+    '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2',
+    'jetbrains-mono-400.woff2',
+  ],
+  [
+    '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2',
+    'jetbrains-mono-500.woff2',
   ],
 ] as const;
+
+// The domain is the owner's to pick: set SITE_URL at build time to the real one.
+const SITE_URL = (process.env.SITE_URL ?? 'https://sandwright.dev').replace(/\/$/, '');
+const SUMMARY =
+  'sandwright runs Claude Code or Codex on your GitHub issues, several at a time, each in its own sandbox, worktree and branch. Your checks decide what lands.';
 
 const markdownIn = (folder: string): readonly string[] =>
   readdirSync(join(DOCS, folder))
@@ -110,6 +126,18 @@ cpSync(
   {
     recursive: true,
   },
+);
+
+const pages = [...rendered.keys()];
+writeFileSync(join(PUBLIC, 'sitemap.xml'), sitemapXml({ site: SITE_URL, pages }));
+writeFileSync(join(PUBLIC, 'robots.txt'), robotsTxt(SITE_URL));
+writeFileSync(
+  join(PUBLIC, 'llms.txt'),
+  llmsTxt({
+    site: SITE_URL,
+    summary: SUMMARY,
+    pages: [...rendered].map(([page, { title, summary }]) => ({ page, title, summary })),
+  }),
 );
 
 process.stdout.write(`docs: ${rendered.size} pages\n`);

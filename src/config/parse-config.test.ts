@@ -165,16 +165,16 @@ describe('parseMachineConfig', () => {
     });
   });
 
-  it('reads the retired workshop theme as perimeter', () => {
-    expect(parseMachineConfig({ dashboard: { theme: 'workshop' } })).toEqual({
-      dashboard: { theme: 'perimeter' },
+  it.each(['workshop', 'perimeter'])('reads the retired %s theme as sand', (theme) => {
+    expect(parseMachineConfig({ dashboard: { theme } })).toEqual({
+      dashboard: { theme: 'sand' },
       defaults: {},
     });
   });
 
   it('rejects a dashboard theme it does not know', () => {
     expect(() => parseMachineConfig({ dashboard: { theme: 'sepia' } })).toThrow(
-      'config.json: dashboard.theme must be one of perimeter, graphite',
+      'config.json: dashboard.theme must be one of sand, graphite',
     );
   });
 

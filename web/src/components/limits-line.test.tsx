@@ -1,3 +1,4 @@
+import { shortRunId } from '#/shared';
 import type { MachineWatch, RunBatch, RunRecord } from '@/lib/types';
 import { makeRun } from '#/test-support';
 import { render, screen, within } from '@/test-support/render';
@@ -91,7 +92,7 @@ describe('LimitsLine', () => {
       const { user, onOpen } = renderLimits({ runs: [stopped] });
       expect(screen.getByText('Budget ran out, stopped 1 run')).toHaveClass('text-status-failed');
 
-      await user.click(screen.getByRole('button', { name: 'Open run stopped-1' }));
+      await user.click(screen.getByRole('button', { name: `Open run ${shortRunId('stopped-1')}` }));
 
       expect(onOpen).toHaveBeenCalledWith('stopped-1');
     });

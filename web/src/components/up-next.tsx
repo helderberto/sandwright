@@ -1,6 +1,7 @@
 import { formatRelative } from '#/run-view';
 import type { IssueQueue, QueueEntry } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { SECTION_LABEL } from './section-label';
 
 const projectName = (repo: string): string =>
   repo.split(/[\\/]/).findLast((part) => part !== '') ?? repo;
@@ -84,7 +85,7 @@ export const UpNext = ({
       aria-label="Up next"
       className="flex flex-col gap-3 rounded-xl border bg-surface px-4 py-3 text-sm sm:px-5"
     >
-      <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Up next</h2>
+      <h2 className={SECTION_LABEL}>Up next</h2>
       {shown.map((queue) => (
         <RepoQueue key={queue.repo} queue={queue} now={now} />
       ))}

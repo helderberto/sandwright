@@ -75,6 +75,7 @@ describe.each(MODES)('$name controls', ({ tokens }) => {
     ['muted text on muted', tokens['muted-foreground'], tokens.muted],
     ['text on accent', tokens['accent-foreground'], tokens.accent],
     ['primary button text', tokens['primary-foreground'], tokens.primary],
+    ['primary fill text', tokens['primary-fill-foreground'], tokens['primary-fill']],
     ['destructive text on the surface', tokens.destructive, tokens.surface],
     ['popover text', tokens['popover-foreground'], tokens.popover],
     ['header text', tokens['shell-foreground'], tokens.shell],

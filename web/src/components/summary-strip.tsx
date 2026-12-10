@@ -5,21 +5,22 @@ import { COST_LABEL, formatCost, totalCost } from '#/shared';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { SummaryWindowChoice } from '@/hooks/use-summary-window';
 import { formatDuration, runDuration } from '#/run-view';
-import { attentionBreakdown, totalCommits } from '#/run-view';
+import { attentionBreakdown } from '#/run-view';
 import {
   formatRate,
   runsInWindow,
   summarizeWindow,
   type SummaryWindow,
 } from '@/lib/summary-window';
+import { tileValues } from '@/lib/tile-values';
 import type { RunRecord, RunStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { AnimatedCount } from './animated-count';
-import { StatTiles } from './stat-tiles';
 import { StatusMark } from './status-badge';
 import { STATUS_STYLES } from './status';
 import { SummaryWindowPicker } from './summary-window-picker';
+import { SECTION_LABEL } from './section-label';
 
 interface Cell {
   readonly label: string;
@@ -35,8 +36,6 @@ interface WindowedRuns {
   readonly now: number;
 }
 
-const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
-
 const longestRunning = (runs: readonly RunRecord[], now: number): string => {
   const longest = Math.max(
     0,
@@ -49,6 +48,7 @@ const cellsFor = ({ runs, window, now }: WindowedRuns): readonly Cell[] => {
   const summary = summarizeWindow({ runs, window, now });
   const inWindow = runsInWindow({ runs, window, now });
   const { landed } = summary;
+  const tiles = tileValues({ runs, window, now });
   return [
     {
       label: 'Running',
@@ -65,13 +65,6 @@ const cellsFor = ({ runs, window, now }: WindowedRuns): readonly Cell[] => {
       detail: summary.queued > 0 ? 'waiting for a slot' : 'queue is empty',
     },
     {
-      label: 'Done',
-      status: 'done',
-      value: summary.done,
-      quiet: summary.done === 0,
-      detail: plural(totalCommits(inWindow.filter((run) => run.status === 'done')), 'commit'),
-    },
-    {
       label: 'Needs attention',
       status: 'failed',
       value: summary.attention,
@@ -84,6 +77,20 @@ const cellsFor = ({ runs, window, now }: WindowedRuns): readonly Cell[] => {
       value: formatRate(landed),
       quiet: landed.finished === 0,
       detail: `${landed.merged} merged of ${landed.finished} finished`,
+    },
+    {
+      label: 'First try',
+      status: 'done',
+      value: tiles.firstTryRate,
+      quiet: tiles.firstTryRate === '–',
+      detail: 'merged without a second pass',
+    },
+    {
+      label: 'Runs started',
+      status: 'queued',
+      value: tiles.started,
+      quiet: tiles.started === 0,
+      detail: 'in this window',
     },
   ];
 };
@@ -111,10 +118,10 @@ const Frame = ({
     className="overflow-hidden rounded-xl border bg-surface shadow-[0_1px_2px_rgb(30_26_23/0.04)]"
   >
     <div className="flex items-center justify-between gap-3 border-b px-4 py-2 sm:px-5">
-      <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Counts</h2>
+      <h2 className={SECTION_LABEL}>Counts</h2>
       <SummaryWindowPicker value={choice.value} onChange={choice.change} />
     </div>
-    <div className="grid grid-cols-2 lg:grid-cols-5">{children}</div>
+    <div className="grid grid-cols-2 lg:grid-cols-6">{children}</div>
     {footer}
   </section>
 );
@@ -122,7 +129,7 @@ const Frame = ({
 const VALUE = 'text-3xl leading-tight font-semibold tracking-tight';
 
 const CELL =
-  'flex flex-col gap-1 border-border p-4 sm:p-5 [&:nth-child(odd)]:border-r last:col-span-2 last:border-r-0 [&:nth-child(-n+4)]:border-b lg:border-r lg:last:col-span-1 lg:last:border-r-0 lg:[&:nth-child(-n+4)]:border-b-0';
+  'flex flex-col gap-1 border-border p-4 sm:p-5 [&:nth-child(odd)]:border-r [&:nth-child(-n+4)]:border-b lg:border-r lg:last:border-r-0 lg:[&:nth-child(-n+4)]:border-b-0';
 
 const Counts = ({ runs, window, now }: WindowedRuns) => (
   <>
@@ -165,7 +172,7 @@ const Counts = ({ runs, window, now }: WindowedRuns) => (
 
 const SummarySkeleton = () => (
   <>
-    {['a', 'b', 'c', 'd', 'e'].map((key) => (
+    {['a', 'b', 'c', 'd', 'e', 'f'].map((key) => (
       <div key={key} className={CELL}>
         <Skeleton className="h-4 w-20" />
         <Skeleton className="mt-1 h-8 w-10" />
@@ -184,13 +191,10 @@ export const SummaryStrip = ({
   readonly now: number;
   readonly choice: SummaryWindowChoice;
 }) => (
-  <>
-    <Frame
-      choice={choice}
-      footer={runs === null ? null : <CostLine runs={runs} window={choice.value} now={now} />}
-    >
-      {runs === null ? <SummarySkeleton /> : <Counts runs={runs} window={choice.value} now={now} />}
-    </Frame>
-    {runs === null ? null : <StatTiles runs={runs} window={choice.value} now={now} />}
-  </>
+  <Frame
+    choice={choice}
+    footer={runs === null ? null : <CostLine runs={runs} window={choice.value} now={now} />}
+  >
+    {runs === null ? <SummarySkeleton /> : <Counts runs={runs} window={choice.value} now={now} />}
+  </Frame>
 );
