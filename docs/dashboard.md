@@ -361,6 +361,8 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 | `g`, `G` | first run, last run |
 | `Enter` or `o` | open the selected run |
 | `Esc` | close the run, or clear the search |
+| `⌘K` or `Ctrl K` | open the [command palette](#command-palette) |
+| `g` then `r`, `p`, `a` | go to the runs, the projects rail, Needs attention |
 | `/` | search |
 | `1` `2` `3` `4` `5` | All, Running, Finished, Needs attention, Reviews |
 | `f` | follow the log on or off |
@@ -381,6 +383,20 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 The run action keys act only when the run allows the action, and not on a paired device. They don't ask first. Discard has no key: it takes the drawer's two steps.
 
 In triage mode, the keys are its own: `c` continue, `r` retry, `e` resolve, `x` discard, `n` next run, `p` previous run, `Esc` leave. The other shortcuts wait until you leave.
+
+### Command palette
+
+`⌘K` on a Mac, `Ctrl K` elsewhere, or the key hint in the top bar, opens one search box over everything. It works with the keyboard alone: focus stays inside it, and returns to where it was when it closes.
+
+- **Runs:** the newest first, found by run id, issue number, branch or title. Enter opens the run's drawer.
+- **Projects:** Enter shows that project.
+- **Actions:** **Stop**, **Retry**, **Continue** and **Resolve** the selected run, **Switch theme**, **Pair a phone** and **Open the morning report**. The selected run is the one the list's cursor or the drawer is on.
+- **The keys:** `↑` and `↓` move, `Enter` runs, `Esc` closes. Typing filters, and every word must match.
+- **Safety:** the actions go through the same write guard as the drawer's buttons. Where the buttons don't show, as on another device or in LAN mode, they show disabled, with the reason beside them. So do actions the selected run doesn't allow.
+- **Go-to keys:** `g` then `r`, `p` or `a` shows All runs, focuses the projects rail, or shows Needs attention. They're ignored while you type in a field, and the second key must come within a second.
+- **Motion:** the palette opens with a light scale and fade, its results arrive in sequence and the highlight slides. With `prefers-reduced-motion`, it opens without movement.
+
+It reads as a combobox over a listbox, so a screen reader announces each result and why an action is disabled.
 
 ### Appearance
 

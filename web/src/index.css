@@ -179,7 +179,22 @@
   }
 }
 
+@keyframes palette-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+.palette-row {
+  animation: palette-row-in 180ms var(--ease-out-expo) backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .palette-row {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {
