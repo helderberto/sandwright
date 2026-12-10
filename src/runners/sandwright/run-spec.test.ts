@@ -26,16 +26,23 @@ const spec = (overrides: Partial<Job> = {}) =>
     git,
     tools: { readOnly: ['/opt/node'], pathDirs: ['/opt/node/bin'] },
     identity: { GIT_AUTHOR_NAME: 'n' },
+    home: '/box/home',
   });
 
 describe('baseSpec', () => {
-  it('builds the env from the job, the secrets, the marker and the git identity only', () => {
+  it('builds the env from the job, the secrets, the marker, the git identity and the Go cache in the box home', () => {
     expect(spec().env).toEqual({
+      GOPATH: '/box/home/go',
+      GOFLAGS: '-modcacherw',
       FROM_JOB: 'j',
       TOKEN: 't',
       SANDWRIGHT_SANDBOX: '1',
       GIT_AUTHOR_NAME: 'n',
     });
+  });
+
+  it('lets the job env choose its own GOPATH', () => {
+    expect(spec({ env: { GOPATH: '/mine' } }).env.GOPATH).toBe('/mine');
   });
 
   it('lets a secret win over a job env of the same name', () => {

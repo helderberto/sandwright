@@ -1,4 +1,4 @@
-import { isAbsolute } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { loginHomeOf } from '#/host-setup';
 import { SESSION_HOOK_DIR } from '#/session-hook';
 import { STOP_HOOK_DIR } from '#/stop-hook';
@@ -39,6 +39,10 @@ const claudeMounts = (job: Job) =>
     ? [...(job.skillsDir === null ? [] : [job.skillsDir]), job.claudeHome]
     : [];
 
+// Go's module cache lives under the box home, so a Makefile or a version manager's shim can't point
+// it at a folder setup couldn't write. Read-write mode lets the box delete it on close.
+const cacheEnv = (home: string) => ({ GOPATH: join(home, 'go'), GOFLAGS: '-modcacherw' });
+
 // A job as the sandbox module's plain data, short of the command to run.
 export const baseSpec = ({
   job,
@@ -47,6 +51,7 @@ export const baseSpec = ({
   git,
   tools,
   identity,
+  home,
 }: {
   job: Job;
   secrets: Readonly<Record<string, string>>;
@@ -54,9 +59,11 @@ export const baseSpec = ({
   git: GitMounts;
   tools: Omit<Tools, 'links'>;
   identity: Readonly<Record<string, string>>;
+  // The run's private home, where what setup installs stays for the checks and the agent.
+  home: string;
 }): Omit<RunSpec, 'argv' | 'stdin' | 'network'> => ({
   worktree,
-  env: { ...job.env, ...secrets, ...identity, [SANDBOX_MARKER]: '1' },
+  env: { ...cacheEnv(home), ...job.env, ...secrets, ...identity, [SANDBOX_MARKER]: '1' },
   limits: {
     ...(job.cpuQuota === undefined ? {} : { cpuQuota: job.cpuQuota }),
     ...(job.memoryMb === undefined ? {} : { memoryMb: job.memoryMb }),
