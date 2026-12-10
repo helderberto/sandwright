@@ -1,0 +1,1 @@
+sandwright has a new look, Sand: warm near-black and paper, one dune-yellow accent, and new type (Bricolage Grotesque, Geist and Geist Mono). The dashboard's default theme is now Sand and a saved Perimeter choice moves to it. The mark, icons and README banner are redrawn to match. The "Needs you" chip on the projects rail is now at least 24px tall, 44px on touch screens.

@@ -132,7 +132,11 @@ export const ProjectCard = ({
         <a
           href={attentionHref(project.repo)}
           aria-label={`Needs you: open ${project.label} on Needs attention`}
-          className={cn(PILL, PILLS.attention.className, 'absolute top-2 right-2 hover:underline')}
+          className={cn(
+            PILL,
+            PILLS.attention.className,
+            'absolute top-1.5 right-2 h-6 min-w-6 justify-center hover:underline pointer-coarse:h-11',
+          )}
           onClick={navigate(() => {
             onAttention(project.repo);
           })}

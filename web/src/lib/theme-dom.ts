@@ -1,4 +1,4 @@
-import { DEFAULT_PALETTE, PALETTE_STORAGE_KEY, PALETTES, paletteCss } from './palettes';
+import { DEFAULT_PALETTE, findPalette, PALETTE_STORAGE_KEY, paletteCss } from './palettes';
 import type { PaletteId } from './palettes';
 import { nextThemeClass, parsePreference, THEME_STORAGE_KEY } from './theme';
 import type { Theme, ThemePreference } from './theme';
@@ -32,8 +32,7 @@ export const applyTheme = (theme: Theme): void => {
 // The palette this device picked, or null while it hasn't.
 export const readChosenPalette = (): PaletteId | null => {
   try {
-    const stored = window.localStorage.getItem(PALETTE_STORAGE_KEY);
-    return PALETTES.find((palette) => palette.id === stored)?.id ?? null;
+    return findPalette(window.localStorage.getItem(PALETTE_STORAGE_KEY));
   } catch {
     return null;
   }

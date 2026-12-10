@@ -18,6 +18,6 @@ describe('Button', () => {
   it('steps the background on hover and press', () => {
     render(<Button>Go</Button>);
 
-    expect(screen.getByRole('button').className).toContain('active:bg-primary/80');
+    expect(screen.getByRole('button').className).toContain('active:bg-primary-fill/80');
   });
 });

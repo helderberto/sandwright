@@ -37,20 +37,28 @@ describe('prepareStoredPalette', () => {
     );
   });
 
-  it('falls back to Perimeter for an unknown stored palette', () => {
+  it('moves a saved Perimeter choice to Sand', () => {
+    window.localStorage.setItem(PALETTE_STORAGE_KEY, 'perimeter');
+
+    prepareStoredPalette();
+
+    expect(root.dataset.palette).toBe('sand');
+  });
+
+  it('falls back to Sand for an unknown stored palette', () => {
     window.localStorage.setItem(PALETTE_STORAGE_KEY, 'sepia');
 
     prepareStoredPalette();
 
-    expect(root.dataset.palette).toBe('perimeter');
+    expect(root.dataset.palette).toBe('sand');
   });
 
-  it('falls back to Perimeter when storage is blocked', () => {
+  it('falls back to Sand when storage is blocked', () => {
     blockStorage();
 
     prepareStoredPalette();
 
-    expect(root.dataset.palette).toBe('perimeter');
+    expect(root.dataset.palette).toBe('sand');
   });
 });
 

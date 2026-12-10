@@ -5,7 +5,7 @@ const WALL = 'M14 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-7';
 
 const wall = <path d={WALL} />;
 
-// Peach (class a, af) marks only the live part of a shape.
+// Sand (class a, af) marks only the live part of a shape.
 export const ICON_SHAPES = {
   running: (
     <>
