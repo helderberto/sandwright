@@ -38,6 +38,8 @@
     "test:escape": "vitest run --project escape",
     "lint": "eslint .",
     "release:cut": "node scripts/release/main.ts",
+    "release:publish": "node scripts/release/publish.ts",
+    "release:find-run": "node scripts/release/find-run.ts",
     "lint:workflows": "actionlint .github/workflows/ci-retry.yml",
     "lint:staged": "eslint --no-warn-ignored",
     "format:staged": "prettier --write --ignore-unknown",
