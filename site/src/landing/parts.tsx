@@ -1,5 +1,7 @@
 import { type ReactNode } from 'react';
 
+export { Icon } from './icon';
+
 export const REPO = 'https://github.com/helderberto/sandwright';
 
 export function Arrow() {

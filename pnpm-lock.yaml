@@ -201,12 +201,15 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
-      '@fontsource-variable/archivo':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource/ibm-plex-mono':
-        specifier: 5.3.0
-        version: 5.3.0
+      '@fontsource-variable/bricolage-grotesque':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/hanken-grotesk':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/fragment-mono':
+        specifier: 5.3.1
+        version: 5.3.1
       '@helderberto/eslint-config':
         specifier: 0.1.0
         version: 0.1.0(@typescript-eslint/utils@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0))(typescript@7.0.2))(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0))(typescript@7.0.2)
@@ -312,12 +315,15 @@ importers:
 
   site:
     dependencies:
-      '@fontsource-variable/archivo':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource/ibm-plex-mono':
-        specifier: 5.3.0
-        version: 5.3.0
+      '@fontsource-variable/bricolage-grotesque':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/hanken-grotesk':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/fragment-mono':
+        specifier: 5.3.1
+        version: 5.3.1
       marked:
         specifier: 16.4.2
         version: 16.4.2
@@ -670,11 +676,14 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource-variable/archivo@5.3.0':
-    resolution: {integrity: sha512-HogK8FJelrD1o7TlZlkIVtHgc20bO5PZRWE7mUeUTdMN055alznQV6/00J00IBeu8FQAH4s3zW9UJNvKExXf+g==}
+  '@fontsource-variable/bricolage-grotesque@5.3.1':
+    resolution: {integrity: sha512-fa9c5GsthD47je1Lx62e/n5/fFnVwnpi5pzVgWGeCwhuNuJF6Bcw8Uoocj+QdJwxeER1QyiOF4rMlc4kuEGVhQ==}
 
-  '@fontsource/ibm-plex-mono@5.3.0':
-    resolution: {integrity: sha512-eTgnZjZEGk1QtD3ZstF+Vclo2HLAni8YMy34/DxllwZvyz1lR/1RF/xTiAquOBO7MvqBx8D2Ig2WCPMVfdZu7Q==}
+  '@fontsource-variable/hanken-grotesk@5.3.1':
+    resolution: {integrity: sha512-ySeVPck2WO9F12RQchVM102SIfKWVR7mnP0cMBMO9XN2hKduqluDJkZ3mCVKRcWP9YaZj4ZZ9gKNitzGc9izFA==}
+
+  '@fontsource/fragment-mono@5.3.1':
+    resolution: {integrity: sha512-qTMz0MoKqmYmqAEetMdeLjVjqG82Kn8h6kEIXdhU7YWzdWuPjSatB0/JjPztmCyovPFU6+un4JRa379HV1dzdQ==}
 
   '@helderberto/eslint-config@0.1.0':
     resolution: {integrity: sha512-uF47Lvu8VYUuB0tJ52BprufKSZtTXqgc4bGlGrNENnH3PYsbn1s+hlhV6Gmjt/A1t6iHn5EHmULb/Q3gdlDGjg==}
@@ -4782,9 +4791,11 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource-variable/archivo@5.3.0': {}
+  '@fontsource-variable/bricolage-grotesque@5.3.1': {}
 
-  '@fontsource/ibm-plex-mono@5.3.0': {}
+  '@fontsource-variable/hanken-grotesk@5.3.1': {}
+
+  '@fontsource/fragment-mono@5.3.1': {}
 
   '@helderberto/eslint-config@0.1.0(@typescript-eslint/utils@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0))(typescript@7.0.2))(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0))(typescript@7.0.2)':
     dependencies:

@@ -12,18 +12,29 @@ const PUBLIC = join(SITE, 'public');
 const MODULES = join(SITE, 'node_modules');
 
 const BRAND_FILES = [
-  'icon/favicon.svg',
-  'icon/favicon.ico',
-  'icon/apple-touch-icon.png',
+  'favicon/favicon.svg',
+  'favicon/favicon.ico',
+  'favicon/favicon-dark.ico',
+  'favicon/apple-touch-icon.png',
+  'favicon/apple-touch-icon-dark.png',
   'logo/mark.svg',
   'logo/mark-dark.svg',
-  'banner/social-preview-1280.png',
+  'social/og-image.png',
 ];
 
 const FONT_FILES = [
-  ['@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2', 'archivo.woff2'],
-  ['@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2', 'plex-mono-400.woff2'],
-  ['@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2', 'plex-mono-500.woff2'],
+  [
+    '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2',
+    'hanken-grotesk.woff2',
+  ],
+  [
+    '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2',
+    'bricolage-grotesque.woff2',
+  ],
+  [
+    '@fontsource/fragment-mono/files/fragment-mono-latin-400-normal.woff2',
+    'fragment-mono-400.woff2',
+  ],
 ] as const;
 
 const markdownIn = (folder: string): readonly string[] =>

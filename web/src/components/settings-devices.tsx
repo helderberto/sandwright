@@ -1,4 +1,3 @@
-import { SmartphoneIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -12,6 +11,7 @@ import {
 } from '@/lib/devices';
 import { formatRelative } from '#/run-view';
 
+import { Icon } from './icon';
 import { SettingsGroup } from './settings-controls';
 
 // While a code shows, the list follows, so a phone that pairs appears on its own.
@@ -93,7 +93,7 @@ export const SettingsDevices = ({ token }: { readonly token: string }) => {
             Paired devices read the dashboard over your network. They can’t act on runs.
           </p>
           <Button variant="outline" className="w-fit" onClick={() => void pair()}>
-            <SmartphoneIcon />
+            <Icon name="phone" />
             Pair a phone
           </Button>
           {problem === null ? null : (

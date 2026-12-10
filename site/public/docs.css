@@ -1,11 +1,11 @@
 :root {
-  --paper: #f4eee6;
-  --sand: #e3c99a;
-  --clay: #c0623b;
-  --link: #a44f2c;
-  --stone: #5e554c;
-  --ink: #1e1a17;
-  --line: rgb(30 26 23 / 0.14);
+  --cream: #ffffff;
+  --rule: #e3e3e3;
+  --accent: #b8471c;
+  --link: #0a0a0a;
+  --muted: #5f5f5f;
+  --ink: #0a0a0a;
+  --line: rgb(10 10 10 / 0.12);
   --bar: 64px;
 }
 
@@ -19,9 +19,9 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--cream);
   color: var(--ink);
-  font: 500 17px/1.65 'Archivo', system-ui, sans-serif;
+  font: 500 17px/1.65 'Hanken Grotesk', system-ui, sans-serif;
 }
 
 a {
@@ -40,7 +40,7 @@ summary:focus-visible {
   left: 16px;
   top: -80px;
   background: var(--ink);
-  color: var(--paper);
+  color: var(--cream);
   padding: 8px 12px;
   z-index: 20;
 }
@@ -58,7 +58,7 @@ summary:focus-visible {
   align-items: center;
   justify-content: space-between;
   padding: 0 clamp(16px, 4vw, 48px);
-  background: var(--paper);
+  background: var(--cream);
   border-bottom: 1px solid var(--line);
 }
 
@@ -86,7 +86,7 @@ summary:focus-visible {
 }
 
 .bar nav a[aria-current] {
-  box-shadow: 0 2px 0 var(--clay);
+  box-shadow: 0 2px 0 var(--accent);
 }
 
 .layout {
@@ -111,7 +111,7 @@ summary:focus-visible {
   margin: 24px 0 8px;
   font-size: 13px;
   font-weight: 500;
-  color: var(--stone);
+  color: var(--muted);
 }
 
 .side h2:first-child {
@@ -137,7 +137,7 @@ summary:focus-visible {
 }
 
 .side a[aria-current] {
-  box-shadow: -12px 0 0 var(--paper), -14px 0 0 var(--clay);
+  box-shadow: -12px 0 0 var(--cream), -14px 0 0 var(--accent);
   font-weight: 800;
 }
 
@@ -188,8 +188,8 @@ summary:focus-visible {
 }
 
 .prose code {
-  font: 400 0.88em 'IBM Plex Mono', ui-monospace, monospace;
-  background: rgb(227 201 154 / 0.45);
+  font: 400 0.88em 'Fragment Mono', ui-monospace, monospace;
+  background: rgb(10 10 10 / 0.06);
   padding: 2px 5px;
   border-radius: 4px;
   overflow-wrap: anywhere;
@@ -199,10 +199,10 @@ summary:focus-visible {
   margin: 0 0 24px;
   padding: 16px 20px;
   background: var(--ink);
-  color: var(--paper);
+  color: var(--cream);
   border-radius: 8px;
   overflow-x: auto;
-  font: 400 14px/1.6 'IBM Plex Mono', ui-monospace, monospace;
+  font: 400 14px/1.6 'Fragment Mono', ui-monospace, monospace;
 }
 
 .prose pre code {
@@ -217,14 +217,14 @@ summary:focus-visible {
   color: var(--ink);
   border: 1px solid var(--line);
   text-align: center;
-  font-family: 'Archivo', system-ui, sans-serif;
+  font-family: 'Hanken Grotesk', system-ui, sans-serif;
 }
 
 .prose blockquote {
   margin: 0 0 16px;
   padding: 4px 0 4px 20px;
-  border-left: 3px solid var(--sand);
-  color: var(--stone);
+  border-left: 3px solid var(--rule);
+  color: var(--muted);
 }
 
 .prose img {
@@ -274,7 +274,7 @@ summary:focus-visible {
   padding: 24px clamp(16px, 4vw, 48px) 48px;
   border-top: 1px solid var(--line);
   font-size: 15px;
-  color: var(--stone);
+  color: var(--muted);
 }
 
 @media (max-width: 900px) {

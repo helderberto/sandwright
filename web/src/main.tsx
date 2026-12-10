@@ -1,5 +1,6 @@
 import '@/index.css';
 
+import { LucideProvider } from 'lucide-react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -30,6 +31,8 @@ if (import.meta.env.PROD) {
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <LucideProvider strokeWidth={1.5}>
+      <App />
+    </LucideProvider>
   </StrictMode>,
 );

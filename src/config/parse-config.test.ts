@@ -143,9 +143,16 @@ describe('parseMachineConfig', () => {
     });
   });
 
+  it('reads the retired workshop theme as perimeter', () => {
+    expect(parseMachineConfig({ dashboard: { theme: 'workshop' } })).toEqual({
+      dashboard: { theme: 'perimeter' },
+      defaults: {},
+    });
+  });
+
   it('rejects a dashboard theme it does not know', () => {
     expect(() => parseMachineConfig({ dashboard: { theme: 'sepia' } })).toThrow(
-      'config.json: dashboard.theme must be one of workshop, graphite',
+      'config.json: dashboard.theme must be one of perimeter, graphite',
     );
   });
 

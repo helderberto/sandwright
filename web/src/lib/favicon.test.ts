@@ -10,7 +10,7 @@ describe('faviconHref', () => {
     expect(decodeURIComponent(faviconHref(false))).not.toContain('<circle cx="80"');
   });
 
-  it('paints the dot in the failed colour, not Clay', () => {
+  it('paints the dot in the failed colour, not the accent', () => {
     const svg = decodeURIComponent(faviconHref(true));
 
     expect(svg).toContain('<circle cx="80" cy="20" r="18" fill="#B3261E"');

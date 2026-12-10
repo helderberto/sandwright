@@ -27,12 +27,24 @@
       property="og:description"
       content="Write the issues in the evening. Review the merged work in the morning."
     />
-    <meta property="og:image" content="/brand/social-preview-1280.png" />
+    <meta property="og:image" content="/brand/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/brand/favicon.ico" sizes="48x48" />
+    <link
+      rel="icon"
+      href="/brand/favicon.ico"
+      sizes="48x48"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="icon"
+      href="/brand/favicon-dark.ico"
+      sizes="48x48"
+      media="(prefers-color-scheme: dark)"
+    />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
-    <meta name="theme-color" content="#f4eee6" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
     <!-- canonical link: add it once the owner picks the domain -->
 
     <meta name="site-kind" content="software" />
@@ -46,26 +58,31 @@
     <link rel="stylesheet" href="/assets/icons/icon.css" />
     <style>
       :root {
-        --p-bg: #f4eee6;
-        --p-surface: #e3c99a;
-        --p-ink: #1e1a17;
-        --p-muted: #585047;
-        --p-accent: #a44f2c;
-        --p-accent-ink: #f4eee6;
-        --p-action: #a44f2c;
-        --p-action-ink: #f4eee6;
-        --p-inv-bg: #1e1a17;
-        --p-inv-surface: #2a2623;
-        --p-inv-ink: #f4eee6;
-        --p-inv-muted: #a89f95;
-        --p-inv-accent: #e08a66;
-        --p-inv-accent-ink: #1e1a17;
-        --p-inv-action: #e08a66;
-        --p-inv-action-ink: #1e1a17;
-        --font-display: 'Archivo', system-ui, sans-serif;
-        --font-text: 'Archivo', system-ui, sans-serif;
-        --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-        --display-weight: 500;
+        --ground-bg: #ebebeb;
+        --ground-surface: #f7f7f7;
+        --ground-ink: #0a0a0a;
+        --ground-muted: #5f5f5f;
+        --ground-accent: #cfcfcf;
+        --p-bg: #ffffff;
+        --p-surface: #efefef;
+        --p-ink: #0a0a0a;
+        --p-muted: #5f5f5f;
+        --p-accent: #b8471c;
+        --p-accent-ink: #ffffff;
+        --p-action: #b8471c;
+        --p-action-ink: #ffffff;
+        --p-inv-bg: #0a0a0a;
+        --p-inv-surface: #111111;
+        --p-inv-ink: #ededed;
+        --p-inv-muted: #a1a1a1;
+        --p-inv-accent: #ffb38a;
+        --p-inv-accent-ink: #0a0a0a;
+        --p-inv-action: #ffb38a;
+        --p-inv-action-ink: #0a0a0a;
+        --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+        --font-text: 'Hanken Grotesk', system-ui, sans-serif;
+        --font-mono: 'Fragment Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+        --display-weight: 700;
         --display-tracking: -0.025em;
         --display-tracking-xl: -0.035em;
         --display-stretch: 100%;

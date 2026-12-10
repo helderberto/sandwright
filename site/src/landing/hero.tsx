@@ -22,6 +22,7 @@ export function Hero() {
                 Read the docs
               </a>
             </div>
+            <code className="hero__term">$ sandwright doctor</code>
             <p className="hero__proof">Open source, MIT licensed. macOS 14 or later, or Linux.</p>
           </div>
           <div
@@ -32,7 +33,7 @@ export function Hero() {
             <div className="ly-piece ly-piece--main sw-win" aria-hidden="true">
               <div className="sw-win__bar">
                 <img src="/brand/mark-dark.svg" alt="" />
-                <b>SANDWRIGHT</b>
+                <b>sandwright</b>
                 <span>Runs</span>
               </div>
               <div className="sw-body">

@@ -36,7 +36,7 @@ export const ENV_TEMPLATE_PATTERN = /\.(example|sample|template)$/;
 
 // The dashboard's palette ids. The dashboard's own list in web/src/lib/palettes.ts must match.
 export const DASHBOARD_THEMES = [
-  'workshop',
+  'perimeter',
   'graphite',
   'high-contrast',
   'nord',

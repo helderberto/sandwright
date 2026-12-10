@@ -1,7 +1,7 @@
-import { PauseIcon } from 'lucide-react';
-
 import { planLimitNotice } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
+
+import { Icon } from './icon';
 
 export const PlanLimitBanner = ({ runs }: { readonly runs: readonly RunRecord[] }) => {
   const notice = planLimitNotice(runs);
@@ -10,7 +10,7 @@ export const PlanLimitBanner = ({ runs }: { readonly runs: readonly RunRecord[] 
       role="status"
       className="flex items-center gap-2 rounded-lg border bg-surface px-4 py-3 text-sm"
     >
-      <PauseIcon className="size-4 shrink-0 text-status-queued" aria-hidden="true" />
+      <Icon name="limits" className="shrink-0 text-status-queued" />
       {notice}
     </p>
   );

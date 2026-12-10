@@ -41,7 +41,7 @@ export const docsPage = ({ page, title, summary, body, nav }: DocsPageInput): st
 <body>
 <header class="bar">
   <a class="skip" href="#content">Skip to content</a>
-  <a class="logo" href="/"><img src="/brand/mark.svg" alt="" width="28" height="28"><span>SANDWRIGHT</span></a>
+  <a class="logo" href="/"><img src="/brand/mark.svg" alt="" width="28" height="28"><span>sandwright</span></a>
   <nav aria-label="Site"><a href="/docs/" aria-current="page">Docs</a><a href="${REPO_URL}">GitHub</a></nav>
 </header>
 <div class="layout">

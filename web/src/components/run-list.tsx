@@ -1,5 +1,4 @@
 import { runAgent } from '#/shared';
-import { OctagonXIcon } from 'lucide-react';
 import { useState } from 'react';
 
 import { startsCollapsed } from '@/lib/batch-header';
@@ -11,6 +10,7 @@ import type { IssueQueue, MachineWatch, RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { BatchHeader } from './batch-header';
+import { Icon } from './icon';
 import { useDisplay } from './display-context';
 import { rowGrid, RunRow } from './run-row';
 
@@ -121,7 +121,7 @@ const AttentionGroup = ({
 }) => (
   <section aria-label="Needs attention" className="animate-in fade-in-0 duration-300">
     <h2 className="flex min-h-9 items-center gap-2 text-sm font-semibold">
-      <OctagonXIcon className="size-4 text-status-failed" aria-hidden="true" />
+      <Icon name="needs-you" className="text-status-failed" />
       Needs attention
     </h2>
     <ul>
