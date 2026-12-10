@@ -46,7 +46,7 @@ describe.runIf(process.platform === 'darwin')('the Seatbelt box', () => {
 
     const result = await box.run(sh(worktree, '/usr/bin/git --version'));
 
-    expect(result.stdout).toMatch(/^git version/);
+    expect(result.stdout, `exit ${result.exitCode}: ${result.stderr}`).toMatch(/^git version/);
   });
 
   it('cannot start a sandbox of its own, so nesting is refused', async ({ tempDir }) => {
