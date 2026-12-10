@@ -25,6 +25,17 @@ describe('resolveTheme', () => {
   });
 });
 
+describe('resolveTheme with a pinned mode', () => {
+  it('uses the mode a one-mode palette pins, whatever the preference and system say', () => {
+    expect(resolveTheme({ preference: 'light', systemDark: false, pinned: 'dark' })).toBe('dark');
+    expect(resolveTheme({ preference: 'system', systemDark: true, pinned: 'light' })).toBe('light');
+  });
+
+  it('ignores a null pin', () => {
+    expect(resolveTheme({ preference: 'light', systemDark: true, pinned: null })).toBe('light');
+  });
+});
+
 describe('nextThemeClass', () => {
   it('names the class to add and the one to remove', () => {
     expect(nextThemeClass('dark')).toEqual({ add: 'dark', remove: 'light' });
