@@ -76,6 +76,13 @@ describe('buildProfile', () => {
     expect(text).not.toContain('kern.proc');
   });
 
+  it('reads the routing table sysctls getifaddrs needs, and nothing else under net.', () => {
+    const { text } = buildProfile(spec());
+
+    expect(text).toContain('(sysctl-name-prefix "net.routetable")');
+    expect(text).not.toContain('(sysctl-name-prefix "net.")');
+  });
+
   it('keeps protected files read-only and their parents from being unlinked', () => {
     const { text, params } = buildProfile(
       spec({
@@ -114,11 +121,11 @@ describe('buildProfile', () => {
     );
   });
 
-  it('allows only one loopback port, and no bind or inbound', () => {
+  it('allows only one loopback port, a UDP bind on loopback, and no TCP bind or inbound', () => {
     const { text } = buildProfile(spec());
 
     expect(text).not.toContain('(remote ip))');
-    expect(text).not.toContain('network-bind');
+    expect(text.match(/network-bind[^\n]*/g)).toEqual(['network-bind (local udp "localhost:*"))']);
     expect(text).not.toContain('network-inbound');
     expect(text).toContain('(allow network-outbound (remote ip "localhost:4123"))');
     expect(text).not.toContain('mDNSResponder');

@@ -92,12 +92,6 @@ describe.runIf(process.platform === 'linux' || process.platform === 'darwin')(
             proposal.checks.map(async (check) => ({ check, ...(await session.exec(check)) })),
           );
 
-          if (name === 'gradle' && results.some(({ exitCode }) => exitCode !== 0)) {
-            const again = await session.exec(
-              'gradle test --stacktrace 2>&1 | head -c 12000; ifconfig -a 2>&1 | head -5',
-            );
-            console.log(`GRADLE-DIAG\n${again.stdout}\n${again.stderr}`);
-          }
           expect(
             results.map(
               ({ check, exitCode, stderr }) =>
