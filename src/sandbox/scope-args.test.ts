@@ -1,4 +1,4 @@
-import { hasLimits, scopeCommand, scopeEnv, scopeUnit } from './scope-args.ts';
+import { hasLimits, OOM_WATCH_SCRIPT, scopeCommand, scopeEnv, scopeUnit } from './scope-args.ts';
 
 describe('scopeUnit', () => {
   it('names the unit after the box and the command', () => {
@@ -21,6 +21,7 @@ describe('scopeCommand', () => {
       limits: { cpuQuota: 200, memoryMb: 4096 },
       bin: '/usr/bin/bwrap',
       args: ['--unshare-all', 'true'],
+      oomMarker: '/box/oom-1',
     });
 
     expect(wrapped).toEqual([
@@ -40,6 +41,11 @@ describe('scopeCommand', () => {
       'XDG_RUNTIME_DIR',
       '-u',
       'DBUS_SESSION_BUS_ADDRESS',
+      '/bin/sh',
+      '-c',
+      OOM_WATCH_SCRIPT,
+      'sandwright-scope',
+      '/box/oom-1',
       '/usr/bin/bwrap',
       '--unshare-all',
       'true',
@@ -47,7 +53,13 @@ describe('scopeCommand', () => {
   });
 
   it('sets only the limit given', () => {
-    const wrapped = scopeCommand({ unit: 'u', limits: { cpuQuota: 50 }, bin: 'b', args: [] });
+    const wrapped = scopeCommand({
+      unit: 'u',
+      limits: { cpuQuota: 50 },
+      bin: 'b',
+      args: [],
+      oomMarker: 'm',
+    });
 
     expect(wrapped).toContain('CPUQuota=50%');
     expect(wrapped.join(' ')).not.toContain('MemoryMax');
