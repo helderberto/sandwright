@@ -15,7 +15,7 @@ const RepoBatches = ({ queue }: { readonly queue: BatchQueue }) => {
       </div>
       <ol aria-label={`${name} queued batches`} className="flex list-decimal flex-col gap-0.5 pl-5">
         {queue.batches.map((batch) => (
-          <li key={batch.id} className="truncate font-mono text-[0.7rem]">
+          <li key={batch.id} className="truncate font-mono text-xs">
             {batch.argv.join(' ')}
           </li>
         ))}

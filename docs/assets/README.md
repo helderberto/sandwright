@@ -70,7 +70,7 @@ The sand is the agent, the wright is the one who builds the walls. Drafting elem
 - **Instrument Sans**, 400, 500 and 600, for text.
 - **JetBrains Mono**, 400 and 500, for commands, branches and logs.
 
-All three are open source (SIL OFL 1.1). The dashboard and website bundle the Latin subsets from `@fontsource` packages with `font-display: swap`, and the generator embeds them in each image. The generator lists them once, in `FONT_FILES` in `scripts/brand/constants.ts`.
+All three are open source (SIL OFL 1.1). The website bundles the Latin subsets from `@fontsource` packages with `font-display: swap`, and the generator embeds them in each image. The dashboard loads no web fonts: it uses the system sans and mono faces, so it paints at once. The generator lists them once, in `FONT_FILES` in `scripts/brand/constants.ts`.
 
 ## Icons
 

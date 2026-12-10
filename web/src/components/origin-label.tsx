@@ -13,7 +13,7 @@ export const OriginLabel = ({
     <span
       title={`Origin: ${originLabel(run.origin)}`}
       className={cn(
-        'inline-flex h-5 shrink-0 items-center rounded-sm border px-1.5 text-[0.6875rem] font-medium whitespace-nowrap text-muted-foreground',
+        'inline-flex h-5 shrink-0 items-center rounded-sm border px-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground',
         className,
       )}
     >
