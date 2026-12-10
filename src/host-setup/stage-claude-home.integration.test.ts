@@ -39,4 +39,15 @@ describe('stageClaudeHome', () => {
 
     await expect(readFile(join(target, '.claude', 'rules', 'old.md'))).rejects.toThrow();
   });
+
+  it('lets two runs stage at the same time', async ({ tempDir: dir }) => {
+    const home = join(dir, 'home');
+    await mkdir(join(home, '.claude', 'rules'), { recursive: true });
+    await writeFile(join(home, '.claude', 'rules', 'code.md'), 'rule');
+    const target = join(dir, 'stage');
+
+    await Promise.all(Array.from({ length: 8 }, () => stageClaudeHome({ home, target })));
+
+    expect(await readFile(join(target, '.claude', 'rules', 'code.md'), 'utf8')).toBe('rule');
+  });
 });
