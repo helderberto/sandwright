@@ -44,6 +44,8 @@ export interface DoctorDeps {
   readonly loadProjectConfig: (repo: string) => Promise<ProjectConfig>;
   readonly checkCopyPaths: (input: { repo: string; paths: readonly string[] }) => Promise<void>;
   readonly findBriefs: (repo: string) => Promise<readonly string[]>;
+  // The tools in the repo whose tests start local servers, such as Gradle.
+  readonly findServerTests: (repo: string) => Promise<readonly string[]>;
   // The repo's file paths, for finding its stacks.
   readonly listFiles: (repo: string) => Promise<readonly string[]>;
   readonly countLeftoverWorktrees: (input: { repo: string; runsDir: string }) => Promise<number>;

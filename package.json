@@ -36,6 +36,7 @@
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:escape": "vitest run --project escape",
+    "test:escape:vm": "mkdir -p \"$HOME/.cache/sandwright/vm/tests\" && TMPDIR=\"$HOME/.cache/sandwright/vm/tests\" SANDWRIGHT_ESCAPE_VM=1 vitest run --project escape src/sandbox/escape",
     "lint": "eslint .",
     "release:cut": "node scripts/release/main.ts",
     "release:publish": "node scripts/release/publish.ts",

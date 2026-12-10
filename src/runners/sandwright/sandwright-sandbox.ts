@@ -11,7 +11,13 @@ import { runAgentPass } from './agent-pass.ts';
 import { SETUP_TIMEOUT_MS } from './constants.ts';
 import { keepSessions } from './keep-sessions.ts';
 import { hostTools } from './host-tools.ts';
-import { droppedPortsLine, hostLogLine, networkOf, setupNetworkOf } from './network-of.ts';
+import {
+  droppedPortsLine,
+  droppedVmLine,
+  hostLogLine,
+  networkOf,
+  setupNetworkOf,
+} from './network-of.ts';
 import { baseSpec } from './run-spec.ts';
 import { stageHome } from './stage-home.ts';
 import { closeWorktree, discardWorktree, openWorktree, type Worktree } from './worktree.ts';
@@ -134,7 +140,12 @@ export const sandwrightSandbox: Sandbox = {
       if (dropped !== null) {
         await appendFile(job.logPath, `\n${dropped}`).catch(() => {});
       }
+      const vmLine = droppedVmLine({ job, platform: process.platform });
+      if (vmLine !== null) {
+        await appendFile(job.logPath, `\n${vmLine}`).catch(() => {});
+      }
       const box = await openBox({
+        vm: job.vm === true,
         onHost: (event) => {
           const line = hostLogLine({ event });
           if (line !== null && !logged.has(line)) {

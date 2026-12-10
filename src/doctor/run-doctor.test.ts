@@ -17,6 +17,7 @@ const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
   loadProjectConfig: async () => projectConfig({ checks: ['npm run test'] }),
   checkCopyPaths: async () => {},
   findBriefs: async () => ['/home/me/app/.sandwright/briefs/a.md'],
+  findServerTests: async () => [],
   listFiles: async () => [],
   countLeftoverWorktrees: async () => 0,
   readUsage: async () => ({

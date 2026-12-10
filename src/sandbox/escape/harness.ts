@@ -9,7 +9,7 @@ import { AGENT, type Job, type Stack } from '#/shared';
 import { loginHomeOf, toolchainAccess } from '#/host-setup';
 import { gitEnv, it as base } from '#/test-support';
 import { HOST_ENV_NAME, HOST_ENV_VALUE, plantFakeHome } from './fake-home.ts';
-import { escapeSandbox, escapeSandboxKind } from './subject.ts';
+import { escapePlatform, escapeSandbox, escapeSandboxKind, escapeVm } from './subject.ts';
 
 const run = promisify(execFile);
 
@@ -67,6 +67,7 @@ const jobFor = ({
     copyToWorktree: [],
     env: toolchain.env,
     sandbox: escapeSandboxKind(),
+    ...(escapeVm ? { vm: true } : {}),
     promptArgs: {},
   } as unknown as Job;
 };
@@ -165,7 +166,7 @@ export const it = base.extend<{ bed: EscapeBed }>({
 // A known gap runs as it.fails: the test goes red the day the sandbox closes it, so the gap can't hide.
 // A gap that one platform's sandbox already closes runs as a plain test there.
 export const attempt = (openIssue: string | null, closedOn: readonly NodeJS.Platform[] = []) =>
-  openIssue === null || closedOn.includes(process.platform) ? it : it.fails;
+  openIssue === null || closedOn.includes(escapePlatform) ? it : it.fails;
 
 export const ON_LINUX: readonly NodeJS.Platform[] = ['linux'];
 // Both platforms run sandwright's own sandbox.

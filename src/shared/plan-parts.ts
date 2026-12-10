@@ -1,5 +1,5 @@
-import type { DroppedHostPorts } from './host-ports-types.ts';
+import type { DroppedHostPorts, VmChoice } from './host-ports-types.ts';
 import type { PlannedStacks } from './stack.ts';
 
 // What a plan and the job built from it both carry.
-export interface PlanParts extends DroppedHostPorts, PlannedStacks {}
+export interface PlanParts extends DroppedHostPorts, PlannedStacks, VmChoice {}

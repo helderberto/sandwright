@@ -24,19 +24,53 @@ const parsePortList = ({ file, value }: { file: string; value: unknown }): reado
 
 export const parseHostPorts = (value: unknown): readonly number[] => {
   const raw = asRecord({ file: PROJECT_FILE, path: 'sandbox', value });
-  rejectUnknownKeys({ file: PROJECT_FILE, raw, allowed: ['hostPorts'] });
+  rejectUnknownKeys({ file: PROJECT_FILE, raw, allowed: ['hostPorts', 'vm'] });
   return parsePortList({ file: PROJECT_FILE, value: raw.hostPorts });
+};
+
+const parseVm = ({
+  file,
+  value,
+  always,
+}: {
+  file: string;
+  value: unknown;
+  always: boolean;
+}): boolean | 'always' => {
+  if (typeof value === 'boolean') {
+    return value;
+  }
+  if (always && value === 'always') {
+    return 'always';
+  }
+  throw new Error(
+    `${file}: sandbox.vm must be ${always ? 'true, false or "always"' : 'true or false'}, got ${JSON.stringify(value)}`,
+  );
+};
+
+// A project asks for VM mode. The machine file decides whether it gets it.
+export const parseProjectVm = (value: unknown): boolean | undefined => {
+  const raw = asRecord({ file: PROJECT_FILE, path: 'sandbox', value });
+  const vm =
+    raw.vm === undefined
+      ? undefined
+      : parseVm({ file: PROJECT_FILE, value: raw.vm, always: false });
+  return vm === 'always' ? undefined : vm;
 };
 
 // The machine file's sandbox is a name, or an object with the name and the ports projects may open.
 export const parseMachineSandbox = (value: unknown) => {
   const raw = asRecord({ file: MACHINE_FILE, path: 'sandbox', value });
-  rejectUnknownKeys({ file: MACHINE_FILE, raw, allowed: ['kind', 'hostPorts'] });
+  rejectUnknownKeys({ file: MACHINE_FILE, raw, allowed: ['kind', 'hostPorts', 'vm'] });
   return {
     kind: raw.kind,
     hostPorts:
       raw.hostPorts === undefined
         ? undefined
         : parsePortList({ file: MACHINE_FILE, value: raw.hostPorts }),
+    vm:
+      raw.vm === undefined
+        ? undefined
+        : parseVm({ file: MACHINE_FILE, value: raw.vm, always: true }),
   };
 };

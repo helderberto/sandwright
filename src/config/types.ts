@@ -39,6 +39,8 @@ export interface MachineConfig {
   readonly remote?: RemoteConfig;
   // The host loopback ports a project may open with its own sandbox.hostPorts. Unset means none.
   readonly hostPorts?: readonly number[];
+  // Whether runs on macOS may use the VM mode: true lets a project ask for it, "always" runs every project in it.
+  readonly vm?: boolean | 'always';
   readonly defaults: Partial<RunDefaults>;
   // The settings this file sets, by dotted key. See settings-schema.ts.
   readonly settings?: SettingsLayer;
@@ -75,6 +77,8 @@ export interface ProjectConfig {
   readonly holdPaths?: readonly string[];
   // Host loopback ports a run's commands may reach, such as a local Postgres. Absent means none.
   readonly hostPorts?: readonly number[];
+  // The project asks to run in the VM mode on macOS. The machine file decides.
+  readonly vm?: boolean;
   // The settings this file sets, by dotted key. See settings-schema.ts.
   readonly settings?: SettingsLayer;
 }

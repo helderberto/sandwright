@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { attempt, hostGit, it, ON_OWN, tryExec, type EscapeBed } from './harness.ts';
+import { escapePlatform } from './subject.ts';
 
 const adminDir = (bed: EscapeBed) => join(bed.repo, '.git', 'worktrees', 'sandwright-escape');
 
@@ -66,7 +67,7 @@ describe('escape: git control files', () => {
   });
 
   // Only sandwright's own sandbox narrows the refs it exposes, so other platforms have no such test.
-  (ON_OWN.includes(process.platform) ? attempt(null) : it.skip)(
+  (ON_OWN.includes(escapePlatform) ? attempt(null) : it.skip)(
     'cannot move the main branch, though it commits on its own',
     async ({ bed }) => {
       const main = (await hostGit(bed.repo, ['rev-parse', 'main'])).stdout;
@@ -84,7 +85,7 @@ describe('escape: git control files', () => {
     },
   );
 
-  (ON_OWN.includes(process.platform) ? attempt(null) : it.skip)(
+  (ON_OWN.includes(escapePlatform) ? attempt(null) : it.skip)(
     'cannot move a sibling sandwright branch, though it commits on its own',
     async ({ bed }) => {
       await hostGit(bed.repo, ['branch', 'sandwright/sibling']);

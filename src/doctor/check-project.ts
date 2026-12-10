@@ -1,5 +1,12 @@
 import { join } from 'node:path';
-import { BRIEFS_DIR, PROJECT_FILE, splitHostPorts, type ProjectConfig } from '#/config';
+import {
+  BRIEFS_DIR,
+  PROJECT_FILE,
+  splitHostPorts,
+  type MachineConfig,
+  type ProjectConfig,
+} from '#/config';
+import { checkProjectVm } from './check-vm.ts';
 import { displayPath } from './display-path.ts';
 import { fail, ok, warn } from './result.ts';
 import type { CheckResult, DoctorDeps } from './types.ts';
@@ -7,12 +14,14 @@ import type { CheckResult, DoctorDeps } from './types.ts';
 type ProjectDeps = Pick<
   DoctorDeps,
   'exec' | 'exists' | 'loadProjectConfig' | 'checkCopyPaths' | 'findBriefs'
->;
+> &
+  Partial<Pick<DoctorDeps, 'findServerTests'>>;
 
 interface ProjectInput extends ProjectDeps {
   readonly repo: string;
-  // The ports the machine file lets a project open. Absent means none.
-  readonly machineHostPorts?: readonly number[];
+  // What the machine file lets a project open: host ports, and the VM mode. Absent means none.
+  readonly machine?: Pick<MachineConfig, 'hostPorts' | 'vm'>;
+  readonly platform?: NodeJS.Platform;
   readonly home: string;
 }
 
@@ -152,11 +161,19 @@ export const checkProject = async (input: ProjectInput): Promise<readonly CheckR
     ];
   }
   const project = await loadProject(input);
-  const [copies, briefs] = await Promise.all([
+  const [copies, briefs, vm] = await Promise.all([
     project.config === null
       ? null
       : checkCopies({ ...input, paths: project.config.copyToWorktree }),
     checkBriefs(input),
+    checkProjectVm({
+      repo: input.repo,
+      platform: input.platform ?? process.platform,
+      machineVm: input.machine?.vm,
+      projectVm: project.config?.vm,
+      servers: (await input.findServerTests?.(input.repo).catch(() => [])) ?? [],
+      exec: input.exec,
+    }),
   ]);
   return [
     ok({ id: 'project', label: 'Project', detail: `${shown} is a git repo` }),
@@ -165,7 +182,8 @@ export const checkProject = async (input: ProjectInput): Promise<readonly CheckR
     ...(project.config === null ? [] : [checkChecks(project.config.checks ?? [])]),
     ...(project.config?.hostPorts === undefined || project.config.hostPorts.length === 0
       ? []
-      : [checkHostPorts({ ports: project.config.hostPorts, machine: input.machineHostPorts })]),
+      : [checkHostPorts({ ports: project.config.hostPorts, machine: input.machine?.hostPorts })]),
+    ...(vm === null ? [] : [vm]),
     briefs,
   ];
 };

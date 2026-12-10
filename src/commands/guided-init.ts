@@ -1,9 +1,12 @@
 import {
+  asksForVm,
   detectStack,
   findPorts,
+  findServerTests,
   mergeConfig,
   withMachineHostPorts,
   withProjectHostPorts,
+  withProjectVm,
   type InitArgs,
   type RepoFacts,
 } from '#/init';
@@ -80,7 +83,7 @@ const projectConfig = async ({ deps, args }: { deps: GuidedInitDeps; args: InitA
   const { next, changes } = mergeConfig({ existing, proposal: detectStack(facts, stacks) });
   deps.log(changes.length === 0 ? 'config.json already has everything detected.' : 'config.json:');
   changes.forEach((line) => deps.log(line));
-  return { existing, next, ports: findPorts(facts) };
+  return { existing, next, ports: findPorts(facts), servers: findServerTests(facts) };
 };
 
 const hostPorts = async ({
@@ -122,10 +125,37 @@ const hostPorts = async ({
   return accepted ? forProject : next;
 };
 
+const vmMode = async ({
+  deps,
+  args,
+  next,
+  servers,
+}: {
+  deps: GuidedInitDeps;
+  args: InitArgs;
+  next: Raw;
+  servers: readonly string[];
+}) => {
+  const accepted = await offer({
+    deps,
+    args,
+    step: {
+      question: `Its tests start local servers (${servers.join(', ')}), which Seatbelt on macOS can't run safely. Ask for the VM mode (sandbox.vm in .sandwright/config.json)?`,
+      hint: 'Skipped sandbox.vm. On macOS, set it in .sandwright/config.json and in ~/.config/sandwright/config.json, then set up the VM: see docs/sandbox-vm.md.',
+      run: async () => {},
+    },
+  });
+  return accepted ? withProjectVm(next) : next;
+};
+
 // One guided setup for a repo, safe to run again: only what's missing is added.
 export const guidedInit = async ({ deps, args }: { deps: GuidedInitDeps; args: InitArgs }) => {
-  const { existing, next, ports } = await projectConfig({ deps, args });
-  const final = ports.length === 0 ? next : await hostPorts({ deps, args, next, ports });
+  const { existing, next, ports, servers } = await projectConfig({ deps, args });
+  const withPorts = ports.length === 0 ? next : await hostPorts({ deps, args, next, ports });
+  const final =
+    servers.length === 0 || asksForVm(withPorts)
+      ? withPorts
+      : await vmMode({ deps, args, next: withPorts, servers });
   if (!args.dryRun && final !== existing) {
     await deps.writeProject(final);
   }

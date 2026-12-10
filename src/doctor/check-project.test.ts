@@ -41,7 +41,10 @@ const statuses = (results: readonly { id: string; status: string }[]) =>
 describe('checkProject, host ports', () => {
   it('warns about a project port the machine does not allow, with the fix', async () => {
     const results = await checkProject(
-      deps({ loadProjectConfig: async () => withPorts([5432, 6379]), machineHostPorts: [6379] }),
+      deps({
+        loadProjectConfig: async () => withPorts([5432, 6379]),
+        machine: { hostPorts: [6379] },
+      }),
     );
     const found = results.find(({ id }) => id === 'host-ports');
 
@@ -53,7 +56,7 @@ describe('checkProject, host ports', () => {
 
   it('shows the open ports when the machine allows them all', async () => {
     const results = await checkProject(
-      deps({ loadProjectConfig: async () => withPorts([5432]), machineHostPorts: [5432] }),
+      deps({ loadProjectConfig: async () => withPorts([5432]), machine: { hostPorts: [5432] } }),
     );
 
     expect(results.find(({ id }) => id === 'host-ports')).toMatchObject({
