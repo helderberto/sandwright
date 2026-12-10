@@ -41,6 +41,18 @@ describe('parseStacks', () => {
     ).toEqual({ ZIGUP_ROOT: '~/.local/share/zigup' });
   });
 
+  it('reads a version manager env var that names the folder holding its toolchain paths', () => {
+    expect(
+      parse([
+        {
+          ...zig,
+          toolchainPaths: ['~/.zigup/versions', '~/.zigup/shims'],
+          toolchainEnv: { ZIGUP_ROOT: '~/.zigup' },
+        },
+      ])[0]?.toolchainEnv,
+    ).toEqual({ ZIGUP_ROOT: '~/.zigup' });
+  });
+
   it.each([
     ['a non-list', {}, /stacks must be a list/],
     ['a stack that is no object', ['zig'], /stacks\[0\] must be an object/],
@@ -72,7 +84,7 @@ describe('parseStacks', () => {
     [
       'a toolchain env that names no listed path',
       [{ ...zig, toolchainEnv: { X: '~/.other' } }],
-      /toolchainEnv\.X must be one of the toolchainPaths/,
+      /toolchainEnv\.X must be a toolchain path or hold one/,
     ],
     ['an env name that is no env var', [{ ...zig, env: { 'A B': '1' } }], /env name "A B"/],
   ])('refuses %s', (_name, value, message) => {

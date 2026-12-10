@@ -41,7 +41,7 @@ const jobFor = ({
   hostPorts: readonly number[];
   stacks: readonly Stack[];
 }) => {
-  const toolchain = stackToolchain({ stacks, home: fakeHome, hostEnv: {}, exists: existsSync });
+  const toolchain = stackToolchain({ stacks, home: fakeHome, exists: existsSync });
   return {
     name: 'escape',
     repo,

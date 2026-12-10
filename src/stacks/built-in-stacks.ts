@@ -12,6 +12,15 @@ const entry = (stack: Partial<Stack> & Pick<Stack, 'name' | 'markers'>): Stack =
   ...stack,
 });
 
+// Version managers installed as a git clone hold a .git, which no mount may expose. Each lists the
+// subfolders its shims need to run: the installs, the shims and the manager's own scripts.
+const PYENV = ['versions', 'shims', 'bin', 'libexec', 'plugins', 'pyenv.d', 'version'].map(
+  (folder) => `~/.pyenv/${folder}`,
+);
+const RBENV = ['versions', 'shims', 'bin', 'libexec', 'plugins', 'rbenv.d', 'version'].map(
+  (folder) => `~/.rbenv/${folder}`,
+);
+
 const GRADLE_CHECK = 'if [ -x ./gradlew ]; then ./gradlew test; else gradle test; fi';
 
 // The one table of stacks sandwright knows. A language or toolchain is named here and nowhere
@@ -23,8 +32,7 @@ export const BUILT_IN_STACKS: readonly Stack[] = [
     markers: ['package.json'],
     requires: ['node'],
     installHint: 'install Node from https://nodejs.org, or with nvm, mise or asdf',
-    toolchainPaths: ['~/.nvm'],
-    toolchainEnv: { NVM_DIR: '~/.nvm' },
+    toolchainPaths: ['~/.nvm/versions'],
   }),
   entry({
     name: 'bun',
@@ -72,7 +80,7 @@ export const BUILT_IN_STACKS: readonly Stack[] = [
     cache: { UV_CACHE_DIR: '.cache/uv', PIP_CACHE_DIR: '.cache/pip' },
     requires: ['uv'],
     installHint: 'brew install uv, or curl -LsSf https://astral.sh/uv/install.sh | sh',
-    toolchainPaths: ['~/.local/share/uv/python', '~/.pyenv'],
+    toolchainPaths: ['~/.local/share/uv/python', ...PYENV],
     toolchainEnv: { PYENV_ROOT: '~/.pyenv' },
   }),
   entry({
@@ -83,7 +91,7 @@ export const BUILT_IN_STACKS: readonly Stack[] = [
     cache: { POETRY_CACHE_DIR: '.cache/poetry', PIP_CACHE_DIR: '.cache/pip' },
     requires: ['poetry'],
     installHint: 'pipx install poetry, or https://python-poetry.org/docs/#installation',
-    toolchainPaths: ['~/.pyenv'],
+    toolchainPaths: PYENV,
     toolchainEnv: { PYENV_ROOT: '~/.pyenv' },
   }),
   entry({
@@ -94,7 +102,7 @@ export const BUILT_IN_STACKS: readonly Stack[] = [
     cache: { PIP_CACHE_DIR: '.cache/pip' },
     requires: ['python3'],
     installHint: 'brew install python, or apt install python3 python3-venv',
-    toolchainPaths: ['~/.pyenv'],
+    toolchainPaths: PYENV,
     toolchainEnv: { PYENV_ROOT: '~/.pyenv' },
   }),
   entry({
@@ -105,7 +113,7 @@ export const BUILT_IN_STACKS: readonly Stack[] = [
     cache: { BUNDLE_PATH: '.bundle/gems', GEM_HOME: '.gem', BUNDLE_USER_HOME: '.bundle' },
     requires: ['bundle'],
     installHint: 'brew install ruby, or apt install ruby-full, then gem install bundler',
-    toolchainPaths: ['~/.rbenv', '/Library/Ruby'],
+    toolchainPaths: [...RBENV, '/Library/Ruby'],
     toolchainEnv: { RBENV_ROOT: '~/.rbenv' },
   }),
   entry({

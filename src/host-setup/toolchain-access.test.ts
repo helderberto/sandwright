@@ -18,6 +18,7 @@ describe('toolchainAccess', () => {
     expect(
       toolchainAccess({
         stacks: [rust],
+        files: ['Cargo.toml'],
         home: '/home/me',
         env: { PATH: '/home/me/.asdf/shims:/usr/bin' },
         exists: () => true,
@@ -28,9 +29,27 @@ describe('toolchainAccess', () => {
     });
   });
 
+  it('leaves out the folders of a stack the repo does not use', () => {
+    expect(
+      toolchainAccess({
+        stacks: [rust],
+        files: ['main.go'],
+        home: '/home/me',
+        env: {},
+        exists: () => true,
+      }),
+    ).toEqual({ mounts: [], env: {} });
+  });
+
   it('is empty on a host with no version manager', () => {
     expect(
-      toolchainAccess({ stacks: [rust], home: '/home/me', env: {}, exists: () => false }),
+      toolchainAccess({
+        stacks: [rust],
+        files: ['Cargo.toml'],
+        home: '/home/me',
+        env: {},
+        exists: () => false,
+      }),
     ).toEqual({ mounts: [], env: {} });
   });
 });

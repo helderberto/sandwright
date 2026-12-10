@@ -69,6 +69,7 @@ describe.runIf(process.platform === 'linux' || process.platform === 'darwin')(
         const proposal = detectStack(await readRepoFacts(job.repo));
         const toolchain = toolchainAccess({
           stacks: BUILT_IN_STACKS,
+          files: (await readRepoFacts(job.repo)).files,
           home: HOST_HOME,
           env: process.env,
           exists: existsSync,

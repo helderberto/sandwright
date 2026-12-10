@@ -3,7 +3,7 @@ import { stack } from './test-stack.ts';
 
 const python = stack({
   name: 'python',
-  toolchainPaths: ['~/.pyenv', '~/.uv'],
+  toolchainPaths: ['~/.pyenv/versions', '~/.pyenv/shims', '~/.uv'],
   toolchainEnv: { PYENV_ROOT: '~/.pyenv' },
 });
 
@@ -13,30 +13,25 @@ describe('stackToolchain', () => {
       stackToolchain({
         stacks: [python],
         home: '/home/me',
-        hostEnv: {},
-        exists: (path) => path === '/home/me/.pyenv',
-      }),
-    ).toEqual({ mounts: ['/home/me/.pyenv'], env: { PYENV_ROOT: '/home/me/.pyenv' } });
-  });
-
-  it('follows the host env var when the manager lives elsewhere', () => {
-    expect(
-      stackToolchain({
-        stacks: [python],
-        home: '/home/me',
-        hostEnv: { PYENV_ROOT: '/data/pyenv' },
-        exists: () => true,
+        exists: (path) => ['/home/me/.pyenv', '/home/me/.pyenv/versions'].includes(path),
       }),
     ).toEqual({
-      mounts: ['/home/me/.pyenv', '/home/me/.uv', '/data/pyenv'],
-      env: { PYENV_ROOT: '/data/pyenv' },
+      mounts: ['/home/me/.pyenv/versions'],
+      env: { PYENV_ROOT: '/home/me/.pyenv' },
     });
   });
 
+  it('never mounts the manager folder itself, as a git clone holds a .git', () => {
+    const { mounts } = stackToolchain({ stacks: [python], home: '/home/me', exists: () => true });
+
+    expect(mounts).not.toContain('/home/me/.pyenv');
+  });
+
   it('sets nothing for a toolchain the host lacks', () => {
-    expect(
-      stackToolchain({ stacks: [python], home: '/home/me', hostEnv: {}, exists: () => false }),
-    ).toEqual({ mounts: [], env: {} });
+    expect(stackToolchain({ stacks: [python], home: '/home/me', exists: () => false })).toEqual({
+      mounts: [],
+      env: {},
+    });
   });
 
   it('drops a refused path even when it exists', () => {
@@ -44,9 +39,18 @@ describe('stackToolchain', () => {
       stackToolchain({
         stacks: [stack({ toolchainPaths: ['~/.ssh'] })],
         home: '/home/me',
-        hostEnv: {},
         exists: () => true,
       }),
     ).toEqual({ mounts: [], env: {} });
+  });
+
+  it('mounts a path once when two stacks list it', () => {
+    expect(
+      stackToolchain({
+        stacks: [python, stack({ toolchainPaths: ['~/.uv'] })],
+        home: '/home/me',
+        exists: () => true,
+      }).mounts,
+    ).toEqual(['/home/me/.pyenv/versions', '/home/me/.pyenv/shims', '/home/me/.uv']);
   });
 });

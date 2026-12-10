@@ -76,7 +76,9 @@ Setup runs through the proxy, so a package registry must be on `network.allow`. 
 
 ### Version managers
 
-The sandbox reads the folders of asdf, mise, rustup, nvm, pyenv, rbenv and uv's managed Pythons, read-only, when they exist on the host, and points each manager at its folder, since the box's home is empty. Nothing they write lands outside the box: a manager that tries to install a version into its folder is refused, so install the versions you need before a run. Credentials never come with them: `~/.cargo` is not mounted, only `~/.cargo/bin`.
+The sandbox reads the install folders of asdf, mise, rustup, nvm, pyenv, rbenv and uv's managed Pythons, read-only, when they exist on the host and the repo uses a stack that lists them. It points each manager at its root, since the box's home is empty. Nothing they write lands outside the box: a manager that tries to install a version into its folder is refused, so install the versions you need before a run.
+
+Managers installed as a git clone (nvm, pyenv, rbenv, asdf) hold a `.git`, which no mount may expose. The sandbox mounts only their working subfolders, such as `~/.pyenv/versions` and `~/.pyenv/shims`, never the root. Credentials never come with them: `~/.cargo` is not mounted, only `~/.cargo/bin`.
 
 ### Add your own stack
 
@@ -106,8 +108,8 @@ A stack is data, in the same shape the built-in ones have. Add one under `stacks
 | `setup`, `checks` | The commands `sandwright init` proposes. |
 | `cache` | Env vars set to a folder in the box home. Values are relative to it: an absolute path or `..` is refused. |
 | `env` | Env vars set to the value as written, such as a flag. |
-| `toolchainPaths` | Host folders the sandbox reads and never writes, as `~/folder` or an absolute path. The home, and folders that are or hold `~/.ssh`, `~/.aws`, `~/.config/gh` and other secrets, are refused. |
-| `toolchainEnv` | Env vars that point a version manager at one of the `toolchainPaths`, as `{ "ZIGUP_ROOT": "~/.local/share/zigup" }`. |
+| `toolchainPaths` | Host folders the sandbox reads and never writes, as `~/folder` or an absolute path. Only a stack the repo uses gets its folders mounted. List subfolders, not a root that holds a `.git`. The home, and folders that are or hold `~/.ssh`, `~/.aws`, `~/.config/gh` and other secrets, are refused. |
+| `toolchainEnv` | Env vars that point a version manager at its root, which must be one of the `toolchainPaths` or hold one, as `{ "ZIGUP_ROOT": "~/.local/share/zigup" }`. The root itself is not mounted. |
 | `requires`, `installHint` | The programs `sandwright doctor` looks for when the repo has this stack, and what it tells you to run when one is missing. |
 
 The machine file is the ceiling for what reaches the host. A project may only list `toolchainPaths` that the built-in stacks or the machine file already list, and `sandwright doctor` warns about the rest, which are left out. Caches and env are safe in a project file, as they only name folders in the box.

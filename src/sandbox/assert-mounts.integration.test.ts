@@ -21,6 +21,14 @@ describe('assertMounts', () => {
     expect(() => assertMounts({ paths: [tempDir], home: '/nowhere' })).toThrow(/\.git/);
   });
 
+  it('says why a folder holding a .git is refused', async ({ tempDir }) => {
+    await mkdir(join(tempDir, '.git'));
+
+    expect(() => assertMounts({ paths: [tempDir], home: '/nowhere' })).toThrow(
+      `Refusing to mount ${tempDir} holds a .git, so it would expose a repo's control files`,
+    );
+  });
+
   it('sees through a symlink to the home', async ({ tempDir }) => {
     const home = join(tempDir, 'home');
     await mkdir(home);

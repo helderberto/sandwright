@@ -107,9 +107,9 @@ const parseStack = ({ file, path, value }: Field): Stack => {
       path: `${path}.toolchainEnv`,
       value: value.toolchainEnv,
       check: ({ name, value: folder }) => {
-        if (!toolchainPaths.includes(folder)) {
+        if (!toolchainPaths.some((entry) => entry === folder || entry.startsWith(`${folder}/`))) {
           throw new Error(
-            `${file}: ${path}.toolchainEnv.${name} must be one of the toolchainPaths`,
+            `${file}: ${path}.toolchainEnv.${name} must be a toolchain path or hold one`,
           );
         }
       },

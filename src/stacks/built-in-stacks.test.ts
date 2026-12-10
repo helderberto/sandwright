@@ -17,9 +17,11 @@ describe('BUILT_IN_STACKS', () => {
       expect(stack.toolchainPaths.map(toolchainPathRefusal)).toSatisfy((all: unknown[]) =>
         all.every((refusal) => refusal === null),
       );
-      expect(Object.values(stack.toolchainEnv).every((p) => stack.toolchainPaths.includes(p))).toBe(
-        true,
-      );
+      expect(
+        Object.values(stack.toolchainEnv).every((root) =>
+          stack.toolchainPaths.some((path) => path === root || path.startsWith(`${root}/`)),
+        ),
+      ).toBe(true);
     },
   );
 
@@ -34,5 +36,32 @@ describe('BUILT_IN_STACKS', () => {
     expect(
       BUILT_IN_STACKS.every(({ markers, installHint }) => markers.length > 0 && installHint !== ''),
     ).toBe(true);
+  });
+
+  it('lists no root folder of a version manager that is installed as a git clone', () => {
+    const clones = [
+      '.nvm',
+      '.pyenv',
+      '.rbenv',
+      '.asdf',
+      '.nodenv',
+      '.goenv',
+      '.jenv',
+      '.plenv',
+      '.tfenv',
+    ];
+    const roots = clones.flatMap((clone) => [`~/${clone}`, `~/${clone}/`]);
+
+    expect(BUILT_IN_STACKS.flatMap(({ toolchainPaths }) => toolchainPaths)).not.toEqual(
+      expect.arrayContaining([expect.toBeOneOf(roots)]),
+    );
+  });
+
+  it('lists the subfolders of pyenv, rbenv and nvm, never their root', () => {
+    const paths = BUILT_IN_STACKS.flatMap(({ toolchainPaths }) => toolchainPaths);
+
+    expect(paths).toEqual(
+      expect.arrayContaining(['~/.nvm/versions', '~/.pyenv/shims', '~/.rbenv/shims']),
+    );
   });
 });
