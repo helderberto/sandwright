@@ -10,8 +10,9 @@ export const scopeUnit = ({ boxId, runId }: { boxId: string; runId: string }): s
 // systemd drops a scope whose cgroup emptied before it saw the OOM event, with Result=success. So a
 // wrapper in the scope reads the cgroup's own kernel count while it still exists, and leaves a marker.
 // After an OOM kill systemd stops the scope with SIGTERM: the TERM trap keeps the wrapper alive to read it.
+// Once the command ends, TERM is ignored, so sed and grep inherit that and finish reading under load.
 export const OOM_WATCH_SCRIPT =
-  'trap : TERM; marker=$1; shift; "$@"; code=$?; ' +
+  'trap : TERM; marker=$1; shift; "$@"; code=$?; trap "" TERM; ' +
   'events=/sys/fs/cgroup$(sed -n "s/^0:://p" /proc/self/cgroup)/memory.events; ' +
   'if grep -q "^oom_kill [1-9]" "$events" 2>/dev/null; then : > "$marker"; fi; exit $code';
 
