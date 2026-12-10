@@ -168,7 +168,7 @@ Skills are optional. To give the agents yours, point `skillsDir` in `~/.config/s
 { "skillsDir": "~/path/to/agent-skills" }
 ```
 
-Each run mounts it read-only and loads it with `--plugin-dir`. If the folder is missing, the run stops before it starts and names it, and `sandwright doctor` checks it too. Without `skillsDir`, the agents run with Claude Code's built-in tools only.
+Each sandwright process copies it, without `.git`, into its own staging folder and mounts that copy read-only, loading it with `--plugin-dir`. A git clone works. Changes to the folder show from the next `sandwright run`. If the folder is missing, the run stops before it starts and names it, and `sandwright doctor` checks it too. Without `skillsDir`, the agents run with Claude Code's built-in tools only.
 
 ## Choose the agent
 

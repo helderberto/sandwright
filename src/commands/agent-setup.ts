@@ -2,7 +2,15 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { expandHome, PROJECT_ENV_FILE, readEnvFile, type MachineConfig } from '#/config';
 import { withDoctorHint } from '#/doctor';
-import { prepareHost, presentLoginFiles, sandboxPath, versionManagerAccess } from '#/host-setup';
+import {
+  makeStageRoot,
+  prepareHost,
+  presentLoginFiles,
+  pruneStageRoots,
+  sandboxPath,
+  stageSkills,
+  versionManagerAccess,
+} from '#/host-setup';
 import { pausePath } from '#/pause';
 import type { RunPlan } from '#/shared';
 import { agentNamed, type Agent } from '#/agents';
@@ -57,17 +65,23 @@ export const prepareAgents = async ({
     }),
   );
   const secrets = Object.fromEntries(secretsOf.flatMap((env) => Object.entries(env)));
+  const skillsSource =
+    machine.skillsDir === undefined
+      ? null
+      : expandHome({ path: machine.skillsDir, home: MACHINE_PATHS.home });
+  checkSkillsDir(skillsSource);
+  await pruneStageRoots({ base: MACHINE_PATHS.stageDir });
+  const { root } = makeStageRoot(MACHINE_PATHS.stageDir);
   const paths = {
-    skillsDir:
-      machine.skillsDir === undefined
-        ? null
-        : expandHome({ path: machine.skillsDir, home: MACHINE_PATHS.home }),
+    skillsDir: skillsSource === null ? null : join(root, 'skills'),
     home: MACHINE_PATHS.home,
-    claudeHome: MACHINE_PATHS.claudeHome,
+    claudeHome: join(root, 'claude-home'),
     logsDir: MACHINE_PATHS.logsDir,
     toolchain: versionManagerAccess({ env: process.env, home: MACHINE_PATHS.home }),
   };
-  checkSkillsDir(paths.skillsDir);
+  if (skillsSource !== null && paths.skillsDir !== null) {
+    await stageSkills({ source: skillsSource, target: paths.skillsDir });
+  }
   await prepareHost({
     home: MACHINE_PATHS.home,
     repo: plan.repo,
