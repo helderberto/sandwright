@@ -37,7 +37,6 @@ const inputs = (): Record<string, string> => {
 const routeOf = (path: string): string => path.replace(/index\.html$/, '').split('?')[0] ?? '/';
 
 const HEAD_TAGS = [
-  '<link rel="stylesheet" href="/fonts.css">',
   '<link rel="stylesheet" href="/src/styles/index.css">',
   '<script type="module" src="/src/client/main.ts"></script>',
 ].join('\n');

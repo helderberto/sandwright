@@ -1,5 +1,14 @@
 import { THEME_SCRIPT } from '@/theme/theme-script';
 
+// Fonts the first screen uses: loaded with the page, so none swaps in late and relayouts it.
+const PRELOADED_FONTS = [
+  'instrument-sans-400',
+  'instrument-sans-500',
+  'fraunces-600',
+  'jetbrains-mono-400',
+  'jetbrains-mono-500',
+] as const;
+
 export interface HeadInput {
   readonly site: string;
   readonly path: string;
@@ -50,8 +59,10 @@ export const pageHead = ({
     '<link rel="icon" href="/brand/favicon.ico" sizes="48x48">',
     '<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">',
     `<script>${THEME_SCRIPT}</script>`,
-    '<link rel="preload" href="/fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>',
-    '<link rel="preload" href="/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>',
+    ...PRELOADED_FONTS.map(
+      (font) =>
+        `<link rel="preload" href="/fonts/${font}.woff2" as="font" type="font/woff2" crossorigin>`,
+    ),
     ...jsonLd.map((data) => `<script type="application/ld+json">${safeJson(data)}</script>`),
   ].join('\n');
 };

@@ -1,3 +1,13 @@
+.sec {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 56rem;
+}
+
+.site-footer {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 9rem;
+}
+
 .w-muted {
   fill: var(--muted);
 }

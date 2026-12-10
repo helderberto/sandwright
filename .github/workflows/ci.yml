@@ -100,6 +100,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm site:build
       - run: pnpm site:lighthouse
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse
+          path: site/.lighthouseci
+          include-hidden-files: true
 
   # The suite doesn't depend on the platform, so every pull request runs it once, on Linux,
   # docs-only ones too: tests read the README and docs, and a docs change can break them.
