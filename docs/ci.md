@@ -26,7 +26,7 @@ The `escape` job runs `pnpm test:escape` on `ubuntu-latest` and `macos-15`. That
 
 Every macOS job runs on `macos-15`, not `macos-latest`. The label moves to a new image without notice, and the escape tests depend on what the image ships: `DEVELOPER_DIR` for the Xcode tools, and no `timeout` command before macOS 27, which the dial helper replaces with a Perl alarm. Move the pin on purpose, after the escape tests pass on the new image.
 
-A job can still fail with "The job was not acquired by Runner of type hosted even after multiple attempts": no runner came. `ci-retry.yml` runs when `CI` completes with a failure. It lists the run's failed jobs, reads each one's annotations, and runs `gh run rerun --failed` when one carries that message and the run is on its first attempt. A second failure stays failed, and a test failure never retries. The decision lives in `scripts/ci/should-retry.ts`, with a unit test. The workflow runs only from the default branch, so a change to it takes effect after the merge.
+A job can still fail with "The job was not acquired by Runner of type hosted even after multiple attempts": no runner came. `ci-retry.yml` runs when `CI` or `Release` completes with a failure, since a release runs CI as part of its job. It lists the run's failed or cancelled jobs, reads each one's annotations, and runs `gh run rerun --failed` when one carries that message and the run is on its first attempt. A second failure stays failed, and a test failure never retries. The decision lives in `scripts/ci/should-retry.ts`, with a unit test. The workflow runs only from the default branch, so a change to it takes effect after the merge.
 
 ## Releases on a push to main
 
