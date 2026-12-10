@@ -103,4 +103,56 @@ describe('detectStack', () => {
       }).checks,
     ).toEqual([]);
   });
+
+  describe('Makefile targets', () => {
+    const makefile = [
+      '.PHONY: lint test',
+      'BIN := x',
+      '%.o: %.c',
+      '\tcc $<',
+      'test:',
+      '\tgo test ./...',
+      'lint: deps',
+      '\tgolangci-lint run',
+      'build:',
+      '',
+    ].join('\n');
+
+    it('proposes make targets in typecheck, lint, test order, ahead of the Go defaults', () => {
+      expect(
+        detectStack({ files: ['go.mod', 'Makefile'], contents: { Makefile: makefile } }).checks,
+      ).toEqual(['make lint', 'make test']);
+    });
+
+    it('beats the npm scripts too', () => {
+      expect(
+        detectStack({
+          files: ['package.json', 'Makefile'],
+          contents: {
+            'package.json': pkg({ test: 'vitest' }),
+            Makefile: 'typecheck:\n\ttsc\ntest:\n\tvitest\n',
+          },
+        }).checks,
+      ).toEqual(['make typecheck', 'make test']);
+    });
+
+    it('uses check only when no other target is there', () => {
+      expect(
+        detectStack({ files: ['Makefile'], contents: { Makefile: 'check:\n\ttrue\n' } }).checks,
+      ).toEqual(['make check']);
+      expect(
+        detectStack({
+          files: ['Makefile'],
+          contents: { Makefile: 'check:\n\ttrue\ntest:\n\ttrue\n' },
+        }).checks,
+      ).toEqual(['make test']);
+    });
+
+    it('falls back to the stack defaults when no target matches', () => {
+      expect(
+        detectStack({ files: ['go.mod', 'Makefile'], contents: { Makefile: 'build:\n\ttrue\n' } })
+          .checks,
+      ).toEqual(['go vet ./...', 'go test ./...']);
+    });
+  });
 });

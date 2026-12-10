@@ -61,7 +61,7 @@ sandwright init
 
 `init` is one guided setup, and safe to run again. It detects your stack, then walks through these steps:
 
-1. Writes `.sandwright/config.json`. It reads the lockfile for the package manager (Go from `go.mod`), lists `node_modules` for the root and each workspace package in `copyToWorktree`, copies `.env.example` to `.env` in `setup`, and sets `checks` from your `typecheck` and `test` scripts. It shows the additions as a diff first. On a repo that already has a config, it keeps every value and adds only what is missing.
+1. Writes `.sandwright/config.json`. It reads the lockfile for the package manager (Go from `go.mod`), lists `node_modules` for the root and each workspace package in `copyToWorktree`, copies `.env.example` to `.env` in `setup`, and sets `checks` from the `typecheck`, `lint` and `test` targets of a Makefile (`make <target>`), else from your `typecheck` and `test` scripts, else `go vet` and `go test` for Go. It shows the additions as a diff first. On a repo that already has a config, it keeps every value and adds only what is missing.
 2. Finds local service ports in `.env.example` URLs, such as `postgres://localhost:5432`, and in a compose file's `ports:`. It offers `sandbox.hostPorts` in the project config and the allowlist in `~/.config/sandwright/config.json`, each with its own yes or no.
 3. Offers to create the GitHub labels, as `sandwright labels` does.
 4. Offers `sandwright watch add` for this repo, and `sandwright service install` when no service is installed.

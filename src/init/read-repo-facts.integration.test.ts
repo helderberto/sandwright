@@ -11,6 +11,7 @@ describe('readRepoFacts', () => {
     await mkdir(join(repo, 'node_modules', 'x'), { recursive: true });
     await writeFile(join(repo, 'package.json'), '{"name":"a"}');
     await writeFile(join(repo, '.env.example'), 'A=1\n');
+    await writeFile(join(repo, 'Makefile'), 'test:\n');
     await writeFile(join(repo, 'apps', 'web', 'package.json'), '{}');
     await writeFile(join(repo, 'node_modules', 'x', 'package.json'), '{}');
 
@@ -18,9 +19,14 @@ describe('readRepoFacts', () => {
 
     expect(facts.files.toSorted()).toEqual([
       '.env.example',
+      'Makefile',
       'apps/web/package.json',
       'package.json',
     ]);
-    expect(facts.contents).toEqual({ 'package.json': '{"name":"a"}', '.env.example': 'A=1\n' });
+    expect(facts.contents).toEqual({
+      'package.json': '{"name":"a"}',
+      Makefile: 'test:\n',
+      '.env.example': 'A=1\n',
+    });
   });
 });

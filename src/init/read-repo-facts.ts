@@ -6,6 +6,7 @@ const SKIPPED = new Set(['node_modules', '.git', 'dist', 'build', '.next', 'vend
 const MAX_DEPTH = 4;
 const PARSED = [
   'package.json',
+  'Makefile',
   'pnpm-workspace.yaml',
   '.env.example',
   'compose.yaml',

@@ -80,6 +80,21 @@ const nodeProposal = (facts: RepoFacts) => {
   };
 };
 
+const MAKE_TARGETS = ['typecheck', 'lint', 'test'] as const;
+
+const makeTargets = (makefile: string) =>
+  makefile.split('\n').flatMap((line) => {
+    const match = /^([A-Za-z0-9_-][A-Za-z0-9_.-]*)\s*:(?![:=])/.exec(line);
+    return match?.[1] === undefined ? [] : [match[1]];
+  });
+
+const makeChecks = (makefile: string | undefined) => {
+  const targets = makeTargets(makefile ?? '');
+  const wanted = MAKE_TARGETS.filter((name) => targets.includes(name));
+  const found = wanted.length === 0 && targets.includes('check') ? ['check'] : wanted;
+  return found.map((name) => `make ${name}`);
+};
+
 // The config this repo's files suggest: what to copy, set up and check.
 export const detectStack = (facts: RepoFacts): Proposal => {
   const stack = facts.files.includes('package.json')
@@ -87,8 +102,10 @@ export const detectStack = (facts: RepoFacts): Proposal => {
     : facts.files.includes('go.mod')
       ? { copyToWorktree: [], checks: GO_CHECKS }
       : { copyToWorktree: [], checks: [] };
+  const make = makeChecks(facts.contents.Makefile);
   return {
     setup: facts.files.includes(ENV_EXAMPLE) ? [`cp ${ENV_EXAMPLE} .env`] : [],
     ...stack,
+    checks: make.length === 0 ? stack.checks : make,
   };
 };
