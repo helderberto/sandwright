@@ -5,6 +5,7 @@ import type { PlannedShot } from './shot-plan.ts';
 
 // Text that shows once the runs, and the drawer's log, have loaded.
 const LOADED = 'Cart totals round per line';
+const PHONE_LOADED = 'Product images miss alt text';
 const LOG_LOADED = 'Iteration 2/10';
 
 const capture = async ({ page, file, shot }: { page: Page; file: string; shot: PlannedShot }) => {
@@ -14,7 +15,7 @@ const capture = async ({ page, file, shot }: { page: Page; file: string; shot: P
     NOTIFY_PROMPT_KEY,
   );
   await page.goto(shot.path);
-  await page.getByText(LOADED).first().waitFor();
+  await page.getByText(LOADED).or(page.getByText(PHONE_LOADED)).first().waitFor();
   if (shot.path.includes('run=')) {
     await page.getByText(LOG_LOADED).first().waitFor();
   }

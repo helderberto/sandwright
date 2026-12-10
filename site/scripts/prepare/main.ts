@@ -26,11 +26,26 @@ const BRAND_FILES = [
 const FONT_FILES = [
   ['@fontsource/fraunces/files/fraunces-latin-400-normal.woff2', 'fraunces-400.woff2'],
   ['@fontsource/fraunces/files/fraunces-latin-600-normal.woff2', 'fraunces-600.woff2'],
-  ['@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff2', 'instrument-sans-400.woff2'],
-  ['@fontsource/instrument-sans/files/instrument-sans-latin-500-normal.woff2', 'instrument-sans-500.woff2'],
-  ['@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff2', 'instrument-sans-600.woff2'],
-  ['@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2', 'jetbrains-mono-400.woff2'],
-  ['@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2', 'jetbrains-mono-500.woff2'],
+  [
+    '@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff2',
+    'instrument-sans-400.woff2',
+  ],
+  [
+    '@fontsource/instrument-sans/files/instrument-sans-latin-500-normal.woff2',
+    'instrument-sans-500.woff2',
+  ],
+  [
+    '@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff2',
+    'instrument-sans-600.woff2',
+  ],
+  [
+    '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2',
+    'jetbrains-mono-400.woff2',
+  ],
+  [
+    '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2',
+    'jetbrains-mono-500.woff2',
+  ],
 ] as const;
 
 // The domain is the owner's to pick: set SITE_URL at build time to the real one.

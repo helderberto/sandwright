@@ -21,7 +21,7 @@ body {
   margin: 0;
   background: var(--cream);
   color: var(--ink);
-  font: 500 17px/1.65 'Instrument Sans', system-ui, sans-serif;
+  font: 500 17px/1.65 'Instrument Sans', 'Instrument Sans Fallback', system-ui, sans-serif;
 }
 
 a {
@@ -188,7 +188,7 @@ summary:focus-visible {
 }
 
 .prose code {
-  font: 400 0.88em 'JetBrains Mono', ui-monospace, monospace;
+  font: 400 0.88em 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, monospace;
   background: rgb(10 10 10 / 0.06);
   padding: 2px 5px;
   border-radius: 4px;
@@ -202,7 +202,7 @@ summary:focus-visible {
   color: var(--cream);
   border-radius: 8px;
   overflow-x: auto;
-  font: 400 14px/1.6 'JetBrains Mono', ui-monospace, monospace;
+  font: 400 14px/1.6 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, monospace;
 }
 
 .prose pre code {
@@ -217,7 +217,7 @@ summary:focus-visible {
   color: var(--ink);
   border: 1px solid var(--line);
   text-align: center;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Instrument Sans', 'Instrument Sans Fallback', system-ui, sans-serif;
 }
 
 .prose blockquote {

@@ -48,8 +48,8 @@ export const LimitsLine = ({
               <button
                 key={id}
                 type="button"
-                aria-label={`Open run ${id}`}
-                className="rounded-sm font-mono text-[0.75rem] text-primary hover:underline"
+                aria-label={`Open run ${shortRunId(id)}`}
+                className="inline-flex min-h-6 items-center rounded-sm font-mono text-[0.75rem] text-primary hover:underline"
                 onClick={() => {
                   onOpen(id);
                 }}

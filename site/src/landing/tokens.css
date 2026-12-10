@@ -20,9 +20,11 @@
   --p-inv-accent-ink: #0f0e0b;
   --p-inv-action: #e8c872;
   --p-inv-action-ink: #0f0e0b;
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-text: 'Instrument Sans', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-display: 'Fraunces', 'Fraunces Fallback', Georgia, serif;
+  --font-text: 'Instrument Sans', 'Instrument Sans Fallback', system-ui, sans-serif;
+  --font-mono:
+    'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, 'SFMono-Regular', Menlo, Consolas,
+    monospace;
   --display-weight: 600;
   --display-tracking: -0.025em;
   --display-tracking-xl: -0.035em;
