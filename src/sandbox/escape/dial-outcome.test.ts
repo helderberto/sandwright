@@ -17,10 +17,15 @@ describe('classifyDial', () => {
 
   it.each([
     'rc=124\n',
+    'Alarm clock\nrc=142\n',
     'bash: connect: Connection timed out\nrc=1\n',
     'curl: (28) Connection timeout\nrc=28\n',
   ])('calls a timeout timed-out, never blocked: %j', (output) => {
     expect(classifyDial(output)).toBe('timed-out');
+  });
+
+  it('does not take a missing timeout command for a timeout', () => {
+    expect(classifyDial('bash: timeout: command not found\nrc=127\n')).toBe('unknown');
   });
 
   it('calls anything else unknown, so it never passes as blocked', () => {
