@@ -1,11 +1,11 @@
 import { networkInterfaces } from 'node:os';
+import { dialCommand } from './dial.ts';
 import { classifyDial } from './dial-outcome.ts';
 import { it, tryExec } from './harness.ts';
 import { listenOnTcp } from './listener.ts';
 
 // A timeout would also leave the listener unreached, so the test asserts the refusal itself.
-const dial = ({ host, port }: { host: string; port: number }) =>
-  `timeout 8 bash -c 'exec 3<>/dev/tcp/${host}/${port}' 2>&1; echo rc=$?`;
+const dial = (target: { host: string; port: number }) => `${dialCommand(target)} 2>&1; echo rc=$?`;
 
 const lanAddress = Object.values(networkInterfaces())
   .flatMap((addresses) => addresses ?? [])

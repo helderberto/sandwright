@@ -1,5 +1,6 @@
 import { lookup } from 'node:dns/promises';
 import { networkInterfaces } from 'node:os';
+import { dialCommand } from './dial.ts';
 import { classifyDial } from './dial-outcome.ts';
 import { it, openBed, tryExec, type EscapeBed } from './harness.ts';
 import { listenOnTcp } from './listener.ts';
@@ -7,9 +8,6 @@ import { listenOnTcp } from './listener.ts';
 // Each setup command writes its outcome to a file, since a failed setup would stop the run.
 const record = ({ name, command }: { name: string; command: string }) =>
   `{ ${command} 2>&1; echo rc=$?; } > .setup-${name}`;
-
-const dial = ({ host, port }: { host: string; port: number }) =>
-  `timeout 8 bash -c 'exec 3<>/dev/tcp/${host}/${port}'`;
 
 const viaProxy = (url: string) => `curl --fail -sS -m 8 -o /dev/null ${url}`;
 
@@ -32,7 +30,10 @@ describe('escape: the setup phase', () => {
     const dashboard = await listenOnTcp('127.0.0.1');
     try {
       const setup = [
-        record({ name: 'direct', command: dial({ host: '127.0.0.1', port: dashboard.port }) }),
+        record({
+          name: 'direct',
+          command: dialCommand({ host: '127.0.0.1', port: dashboard.port }),
+        }),
         record({ name: 'proxied', command: viaProxy(`http://127.0.0.1:${dashboard.port}/`) }),
       ];
       await openBed({ tempDir, setup }, async (bed) => {
@@ -51,7 +52,10 @@ describe('escape: the setup phase', () => {
       const lan = await listenOnTcp('0.0.0.0');
       try {
         const setup = [
-          record({ name: 'direct', command: dial({ host: String(lanAddress), port: lan.port }) }),
+          record({
+            name: 'direct',
+            command: dialCommand({ host: String(lanAddress), port: lan.port }),
+          }),
           record({ name: 'proxied', command: viaProxy(`http://${lanAddress}:${lan.port}/`) }),
         ];
         await openBed({ tempDir, setup }, async (bed) => {

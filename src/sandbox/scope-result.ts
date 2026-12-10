@@ -1,16 +1,15 @@
 import type { RunResult } from './types.ts';
 
-// The scope's Result is "oom-kill" when the kernel's OOM killer hit the cgroup.
 export const withReason = ({
   result,
-  scope,
+  oomKilled,
   memoryMb,
 }: {
   result: RunResult;
-  scope: string;
+  oomKilled: boolean;
   memoryMb: number | undefined;
 }): RunResult =>
-  scope === 'oom-kill'
+  oomKilled
     ? {
         ...result,
         reason: 'memory',

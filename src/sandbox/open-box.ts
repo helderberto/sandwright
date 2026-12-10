@@ -54,6 +54,7 @@ export const openBox = async ({
       });
       const launch = await launchOf({
         boxId: id,
+        dir: dirs.root,
         limits: spec.limits,
         bin: bwrapPath(),
         args,

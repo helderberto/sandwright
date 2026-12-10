@@ -7,6 +7,13 @@ export const hasLimits = (limits: Limits): boolean =>
 export const scopeUnit = ({ boxId, runId }: { boxId: string; runId: string }): string =>
   `sandwright-${boxId}-${runId}`;
 
+// systemd drops a scope whose cgroup emptied before it saw the OOM event, with Result=success. So a
+// wrapper in the scope reads the cgroup's own kernel count while it still exists, and leaves a marker.
+export const OOM_WATCH_SCRIPT =
+  'marker=$1; shift; "$@"; code=$?; ' +
+  'events=/sys/fs/cgroup$(sed -n "s/^0:://p" /proc/self/cgroup)/memory.events; ' +
+  'if grep -q "^oom_kill [1-9]" "$events" 2>/dev/null; then : > "$marker"; fi; exit $code';
+
 // The arguments of `systemd-run` around a launcher. The user bus vars stop at env, so the jail never sees them.
 // Swap is off, so a run can't dodge MemoryMax by paging.
 export const scopeCommand = ({
@@ -14,11 +21,13 @@ export const scopeCommand = ({
   limits,
   bin,
   args,
+  oomMarker,
 }: {
   unit: string;
   limits: Limits;
   bin: string;
   args: readonly string[];
+  oomMarker: string;
 }): readonly string[] => [
   '--user',
   '--scope',
@@ -34,6 +43,11 @@ export const scopeCommand = ({
   'XDG_RUNTIME_DIR',
   '-u',
   'DBUS_SESSION_BUS_ADDRESS',
+  '/bin/sh',
+  '-c',
+  OOM_WATCH_SCRIPT,
+  'sandwright-scope',
+  oomMarker,
   bin,
   ...args,
 ];

@@ -12,7 +12,7 @@ const launchWith = async ({ managerRuns }: { managerRuns: boolean }) => {
   }));
   const { launchOf } = await import('./linux-scope.ts');
   return (limits: Parameters<typeof launchOf>[0]['limits']) =>
-    launchOf({ boxId: 'b1', limits, bin: 'bwrap', args: ['--x'], env: {} });
+    launchOf({ boxId: 'b1', dir: '/box', limits, bin: 'bwrap', args: ['--x'], env: {} });
 };
 
 describe('launchOf without the user systemd manager', () => {
@@ -35,7 +35,7 @@ describe('launchOf without the user systemd manager', () => {
   it('runs unlimited when no limit is set', async () => {
     const launch = await launchWith({ managerRuns: false });
 
-    expect(await launch({})).toMatchObject({ bin: 'bwrap', unit: null });
+    expect(await launch({})).toMatchObject({ bin: 'bwrap', unit: null, oomMarker: null });
   });
 
   it('scopes the run when the manager is there', async () => {
@@ -44,5 +44,6 @@ describe('launchOf without the user systemd manager', () => {
     const result = await launch(LIMITED);
 
     expect(result.unit).toMatch(/^sandwright-b1-/);
+    expect(result.oomMarker).toMatch(/^\/box\/oom-/);
   });
 });
