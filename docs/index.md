@@ -1,6 +1,6 @@
 # sandwright docs
 
-New here? Install sandwright and run your first task with the [Quick start](../README.md#quick-start). Then read the guides in order: each page ends with a link to the next.
+New here? Install sandwright and run your first task with [Getting started](./getting-started.md). Then read the guides in order: each page ends with a link to the next.
 
 ## Guides
 

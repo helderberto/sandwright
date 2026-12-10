@@ -16,7 +16,7 @@ Layer the gates. Your `checks` catch most failures inside the run, where the age
 
 The prompts are replaced by walls: each agent runs in a sandbox that can only write its own worktree and can't see your home folder, SSH keys, other repos or shell variables. [ADR 0002](./adr/0002-skip-permission-prompts-inside-sandbox.md) explains the decision.
 
-The walls aren't complete. Most importantly, the network is open, so an agent could send code out. Read [Know the limits](./sandbox-and-safety.md#know-the-limits) before running it on a repo, and only label issues `agent-ready` after you've read them.
+The walls aren't complete. Most importantly, the agent can still reach the hosts on its allowlist, so it could send code to one of them. Read [Know the limits](./sandbox-and-safety.md#know-the-limits) before running it on a repo, and only label issues `agent-ready` after you've read them.
 
 ## What does it cost?
 
@@ -26,7 +26,7 @@ You control how much work a batch does with `--budget` (time for the whole batch
 
 ## Can I use it with another coding agent, such as Codex?
 
-Not yet. Claude Code is the only agent today, but sandwright is built to add others behind an adapter, as [ADR 0007](./adr/0007-vendor-neutral-agents.md) describes. Codex and other MCP clients can already *read* your runs through [`sandwright mcp`](./mcp.md).
+Yes: Claude Code and Codex, picked with `--agent` ([Choose the agent](./configuration.md#choose-the-agent)). Others go behind an adapter, as [ADR 0007](./adr/0007-vendor-neutral-agents.md) describes. MCP clients can also *read* your runs through [`sandwright mcp`](./mcp.md).
 
 ## What happens when my Claude plan hits its usage limit?
 
@@ -54,7 +54,7 @@ Its branch and commits stay. In the dashboard, or with `sandwright runs`, you'll
 
 ## Does my code leave my machine?
 
-The agent sends what it reads to Anthropic's API, as Claude Code always does. Issue runs push their branch to your GitHub remote. The dashboard and `sandwright mcp` run on your machine, and the dashboard listens only on `localhost` unless you pass `--lan`.
+The agent sends what it reads to its own API: Anthropic's for Claude Code, OpenAI's for Codex. Issue runs push their branch to your GitHub remote. The dashboard and `sandwright mcp` run on your machine, and the dashboard listens only on `localhost` unless you pass `--lan`.
 
 ## Can it work on private repos?
 
