@@ -16,12 +16,15 @@ const networkRuleOf = (proxyPort: number | null): NetworkRule => {
 };
 
 // Full Xcode keeps the frameworks its tools load in `<X>.app/Contents/SharedFrameworks`.
+// Full Xcode's tools refuse to run until they read the accepted license here.
+const XCODE_LICENSE_RECORD = '/Library/Preferences/com.apple.dt.Xcode.plist';
+
 const developerReads = (developerDir: string | null): readonly string[] => {
   if (developerDir === null) {
     return [];
   }
   return developerDir.endsWith('.app/Contents/Developer')
-    ? [developerDir, dirname(developerDir)]
+    ? [developerDir, dirname(developerDir), XCODE_LICENSE_RECORD]
     : [developerDir];
 };
 

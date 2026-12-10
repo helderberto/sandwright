@@ -49,7 +49,7 @@ describe('profileSpecOf', () => {
     ).toEqual(['/opt/tools', '/private/var/b/bin', '/Library/Developer/CommandLineTools']);
   });
 
-  it('reads the whole app bundle of a full Xcode, whose tools load frameworks beside Developer', () => {
+  it('reads the app bundle and license record of a full Xcode, which its tools check before running', () => {
     expect(
       profileSpecOf({
         run,
@@ -63,6 +63,7 @@ describe('profileSpecOf', () => {
       '/private/var/b/bin',
       '/Applications/Xcode.app/Contents/Developer',
       '/Applications/Xcode.app/Contents',
+      '/Library/Preferences/com.apple.dt.Xcode.plist',
     ]);
   });
 
