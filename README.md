@@ -5,9 +5,20 @@
   </picture>
 </h1>
 
-**The loop that works through your tasks inside a sandbox, without asking for permission.**
+<p align="center">
+  <strong>Run coding agents on your issues, in parallel sandboxes, without permission prompts.</strong><br>
+  You label the work. The agents build it, prove it with your tests, and merge it.
+</p>
 
-sandwright runs coding agents on your tasks, several at a time, each in its own sandbox, worktree and branch. Claude Code is the agent today. It never stops to ask for permission. Each run checks its own work with your tests, and lands what passes. It stops when every task is done, or when the budget you set runs out. You come back to merged work, and to the few runs that need you.
+<p align="center">
+  <a href="./docs/getting-started.md">Getting started</a> ·
+  <a href="./docs/concepts.md">Concepts</a> ·
+  <a href="./docs/sandbox-and-safety.md">Sandbox and safety</a> ·
+  <a href="./docs/server.md">Run it on a server</a> ·
+  <a href="./docs/index.md">All docs</a>
+</p>
+
+sandwright runs Claude Code or Codex on your tasks, several at a time, each in its own sandbox, worktree and branch. It never stops to ask for permission. Each run checks its own work with your tests and lands what passes. You come back to merged work, and to the few runs that need you.
 
 ```bash
 sandwright run --issues --parallel 3 --budget 2h
@@ -50,9 +61,11 @@ The goal is a loop where you set the direction and review the results, and the a
 
 ## What you get
 
-- **Sandboxed, parallel runs.** Each task gets its own sandbox (Seatbelt on macOS, Bubblewrap on Linux), git worktree and branch.
+- **Sandboxed, parallel runs.** Each task gets its own sandbox (Seatbelt on macOS, Bubblewrap on Linux), git worktree and branch. The network is locked to an allowlist once setup is done, and you can cap CPU and memory per run.
+- **A factory that keeps going.** `sandwright watch` picks up issues as you label them, across all your projects, and `sandwright service install` keeps it running.
 - **Tasks from where they already live.** [Markdown briefs, or GitHub issues](./docs/tasks.md) labelled `agent-ready`.
 - **Checks as feedback, and merging.** Your `typecheck` and `test` scripts run in the sandbox when the agent says it's done, and a failure goes back to it. What passes [lands on its own](./docs/check-and-merge.md): issue pull requests merge and close their issue, brief branches merge into your branch.
+- **A second agent reviews each run.** A reviewer reads every run that passes its checks before it merges, and can be the other agent: Codex reviewing Claude Code, or the other way round.
 - **Limits you set.** A time budget for the batch, a cap on iterations per task, and how many run at once.
 - **A live [dashboard](./docs/dashboard.md).** Every run's status, branch, commits and log, with notifications when one needs you, and a link for your phone.
 - **Control over each run.** [`stop`, `retry`, `continue` and `discard`](./docs/commands-and-runs.md#manage-runs) one run without touching the others.
@@ -66,106 +79,28 @@ The goal is a loop where you set the direction and review the results, and the a
 
 ## Who it's for
 
-sandwright fits well-defined work with a clear "done": features with tests, bugs with a reproduction, chores, a backlog of small issues. It's for repos where an agent with an [open network](./docs/sandbox-and-safety.md#know-the-limits) is an acceptable risk.
+sandwright fits well-defined work with a clear "done": features with tests, bugs with a reproduction, chores, a backlog of small issues. It's for repos where an agent that can reach an [allowlist of hosts](./docs/sandbox-and-safety.md#know-the-limits) is an acceptable risk.
 
 It isn't a pair-programming tool. If you want to watch an agent and reply to it as it works, run it in your terminal, or use a session manager such as Claude Squad. sandwright is for the work you hand off and come back to.
 
 ## Quick start
 
-You need Node 24.14 or later, [Claude Code](https://docs.claude.com/en/docs/claude-code), and a [sandbox](./docs/configuration.md#choose-a-sandbox): macOS 14 or later has one built in.
-
-**1. Install**
-
-sandwright isn't published to npm. You install it from a clone:
+You need Node 24.14 or later and Claude Code or Codex. macOS 14+ has the sandbox built in; Linux needs Bubblewrap.
 
 ```bash
 git clone https://github.com/helderberto/sandwright.git
 cd sandwright && pnpm install --frozen-lockfile && pnpm dashboard:build && npm link
+
+sandwright doctor          # checks the sandbox, the agent's login and your setup
+cd ~/code/my-app
+sandwright init            # creates .sandwright/ with a config and an example brief
+sandwright labels          # creates agent-ready and the other labels on GitHub
+sandwright run --issues    # works through every issue labelled agent-ready
 ```
 
-Contributors use pnpm, which `corepack enable` provides. `npm link` installs the command, so you need no global pnpm setup. With a system-wide Node, `npm link` may need `sudo`. A version manager such as asdf or nvm avoids that.
+To keep it running: `sandwright watch add ~/code/my-app`, then `sandwright service install`.
 
-To update later, run `git pull && pnpm install --frozen-lockfile && pnpm dashboard:build` in the same folder.
-
-**2. Give the agents a login**
-
-Install [Claude Code](https://docs.claude.com/en/docs/claude-code) if you haven't, then make a token for the agents:
-
-```bash
-mkdir -p ~/.config/sandwright
-claude setup-token   # copy the token it prints
-echo 'CLAUDE_CODE_OAUTH_TOKEN=<token>' > ~/.config/sandwright/env
-chmod 600 ~/.config/sandwright/env
-```
-
-An API key works too: put `ANTHROPIC_API_KEY=<key>` in the same file instead. That's the only secret the agent needs. A project can keep its own in `.sandwright/.env`: see [Configuration](./docs/configuration.md).
-
-GitHub work stays with you: `--issues` pushes and opens pull requests with your own `gh` login, on your machine.
-
-**3. Check your setup**
-
-```bash
-sandwright doctor
-```
-
-It checks Node, the sandbox, Claude Code and its login, your config, and, inside a repo, the project. Each problem comes with a fix:
-
-```text
-✓ Sandbox: sandwright sandbox on bubblewrap 0.9.0
-✗ Agent login: no CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY in .sandwright/.env, ~/.config/sandwright/env, your shell environment
-    Fix: run claude setup-token, put CLAUDE_CODE_OAUTH_TOKEN=<token> in ~/.config/sandwright/env, then chmod 600 it
-! gh: not signed in: needed only for --issues
-    Fix: gh auth login
-```
-
-Run it again whenever a run fails before it starts. `--repo <path>` checks another repo, and `--json` prints the checks for scripts. It exits with 1 when a check fails; warnings alone don't. It never prints a token, only where it came from.
-
-On Linux, run sandwright as a regular user, not root: Claude Code refuses to skip permission prompts as root. Some systems stop Bubblewrap from creating a sandbox, for example when AppArmor restricts unprivileged user namespaces, as Ubuntu 24.04 can. If yours does, `sandwright doctor` says so.
-
-**4. Set up a project**
-
-```bash
-cd my-app
-sandwright init
-```
-
-This creates a `.sandwright/` folder to commit:
-
-```text
-.sandwright/
-├── config.json     # how a run gets the project ready
-└── briefs/
-    └── example.md  # one Markdown brief per task
-```
-
-Read `example.md` before your first run, because `sandwright run` runs every brief in the folder. It asks the agent to add a short Development section to your README if it's missing: a cheap way to watch one run through. Then replace it with your own tasks.
-
-A run's worktree holds only what git tracks: no `node_modules`, no `.env`. Tell sandwright how to get them in `.sandwright/config.json`:
-
-```json
-{ "setup": ["cp .env.example .env"], "copyToWorktree": ["node_modules"] }
-```
-
-[Set up a project](./docs/project-setup.md) has recipes for pnpm, `.env` files and local services. Coming from Sandcastle? [Moving from Sandcastle](./docs/with-sandcastle.md) maps your `.sandcastle/main.ts` to this file.
-
-**5. Run**
-
-```bash
-sandwright run            # every brief in .sandwright/briefs/
-sandwright run --issues   # every ready GitHub issue
-```
-
-The summary tells you where to look:
-
-```text
-done        dark-mode.md  sandwright/dark-mode-20261203-2210  3 commits
-incomplete  search.md     sandwright/search-20261203-2210     1 commit
-failed      fix-login.md  sandwright/fix-login-20261203-2210  budget exceeded
-```
-
-`--issues` reads the ready issues once, then works until each has had its run, the `--budget` runs out, or you press Ctrl-C. See [How a batch works through your issues](./docs/tasks.md#how-a-batch-works-through-your-issues).
-
-Each run starts clean: a new Claude Code process with an empty context window, in its own git worktree, so parallel runs never share memory or files. What finishes, and passes its checks, is [merged](./docs/check-and-merge.md), unless you pass `--no-merge`. Next, [give it your own tasks](./docs/tasks.md).
+[Getting started](./docs/getting-started.md) walks through each step: the agent's login, a project's setup, and the factory.
 
 ## How a run works
 
@@ -184,7 +119,7 @@ Each pass starts with a fresh context window and the task. [Concepts](./docs/con
 
 ## Learn more
 
-Read these in order the first time:
+Read these in order the first time, after [Getting started](./docs/getting-started.md):
 
 1. [Concepts](./docs/concepts.md): the words sandwright uses, and a run from start to finish.
 2. [Give it tasks](./docs/tasks.md): write briefs, and work through GitHub issues.
@@ -195,13 +130,13 @@ Read these in order the first time:
 7. [Configuration](./docs/configuration.md) and [Set up a project](./docs/project-setup.md): settings, skills, sandboxes, and recipes for real repos.
 8. [Sandbox and safety](./docs/sandbox-and-safety.md): what an agent can reach, and the limits to know before you start.
 
-Questions people ask first, such as what it costs or whether it runs on a server, are in the [FAQ](./docs/faq.md). Coming from Sandcastle? See [Moving from Sandcastle](./docs/with-sandcastle.md). [The docs index](./docs/index.md) lists every page, with how sandwright is built and why.
+Questions people ask first, such as what it costs, are in the [FAQ](./docs/faq.md). To keep it running on a headless Linux host, see [Run it on a server](./docs/server.md). Coming from Sandcastle? See [Moving from Sandcastle](./docs/with-sandcastle.md). [The docs index](./docs/index.md) lists every page, with how sandwright is built and why.
 
 ## Know the limits
 
 The walls are real, but they aren't complete. The three to know first:
 
-- **The network is open.** An agent could send code out. Only run tasks on repos where that risk is acceptable.
+- **Allowed hosts can still receive data.** After setup the agent reaches only the allowlist and its own API, but a host on it could be sent code. Only run tasks on repos where that risk is acceptable.
 - **Issue text is input you didn't write.** Label `agent-ready` only issues you've read.
 - **Merged work is only as checked as your checks.** An agent can change tests on its branch. For issue runs, required CI on a protected branch is the stronger gate.
 
@@ -219,11 +154,11 @@ A *wright* is a maker: a shipwright builds ships, a playwright builds plays. A s
 
 ## Status
 
-sandwright is young. It's built on macOS first and checked on Linux too. It works on its own, and gets better with your rules in `~/AGENTS.md` and your [skills](./docs/configuration.md#skills).
+sandwright is young. It's built on macOS first and checked on Linux in CI, including an escape suite that tries to break out of the sandbox on both.
 
-Today a task is a Markdown brief or a GitHub issue, and the agent is Claude Code or Codex, chosen per run with `--agent`, in Seatbelt or Bubblewrap. Runs can prove their work with your checks and merge what passes. `doctor` checks your setup, the dashboard and `sandwright mcp` show your runs, `stop`, `retry`, `continue` and `discard` act on one, and `clean` tidies up after them.
+Today a task is a Markdown brief or a GitHub issue, and the agent is Claude Code or Codex, chosen per run with `--agent`. Runs prove their work with your checks, get a review from a second agent, and merge what passes. A watch keeps picking up issues, a dashboard and `sandwright mcp` show every run, and remote access works through Cloudflare Access or Tailscale.
 
-Next, toward a loop where you only steer: agents that can ask you a question mid-run and take notes from you without stopping, a reviewer pass that reads each run's diff before it merges, and a continuous mode that keeps picking up new tasks within a daily budget.
+It gets better with your rules in `~/AGENTS.md` and your [skills](./docs/configuration.md#skills).
 
 ## Contributing
 

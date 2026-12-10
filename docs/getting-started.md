@@ -1,0 +1,113 @@
+# Getting started
+
+Install sandwright, give the agents a login, and run your first task. Then turn it into a factory that picks up issues on its own.
+
+You need Node 24.14 or later, a coding agent ([Claude Code](https://docs.claude.com/en/docs/claude-code) or [Codex](https://developers.openai.com/codex)), and macOS 14+ or Linux with Bubblewrap. The sandbox is built in.
+
+## 1. Install
+
+sandwright isn't published to npm. Install it from a clone:
+
+```bash
+git clone https://github.com/helderberto/sandwright.git
+cd sandwright && pnpm install --frozen-lockfile && pnpm dashboard:build && npm link
+```
+
+`corepack enable` provides pnpm. `npm link` puts `sandwright` on your PATH. With a system-wide Node it may need `sudo`; a version manager such as asdf or nvm avoids that.
+
+To update later, run `git pull && pnpm install --frozen-lockfile && pnpm dashboard:build` in the same folder.
+
+## 2. Give the agents a login
+
+The login lives in `~/.config/sandwright/env`. For Claude Code, make a token:
+
+```bash
+mkdir -p ~/.config/sandwright
+claude setup-token   # copy the token it prints
+echo 'CLAUDE_CODE_OAUTH_TOKEN=<token>' > ~/.config/sandwright/env
+chmod 600 ~/.config/sandwright/env
+```
+
+An API key works too: `ANTHROPIC_API_KEY=<key>`. For Codex, run `codex login` with your ChatGPT plan, or set `OPENAI_API_KEY`. See [Choose the agent](./configuration.md#choose-the-agent).
+
+GitHub stays with you: pushes and pull requests use your own `gh` login, on your machine. Nothing in the sandbox talks to GitHub.
+
+## 3. Check your setup
+
+```bash
+sandwright doctor
+```
+
+It checks Node, the sandbox, the agent and its login, your config and, inside a repo, the project. Each problem comes with a fix:
+
+```text
+✓ Sandbox: sandwright sandbox on Seatbelt, macOS 15.4
+✗ Agent login: no CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY in .sandwright/.env, ~/.config/sandwright/env, your shell environment
+    Fix: run claude setup-token, put CLAUDE_CODE_OAUTH_TOKEN=<token> in ~/.config/sandwright/env, then chmod 600 it
+! gh: not signed in: needed only for --issues
+    Fix: gh auth login
+```
+
+Run it again whenever a run fails before it starts. `--repo <path>` checks another repo, and `--json` prints the checks for scripts. It never prints a token, only where it came from.
+
+On Linux, run sandwright as a regular user, not root. If AppArmor stops Bubblewrap from creating a sandbox, as Ubuntu 24.04 can, `doctor` says so.
+
+## 4. Set up a project
+
+```bash
+cd my-app
+sandwright init
+sandwright labels
+```
+
+`init` creates a `.sandwright/` folder to commit:
+
+```text
+.sandwright/
+├── config.json     # how a run gets the project ready
+└── briefs/
+    └── example.md  # one Markdown brief per task
+```
+
+`labels` creates the GitHub labels sandwright uses, such as `agent-ready` and `hitl`, each with a description.
+
+A run's worktree holds only what git tracks: no `node_modules`, no `.env`. Tell sandwright how to get them:
+
+```json
+{ "setup": ["cp .env.example .env"], "copyToWorktree": ["node_modules"] }
+```
+
+[Set up a project](./project-setup.md) has recipes for pnpm, `.env` files, and a database or ports per run.
+
+## 5. Run
+
+```bash
+sandwright run            # every brief in .sandwright/briefs/
+sandwright run --issues   # every open issue labelled agent-ready
+```
+
+Read `example.md` first: `run` runs every brief in the folder. The summary tells you where to look:
+
+```text
+done        dark-mode.md  sandwright/dark-mode-20261203-2210  3 commits
+incomplete  search.md     sandwright/search-20261203-2210     1 commit
+failed      fix-login.md  sandwright/fix-login-20261203-2210  budget exceeded
+```
+
+Each run starts clean, in its own sandbox, worktree and branch. What passes its checks is [merged](./check-and-merge.md), unless you pass `--no-merge`.
+
+## 6. Turn it into a factory
+
+A watch keeps picking up issues as you label them, across every project you add:
+
+```bash
+sandwright watch add ~/code/my-app
+sandwright service install   # keep the watch running, and resume after a restart
+sandwright dashboard         # see every run; --lan to reach it from your phone
+```
+
+From then on, open an issue, add `agent-ready`, and the factory builds it. Runs that need you show up under Needs attention, and with `report.at` set, a daily [morning report](./human-in-the-loop.md#the-morning-report) sums up the night.
+
+Set machine-wide limits in `~/.config/sandwright/config.json`, such as `"maxAgents": 3` and `"maxChecks": 1`, so parallel test suites don't starve each other. To run it on a server instead, see [Run it on a server](./server.md).
+
+Next: [Concepts](./concepts.md).
