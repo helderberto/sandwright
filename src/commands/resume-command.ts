@@ -1,11 +1,12 @@
 import { createInterface } from 'node:readline/promises';
-import { loadConfig, resolveSettings } from '#/config';
+import { loadConfig, loadMachineConfig, resolveSettings } from '#/config';
 import { createExec, createHostGit } from '#/exec';
 import { parseResumeArgs, resumeBatches } from '#/resume';
 import { createSaveRecord, readRunRecords } from '#/run-state';
 import { actionDeps } from './action-deps.ts';
 import { machineSecrets } from './agent-secrets.ts';
 import { MACHINE_PATHS } from './constants.ts';
+import { listedProjects } from './machine-projects.ts';
 import { publishDone } from './publish-done.ts';
 import { tellRunningRuns } from './tell-running-runs.ts';
 
@@ -18,11 +19,19 @@ const confirm = async () => {
   }
 };
 
-export const resumeCommand = (argv: string[]) =>
+const SETTLE_MS = 1000;
+
+const settle = () => new Promise<void>((done) => setTimeout(done, SETTLE_MS));
+
+export const resumeCommand = async (argv: string[]) =>
   resumeBatches({
     ...parseResumeArgs(argv),
     confirm: process.stdin.isTTY ? confirm : null,
     batchesDir: MACHINE_PATHS.batchesDir,
+    listed: listedProjects(await loadMachineConfig(MACHINE_PATHS.configFile)).map(
+      ({ repo }) => repo,
+    ),
+    settle,
     actions: actionDeps(),
     publish: async (input) => {
       const { machine, project } = await loadConfig({

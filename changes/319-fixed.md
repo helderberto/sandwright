@@ -1,0 +1,1 @@
+`sandwright resume` restarts a watch again. It used to print the help and exit while saying "restarted as pid", and the batch stayed stuck. A restart that exits at once now counts as a failed step, and a watch of a project in your config is left to the fresh watch the service starts.

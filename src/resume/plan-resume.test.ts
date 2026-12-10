@@ -21,8 +21,15 @@ const batchOf = (tasks: readonly BatchTask[], overrides: Partial<BatchFile> = {}
   ...overrides,
 });
 
-const plan = ({ batch, records }: { batch: BatchFile; records: readonly RunRecord[] }) =>
-  planResume({ batches: [batch], records, now });
+const plan = ({
+  batch,
+  records,
+  listed = [],
+}: {
+  batch: BatchFile;
+  records: readonly RunRecord[];
+  listed?: readonly string[];
+}) => planResume({ batches: [batch], records, listed, now });
 
 const started = runRecord({ id: 'sandwright-a', status: 'interrupted' });
 const queued = runRecord({ id: 'sandwright-b', status: 'interrupted', startedAt: null });
@@ -98,6 +105,16 @@ describe('planResume', () => {
         { runId: 'sandwright-b', reason: 'budget ran out' },
       ],
     });
+  });
+
+  it.each([
+    ['saved with the run command', ['run', '--issues', '--watch', '--repo', '/home/me/app']],
+    ['saved without it', ['--issues', '--watch', '--repo', '/home/me/app']],
+  ])('leaves a watch of a listed project to the fresh watch, %s', (_, argv) => {
+    const watch = batchOf([], { argv, options: { ...everyKind.options, watch: true } });
+
+    expect(plan({ batch: watch, records: [], listed: ['/home/me/app'] })[0]?.watch).toBe(false);
+    expect(plan({ batch: watch, records: [], listed: ['/home/me/other'] })[0]?.watch).toBe(true);
   });
 
   it('does not restart a watch resumed twice already', () => {

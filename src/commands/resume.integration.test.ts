@@ -146,8 +146,9 @@ const resumeIn = (tempDir: string) => {
     fileExists: () => true,
     now: () => new Date('2026-12-05T12:00:00.000Z'),
   };
+  const base = { yes: true, confirm: null, listed: [], settle: async () => {} };
   const resume = () =>
-    resumeBatches({ yes: true, confirm: null, batchesDir: dirs.batchesDir, actions, publish, log });
+    resumeBatches({ ...base, batchesDir: dirs.batchesDir, actions, publish, log });
   return { resume, spawned, publish, log };
 };
 
