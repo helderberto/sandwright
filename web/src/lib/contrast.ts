@@ -13,3 +13,24 @@ export const contrastRatio = (foreground: string, background: string): number =>
   );
   return ((lighter ?? 0) + 0.05) / ((darker ?? 0) + 0.05);
 };
+
+const toByte = (hex: string, offset: number): number =>
+  Number.parseInt(hex.slice(offset, offset + 2), 16);
+
+// A #rrggbb colour laid over another at the given opacity, as a badge tint is.
+export const overlay = ({
+  colour,
+  base,
+  opacity,
+}: {
+  readonly colour: string;
+  readonly base: string;
+  readonly opacity: number;
+}): string =>
+  `#${[1, 3, 5]
+    .map((offset) =>
+      Math.round(toByte(colour, offset) * opacity + toByte(base, offset) * (1 - opacity))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;

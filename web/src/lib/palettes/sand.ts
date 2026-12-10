@@ -32,9 +32,9 @@ export const SAND: Palette = {
     'status-running-dot': '#7a5a0e',
     'status-queued': '#5c5646',
     'status-done': '#1f6b3c',
-    'status-incomplete': '#1d5fb8',
+    'status-incomplete': '#195bb4',
     'status-failed': '#b3261e',
-    'status-stopped': '#5e666f',
+    'status-stopped': '#565e67',
     'status-interrupted': '#8c4a12',
   },
   dark: {
@@ -67,7 +67,7 @@ export const SAND: Palette = {
     'status-done': '#7fcb9a',
     'status-incomplete': '#7db4ec',
     'status-failed': '#ee8a78',
-    'status-stopped': '#8f887a',
+    'status-stopped': '#979082',
     'status-interrupted': '#e0a06a',
   },
 };

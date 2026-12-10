@@ -1,4 +1,4 @@
-import { contrastRatio } from './contrast';
+import { contrastRatio, overlay } from './contrast';
 import { PALETTES } from './palettes';
 import type { PaletteTokens } from './palettes';
 
@@ -19,6 +19,13 @@ const MODES = PALETTES.flatMap((palette) => [
   { name: `${palette.name} light`, tokens: palette.light },
   { name: `${palette.name} dark`, tokens: palette.dark },
 ]);
+
+describe('overlay', () => {
+  it('mixes a colour over a base at an opacity', () => {
+    expect(overlay({ colour: '#000000', base: '#ffffff', opacity: 0.1 })).toBe('#e6e6e6');
+    expect(overlay({ colour: '#ff0000', base: '#ffffff', opacity: 1 })).toBe('#ff0000');
+  });
+});
 
 describe('contrastRatio', () => {
   it('matches known WCAG pairs', () => {
@@ -48,6 +55,28 @@ describe.each(MODES)('$name', ({ tokens }) => {
     const colours = STATUSES.map((status) => tokens[`status-${status}`].toLowerCase());
     expect(new Set(colours).size).toBe(STATUSES.length);
   });
+});
+
+const SAND_MODES = PALETTES.filter((palette) => palette.id === 'sand').flatMap((palette) => [
+  { name: 'light', tokens: palette.light },
+  { name: 'dark', tokens: palette.dark },
+]);
+
+describe('Sand badges', () => {
+  it.each(SAND_MODES)(
+    'keeps every $name status at 4.5:1 on its badge tint, over the surface and a hovered row',
+    ({ tokens }) => {
+      const tinted = STATUSES.filter((status) => status !== 'running').flatMap((status) =>
+        [tokens.surface, tokens.muted].map((base) => ({
+          colour: tokens[`status-${status}`],
+          tint: overlay({ colour: tokens[`status-${status}`], base, opacity: 0.1 }),
+        })),
+      );
+      for (const { colour, tint } of tinted) {
+        expect(contrastRatio(colour, tint)).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
 });
 
 const HIGH_CONTRAST_MODES = PALETTES.filter((palette) => palette.id === 'high-contrast').flatMap(
