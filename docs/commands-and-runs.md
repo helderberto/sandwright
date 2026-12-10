@@ -368,7 +368,7 @@ The same flag means the same thing in every command. This table is the result of
 
 ## Clean up
 
-A run that crashes, or a laptop that sleeps mid-batch, can leave worktrees behind in `.sandcastle/worktrees/`. A run also keeps its worktree when it has uncommitted changes. `sandwright clean` lists them:
+A run that crashes, or a laptop that sleeps mid-batch, can leave worktrees behind in `.sandwright/worktrees/` or, for runs from older versions, `.sandcastle/worktrees/`. A run also keeps its worktree when it has uncommitted changes. `sandwright clean` lists them:
 
 ```bash
 sandwright clean         # print what it would remove, changing nothing

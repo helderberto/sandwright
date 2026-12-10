@@ -2,9 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { appendFile, mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const ENTRY = '.sandcastle/';
+const ENTRY = '.sandwright/worktrees/';
 
-export const excludeSandcastleDir = async (repo: string) => {
+export const excludeWorktreesDir = async (repo: string) => {
   const gitDir = execFileSync('git', ['-C', repo, 'rev-parse', '--absolute-git-dir'], {
     encoding: 'utf8',
   }).trim();

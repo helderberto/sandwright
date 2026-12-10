@@ -16,7 +16,7 @@ describe('defaultTestCommand', () => {
 });
 
 describe('defaultChecks', () => {
-  it("uses the project's typecheck and test scripts, like Sandcastle's templates", () => {
+  it("uses the project's typecheck and test scripts, like sandwright's templates", () => {
     expect(
       defaultChecks({
         scripts: { build: 'tsc', test: 'vitest run', typecheck: 'tsc --noEmit' },

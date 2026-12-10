@@ -38,7 +38,7 @@ describe('RunLinks', () => {
 
     expect(
       screen.getByText(
-        '/Users/me/code/my-app/.sandcastle/worktrees/sandwright-dark-mode-20260110-1000',
+        '/Users/me/code/my-app/.sandwright/worktrees/sandwright-dark-mode-20260110-1000',
       ),
     ).toBeDefined();
     expect(screen.getByRole('button', { name: 'Copy worktree path' })).toBeDefined();

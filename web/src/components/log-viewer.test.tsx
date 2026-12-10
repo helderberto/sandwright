@@ -4,7 +4,7 @@ import { render, screen } from '@/test-support/render';
 
 import { LogViewer } from './log-viewer';
 
-const WORKTREE = '/Users/me/code/my-app/.sandcastle/worktrees/sandwright-dark-mode-20260110-1000';
+const WORKTREE = '/Users/me/code/my-app/.sandwright/worktrees/sandwright-dark-mode-20260110-1000';
 const LINES = [
   'Reading the code.',
   `Bash(cd ${WORKTREE} && cat <<'EOF' > notes.md`,

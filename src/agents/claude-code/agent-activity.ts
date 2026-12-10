@@ -2,7 +2,7 @@ import { redact } from '#/shared';
 
 const MAX_CHARS = 120;
 const CHECK_LINE = /^sandwright: check: (.+)$/;
-const WORKTREE_PREFIX = /^.*\/\.sandcastle\/worktrees\/[^/]+\//;
+const WORKTREE_PREFIX = /^.*\/\.(?:sandwright|sandcastle)\/worktrees\/[^/]+\//;
 const EDIT_TOOLS: readonly string[] = ['Edit', 'Write', 'MultiEdit', 'NotebookEdit'];
 
 type Fields = Readonly<Record<string, unknown>>;

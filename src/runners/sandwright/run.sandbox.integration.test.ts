@@ -173,7 +173,7 @@ describe.runIf(process.platform === 'linux' || process.platform === 'darwin')(
         /Setup failed \(exit 3\).*nope/s,
       );
 
-      expect(existsSync(join(job.repo, '.sandcastle', 'worktrees', 'sandwright-r-s1'))).toBe(false);
+      expect(existsSync(join(job.repo, '.sandwright', 'worktrees', 'sandwright~r-s1'))).toBe(false);
       expect((await git(['branch', '--list', job.branch])).stdout).toBe('');
       expect(await privateFolders()).toEqual(before);
     });

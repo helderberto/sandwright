@@ -1,0 +1,1 @@
+New runs keep their worktrees in `.sandwright/worktrees/` instead of `.sandcastle/worktrees/`. Worktrees already in `.sandcastle/worktrees/` stay where they are and keep working: continue, retry, clean and the dashboard still find them.

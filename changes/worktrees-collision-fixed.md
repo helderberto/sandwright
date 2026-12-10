@@ -1,0 +1,1 @@
+Two branches whose names differ only by `/` or `-`, such as `feature/x` and `feature-x`, no longer share a worktree folder, so a run can no longer commit to the wrong branch. A folder that holds another branch is refused with both names. A worktree sandwright cannot remove after a run is kept with a note in the run log, and the run still ends with its result.

@@ -55,14 +55,14 @@ const FULL: CleanPlan = {
 describe('formatClean', () => {
   it('says so when there is nothing to clean', () => {
     expect(formatClean({ plan: EMPTY, applied: false, errors: [] })).toBe(
-      ['No worktrees in .sandcastle/worktrees/.', '', 'Nothing to clean.'].join('\n'),
+      ['No worktrees in .sandwright/worktrees/.', '', 'Nothing to clean.'].join('\n'),
     );
   });
 
   it('lists the plan, item by item, and changes nothing without --yes', () => {
     expect(formatClean({ plan: FULL, applied: false, errors: [] })).toBe(
       [
-        'Worktrees in .sandcastle/worktrees/:',
+        'Worktrees in .sandwright/worktrees/:',
         '  sandwright-a     would remove',
         '  sandwright-b     would remove, with its uncommitted changes (1 file)',
         '  sandwright-gone  would prune: its folder is gone',

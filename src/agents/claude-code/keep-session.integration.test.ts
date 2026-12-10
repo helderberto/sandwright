@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { it } from '#/test-support';
 import { keepSession } from './keep-session.ts';
 
-const worktree = '/home/me/my.app/.sandcastle/worktrees/sandwright-fix-login';
-const folder = '-home-me-my-app--sandcastle-worktrees-sandwright-fix-login';
+const worktree = '/home/me/my.app/.sandwright/worktrees/sandwright-fix-login';
+const folder = '-home-me-my-app--sandwright-worktrees-sandwright-fix-login';
 
 describe('keepSession', () => {
   it("copies the session from the sandbox's private home to the host's, under the worktree", async ({

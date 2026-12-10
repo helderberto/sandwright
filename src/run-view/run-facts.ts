@@ -1,10 +1,9 @@
-import { worktreeOf } from '#/shared';
 import type { RunBatch, RunRecord } from './types.ts';
 
 const THOUSAND = 1000;
 const MILLION = THOUSAND * THOUSAND;
 
-export const worktreePath = (run: RunRecord): string => worktreeOf(run);
+export const worktreePath = (run: RunRecord): string => run.worktree;
 
 export const budgetLeft = (options: {
   readonly batch: RunBatch;

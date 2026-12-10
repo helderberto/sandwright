@@ -15,7 +15,7 @@ sequenceDiagram
 
     You->>CLI: briefs or --issues, repo, --parallel, --budget
     CLI->>CLI: load machine and project config, resolve the plan
-    CLI->>Host: exclude .sandcastle/ (where worktrees live), stage Claude home, create logs dir
+    CLI->>Host: exclude .sandwright/worktrees/ (where worktrees live), stage Claude home, create logs dir
     CLI->>CLI: with --issues, read ready issues and their specs with gh
     CLI->>Pool: one job per brief or issue
     loop up to --parallel at once
@@ -102,7 +102,7 @@ The runner runs a project's `checks` in the run's sandbox after the completion s
 
 `#/doctor` backs `sandwright doctor`. Each check is a small function that reaches the machine only through injected dependencies (commands, files, config loaders), so its unit tests run against fakes. The checks run at once, each under a timeout, and reuse `#/config` so they judge the setup the way a run would.
 
-`#/clean` backs `sandwright clean`. It reads the worktrees under `.sandcastle/worktrees/`, the `sandwright/` branches and the live run records, then a pure function plans what to remove: never a live run's worktree or branch, never uncommitted changes without `--force`, never an unmerged branch. Without `--yes` it prints that plan and stops.
+`#/clean` backs `sandwright clean`. It reads the worktrees under `.sandwright/worktrees/`, and the older `.sandcastle/worktrees/`, the `sandwright/` branches and the live run records, then a pure function plans what to remove: never a live run's worktree or branch, never uncommitted changes without `--force`, never an unmerged branch. Without `--yes` it prints that plan and stops.
 
 `#/keep-awake` holds an inhibitor process while `sandwright run`'s jobs work: `caffeinate -i -w <pid>` on macOS, `systemd-inhibit` around `tail --pid=<pid>` on Linux. Both end with the sandwright process, even after a crash. The run stops the inhibitor when the batch ends, and only warns if it can't start one.
 
@@ -162,7 +162,7 @@ sequenceDiagram
 - Each job's signal combines its own `AbortController` with the batch's, so Ctrl-C and `--budget` still stop every job. A job stopped while queued is skipped.
 - `stop --batch <batch-id>` writes a request for each live run of the batch, after checking that a live record of that batch names the pid and that `ps` shows a `sandwright run` there.
 - Ctrl-C saves the batch's live records as stopped synchronously, then aborts. A `SIGINT` handler may exit the process in the same tick, so async saves, publishing and the summary never run.
-- `retry` and `continue` spawn a detached `sandwright run` for the same brief or issue, repo, model and sandbox, with its output in `logs/retry-…` or `logs/continue-…`. `retry` gets a fresh branch. `continue` passes `--branch` to keep working on the run's branch, and Sandcastle reuses the run's leftover worktree if there is one.
+- `retry` and `continue` spawn a detached `sandwright run` for the same brief or issue, repo, model and sandbox, with its output in `logs/retry-…` or `logs/continue-…`. `retry` gets a fresh branch. `continue` passes `--branch` to keep working on the run's branch, and sandwright reuses the run's leftover worktree if there is one.
 - `discard` deletes the local branch with `git branch -D` and the record, only with `--yes`. Without it, it lists the commits that would be lost. It never touches a remote.
 
 ## What reaches the sandbox

@@ -91,7 +91,7 @@ const sessionOf = ({
       await keepSessions({
         result,
         agent: request.agent,
-        job,
+        worktree: worktree.path,
         from: box.home,
         log: (text) => appendFile(job.logPath, text),
       });

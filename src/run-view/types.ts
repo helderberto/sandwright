@@ -119,6 +119,8 @@ export interface RunRecord {
   readonly batchId: string;
   readonly name: string;
   readonly repo: string;
+  // Where the run's worktree is: .sandwright/worktrees/, or .sandcastle/worktrees/ for older runs.
+  readonly worktree: string;
   readonly branch: string;
   readonly brief: string;
   // Null for a run recorded before agents were chosen: it ran Claude Code.
