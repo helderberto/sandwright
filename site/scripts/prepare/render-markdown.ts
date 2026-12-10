@@ -3,11 +3,22 @@ import { Marked, type Tokens } from 'marked';
 import { rewriteLink } from './rewrite-link.ts';
 import { uniqueSlugs } from './slug.ts';
 
+export interface HeadingRef {
+  readonly id: string;
+  readonly text: string;
+  readonly depth: number;
+}
+
 export interface RenderedPage {
   readonly html: string;
   readonly title: string;
   readonly summary: string;
+  readonly headings: readonly HeadingRef[];
 }
+
+const CALLOUT = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/;
+const COPY_BUTTON =
+  '<button type="button" class="copy" data-copy aria-label="Copy code"><span class="copy__a">Copy</span><span class="copy__b" aria-hidden="true">Copied</span></button>';
 
 const escapeHtml = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -33,7 +44,17 @@ export const renderMarkdown = (source: string, from: string): RenderedPage => {
         if (lang === 'mermaid') {
           return `<pre class="mermaid">${escapeHtml(text)}</pre>\n`;
         }
-        return `<pre><code class="language-${lang ?? 'text'}">${escapeHtml(text)}</code></pre>\n`;
+        const code = `<pre><code class="language-${lang ?? 'text'}">${escapeHtml(text)}</code></pre>`;
+        return `<div class="code-block" data-lang="${lang ?? 'text'}">${COPY_BUTTON}${code}</div>\n`;
+      },
+      blockquote({ tokens: inner }) {
+        const body = this.parser.parse(inner);
+        const kind = CALLOUT.exec(inner[0]?.raw ?? '')?.[1]?.toLowerCase();
+        if (kind === undefined) {
+          return `<blockquote>${body}</blockquote>\n`;
+        }
+        const clean = body.replace(/\[!\w+\]\s*(<br>)?/i, '');
+        return `<aside class="callout" data-kind="${kind}" role="note"><p class="callout__title">${kind}</p>${clean}</aside>\n`;
       },
       link({ href, tokens: inline }) {
         return `<a href="${escapeHtml(rewriteLink(href, from))}">${this.parser.parseInline(inline)}</a>`;
@@ -55,6 +76,13 @@ export const renderMarkdown = (source: string, from: string): RenderedPage => {
   const firstParagraph = tokens.find((token) => token.type === 'paragraph');
   return {
     html: marked.parser(tokens),
+    headings: headings
+      .filter((heading) => heading.depth > 1)
+      .map((heading) => ({
+        id: slugOf.get(heading) ?? '',
+        text: heading.text.replace(/[`*_]/g, ''),
+        depth: heading.depth,
+      })),
     title: headings.find((heading) => heading.depth === 1)?.text ?? from,
     summary:
       firstParagraph?.raw

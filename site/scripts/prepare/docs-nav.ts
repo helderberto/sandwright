@@ -8,36 +8,43 @@ export interface NavGroup {
   readonly links: readonly NavLink[];
 }
 
-const GUIDE_ROW = /^\|\s*\d+\s*\|\s*\[([^\]]+)\]\(\.\/([^)#]+)\.md\)/;
-const BUILT_ITEM = /^-\s*\[([^\]]+)\]\(\.\/([^)#]+)\.md\)/;
+const GROUPS: readonly { readonly heading: string; readonly pages: readonly string[] }[] = [
+  { heading: 'Start', pages: ['getting-started', 'concepts'] },
+  {
+    heading: 'Use it',
+    pages: [
+      'tasks',
+      'check-and-merge',
+      'human-in-the-loop',
+      'commands-and-runs',
+      'dashboard',
+      'mcp',
+    ],
+  },
+  { heading: 'Set up', pages: ['configuration', 'project-setup', 'with-sandcastle'] },
+  { heading: 'Safety and servers', pages: ['sandbox-and-safety', 'sandbox-vm', 'server'] },
+];
 
-const section = (source: string, heading: string): readonly string[] => {
-  const lines = source.split('\n');
-  const start = lines.findIndex((line) => line === `## ${heading}`);
-  if (start === -1) {
-    return [];
-  }
-  const rest = lines.slice(start + 1);
-  const end = rest.findIndex((line) => line.startsWith('## '));
-  return end === -1 ? rest : rest.slice(0, end);
+const REFERENCE_FIRST = ['faq', 'architecture', 'run-file'];
+
+export const buildNav = (pages: readonly NavLink[]): readonly NavGroup[] => {
+  const guides = pages.filter(({ page }) => page !== 'index' && !page.startsWith('adr/'));
+  const grouped = GROUPS.map(({ heading, pages: order }) => ({
+    heading,
+    links: order.flatMap((name) => guides.filter(({ page }) => page === name)),
+  }));
+  const placed = new Set(grouped.flatMap(({ links }) => links.map(({ page }) => page)));
+  const rest = guides.filter(({ page }) => !placed.has(page));
+  const rank = (page: string): number => {
+    const at = REFERENCE_FIRST.indexOf(page);
+    return at === -1 ? REFERENCE_FIRST.length : at;
+  };
+  return [
+    ...grouped,
+    { heading: 'Reference', links: rest.toSorted((a, b) => rank(a.page) - rank(b.page)) },
+    { heading: 'Decisions', links: pages.filter(({ page }) => page.startsWith('adr/')) },
+  ].filter(({ links }) => links.length > 0);
 };
 
-const linksOf = (lines: readonly string[], pattern: RegExp): readonly NavLink[] =>
-  lines.flatMap((line) => {
-    const match = pattern.exec(line);
-    return match?.[1] !== undefined && match[2] !== undefined
-      ? [{ label: match[1].replace(/`/g, ''), page: match[2] }]
-      : [];
-  });
-
-export const buildNav = (
-  indexSource: string,
-  decisions: readonly NavLink[],
-): readonly NavGroup[] => [
-  { heading: 'Guides', links: linksOf(section(indexSource, 'Guides'), GUIDE_ROW) },
-  {
-    heading: 'How it is built',
-    links: linksOf(section(indexSource, "How it's built"), BUILT_ITEM),
-  },
-  { heading: 'Decisions', links: decisions },
-];
+export const flatten = (nav: readonly NavGroup[]): readonly NavLink[] =>
+  nav.flatMap(({ links }) => links);

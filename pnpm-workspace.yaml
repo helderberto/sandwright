@@ -8,3 +8,7 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - '@helderberto/*'
+  - '@lhci/cli@0.17.0'
+  - '@lhci/utils@0.17.0'
+  - '@paulirish/trace_engine@0.0.71'
+  - lighthouse@13.8.0

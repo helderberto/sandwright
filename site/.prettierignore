@@ -2,3 +2,5 @@ dist/
 public/
 .taste-skill/
 pnpm-lock.yaml
+.lighthouseci/
+shots/

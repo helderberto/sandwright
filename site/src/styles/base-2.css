@@ -1,0 +1,129 @@
+.btn-s:hover {
+  background: var(--raised);
+  border-color: var(--iron);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 62.4375rem;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.pill__dot {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--rule);
+  border-radius: 62.4375rem;
+  background: var(--surface);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.arr {
+  display: inline-flex;
+  color: var(--dim);
+  transition:
+    transform 0.2s var(--ease-ui),
+    color 0.2s var(--ease-ui);
+}
+
+a:hover > .arr,
+a:focus-visible > .arr {
+  transform: translateX(0.25rem);
+  color: var(--ink);
+}
+
+.mark__wall {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mark__dot {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.st {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font: 0.8125rem var(--font-mono);
+}
+
+.st--running {
+  color: var(--running);
+}
+
+.st--merged {
+  color: var(--merged);
+}
+
+.st--needs {
+  color: var(--needs);
+}
+
+.st--queued {
+  color: var(--queued);
+}
+
+.st--failed {
+  color: var(--failed);
+}
+
+.st svg {
+  flex: none;
+}
+
+.pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (max-width: 52rem) {
+  .pad {
+    padding: 0 1.25rem;
+  }
+
+  .hide-m {
+    display: none !important;
+  }
+
+  .vh-m {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .show-m {
+    display: inline-flex !important;
+  }
+}
