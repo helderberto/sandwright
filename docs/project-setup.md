@@ -75,7 +75,13 @@ A port taken from the slot can't be listed in `sandbox.hostPorts`, which is a fi
 
 ### Local services, such as Postgres
 
-A run's sandbox can't reach the host's loopback, so a service that `beforeRun` starts on the host is out of reach, unless its port is listed. Start the service once on the host, list its port in `sandbox.hostPorts`, and give each run its own database:
+A run's sandbox can't reach the host's loopback, so a service that `beforeRun` starts on the host is out of reach, unless its port is open. Start the service once on the host, allow its port in the machine file, list it in the project file, and give each run its own database. In `~/.config/sandwright/config.json`:
+
+```json
+{ "sandbox": { "hostPorts": [5432] } }
+```
+
+In `.sandwright/config.json`:
 
 ```json
 {
@@ -89,6 +95,7 @@ A run's sandbox can't reach the host's loopback, so a service that `beforeRun` s
 ```
 
 - Postgres runs on the host, on `127.0.0.1:5432`, before any run. sandwright doesn't start it. `beforeRun` and `afterRun` run on the host, so `createdb` and `dropdb` reach it directly.
+- A port opens only when both files list it, so a cloned repo can't open one alone. Without the machine entry, the run logs the port and the fix, and `sandwright doctor` warns.
 - Inside the run, `127.0.0.1:5432` leads to that same Postgres. Only `5432` does: every other host port stays refused. With nothing listening, the connection simply fails.
 - `SANDWRIGHT_SLOT` picks the database, so two runs never share data. `setup` writes the URL into the worktree's `.env`, which your test runner reads. A schema needs your migrations in `setup`, against that URL.
 - The service is shared and outside the walls, so the agent can reach every database on it, not only its own. Use a role that owns the test databases and nothing else, and keep real data off that server.
