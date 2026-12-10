@@ -15,6 +15,7 @@ sandwright isn't published to npm, so `package.json` is marked `private`. You in
 | `pnpm test:integration` | Integration tests: real files and git, in temp folders. Each test and hook gets 30 seconds, not 5, since spawning processes slows down when parallel runs load the machine. With `SANDWRIGHT_CLAUDE_E2E=1`, it also runs the stop hook under a logged-in `claude -p` |
 | `pnpm typecheck` | TypeScript 7, with no output. `scripts/release` is checked on its own, without `noUncheckedIndexedAccess` |
 | `pnpm lint` | ESLint, which checks the [conventions](../AGENTS.md) |
+| `pnpm lint:workflows` | actionlint on `ci-retry.yml` |
 | `pnpm format` | Prettier fixes every file it formats. Markdown is left as written |
 | `pnpm format:check` | Prettier reports files it would change |
 | `pnpm dashboard:build` | Builds the `sandwright dashboard` page into `web/dist/`. Run it after install and after each pull. Fails when a JS chunk is over 400 kB |
