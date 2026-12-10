@@ -1,4 +1,5 @@
-import { dirname, join } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import { basename, dirname, join } from 'node:path';
 import { branchFor } from '#/job';
 import { prefixOf, type Job, type PreflightFailure } from '#/shared';
 
@@ -7,12 +8,16 @@ const NAME = 'preflight';
 
 const tail = (output: string) => output.trimEnd().split('\n').slice(-OUTPUT_LINES).join('\n');
 
-// A batch's first job, moved to its own branch and log.
+// A batch's first job, moved to its own branch and log. The repo and a random id keep the log
+// apart from another repo's batch started in the same minute.
 export const preflightJob = ({ job, stamp }: { job: Job; stamp: string }): Job => ({
   ...job,
   name: NAME,
   branch: branchFor({ prefix: prefixOf(job), name: NAME, stamp }),
-  logPath: join(dirname(job.logPath), `${NAME}-${stamp}.log`),
+  logPath: join(
+    dirname(job.logPath),
+    `${NAME}-${basename(job.repo)}-${stamp}-${randomBytes(3).toString('hex')}.log`,
+  ),
 });
 
 export interface PreflightBatch {

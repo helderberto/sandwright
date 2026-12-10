@@ -6,13 +6,17 @@ Every pull request is checked, and every push to main can open a release pull re
 
 `ci.yml` installs with `pnpm install --frozen-lockfile`, pnpm coming from `packageManager` in `package.json`. A `static` job runs typecheck, lint and the Prettier check, then builds the dashboard page, so a broken build fails the pull request instead of the release. None of them depends on the platform, so it runs once, on `ubuntu-latest`.
 
-The `test` jobs run every test, three times. `ubuntu-latest` runs two Node versions: `24.14`, the floor in `engines`, and the version `.tool-versions` pins, the same as on your machine. `macos-latest`, the main platform, runs only the `.tool-versions` one: the account has few macOS runners, and a batch of pull requests used to queue more macOS jobs than they could take. Each job has `timeout-minutes`, so a hung test ends in minutes, not hours.
+The `test` job runs every test once, on `ubuntu-latest` with the Node version `.tool-versions` pins, the same as on your machine. The suite doesn't depend on the platform: tests that mention Bubblewrap or Seatbelt only pass the name around, and `pnpm test` skips the escape tests, which start a real sandbox.
 
-A pull request that changes only `docs/**`, `changes/**` or Markdown files at the repo root skips the checks. A first `changes` job diffs the pull request against its base, and the `static` and `test` jobs run only when it finds another file. A push to main always runs them. The last job, `ci`, runs either way and passes when the checks passed or were skipped, so require `ci` in branch protection, not the jobs of the matrix: a skipped matrix job reports no check, and a required check that never reports leaves the pull request waiting.
+The `test-platforms` jobs run the suite again on `ubuntu-latest` with Node `24.14`, the floor in `engines`, and on `macos-latest`. They run on every push to main, and on a pull request that changes platform code (`src/sandbox/`, `src/runners/`, `src/host-setup/`, `src/service/`) or the toolchain (`package.json`, `pnpm-lock.yaml`, `.tool-versions`, `.github/`). The account has few macOS runners, and a job that never gets one fails the pull request for nothing.
+
+On CI, integration and dashboard DOM tests get two retries, since a shared runner can push a test past its timeout. Unit tests and escape tests never retry: an escape that succeeds even once is real. A test that passes only on retry still shows in the log, so fix it.
+
+A pull request that changes only `docs/**`, `changes/**` or Markdown files at the repo root skips `static`, `test-platforms` and `escape`, but still runs `test`: tests read the README and the docs, so a docs change can break them. A first `changes` job diffs the pull request against its base. The last job, `ci`, passes when `test` passed and the others passed or were skipped, so require `ci` in branch protection, not the matrix jobs: a skipped job reports no check, and a required check that never reports leaves the pull request waiting.
 
 A job cancelled before it ran a step waited for a runner and never got one, often on macOS. When `sandwright run --pr` picks up the pull request, it reruns such a job once instead of handing it to the agent as a failure. See [Pick up an open pull request](./tasks.md#pick-up-an-open-pull-request).
 
-One failing run doesn't cancel the others, so you see every platform that breaks. The `test` jobs start no real sandbox: tests that mention Bubblewrap or Seatbelt only pass the name around. `pnpm test` skips the escape tests, which do start one.
+One failing job doesn't cancel the others, so you see every platform that breaks. Each job has `timeout-minutes`, so a hung test ends in minutes, not hours.
 
 ## Escape tests
 
@@ -71,3 +75,19 @@ A ruleset on `main` enforces:
 Releases go through a pull request because the old flow pushed the release commit and tag straight to main, which this ruleset blocks. The workflow has only `GITHUB_TOKEN`, with no GitHub App to bypass the rules, so the release commit passes the same gate as any change.
 
 The merge passes on the required `ci` check alone: the dispatched run on the branch head satisfies it. The workflow doesn't use auto-merge, so the repo setting "Allow auto-merge" can stay off. Squash merge must be allowed. The ruleset covers `main` only, so the force-push to `release/vX.Y.Z` is fine.
+
+## Sandbox on hosted runners
+
+The escape tests run on hosted runners on both platforms, with no self-hosted runner. A one-off probe on 9 December 2026 ([run 48381400240](https://github.com/helderberto/sandwright/actions/runs/48381400240)) confirmed it: on `ubuntu-latest`, Bubblewrap works without root and without changing `kernel.apparmor_restrict_unprivileged_userns`, a sandbox with `--unshare-net` reaches a bind-mounted unix socket, and `systemd-run --user --scope` sets memory limits. On `macos-latest`, `sandbox-exec` runs a `(deny default)` profile and blocks writes. If a runner image starts blocking user namespaces, `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0` in the escape job is the fix.
+
+## Pinned actions
+
+Each action is pinned to a commit, with its version in a comment. To update one, find the commit of the new tag:
+
+```bash
+gh api repos/actions/checkout/git/ref/tags/v7.0.1 --jq .object.sha
+```
+
+## Cost
+
+GitHub Actions is free on public repos. On a private repo, each run uses the account's minutes.

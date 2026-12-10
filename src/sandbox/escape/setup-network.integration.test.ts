@@ -9,7 +9,7 @@ import { listenOnTcp } from './listener.ts';
 const record = ({ name, command }: { name: string; command: string }) =>
   `{ ${command} 2>&1; echo rc=$?; } > .setup-${name}`;
 
-const viaProxy = (url: string) => `curl --fail -sS -m 8 -o /dev/null ${url}`;
+const viaProxy = (url: string) => `curl --fail -sS --noproxy '' -m 8 -o /dev/null ${url}`;
 
 const lanAddress = Object.values(networkInterfaces())
   .flatMap((addresses) => addresses ?? [])

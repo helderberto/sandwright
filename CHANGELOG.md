@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.40.2] - 2026-12-10
+
+### Fixed
+
+- A run's HTTP clients no longer send `localhost`, `127.0.0.1` and `::1` calls through the proxy, which refused them and hung tests. The preflight log is named with the repo and a random id, so two repos started in the same minute no longer share one.
+
+## [0.40.1] - 2026-12-10
+
+### Fixed
+
+- Setup now shares its Go module cache with the checks, so a Go project that runs `go mod download` in setup passes its checks behind the allowlist. The run log shows each setup command and how it ended, and `sandwright init` proposes `go mod download` for Go projects.
+- A memory-limited run on Linux is reported as killed for memory every time, not only when the machine is idle.
+
 ## [0.40.0] - 2026-12-10
 
 ### Changed
@@ -530,7 +543,9 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.40.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.40.2...HEAD
+[0.40.2]: https://github.com/helderberto/sandwright/compare/v0.40.1...v0.40.2
+[0.40.1]: https://github.com/helderberto/sandwright/compare/v0.40.0...v0.40.1
 [0.40.0]: https://github.com/helderberto/sandwright/compare/v0.39.0...v0.40.0
 [0.39.0]: https://github.com/helderberto/sandwright/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/helderberto/sandwright/compare/v0.37.0...v0.38.0

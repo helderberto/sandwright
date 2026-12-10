@@ -45,9 +45,15 @@ const runSetup = async ({
   if (job.setup.length === 0) {
     return;
   }
+  const command = job.setup.join(' && ');
+  await appendFile(job.logPath, `\nsandwright: setup: ${redact(command)}\n`);
   const result = await box.run(
-    { ...spec, network: setupNetworkOf(job), argv: [...SHELL, job.setup.join(' && ')] },
+    { ...spec, network: setupNetworkOf(job), argv: [...SHELL, command] },
     { timeoutMs: SETUP_TIMEOUT_MS },
+  );
+  await appendFile(
+    job.logPath,
+    redact(`${result.stdout}${result.stderr}\nsandwright: exit ${result.exitCode}: setup\n`),
   );
   if (result.exitCode !== 0) {
     const printed = `${result.stdout}\n${result.stderr}`.slice(-ERROR_TAIL_CHARS).trim();
@@ -146,6 +152,7 @@ export const sandwrightSandbox: Sandbox = {
             git: worktree.git,
             tools,
             identity,
+            home: box.home,
           });
         const base = specOf(secrets);
         const spec = { ...base, env: { ...agent.sandboxEnv(box.tmp), ...base.env } };

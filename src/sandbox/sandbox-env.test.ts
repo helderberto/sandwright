@@ -57,7 +57,14 @@ describe('sandboxEnv, locked', () => {
     });
 
     expect(env.HTTPS_PROXY).toBe('http://127.0.0.1:3128');
-    expect(env.NO_PROXY).toBe('');
+    expect(env.NO_PROXY).toBe('localhost,127.0.0.1,::1');
+  });
+
+  it('keeps loopback off the proxy, which refuses it, in both spellings', () => {
+    const env = sandboxEnv({ env: {}, box, pathDirs: [], locked: true });
+
+    expect(env.NO_PROXY).toBe('localhost,127.0.0.1,::1');
+    expect(env.no_proxy).toBe(env.NO_PROXY);
   });
 
   it('points at the proxy port when it listens on the host loopback', () => {
