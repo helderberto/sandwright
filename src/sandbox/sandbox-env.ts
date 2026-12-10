@@ -5,9 +5,19 @@ import { BRIDGE_PORT } from './proxy/index.ts';
 // Loopback stays off the proxy: it refuses it, and a sandbox's own loopback never leaves it.
 const LOOPBACK = 'localhost,127.0.0.1,::1';
 
+// Only the off values: a project turns Node's env-proxy off, so request-mocking libraries work.
+const NODE_PROXY_OFF = ['0', ''];
+
 // Points every common client at the bridge. NODE_USE_ENV_PROXY makes Node's own fetch honor them.
-const proxyEnv = (port: number): Readonly<Record<string, string>> => {
+const proxyEnv = ({
+  port,
+  env,
+}: {
+  port: number;
+  env: Readonly<Record<string, string>>;
+}): Readonly<Record<string, string>> => {
   const url = `http://127.0.0.1:${port}`;
+  const nodeProxy = env.NODE_USE_ENV_PROXY;
   return {
     HTTP_PROXY: url,
     HTTPS_PROXY: url,
@@ -17,7 +27,8 @@ const proxyEnv = (port: number): Readonly<Record<string, string>> => {
     all_proxy: url,
     NO_PROXY: LOOPBACK,
     no_proxy: LOOPBACK,
-    NODE_USE_ENV_PROXY: '1',
+    NODE_USE_ENV_PROXY:
+      nodeProxy !== undefined && NODE_PROXY_OFF.includes(nodeProxy) ? nodeProxy : '1',
   };
 };
 
@@ -40,7 +51,7 @@ export const sandboxEnv = ({
 }): Readonly<Record<string, string>> => ({
   ...platform,
   ...env,
-  ...(locked ? proxyEnv(proxyPort) : {}),
+  ...(locked ? proxyEnv({ port: proxyPort, env }) : {}),
   HOME: box.home,
   TMPDIR: box.tmp,
   PATH: [box.bin, ...pathDirs, ...FIXED_PATH].join(delimiter),

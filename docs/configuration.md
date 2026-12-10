@@ -66,7 +66,11 @@ An open port is reachable at the same number on `127.0.0.1` inside the sandbox, 
 
 `notes` sets where sandwright posts a run's [notes](./tasks.md#notes-on-the-issue): `"issue-and-pr"` (the default) on the issue and the pull request, `"pr-only"`, or `"off"`.
 
-`copyToWorktree` lists files from your checkout that a run needs but can't make itself, such as `node_modules`. `env` sets plain variables in the sandbox.
+`copyToWorktree` lists files from your checkout that a run needs but can't make itself, such as `node_modules`. `env` sets plain variables in the sandbox. It can't override the proxy variables (`HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` and the like), with one exception: `"NODE_USE_ENV_PROXY": "0"` (or `""`) turns off Node's own proxy use, so request-mocking libraries such as msw see Node's `fetch` and `http` calls. An unmocked request still fails at once, since the sandbox refuses direct connections. Package managers and agent CLIs keep using `HTTPS_PROXY`.
+
+```json
+{ "env": { "NODE_USE_ENV_PROXY": "0" } }
+```
 
 `triage.trustedAuthors` lists the GitHub logins, besides the repo owner, whose issues [`sandwright triage`](./tasks.md#let-an-agent-triage) may label. Anyone else's issues get a comment, never a label:
 

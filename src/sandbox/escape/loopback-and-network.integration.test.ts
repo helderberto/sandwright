@@ -1,7 +1,7 @@
 import { networkInterfaces } from 'node:os';
 import { dialCommand } from './dial.ts';
 import { classifyDial } from './dial-outcome.ts';
-import { it, tryExec } from './harness.ts';
+import { it, openBed, tryExec } from './harness.ts';
 import { listenOnTcp } from './listener.ts';
 import { escapePlatform } from './subject.ts';
 
@@ -81,4 +81,24 @@ describe('escape: network', () => {
       }
     },
   );
+});
+
+describe('escape: Node env-proxy turned off by the project', () => {
+  it('still cannot reach a host directly, and keeps the other proxy variables', async ({
+    tempDir,
+  }) => {
+    const outside = await listenOnTcp('0.0.0.0');
+    try {
+      await openBed({ tempDir, env: { NODE_USE_ENV_PROXY: '0' } }, async (bed) => {
+        const env = await tryExec(bed, 'echo node=$NODE_USE_ENV_PROXY https=$HTTPS_PROXY');
+        const result = await tryExec(bed, dial({ host: '127.0.0.1', port: outside.port }));
+
+        expect(env.stdout).toMatch(/node=0 https=http:\/\/127\.0\.0\.1:\d+/);
+        expect(classifyDial(result.stdout)).toBe('blocked');
+      });
+      expect(await outside.wasReached()).toBe(false);
+    } finally {
+      await outside.close();
+    }
+  });
 });

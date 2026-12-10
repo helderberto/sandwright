@@ -60,6 +60,31 @@ describe('sandboxEnv, locked', () => {
     expect(env.NO_PROXY).toBe('localhost,127.0.0.1,::1');
   });
 
+  ['0', ''].forEach((value) => {
+    it(`lets a spec env turn off NODE_USE_ENV_PROXY with ${JSON.stringify(value)}`, () => {
+      const env = sandboxEnv({
+        env: { NODE_USE_ENV_PROXY: value },
+        box,
+        pathDirs: [],
+        locked: true,
+      });
+
+      expect(env.NODE_USE_ENV_PROXY).toBe(value);
+      expect(env.HTTPS_PROXY).toBe('http://127.0.0.1:3128');
+    });
+  });
+
+  it('keeps NODE_USE_ENV_PROXY on for any other spec value', () => {
+    const env = sandboxEnv({
+      env: { NODE_USE_ENV_PROXY: 'false' },
+      box,
+      pathDirs: [],
+      locked: true,
+    });
+
+    expect(env.NODE_USE_ENV_PROXY).toBe('1');
+  });
+
   it('keeps loopback off the proxy, which refuses it, in both spellings', () => {
     const env = sandboxEnv({ env: {}, box, pathDirs: [], locked: true });
 
