@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent } from 'react';
 
 import { actionFor, type ShortcutAction } from '@/lib/shortcuts';
 
-const isTyping = (target: EventTarget | null): boolean =>
+export const isTyping = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement &&
   (target.isContentEditable || target.matches('input, textarea, select'));
 

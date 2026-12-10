@@ -24,6 +24,7 @@ const setup = ({
   const act = vi.fn().mockResolvedValue({ ok: true, message: 'ok' });
   const resolve = vi.fn().mockResolvedValue(undefined);
   const controls: DashboardControls = {
+    runs: [],
     ids: ['r1'],
     cursor,
     sheetOpen: false,

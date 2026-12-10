@@ -6,9 +6,11 @@ import { nextPreference, type ThemePreference } from '@/lib/theme';
 import type { RunRecord } from '@/lib/types';
 
 import type { NotificationSettings } from './use-notification-settings';
+import { useRunPalette } from './use-run-palette';
 import { useShortcuts } from './use-shortcuts';
 
 export interface DashboardControls {
+  readonly runs: readonly RunRecord[];
   readonly ids: readonly string[];
   readonly cursor: RunRecord | null;
   readonly sheetOpen: boolean;
@@ -143,6 +145,8 @@ const perform = (controls: DashboardControls, action: ShortcutAction): boolean =
   return true;
 };
 
-export const useDashboardShortcuts = (controls: DashboardControls): void => {
+// Also owns the command palette and the go-to keys, which share the page's controls.
+export const useDashboardShortcuts = (controls: DashboardControls) => {
   useShortcuts((action) => perform(controls, action));
+  return useRunPalette({ ...controls, onAct: controls.act, onResolve: controls.resolve });
 };
