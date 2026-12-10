@@ -37,7 +37,8 @@ const render = async ({
     );
     await page.evaluate(async () => {
       await document.fonts.load("700 1em 'Bricolage Grotesque'");
-      await document.fonts.load("500 1em 'Hanken Grotesk'");
+      await document.fonts.load("500 1em 'Geist'");
+      await document.fonts.load("400 1em 'Geist Mono'");
       await document.fonts.ready;
     });
     return await page.screenshot({ omitBackground: job.transparent, type: 'png' });

@@ -21,7 +21,7 @@ describe('tileSvg', () => {
     expect(tileSvg({ mode: 'light', size: 16, corner: 22, small: true })).toContain(
       'stroke-width="11"',
     );
-    expect(tileSvg({ mode: 'light', size: 128, corner: 22 })).toContain('stroke-width="9"');
+    expect(tileSvg({ mode: 'light', size: 128, corner: 22 })).toContain('stroke-width="8"');
   });
 });
 
