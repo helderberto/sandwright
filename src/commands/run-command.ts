@@ -2,7 +2,7 @@ import { agentNamed } from '#/agents';
 import { catchingUp, findStalePulls } from '#/catch-up';
 import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
 import { checkCopyPaths, findBriefs, loadConfig } from '#/config';
-import { batchStamp } from '#/job';
+import { claimBatchId } from '#/batches';
 import { createNotes } from '#/notes';
 import { keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
@@ -58,7 +58,7 @@ export const runBatch = async ({
     records: tools.records,
   });
   const runner = makeRunner({ secrets, machine: config.machine, tools, plan });
-  const stamp = batchStamp(new Date());
+  const stamp = await claimBatchId({ dir: MACHINE_PATHS.batchesDir, date: new Date() });
   enterSandboxEnv();
   const controller = new AbortController();
   process.once('SIGINT', () => controller.abort(new Error('Stopped with Ctrl-C')));
