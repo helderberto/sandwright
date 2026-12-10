@@ -7,8 +7,9 @@ import {
   type ExtraLabel,
 } from '#/shared';
 import { isRecord, parseBoolean, parseString } from './parse-fields.ts';
+import { parseStacks } from './parse-stacks.ts';
 
-export const SETTING_KINDS = ['text', 'flag', 'list', 'choice', 'labels'] as const;
+export const SETTING_KINDS = ['text', 'flag', 'list', 'choice', 'labels', 'stacks'] as const;
 
 export type SettingKind = (typeof SETTING_KINDS)[number];
 
@@ -184,5 +185,13 @@ export const SETTINGS: readonly SettingDef[] = [
     default: DEFAULT_SETTINGS.network.mode,
     description: `Refuse hosts off the list, or only record them to build it: ${NETWORK_MODES.map((name) => `\`${name}\``).join(', ')}`,
     parse: parseNetworkMode,
+  },
+  {
+    key: 'stacks',
+    kind: 'stacks',
+    default: [],
+    description:
+      'Stacks to add or override, each with `name`, `markers`, `setup`, `checks`, `cache` and `toolchainPaths`. See [Add your own stack](./project-setup.md#add-your-own-stack)',
+    parse: parseStacks,
   },
 ];

@@ -1,12 +1,17 @@
 import { availableParallelism } from 'node:os';
 import { agentNamed } from '#/agents';
-import { AGENT, type CliArgs, type RunPlan } from '#/shared';
+import { AGENT, type CliArgs, type RunPlan, type Stack } from '#/shared';
+import { BUILT_IN_STACKS, mergeStacks } from '#/stacks';
 import { capLimits } from './cap-limits.ts';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
 import { resolveCheckLimits, workerEnv } from './resolve-check-limits.ts';
 import { splitHostPorts } from './split-host-ports.ts';
 import { resolveSettings } from './resolve-settings.ts';
+import type { SettingsLayer } from './settings-types.ts';
 import type { LoadedConfig } from './types.ts';
+
+// Every value in a settings layer was checked by the stacks schema entry's parse.
+const userStacks = (layer: SettingsLayer | undefined) => (layer?.stacks ?? []) as readonly Stack[];
 
 export const resolvePlan = ({
   cli,
@@ -33,6 +38,11 @@ export const resolvePlan = ({
       chosen.reviewModel ?? (reviewAgent === agent ? null : agentNamed(reviewAgent).defaultModel),
     // Reviewing on Claude, which a Codex run has no login for, stays off unless a reviewer is set.
     review: chosen.review ?? (chosen.reviewAgent !== undefined || agent === AGENT.claudeCode),
+    stacks: mergeStacks({
+      builtIn: BUILT_IN_STACKS,
+      machine: userStacks(machine.settings),
+      project: userStacks(project.settings),
+    }).stacks,
     briefs: cli.briefs,
     repo: cli.repo,
     setup: project.setup,
