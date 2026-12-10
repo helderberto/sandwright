@@ -58,6 +58,10 @@ After a failed run sandwright reads the scope's `Result`. `oom-kill` becomes the
 
 Without the user manager, a run with a limit set is refused, not started unlimited. The error names the fix, `loginctl enable-linger <user>`. With no limit set, nothing changes. `sandwright doctor` fails in that case, and warns when the manager doesn't hand the `cpu` or `memory` controller to user scopes. macOS offers no cgroups, so nothing there holds a run to a memory ceiling.
 
+### On macOS: the VM mode
+
+Seatbelt can't give a run its own network, so tests that start a local server can't run on it. A project can opt in to [VM mode](./sandbox-vm.md): the same Bubblewrap sandbox as Linux, inside a Lima VM. Everything on this page about Bubblewrap then holds on a Mac, the network, host ports, secrets, `.git` and limits included, and the VM mounts only the folders [it lists](./sandbox-vm.md#what-is-mounted). A run in VM mode never falls back to Seatbelt.
+
 ### On macOS: Seatbelt
 
 On macOS the module runs the command under `sandbox-exec` with a profile it generates. The profile is a pure function of plain data, so it is unit tested without a filesystem.
@@ -144,6 +148,8 @@ No test touches your home. The suite points `HOME` at a fake one that holds only
 The network and dashboard tests classify how each connection ended: blocked, connected or timed out. They pass only on a refusal the sandbox or proxy gave, so a timeout under load fails the test instead of passing it.
 
 A gap the sandbox doesn't close is not hidden. Its test runs as `it.fails`, so it passes while the gap exists and goes red the day the gap closes: then drop the marker. A host's process list is hidden on macOS by a denied process table, not by a separate process space, so a new adapter that lists processes another way needs its own check.
+
+`pnpm test:escape:vm` runs the same suite against the [VM mode](./sandbox-vm.md) on macOS, with the Linux column as the expectation. Two more tests there start a TCP server on the box's own loopback and connect to it, and check the box can't reach a server on the Mac's loopback. Gradle runs a test that starts a loopback server in the VM too, when the VM has Gradle.
 
 Run them with `pnpm test:escape`. `pnpm test` skips them: they start real sandboxes and take about a minute. CI runs them on both platforms, see [CI](./ci.md#escape-tests).
 

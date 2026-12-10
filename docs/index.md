@@ -24,6 +24,7 @@ Stuck, or wondering about cost, servers or Windows? Start with the [FAQ](./faq.m
 ## How it's built
 
 - [Architecture](./architecture.md): how a batch runs, how the modules fit together, how the dashboard sees runs, how you stop, retry, continue or discard one, and what reaches the sandbox.
+- [VM mode on macOS](./sandbox-vm.md): run the Linux sandbox in a Lima VM, so tests that start servers work on a Mac.
 - [Run file](./run-file.md): the format other tools read to list a run and resume its session by hand.
 - [Commands](./commands.md): every package script and git hook in this repo.
 - [CI and releases](./ci.md): what runs on a pull request, on which platforms and Node versions, and how a push to main cuts a release.
@@ -56,6 +57,7 @@ Each record states one decision and the reason for it.
 | [0018](./adr/0018-own-agent-and-sandbox-layers.md) | Own the agent and sandbox layers, with a sandbox module inside sandwright |
 | [0019](./adr/0019-agents-review-each-other-on-the-pr.md) | Agents review each other on the pull request, and the person decides intent and disagreements |
 | [0020](./adr/0020-remote-sessions-are-read-only.md) | Keep a session that came through a tunnel read-only, behind a verified identity and a pairing code |
+| [0021](./adr/0021-lima-hosted-bubblewrap-on-macos.md) | Run Bubblewrap in a Lima VM on macOS, for tests that start servers |
 
 ## Conventions
 

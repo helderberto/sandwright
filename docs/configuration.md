@@ -8,7 +8,7 @@ Each setting lives in one place, chosen by whose it is:
 
 | File | Committed | Holds |
 |---|---|---|
-| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `sandbox.hostPorts`, `copyToWorktree`, `env`, run `defaults`, `triage`, `labels` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
+| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `sandbox.hostPorts`, `sandbox.vm`, `copyToWorktree`, `env`, run `defaults`, `triage`, `labels` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `~/.config/sandwright/config.json` | no | your `skillsDir`, `keepAwake`, `machineName`, `dashboard`, `report`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch, your run `defaults` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex (or its plan login, below), and `GH_TOKEN` only for briefs that call `gh` themselves |
@@ -149,6 +149,20 @@ A cloned repo can't open host ports by itself. The project file lists the ports 
 
 A project port the machine file doesn't allow stays shut. The run's log says so once, naming the port and the fix, and `sandwright doctor` warns in its project check. Add the port to `sandbox.hostPorts` in `~/.config/sandwright/config.json`. Both lists refuse 3128.
 
+### VM mode on macOS
+
+Seatbelt can't run tests that start a local server. `sandbox.vm` runs a project in a Linux VM instead, with the same Bubblewrap sandbox as a server. The machine file decides: `true` lets a project ask, `"always"` runs every project in the VM, and anything else keeps Seatbelt. The project file asks with `true`, and a project the machine file doesn't allow runs in Seatbelt, with a line in the run's log.
+
+```json
+{ "sandbox": { "kind": "sandwright", "vm": true } }
+```
+
+```json
+{ "sandbox": { "vm": true } }
+```
+
+On Linux both settings change nothing. Setup, mounts and limits are in [VM mode on macOS](./sandbox-vm.md).
+
 ### See and change them
 
 ```sh
@@ -226,7 +240,7 @@ sandwright runs agents in its own sandbox, and it is the only one: Seatbelt on m
 
 | Platform | Setup |
 |---|---|
-| macOS 14 or later | Built in: nothing to install |
+| macOS 14 or later | Built in: nothing to install. Tests that start local servers need the [VM mode](./sandbox-vm.md) |
 | Linux, Windows with WSL2 | Install [Bubblewrap](https://github.com/containers/bubblewrap): `sudo apt install bubblewrap` |
 
 `"sandbox": "sandwright"` and `--sandbox sandwright` are accepted and change nothing. The old `seatbelt`, `bwrap` and `sandcastle` values are refused with a message to delete the setting.
