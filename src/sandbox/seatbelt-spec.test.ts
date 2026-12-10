@@ -49,6 +49,23 @@ describe('profileSpecOf', () => {
     ).toEqual(['/opt/tools', '/private/var/b/bin', '/Library/Developer/CommandLineTools']);
   });
 
+  it('reads the whole app bundle of a full Xcode, whose tools load frameworks beside Developer', () => {
+    expect(
+      profileSpecOf({
+        run,
+        box,
+        developerDir: '/Applications/Xcode.app/Contents/Developer',
+        real,
+        proxyPort: 4123,
+      }).readOnly,
+    ).toEqual([
+      '/opt/tools',
+      '/private/var/b/bin',
+      '/Applications/Xcode.app/Contents/Developer',
+      '/Applications/Xcode.app/Contents',
+    ]);
+  });
+
   it('keeps protected paths by real path and opens no Mach service', () => {
     expect(profileSpecOf({ run, box, developerDir: null, real, proxyPort: 4123 })).toMatchObject({
       protectedPaths: ['/private/var/w/.git'],

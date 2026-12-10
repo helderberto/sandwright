@@ -1,3 +1,4 @@
+import { dirname } from 'node:path';
 import type { RunSpec } from './types.ts';
 import type { NetworkRule, ProfileSpec } from './seatbelt-types.ts';
 
@@ -12,6 +13,16 @@ const networkRuleOf = (proxyPort: number | null): NetworkRule => {
     throw new Error('A run needs a proxy port');
   }
   return { kind: 'loopback', port: proxyPort };
+};
+
+// Full Xcode keeps the frameworks its tools load in `<X>.app/Contents/SharedFrameworks`.
+const developerReads = (developerDir: string | null): readonly string[] => {
+  if (developerDir === null) {
+    return [];
+  }
+  return developerDir.endsWith('.app/Contents/Developer')
+    ? [developerDir, dirname(developerDir)]
+    : [developerDir];
 };
 
 // A run as profile data. Seatbelt matches real paths, so every root goes through `real`.
@@ -31,7 +42,7 @@ export const profileSpecOf = ({
 }): ProfileSpec => ({
   writable: [box.home, box.tmp, run.worktree, ...run.writable].map(real),
   writableFiles: (run.writableFiles ?? []).map(real),
-  readOnly: [...run.readOnly, box.bin, ...(developerDir === null ? [] : [developerDir])].map(real),
+  readOnly: [...run.readOnly, box.bin, ...developerReads(developerDir)].map(real),
   protectedPaths: run.protectedPaths.map(real),
   machServices: [],
   network: networkRuleOf(proxyPort),

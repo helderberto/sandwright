@@ -44,12 +44,7 @@ describe.runIf(process.platform === 'darwin')('the Seatbelt box', () => {
   it('runs the xcrun shim of /usr/bin/git', async ({ tempDir }) => {
     const { box, worktree } = await open(tempDir);
 
-    const result = await box.run(
-      sh(
-        worktree,
-        '/usr/bin/git --version 2>&1; echo rc=$?; echo DEVELOPER_DIR=$DEVELOPER_DIR; /usr/bin/xcrun --find git 2>&1',
-      ),
-    );
+    const result = await box.run(sh(worktree, '/usr/bin/git --version'));
 
     expect(result.stdout).toMatch(/^git version/);
   });
