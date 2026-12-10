@@ -10,6 +10,7 @@ import { sandboxEnv } from './sandbox-env.ts';
 import { backendFor } from './backend-for.ts';
 import { bwrapPath } from './bwrap-path.ts';
 import { openSeatbeltBox } from './open-seatbelt-box.ts';
+import { openVmBox } from './open-vm-box.ts';
 import { launchOf, withScopeReason } from './linux-scope.ts';
 import { stageFiles } from './stage-files.ts';
 import { spawnJailed } from './spawn-jailed.ts';
@@ -19,11 +20,13 @@ import type { Box } from './types.ts';
 // A session's private home, tmp and bin, and a way to run commands jailed over them.
 // Seatbelt on macOS, Bubblewrap elsewhere.
 // onHost hears each host a locked command reaches or is refused, as it happens.
+// With `vm` on macOS, the same Bubblewrap jail runs inside a Lima VM, as on a Linux host.
 export const openBox = async ({
   onHost,
-}: { onHost?: (event: ObservedHost) => void } = {}): Promise<Box> => {
+  vm = false,
+}: { onHost?: (event: ObservedHost) => void; vm?: boolean } = {}): Promise<Box> => {
   if (backendFor(process.platform) === 'seatbelt') {
-    return openSeatbeltBox({ onHost });
+    return vm ? openVmBox({ onHost }) : openSeatbeltBox({ onHost });
   }
   await ensureBwrap();
   const layout = await probeSystem();

@@ -10,7 +10,7 @@ import type {
 import type { ReviewFinding, RunReview } from './review-types.ts';
 import type { RunBudget } from './cause-types.ts';
 import type { RunWait } from './wait-types.ts';
-import type { DroppedHostPorts } from './host-ports-types.ts';
+import type { DroppedHostPorts, VmChoice } from './host-ports-types.ts';
 import type { Settings } from './settings.ts';
 import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 import type { ContextLimit, RunPass } from './pass-types.ts';
@@ -48,7 +48,7 @@ export interface RunDefaults {
   readonly memoryMb?: number;
 }
 
-export interface RunPlan extends RunDefaults, DroppedHostPorts {
+export interface RunPlan extends RunDefaults, DroppedHostPorts, VmChoice {
   readonly briefs: readonly string[];
   readonly repo: string;
   readonly setup: readonly string[];
@@ -77,7 +77,7 @@ export interface IssueRef {
   readonly refactor?: boolean;
 }
 
-export interface Job extends DroppedHostPorts {
+export interface Job extends DroppedHostPorts, VmChoice {
   readonly name: string;
   readonly repo: string;
   readonly brief: string;

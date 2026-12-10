@@ -129,11 +129,12 @@ const MACHINE_KEYS = [
 export const parseMachineConfig = (value: unknown): MachineConfig => {
   const raw = asRecord({ file: MACHINE_FILE, path: '', value });
   rejectUnknownKeys({ file: MACHINE_FILE, raw, allowed: MACHINE_KEYS });
-  const { kind, hostPorts } = isRecord(raw.sandbox)
+  const { kind, hostPorts, vm } = isRecord(raw.sandbox)
     ? parseMachineSandbox(raw.sandbox)
-    : { kind: raw.sandbox, hostPorts: undefined };
+    : { kind: raw.sandbox, hostPorts: undefined, vm: undefined };
   return {
     ...(hostPorts === undefined ? {} : { hostPorts }),
+    ...(vm === undefined ? {} : { vm }),
     ...(raw.skillsDir === undefined
       ? {}
       : {

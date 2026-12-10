@@ -1,6 +1,7 @@
 import type { Job } from '#/shared';
 import {
   droppedPortsLine,
+  droppedVmLine,
   hostLogLine,
   networkOf,
   setupNetworkOf,
@@ -78,5 +79,16 @@ describe('droppedPortsLine', () => {
   it('has no line when nothing was dropped', () => {
     expect(droppedPortsLine({})).toBeNull();
     expect(droppedPortsLine({ droppedHostPorts: [] })).toBeNull();
+  });
+});
+
+describe('droppedVmLine', () => {
+  it('says the project asked for the VM mode and the machine file does not allow it, on macOS', () => {
+    expect(droppedVmLine({ job: { droppedVm: true }, platform: 'darwin' })).toContain('sandbox.vm');
+  });
+
+  it('says nothing on Linux or when nothing was dropped', () => {
+    expect(droppedVmLine({ job: { droppedVm: true }, platform: 'linux' })).toBeNull();
+    expect(droppedVmLine({ job: {}, platform: 'darwin' })).toBeNull();
   });
 });

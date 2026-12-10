@@ -34,6 +34,18 @@ export const droppedPortsLine = ({ droppedHostPorts }: Pick<Job, 'droppedHostPor
     ? null
     : `sandwright: host ports ${droppedHostPorts.join(', ')} in sandbox.hostPorts are not open. To allow them, add them to sandbox.hostPorts in ~/.config/sandwright/config.json.\n`;
 
+// The log line for a project that asked for the VM mode on macOS when the machine file doesn't allow it.
+export const droppedVmLine = ({
+  job,
+  platform,
+}: {
+  job: Pick<Job, 'droppedVm'>;
+  platform: NodeJS.Platform;
+}) =>
+  job.droppedVm === true && platform === 'darwin'
+    ? 'sandwright: this project asks for sandbox.vm, but ~/.config/sandwright/config.json does not allow it, so this run uses Seatbelt and tests that start local servers can fail. To allow it, set sandbox.vm to true there and set up the VM: see docs/sandbox-vm.md.\n'
+    : null;
+
 // The log line for a host the agent's phase reached or was refused. Reached hosts are logged in observe mode, which setup runs in.
 export const hostLogLine = ({ event }: { event: ObservedHost }) => {
   if (event.blocked) {

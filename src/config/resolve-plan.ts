@@ -5,6 +5,7 @@ import { capLimits } from './cap-limits.ts';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
 import { resolveCheckLimits, workerEnv } from './resolve-check-limits.ts';
 import { splitHostPorts } from './split-host-ports.ts';
+import { resolveVm } from './resolve-vm.ts';
 import { resolveSettings } from './resolve-settings.ts';
 import type { LoadedConfig } from './types.ts';
 
@@ -21,6 +22,7 @@ export const resolvePlan = ({
     project: project.hostPorts,
     machine: machine.hostPorts,
   });
+  const vm = resolveVm({ project: project.vm, machine: machine.vm });
   return {
     ...BUILT_IN_DEFAULTS,
     ...chosen,
@@ -45,6 +47,8 @@ export const resolvePlan = ({
     settings: resolveSettings([machine.settings, project.settings]),
     ...(open.length === 0 ? {} : { hostPorts: open }),
     ...(dropped.length === 0 ? {} : { droppedHostPorts: dropped }),
+    ...(vm.on ? { vm: true } : {}),
+    ...(vm.dropped ? { droppedVm: true } : {}),
     failFirst:
       project.failFirst && project.testCommand !== null
         ? { testFiles: project.testFiles, testCommand: project.testCommand }
