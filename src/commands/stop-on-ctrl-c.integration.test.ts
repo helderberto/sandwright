@@ -3,7 +3,7 @@ import { runRecord, it } from '#/test-support';
 import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
 
 describe('stopOnCtrlC', () => {
-  it("saves live runs as stopped, then aborts, ahead of Sandcastle's exiting handler", async ({
+  it('saves live runs as stopped, then aborts, ahead of the exiting handler', async ({
     tempDir,
   }) => {
     const prepend = vi.spyOn(process, 'prependOnceListener').mockReturnValue(process);

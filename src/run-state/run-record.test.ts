@@ -42,7 +42,7 @@ describe('queuedRecord', () => {
       version: 1,
       id: 'sandwright-fix-login-20261205-0930',
       sessionId: null,
-      worktree: '/home/me/app/.sandcastle/worktrees/sandwright-fix-login-20261205-0930',
+      worktree: '/home/me/app/.sandwright/worktrees/sandwright~fix-login-20261205-0930',
       updatedAt: '2026-12-05T09:30:00.000Z',
       batchId: '20261205-0930',
       name: 'fix-login',

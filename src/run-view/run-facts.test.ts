@@ -3,9 +3,10 @@ import { makeRun } from '#/test-support';
 import { budgetLeft, formatTokens, worktreePath } from './run-facts.ts';
 
 describe('worktreePath', () => {
-  it('is where Sandcastle puts the branch, under the repo', () => {
-    expect(worktreePath(makeRun())).toBe(
-      '/Users/me/code/my-app/.sandcastle/worktrees/sandwright-dark-mode-20260110-1000',
+  it('is the path the run recorded, wherever its worktree was made', () => {
+    expect(worktreePath(makeRun())).toBe(makeRun().worktree);
+    expect(worktreePath(makeRun({ worktree: '/a/.sandcastle/worktrees/x' }))).toBe(
+      '/a/.sandcastle/worktrees/x',
     );
   });
 });

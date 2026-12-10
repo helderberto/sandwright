@@ -46,7 +46,7 @@ export { matchRunId } from './match-run-id.ts';
 export { NotStartedError } from './not-started-error.ts';
 export { PlanLimitError } from './plan-limit-error.ts';
 export { redact } from './redact.ts';
-export { worktreeOf } from './worktree-of.ts';
+export { legacyWorktreeOf, worktreeOf } from './worktree-of.ts';
 export { agentModel, runAgent } from './run-agent.ts';
 export { COST_LABEL, formatCost, runCost, totalCost } from './run-cost.ts';
 export { redactHandoff, redactRecord } from './redact-record.ts';

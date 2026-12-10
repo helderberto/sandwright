@@ -1,7 +1,7 @@
 import type { Agent } from '#/agents';
 import { keepSessions } from './keep-sessions.ts';
 
-const job = { repo: '/home/me/app', branch: 'sandwright/fix-login' };
+const worktree = '/home/me/app/.sandwright/worktrees/sandwright-fix-login';
 
 const agentKeeping = (keep: Agent['keepSession']) => ({ keepSession: keep }) as Agent;
 
@@ -12,14 +12,14 @@ describe('keepSessions', () => {
     await keepSessions({
       result: { iterations: [{ sessionId: 'aaaaaaaa-1' }, {}, { sessionId: 'bbbbbbbb-2' }] },
       agent: agentKeeping(keep),
-      job,
+      worktree,
       from: '/private',
       log: async () => {},
     });
 
     expect(keep.mock.calls.map(([input]) => input.sessionId)).toEqual(['aaaaaaaa-1', 'bbbbbbbb-2']);
     expect(keep.mock.calls[0]?.[0]).toMatchObject({
-      worktree: '/home/me/app/.sandcastle/worktrees/sandwright-fix-login',
+      worktree,
       from: '/private',
     });
   });
@@ -32,7 +32,7 @@ describe('keepSessions', () => {
       agent: agentKeeping(async () => {
         throw new Error('disk full');
       }),
-      job,
+      worktree,
       from: '/private',
       log,
     });
@@ -51,7 +51,7 @@ describe('keepSessions', () => {
       await keepSessions({
         result: { iterations: [{ sessionId }] },
         agent: agentKeeping(keep),
-        job,
+        worktree,
         from: '/private',
         log,
       });

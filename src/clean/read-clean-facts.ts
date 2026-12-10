@@ -1,7 +1,7 @@
 import { readdir, realpath } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { Exec } from '#/exec';
-import { FALLBACK_DEFAULT_BRANCHES, WORKTREES_DIR } from './constants.ts';
+import { FALLBACK_DEFAULT_BRANCHES, LEGACY_WORKTREES_DIR, WORKTREES_DIR } from './constants.ts';
 import { parseWorktreeList, type ListedWorktree } from './parse-worktree-list.ts';
 import type { BranchFacts, RepoFacts, WorktreeFact } from './types.ts';
 
@@ -126,7 +126,7 @@ const branchFacts = async ({
   return { defaultBranch: base.name, branches };
 };
 
-// What's in the repo: worktrees under .sandcastle/worktrees/ and, with branches, sandwright's branches.
+// What's in the repo: worktrees under .sandwright/worktrees/ (and the older .sandcastle/worktrees/) and, with branches, sandwright's branches.
 export const readCleanFacts = async ({
   repo,
   git,
@@ -139,16 +139,30 @@ export const readCleanFacts = async ({
   // Where sandwright's branches start, as prefixesOf lists them.
   prefixes: readonly string[];
 }): Promise<RepoFacts> => {
-  const dir = join(await realOrSame(repo), WORKTREES_DIR);
-  const dirs = [dir, resolve(repo, WORKTREES_DIR)];
-  const [names, listed, currentBranch] = await Promise.all([
-    folders(dir),
+  const root = await realOrSame(repo);
+  const places = [WORKTREES_DIR, LEGACY_WORKTREES_DIR].map((relative) => ({
+    dir: join(root, relative),
+    dirs: [join(root, relative), resolve(repo, relative)],
+  }));
+  const [named, listed, currentBranch] = await Promise.all([
+    Promise.all(places.map(async (place) => ({ ...place, names: await folders(place.dir) }))),
     listWorktrees(git),
     succeeded(git(['symbolic-ref', '--short', '-q', 'HEAD'])),
   ]);
-  const isInside = ({ path }: ListedWorktree) => dirs.includes(dirname(path));
+  const isInside = ({ path }: ListedWorktree) =>
+    places.some(({ dirs }) => dirs.includes(dirname(path)));
+  const found = await Promise.all(
+    named.map(({ dir, dirs, names }) =>
+      worktreeFacts({
+        git,
+        dir,
+        names,
+        inside: listed.filter(({ path }) => dirs.includes(dirname(path))),
+      }),
+    ),
+  );
   return {
-    worktrees: await worktreeFacts({ git, dir, names, inside: listed.filter(isInside) }),
+    worktrees: found.flat(),
     checkedOutElsewhere: listed.flatMap((entry) =>
       isInside(entry) || entry.branch === null ? [] : [entry.branch],
     ),

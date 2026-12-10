@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { appendFile, cp, mkdir, realpath } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHostGit } from '#/exec';
-import { worktreeOf, type Job } from '#/shared';
+import { legacyWorktreeOf, worktreeOf, type Job } from '#/shared';
 import { branchFolders, gitMounts, type GitMounts } from './git-mounts.ts';
 
 export interface Worktree {
@@ -33,10 +33,42 @@ const copyIn = ({ job, path }: { job: Job; path: string }) =>
       ),
   );
 
+const headOf = async (folder: string) =>
+  (await createHostGit(folder)(['symbolic-ref', '-q', 'HEAD']).catch(() => '')).trim();
+
+const midRebase = async (folder: string) => {
+  const git = createHostGit(folder);
+  const paths = await Promise.all(
+    ['rebase-merge', 'rebase-apply'].map(async (name) =>
+      (await git(['rev-parse', '--path-format=absolute', '--git-path', name])).trim(),
+    ),
+  );
+  return paths.some((path) => existsSync(path));
+};
+
+// A folder holds the job's branch, or is detached in the middle of a rebase of it.
+const holdsBranch = async ({ folder, branch }: { folder: string; branch: string }) => {
+  const head = await headOf(folder);
+  return head === `refs/heads/${branch}` || (head === '' && (await midRebase(folder)));
+};
+
+// The older folder, if it holds the job's branch. Its name could not tell two branches apart.
+const olderFolder = async (job: Job) => {
+  const folder = legacyWorktreeOf(job);
+  return existsSync(folder) && (await holdsBranch({ folder, branch: job.branch })) ? folder : null;
+};
+
+const checkedOutIn = async (folder: string) => (await headOf(folder)).replace('refs/heads/', '');
+
 // The job's branch checked out in its own worktree, on the host: nothing in the sandbox reaches GitHub or other worktrees.
 export const openWorktree = async (job: Job): Promise<Worktree> => {
-  const expected = worktreeOf(job);
+  const expected = (await olderFolder(job)) ?? worktreeOf(job);
   const madeWorktree = !existsSync(expected);
+  if (!madeWorktree && !(await holdsBranch({ folder: expected, branch: job.branch }))) {
+    throw new Error(
+      `${expected} has ${(await checkedOutIn(expected)) || 'no branch'} checked out, not ${job.branch}. Remove the folder with sandwright clean, or git worktree remove it.`,
+    );
+  }
   const madeBranch = madeWorktree && !(await branchExists(job));
   if (madeWorktree) {
     await createHostGit(job.repo)(
@@ -63,10 +95,18 @@ export const openWorktree = async (job: Job): Promise<Worktree> => {
 };
 
 // Removes a worktree with nothing uncommitted. The branch and its commits stay.
+// Best effort: a worktree that won't go stays, with a line in the run log, and the run still ends with its result.
 export const closeWorktree = async ({ job, path }: { job: Job; path: string }) => {
-  const git = createHostGit(path);
-  if ((await git(['status', '--porcelain'])).trim() === '') {
-    await createHostGit(job.repo)(['worktree', 'remove', '--force', path]);
+  try {
+    const git = createHostGit(path);
+    if ((await git(['status', '--porcelain'])).trim() === '') {
+      await createHostGit(job.repo)(['worktree', 'remove', '--force', path]);
+    }
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    await appendFile(job.logPath, `\nsandwright: kept the worktree ${path}: ${reason}\n`).catch(
+      () => {},
+    );
   }
 };
 

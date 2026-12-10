@@ -16,7 +16,7 @@ import {
   type RunOrigin,
   type RunPass,
   type RunRecord,
-  worktreeOf,
+  legacyWorktreeOf,
 } from '#/shared';
 import { RUN_ID_PATTERN } from './constants.ts';
 import { parseBase } from './parse-base.ts';
@@ -159,7 +159,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     pid: record.pid,
     // Records written before the run file had none of these.
     sessionId: stringOrNull(value.sessionId),
-    worktree: isString(value.worktree) ? value.worktree : worktreeOf(record),
+    worktree: isString(value.worktree) ? value.worktree : legacyWorktreeOf(record),
     updatedAt: isString(value.updatedAt)
       ? value.updatedAt
       : (record.finishedAt ?? record.startedAt ?? record.queuedAt),

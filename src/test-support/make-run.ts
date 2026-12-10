@@ -7,6 +7,7 @@ const baseRun = (overrides: Partial<RunRecord>): Omit<RunRecord, 'triage'> => ({
   batchId: 'batch-1',
   name: 'dark-mode.md',
   repo: '/Users/me/code/my-app',
+  worktree: '/Users/me/code/my-app/.sandwright/worktrees/sandwright-dark-mode-20260110-1000',
   branch: 'sandwright/dark-mode-20260110-1000',
   brief: '/Users/me/code/my-app/.sandwright/briefs/dark-mode.md',
   agent: 'claude-code',

@@ -37,7 +37,7 @@ describe('addUsage', () => {
 });
 
 describe('lastContextSize', () => {
-  it("reads the last iteration's context window, as Sandcastle records it", () => {
+  it("reads the last iteration's context window, as the agent records it", () => {
     expect(
       lastContextSize([
         { contextWindow: { tokens: 90_000 } },

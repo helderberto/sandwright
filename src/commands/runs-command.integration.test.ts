@@ -53,7 +53,7 @@ describe('sandwright runs --json', () => {
       version: 1,
       agent: 'claude-code',
       sessionId: null,
-      worktree: expect.stringContaining('.sandcastle/worktrees/'),
+      worktree: expect.stringContaining('.sandwright/worktrees/'),
       updatedAt: expect.any(String),
       repo: '/home/me/app',
       branch: 'sandwright/fix-login-20261205-0930',

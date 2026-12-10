@@ -6,7 +6,16 @@ import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescrip
 const WEB = 'web';
 
 export default [
-  { ignores: ['node_modules/', '.sandcastle/', '.claude/', 'web/dist/', 'site/'] },
+  {
+    ignores: [
+      'node_modules/',
+      '.sandcastle/',
+      '.sandwright/worktrees/',
+      '.claude/',
+      'web/dist/',
+      'site/',
+    ],
+  },
   ...nodeApp.map((config) => ({ ...config, ignores: [...(config.ignores ?? []), `${WEB}/**`] })),
   ...reactApp.map((config) => ({ ...config, basePath: WEB })),
   {

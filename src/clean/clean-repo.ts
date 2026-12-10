@@ -50,7 +50,7 @@ export const cleanRepo = async ({
   return yes ? applyClean({ plan, git }) : { plan, applied: false, errors: [] };
 };
 
-// Worktree folders under .sandcastle/worktrees/ that no running run uses.
+// Worktree folders under .sandwright/worktrees/ or the older .sandcastle/worktrees/ that no running run uses.
 export const countLeftoverWorktrees = async ({
   repo,
   runsDir,

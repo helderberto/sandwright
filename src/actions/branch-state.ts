@@ -8,9 +8,10 @@ export interface BranchState {
   readonly worktree: { readonly path: string; readonly leftover: boolean } | null;
 }
 
-// Sandcastle keeps each run's worktree in <repo>/.sandcastle/worktrees/<branch with - for />.
-const isSandcastleWorktree = (path: string) =>
-  basename(dirname(path)) === 'worktrees' && basename(dirname(dirname(path))) === '.sandcastle';
+// Each run's worktree sits in <repo>/.sandwright/worktrees/<branch with - for />, or in .sandcastle/ if an older version made it.
+const isRunWorktree = (path: string) =>
+  basename(dirname(path)) === 'worktrees' &&
+  ['.sandwright', '.sandcastle'].includes(basename(dirname(dirname(path))));
 
 export const branchState = async ({
   git,
@@ -30,8 +31,6 @@ export const branchState = async ({
   return {
     exists,
     worktree:
-      holder === undefined
-        ? null
-        : { path: holder.path, leftover: isSandcastleWorktree(holder.path) },
+      holder === undefined ? null : { path: holder.path, leftover: isRunWorktree(holder.path) },
   };
 };
