@@ -166,7 +166,7 @@ describe.runIf(['linux', 'darwin'].includes(process.platform))('a locked box', (
         specFor({
           worktree,
           network: { mode: 'observe', allow: [] },
-          script: `curl -sS -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:${dashboard.port}/ 2>&1`,
+          script: `curl -sS --noproxy '' -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:${dashboard.port}/ 2>&1`,
         }),
       );
 

@@ -2,6 +2,9 @@ import { delimiter } from 'node:path';
 import { FIXED_PATH } from './constants.ts';
 import { BRIDGE_PORT } from './proxy/index.ts';
 
+// Loopback stays off the proxy: it refuses it, and a sandbox's own loopback never leaves it.
+const LOOPBACK = 'localhost,127.0.0.1,::1';
+
 // Points every common client at the bridge. NODE_USE_ENV_PROXY makes Node's own fetch honor them.
 const proxyEnv = (port: number): Readonly<Record<string, string>> => {
   const url = `http://127.0.0.1:${port}`;
@@ -12,8 +15,8 @@ const proxyEnv = (port: number): Readonly<Record<string, string>> => {
     http_proxy: url,
     https_proxy: url,
     all_proxy: url,
-    NO_PROXY: '',
-    no_proxy: '',
+    NO_PROXY: LOOPBACK,
+    no_proxy: LOOPBACK,
     NODE_USE_ENV_PROXY: '1',
   };
 };
