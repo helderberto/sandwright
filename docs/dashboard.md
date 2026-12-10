@@ -13,7 +13,7 @@ sandwright dashboard devices      # list paired devices; devices revoke <name|id
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/screenshots/dashboard-desktop-dark.png">
-  <img alt="The dashboard: a plan limit banner, the projects rail with each repo's state, the summary of running, queued, done, needs attention and landed rate, then each batch's runs with status, phase, branch, model, time and commits" src="./assets/screenshots/dashboard-desktop-light.png">
+  <img alt="The dashboard: a plan limit banner, the projects rail with each repo's state, the summary of running, queued, needs attention, landed rate, first try and runs started, then each batch's runs with status, phase, branch, model, time and commits" src="./assets/screenshots/dashboard-desktop-light.png">
 </picture>
 
 It publishes a run only when you approve it over its reviewer. On this machine only, it can stop, retry, continue, discard, resolve and approve runs, through the same code as the commands. You can open it before, during or after a batch, in another terminal. Build its page once with `pnpm dashboard:build` in the sandwright folder, and again after each update.
@@ -22,8 +22,7 @@ It publishes a run only when you approve it over its reviewer. On this machine o
 
 ### What's on the page
 
-- **The summary** counts runs that are running, queued, done, and need attention, and gives the landed rate. Under each count is one line: the longest running time, whether anything waits for a slot, the commits made, what the runs needing attention are, and how many merged of how many finished. [The summary window](#the-summary-window) says which runs it counts.
-- **The number tiles**, under the summary, follow its window and the project filter: **Running now**, with the agents active, **Runs started**, **Need attention**, the **Success rate** (done against finished) and the **First try** rate, the runs that merged without a second pass, which says whether the fresh-context design works.
+- **The summary** is one row of counts: **Running**, **Queued**, **Needs attention**, **Landed**, **First try** (the runs that merged without a second pass, which says whether the fresh-context design works) and **Runs started**. Under each count is one line: the longest running time, whether anything waits for a slot, what the runs needing attention are, how many merged of how many finished, and what the count covers. [The summary window](#the-summary-window) says which runs it counts.
 - **The Started and Duration columns** show when a run started, as how long ago with the exact time under it, and how long it ran, live while it runs.
 - **The machine badge**, in the header, names the host serving the dashboard, from `machineName` in the [machine config](./configuration.md), else its hostname.
 - **Limits**, under the summary, shows the time limits you set, across every project. [Limits](#limits) explains each line.
@@ -94,7 +93,7 @@ It reads the rounds the review loop writes to each run's record, like every othe
 
 The picker over the summary sets the time it covers: **1h**, **24h**, **7d** or **All**. 24h is the default, so the numbers say how today is going.
 
-- **Done** and **Needs attention** count only runs started in the window. A run that never started counts from when it was queued.
+- **Needs attention**, **First try** and **Runs started** count only runs started in the window. A run that never started counts from when it was queued.
 - **Running** and **Queued** always show the current number, whatever the window.
 - **Landed** is the share of those runs that merged, out of those that finished. Merged means done in a batch run with [`--merge`](./check-and-merge.md), as the project cards count them. It shows the two counts beside it, as "3 merged of 4 finished", and "–" when nothing finished.
 

@@ -70,7 +70,7 @@ describe('summary window', () => {
       render(<App />);
 
       expect(picker('24h')).toHaveAttribute('aria-pressed', 'true');
-      expect(count('Done')).toBe('3');
+      expect(count('Runs started')).toBe('3');
       expect(count('Needs attention')).toBe('0');
       expect(count('Running')).toBe('1');
       expect(cell('Landed')).toHaveTextContent('67%');
@@ -82,7 +82,7 @@ describe('summary window', () => {
       render(<App />);
 
       expect(picker('All')).toHaveAttribute('aria-pressed', 'true');
-      expect(count('Done')).toBe('4');
+      expect(count('Runs started')).toBe('6');
       expect(count('Needs attention')).toBe('1');
     });
 
@@ -91,7 +91,7 @@ describe('summary window', () => {
       render(<App />);
 
       expect(picker('1h')).toHaveAttribute('aria-pressed', 'true');
-      expect(count('Done')).toBe('1');
+      expect(count('Runs started')).toBe('1');
     });
   });
 
@@ -101,7 +101,7 @@ describe('summary window', () => {
       await user.click(picker('7d'));
 
       expect(picker('7d')).toHaveAttribute('aria-pressed', 'true');
-      expect(count('Done')).toBe('4');
+      expect(count('Runs started')).toBe('6');
       expect(count('Running')).toBe('1');
       expect(new URLSearchParams(window.location.search).get('window')).toBe('7d');
       expect(window.localStorage.getItem(WINDOW_KEY)).toBe('7d');
@@ -112,7 +112,7 @@ describe('summary window', () => {
       await user.selectOptions(screen.getByRole('combobox', { name: 'Project' }), 'web');
       await user.click(picker('All'));
 
-      expect(count('Done')).toBe('1');
+      expect(count('Runs started')).toBe('2');
       expect(count('Needs attention')).toBe('1');
       expect(cell('Landed')).toHaveTextContent('50%');
       expect(count('Running')).toBe('0');

@@ -75,7 +75,7 @@ describe('project filter', () => {
       await user.selectOptions(screen.getByRole('combobox', { name: 'Project' }), 'corpore');
 
       expect(shownRuns()).toEqual(['login.md', 'search.md', 'export.md', 'billing.md']);
-      expect(summary().getByText('2')).toBeInTheDocument();
+      expect(summary().getByText('4')).toBeInTheDocument();
       expect(summary().queryByText('5')).not.toBeInTheDocument();
       expect(tab('All')).toHaveTextContent('All4');
       expect(tab('Running')).toHaveTextContent('Running1');

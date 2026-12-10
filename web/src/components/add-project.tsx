@@ -1,4 +1,6 @@
 import { CopyButton } from './copy-button';
+import { cn } from '@/lib/utils';
+import { SECTION_LABEL } from './section-label';
 
 const STEPS = [
   { text: 'Set the repo up', command: 'cd <repo> && sandwright init', name: 'init' },
@@ -12,9 +14,7 @@ const STEPS = [
 // The rail's footer: how another repo joins it.
 export const AddProject = ({ hasProjects }: { readonly hasProjects: boolean }) => (
   <details open={!hasProjects} className="group/add border-t px-2 pt-3">
-    <summary className="cursor-pointer text-xs font-medium tracking-wide text-muted-foreground uppercase select-none">
-      Add a project
-    </summary>
+    <summary className={cn('cursor-pointer select-none', SECTION_LABEL)}>Add a project</summary>
     <ol className="mt-2 flex flex-col gap-2 text-xs">
       {STEPS.map(({ text, command, name }) => (
         <li key={name} className="flex flex-col gap-1">

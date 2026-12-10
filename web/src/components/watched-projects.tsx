@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import { setProjectWatch } from '@/lib/project-watch';
 import type { MachineProject, WatchState } from '@/lib/machine-types';
+import { cn } from '@/lib/utils';
+import { SECTION_LABEL } from './section-label';
 
 const LABELS: Readonly<Record<WatchState, string>> = {
   watching: 'watching',
@@ -66,9 +68,7 @@ export const WatchedProjects = ({
   readonly token: string | null;
 }) => (
   <section className="flex flex-col gap-1">
-    <h2 className="px-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-      Watch
-    </h2>
+    <h2 className={cn('px-2', SECTION_LABEL)}>Watch</h2>
     <ul aria-label="Watched projects" className="flex flex-col">
       {projects.map((project) => (
         <Row key={project.id} project={project} token={token} />
