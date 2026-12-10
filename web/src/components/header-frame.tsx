@@ -14,7 +14,7 @@ export const HeaderFrame = ({ children }: { readonly children: ReactNode }) => (
         aria-label="sandwright dashboard"
       >
         <img src={markDark} alt="" className="size-8" width={32} height={32} />
-        <span className="text-[0.9375rem] font-extrabold tracking-[-0.02em] uppercase">
+        <span className="max-[24rem]:hidden text-[0.9375rem] font-extrabold tracking-[-0.02em] uppercase">
           sandwright
         </span>
       </a>

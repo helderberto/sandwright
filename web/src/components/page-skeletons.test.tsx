@@ -30,6 +30,12 @@ describe('RunsSkeleton', () => {
 });
 
 describe('HeaderShell', () => {
+  it('drops the wordmark on the narrowest screens, so the brand never meets the controls', () => {
+    render(<HeaderShell />);
+
+    expect(screen.getByText('sandwright').className).toContain('max-[24rem]:hidden');
+  });
+
   it('shows the brand and holds room for the controls', () => {
     render(<HeaderShell />);
 
