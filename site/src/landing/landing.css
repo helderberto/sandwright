@@ -1,17 +1,17 @@
-/* Perimeter tokens for the product UI drawn in HTML: the dashboard's own palette. */
+/* Sand tokens for the product UI drawn in HTML: the dashboard's own palette. */
 :root {
   --sw-paper: color-mix(in oklab, var(--p-bg) 55%, white);
   --sw-ink: var(--p-ink);
-  --sw-muted: #5f5f5f;
+  --sw-muted: #545c65;
   --sw-line: color-mix(in oklab, var(--p-ink) 14%, transparent);
   --sw-sand: color-mix(in oklab, var(--p-surface) 45%, var(--sw-paper));
-  --sw-done: #2d6a43;
-  --sw-incomplete: #8a5a00;
+  --sw-done: #1f6b3c;
+  --sw-incomplete: #1d5fb8;
   --sw-failed: #b3261e;
-  --sw-running: #b8471c;
-  --sw-queued: #5f5f5f;
-  --sw-bar: #0a0a0a;
-  --sw-bar-ink: #ededed;
+  --sw-running: #7a5a0e;
+  --sw-queued: #5c5646;
+  --sw-bar: #0f0e0b;
+  --sw-bar-ink: #f1ede4;
 }
 
 [data-moment] .mo-la__sub {
@@ -26,7 +26,7 @@
   font: 500 14px/1.4 var(--font-text);
   box-shadow:
     0 0 0 1px var(--sw-line),
-    0 24px 60px -28px rgb(30 26 23 / 0.45);
+    0 24px 60px -28px rgb(20 24 29 / 0.4);
   text-align: left;
 }
 
@@ -46,7 +46,7 @@
 }
 
 .sw-win__bar b {
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
   font-size: 15px;
 }
@@ -74,7 +74,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #8fd0a0;
+  background: #7fcb9a;
 }
 
 .sw-body {
@@ -289,7 +289,7 @@
   border-radius: 50%;
   font-style: normal;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
   background: var(--sw-done);
   color: var(--sw-paper);
 }
@@ -311,22 +311,22 @@
 }
 
 .sw-term .dim {
-  color: #a1a1a1;
+  color: #a8a194;
 }
 
 .sw-term .ok {
-  color: #8fd0a0;
+  color: #7fcb9a;
 }
 
 .sw-term .warn {
-  color: #e6b450;
+  color: #7db4ec;
 }
 
 .sw-term .bad {
-  color: #ff9a8c;
+  color: #ee8a78;
 }
 
-/* hero: one soft peach glow and a faint grid that fades out */
+/* hero: one soft sand glow and a faint grid that fades out */
 .hero--collage {
   position: relative;
   isolation: isolate;
@@ -338,11 +338,34 @@
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(60% 70% at 72% 40%, rgb(255 179 138 / 0.1), transparent 70%),
-    linear-gradient(rgb(10 10 10 / 0.04) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
-    linear-gradient(90deg, rgb(10 10 10 / 0.04) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem;
+    radial-gradient(60% 70% at 72% 40%, rgb(232 200 114 / 0.14), transparent 70%),
+    linear-gradient(rgb(20 24 29 / 0.04) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+    linear-gradient(90deg, rgb(20 24 29 / 0.04) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem;
   mask: radial-gradient(90% 90% at 60% 40%, #000 40%, transparent);
   pointer-events: none;
+}
+
+/* the wright's marks: iron corner brackets and a ruler along the top edge */
+.hero--collage::after {
+  --iron: color-mix(in oklab, var(--p-ink) 55%, transparent);
+  --arm: 1.5rem;
+  content: '';
+  position: absolute;
+  inset: 0.75rem;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--iron), var(--iron)) 0 0 / var(--arm) 1px no-repeat,
+    linear-gradient(var(--iron), var(--iron)) 0 0 / 1px var(--arm) no-repeat,
+    linear-gradient(var(--iron), var(--iron)) 100% 0 / var(--arm) 1px no-repeat,
+    linear-gradient(var(--iron), var(--iron)) 100% 0 / 1px var(--arm) no-repeat,
+    linear-gradient(var(--iron), var(--iron)) 0 100% / var(--arm) 1px no-repeat,
+    linear-gradient(var(--iron), var(--iron)) 0 100% / 1px var(--arm) no-repeat,
+    linear-gradient(var(--iron), var(--iron)) 100% 100% / var(--arm) 1px no-repeat,
+    linear-gradient(var(--iron), var(--iron)) 100% 100% / 1px var(--arm) no-repeat,
+    repeating-linear-gradient(90deg, var(--iron) 0 1px, transparent 1px 1rem) 50% 0 / calc(100% - 4rem)
+      0.375rem no-repeat;
+  opacity: 0.5;
 }
 
 .hero__term {
@@ -526,10 +549,10 @@
   color: var(--sw-running);
 }
 
-/* the wordmark: Bricolage Grotesque bold in lower case, tracked tight */
+/* the wordmark: Fraunces semibold in lower case, tracked tight */
 .wordmark,
 .close__word {
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.04em;
   text-transform: none;
 }

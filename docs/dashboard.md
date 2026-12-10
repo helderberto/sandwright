@@ -391,7 +391,7 @@ It also sets how many finished runs a page shows, as [What's on the page](#whats
 
 | Palette | Light | Dark |
 |---|---|---|
-| Perimeter, the default | black on white, with a deep peach accent | white on near-black, with a peach accent |
+| Sand, the default | warm paper with ink type and an ochre accent | warm near-black with a sand-yellow accent |
 | Graphite | neutral greys, one blue accent | the same at night |
 | High contrast | black on white, strong status colours | white on black |
 | Nord | Snow Storm | Polar Night |

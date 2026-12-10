@@ -1,11 +1,11 @@
 :root {
-  --cream: #ffffff;
-  --rule: #e3e3e3;
-  --accent: #b8471c;
-  --link: #0a0a0a;
-  --muted: #5f5f5f;
-  --ink: #0a0a0a;
-  --line: rgb(10 10 10 / 0.12);
+  --cream: #fbf9f3;
+  --rule: #e0dbcc;
+  --accent: #7a5a0e;
+  --link: #14181d;
+  --muted: #545c65;
+  --ink: #14181d;
+  --line: rgb(20 24 29 / 0.14);
   --bar: 64px;
 }
 
@@ -21,7 +21,7 @@ body {
   margin: 0;
   background: var(--cream);
   color: var(--ink);
-  font: 500 17px/1.65 'Hanken Grotesk', system-ui, sans-serif;
+  font: 500 17px/1.65 'Instrument Sans', system-ui, sans-serif;
 }
 
 a {
@@ -68,7 +68,7 @@ summary:focus-visible {
   gap: 10px;
   color: var(--ink);
   text-decoration: none;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
   font-size: 20px;
 }
@@ -138,7 +138,7 @@ summary:focus-visible {
 
 .side a[aria-current] {
   box-shadow: -12px 0 0 var(--cream), -14px 0 0 var(--accent);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .prose {
@@ -188,7 +188,7 @@ summary:focus-visible {
 }
 
 .prose code {
-  font: 400 0.88em 'Fragment Mono', ui-monospace, monospace;
+  font: 400 0.88em 'JetBrains Mono', ui-monospace, monospace;
   background: rgb(10 10 10 / 0.06);
   padding: 2px 5px;
   border-radius: 4px;
@@ -202,7 +202,7 @@ summary:focus-visible {
   color: var(--cream);
   border-radius: 8px;
   overflow-x: auto;
-  font: 400 14px/1.6 'Fragment Mono', ui-monospace, monospace;
+  font: 400 14px/1.6 'JetBrains Mono', ui-monospace, monospace;
 }
 
 .prose pre code {
@@ -217,7 +217,7 @@ summary:focus-visible {
   color: var(--ink);
   border: 1px solid var(--line);
   text-align: center;
-  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
 }
 
 .prose blockquote {
@@ -260,7 +260,7 @@ summary:focus-visible {
 }
 
 .prose th {
-  font-weight: 800;
+  font-weight: 600;
   white-space: nowrap;
 }
 

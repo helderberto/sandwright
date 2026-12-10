@@ -17,7 +17,7 @@ flowchart LR
     vite --> dist["site/dist/"]
 ```
 
-`scripts/prepare` runs before every `dev` and `build`. It renders the Markdown, rewrites links between pages, keeps Mermaid diagrams as source for the browser to draw, and copies the brand files and fonts into `site/public/`. A link to a page missing from the branch falls back to the same file on GitHub, with a line on stderr.
+`scripts/prepare` runs before every `dev` and `build`. It renders the Markdown, rewrites links between pages, keeps Mermaid diagrams as source for the browser to draw, and copies the brand files and fonts into `site/public/`. It also writes `robots.txt`, `sitemap.xml` and `llms.txt`, a Markdown index of the docs for language models. A link to a page missing from the branch falls back to the same file on GitHub, with a line on stderr.
 
 ## Run it
 
@@ -32,5 +32,5 @@ flowchart LR
 Nothing deploys the site yet: no host, no domain, no CI step. To put it online, the owner picks a static host and:
 
 1. Points the host at the repo root, since `site` is a workspace package, with `pnpm install --frozen-lockfile` as the install command, `pnpm site:build` as the build command and `site/dist` as the output folder.
-2. Picks the domain, then adds the canonical link to `site/index.html` and the same domain to the Open Graph tags.
+2. Picks the domain, sets `SITE_URL` to it for the build (the sitemap and `llms.txt` use it, and default to a placeholder), then adds the canonical link to `site/index.html` and the same domain to the Open Graph tags.
 3. Decides on analytics and a privacy page, if the site needs them. The site sets no cookies and loads nothing from other hosts.
