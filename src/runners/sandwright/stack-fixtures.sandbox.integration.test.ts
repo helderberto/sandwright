@@ -25,6 +25,12 @@ const NEEDS_NETWORK: Readonly<Record<string, string>> = {
   elixir: `hex and rebar: ${NO_NETWORK}`,
 };
 
+// Fixtures that start a TCP server of their own. Seatbelt has no private loopback, so it refuses
+// the listener, and Gradle's worker JVMs can't connect back. The Linux server or a VM mode runs them (#276).
+const NEEDS_LOOPBACK_SERVER: Readonly<Record<string, string>> = {
+  gradle: 'Gradle workers listen on loopback, which Seatbelt refuses (#276)',
+};
+
 const works = (bin: string, args: readonly string[]) =>
   spawnSync(bin, [...args], { stdio: 'ignore' }).status === 0;
 
@@ -58,7 +64,10 @@ describe.runIf(process.platform === 'linux' || process.platform === 'darwin')(
     it.for(Object.keys({ ...NEEDS_ON_HOST, ...NEEDS_NETWORK }))(
       '%s',
       async (name, { tempDir, skip }) => {
-        const reason = NEEDS_NETWORK[name] ?? missingOnHost(name);
+        const reason =
+          NEEDS_NETWORK[name] ??
+          (process.platform === 'darwin' ? NEEDS_LOOPBACK_SERVER[name] : undefined) ??
+          missingOnHost(name);
         if (reason !== null) {
           skip(reason);
         }

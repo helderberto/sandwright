@@ -102,7 +102,7 @@ flowchart LR
 
 On macOS the sandbox can't bind a unix socket in, and has no network namespace. The proxy listens on a host loopback port instead, and the profile allows outbound connections to that port only. `HTTPS_PROXY` and the other variables name that port, with no bridge. The allowlist, observe mode and the "Allow `<host>`?" suggestions work as on Linux. A client that skips the proxy is refused by the profile at once.
 
-`NO_PROXY` lists `localhost`, `127.0.0.1` and `::1`, so a client calls loopback directly, never through the proxy, which refuses it. The walls stay as they are: a call to a loopback port that isn't open is refused at once, and a test can't start a server of its own on macOS, since the profile allows no TCP bind. A test that needs one fails there, not hangs.
+`NO_PROXY` lists `localhost`, `127.0.0.1` and `::1`, so a client calls loopback directly, never through the proxy, which refuses it. The walls stay as they are: a call to a loopback port that isn't open is refused at once, and a test can't start a server of its own on macOS, since the profile allows no TCP bind. A test that needs one fails there, not hangs. Run such tests on the Linux server, or in the VM mode planned in [#276](https://github.com/helderberto/sandwright/issues/276).
 
 ## Guards
 
