@@ -1,8 +1,10 @@
+import { existsSync } from 'node:fs';
 import { appendFile } from 'node:fs/promises';
 import { agentNamed } from '#/agents';
 import { createHostGit } from '#/exec';
 import { openBox, type Box, type RunSpec } from '#/sandbox';
 import { redact, type Job } from '#/shared';
+import { BUILT_IN_STACKS, markerFiles } from '#/stacks';
 import type { AskRequest, Sandbox, SandboxSession, SandboxSpec } from '#/runners';
 import { linkInto } from './agent-install.ts';
 import { runAgentPass } from './agent-pass.ts';
@@ -153,6 +155,11 @@ export const sandwrightSandbox: Sandbox = {
             tools,
             identity,
             home: box.home,
+            repoFiles: markerFiles({
+              stacks: job.stacks ?? BUILT_IN_STACKS,
+              repo: job.repo,
+              exists: existsSync,
+            }),
           });
         const base = specOf(secrets);
         const spec = { ...base, env: { ...agent.sandboxEnv(box.tmp), ...base.env } };

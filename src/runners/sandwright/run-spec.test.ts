@@ -1,10 +1,12 @@
 import type { Job } from '#/shared';
+import { BUILT_IN_STACKS } from '#/stacks';
 import { baseSpec, pathMounts } from './run-spec.ts';
 
 const job = {
   skillsDir: '/skills',
   claudeHome: '/state/claude-home',
   toolchainMounts: ['/home/me/.asdf'],
+  stacks: BUILT_IN_STACKS.filter(({ name }) => name === 'go'),
   checks: [],
   env: { FROM_JOB: 'j' },
   agent: 'claude-code',
@@ -29,6 +31,24 @@ const spec = (overrides: Partial<Job> = {}) =>
     home: '/box/home',
   });
 
+describe('baseSpec, repo files', () => {
+  it('mounts the repo files read-only, as cargo reads a parent manifest while it looks for a workspace', () => {
+    const withFiles = baseSpec({
+      job,
+      secrets: {},
+      worktree: '/w',
+      git,
+      tools: { readOnly: [], pathDirs: [] },
+      identity: {},
+      home: '/box/home',
+      repoFiles: ['/r/Cargo.toml'],
+    });
+
+    expect(withFiles.readOnly).toContain('/r/Cargo.toml');
+    expect(withFiles.writable).not.toContain('/r/Cargo.toml');
+  });
+});
+
 describe('baseSpec', () => {
   it('builds the env from the job, the secrets, the marker, the git identity and the Go cache in the box home', () => {
     expect(spec().env).toEqual({
@@ -38,6 +58,24 @@ describe('baseSpec', () => {
       TOKEN: 't',
       SANDWRIGHT_SANDBOX: '1',
       GIT_AUTHOR_NAME: 'n',
+    });
+  });
+
+  it('places the cache of every stack the job carries in the box home', () => {
+    expect(
+      spec({ stacks: BUILT_IN_STACKS.filter(({ name }) => ['rust', 'ruby'].includes(name)) }).env,
+    ).toMatchObject({
+      CARGO_HOME: '/box/home/.cargo',
+      GEM_HOME: '/box/home/.gem',
+      BUNDLE_PATH: '/box/home/.bundle/gems',
+    });
+  });
+
+  it('places the built-in caches when the job carries no stacks', () => {
+    expect(spec({ stacks: undefined }).env).toMatchObject({
+      GOPATH: '/box/home/go',
+      CARGO_HOME: '/box/home/.cargo',
+      UV_CACHE_DIR: '/box/home/.cache/uv',
     });
   });
 
