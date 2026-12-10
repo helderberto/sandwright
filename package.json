@@ -49,6 +49,7 @@
     "site:dev": "pnpm --filter sandwright-site dev",
     "site:build": "pnpm --filter sandwright-site build",
     "site:check": "pnpm --filter sandwright-site typecheck && pnpm --filter sandwright-site lint && pnpm --filter sandwright-site format:check && pnpm --filter sandwright-site test",
+    "brand:assets": "playwright install chromium && node scripts/brand/main.ts",
     "docs:settings": "node scripts/settings-docs/main.ts",
     "docs:screenshots": "playwright install chromium && pnpm dashboard:build && node scripts/screenshots/main.ts"
   },
@@ -56,8 +57,9 @@
     "node": ">=24.14"
   },
   "devDependencies": {
-    "@fontsource-variable/archivo": "5.3.0",
-    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource-variable/bricolage-grotesque": "5.3.1",
+    "@fontsource-variable/hanken-grotesk": "5.3.1",
+    "@fontsource/fragment-mono": "5.3.1",
     "@helderberto/eslint-config": "0.1.0",
     "@helderberto/lefthook-config": "0.1.0",
     "@helderberto/prettier-config": "0.1.0",
