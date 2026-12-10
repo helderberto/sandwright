@@ -1,6 +1,7 @@
 node_modules/
 dist/
-.taste-skill/
+.taste-skill/*
+!.taste-skill/waivers.json
 public/docs/
 public/fonts/
 public/brand/

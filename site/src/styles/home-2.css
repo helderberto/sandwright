@@ -30,9 +30,8 @@
   border-left: 1px solid var(--rule);
 }
 
-.title-block__spec {
-  grid-column: 1 / 3;
-  border-bottom: 0 !important;
+.title-block span:last-child {
+  border-bottom: 0;
 }
 
 .sec__head {

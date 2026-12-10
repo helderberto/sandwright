@@ -44,17 +44,20 @@
 }
 
 .copy__b {
+  visibility: hidden;
   opacity: 0;
   color: var(--merged);
   transform: translateY(0.25rem);
 }
 
 [data-copied] .copy__a {
+  visibility: hidden;
   opacity: 0;
   transform: translateY(-0.25rem);
 }
 
 [data-copied] .copy__b {
+  visibility: visible;
   opacity: 1;
   transform: none;
 }

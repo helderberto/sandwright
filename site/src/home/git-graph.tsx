@@ -68,7 +68,6 @@ export function GitGraph() {
       id="how"
       index={2}
       label="How a run works"
-      spec="branches draw from main in sequence, .6s each; dots fill as checks pass; loops every 4.8s, pausable"
       title="Each task gets its own branch. Only proven work reaches main."
       aside="A run starts clean in its own sandbox, worktree and branch. The agent works in passes until your checks and a reviewer agree."
       pausable

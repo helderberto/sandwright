@@ -1,13 +1,11 @@
 import { type ReactNode } from 'react';
 
-import { PauseIcon } from '@/layout/icons';
-import { STRINGS } from '@/strings';
+import { PauseButton } from './pause-button';
 
 interface SectionProps {
   readonly id: string;
   readonly index: number;
   readonly label: string;
-  readonly spec: string;
   readonly title: string;
   readonly aside?: string;
   readonly pausable?: boolean;
@@ -21,7 +19,6 @@ export function Section({
   id,
   index,
   label,
-  spec,
   title,
   aside,
   pausable,
@@ -36,15 +33,14 @@ export function Section({
     >
       <div className="sec__frame" aria-hidden="true">
         <svg className="reg" width="22" height="22" viewBox="0 0 22 22">
-          <circle cx="11" cy="11" r="5" fill="none" stroke="currentColor" />
-          <path d="M11 0v22M0 11h22" stroke="currentColor" />
+          <circle cx="11" cy="11" r="5" fill="none" stroke="currentColor" pathLength="1" />
+          <path d="M11 0v22M0 11h22" stroke="currentColor" pathLength="1" />
         </svg>
         <div className="title-block hide-m">
           <span>{label}</span>
           <span>
             {index}/{TOTAL}
           </span>
-          <span className="title-block__spec">motion: {spec}</span>
         </div>
       </div>
       <div className="pad sec__body">
@@ -57,11 +53,7 @@ export function Section({
         </div>
         {pausable === true ? (
           <div className="pause-row">
-            <button type="button" className="pill mo-pause" data-pause aria-pressed="false">
-              <PauseIcon />
-              <span className="l-pause">{STRINGS.pause}</span>
-              <span className="l-play">{STRINGS.resume}</span>
-            </button>
+            <PauseButton />
           </div>
         ) : null}
         {children}

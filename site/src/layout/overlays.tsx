@@ -2,6 +2,7 @@ import { CHANGELOG_URL, REPO_URL } from '@/config';
 import { STRINGS } from '@/strings';
 import { Appearance } from './appearance';
 import { CloseIcon, SearchIcon } from './icons';
+import { Mark } from './mark';
 
 interface NavLink {
   readonly page: string;
@@ -65,6 +66,10 @@ export function Palette() {
           autoComplete="off"
           spellCheck={false}
         />
+        <span className="palette__loading" role="status">
+          <Mark size={22} motion="loading" />
+          <span className="sr-only">Loading the index</span>
+        </span>
         <kbd className="kbd">esc</kbd>
       </div>
       <ul id="palette-list" role="listbox" aria-label="Results" />

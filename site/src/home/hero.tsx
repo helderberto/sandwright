@@ -2,6 +2,7 @@ import { ArrowIcon } from '@/layout/icons';
 import { vars } from '@/layout/css-vars';
 import { Mark } from '@/layout/mark';
 import { STRINGS } from '@/strings';
+import { PauseButton } from './pause-button';
 import { type RunStatus, Status } from './status';
 
 interface TerminalRun {
@@ -79,7 +80,7 @@ export function Hero() {
     <section className="hero" aria-labelledby="hero-title">
       <div className="pad hero__grid">
         <div className="hero__copy">
-          <Mark size={88} intro />
+          <Mark size={88} motion="intro" />
           <a className="pill" href="/docs/getting-started/">
             <span className="pill__dot" aria-hidden="true" />
             New: sandwright init sets up a whole project
@@ -114,6 +115,9 @@ export function Hero() {
             <span className="ln" />
           </p>
           <Terminal />
+          <div className="hero__pause">
+            <PauseButton />
+          </div>
         </div>
       </div>
     </section>

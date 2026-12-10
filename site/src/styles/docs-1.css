@@ -161,6 +161,7 @@
 }
 
 .prose code {
+  overflow-wrap: anywhere;
   padding: 0.0625rem 0.375rem;
   border: 1px solid var(--rule);
   border-radius: 0.375rem;

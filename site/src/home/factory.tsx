@@ -85,7 +85,6 @@ export function Factory() {
       id="loop"
       index={4}
       label="The factory loop"
-      spec="line draws .6s, stations fill in turn; loops every 4.8s, pausable"
       title="Label an issue. It runs, gets checked, reviewed and merged."
       pausable
     >

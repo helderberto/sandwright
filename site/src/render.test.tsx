@@ -52,8 +52,17 @@ describe('home', () => {
     expect(body).toContain('role="combobox"');
   });
 
-  it('puts a pause button on each looping section', () => {
-    expect(body.match(/data-pause/g)?.length).toBeGreaterThanOrEqual(2);
+  it('puts a pause button on the hero and on each looping section', () => {
+    expect(body.match(/data-pause/g)?.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('keeps design notes out of the page', () => {
+    expect(body.replace(/<[^>]+>/g, ' ')).not.toMatch(/motion:/);
+  });
+
+  it('draws the sandbox from the canvas, with its outside list', () => {
+    expect(body).toContain('allowlist only after setup');
+    expect(body).toContain('shell variables, main and other branches');
   });
 });
 

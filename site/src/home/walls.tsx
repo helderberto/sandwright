@@ -9,21 +9,38 @@ const RULES = [
   ['◆', 'limits', 'CPU and memory caps, enforced on Linux'],
 ] as const;
 
-const OUTSIDE = ['your home folder', 'SSH keys', 'other repos', 'shell variables'] as const;
+const OUTSIDE = [
+  'your home folder, SSH keys, other repos',
+  'shell variables, main and other branches',
+  'GitHub: pushes and PRs run on your host',
+] as const;
 
 function Diagram() {
   return (
     <svg
       className="walls"
-      viewBox="0 0 680 480"
+      viewBox="0 0 560 480"
       role="img"
       aria-label="Diagram of the sandbox: a rounded outline with one opening. Inside are the agent, its worktree and its private home. Traffic leaves only through the opening, to an allowlist. Outside and out of reach: your home folder, SSH keys, other repos, shell variables, main and other branches."
     >
+      <defs>
+        <marker
+          id="wa"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto"
+        >
+          <path className="w-arrow" d="M0 0 10 5 0 10z" />
+        </marker>
+      </defs>
       <path
         className="drawp w-wall"
         pathLength="1"
         style={vars({ '--d': '0.2s' })}
-        d="M330 40 H110 Q60 40 60 90 V390 Q60 440 110 440 H370 Q420 440 420 390 V150"
+        d="M330 70 H110 Q70 70 70 110 V350 Q70 390 110 390 H430 Q470 390 470 350 V170"
       />
       <rect className="w-box" x="104" y="108" width="170" height="52" rx="6" />
       <text className="w-text" x="189" y="130" textAnchor="middle">
@@ -39,27 +56,20 @@ function Diagram() {
       <text className="w-dim" x="209" y="356" textAnchor="middle">
         writes
       </text>
-      <circle className="w-agent" cx="250" cy="236" r="13" />
-      <circle className="pulse w-halo" cx="250" cy="236" r="18" />
-      <text className="w-text" x="250" y="274" textAnchor="middle">
+      <circle className="w-agent" cx="280" cy="236" r="13" />
+      <circle className="pulse w-halo" cx="280" cy="236" r="18" />
+      <text className="w-text" x="280" y="274" textAnchor="middle">
         agent
       </text>
-      <path className="w-out" d="M270 226 C340 190 400 110 440 70 L500 56" />
-      <rect className="w-box w-allow" x="500" y="30" width="150" height="52" rx="6" />
-      <text className="w-text" x="575" y="52" textAnchor="middle">
-        allowlist
+      <path className="w-out" d="M296 226 C380 200 430 130 505 84" markerEnd="url(#wa)" />
+      <text className="w-muted" x="400" y="52" textAnchor="middle">
+        allowlist only after setup
       </text>
-      <text className="w-dim" x="575" y="70" textAnchor="middle">
-        the only way out
-      </text>
-      {OUTSIDE.map((item, index) => (
-        <text key={item} className="w-dim" x="450" y={230 + index * 26}>
-          ✕ {item}
+      {OUTSIDE.map((line, index) => (
+        <text key={line} className="w-muted" x="70" y={428 + index * 20}>
+          <tspan className="w-no">✕</tspan> {line}
         </text>
       ))}
-      <text className="w-dim" x="450" y="350">
-        ✕ main, other branches
-      </text>
     </svg>
   );
 }
@@ -70,7 +80,6 @@ export function Walls() {
       id="walls"
       index={3}
       label="The walls"
-      spec="outline draws once, .6s; the dot pulses slowly"
       title="The agent sees only what you hand it."
       flip
     >

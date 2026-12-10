@@ -1,7 +1,7 @@
 .hero {
   display: flex;
   align-items: center;
-  min-height: 46rem;
+  min-height: max(46rem, calc(100svh - 4.5rem));
   padding: 3rem 0 6rem;
 }
 

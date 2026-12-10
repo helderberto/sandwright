@@ -34,13 +34,7 @@ const GROUPS = [
 
 export function Install() {
   return (
-    <Section
-      id="install"
-      index={5}
-      label="Install"
-      spec="lines type in once; the copy button confirms with a polite status"
-      title="Install from a clone. It is not on npm."
-    >
+    <Section id="install" index={5} label="Install" title="Install from a clone. It is not on npm.">
       <div className="split split--install">
         <div className="code-block" data-lang="terminal">
           <button type="button" className="copy" data-copy aria-label="Copy install commands">

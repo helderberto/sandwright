@@ -1,0 +1,27 @@
+[
+  {
+    "check": "container",
+    "target": "page",
+    "reason": "The canvas sets one 75rem column with padding (.pad) and drafted frames; the checker's own .wrap class is not part of the design."
+  },
+  {
+    "check": "hero-enter",
+    "target": "main#main > section.hero",
+    "reason": "The canvas hero has its own entrance (mark draws, words rise, command types); the kit's data-enter and m-enter hook are not used."
+  },
+  {
+    "check": "moment-none",
+    "target": "(the page)",
+    "reason": "The canvas deals no kit moment; its set pieces are the logo intro and the drawn git graph and pipeline."
+  },
+  {
+    "check": "copy-two-fragment",
+    "target": "copy x5: \"Your backlog, built b...\", \"Each task gets its ow...\", \"Label an is...",
+    "reason": "The headings are the canvas copy, owner-approved, including the vendor-neutral headline from issue 314."
+  },
+  {
+    "check": "button-styles",
+    "target": "(one screen)",
+    "reason": "The canvas pairs a filled primary, an outlined secondary and a search field button in the header; they are the design."
+  }
+]

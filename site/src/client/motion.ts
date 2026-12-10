@@ -19,6 +19,11 @@ const reveal = (): void => {
   targets.forEach((target) => observer.observe(target));
 };
 
+const waiting = (animation: Animation): boolean => {
+  const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
+  return target?.closest('.rv:not(.in)') != null;
+};
+
 const restart = (svg: Element): void => {
   svg.getAnimations({ subtree: true }).forEach((animation) => {
     animation.cancel();
@@ -38,6 +43,13 @@ export const initMotion = (): void => {
         other.setAttribute('aria-pressed', String(paused.value));
       });
       document.documentElement.classList.toggle('mo-paused', paused.value);
+      document.getAnimations().forEach((animation) => {
+        if (paused.value) {
+          animation.pause();
+        } else if (animation.playState === 'paused' && !waiting(animation)) {
+          animation.play();
+        }
+      });
     });
   });
 

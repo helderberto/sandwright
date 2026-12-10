@@ -48,18 +48,19 @@
 
 .code {
   margin: 0;
-  padding: 1rem 1.125rem;
+  padding: 1rem 4.5rem 1rem 1.125rem;
   overflow-x: auto;
   border: 1px solid var(--rule);
   border-radius: 0.75rem;
   background: var(--code-bg);
   color: var(--ink);
   font: 0.8125rem/1.8 var(--font-mono);
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .code .c {
-  color: var(--dim);
+  color: var(--muted);
 }
 
 .needs {
@@ -75,8 +76,6 @@
 
 .integrations {
   margin-top: 4rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--rule);
 }
 
 .integrations dl {
@@ -129,5 +128,10 @@
 
   .runs__row {
     grid-template-columns: 6rem 2.25rem 1fr;
+  }
+
+  .runs__name {
+    overflow: visible;
+    white-space: normal;
   }
 }

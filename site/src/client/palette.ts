@@ -123,12 +123,14 @@ export const initPalette = (): void => {
       return;
     }
     state.loaded = true;
+    dialog.dataset.loading = '';
     try {
       const response = await fetch('/search.json');
       state.entries = await response.json();
     } catch {
       state.entries = [];
     }
+    delete dialog.dataset.loading;
     render();
   };
 
