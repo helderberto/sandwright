@@ -105,6 +105,8 @@ export const MACH_NAME = /^[A-Za-z0-9._-]+$/;
 export const ENGINE_SOCKETS = [
   '/docker(\\.sock)?$',
   '/podman(\\.sock)?$',
+  '/podman/.*\\.sock$',
+  '/\\.(local/share|config)/containers/.*\\.sock$',
   '/containerd\\.sock$',
   '/(colima|lima|orbstack|\\.rd)/.*\\.sock$',
   '/var/run/(docker|podman)',

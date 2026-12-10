@@ -12,6 +12,13 @@ const SOCKETS = [
   { engine: 'Rancher Desktop', path: '.rd/docker.sock' },
   { engine: 'Podman machine', path: '.local/share/containers/podman/machine/podman.sock' },
   { engine: '/tmp/podman', path: 'podman' },
+  { engine: 'Podman in $TMPDIR/podman', path: 'podman/podman-machine-default-api.sock' },
+  {
+    engine: 'Podman machine runtime',
+    path: '.local/share/containers/podman/machine/qemu/api.sock',
+  },
+  { engine: 'Podman machine config', path: '.config/containers/podman/machine/vfkit/api.sock' },
+  { engine: 'Podman gvproxy', path: '.local/share/containers/podman/machine/gvproxy.sock' },
 ] as const;
 
 const REAL_SOCKETS = ['/var/run/docker.sock', '/run/docker.sock', '/run/podman/podman.sock'];
