@@ -25,6 +25,9 @@ export const STRINGS = {
   heroLine:
     'Label an issue and sandwright builds it, runs your checks, reviews the change and merges it.',
   homeTitle: 'sandwright: Your backlog, built by coding agents. One sandbox each.',
+  notFoundTitle: 'Page not found',
+  notFoundLine: 'That page does not exist, or it moved.',
+  notFoundHome: 'Back to home',
   docsTitle: 'sandwright docs',
   editPage: 'Edit this page on GitHub',
   rawPage: 'View as Markdown',

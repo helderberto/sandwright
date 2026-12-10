@@ -3,6 +3,8 @@ import { join } from 'node:path';
 
 import { type Plugin, type ViteDevServer, createServer, defineConfig } from 'vite';
 
+import { isPreview, resolveSiteUrl } from './scripts/prepare/site-url';
+
 const ROOT = import.meta.dirname;
 const alias = { '@': join(ROOT, 'src') };
 
@@ -24,10 +26,11 @@ const inputs = (): Record<string, string> => {
     }
   })();
   return Object.fromEntries(
-    [join(ROOT, 'index.html'), ...docs].map((path) => [
+    [join(ROOT, 'index.html'), join(ROOT, '404.html'), ...docs].map((path) => [
       path
         .slice(ROOT.length + 1)
         .replace(/\/?index\.html$/, '')
+        .replace(/\.html$/, '')
         .replace(/\//g, '-') || 'home',
       path,
     ]),
@@ -67,11 +70,11 @@ const prerender = (): Plugin => {
         const server = await state.server;
         const { renderRoute } = await server.ssrLoadModule('/src/render.tsx');
         const { loadDocs } = await server.ssrLoadModule('/src/docs/content.ts');
-        const { siteUrl } = await server.ssrLoadModule('/src/config.ts');
         const { head, body } = renderRoute({
           route: routeOf(ctx.path),
           data: loadDocs(ROOT),
-          site: siteUrl(),
+          site: resolveSiteUrl(process.env),
+          indexable: !isPreview(process.env),
         });
         return html.replace('<!--head-->', `${head}\n${HEAD_TAGS}`).replace('<!--app-->', body);
       },

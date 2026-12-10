@@ -26,6 +26,12 @@ describe('robotsTxt', () => {
   });
 });
 
+describe('robotsTxt on a preview', () => {
+  it('disallows everything', () => {
+    expect(robotsTxt(SITE, { indexable: false })).toBe('User-agent: *\nDisallow: /\n');
+  });
+});
+
 describe('llmsTxt', () => {
   const text = llmsTxt({
     site: SITE,

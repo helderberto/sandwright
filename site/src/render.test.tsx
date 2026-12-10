@@ -95,3 +95,24 @@ describe('docs index', () => {
     expect(body).toContain('href="/docs/concepts/"');
   });
 });
+
+describe('not found', () => {
+  const { head, body } = renderRoute({ route: '/404.html', data, site: SITE });
+
+  it('says so and links home and to the docs', () => {
+    expect(body).toContain('Page not found');
+    expect(body).toContain('href="/docs/"');
+  });
+
+  it('is never indexed', () => {
+    expect(head).toContain('<meta name="robots" content="noindex">');
+  });
+});
+
+describe('indexable', () => {
+  it('adds noindex once to a preview build only', () => {
+    const preview = renderRoute({ route: '/', data, site: SITE, indexable: false }).head;
+    expect(preview.match(/name="robots"/g)).toHaveLength(1);
+    expect(renderRoute({ route: '/', data, site: SITE }).head).not.toContain('name="robots"');
+  });
+});

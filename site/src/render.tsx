@@ -112,11 +112,40 @@ const docsPage = ({ site, data }: Context, page: string): RenderedRoute | undefi
   };
 };
 
-export const renderRoute = ({
-  route,
-  data,
-  site,
-}: Context & { readonly route: string }): RenderedRoute => {
+const notFound = (site: string): RenderedRoute => ({
+  head: `${pageHead({
+    site,
+    path: '/404.html',
+    title: `${STRINGS.notFoundTitle}: ${STRINGS.brand}`,
+    description: STRINGS.notFoundLine,
+    jsonLd: [],
+  })}\n<meta name="robots" content="noindex">`,
+  body: renderToStaticMarkup(
+    <>
+      <Header />
+      <main id="main" className="pad">
+        <h1>{STRINGS.notFoundTitle}</h1>
+        <p>{STRINGS.notFoundLine}</p>
+        <p>
+          <a className="btn btn-p" href="/">
+            {STRINGS.notFoundHome}
+          </a>{' '}
+          <a className="btn btn-s" href="/docs/">
+            {STRINGS.docs}
+          </a>
+        </p>
+      </main>
+      <Footer />
+      <Palette />
+      <Sheet nav={[]} />
+    </>,
+  ),
+});
+
+const renderPage = ({ route, data, site }: Context & { readonly route: string }): RenderedRoute => {
+  if (route === '/404.html') {
+    return notFound(site);
+  }
   if (route === '/') {
     return home(site);
   }
@@ -129,4 +158,17 @@ export const renderRoute = ({
     throw new Error(`No page for ${route}`);
   }
   return rendered;
+};
+
+const NOINDEX = '<meta name="robots" content="noindex">';
+
+export const renderRoute = ({
+  indexable = true,
+  ...input
+}: Context & { readonly route: string; readonly indexable?: boolean }): RenderedRoute => {
+  const rendered = renderPage(input);
+  if (indexable || rendered.head.includes(NOINDEX)) {
+    return rendered;
+  }
+  return { ...rendered, head: `${rendered.head}\n${NOINDEX}` };
 };
