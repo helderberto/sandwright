@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { PALETTE_EVENT } from '@/hooks/use-palette';
+import { DEFAULT_PALETTE, parsePalette, pinnedMode } from '@/lib/palettes';
 import { resolveTheme } from '@/lib/theme';
 import type { ThemePreference } from '@/lib/theme';
 import {
@@ -10,22 +12,38 @@ import {
   systemPrefersDark,
 } from '@/lib/theme-dom';
 
+const shownPalette = (): string => document.documentElement.dataset.palette ?? DEFAULT_PALETTE;
+
 export const useTheme = () => {
   const [preference, setPreference] = useState<ThemePreference>(readStoredPreference);
 
   useEffect(() => {
     storePreference(preference);
-    applyTheme(resolveTheme({ preference, systemDark: systemPrefersDark() }));
-    if (preference !== 'system') {
-      return undefined;
-    }
-    const media = window.matchMedia(DARK_QUERY);
-    const follow = (event: MediaQueryListEvent) => {
-      applyTheme(resolveTheme({ preference, systemDark: event.matches }));
+    const apply = ({
+      systemDark,
+      palette,
+    }: {
+      readonly systemDark: boolean;
+      readonly palette: string;
+    }) => {
+      applyTheme(resolveTheme({ preference, systemDark, pinned: pinnedMode(palette) }));
     };
-    media.addEventListener('change', follow);
+    apply({ systemDark: systemPrefersDark(), palette: shownPalette() });
+    // A palette with one mode pins the page to it, and the next palette may not.
+    const follow = (event: Event) => {
+      if (event instanceof CustomEvent) {
+        apply({ systemDark: systemPrefersDark(), palette: parsePalette(String(event.detail)) });
+      }
+    };
+    window.addEventListener(PALETTE_EVENT, follow);
+    const media = preference === 'system' ? window.matchMedia(DARK_QUERY) : null;
+    const followSystem = (event: MediaQueryListEvent) => {
+      apply({ systemDark: event.matches, palette: shownPalette() });
+    };
+    media?.addEventListener('change', followSystem);
     return () => {
-      media.removeEventListener('change', follow);
+      window.removeEventListener(PALETTE_EVENT, follow);
+      media?.removeEventListener('change', followSystem);
     };
   }, [preference]);
 

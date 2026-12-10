@@ -10,7 +10,11 @@ export const parsePreference = (value: string | null): ThemePreference =>
 export const resolveTheme = (options: {
   readonly preference: ThemePreference;
   readonly systemDark: boolean;
+  readonly pinned?: Theme | null;
 }): Theme => {
+  if (options.pinned) {
+    return options.pinned;
+  }
   if (options.preference === 'system') {
     return options.systemDark ? 'dark' : 'light';
   }

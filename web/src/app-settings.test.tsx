@@ -95,6 +95,21 @@ describe('settings view', () => {
       expect(root.dataset.palette).toBe('nord');
     });
 
+    it('pins the page to the mode of a one-mode palette, and frees it again', async () => {
+      const { user } = render(<App />);
+      await user.click(group('Appearance').getByRole('radio', { name: 'Light' }));
+      expect(root).toHaveClass('light');
+
+      await user.click(group('Appearance').getByRole('radio', { name: /^Vesper/ }));
+      expect(root).toHaveClass('dark');
+      expect(
+        screen.getByText('This palette is dark only, so it ignores the mode.'),
+      ).toBeInTheDocument();
+
+      await user.click(group('Appearance').getByRole('radio', { name: /^Nord/ }));
+      expect(root).toHaveClass('light');
+    });
+
     it("starts on the machine config's theme until the device picks a palette", async () => {
       vi.mocked(fetch).mockImplementation((input) =>
         Promise.resolve(

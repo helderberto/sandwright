@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { PALETTE_STORAGE_KEY } from '@/lib/palettes';
+import { PALETTE_STORAGE_KEY, PALETTES } from '@/lib/palettes';
 import { render, screen, within } from '@/test-support/testing-library';
 
 import { ThemeToggle } from './theme-toggle';
@@ -25,17 +25,13 @@ describe('ThemeToggle', () => {
 
       const group = screen.getByRole('group', { name: 'Palette' });
       const items = within(group).getAllByRole('menuitemradio');
-      expect(items.map((item) => item.textContent)).toEqual([
+      expect(items.map((item) => item.textContent)).toEqual(
+        PALETTES.map((palette) => palette.name),
+      );
+      expect(items.slice(0, 3).map((item) => item.textContent)).toEqual([
         'Sand',
         'Graphite',
         'High contrast',
-        'Nord',
-        'Catppuccin',
-        'Solarized',
-        'Gruvbox',
-        'Rosé Pine',
-        'Tokyo Night',
-        'Dracula',
       ]);
       items.forEach((item) => {
         expect(within(item).getByTestId('swatch')).toBeDefined();
@@ -46,7 +42,7 @@ describe('ThemeToggle', () => {
       const error = vi.spyOn(console, 'error');
       await openMenu();
 
-      expect(screen.getAllByTestId('swatch')).toHaveLength(10);
+      expect(screen.getAllByTestId('swatch')).toHaveLength(PALETTES.length);
       expect(error).not.toHaveBeenCalled();
     });
 

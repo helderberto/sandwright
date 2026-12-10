@@ -1,3 +1,4 @@
+import { GROVE_THEMES } from './grove-themes.ts';
 import { SANDBOX, type RunDefaults } from '#/shared';
 
 export const BUILT_IN_DEFAULTS: RunDefaults = {
@@ -46,4 +47,5 @@ export const DASHBOARD_THEMES = [
   'rose-pine',
   'tokyo-night',
   'dracula',
+  ...GROVE_THEMES,
 ] as const;

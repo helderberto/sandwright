@@ -23,6 +23,7 @@ Stuck, or wondering about cost, servers or Windows? Start with the [FAQ](./faq.m
 
 ## How it's built
 
+- [Dashboard themes](./themes.md): every palette ported from grove, its source, and each colour adjusted for contrast.
 - [Architecture](./architecture.md): how a batch runs, how the modules fit together, how the dashboard sees runs, how you stop, retry, continue or discard one, and what reaches the sandbox.
 - [VM mode on macOS](./sandbox-vm.md): run the Linux sandbox in a Lima VM, so tests that start servers work on a Mac.
 - [Run file](./run-file.md): the format other tools read to list a run and resume its session by hand.

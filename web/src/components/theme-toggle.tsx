@@ -68,6 +68,7 @@ export const ThemeToggle = ({
         <DropdownMenuSeparator />
         <DropdownMenuLabel id={paletteLabelId}>Palette</DropdownMenuLabel>
         <DropdownMenuRadioGroup
+          className="max-h-64 overflow-y-auto"
           aria-labelledby={paletteLabelId}
           value={palette}
           onValueChange={(value) => {
