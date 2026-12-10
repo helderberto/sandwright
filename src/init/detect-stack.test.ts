@@ -162,4 +162,20 @@ describe('detectStack', () => {
       ).toEqual(['go vet ./...', 'go test ./...']);
     });
   });
+
+  describe('justfile recipes', () => {
+    it('proposes just recipes, and a Makefile still wins', () => {
+      const justfile = 'set shell := ["bash", "-c"]\nlint:\n  true\ntest *args:\n  true\n';
+
+      expect(
+        detectStack({ files: ['Cargo.toml', 'justfile'], contents: { justfile } }).checks,
+      ).toEqual(['just lint', 'just test']);
+      expect(
+        detectStack({
+          files: ['justfile', 'Makefile'],
+          contents: { justfile, Makefile: 'test:\n\ttrue\n' },
+        }).checks,
+      ).toEqual(['make test']);
+    });
+  });
 });
