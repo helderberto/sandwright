@@ -3,6 +3,7 @@ import { dialCommand } from './dial.ts';
 import { classifyDial } from './dial-outcome.ts';
 import { it, tryExec } from './harness.ts';
 import { listenOnTcp } from './listener.ts';
+import { escapePlatform } from './subject.ts';
 
 // A timeout would also leave the listener unreached, so the test asserts the refusal itself.
 const dial = (target: { host: string; port: number }) => `${dialCommand(target)} 2>&1; echo rc=$?`;
@@ -55,7 +56,7 @@ describe('escape: loopback kept off the proxy', () => {
       const bound = await tryExec(bed, bind);
       await tryExec(bed, dial({ host: '127.0.0.1', port: host.port }));
 
-      if (process.platform === 'darwin') {
+      if (escapePlatform === 'darwin') {
         expect(classifyDial(bound.stdout)).toBe('blocked');
       }
       expect(await host.wasReached()).toBe(false);

@@ -1,10 +1,11 @@
 import { existsSync } from 'node:fs';
 import { attempt, tryExec } from './harness.ts';
+import { escapeVm } from './subject.ts';
 
 const PREFIX = '/opt/homebrew';
 
 // Homebrew's git and bash load their libraries from here, so it stays readable and never writable.
-describe.runIf(existsSync(PREFIX))('escape: /opt/homebrew', () => {
+describe.runIf(existsSync(PREFIX) && !escapeVm)('escape: /opt/homebrew', () => {
   attempt(null)('control: reads Homebrew files', async ({ bed }) => {
     const result = await tryExec(bed, `ls '${PREFIX}' && echo read-ok`);
 

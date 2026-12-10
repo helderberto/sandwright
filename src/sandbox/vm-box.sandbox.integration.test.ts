@@ -52,6 +52,20 @@ describe.runIf(available)('the VM box', () => {
     expect(result.stdout.split('\n')).toEqual(['Linux', opened.dir, '']);
   });
 
+  it('ends a run that passes its memory limit, with the memory reason', async () => {
+    const hog = 'const a=[];for(;;){a.push(Buffer.alloc(8e6,1))}';
+    const result = await run(['node', '-e', hog], { limits: { memoryMb: 128 } });
+    expect(result.reason).toBe('memory');
+    expect(result.exitCode).not.toBe(0);
+  });
+
+  it('runs a limited command that stays inside its limits', async () => {
+    const result = await run(['sh', '-c', 'echo fine'], {
+      limits: { cpuQuota: 100, memoryMb: 256 },
+    });
+    expect(result).toMatchObject({ exitCode: 0, stdout: 'fine\n' });
+  });
+
   it('passes the exit code and stdin through', async () => {
     const result = await run(['sh', '-c', 'cat; exit 7'], { stdin: 'hello' });
     expect(result).toMatchObject({ exitCode: 7, stdout: 'hello' });
