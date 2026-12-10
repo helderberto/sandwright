@@ -79,12 +79,19 @@ describe('detectStack', () => {
     ).toEqual(['cp .env.example .env']);
   });
 
-  it('proposes go vet and go test for a Go module, and no folder to copy', () => {
+  it('proposes go mod download, go vet and go test for a Go module, and no folder to copy', () => {
     expect(detectStack({ files: ['go.mod', 'main.go'], contents: {} })).toEqual({
-      setup: [],
+      setup: ['go mod download'],
       copyToWorktree: [],
       checks: ['go vet ./...', 'go test ./...'],
     });
+  });
+
+  it('runs go mod download before copying .env.example in a Go module', () => {
+    expect(detectStack({ files: ['go.mod', '.env.example'], contents: {} }).setup).toEqual([
+      'go mod download',
+      'cp .env.example .env',
+    ]);
   });
 
   it('proposes nothing for a repo it does not know', () => {

@@ -1,6 +1,7 @@
 import { defaultChecks } from '#/config';
 import type { Proposal, RepoFacts } from './types.ts';
 
+const GO_SETUP = ['go mod download'];
 const GO_CHECKS = ['go vet ./...', 'go test ./...'];
 const NODE_MODULES = 'node_modules';
 const ENV_EXAMPLE = '.env.example';
@@ -97,14 +98,18 @@ const makeChecks = (makefile: string | undefined) => {
 
 // The config this repo's files suggest: what to copy, set up and check.
 export const detectStack = (facts: RepoFacts): Proposal => {
-  const stack = facts.files.includes('package.json')
+  const isNode = facts.files.includes('package.json');
+  const stack = isNode
     ? nodeProposal(facts)
     : facts.files.includes('go.mod')
       ? { copyToWorktree: [], checks: GO_CHECKS }
       : { copyToWorktree: [], checks: [] };
   const make = makeChecks(facts.contents.Makefile);
   return {
-    setup: facts.files.includes(ENV_EXAMPLE) ? [`cp ${ENV_EXAMPLE} .env`] : [],
+    setup: [
+      ...(!isNode && facts.files.includes('go.mod') ? GO_SETUP : []),
+      ...(facts.files.includes(ENV_EXAMPLE) ? [`cp ${ENV_EXAMPLE} .env`] : []),
+    ],
     ...stack,
     checks: make.length === 0 ? stack.checks : make,
   };
