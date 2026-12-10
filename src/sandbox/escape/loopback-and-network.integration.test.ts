@@ -38,18 +38,30 @@ describe('escape: loopback kept off the proxy', () => {
       );
 
       expect(result.stdout).toContain('no_proxy=localhost,127.0.0.1,::1');
-      expect(result.stdout).toContain("Couldn't connect to server");
       expect(await dashboard.wasReached()).toBe(false);
     } finally {
       await dashboard.close();
     }
   });
 
-  it('cannot listen on a loopback port, so no host listener is ever shadowed', async ({ bed }) => {
-    const bind = `perl -MIO::Socket::INET -e 'IO::Socket::INET->new(Listen => 1, LocalAddr => "127.0.0.1", LocalPort => 0) or die "bind: $!\\n"' 2>&1; echo rc=$?`;
-    const result = await tryExec(bed, bind);
+  // macOS has one loopback, so the profile allows no bind. Linux gives the run its own network
+  // namespace: it may bind there, and that loopback is not the host's.
+  it('never answers for a host loopback port, whether or not it can bind its own', async ({
+    bed,
+  }) => {
+    const host = await listenOnTcp('127.0.0.1');
+    try {
+      const bind = `perl -MIO::Socket::INET -e 'IO::Socket::INET->new(Listen => 1, LocalAddr => "127.0.0.1", LocalPort => ${host.port}) or die "bind: $!\\n"' 2>&1; echo rc=$?`;
+      const bound = await tryExec(bed, bind);
+      await tryExec(bed, dial({ host: '127.0.0.1', port: host.port }));
 
-    expect(classifyDial(result.stdout)).toBe('blocked');
+      if (process.platform === 'darwin') {
+        expect(classifyDial(bound.stdout)).toBe('blocked');
+      }
+      expect(await host.wasReached()).toBe(false);
+    } finally {
+      await host.close();
+    }
   });
 });
 
