@@ -27,7 +27,7 @@ macOS has no cgroups: `cpuQuota` only lowers the run's priority, and `memoryMax`
 
 `machineName` names the machine in the dashboard's header, such as `"machineName": "laptop"`. Left out, it shows the hostname. Only the machine file may set it.
 
-`dashboard.theme` sets the [palette](./dashboard.md#appearance) devices start with until they pick their own, such as `"dashboard": { "theme": "dracula" }`. It is one of `sand`, `graphite`, `high-contrast`, `nord`, `catppuccin`, `solarized`, `gruvbox`, `rose-pine`, `tokyo-night` or `dracula`. Left out, it is `sand`. The old names `workshop` and `perimeter` still read as `sand`. Only the machine file may set it.
+`dashboard.theme` sets the [palette](./dashboard.md#appearance) devices start with until they pick their own, such as `"dashboard": { "theme": "dracula" }`. It is one of `sand`, `graphite`, `high-contrast`, `nord`, `catppuccin`, `solarized`, `gruvbox`, `rose-pine`, `tokyo-night` or `dracula`, or any id on the [grove themes page](./themes.md), such as `vesper` or `github`. Left out, it is `sand`. The old names `workshop` and `perimeter` still read as `sand`. Only the machine file may set it.
 
 `maxAgents` caps how many agents run at once across every `sandwright run` on the machine, such as `"maxAgents": 3`. It must be a whole number of 1 or more, and only the machine file may set it. Left out, nothing caps the total. `sandwright doctor` shows the cap when one is set.
 

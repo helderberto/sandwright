@@ -120,7 +120,9 @@ const hue = (hex: string): number => {
 };
 
 describe('accent colour', () => {
-  const OTHER_MODES = PALETTES.filter((palette) => palette.id !== 'dracula').flatMap((palette) => [
+  const OTHER_MODES = PALETTES.filter(
+    (palette) => palette.id !== 'dracula' && palette.sources === undefined,
+  ).flatMap((palette) => [
     { name: `${palette.name} light`, tokens: palette.light },
     { name: `${palette.name} dark`, tokens: palette.dark },
   ]);

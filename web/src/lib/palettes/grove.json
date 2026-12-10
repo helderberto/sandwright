@@ -1,0 +1,301 @@
+{
+  "tokens": [
+    "background",
+    "foreground",
+    "surface",
+    "surface-foreground",
+    "muted",
+    "muted-foreground",
+    "border",
+    "input",
+    "ring",
+    "accent",
+    "accent-foreground",
+    "primary",
+    "primary-foreground",
+    "primary-fill",
+    "primary-fill-foreground",
+    "popover",
+    "popover-foreground",
+    "destructive",
+    "graph",
+    "shell",
+    "shell-foreground",
+    "shell-muted",
+    "shell-border",
+    "status-running",
+    "status-running-dot",
+    "status-queued",
+    "status-done",
+    "status-incomplete",
+    "status-failed",
+    "status-stopped",
+    "status-interrupted"
+  ],
+  "palettes": [
+    {
+      "id": "ayu-dark",
+      "name": "Ayu Dark",
+      "sources": ["https://github.com/ayu-theme/ayu-vim/blob/master/colors/ayu.vim"],
+      "dark": "0f1419e6e1cf14191fe6e1cf253340919ba72d364053637636a3d9253340e6e1cf36a3d900000036a3d900000014191fe6e1cff071782d36400e1216ffffff727f8e3e4145ffee99ffee99919ba795e6cb36a3d9f07178ee60bfff7733"
+    },
+    {
+      "id": "ayu-mirage",
+      "name": "Ayu Mirage",
+      "sources": ["https://github.com/ayu-theme/ayu-vim/blob/master/colors/ayu.vim"],
+      "dark": "212733d9d7ce272d38d9d7ce343f4ca0aab43d47516272825ccfe6343f4cd9d7ce5ccfe60000005ccfe6000000272d38d9d7cef071783d47511b2027ffffff84909d494d52ffd57fffd57fa0aab495e6cb80d4fff07178f57ecdffae57"
+    },
+    {
+      "id": "carbonfox",
+      "name": "Carbonfox",
+      "sources": [
+        "https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/carbonfox.lua"
+      ],
+      "dark": "161616f2f4f82a2a2af2f4f8525253c4c5c552525364646578a9ff525253f2f4f878a9ff00000078a9ff0000002a2a2af2f4f8f461535252531d1d1dffffff8385864a4a4af4cc53f4cc53c4c5c525be6a78a9fff46153ff7eb6f49653"
+    },
+    {
+      "id": "catppuccin-frappe",
+      "name": "Catppuccin Frappé",
+      "sources": ["https://catppuccin.com/palette"],
+      "dark": "303446c6d0f5292c3cc6d0f5414559adb3cb51576d767e99ca9ee6414559c6d0f5ca9ee6000000ca9ee6000000292c3cc6d0f5ef9f7651576d1d1f2affffff949cbb4a4c55e6d294e6d294adb3cb94e6af8caaeeef9f76f4b8e4e5c890"
+    },
+    {
+      "id": "catppuccin-macchiato",
+      "name": "Catppuccin Macchiato",
+      "sources": ["https://catppuccin.com/palette"],
+      "dark": "24273acad3f51e2030cad3f5363a4f9fa5bf494d646b7193c6a0f6363a4fcad3f5c6a0f6000000c6a0f60000001e2030cad3f5f5a97f494d64151622ffffff939ab744454eeed99aeed99a9fa5bf9aeeb68aadf4f5a97ff5bde6eed49f"
+    },
+    {
+      "id": "cobalt2",
+      "name": "Cobalt2",
+      "sources": ["https://github.com/wesbos/cobalt2/blob/master/cobalt2.tmTheme"],
+      "dark": "193549ffffff1f4662ffffff0050a4bec5cf3b53645b809bffc6000050a4ffffffffc600000000ffc6000000001f4662fffffffe91873b5364163145ffffff8f9bac455a6affc600ffc600bec5cf31fe7561b5fffe9187ff85e2ff9d00"
+    },
+    {
+      "id": "doom-one",
+      "name": "Doom One",
+      "sources": ["https://github.com/doomemacs/themes/blob/master/themes/doom-one-theme.el"],
+      "dark": "282c34cacfda21242bcacfda2257a0cbced05b62686e777e51afef2257a0cacfda51afef00000051afef00000021242bcacfdaff6c6b5b626817191effffff8e949845474becbe7becbe7bcbced05fe08a51afefff6c6be268b9da8548"
+    },
+    {
+      "id": "everforest-dark",
+      "name": "Everforest",
+      "sources": ["https://github.com/sainnhe/everforest/blob/master/palette.md"],
+      "dark": "2d353bd3c6aa232a2ed3c6aa543a48a5b0a84752586e7f88a7c080543a48d3c6aaa7c080000000a7c080000000232a2ed3c6aae67e80475258191d20ffffff9da9a0474a4ddbbc7fdbbc7fa5b0a883c09281a3d2e67e80d699b6e69875"
+    },
+    {
+      "id": "flexoki",
+      "name": "Flexoki",
+      "sources": [
+        "https://github.com/kepano/flexoki/blob/main/README.md#colors",
+        "https://github.com/kepano/flexoki/blob/main/README.md#colors"
+      ],
+      "light": "fffcf0100f0ff2f0e5100f0fe6e4d9676662cecdc395937d205ea6e6e4d9100f0f205ea6ffffff205ea6fffffff2f0e5100f0fb34e14cecdc3100f0fffffff7c7b75403f3f856918856918676662177c38205ea6b34e14a02f6f8a6801",
+      "dark": "100f0fcecdc31c1b1acecdc33433319d9c98403e3c625f5c4385be343331cecdc34b8ac10000004385be0000001c1b1acecdc3da702c403e3c141312ffffff878580434241c7a43cc7a43c9d9c983cc76a4b8ac1da702cce5d97d0a215"
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "sources": [
+        "https://unpkg.com/@primer/primitives/dist/docs/functional/themes/light.json",
+        "https://unpkg.com/@primer/primitives/dist/docs/functional/themes/dark.json"
+      ],
+      "light": "ffffff1f2328f6f8fa1f2328e6eaef59636ed1d9e07f95a90969dae6eaef1f23280969daffffff0969dafffffff6f8fa1f2328bc4c00d1d9e01f2328ffffff808c984c4f538d6e118d6e1159636e1a7f370969dabc4c00bf39899a6700",
+      "dark": "0d1117f0f6fc010409f0f6fc2a313c949ba33d444d58626f4493f82a313cf0f6fc4493f80000004493f8000000010409f0f6fcdb6d283d444d010306ffffff9198a1343538dfb841dfb841949ba33fb9504493f8db6d28db61a2d29922"
+    },
+    {
+      "id": "github-dark-dimmed",
+      "name": "GitHub Dark Dimmed",
+      "sources": [
+        "https://unpkg.com/@primer/primitives/dist/docs/functional/themes/dark-dimmed.json"
+      ],
+      "dark": "212830d1d7e0151b23d1d7e03d444dadb2b93d444d667180539bf53d444dd1d7e0539bf5000000539bf5000000151b23d1d7e0d476383d444d0f1319ffffff9198a13f4247d6b246d6b246adb2b957ab5a5091e7d47638ce70a2c69026"
+    },
+    {
+      "id": "gruvbox-material-dark",
+      "name": "Gruvbox Material",
+      "sources": [
+        "https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim"
+      ],
+      "dark": "282828d4be981b1b1bd4be9845403db5aba05a524c7b70687daea345403dd4be987daea30000007daea30000001b1b1bd4be98ea69625a524c131313ffffff9a8c7e424242d8a657d8a657b5aba06bcd8b6b94cdea6962ce6faee78a4e"
+    },
+    {
+      "id": "horizon",
+      "name": "Horizon",
+      "sources": [
+        "https://github.com/jolaleye/horizon-theme-vscode/blob/master/themes/horizon.json"
+      ],
+      "dark": "1c1e26d5d8da16161cd5d8da2e303e9697b16c6f936c6f93e953782e303ed5d8dae95378000000e9537800000016161cd5d8daf094836c6f930f0f14ffffff8183a23f3f43e7c45ce7c45c9697b129d3985c96e7f09483ee64acfab795"
+    },
+    {
+      "id": "iceberg",
+      "name": "Iceberg",
+      "sources": [
+        "https://github.com/cocopon/iceberg.vim/blob/master/colors/iceberg.vim",
+        "https://github.com/cocopon/iceberg.vim/blob/master/colors/iceberg.vim"
+      ],
+      "light": "e8e9ec33374cdcdfe733374cc9cdd751566dcad0de7585a92d539ec9cdd733374c2d539effffff2d539effffffdcdfe733374c8e5329cad0de33374cffffff9ca0b55c5f70715f28715f2851566d276d3e2d539e8e5329ad335c885530",
+      "dark": "161821c6c8d11e2132c6c8d1272c428f93a8444b7159629484a0c6272c42c6c8d184a0c600000084a0c60000001e2132c6c8d1e27878444b71151723ffffff7b809844454fe2a478e2a4788f93a883d29d84a0c6e27878d283b8e9b189"
+    },
+    {
+      "id": "kanagawa",
+      "name": "Kanagawa",
+      "sources": [
+        "https://github.com/rebelot/kanagawa.nvim/blob/master/lua/kanagawa/colors.lua",
+        "https://github.com/rebelot/kanagawa.nvim/blob/master/lua/kanagawa/colors.lua"
+      ],
+      "light": "f2ecbc545464e5ddb0545464e7dba0625f54d5cea39287434d699be7dba054546446608dffffff4d699bffffffe5ddb05454649f453dd5cea3545464ffffffcdcbc47676836f5e2a6f5e2a625f54296c3f46608d9f453d964561944f00",
+      "dark": "1f1f28dcd7ba16161ddcd7ba2232499a999154546d6868877e9cd8223249dcd7ba7e9cd80000007e9cd800000016161ddcd7baffa06654546d0f0f14ffffff8e8d843f3f43e6c384e6c3849a999170d6927e9cd8ffa066d27e99ff9e3b"
+    },
+    {
+      "id": "kanagawa-dragon",
+      "name": "Kanagawa Dragon",
+      "sources": ["https://github.com/rebelot/kanagawa.nvim/blob/master/lua/kanagawa/colors.lua"],
+      "dark": "181616c5c9c512120fc5c9c53938369ba39b625e5a67635f8ba4b0393836c5c9c58ba4b00000008ba4b000000012120fc5c9c5b98d7b625e5a0d0d0bffffff7983793d3d3cc4b28ac4b28a9ba39b80bc948099bcb98d7bbc80a8b6927b"
+    },
+    {
+      "id": "material-darker",
+      "name": "Material Darker",
+      "sources": [
+        "https://github.com/marko-cerovac/material.nvim/blob/main/lua/material/colors/init.lua"
+      ],
+      "dark": "212121b0bec51a1a1ab0bec5404040adacac3434346c6c6c82aaff404040b0bec582aaff00000082aaff0000001a1a1ab0bec5f07178343434121212ffffff8c8b8b414141ffcb6bffcb6badacac7ef6a682aafff07178f67ecef78c6c"
+    },
+    {
+      "id": "material-oceanic",
+      "name": "Material Oceanic",
+      "sources": [
+        "https://github.com/marko-cerovac/material.nvim/blob/main/lua/material/colors/init.lua"
+      ],
+      "dark": "25363bc2cdd21c2c30c2cdd2395b65becfd635505858849111bba3395b65c2cdd211bba300000011bba30000001c2c30c2cdd2f0767c355058141f22ffffff7fa0af434c4effcb6bffcb6bbecfd66bf49882aafff0767cf46bc6f78c6c"
+    },
+    {
+      "id": "material-palenight",
+      "name": "Material Palenight",
+      "sources": [
+        "https://github.com/marko-cerovac/material.nvim/blob/main/lua/material/colors/init.lua"
+      ],
+      "dark": "292d3eadb2d11b1e2badb2d1444267abb2d33643676175ac82aaff444267adb2d182aaff00000082aaff0000001b1e2badb2d1f0717836436713151effffff8a93c142444bffcb6bffcb6babb2d37ef6a682aafff07178f67ecef78c6c"
+    },
+    {
+      "id": "monokai",
+      "name": "Monokai",
+      "sources": [
+        "https://github.com/microsoft/vscode/blob/main/extensions/theme-monokai/themes/monokai-color-theme.json"
+      ],
+      "dark": "272822f8f8f21e1f1cf8f8f23e3d32aba89875715e75715e66d9ef3e3d32f8f8f266d9ef00000066d9ef0000001e1f1cf8f8f2f25b4d75715e151614ffffff928e79444543e6db74e6db74aba8984df2844d92f2f25b4dfa4989fd971f"
+    },
+    {
+      "id": "monokai-pro",
+      "name": "Monokai Pro",
+      "sources": [
+        "https://github.com/loctvl842/monokai-pro.nvim/blob/master/lua/monokai-pro/palette/pro.lua"
+      ],
+      "dark": "2d2a2efcfcfa221f22fcfcfa403e41aaa9aa5b595c77757978dce8403e41fcfcfa78dce800000078dce8000000221f22fcfcfafc98675b595c181618ffffff939293464546f3d374f3d374aaa9aa74f39e74a9f3fc9867f374c9ffd866"
+    },
+    {
+      "id": "moonfly",
+      "name": "Moonfly",
+      "sources": ["https://github.com/bluz71/vim-moonfly-colors/blob/master/lua/moonfly/init.lua"],
+      "dark": "080808c6c6c6121212c6c6c63a3a3aa4a4a44e4e4e5d5d5d80a0ff3a3a3ac6c6c680a0ff00000080a0ff000000121212c6c6c6de935f4e4e4e0d0d0dffffff8080803d3d3debcc70ebcc70a4a4a470eb9974b2ffde935fff5189e3c78a"
+    },
+    {
+      "id": "night-owl",
+      "name": "Night Owl",
+      "sources": [
+        "https://github.com/sdras/night-owl-vscode-theme/blob/main/themes/Night%20Owl-Light-color-theme.json",
+        "https://github.com/sdras/night-owl-vscode-theme/blob/main/themes/Night%20Owl-color-theme.json"
+      ],
+      "light": "fbfbfb403f53f0f0f0403f53e0e0e0596666d9d9d9929292994cc3e0e0e0403f539748c2ffffff994cc3fffffff0f0f0403f53ba4441d9d9d9403f53ffffffa3afaf666575836714836714596666137a353366d1ba4441aa0982846701",
+      "dark": "011627d6deeb01111dd6deeb1d3b538ea5b85f7e975f7e9782aaff1d3b53d6deeb82aaff00000082aaff00000001111dd6deebf78c6c5f7e97010c14ffffff62829c343d43f2d16df2d16d8ea5b822da6e82aafff78c6cf26dc6ffcb8b"
+    },
+    {
+      "id": "nightfly",
+      "name": "Nightfly",
+      "sources": [
+        "https://github.com/bluz71/vim-nightfly-colors/blob/master/lua/nightfly/init.lua"
+      ],
+      "dark": "011627c3ccdc081e2fc3ccdc1d3b5396a3b14b64794d677c82aaff1d3b53c3ccdc82aaff00000082aaff000000081e2fc3ccdcf78c6c4b6479061521ffffff76879938444df0d275f0d27596a3b175f09e82aafff78c6cf075c7ffcb8b"
+    },
+    {
+      "id": "nightfox",
+      "name": "Nightfox",
+      "sources": [
+        "https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/dayfox.lua",
+        "https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/nightfox.lua"
+      ],
+      "light": "f6f2ee3d2b5ae4dcd43d2b5ae7d2be625b55aab0ad858e892848a9e7d2be3d2b5a2848a9ffffff2848a9ffffffe4dcd43d2b5aa0342aaab0ad3d2b5affffffa29b9564557b745f1e745f1e625b553968472848a9a0342aa02a79984a02",
+      "dark": "192330cdcecf131a24cdcecf2b3b519ba4b039506d507099719cd62b3b51cdcecf719cd6000000719cd6000000131a24cdcecff4a26139506d0d1219ffffff7e8a9a3d4147d6bd71d6bd719ba4b081b29a719cd6f4a261d67ad2dbc074"
+    },
+    {
+      "id": "one",
+      "name": "One",
+      "sources": [
+        "https://github.com/atom/atom/blob/master/packages/one-light-syntax/styles/colors.less",
+        "https://github.com/atom/atom/blob/master/packages/one-dark-syntax/styles/colors.less"
+      ],
+      "light": "fafafa383a42eaeaeb383a42dbdbdc5d6069d1d1d2919193a626a4dbdbdc383a42a626a4ffffffa626a4ffffffeaeaeb383a42ca1243d1d1d2383a42ffffffa3a5ae6061688366108366105d60693a75391a5defca1243a626a4995901",
+      "dark": "282c34abb2bf21252babb2bf3e4451adb2bd4b52636c768f61afef3e4451abb2bf61afef00000061afef00000021252babb2bfe170794b5263171a1effffff9198a645484be5c07be5c07badb2bd6bd99061afefe17079da6fb6d19a66"
+    },
+    {
+      "id": "oxocarbon",
+      "name": "Oxocarbon",
+      "sources": [
+        "https://github.com/nyoom-engineering/base16-oxocarbon/blob/main/base16-oxocarbon-dark.yaml"
+      ],
+      "dark": "161616f2f4f8262626f2f4f8393939a3a3a352525264646478a9ff393939f2f4f878a9ff00000078a9ff000000262626f2f4f8f2665a5252521b1b1bffffff848484494949f2cc5af2cc5aa3a3a342be6578a9fff2665aff7eb6f2995a"
+    },
+    {
+      "id": "poimandres",
+      "name": "Poimandres",
+      "sources": [
+        "https://github.com/olivercederborg/poimandres.nvim/blob/main/lua/poimandres/palette.lua"
+      ],
+      "dark": "1b1e28e4f0fb171922e4f0fb303340979cb4506477566c805de4c7303340e4f0fb5de4c70000005de4c7000000171922e4f0fbec8f87506477101218ffffff7f85a3404146fffac2fffac2979cb487eca989ddffec8f87d0679decb187"
+    },
+    {
+      "id": "sonokai",
+      "name": "Sonokai",
+      "sources": ["https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim"],
+      "dark": "2c2e34e2e2e3222327e2e2e33b3e48a7aab2595f6f70778b76cce03b3e48e2e2e376cce000000076cce0000000222327e2e2e3fc5d7c595f6f18191bffffff91959f464749e7c664e7c664a7aab270ea9970a3eafc5d7cea70c2f39660"
+    },
+    {
+      "id": "synthwave-84",
+      "name": "Synthwave '84",
+      "sources": [
+        "https://github.com/robb0wen/synthwave-vscode/blob/master/themes/synthwave-color-theme.json"
+      ],
+      "dark": "262335ffffff241b2fffffff463465a2a7cd495495606cb136f9f6463465ffffff36f9f600000036f9f6000000241b2fffffffff8b39495495191321ffffff848bbd47424dfede5dfede5da2a7cd72f1b85c9bf3ff8b39ff7edbf39b5c"
+    },
+    {
+      "id": "tokyo-night-storm",
+      "name": "Tokyo Night Storm",
+      "sources": [
+        "https://github.com/folke/tokyonight.nvim/blob/main/extras/lua/tokyonight_storm.lua"
+      ],
+      "dark": "24283bc0caf51f2335c0caf52e3c64a4a8c241486866709f7aa2f72e3c64c0caf57aa2f70000007aa2f70000001f2335c0caf5ff9e64414868161925ffffff888eb0454751eed074eed074a4a8c274ee9d7aa2f7ff9e64ee74c5e0af68"
+    },
+    {
+      "id": "tomorrow-night",
+      "name": "Tomorrow Night",
+      "sources": [
+        "https://github.com/chriskempson/tomorrow-theme/blob/master/vim/colors/Tomorrow-Night.vim"
+      ],
+      "dark": "1d1f21c5c8c6282a2ec5c8c6373b41a3a5a34d505765697281a2be373b41c5c8c681a2be00000081a2be000000282a2ec5c8c6d279794d50571c1d20ffffff969896494a4df0c674f0c674a3a5a376cc9381a2bed27979cc76afde935f"
+    },
+    {
+      "id": "vesper",
+      "name": "Vesper",
+      "sources": [
+        "https://github.com/raunofreiberg/vesper/blob/main/themes/Vesper-dark-color-theme.json"
+      ],
+      "dark": "101010ffffff161616ffffff232323a0a0a0505050626262ffc799232323ffffffffc799000000ffc799000000161616ffffffff80805050500f0f0fffffffa0a0a03f3f3fff7300ff7300a0a0a06dff9d6daaffff8080ff6dceffc799"
+    },
+    {
+      "id": "zenburn",
+      "name": "Zenburn",
+      "sources": ["https://github.com/jnurmine/Zenburn/blob/master/colors/zenburn.vim"],
+      "dark": "3f3f3fdcdccc262626dcdccc2f2f2f98b2985d6262858b8b8cd0d32f2f2fdcdccc8cd0d30000008cd0d3000000262626dcdccce0997c5d62621b1b1bffffff98b298494949f0dfaff0dfaf98b2989ccc9c92aed5e0997cc79fc7dfaf8f"
+    }
+  ]
+}
