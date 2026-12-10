@@ -1,7 +1,8 @@
 name: Release
 
 # Every push to main runs CI. Then a release commit gets its tag and GitHub Release, and any other
-# push opens or updates a release pull request, merged by auto-merge once its CI run passes.
+# push opens or updates a release pull request, waits for its dispatched CI run, merges it and
+# publishes. The merge uses the workflow's token and starts no run, so the same job publishes.
 # main is protected, so nothing pushes to it directly.
 on:
   push:
@@ -22,6 +23,7 @@ jobs:
   release:
     needs: ci
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: write
       pull-requests: write
@@ -52,8 +54,9 @@ jobs:
         if: steps.head.outputs.version == ''
         run: pnpm release:cut
       # A pull request opened with the workflow's token starts no CI run, and a dispatched run does.
-      # The dispatched run reports `ci` on the branch head, which lets auto-merge go.
-      - if: steps.cut.outputs.version != ''
+      # The dispatched run reports `ci` on the branch head, which satisfies the required check.
+      - id: pr
+        if: steps.cut.outputs.version != ''
         env:
           VERSION: ${{ steps.cut.outputs.version }}
           NOTES_FILE: ${{ steps.cut.outputs.notes-file }}
@@ -71,5 +74,22 @@ jobs:
           if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
             gh pr create --head "$branch" --base main --title "chore(release): v$VERSION" --body-file "$NOTES_FILE"
           fi
-          gh pr merge "$branch" --auto --squash
           gh workflow run ci.yml --ref "$branch"
+          sha=$(git rev-parse HEAD)
+          run=""
+          for _ in $(seq 30); do
+            sleep 10
+            run=$(gh run list --workflow ci.yml --branch "$branch" --event workflow_dispatch --json databaseId,headSha,event --limit 20 | pnpm --silent release:find-run "$sha")
+            if [ -n "$run" ]; then
+              break
+            fi
+          done
+          if [ -z "$run" ]; then
+            echo "::error::The dispatched CI run on $branch never appeared"
+            exit 1
+          fi
+          gh run watch "$run" --exit-status || { echo "::error::CI failed on $branch, the release pull request stays open"; exit 1; }
+          number=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')
+          gh pr merge "$number" --squash --match-head-commit "$sha"
+          merge=$(gh pr view "$number" --json mergeCommit --jq .mergeCommit.oid)
+          gh release create "v$VERSION" --title "v$VERSION" --notes-file "$NOTES_FILE" --target "$merge"

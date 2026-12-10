@@ -34,17 +34,20 @@ flowchart TD
     head -- no --> cut["release:cut on a branch"]
     cut -- "no fragment, [Unreleased] empty" --> stop[no release]
     cut -- entries --> pr["release/vX.Y.Z: commit, force-push, open or update the pull request"]
-    pr --> auto["gh pr merge --auto --squash"]
     pr --> dispatch["gh workflow run ci.yml --ref release/vX.Y.Z"]
-    dispatch --> merged[auto-merge squashes it into main]
-    merged --> push
+    dispatch --> watch["gh run watch"]
+    watch -- fails --> open[pull request stays open, run fails]
+    watch -- passes --> merge["gh pr merge --squash --match-head-commit"]
+    merge --> gh
 ```
 
-A push whose head is not a release commit runs `pnpm release:cut` on a branch `release/vX.Y.Z`, commits `chore(release): vX.Y.Z`, force-pushes it and opens a pull request titled like the commit, with the notes as body. A release pull request already open is reused: the run recuts it from the latest main and force-pushes, and one for another version is closed and its branch deleted. Then it turns on auto-merge (squash) and dispatches `ci.yml` on the branch.
+A push whose head is not a release commit runs `pnpm release:cut` on a branch `release/vX.Y.Z`, commits `chore(release): vX.Y.Z`, force-pushes it and opens a pull request titled like the commit, with the notes as body. A release pull request already open is reused: the run recuts it from the latest main and force-pushes, and one for another version is closed and its branch deleted. Then it dispatches `ci.yml` on the branch.
 
-Events from the workflow's token start no workflow, except `workflow_dispatch` and `repository_dispatch`, so the pull request alone gets no CI. The dispatched run reports the `ci` check on the branch head, which satisfies the required check, and auto-merge then merges. That is why `ci.yml` has a `workflow_dispatch` trigger.
+Events from the workflow's token start no workflow, except `workflow_dispatch` and `repository_dispatch`, so the pull request alone gets no CI. That is why `ci.yml` has a `workflow_dispatch` trigger. The dispatched run reports the `ci` check on the branch head, which satisfies the required check. The same job finds that run by its head commit (`pnpm release:find-run`), watches it, and squash-merges the pull request with `--match-head-commit`, so a branch that moved is not merged. If CI fails, the job fails and the pull request stays open; the next push to main recuts it.
 
-When the squash merge lands, its push to main has a release commit as head, so the run does not cut again. `pnpm release:publish` reads the version from the subject, takes the notes from that version's section of `CHANGELOG.md`, and the run creates the GitHub Release, which makes the tag `vX.Y.Z` on that commit. The changelog is the source of the notes: it travels with the commit, so they can't be lost or go stale.
+A merge made with the workflow's token starts no `release.yml` run, so the same job publishes: it creates the GitHub Release, which makes the tag `vX.Y.Z` on the merge commit, with the notes `release:cut` wrote. The job has a 45-minute timeout for CI.
+
+The other path is manual: `gh workflow run release.yml` on a main whose head is a release commit. `pnpm release:publish` reads the version from the subject, takes the notes from that version's section of `CHANGELOG.md`, and creates the GitHub Release unless it exists. Use it if a release job died after the merge.
 
 The sections of the fragments and of `[Unreleased]` pick the [SemVer](https://semver.org/spec/v2.0.0.html) bump:
 
@@ -65,58 +68,6 @@ A ruleset on `main` enforces:
 - no force-push and no deletion
 - no bypass, for anyone
 
-Releases go through a pull request because the old flow pushed the release commit and tag straight to main, which this ruleset blocks. The workflow has only `GITHUB_TOKEN`, with no GitHub App to bypass the rules, so the release commit has to pass the same gate as any change.
+Releases go through a pull request because the old flow pushed the release commit and tag straight to main, which this ruleset blocks. The workflow has only `GITHUB_TOKEN`, with no GitHub App to bypass the rules, so the release commit passes the same gate as any change.
 
-The repo setting "Allow auto-merge" must be on, or `gh pr merge --auto` fails. Check it:
-
-```bash
-gh api repos/helderberto/sandwright -q .allow_auto_merge
-```
-
-If the push to main from an auto-merge starts no `release.yml` run, run it by hand with `gh workflow run release.yml`: a head that is a release commit gets its GitHub Release.
-
-## Sandbox on hosted runners
-
-`sandbox-spike.yml` probes whether GitHub's hosted runners run the sandbox primitives the escape tests need. It never fails on a probe: each prints a `PASS` or `FAIL` line, so one run reports every result. It runs on demand and on a pull request that changes the workflow:
-
-```bash
-gh workflow run sandbox-spike.yml
-```
-
-| Runner | Probe | Checks |
-|---|---|---|
-| `ubuntu-latest` | `bwrap-unshare-all` | `bwrap --unshare-all --die-with-parent --ro-bind / / true` works without root. Recent Ubuntu restricts unprivileged user namespaces through AppArmor. |
-| `ubuntu-latest` | `bwrap-unshare-all` after the workaround | The same, after `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`. The two probes show whether that setup step is needed. |
-| `ubuntu-latest` | `bwrap-netns-unix-socket` | A sandbox with `--unshare-net` reaches a host unix socket bind-mounted into it, as the proxy needs. |
-| `ubuntu-latest` | `systemd-run-user-scope` | `systemd-run --user --scope -p MemoryMax=64M true` works, so a user session exists for cgroup limits. |
-| `macos-latest` | `sandbox-exec-allow-default` | `sandbox-exec` runs `/usr/bin/true` under `(allow default)`. |
-| `macos-latest` | `sandbox-exec-deny-default` | A `(deny default)` profile that allows reads and exec of `/usr/bin/true` runs it. Exec alone isn't enough: `true` must read system libraries to start. |
-| `macos-latest` | `sandbox-exec-deny-default-blocks-write` | The same profile stops `touch` writing a file. |
-
-The job also prints the `kernel.apparmor_restrict_unprivileged_userns` and `kernel.unprivileged_userns_clone` sysctls.
-
-Results from 9 December 2026 ([run 48381400240](https://github.com/helderberto/sandwright/actions/runs/48381400240)). On `ubuntu-latest`, `kernel.apparmor_restrict_unprivileged_userns` is `1`, yet Bubblewrap works without the workaround.
-
-| Probe | Result | Setup step or fallback |
-|---|---|---|
-| `bwrap-unshare-all` | PASS | `apt install bubblewrap` if missing. No sysctl change needed. |
-| `bwrap-unshare-all` after the workaround | PASS | Not needed today. Keep it as the fix if a runner image starts blocking user namespaces. |
-| `bwrap-netns-unix-socket` | PASS | None |
-| `systemd-run-user-scope` | PASS | None |
-| `sandbox-exec-allow-default` | PASS | None |
-| `sandbox-exec-deny-default` | PASS | None |
-| `sandbox-exec-deny-default-blocks-write` | PASS | None |
-
-The escape tests run on hosted runners on both platforms, with no self-hosted runner.
-
-## Pinned actions
-
-Each action is pinned to a commit, with its version in a comment. To update one, find the commit of the new tag:
-
-```bash
-gh api repos/actions/checkout/git/ref/tags/v7.0.1 --jq .object.sha
-```
-
-## Cost
-
-GitHub Actions is free on public repos. On a private repo, each run uses the account's minutes.
+The merge passes on the required `ci` check alone: the dispatched run on the branch head satisfies it. The workflow doesn't use auto-merge, so the repo setting "Allow auto-merge" can stay off. Squash merge must be allowed. The ruleset covers `main` only, so the force-push to `release/vX.Y.Z` is fine.
