@@ -16,7 +16,7 @@ describe('escape: allowed host ports', () => {
         const refused = await tryExec(bed, dial(other.port));
 
         expect(classifyDial(reached.stdout)).toBe('connected');
-        expect(await allowed.wasReached()).toBe(true);
+        await vi.waitFor(async () => expect(await allowed.wasReached()).toBe(true));
         expect(classifyDial(refused.stdout)).toBe('blocked');
         expect(await other.wasReached()).toBe(false);
       });
@@ -40,16 +40,17 @@ describe('escape: allowed host ports', () => {
     }
   });
 
-  it('fails to connect, without hanging, when nothing listens on a listed port', async ({
-    tempDir,
-  }) => {
+  // The sandbox's bridge accepts every connection, so the connect itself can't fail. A port with
+  // nothing behind it must close the connection at once, with no data, instead of hanging.
+  it('closes the connection at once when nothing listens on a listed port', async ({ tempDir }) => {
     const gone = await listenOnTcp('127.0.0.1');
     const port = gone.port;
     await gone.close();
     await openBed({ tempDir, hostPorts: [port] }, async (bed) => {
-      const result = await tryExec(bed, dial(port));
+      const command = `perl -e 'alarm 8; exec @ARGV' bash -c 'exec 3<>/dev/tcp/127.0.0.1/${port}; read -t 5 -u 3 line; echo read=$?' 2>&1`;
+      const result = await tryExec(bed, command);
 
-      expect(classifyDial(result.stdout)).not.toBe('connected');
+      expect(result.stdout).not.toMatch(/read=(0|1[2-9]\d)/);
     });
   });
 });

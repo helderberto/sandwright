@@ -16,8 +16,10 @@ net
     upstream.pipe(client);
     client.on('error', () => upstream.destroy());
     upstream.on('error', () => client.destroy());
-    client.on('close', () => upstream.destroy());
-    upstream.on('close', () => client.destroy());
+    // A peer that hangs up while the other still connects or flushes lets it finish first.
+    const hangUp = (peer) => (peer.connecting || peer.writableLength > 0 ? peer.end() : peer.destroy());
+    client.on('close', () => hangUp(upstream));
+    upstream.on('close', () => hangUp(client));
   })
   .listen(Number(port), '127.0.0.1', () => fs.writeFileSync(ready, 'ok'));
 `;
