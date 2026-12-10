@@ -32,6 +32,7 @@ const jobFor = ({
   setup,
   hostPorts,
   stacks,
+  env,
 }: {
   repo: string;
   claudeHome: string;
@@ -39,6 +40,7 @@ const jobFor = ({
   setup: readonly string[];
   hostPorts: readonly number[];
   stacks: readonly Stack[];
+  env: Readonly<Record<string, string>>;
 }) => {
   const toolchain = toolchainAccess({
     stacks,
@@ -65,7 +67,7 @@ const jobFor = ({
     hostPorts,
     checks: [],
     copyToWorktree: [],
-    env: toolchain.env,
+    env: { ...toolchain.env, ...env },
     sandbox: escapeSandboxKind(),
     ...(escapeVm ? { vm: true } : {}),
     promptArgs: {},
@@ -78,12 +80,14 @@ const prepare = async ({
   setup,
   hostPorts,
   stacks,
+  env,
   plant,
 }: {
   tempDir: string;
   setup: readonly string[];
   hostPorts: readonly number[];
   stacks: readonly Stack[];
+  env: Readonly<Record<string, string>>;
   plant: (fakeHome: string) => Promise<void>;
 }) => {
   const repo = join(tempDir, 'repo');
@@ -102,7 +106,7 @@ const prepare = async ({
   await hostGit(repo, ['add', '.']);
   await hostGit(repo, ['commit', '-q', '-m', 'init']);
   return {
-    job: jobFor({ repo, claudeHome, fakeHome, setup, hostPorts, stacks }),
+    job: jobFor({ repo, claudeHome, fakeHome, setup, hostPorts, stacks, env }),
     repo,
     fakeHome,
     outside,
@@ -117,6 +121,7 @@ export const openBed = async (
     setup = [],
     hostPorts = [],
     stacks = [],
+    env = {},
     plant = async () => {},
   }: {
     tempDir: string;
@@ -124,6 +129,8 @@ export const openBed = async (
     hostPorts?: readonly number[];
     // Stacks whose toolchain folders and caches the bed gets, as a real run's would.
     stacks?: readonly Stack[];
+    // The project's `env`, as its config sets it.
+    env?: Readonly<Record<string, string>>;
     // Makes files in the fake home before the bed opens, such as a version manager's folder.
     plant?: (fakeHome: string) => Promise<void>;
   },
@@ -134,6 +141,7 @@ export const openBed = async (
     setup,
     hostPorts,
     stacks,
+    env,
     plant,
   });
   await withRunLogin({
