@@ -56,6 +56,19 @@ describe('createHostGit', () => {
     expect(existsSync(ran.hook)).toBe(false);
   });
 
+  it("never runs a hook the repo's config defines", async ({ tempDir }) => {
+    const { repo } = trappedRepo(tempDir);
+    const configured = tripwire({ dir: tempDir, name: 'configured-hook' });
+    git(repo, ['config', 'hook.trap.command', configured]);
+    git(repo, ['config', 'hook.trap.event', 'reference-transaction']);
+    git(repo, ['config', 'hook.dotted.name.command', configured]);
+    git(repo, ['config', 'hook.dotted.name.event', 'reference-transaction']);
+
+    await createHostGit(repo)(['branch', '-D', 'sandwright/old']);
+
+    expect(existsSync(`${configured}.ran`)).toBe(false);
+  });
+
   it('names the git command, not its safety options, when it fails', async ({ tempDir }) => {
     const { repo } = trappedRepo(tempDir);
 
