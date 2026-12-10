@@ -57,10 +57,19 @@ On Linux, run sandwright as a regular user, not root. If AppArmor stops Bubblewr
 ```bash
 cd my-app
 sandwright init
-sandwright labels
 ```
 
-`init` creates a `.sandwright/` folder to commit:
+`init` is one guided setup, and safe to run again. It detects your stack, then walks through these steps:
+
+1. Writes `.sandwright/config.json`. It reads the lockfile for the package manager (Go from `go.mod`), lists `node_modules` for the root and each workspace package in `copyToWorktree`, copies `.env.example` to `.env` in `setup`, and sets `checks` from the `typecheck`, `lint` and `test` targets of a Makefile (`make <target>`), else from your `typecheck` and `test` scripts, else `go vet` and `go test` for Go. It shows the additions as a diff first. On a repo that already has a config, it keeps every value and adds only what is missing.
+2. Finds local service ports in `.env.example` URLs, such as `postgres://localhost:5432`, and in a compose file's `ports:`. It offers `sandbox.hostPorts` in the project config and the allowlist in `~/.config/sandwright/config.json`, each with its own yes or no.
+3. Offers to create the GitHub labels, as `sandwright labels` does.
+4. Offers `sandwright watch add` for this repo, and `sandwright service install` when no service is installed.
+5. Ends with `sandwright doctor` for this repo, so you see what is left.
+
+Anything outside the repo (the machine config, GitHub, the service) asks first. `--yes` accepts every default, and `--dry-run` prints the plan and writes nothing. Without a terminal and without `--yes`, `init` asks nothing and names the commands to run later.
+
+It creates a `.sandwright/` folder to commit:
 
 ```text
 .sandwright/
@@ -69,9 +78,9 @@ sandwright labels
     └── example.md  # one Markdown brief per task
 ```
 
-`labels` creates the GitHub labels sandwright uses, such as `agent-ready` and `hitl`, each with a description.
+The labels step creates the GitHub labels sandwright uses, such as `agent-ready` and `hitl`, each with a description. `sandwright labels` runs it alone.
 
-A run's worktree holds only what git tracks: no `node_modules`, no `.env`. Tell sandwright how to get them:
+A run's worktree holds only what git tracks: no `node_modules`, no `.env`. `init` writes how to get them, which you can also write by hand:
 
 ```json
 { "setup": ["cp .env.example .env"], "copyToWorktree": ["node_modules"] }

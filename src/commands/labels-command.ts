@@ -1,7 +1,7 @@
-import { createInterface } from 'node:readline/promises';
 import { loadConfig, resolveSettings } from '#/config';
 import { createExec } from '#/exec';
 import { parseLabelsArgs, syncLabels } from '#/labels';
+import { type Ask, makeAsk } from './ask-yes-no.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { offerLabels } from './offer-labels.ts';
 
@@ -16,20 +16,14 @@ const syncRepoLabels = async ({ repo, dryRun }: { repo: string; dryRun: boolean 
   });
 };
 
-const confirmLabels = async () => {
-  const prompt = createInterface({ input: process.stdin, output: process.stdout });
-  try {
-    return /^y(es)?$/i.test(
-      (await prompt.question('Create the GitHub labels sandwright reads? [y/N] ')).trim(),
-    );
-  } finally {
-    prompt.close();
-  }
-};
+const LABELS_QUESTION = 'Create the GitHub labels sandwright reads?';
 
-export const offerRepoLabels = (repo: string) =>
+export const offerRepoLabels = (
+  repo: string,
+  ask: Ask | null = makeAsk({ yes: false, isTTY: process.stdin.isTTY }),
+) =>
   offerLabels({
-    confirm: process.stdin.isTTY ? confirmLabels : null,
+    confirm: ask === null ? null : () => ask(LABELS_QUESTION),
     sync: () => syncRepoLabels({ repo, dryRun: false }),
     log: console.log,
   });
