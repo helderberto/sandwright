@@ -4,6 +4,7 @@ import { AGENT, type CliArgs, type RunPlan } from '#/shared';
 import { capLimits } from './cap-limits.ts';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
 import { resolveCheckLimits, workerEnv } from './resolve-check-limits.ts';
+import { splitHostPorts } from './split-host-ports.ts';
 import { resolveSettings } from './resolve-settings.ts';
 import type { LoadedConfig } from './types.ts';
 
@@ -16,6 +17,10 @@ export const resolvePlan = ({
   const chosen = { ...machine.defaults, ...project.defaults, ...cli.overrides };
   const agent = chosen.agent ?? BUILT_IN_DEFAULTS.agent;
   const reviewAgent = chosen.reviewAgent ?? agent;
+  const { open, dropped } = splitHostPorts({
+    project: project.hostPorts,
+    machine: machine.hostPorts,
+  });
   return {
     ...BUILT_IN_DEFAULTS,
     ...chosen,
@@ -38,7 +43,8 @@ export const resolvePlan = ({
     env: { ...workerEnv(resolveCheckLimits({ machine, cores }).checkWorkers), ...project.env },
     labels: project.labels,
     settings: resolveSettings([machine.settings, project.settings]),
-    ...(project.hostPorts === undefined ? {} : { hostPorts: project.hostPorts }),
+    ...(open.length === 0 ? {} : { hostPorts: open }),
+    ...(dropped.length === 0 ? {} : { droppedHostPorts: dropped }),
     failFirst:
       project.failFirst && project.testCommand !== null
         ? { testFiles: project.testFiles, testCommand: project.testCommand }

@@ -37,6 +37,8 @@ export interface MachineConfig {
   readonly projects?: readonly WatchedProject[];
   // Reach the dashboard from anywhere, behind a tunnel's login. Unset means this machine and the LAN only.
   readonly remote?: RemoteConfig;
+  // The host loopback ports a project may open with its own sandbox.hostPorts. Unset means none.
+  readonly hostPorts?: readonly number[];
   readonly defaults: Partial<RunDefaults>;
   // The settings this file sets, by dotted key. See settings-schema.ts.
   readonly settings?: SettingsLayer;

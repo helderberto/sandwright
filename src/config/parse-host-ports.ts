@@ -1,19 +1,42 @@
-import { PROJECT_FILE } from './constants.ts';
+import { BRIDGE_PORT } from '#/sandbox';
+import { MACHINE_FILE, PROJECT_FILE } from './constants.ts';
 import { asRecord, rejectUnknownKeys } from './parse-fields.ts';
 
-export const parseHostPorts = (value: unknown): readonly number[] => {
-  const raw = asRecord({ file: PROJECT_FILE, path: 'sandbox', value });
-  rejectUnknownKeys({ file: PROJECT_FILE, raw, allowed: ['hostPorts'] });
-  const list = raw.hostPorts ?? [];
+const parsePortList = ({ file, value }: { file: string; value: unknown }): readonly number[] => {
+  const list = value ?? [];
   if (!Array.isArray(list)) {
-    throw new Error(`${PROJECT_FILE}: sandbox.hostPorts must be a list`);
+    throw new Error(`${file}: sandbox.hostPorts must be a list`);
   }
   return list.map((port, i) => {
     if (!Number.isInteger(port) || port < 1 || port > 65_535) {
       throw new Error(
-        `${PROJECT_FILE}: sandbox.hostPorts[${i}] must be a port from 1 to 65535, got ${JSON.stringify(port)}`,
+        `${file}: sandbox.hostPorts[${i}] must be a port from 1 to 65535, got ${JSON.stringify(port)}`,
+      );
+    }
+    if (port === BRIDGE_PORT) {
+      throw new Error(
+        `${file}: sandbox.hostPorts[${i}]: ${port} is the sandbox's proxy bridge port`,
       );
     }
     return port;
   });
+};
+
+export const parseHostPorts = (value: unknown): readonly number[] => {
+  const raw = asRecord({ file: PROJECT_FILE, path: 'sandbox', value });
+  rejectUnknownKeys({ file: PROJECT_FILE, raw, allowed: ['hostPorts'] });
+  return parsePortList({ file: PROJECT_FILE, value: raw.hostPorts });
+};
+
+// The machine file's sandbox is a name, or an object with the name and the ports projects may open.
+export const parseMachineSandbox = (value: unknown) => {
+  const raw = asRecord({ file: MACHINE_FILE, path: 'sandbox', value });
+  rejectUnknownKeys({ file: MACHINE_FILE, raw, allowed: ['kind', 'hostPorts'] });
+  return {
+    kind: raw.kind,
+    hostPorts:
+      raw.hostPorts === undefined
+        ? undefined
+        : parsePortList({ file: MACHINE_FILE, value: raw.hostPorts }),
+  };
 };

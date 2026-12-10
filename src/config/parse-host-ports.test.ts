@@ -1,3 +1,4 @@
+import { BRIDGE_PORT } from '#/sandbox';
 import { parseProjectConfig } from './parse-project-config.ts';
 
 describe('sandbox.hostPorts', () => {
@@ -17,6 +18,12 @@ describe('sandbox.hostPorts', () => {
         'sandbox.hostPorts[0]',
       );
     });
+  });
+
+  it('refuses the proxy bridge port', () => {
+    expect(() => parseProjectConfig({ sandbox: { hostPorts: [BRIDGE_PORT] } })).toThrow(
+      `${BRIDGE_PORT} is the sandbox's proxy bridge`,
+    );
   });
 
   it('refuses a list that is not a list, and other sandbox keys', () => {

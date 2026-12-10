@@ -80,4 +80,11 @@ describe('buildJob, host ports', () => {
     expect(buildJob({ ...input, plan: { ...plan, hostPorts: [5432] } }).hostPorts).toEqual([5432]);
     expect(buildJob({ ...input, plan })).not.toHaveProperty('hostPorts');
   });
+
+  it('carries the dropped host ports, to be logged', () => {
+    expect(
+      buildJob({ ...input, plan: { ...plan, droppedHostPorts: [6379] } }).droppedHostPorts,
+    ).toEqual([6379]);
+    expect(buildJob({ ...input, plan })).not.toHaveProperty('droppedHostPorts');
+  });
 });

@@ -1,5 +1,11 @@
 import type { Job } from '#/shared';
-import { hostLogLine, networkOf, setupNetworkOf, SETUP_NETWORK } from './network-of.ts';
+import {
+  droppedPortsLine,
+  hostLogLine,
+  networkOf,
+  setupNetworkOf,
+  SETUP_NETWORK,
+} from './network-of.ts';
 
 const agent = { networkHosts: ['api.anthropic.com'] };
 const jobWith = (network: Job['network']) => ({ network }) as Job;
@@ -59,5 +65,18 @@ describe('hostLogLine', () => {
 describe('SETUP_NETWORK', () => {
   it('reaches any public host through the proxy and logs each one', () => {
     expect(SETUP_NETWORK).toEqual({ mode: 'observe', allow: [] });
+  });
+});
+
+describe('droppedPortsLine', () => {
+  it('names the ports and the fix, once', () => {
+    expect(droppedPortsLine({ droppedHostPorts: [5432, 6379] })).toBe(
+      'sandwright: host ports 5432, 6379 in sandbox.hostPorts are not open. To allow them, add them to sandbox.hostPorts in ~/.config/sandwright/config.json.\n',
+    );
+  });
+
+  it('has no line when nothing was dropped', () => {
+    expect(droppedPortsLine({})).toBeNull();
+    expect(droppedPortsLine({ droppedHostPorts: [] })).toBeNull();
   });
 });

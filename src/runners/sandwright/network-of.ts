@@ -28,6 +28,12 @@ export const networkOf = ({
   ...hostPortsOf(job),
 });
 
+// The log line for host ports the project listed and the machine file doesn't allow.
+export const droppedPortsLine = ({ droppedHostPorts }: Pick<Job, 'droppedHostPorts'>) =>
+  droppedHostPorts === undefined || droppedHostPorts.length === 0
+    ? null
+    : `sandwright: host ports ${droppedHostPorts.join(', ')} in sandbox.hostPorts are not open. To allow them, add them to sandbox.hostPorts in ~/.config/sandwright/config.json.\n`;
+
 // The log line for a host the agent's phase reached or was refused. Reached hosts are logged in observe mode, which setup runs in.
 export const hostLogLine = ({ event }: { event: ObservedHost }) => {
   if (event.blocked) {
