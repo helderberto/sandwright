@@ -8,10 +8,10 @@ export function Hero() {
       <div className="wrap">
         <div className="hero-text grid hero__grid">
           <div className="hero__text span-5">
-            <h1 id="hero-h">Coding agents that clear your backlog overnight</h1>
+            <h1 id="hero-h">Your backlog, built by coding agents. One sandbox each.</h1>
             <p className="hero__lead">
-              sandwright runs Claude Code or Codex on your GitHub issues, several at a time, each in
-              its own sandbox and branch. Your checks decide what lands.
+              Label an issue and sandwright builds it, runs your checks, reviews the change and
+              merges it.
             </p>
             <div className="btn-row">
               <a className="btn btn--primary" href="#install">

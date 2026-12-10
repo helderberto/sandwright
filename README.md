@@ -6,8 +6,8 @@
 </h1>
 
 <p align="center">
-  <strong>Run coding agents on your issues, in parallel sandboxes, without permission prompts.</strong><br>
-  You label the work. The agents build it, prove it with your tests, and merge it.
+  <strong>Your backlog, built by coding agents. One sandbox each.</strong><br>
+  Label an issue and sandwright builds it, runs your checks, reviews the change and merges it.
 </p>
 
 <p align="center">
