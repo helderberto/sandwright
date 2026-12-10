@@ -71,6 +71,8 @@ export interface ProjectConfig {
   readonly labels: LabelNames;
   // A run that touches one of these, with criteria only a person can check, opens its PR as a draft.
   readonly holdPaths?: readonly string[];
+  // Host loopback ports a run's commands may reach, such as a local Postgres. Absent means none.
+  readonly hostPorts?: readonly number[];
   // The settings this file sets, by dotted key. See settings-schema.ts.
   readonly settings?: SettingsLayer;
 }

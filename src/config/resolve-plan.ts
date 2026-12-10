@@ -38,6 +38,7 @@ export const resolvePlan = ({
     env: { ...workerEnv(resolveCheckLimits({ machine, cores }).checkWorkers), ...project.env },
     labels: project.labels,
     settings: resolveSettings([machine.settings, project.settings]),
+    ...(project.hostPorts === undefined ? {} : { hostPorts: project.hostPorts }),
     failFirst:
       project.failFirst && project.testCommand !== null
         ? { testFiles: project.testFiles, testCommand: project.testCommand }

@@ -180,3 +180,29 @@ describe('resolvePlan', () => {
     });
   });
 });
+
+describe('resolvePlan, host ports', () => {
+  const project = {
+    setup: [],
+    beforeRun: [],
+    afterRun: [],
+    checks: [],
+    copyToWorktree: [],
+    env: {},
+    defaults: {},
+    triage: { trustedAuthors: [] },
+    failFirst: false,
+    testFiles: [],
+    testCommand: null,
+    notes: 'issue-and-pr' as const,
+    labels: DEFAULT_LABEL_NAMES,
+  };
+  const machine = { defaults: {} };
+
+  it('takes the project host ports, and none when unset', () => {
+    const plan = resolvePlan({ cli, machine, project: { ...project, hostPorts: [5432] } });
+
+    expect(plan.hostPorts).toEqual([5432]);
+    expect(resolvePlan({ cli, machine, project })).not.toHaveProperty('hostPorts');
+  });
+});

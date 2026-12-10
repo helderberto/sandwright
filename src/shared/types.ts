@@ -62,6 +62,8 @@ export interface RunPlan extends RunDefaults {
   readonly labels: LabelNames;
   // Branch prefix, pull request and merge style, and extra labels.
   readonly settings: Settings;
+  // Host loopback ports the run's commands may reach. Absent means none.
+  readonly hostPorts?: readonly number[];
 }
 
 export interface IssueRef {
@@ -99,6 +101,8 @@ export interface Job {
   readonly sandbox: SandboxKind;
   // What the agent reaches in sandwright's own sandbox. Absent counts as enforce with no extra hosts.
   readonly network?: Settings['network'];
+  // Host loopback ports the sandbox's commands may reach. Absent means none.
+  readonly hostPorts?: readonly number[];
   readonly promptArgs: Readonly<Record<string, string>>;
   // What branchPrefix was when the run was planned. Absent counts as the default.
   readonly branchPrefix?: string;

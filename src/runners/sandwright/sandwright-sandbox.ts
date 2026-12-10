@@ -9,7 +9,7 @@ import { runAgentPass } from './agent-pass.ts';
 import { SETUP_TIMEOUT_MS } from './constants.ts';
 import { keepSessions } from './keep-sessions.ts';
 import { hostTools } from './host-tools.ts';
-import { hostLogLine, networkOf, SETUP_NETWORK } from './network-of.ts';
+import { hostLogLine, networkOf, setupNetworkOf } from './network-of.ts';
 import { baseSpec } from './run-spec.ts';
 import { stageHome } from './stage-home.ts';
 import { closeWorktree, discardWorktree, openWorktree, type Worktree } from './worktree.ts';
@@ -46,7 +46,7 @@ const runSetup = async ({
     return;
   }
   const result = await box.run(
-    { ...spec, network: SETUP_NETWORK, argv: [...SHELL, job.setup.join(' && ')] },
+    { ...spec, network: setupNetworkOf(job), argv: [...SHELL, job.setup.join(' && ')] },
     { timeoutMs: SETUP_TIMEOUT_MS },
   );
   if (result.exitCode !== 0) {
