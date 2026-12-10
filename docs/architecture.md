@@ -1,6 +1,6 @@
 # Architecture
 
-sandwright turns a list of briefs, or GitHub issues, into sandboxed Claude Code runs, one branch each, and prints a summary.
+sandwright turns a list of briefs, or GitHub issues, into sandboxed coding-agent runs, one branch each, and prints a summary.
 
 ## A batch, start to finish
 

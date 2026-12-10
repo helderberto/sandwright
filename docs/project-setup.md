@@ -53,9 +53,9 @@ Check with `node --version` in the project before a run. With nvm, that's the ve
 
 ## Services on your machine
 
-Seatbelt shares your network, `localhost` included, so tests reach the databases and mail servers you run. Start them before the batch, for example with `docker compose up -d`.
+The sandbox has no route to your `localhost`: a run reaches only the proxy and its allowed hosts. Tests that need a database or mail server must start their own inside the run, or use an in-process one.
 
-Runs share them too, with each other and with your own dev server. A test that binds a fixed port or resets a shared database clashes when two run at once. Give each run its own with the env sandwright sets, below.
+Runs share the machine's ports too, with each other and with your own dev server. A test that binds a fixed port or resets a shared database clashes when two run at once. Give each run its own with the env sandwright sets, below.
 
 ### One database and port range per run
 
