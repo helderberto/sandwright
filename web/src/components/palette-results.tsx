@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 
 import { Icon, type IconName } from '@/components/icon';
+import { highlightTop, revealScrollTop } from '@/lib/palette-highlight';
 import type { PaletteCommand, PaletteGroup, PaletteItem } from '@/lib/palette-items';
 
 const GROUPS: readonly PaletteGroup[] = ['Runs', 'Projects', 'Actions'];
@@ -34,16 +35,15 @@ const useHighlight = (activeId: string | undefined) => {
       highlightRef.current.style.height = '0px';
       return;
     }
-    highlightRef.current.style.transform = `translateY(${row.offsetTop}px)`;
+    const list = listRef.current;
+    const top = highlightTop({
+      rowTop: row.getBoundingClientRect().top,
+      listTop: list.getBoundingClientRect().top,
+      scrollTop: list.scrollTop,
+    });
+    highlightRef.current.style.transform = `translateY(${top}px)`;
     highlightRef.current.style.height = `${row.offsetHeight}px`;
-    if (row.offsetTop < listRef.current.scrollTop) {
-      listRef.current.scrollTop = row.offsetTop;
-    } else if (
-      row.offsetTop + row.offsetHeight >
-      listRef.current.scrollTop + listRef.current.clientHeight
-    ) {
-      listRef.current.scrollTop = row.offsetTop + row.offsetHeight - listRef.current.clientHeight;
-    }
+    list.scrollTop = revealScrollTop({ top, height: row.offsetHeight }, list);
   }, [activeId]);
   return { listRef, highlightRef };
 };

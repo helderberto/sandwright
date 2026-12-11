@@ -45,6 +45,13 @@ describe('RunRow', () => {
     expect(screen.getAllByText('claude-code · claude-opus-5-5').length).toBeGreaterThan(0);
   });
 
+  it('names the full branch where a narrow row cuts it short', () => {
+    const run = makeRun({ branch: 'sandwright/42-a-long-branch-name-20260110-1000' });
+    renderRow(run);
+
+    expect(screen.getByTitle(run.branch)).toHaveTextContent(run.branch);
+  });
+
   it('shows the short id with a copy button', () => {
     renderRow(makeRun({ id: 'sandwright-dark-mode-20260110-1000' }));
 
