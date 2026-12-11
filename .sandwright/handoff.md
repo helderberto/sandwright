@@ -25,6 +25,8 @@
 
 - Pass after lint 137 again: VM has ~1.5GB free (other tenants hold ~4GB, outside this sandbox). eslint needs >900MB heap (heap cap 900 → abort 134). `main` extracted via git archive, same `eslint .` → 137. Changed files lint clean. Later, with memory freed (5.3GB free): `pnpm lint`, `pnpm typecheck` pass; all 1119 test files in unit/integration/web/web-dom pass (8712 tests).
 
+- Stop hook's `vitest related` (no --project) runs the escape project. Those fail on environment: proxy socket path is 110 chars, over the 108-char unix socket limit (EINVAL), plus OOM kills. Branch touches nothing in src/sandbox. Not in `pnpm test`.
+
 ## Open questions
 - `agent` merges across layers before `agents[0]`, so a machine `agent` beats a project `agents` head.
 - A plan limit on the last agent fails the run, even when the reset is soon.
