@@ -1,4 +1,4 @@
-import { act, fireEvent } from '@testing-library/react';
+import { act } from '@testing-library/react';
 
 import { render, screen } from '@/test-support/render';
 
@@ -55,10 +55,10 @@ describe('Toasts', () => {
       expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
     });
 
-    it('lets a result go by itself, and keeps a refusal until dismissed', () => {
+    it('lets a result go by itself, and keeps a refusal until dismissed', async () => {
       vi.useFakeTimers();
       const onDismiss = vi.fn();
-      render(<Toasts toasts={TOASTS} onDismiss={onDismiss} />);
+      const { user } = render(<Toasts toasts={TOASTS} onDismiss={onDismiss} />);
 
       act(() => {
         vi.advanceTimersByTime(60_000);
@@ -66,7 +66,8 @@ describe('Toasts', () => {
 
       expect(onDismiss).toHaveBeenCalledTimes(1);
       expect(onDismiss).toHaveBeenCalledWith(1);
-      fireEvent.click(screen.getAllByRole('button', { name: 'Dismiss' })[1] ?? document.body);
+      vi.useRealTimers();
+      await user.click(screen.getAllByRole('button', { name: 'Dismiss' })[1] ?? document.body);
       expect(onDismiss).toHaveBeenCalledWith(2);
     });
   });
