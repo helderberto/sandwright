@@ -11,13 +11,12 @@ const PR_STYLES = {
   notMerged: { icon: GitPullRequestClosedIcon, text: 'text-status-failed' },
 } as const;
 
-export const PrLanding = ({
-  landing,
-  className,
-}: {
+interface PrLandingProps {
   readonly landing: Published | NotMerged;
   readonly className?: string;
-}) => {
+}
+
+export const PrLanding = ({ landing, className }: PrLandingProps) => {
   const { icon: Icon, text } = PR_STYLES[landing.kind];
   const label = landingLabel(landing);
   return (
@@ -42,13 +41,12 @@ export const PrLanding = ({
   );
 };
 
-export const LandingNote = ({
-  landing,
-  className,
-}: {
+interface LandingNoteProps {
   readonly landing: Landing | null;
   readonly className?: string;
-}) =>
+}
+
+export const LandingNote = ({ landing, className }: LandingNoteProps) =>
   landing?.kind === 'waiting' ? (
     <p className={cn('flex items-center gap-1.5 text-xs text-status-queued', className)}>
       <HourglassIcon className="size-3.5 shrink-0" aria-hidden="true" />

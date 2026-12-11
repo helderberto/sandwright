@@ -7,8 +7,12 @@ interface Action {
   readonly onClick: () => void;
 }
 
+interface SecondaryActionsProps {
+  readonly actions: readonly Action[];
+}
+
 // One row of equal buttons, however many the run allows.
-export const SecondaryActions = ({ actions }: { readonly actions: readonly Action[] }) => (
+export const SecondaryActions = ({ actions }: SecondaryActionsProps) => (
   <div className="flex gap-2">
     {actions.map(({ label, onClick }) => (
       <Button key={label} variant="outline" className={cn(TAP, 'flex-1 px-2')} onClick={onClick}>

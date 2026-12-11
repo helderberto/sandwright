@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo } from 'react';
+import { Suspense, useCallback, useEffect, useMemo } from 'react';
 
 import { AnnounceContext } from '@/components/announce-context';
 import { DisplayContext } from '@/components/display-context';
@@ -85,23 +85,28 @@ export const App = () => {
     () => notificationFeed({ runs: runs ?? [], now: receivedAt ?? 0 }),
     [runs, receivedAt],
   );
-  const openRun = (id: string) => {
-    navigate(phoneLayout ? runPagePath(id) : `/?run=${encodeURIComponent(id)}`);
-  };
+  const openRun = useCallback(
+    (id: string) => {
+      navigate(phoneLayout ? runPagePath(id) : `/?run=${encodeURIComponent(id)}`);
+    },
+    [phoneLayout],
+  );
+  const maxAgents = rail.machine.maxAgents;
+  const server = useMemo(() => {
+    const running = (runs ?? []).filter((run) => run.status === 'running').length;
+    return { health, receivedAt, running, maxAgents };
+  }, [health, receivedAt, runs, maxAgents]);
+  const notification = useMemo(
+    () => ({ feed, onOpen: openRun, settings: notifications }),
+    [feed, openRun, notifications],
+  );
   const [spoken, announce] = useAnnouncement();
   useRunAnnouncements({ runs, announce });
 
   return (
     <AnnounceContext value={announce}>
-      <ServerContext
-        value={{
-          health,
-          receivedAt,
-          running: (runs ?? []).filter((run) => run.status === 'running').length,
-          maxAgents: rail.machine.maxAgents,
-        }}
-      >
-        <NotificationContext value={{ feed, onOpen: openRun, settings: notifications }}>
+      <ServerContext value={server}>
+        <NotificationContext value={notification}>
           <TooltipProvider>
             <DisplayContext value={display.display}>
               {phone ? null : phoneLayout ? (

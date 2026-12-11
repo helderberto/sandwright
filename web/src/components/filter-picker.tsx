@@ -11,20 +11,16 @@ interface Option {
 
 const ALL = '';
 
-// A compact pill over a native select, so the phone opens its own picker.
-export const FilterPicker = ({
-  label,
-  all,
-  options,
-  value,
-  onPick,
-}: {
+interface FilterPickerProps {
   readonly label: string;
   readonly all: string;
   readonly options: readonly Option[];
   readonly value: string | null;
   readonly onPick: (value: string | null) => void;
-}) => {
+}
+
+// A compact pill over a native select, so the phone opens its own picker.
+export const FilterPicker = ({ label, all, options, value, onPick }: FilterPickerProps) => {
   const id = useId();
   if (options.length < 2) {
     return null;

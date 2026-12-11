@@ -159,7 +159,7 @@ const landOne = async <J extends LandingJob>({
       : undefined;
     return { ...report, pr: drafted instanceof Error ? drafted : pr };
   }
-  const followUp = () =>
+  const followUp = async () =>
     needsYou.length === 0
       ? {}
       : settle(

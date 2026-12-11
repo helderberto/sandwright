@@ -2,19 +2,21 @@ import { useId, useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 
+interface ConfirmActionProps {
+  readonly label: string;
+  readonly question: string;
+  readonly onConfirm: () => Promise<void>;
+  // What it acts on, under the question.
+  readonly detail?: ReactNode;
+}
+
 // A button that asks once more, with the count, before it acts.
 export const ConfirmAction = ({
   label,
   question,
   onConfirm,
   detail = null,
-}: {
-  readonly label: string;
-  readonly question: string;
-  readonly onConfirm: () => Promise<void>;
-  // What it acts on, under the question.
-  readonly detail?: ReactNode;
-}) => {
+}: ConfirmActionProps) => {
   const id = useId();
   const [asking, setAsking] = useState(false);
   const [pending, setPending] = useState(false);

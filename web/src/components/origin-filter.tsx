@@ -3,13 +3,12 @@ import { ChevronDownIcon } from 'lucide-react';
 
 import { isRunOrigin, originLabel } from '@/lib/origins';
 
-export const OriginFilter = ({
-  value,
-  onChange,
-}: {
+interface OriginFilterProps {
   readonly value: RunOrigin | null;
   readonly onChange: (origin: RunOrigin | null) => void;
-}) => (
+}
+
+export const OriginFilter = ({ value, onChange }: OriginFilterProps) => (
   <label className="flex items-center gap-2 text-sm font-medium">
     Origin
     <span className="relative block min-w-0 flex-1 sm:w-36 sm:flex-none">

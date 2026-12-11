@@ -3,7 +3,11 @@ import type { RunRecord } from '@/lib/types';
 
 import { Icon } from './icon';
 
-export const PlanLimitBanner = ({ runs }: { readonly runs: readonly RunRecord[] }) => {
+interface PlanLimitBannerProps {
+  readonly runs: readonly RunRecord[];
+}
+
+export const PlanLimitBanner = ({ runs }: PlanLimitBannerProps) => {
   const notice = planLimitNotice(runs);
   return notice === null ? null : (
     <p

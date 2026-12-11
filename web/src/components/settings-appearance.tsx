@@ -11,13 +11,12 @@ const MODE_LABELS: Readonly<Record<ThemePreference, string>> = {
   dark: 'Dark',
 };
 
-export const SettingsAppearance = ({
-  preference,
-  setPreference,
-}: {
+interface SettingsAppearanceProps {
   readonly preference: ThemePreference;
   readonly setPreference: (preference: ThemePreference) => void;
-}) => {
+}
+
+export const SettingsAppearance = ({ preference, setPreference }: SettingsAppearanceProps) => {
   const { palette, setPalette } = usePalette();
   const pinned = pinnedMode(palette);
   return (

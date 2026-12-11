@@ -16,6 +16,15 @@ const download = (text: string): void => {
   URL.revokeObjectURL(url);
 };
 
+interface LogToolsProps {
+  readonly level: LevelFilter;
+  readonly onLevelChange: (level: LevelFilter) => void;
+  readonly wrap: boolean;
+  readonly onWrapChange: (wrap: boolean) => void;
+  readonly text: string;
+  readonly onLatest: () => void;
+}
+
 // Filter, copy, download, wrap and jump to the end of a run's log. Copy and Download take the visible text.
 export const LogTools = ({
   level,
@@ -24,14 +33,7 @@ export const LogTools = ({
   onWrapChange,
   text,
   onLatest,
-}: {
-  readonly level: LevelFilter;
-  readonly onLevelChange: (level: LevelFilter) => void;
-  readonly wrap: boolean;
-  readonly onWrapChange: (wrap: boolean) => void;
-  readonly text: string;
-  readonly onLatest: () => void;
-}) => (
+}: LogToolsProps) => (
   <div className="flex flex-wrap items-center gap-2">
     <select
       aria-label="Level"

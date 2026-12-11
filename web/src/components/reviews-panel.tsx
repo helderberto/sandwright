@@ -9,16 +9,14 @@ import { EmptyPanel } from './empty-panel';
 import { ReviewList } from './review-list';
 import { VerdictFilter } from './verdict-filter';
 
-// The Reviews tab: the reviewed runs of the project and search, by verdict.
-export const ReviewsPanel = ({
-  runs,
-  now,
-  onOpen,
-}: {
+interface ReviewsPanelProps {
   readonly runs: readonly RunRecord[];
   readonly now: number;
   readonly onOpen: (id: string) => void;
-}) => {
+}
+
+// The Reviews tab: the reviewed runs of the project and search, by verdict.
+export const ReviewsPanel = ({ runs, now, onOpen }: ReviewsPanelProps) => {
   const [verdict, setVerdict] = useState<ReviewState | null>(null);
   const rows = filterReviews(runs, verdict);
   return (

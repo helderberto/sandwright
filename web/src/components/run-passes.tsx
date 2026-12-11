@@ -20,7 +20,12 @@ const passDuration = ({ pass, run, now }: { pass: RunPass; run: RunRecord; now: 
   return end === null ? null : formatDuration(end - Date.parse(pass.startedAt));
 };
 
-const Pass = ({ pass, duration }: { readonly pass: RunPass; readonly duration: string | null }) => {
+interface PassProps {
+  readonly pass: RunPass;
+  readonly duration: string | null;
+}
+
+const Pass = ({ pass, duration }: PassProps) => {
   const [open, setOpen] = useState(false);
   return (
     <li>
@@ -51,8 +56,13 @@ const Pass = ({ pass, duration }: { readonly pass: RunPass; readonly duration: s
   );
 };
 
+interface RunPassesProps {
+  readonly run: RunRecord;
+  readonly now: number;
+}
+
 // Each agent pass, opening to the prompt it got: the task, then a failed check's output.
-export const RunPasses = ({ run, now }: { readonly run: RunRecord; readonly now: number }) => {
+export const RunPasses = ({ run, now }: RunPassesProps) => {
   if (run.passes.length === 0) {
     return null;
   }

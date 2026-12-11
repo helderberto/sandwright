@@ -8,7 +8,11 @@ const CLASS: Record<RunStatus, string> = {
   failed: 'st st--failed',
 };
 
-function Shape({ status }: { readonly status: RunStatus }) {
+interface ShapeProps {
+readonly status: RunStatus
+}
+
+function Shape({ status }: ShapeProps) {
   switch (status) {
     case 'running':
       return (
@@ -66,7 +70,11 @@ function Shape({ status }: { readonly status: RunStatus }) {
   }
 }
 
-export function Status({ status }: { readonly status: RunStatus }) {
+interface StatusProps {
+readonly status: RunStatus
+}
+
+export function Status({ status }: StatusProps) {
   return (
     <span className={CLASS[status]}>
       <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">

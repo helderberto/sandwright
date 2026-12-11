@@ -3,13 +3,12 @@ import { CheckCheckIcon } from 'lucide-react';
 import type { RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-export const ResolvedBadge = ({
-  run,
-  className,
-}: {
+interface ResolvedBadgeProps {
   readonly run: RunRecord;
   readonly className?: string;
-}) =>
+}
+
+export const ResolvedBadge = ({ run, className }: ResolvedBadgeProps) =>
   run.resolvedAt === null ? null : (
     <span
       className={cn(
@@ -22,13 +21,12 @@ export const ResolvedBadge = ({
     </span>
   );
 
-export const ResolvedReason = ({
-  run,
-  className,
-}: {
+interface ResolvedReasonProps {
   readonly run: RunRecord;
   readonly className?: string;
-}) =>
+}
+
+export const ResolvedReason = ({ run, className }: ResolvedReasonProps) =>
   run.resolvedAt === null || run.resolvedReason === null ? null : (
     <p className={cn('text-xs text-muted-foreground', className)}>Resolved: {run.resolvedReason}</p>
   );

@@ -21,15 +21,14 @@ const BUTTONS: readonly ButtonSpec[] = [
   { action: 'continue', label: 'Continue', icon: <CirclePlayIcon aria-hidden="true" /> },
 ];
 
-// The run actions its record allows, through the dashboard's write routes.
-export const RunActionBar = ({
-  run,
-  onAct,
-}: {
+interface RunActionBarProps {
   readonly run: RunRecord;
   // Null when the dashboard can't write, as in LAN mode.
   readonly onAct: ActOnRun | null;
-}) => {
+}
+
+// The run actions its record allows, through the dashboard's write routes.
+export const RunActionBar = ({ run, onAct }: RunActionBarProps) => {
   const [pending, setPending] = useState(false);
   const buttons = BUTTONS.filter(({ action }) => run.allowedActions.includes(action));
   const discard = run.allowedActions.includes('discard');

@@ -14,18 +14,15 @@ const LEVEL_TEXT: Record<LimitLevel, string> = {
 
 const KIND_LABEL = { batch: 'Batch budget', watch: 'Daily budget' } as const;
 
-// Each running batch's budget and each watch's daily budget, across every project.
-export const LimitsLine = ({
-  runs,
-  watches,
-  now,
-  onOpen,
-}: {
+interface LimitsLineProps {
   readonly runs: readonly RunRecord[] | null;
   readonly watches: readonly MachineWatch[];
   readonly now: number;
   readonly onOpen: (id: string) => void;
-}) => {
+}
+
+// Each running batch's budget and each watch's daily budget, across every project.
+export const LimitsLine = ({ runs, watches, now, onOpen }: LimitsLineProps) => {
   const items = runs === null ? [] : limits({ runs, watches, now });
   if (items.length === 0) {
     return null;

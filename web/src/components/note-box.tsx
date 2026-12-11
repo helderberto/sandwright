@@ -11,18 +11,20 @@ const focusOnMount = (element: HTMLTextAreaElement | null) => {
   element?.focus();
 };
 
-export const NoteBox = ({
-  note,
-  onNote,
-  label = 'Note for the next pass',
-  focus = true,
-}: {
+interface NoteBoxProps {
   readonly note: string;
   readonly onNote: (note: string) => void;
   readonly label?: string;
   // Off when the box shows with the card, so the keyboard waits for a tap.
   readonly focus?: boolean;
-}) => {
+}
+
+export const NoteBox = ({
+  note,
+  onNote,
+  label = 'Note for the next pass',
+  focus = true,
+}: NoteBoxProps) => {
   const id = useId();
   return (
     <div className="flex flex-col gap-1">

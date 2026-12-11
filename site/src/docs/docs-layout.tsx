@@ -7,13 +7,15 @@ import { type DocHeading, type DocPage, type NavGroup, type NavLink } from './co
 
 export const pageHref = (page: string): string => `/docs/${page}/`;
 
+interface SidebarProps {
+readonly nav: readonly NavGroup[];
+  readonly current: string;
+}
+
 export function Sidebar({
   nav,
   current,
-}: {
-  readonly nav: readonly NavGroup[];
-  readonly current: string;
-}) {
+}: SidebarProps) {
   return (
     <nav className="side" aria-label="Docs">
       <span className="side__ind" aria-hidden="true" />
@@ -46,7 +48,11 @@ export function Sidebar({
   );
 }
 
-export function Toc({ headings }: { readonly headings: readonly DocHeading[] }) {
+interface TocProps {
+readonly headings: readonly DocHeading[]
+}
+
+export function Toc({ headings }: TocProps) {
   if (headings.length === 0) {
     return <aside className="toc" aria-hidden="true" />;
   }
@@ -69,13 +75,15 @@ export function Toc({ headings }: { readonly headings: readonly DocHeading[] }) 
   );
 }
 
+interface PagerLinkProps {
+readonly link: NavLink | undefined;
+  readonly rel: 'prev' | 'next';
+}
+
 function PagerLink({
   link,
   rel,
-}: {
-  readonly link: NavLink | undefined;
-  readonly rel: 'prev' | 'next';
-}) {
+}: PagerLinkProps) {
   if (link === undefined) {
     return <span />;
   }

@@ -5,14 +5,13 @@ import { REVIEW_LABELS, REVIEW_STATES, type ReviewState } from '#/run-view';
 const isReviewState = (value: string): value is ReviewState =>
   REVIEW_STATES.some((state) => state === value);
 
-// The same dropdown as the project filter.
-export const VerdictFilter = ({
-  value,
-  onChange,
-}: {
+interface VerdictFilterProps {
   readonly value: ReviewState | null;
   readonly onChange: (verdict: ReviewState | null) => void;
-}) => (
+}
+
+// The same dropdown as the project filter.
+export const VerdictFilter = ({ value, onChange }: VerdictFilterProps) => (
   <label className="flex items-center gap-2 text-sm font-medium">
     Verdict
     <span className="relative block min-w-0 flex-1 sm:w-44 sm:flex-none">

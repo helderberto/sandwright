@@ -1,13 +1,12 @@
 import { cn } from '@/lib/utils';
 
-// Keyed on the value, so each change remounts the number and plays its entrance again.
-export const AnimatedCount = ({
-  value,
-  className,
-}: {
+interface AnimatedCountProps {
   readonly value: number;
   readonly className?: string;
-}) => (
+}
+
+// Keyed on the value, so each change remounts the number and plays its entrance again.
+export const AnimatedCount = ({ value, className }: AnimatedCountProps) => (
   <span className={cn('inline-block overflow-hidden tabular-nums', className)}>
     <span
       key={value}

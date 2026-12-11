@@ -7,7 +7,12 @@ import type { RunRecord } from '@/lib/types';
 import { CopyButton } from './copy-button';
 import { RunErrorCause } from './run-error-cause';
 
-const ErrorBox = ({ run, error }: { readonly run: RunRecord; readonly error: string }) => (
+interface ErrorBoxProps {
+  readonly run: RunRecord;
+  readonly error: string;
+}
+
+const ErrorBox = ({ run, error }: ErrorBoxProps) => (
   <div
     role="alert"
     className="flex gap-2.5 rounded-lg border border-status-failed/30 bg-status-failed/8 p-3 text-sm text-status-failed"
@@ -18,7 +23,11 @@ const ErrorBox = ({ run, error }: { readonly run: RunRecord; readonly error: str
   </div>
 );
 
-const NextStepView = ({ step }: { readonly step: NextStep }) => (
+interface NextStepViewProps {
+  readonly step: NextStep;
+}
+
+const NextStepView = ({ step }: NextStepViewProps) => (
   <section aria-label="Next step" className="flex flex-col gap-1.5">
     <h3 className="text-sm font-semibold">
       Next step
@@ -35,14 +44,13 @@ const NextStepView = ({ step }: { readonly step: NextStep }) => (
   </section>
 );
 
-// What went wrong with a run, and the commands to act on it. It only copies text.
-export const RunFailure = ({
-  run,
-  lines,
-}: {
+interface RunFailureProps {
   readonly run: RunRecord;
   readonly lines: readonly string[];
-}) => {
+}
+
+// What went wrong with a run, and the commands to act on it. It only copies text.
+export const RunFailure = ({ run, lines }: RunFailureProps) => {
   const step = nextStep(run);
   if (run.error === null && step === null) {
     return null;

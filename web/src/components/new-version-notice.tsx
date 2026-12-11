@@ -9,16 +9,18 @@ const reloadPage = () => {
   window.location.reload();
 };
 
+interface NewVersionNoticeProps {
+  readonly health: HealthPayload | null;
+  readonly reload?: () => void;
+  readonly phone?: boolean;
+}
+
 // Remembers the build the page loaded with, so a rebuild on the server reads as new.
 export const NewVersionNotice = ({
   health,
   reload = reloadPage,
   phone = false,
-}: {
-  readonly health: HealthPayload | null;
-  readonly reload?: () => void;
-  readonly phone?: boolean;
-}) => {
+}: NewVersionNoticeProps) => {
   const [loaded, setLoaded] = useState<string | null>(null);
   const [later, setLater] = useState(false);
   const build = health?.build ?? null;

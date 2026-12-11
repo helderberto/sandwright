@@ -2,16 +2,14 @@ import { ChevronDownIcon } from 'lucide-react';
 
 import type { Project } from '#/run-view';
 
-// Hidden with a single repo, since there is nothing to choose between.
-export const ProjectFilter = ({
-  projects,
-  value,
-  onChange,
-}: {
+interface ProjectFilterProps {
   readonly projects: readonly Project[];
   readonly value: string | null;
   readonly onChange: (repo: string | null) => void;
-}) => {
+}
+
+// Hidden with a single repo, since there is nothing to choose between.
+export const ProjectFilter = ({ projects, value, onChange }: ProjectFilterProps) => {
   if (projects.length < 2) {
     return null;
   }

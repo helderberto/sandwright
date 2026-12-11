@@ -16,7 +16,11 @@ const LABELS: Readonly<Record<Connection, { readonly label: string; readonly dot
   unauthorized: { label: 'Locked', dot: 'bg-[#dcab5e]' },
 };
 
-export const ConnectionIndicator = ({ connection }: { readonly connection: Connection }) => {
+interface ConnectionIndicatorProps {
+  readonly connection: Connection;
+}
+
+export const ConnectionIndicator = ({ connection }: ConnectionIndicatorProps) => {
   const { label, dot } = LABELS[connection];
   const [open, setOpen] = useState<boolean | null>(null);
   // The slot holds the widest label's room, so a new label never shifts the header.

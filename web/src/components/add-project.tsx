@@ -21,14 +21,13 @@ const STEPS = [
   },
 ] as const;
 
-// The rail's footer: how another repo joins it. From this machine, a dialog does it all.
-export const AddProject = ({
-  hasProjects,
-  token = null,
-}: {
+interface AddProjectProps {
   readonly hasProjects: boolean;
   readonly token?: string | null;
-}) => {
+}
+
+// The rail's footer: how another repo joins it. From this machine, a dialog does it all.
+export const AddProject = ({ hasProjects, token = null }: AddProjectProps) => {
   const [open, setOpen] = useState<boolean | null>(null);
   // Other devices can't write, so only this machine adds from the page.
   const writer = isThisMachine() ? token : null;

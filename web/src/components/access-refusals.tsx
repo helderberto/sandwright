@@ -5,8 +5,12 @@ const SHOWN = 5;
 const describe = (event: AccessRefusal) =>
   [event.reason, event.login, event.peer].filter((part) => part !== undefined).join(' · ');
 
+interface AccessRefusalsProps {
+  readonly refusals: readonly AccessRefusal[];
+}
+
 // The latest refused remote requests, newest first, under the machine strip. Nothing shows while there are none.
-export const AccessRefusals = ({ refusals }: { readonly refusals: readonly AccessRefusal[] }) => {
+export const AccessRefusals = ({ refusals }: AccessRefusalsProps) => {
   const latest = refusals
     .filter((event) => event.kind === 'refused')
     .slice(-SHOWN)

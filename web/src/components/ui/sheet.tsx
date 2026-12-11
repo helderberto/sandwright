@@ -15,12 +15,16 @@ const SIDES = {
     'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl border-t pb-[env(safe-area-inset-bottom)] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
 } as const;
 
+interface SheetContentProps extends ComponentProps<typeof SheetPrimitive.Content> {
+  readonly side?: keyof typeof SIDES;
+}
+
 export const SheetContent = ({
   className,
   children,
   side = 'right',
   ...props
-}: ComponentProps<typeof SheetPrimitive.Content> & { readonly side?: keyof typeof SIDES }) => (
+}: SheetContentProps) => (
   <SheetPrimitive.Portal>
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"

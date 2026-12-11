@@ -1,3 +1,4 @@
+import { runInThisContext } from 'node:vm';
 import { THEME_SCRIPT, isTheme, resolveTheme } from './theme-script';
 
 describe('resolveTheme', () => {
@@ -31,13 +32,13 @@ describe('THEME_SCRIPT', () => {
 
   it('applies a stored dark choice', () => {
     localStorage.setItem('sandwright-theme', 'dark');
-    new Function(THEME_SCRIPT)();
+    runInThisContext(THEME_SCRIPT);
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(document.documentElement.dataset.choice).toBe('dark');
   });
 
   it('falls back to system when nothing is stored', () => {
-    new Function(THEME_SCRIPT)();
+    runInThisContext(THEME_SCRIPT);
     expect(document.documentElement.dataset.choice).toBe('system');
     expect(document.documentElement.dataset.theme).toBe('dark');
   });

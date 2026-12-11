@@ -10,14 +10,13 @@ interface Preview {
   readonly commits: readonly string[];
 }
 
-// Two steps: the first lists what would be lost, the second deletes it.
-export const RunDiscard = ({
-  run,
-  onAct,
-}: {
+interface RunDiscardProps {
   readonly run: RunRecord;
   readonly onAct: ActOnRun;
-}) => {
+}
+
+// Two steps: the first lists what would be lost, the second deletes it.
+export const RunDiscard = ({ run, onAct }: RunDiscardProps) => {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [pending, setPending] = useState(false);
   const discard = async (confirm: boolean) => {

@@ -3,15 +3,14 @@ import type { RunRecord } from '@/lib/types';
 
 import { ResolveForm } from './resolve-form';
 
-// Marks a run that needs attention as handled, from its drawer.
-export const RunResolve = ({
-  run,
-  onResolve,
-}: {
+interface RunResolveProps {
   readonly run: RunRecord;
   // Null when the dashboard can't write, as in LAN mode.
   readonly onResolve: ResolveRuns | null;
-}) =>
+}
+
+// Marks a run that needs attention as handled, from its drawer.
+export const RunResolve = ({ run, onResolve }: RunResolveProps) =>
   onResolve === null || !run.allowedActions.includes('resolve') ? null : (
     <section aria-label="Resolve" className="flex flex-col gap-1.5">
       <h3 className="text-sm font-semibold">

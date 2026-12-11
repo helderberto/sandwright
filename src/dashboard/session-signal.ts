@@ -12,7 +12,7 @@ export const sessionSignal = ({
 }) => {
   const ended = new AbortController();
   const timer = setInterval(() => {
-    Promise.resolve(check())
+    void Promise.resolve(check())
       .catch(() => false)
       .then((ok) => {
         if (!ok && !ended.signal.aborted) {

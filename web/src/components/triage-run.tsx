@@ -14,7 +14,11 @@ const LOG_TAIL = 20;
 // sandwright continue takes no longer note.
 const NOTE_CAP = 2000;
 
-const LogTail = ({ run }: { readonly run: RunRecord }) => {
+interface LogTailProps {
+  readonly run: RunRecord;
+}
+
+const LogTail = ({ run }: LogTailProps) => {
   const log = useRunLog({ id: run.id, live: false });
   const lines = (log.lines ?? []).slice(-LOG_TAIL);
   return (
@@ -27,13 +31,12 @@ const LogTail = ({ run }: { readonly run: RunRecord }) => {
   );
 };
 
-const NoteBox = ({
-  note,
-  onNote,
-}: {
+interface NoteBoxProps {
   readonly note: string;
   readonly onNote: (note: string) => void;
-}) => {
+}
+
+const NoteBox = ({ note, onNote }: NoteBoxProps) => {
   const id = useId();
   return (
     <div className="flex flex-col gap-1">
@@ -55,15 +58,14 @@ const NoteBox = ({
   );
 };
 
-// Everything needed to decide on one run: why it stopped, the review, the log and the changes.
-export const TriageRun = ({
-  run,
-  note,
-}: {
+interface TriageRunProps {
   readonly run: RunRecord;
   // The note box, when the run can continue and the page can write.
   readonly note: { readonly text: string; readonly onChange: (text: string) => void } | null;
-}) => (
+}
+
+// Everything needed to decide on one run: why it stopped, the review, the log and the changes.
+export const TriageRun = ({ run, note }: TriageRunProps) => (
   <div className="flex flex-col gap-5">
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-2">

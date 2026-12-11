@@ -28,21 +28,16 @@ const HELD: Readonly<Record<Step, string>> = {
 
 export type HoldStep = (request: QuickRequest, text: string) => void;
 
-export const TriageCard = ({
-  run,
-  position,
-  canAct,
-  onStep,
-  onSkip,
-  onOpen,
-}: {
+interface TriageCardProps {
   readonly run: RunRecord;
   readonly position: string;
   readonly canAct: boolean;
   readonly onStep: HoldStep;
   readonly onSkip: () => void;
   readonly onOpen: (id: string) => void;
-}) => {
+}
+
+export const TriageCard = ({ run, position, canAct, onStep, onSkip, onOpen }: TriageCardProps) => {
   const step = canAct ? quickActions(run).primary : null;
   // A blocked run asked something: the answer box is open from the start.
   const asks = run.status === 'blocked' && step === 'continue';

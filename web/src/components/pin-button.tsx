@@ -2,16 +2,14 @@ import { PinIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
-// Shown on hover or focus, and always while pinned.
-export const PinButton = ({
-  label,
-  pinned,
-  onClick,
-}: {
+interface PinButtonProps {
   readonly label: string;
   readonly pinned: boolean;
   readonly onClick: () => void;
-}) => (
+}
+
+// Shown on hover or focus, and always while pinned.
+export const PinButton = ({ label, pinned, onClick }: PinButtonProps) => (
   <button
     type="button"
     aria-label={`Pin ${label}`}

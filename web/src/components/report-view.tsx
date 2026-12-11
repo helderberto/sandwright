@@ -12,7 +12,12 @@ interface Item {
   readonly content: ReactNode;
 }
 
-const Section = ({ name, items }: { readonly name: string; readonly items: readonly Item[] }) =>
+interface SectionProps {
+  readonly name: string;
+  readonly items: readonly Item[];
+}
+
+const Section = ({ name, items }: SectionProps) =>
   items.length === 0 ? null : (
     <section className="flex flex-col gap-1.5">
       <h3 className="text-sm font-semibold">{name}</h3>
@@ -27,7 +32,12 @@ const Section = ({ name, items }: { readonly name: string; readonly items: reado
 const texts = (lines: readonly string[]): readonly Item[] =>
   lines.map((line) => ({ key: line, content: line }));
 
-const Link = ({ href, children }: { readonly href: string; readonly children: string }) => (
+interface LinkProps {
+  readonly href: string;
+  readonly children: string;
+}
+
+const Link = ({ href, children }: LinkProps) => (
   <a href={href} className="underline underline-offset-2" target="_blank" rel="noreferrer">
     {children}
   </a>
@@ -38,7 +48,11 @@ const firstTryText = ({ merged, firstTry }: StoredReport['report']['firstTry']):
     ? 'First try: no merges'
     : `First try: ${Math.round((firstTry / merged) * 100)}% (${firstTry} of ${merged})`;
 
-const ReportBody = ({ report }: { readonly report: StoredReport['report'] }) => (
+interface ReportBodyProps {
+  readonly report: StoredReport['report'];
+}
+
+const ReportBody = ({ report }: ReportBodyProps) => (
   <div className="flex flex-col gap-4">
     {report.needsYou.length === 0 ? (
       <p className="text-sm">Nothing needs you</p>
@@ -78,8 +92,12 @@ const ReportBody = ({ report }: { readonly report: StoredReport['report'] }) => 
 const day = (at: string): string =>
   new Date(at).toLocaleDateString(undefined, { dateStyle: 'full' });
 
+interface ReportViewProps {
+  readonly reports: readonly StoredReport[];
+}
+
 // The latest morning report, and the days before. Read-only, so a phone can open it from anywhere.
-export const ReportView = ({ reports }: { readonly reports: readonly StoredReport[] }) => {
+export const ReportView = ({ reports }: ReportViewProps) => {
   const [latest, ...earlier] = reports;
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16">

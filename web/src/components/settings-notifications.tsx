@@ -4,11 +4,11 @@ import { permissionHint } from './notify-hint';
 import { SettingsGroup, SwitchField } from './settings-controls';
 import { SettingsReportPush } from './settings-report-push';
 
-export const SettingsNotifications = ({
-  settings,
-}: {
+interface SettingsNotificationsProps {
   readonly settings: NotificationSettings;
-}) => {
+}
+
+export const SettingsNotifications = ({ settings }: SettingsNotificationsProps) => {
   const hint = permissionHint(settings.permission);
   return (
     <SettingsGroup title="Notifications">

@@ -2,10 +2,14 @@ import { ServerIcon } from 'lucide-react';
 
 const WIDTH = 'md:w-36';
 
+interface MachineBadgeProps {
+  readonly name: string | undefined;
+}
+
 // The host serving the dashboard, so a remote page says which machine it is on.
 // Its slot holds the width before the name arrives, so the header does not shift.
 // The pill hugs the name, so the held room sits outside its border.
-export const MachineBadge = ({ name }: { readonly name: string | undefined }) => {
+export const MachineBadge = ({ name }: MachineBadgeProps) => {
   if (name === undefined) {
     return (
       <span data-skeleton="machine" aria-hidden="true" className={`hidden md:block ${WIDTH}`} />

@@ -7,7 +7,11 @@ import { cn } from '@/lib/utils';
 type ToolStep = Extract<LogStep, { kind: 'tool' }>;
 type CheckStep = Extract<LogStep, { kind: 'check' }>;
 
-const Tool = ({ step }: { readonly step: ToolStep }) => {
+interface ToolProps {
+  readonly step: ToolStep;
+}
+
+const Tool = ({ step }: ToolProps) => {
   const [open, setOpen] = useState(false);
   if (!step.folded) {
     return (
@@ -46,7 +50,11 @@ const checkResult = (step: CheckStep) => {
   return step.exitCode === 0 ? 'passed' : `failed, exit ${step.exitCode}`;
 };
 
-const Check = ({ step }: { readonly step: CheckStep }) => (
+interface CheckProps {
+  readonly step: CheckStep;
+}
+
+const Check = ({ step }: CheckProps) => (
   <div
     className={cn(
       'rounded-md border-l-2 bg-white/5 py-1 pl-2',
@@ -61,7 +69,11 @@ const Check = ({ step }: { readonly step: CheckStep }) => (
   </div>
 );
 
-const Step = ({ step }: { readonly step: LogStep }) => {
+interface StepProps {
+  readonly step: LogStep;
+}
+
+const Step = ({ step }: StepProps) => {
   switch (step.kind) {
     case 'status':
       return <p className="text-[#b3a797]">{step.text}</p>;
@@ -74,7 +86,11 @@ const Step = ({ step }: { readonly step: LogStep }) => {
   }
 };
 
-export const LogStepsView = ({ steps }: { readonly steps: readonly LogStep[] }) => (
+interface LogStepsViewProps {
+  readonly steps: readonly LogStep[];
+}
+
+export const LogStepsView = ({ steps }: LogStepsViewProps) => (
   <ol className="flex flex-col gap-1.5">
     {steps.map((step, index) => (
       <li key={`${step.kind}-${String(index)}`}>

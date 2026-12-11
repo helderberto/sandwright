@@ -10,15 +10,13 @@ const SUCCESS_MS = 5000;
 // Long enough to read it and reach Undo.
 const UNDO_MS = 10_000;
 
-const ToastItem = ({
-  toast,
-  onDismiss,
-  phone,
-}: {
+interface ToastItemProps {
   readonly toast: Toast;
   readonly onDismiss: (id: number) => void;
   readonly phone: boolean;
-}) => {
+}
+
+const ToastItem = ({ toast, onDismiss, phone }: ToastItemProps) => {
   const error = toast.kind === 'error';
   // Pointer or focus on the toast holds it, so it never goes while being read or reached.
   const [held, setHeld] = useState({ pointer: false, focus: false });
@@ -91,17 +89,15 @@ const ToastItem = ({
   );
 };
 
-// What an action did. A result goes by itself; a refusal stays until dismissed.
-export const Toasts = ({
-  toasts,
-  onDismiss,
-  phone = false,
-}: {
+interface ToastsProps {
   readonly toasts: readonly Toast[];
   readonly onDismiss: (id: number) => void;
   // Above the phone's tab bar, with buttons big enough for a thumb.
   readonly phone?: boolean;
-}) => (
+}
+
+// What an action did. A result goes by itself; a refusal stays until dismissed.
+export const Toasts = ({ toasts, onDismiss, phone = false }: ToastsProps) => (
   <ul
     aria-label="Notifications"
     className={cn(

@@ -22,14 +22,13 @@ const ICONS: Readonly<Record<QuickAction, ReactNode>> = {
   discard: null,
 };
 
-// A card's recommended step as one button, its other allowed actions in a menu.
-export const RunQuickActions = ({
-  run,
-  quick,
-}: {
+interface RunQuickActionsProps {
   readonly run: RunRecord;
   readonly quick: QuickActs;
-}) => {
+}
+
+// A card's recommended step as one button, its other allowed actions in a menu.
+export const RunQuickActions = ({ run, quick }: RunQuickActionsProps) => {
   const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);
   const { primary, more } = quickActions(run);
   const failure = quick.failures.get(run.id);

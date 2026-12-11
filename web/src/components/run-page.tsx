@@ -15,16 +15,14 @@ import { RunSubject } from './run-links';
 import { StatusBadge } from './status-badge';
 import { Toasts } from './toasts';
 
-// A run on a page of its own: the drawer's content, with a log that fills the page's height.
-export const RunPage = ({
-  runs,
-  id,
-  onOpen,
-}: {
+interface RunPageProps {
   readonly runs: readonly RunRecord[] | null;
   readonly id: string;
   readonly onOpen: (id: string) => void;
-}) => {
+}
+
+// A run on a page of its own: the drawer's content, with a log that fills the page's height.
+export const RunPage = ({ runs, id, onOpen }: RunPageProps) => {
   const { toaster, onResolve, onAct } = usePageWriters(runs ?? []);
   const [follow, setFollow] = useState(true);
   const now = useNow(runs?.some((run) => run.status === 'running') ?? false);

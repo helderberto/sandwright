@@ -8,15 +8,14 @@ import { cn } from '@/lib/utils';
 import { ConnectionIndicator } from './connection-indicator';
 import { NotificationBell } from './notification-bell';
 
-// The live connection's state, where a pull to refresh starts.
-export const PhoneHeader = ({
-  connection,
-  pulling,
-}: {
+interface PhoneHeaderProps {
   readonly connection: Connection;
   // A pull past the threshold: letting go refreshes.
   readonly pulling: boolean;
-}) => (
+}
+
+// The live connection's state, where a pull to refresh starts.
+export const PhoneHeader = ({ connection, pulling }: PhoneHeaderProps) => (
   <header className="sticky top-0 z-40 bg-shell pt-[env(safe-area-inset-top)] text-shell-foreground">
     <div className="flex h-14 items-center gap-3 px-4">
       <span className="text-[0.9375rem] font-extrabold tracking-[-0.02em] uppercase">

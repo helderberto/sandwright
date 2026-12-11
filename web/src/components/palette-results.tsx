@@ -48,17 +48,14 @@ const useHighlight = (activeId: string | undefined) => {
   return { listRef, highlightRef };
 };
 
-export const PaletteResults = ({
-  items,
-  active,
-  onActive,
-  onPick,
-}: {
+interface PaletteResultsProps {
   readonly items: readonly PaletteItem[];
   readonly active: number;
   readonly onActive: (index: number) => void;
   readonly onPick: (item: PaletteItem) => void;
-}) => {
+}
+
+export const PaletteResults = ({ items, active, onActive, onPick }: PaletteResultsProps) => {
   const current = items[active];
   const { listRef, highlightRef } = useHighlight(
     current === undefined ? undefined : optionId(current),

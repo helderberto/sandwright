@@ -10,7 +10,12 @@ import type { RunNote, RunRecord } from '@/lib/types';
 // sandwright continue takes no longer note.
 const NOTE_CAP = 2000;
 
-const SentNotes = ({ notes, now }: { readonly notes: readonly RunNote[]; readonly now: number }) =>
+interface SentNotesProps {
+  readonly notes: readonly RunNote[];
+  readonly now: number;
+}
+
+const SentNotes = ({ notes, now }: SentNotesProps) =>
   notes.length === 0 ? null : (
     <ul aria-label="Notes sent" className="flex flex-col gap-1.5">
       {notes.map((note) => (
@@ -24,19 +29,16 @@ const SentNotes = ({ notes, now }: { readonly notes: readonly RunNote[]; readonl
     </ul>
   );
 
-// A one-shot note for the next pass, sent as sandwright continue --note does.
-export const RunNextNote = ({
-  run,
-  notes,
-  now,
-  onAct,
-}: {
+interface RunNextNoteProps {
   readonly run: RunRecord;
   readonly notes: readonly RunNote[];
   readonly now: number;
   // Null when the dashboard can't write, as in LAN mode.
   readonly onAct: ActOnRun | null;
-}) => {
+}
+
+// A one-shot note for the next pass, sent as sandwright continue --note does.
+export const RunNextNote = ({ run, notes, now, onAct }: RunNextNoteProps) => {
   const id = useId();
   const [text, setText] = useState('');
   const [pending, setPending] = useState(false);

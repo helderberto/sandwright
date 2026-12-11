@@ -16,14 +16,7 @@ import { PaletteHint } from './palette-hint';
 import { PageSizeItems } from './page-size-items';
 import { ThemeToggle } from './theme-toggle';
 
-export const Header = ({
-  connection,
-  theme,
-  pageSize,
-  install,
-  machineName,
-  reportAt,
-}: {
+interface HeaderProps {
   readonly connection: Connection;
   readonly theme: {
     readonly preference: ThemePreference;
@@ -34,7 +27,16 @@ export const Header = ({
   readonly machineName?: string;
   // Absent when no morning report is scheduled: then there is nothing to link.
   readonly reportAt?: string;
-}) => (
+}
+
+export const Header = ({
+  connection,
+  theme,
+  pageSize,
+  install,
+  machineName,
+  reportAt,
+}: HeaderProps) => (
   <HeaderFrame>
     <HeaderControls>
       <PaletteHint />

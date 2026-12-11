@@ -16,6 +16,18 @@ import {
   NothingRunning,
 } from './states';
 
+interface RunsPanelProps {
+  readonly runs: readonly RunRecord[] | null;
+  readonly view: Pick<ViewState, 'tab' | 'query'>;
+  readonly pages: Pick<RunPages, 'attention' | 'batches' | 'hidden' | 'showMore'>;
+  readonly now: number;
+  readonly cursorId: string | null;
+  readonly onOpen: (id: string) => void;
+  readonly onReset: () => void;
+  readonly missingProject: ComponentProps<typeof NoProjectRuns> | null;
+  readonly batchContext: BatchContext;
+}
+
 export const RunsPanel = ({
   runs,
   view,
@@ -26,17 +38,7 @@ export const RunsPanel = ({
   onReset,
   missingProject,
   batchContext,
-}: {
-  readonly runs: readonly RunRecord[] | null;
-  readonly view: Pick<ViewState, 'tab' | 'query'>;
-  readonly pages: Pick<RunPages, 'attention' | 'batches' | 'hidden' | 'showMore'>;
-  readonly now: number;
-  readonly cursorId: string | null;
-  readonly onOpen: (id: string) => void;
-  readonly onReset: () => void;
-  readonly missingProject: ComponentProps<typeof NoProjectRuns> | null;
-  readonly batchContext: BatchContext;
-}) => {
+}: RunsPanelProps) => {
   if (runs === null) {
     return <ListSkeleton />;
   }

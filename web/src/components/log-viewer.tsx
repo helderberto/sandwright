@@ -16,17 +16,14 @@ import { LogTools } from './log-tools';
 
 const NEAR_BOTTOM_PX = 24;
 
-export const LogViewer = ({
-  run,
-  log,
-  follow,
-  onFollowChange,
-}: {
+interface LogViewerProps {
   readonly run: RunRecord;
   readonly log: RunLog;
   readonly follow: boolean;
   readonly onFollowChange: (follow: boolean) => void;
-}) => {
+}
+
+export const LogViewer = ({ run, log, follow, onFollowChange }: LogViewerProps) => {
   const live = run.status === 'running';
   const finished = !isActive(run.status);
   const { lines, failed } = log;

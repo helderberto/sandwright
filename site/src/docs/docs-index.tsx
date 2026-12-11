@@ -2,7 +2,11 @@ import { ArrowIcon } from '@/layout/icons';
 import { type DocsData } from './content';
 import { pageHref } from './docs-layout';
 
-export function DocsIndex({ data }: { readonly data: DocsData }) {
+interface DocsIndexProps {
+readonly data: DocsData
+}
+
+export function DocsIndex({ data }: DocsIndexProps) {
   const { guides, built } = data.index;
   return (
     <div className="pad docs-index">

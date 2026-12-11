@@ -7,15 +7,13 @@ import { cn } from '@/lib/utils';
 
 import { Icon } from './icon';
 
-const UsageLine = ({
-  usage,
-  now,
-  timeZone,
-}: {
+interface UsageLineProps {
   readonly usage: PlanUsage;
   readonly now: number;
   readonly timeZone?: string;
-}) => {
+}
+
+const UsageLine = ({ usage, now, timeZone }: UsageLineProps) => {
   const stale = isUsageStale(usage, now);
   return (
     <span
@@ -28,21 +26,17 @@ const UsageLine = ({
   );
 };
 
-// The whole machine: agents active against maxAgents, the queue, and the plan limit.
-// A pause at the plan limit shows instead of the recorded usage.
-export const MachineStrip = ({
-  runs,
-  maxAgents,
-  usage,
-  now,
-  timeZone,
-}: {
+interface MachineStripProps {
   readonly runs: readonly RunRecord[];
   readonly maxAgents: number | null;
   readonly usage: PlanUsage | null;
   readonly now: number;
   readonly timeZone?: string;
-}) => {
+}
+
+// The whole machine: agents active against maxAgents, the queue, and the plan limit.
+// A pause at the plan limit shows instead of the recorded usage.
+export const MachineStrip = ({ runs, maxAgents, usage, now, timeZone }: MachineStripProps) => {
   const load = machineLoad(runs, maxAgents);
   const plan = planStatus(runs, timeZone);
   return (

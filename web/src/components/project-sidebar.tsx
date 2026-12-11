@@ -1,7 +1,7 @@
 import { LayersIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect } from 'react';
 
-import { groupProjects, projectsFrom, railTotals, type ProjectGroup } from '#/run-view';
+import { groupProjects, projectsFrom, railTotals } from '#/run-view';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import type { Rail } from '@/hooks/use-rail';
 import type { RunRecord } from '@/lib/types';
@@ -18,80 +18,21 @@ import { timeZoneFor } from '@/lib/display';
 import { useDisplay } from './display-context';
 import { MachineStrip } from './machine-strip';
 import type { RailActions } from './project-actions';
-import { ProjectCard, RAIL_LINK } from './project-card';
+import { RAIL_LINK } from './project-card';
 import { WatchedProjects } from './watched-projects';
-import { SECTION_LABEL } from './section-label';
+import { GroupList, QuietGroup, type RailHandlers, Section } from './project-sidebar-groups';
 
 export const WIDE_QUERY = '(min-width: 768px)';
 
-interface RailHandlers {
-  readonly onChange: (repo: string | null) => void;
-  readonly onAttention: (repo: string) => void;
-  readonly onPin: (repo: string) => void;
-}
-
-interface RailView extends RailHandlers {
+interface ProjectSidebarProps {
+  readonly runs: readonly RunRecord[];
+  readonly rail: Rail;
+  readonly writers: Pick<RailActions, 'onAct' | 'onResolve'>;
   readonly value: string | null;
-  readonly collapsed: boolean;
-  readonly pins: readonly string[];
-  readonly actions: RailActions;
+  readonly now: number;
+  readonly timeZone?: string;
+  readonly onView: (change: Partial<ViewState>) => void;
 }
-
-const GroupList = ({ group, rail }: { readonly group: ProjectGroup; readonly rail: RailView }) => (
-  <ul aria-label={rail.collapsed ? group.title : undefined} className="flex flex-col gap-1">
-    {group.projects.map((project) => (
-      <ProjectCard
-        key={project.repo}
-        project={project}
-        current={rail.value === project.repo}
-        collapsed={rail.collapsed}
-        actions={rail.actions}
-        pinned={rail.pins.includes(project.repo)}
-        onChange={rail.onChange}
-        onAttention={rail.onAttention}
-        onPin={rail.onPin}
-      />
-    ))}
-  </ul>
-);
-
-const Section = ({
-  title,
-  collapsed,
-  children,
-}: {
-  readonly title: ReactNode;
-  readonly collapsed: boolean;
-  readonly children: ReactNode;
-}) => (
-  <section className="flex flex-col gap-1">
-    {collapsed ? null : <h2 className={cn('px-2', SECTION_LABEL)}>{title}</h2>}
-    {children}
-  </section>
-);
-
-const QuietGroup = ({ group, rail }: { readonly group: ProjectGroup; readonly rail: RailView }) => {
-  const [open, setOpen] = useState(() =>
-    group.projects.some((project) => project.repo === rail.value),
-  );
-  const label = `${group.title} (${group.projects.length})`;
-  return (
-    <section className="flex flex-col gap-1">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-label={label}
-        className="rounded-md px-2 py-1 text-left text-xs text-muted-foreground hover:bg-muted"
-        onClick={() => {
-          setOpen((current) => !current);
-        }}
-      >
-        {rail.collapsed ? `+${group.projects.length}` : label}
-      </button>
-      {open ? <GroupList group={group} rail={rail} /> : null}
-    </section>
-  );
-};
 
 // The control rail: the machine, then every project grouped by what needs you.
 // Hidden with a single repo, since there is nothing to choose between, and on narrow screens.
@@ -103,15 +44,7 @@ export const ProjectSidebar = ({
   now,
   timeZone: zone,
   onView,
-}: {
-  readonly runs: readonly RunRecord[];
-  readonly rail: Rail;
-  readonly writers: Pick<RailActions, 'onAct' | 'onResolve'>;
-  readonly value: string | null;
-  readonly now: number;
-  readonly timeZone?: string;
-  readonly onView: (change: Partial<ViewState>) => void;
-}) => {
+}: ProjectSidebarProps) => {
   const { utc } = useDisplay();
   const timeZone = zone ?? timeZoneFor(utc);
   const projects = projectsFrom({

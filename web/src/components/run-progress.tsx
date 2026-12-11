@@ -1,7 +1,12 @@
 import { PHASE_LABELS, phaseDetail, quietFor, waitText } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
-const Running = ({ run, now }: { readonly run: RunRecord; readonly now: number }) => {
+interface RunningProps {
+  readonly run: RunRecord;
+  readonly now: number;
+}
+
+const Running = ({ run, now }: RunningProps) => {
   const detail = phaseDetail(run);
   const quiet = quietFor({ run, now });
   const parts = [
@@ -38,8 +43,13 @@ const Running = ({ run, now }: { readonly run: RunRecord; readonly now: number }
   );
 };
 
+interface RunProgressProps {
+  readonly run: RunRecord;
+  readonly now: number;
+}
+
 // What a running run is doing now, or what a queued one waits for.
-export const RunProgress = ({ run, now }: { readonly run: RunRecord; readonly now: number }) => {
+export const RunProgress = ({ run, now }: RunProgressProps) => {
   if (run.status === 'running') {
     return <Running run={run} now={now} />;
   }

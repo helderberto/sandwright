@@ -18,8 +18,12 @@ const PROBLEMS: Readonly<Record<Exclude<PairResult, 'paired'>, string>> = {
   offline: 'Can’t reach the dashboard. Check this device is on the same network.',
 };
 
+interface PairDeviceProps {
+  readonly onPaired: () => void;
+}
+
 // What another device sees with no session: the one way in is a code from the machine.
-export const PairDevice = ({ onPaired }: { readonly onPaired: () => void }) => {
+export const PairDevice = ({ onPaired }: PairDeviceProps) => {
   const [code, setCode] = useState(() => pairCodeFromUrl(window.location.search));
   const [name, setName] = useState(() => defaultDeviceName(navigator.userAgent));
   const [problem, setProblem] = useState<string | null>(null);

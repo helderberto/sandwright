@@ -18,7 +18,11 @@ export const outcomeText = (outcomes: readonly RunOutcome[]): string =>
     .map(({ outcome }) => OUTCOME_LABELS[outcome])
     .join(', ')}`;
 
-export const OutcomeStrip = ({ outcomes }: { readonly outcomes: readonly RunOutcome[] }) =>
+interface OutcomeStripProps {
+  readonly outcomes: readonly RunOutcome[];
+}
+
+export const OutcomeStrip = ({ outcomes }: OutcomeStripProps) =>
   outcomes.length === 0 ? null : (
     <span role="img" aria-label={outcomeText(outcomes)} className="flex gap-0.5">
       {outcomes.map(({ runId, outcome }) => {

@@ -11,14 +11,13 @@ const VERBS: Readonly<Record<DeviceActionName, string>> = {
   stop: 'Stopped',
 };
 
-// What paired devices did to the run, oldest first.
-export const RunDeviceHistory = ({
-  run,
-  now,
-}: {
+interface RunDeviceHistoryProps {
   readonly run: RunRecord;
   readonly now: number;
-}) => {
+}
+
+// What paired devices did to the run, oldest first.
+export const RunDeviceHistory = ({ run, now }: RunDeviceHistoryProps) => {
   const actions = run.deviceActions ?? [];
   if (actions.length === 0) {
     return null;

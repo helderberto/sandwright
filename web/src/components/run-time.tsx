@@ -1,8 +1,13 @@
 import { formatDuration, runDuration } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
+interface RunTimeProps {
+  readonly run: RunRecord;
+  readonly now: number;
+}
+
 // Live elapsed time while running, the final duration once finished.
-export const RunTime = ({ run, now }: { readonly run: RunRecord; readonly now: number }) => {
+export const RunTime = ({ run, now }: RunTimeProps) => {
   const duration = runDuration(run, now);
   if (duration === null) {
     return <span className="text-muted-foreground">—</span>;

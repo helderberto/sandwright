@@ -1,7 +1,11 @@
 import { Button } from '@/components/ui/button';
 import type { SetupIssue, SetupStatus } from '@/lib/project-setup';
 
-const IssueLink = ({ issue }: { readonly issue: SetupIssue }) => (
+interface IssueLinkProps {
+  readonly issue: SetupIssue;
+}
+
+const IssueLink = ({ issue }: IssueLinkProps) => (
   <a
     href={issue.url}
     target="_blank"
@@ -12,18 +16,15 @@ const IssueLink = ({ issue }: { readonly issue: SetupIssue }) => (
   </a>
 );
 
-// What gets the new project's first run going: ready issues, or ones to hand over.
-export const FirstTasks = ({
-  status,
-  onLabel,
-  onTriage,
-  busy = false,
-}: {
+interface FirstTasksProps {
   readonly status: SetupStatus;
   readonly onLabel: (number: number) => void;
   readonly onTriage: () => void;
   readonly busy?: boolean;
-}) => {
+}
+
+// What gets the new project's first run going: ready issues, or ones to hand over.
+export const FirstTasks = ({ status, onLabel, onTriage, busy = false }: FirstTasksProps) => {
   const { ready, unlabelled, watched } = status;
   return (
     <section aria-labelledby="first-tasks" className="flex flex-col gap-2 text-sm">

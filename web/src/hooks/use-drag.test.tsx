@@ -3,7 +3,11 @@ import { render, screen } from '@/test-support/testing-library';
 
 import { useDrag } from './use-drag';
 
-const Pad = ({ onEnd }: { readonly onEnd: (delta: { dx: number; dy: number }) => void }) => {
+interface PadProps {
+  readonly onEnd: (delta: { dx: number; dy: number }) => void;
+}
+
+const Pad = ({ onEnd }: PadProps) => {
   const { handlers } = useDrag(onEnd);
   return (
     <section aria-label="Pad" {...handlers}>

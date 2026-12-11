@@ -26,7 +26,11 @@ const firstSeen = (): string => {
 
 const badgeText = (count: number): string => (count > 9 ? '9+' : String(count));
 
-export const NotificationBell = ({ className }: { readonly className?: string }) => {
+interface NotificationBellProps {
+  readonly className?: string;
+}
+
+export const NotificationBell = ({ className }: NotificationBellProps) => {
   const { feed, settings } = use(NotificationContext);
   const [seenAt, setSeenAt] = useState(firstSeen);
   // What was new when the list opened stays marked while it is open.

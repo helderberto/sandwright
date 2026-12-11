@@ -13,13 +13,12 @@ export const BatchNode = () => (
   </span>
 );
 
-export const BranchNode = ({
-  status,
-  last,
-}: {
+interface BranchNodeProps {
   readonly status: RunStatus;
   readonly last: boolean;
-}) => (
+}
+
+export const BranchNode = ({ status, last }: BranchNodeProps) => (
   <span className="relative w-9 shrink-0" aria-hidden="true">
     {last ? null : <span className="absolute top-0 bottom-0 left-[11px] w-px bg-graph" />}
     <span className="absolute top-0 left-[11px] h-[23px] w-[12px] rounded-bl-[9px] border-b border-l border-graph" />

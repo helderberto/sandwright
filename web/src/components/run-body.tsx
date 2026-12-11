@@ -23,10 +23,26 @@ import { RunReviews } from './run-reviews';
 import { RunTimeline } from './run-timeline';
 import { RunWork } from './run-work';
 
-const RunWorkSection = ({ run }: { readonly run: RunRecord }) => {
+interface RunWorkSectionProps {
+  readonly run: RunRecord;
+}
+
+const RunWorkSection = ({ run }: RunWorkSectionProps) => {
   const work = useRunWork({ id: run.id, live: run.status === 'running' });
   return <RunWork work={work} />;
 };
+
+interface RunBodyProps {
+  readonly run: RunRecord;
+  readonly runs: readonly RunRecord[];
+  readonly notes: readonly RunNote[];
+  readonly now: number;
+  readonly follow: boolean;
+  readonly onFollowChange: (follow: boolean) => void;
+  readonly onResolve: ResolveRuns | null;
+  readonly onAct: ActOnRun | null;
+  readonly onOpen: (id: string) => void;
+}
 
 export const RunBody = ({
   run,
@@ -38,17 +54,7 @@ export const RunBody = ({
   onResolve,
   onAct,
   onOpen,
-}: {
-  readonly run: RunRecord;
-  readonly runs: readonly RunRecord[];
-  readonly notes: readonly RunNote[];
-  readonly now: number;
-  readonly follow: boolean;
-  readonly onFollowChange: (follow: boolean) => void;
-  readonly onResolve: ResolveRuns | null;
-  readonly onAct: ActOnRun | null;
-  readonly onOpen: (id: string) => void;
-}) => {
+}: RunBodyProps) => {
   const log = useRunLog({ id: run.id, live: run.status === 'running' });
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-4 pb-6 sm:px-6">

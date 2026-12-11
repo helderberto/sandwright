@@ -12,14 +12,13 @@ const VERDICT_LABEL: Record<RunReview['verdict'], string> = {
 
 const placeLabel = ({ line }: ReviewFinding) => (line === null ? 'File' : `Line ${line}`);
 
-// The finding's line, linked into the pull request's diff once the run has one.
-const Place = ({
-  finding,
-  prUrl,
-}: {
+interface PlaceProps {
   readonly finding: ReviewFinding;
   readonly prUrl: string | null;
-}) => {
+}
+
+// The finding's line, linked into the pull request's diff once the run has one.
+const Place = ({ finding, prUrl }: PlaceProps) => {
   const [href, setHref] = useState<string | null>(null);
   useEffect(() => {
     if (prUrl === null || finding.file === '') {
@@ -47,13 +46,12 @@ const Place = ({
   );
 };
 
-const Round = ({
-  review,
-  prUrl,
-}: {
+interface RoundProps {
   readonly review: RunReview;
   readonly prUrl: string | null;
-}) => (
+}
+
+const Round = ({ review, prUrl }: RoundProps) => (
   <li aria-label={`Round ${review.round}`} className="py-1.5 text-sm">
     <div className="flex items-center gap-1.5">
       <span className="font-medium tabular-nums">Round {review.round}</span>
@@ -84,8 +82,12 @@ const Round = ({
   </li>
 );
 
+interface RunReviewsProps {
+  readonly run: RunRecord;
+}
+
 // Each review round. Findings are agent text: plain text, masked by the server.
-export const RunReviews = ({ run }: { readonly run: RunRecord }) => {
+export const RunReviews = ({ run }: RunReviewsProps) => {
   if (run.reviews.length === 0) {
     return null;
   }

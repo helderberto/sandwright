@@ -5,8 +5,12 @@ import type { NotificationSettings } from '@/hooks/use-notification-settings';
 
 import { permissionHint } from './notify-hint';
 
+interface NotifyPromptProps {
+  readonly settings: NotificationSettings;
+}
+
 // Opt-in only: permission is asked for from the button's click, never on load.
-export const NotifyPrompt = ({ settings }: { readonly settings: NotificationSettings }) => {
+export const NotifyPrompt = ({ settings }: NotifyPromptProps) => {
   if (settings.notificationsOn || settings.promptDismissed) {
     return null;
   }

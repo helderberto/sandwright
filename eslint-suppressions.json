@@ -256,11 +256,13 @@
       "count": 1
     }
   },
+  "web/src/components/run-row-parts.tsx": {
+    "jsx-a11y-x/no-noninteractive-tabindex": {
+      "count": 1
+    }
+  },
   "web/src/components/run-row.tsx": {
     "jsx-a11y-x/click-events-have-key-events": {
-      "count": 1
-    },
-    "jsx-a11y-x/no-noninteractive-tabindex": {
       "count": 1
     },
     "jsx-a11y-x/no-static-element-interactions": {

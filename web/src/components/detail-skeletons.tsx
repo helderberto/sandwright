@@ -9,7 +9,11 @@ const SETTINGS_CARDS = [0, 1, 2, 3, 4, 5, 6];
 const REPORT_SECTIONS = [0, 1, 2];
 const LINES = [0, 1, 2];
 
-const Status = ({ label }: { readonly label: string }) => (
+interface StatusProps {
+  readonly label: string;
+}
+
+const Status = ({ label }: StatusProps) => (
   <p role="status" aria-label={label} className="sr-only">
     {label}
   </p>

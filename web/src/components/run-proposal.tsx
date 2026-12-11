@@ -1,7 +1,11 @@
 import type { RunRecord } from '@/lib/types';
 
+interface RunProposalProps {
+  readonly run: RunRecord;
+}
+
 // The change to a guarded path its reviewer approved. Agent text: plain text, masked by the server.
-export const RunProposal = ({ run }: { readonly run: RunRecord }) => {
+export const RunProposal = ({ run }: RunProposalProps) => {
   if (run.proposal === null) {
     return null;
   }

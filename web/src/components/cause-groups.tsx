@@ -16,7 +16,11 @@ const runsLabel = (count: number) => (count === 1 ? '1 run' : `${count} runs`);
 
 const STEP_LABELS = { continue: 'Continue', retry: 'Retry' } as const;
 
-const RunNames = ({ runs }: { readonly runs: readonly RunRecord[] }) => (
+interface RunNamesProps {
+  readonly runs: readonly RunRecord[];
+}
+
+const RunNames = ({ runs }: RunNamesProps) => (
   <ul className="basis-full list-disc pl-5 text-sm">
     {runs.map((run) => (
       <li key={run.id}>{runTitle(run)}</li>
@@ -24,14 +28,13 @@ const RunNames = ({ runs }: { readonly runs: readonly RunRecord[] }) => (
   </ul>
 );
 
-// The group's recommended step for all its runs, when that step is Continue or Retry.
-const StepAll = ({
-  runs,
-  onBulk,
-}: {
+interface StepAllProps {
   readonly runs: readonly RunRecord[];
   readonly onBulk: ActOnRuns;
-}) => {
+}
+
+// The group's recommended step for all its runs, when that step is Continue or Retry.
+const StepAll = ({ runs, onBulk }: StepAllProps) => {
   const [first] = runs;
   const step = first === undefined ? 'resolve' : recommendedStep(first);
   if (step === 'resolve') {
@@ -49,13 +52,12 @@ const StepAll = ({
   );
 };
 
-const BulkActions = ({
-  runs,
-  onBulk,
-}: {
+interface BulkActionsProps {
   readonly runs: readonly RunRecord[];
   readonly onBulk: ActOnRuns;
-}) => {
+}
+
+const BulkActions = ({ runs, onBulk }: BulkActionsProps) => {
   const discardable = allowing(runs, 'discard');
   return (
     <div className="flex flex-wrap gap-2">
@@ -71,17 +73,14 @@ const BulkActions = ({
   );
 };
 
-const Group = ({
-  group,
-  onOpen,
-  onResolve,
-  onBulk,
-}: {
+interface GroupProps {
   readonly group: CauseGroup;
   readonly onOpen: (id: string) => void;
   readonly onResolve: ResolveRuns | null;
   readonly onBulk: ActOnRuns | null;
-}) => {
+}
+
+const Group = ({ group, onOpen, onResolve, onBulk }: GroupProps) => {
   const resolvable = allowing(group.runs, 'resolve');
   const [first] = group.runs;
   const title = `${group.runs.length} runs, same cause`;
@@ -134,19 +133,21 @@ const Group = ({
   );
 };
 
+interface CauseGroupsProps {
+  readonly runs: readonly RunRecord[];
+  readonly onOpen: (id: string) => void;
+  // Null when the dashboard can't write, as in LAN mode.
+  readonly onResolve?: ResolveRuns | null;
+  readonly onBulk?: ActOnRuns | null;
+}
+
 // Runs that failed the same way: three bugs read as three, not as sixteen bad tasks.
 export const CauseGroups = ({
   runs,
   onOpen,
   onResolve = null,
   onBulk = null,
-}: {
-  readonly runs: readonly RunRecord[];
-  readonly onOpen: (id: string) => void;
-  // Null when the dashboard can't write, as in LAN mode.
-  readonly onResolve?: ResolveRuns | null;
-  readonly onBulk?: ActOnRuns | null;
-}) => {
+}: CauseGroupsProps) => {
   const groups = sameCauseGroups(runs);
   return groups.length === 0 ? null : (
     <div className="flex flex-col gap-3">
