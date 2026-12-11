@@ -85,7 +85,12 @@ export interface PullWait {
   readonly pull: number;
 }
 
-export type RunWait = LimitWait | AreaWait | PullWait;
+// The batch's checks on the base branch run first.
+export interface PreflightWait {
+  readonly reason: 'preflight';
+}
+
+export type RunWait = LimitWait | AreaWait | PullWait | PreflightWait;
 
 export type PassReason = 'first' | 'check-failed' | 'review-changes' | 'continue' | 'handoff';
 

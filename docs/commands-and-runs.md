@@ -99,12 +99,17 @@ Before a batch starts its runs, sandwright runs the project's checks once on the
 
 ```mermaid
 flowchart LR
-  plan[Plan the batch] --> pre[Run the checks on the base branch]
+  plan[Plan the batch] --> queue[Save the runs as queued]
+  queue --> pre[Run the checks on the base branch]
   pre -->|all pass| runs[Start the runs]
-  pre -->|one fails| stop[Print the check and its output, start no run]
+  pre -->|one fails| stop[End the runs as failed, with the check]
 ```
 
-When a check fails, the batch starts no run and exits non-zero. It prints the check, the end of its output, and that the failure is in the project or the sandbox, not in a task. Fix it on the base branch, or pass `--skip-preflight` to start anyway.
+The runs are saved first, so they show on the dashboard at once as queued, "checking the base branch first", and a second tap on Continue sees them. A stop request during the preflight ends the run as stopped once the preflight is over.
+
+When a check fails, the batch starts no run and exits non-zero. Each run ends as failed, with the check and where its log is. The terminal output has the end of the check's output, and that the failure is in the project or the sandbox, not in a task. Fix it on the base branch, or pass `--skip-preflight` to start anyway.
+
+The preflight runs in a check slot, so it counts against `maxChecks`, and its sandbox gets the slot's `SANDWRIGHT_SLOT`, `SANDWRIGHT_PORT_BASE` and `SANDWRIGHT_RUN_ID` like a run's. It is shared per repo, base commit and checks: a batch whose base commit already passed reuses that result, and one that starts while another preflight is running waits for it. A failure is reused for ten minutes, then checked again.
 
 The preflight counts toward `--budget`. Its log is saved like a run's, as `preflight-<repo>-<batch-id>-<random>.log`, so two repos started in the same minute keep their own in `~/.local/state/sandwright/logs/`. A `--watch` batch skips it.
 

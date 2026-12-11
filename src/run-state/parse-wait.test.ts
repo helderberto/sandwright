@@ -26,6 +26,10 @@ describe('parseWait', () => {
     expect(parseWait({ reason: 'pull', area: 'dashboard' })).toBeNull();
   });
 
+  it('accepts a wait for the preflight', () => {
+    expect(parseWait({ reason: 'preflight', extra: 1 })).toEqual({ reason: 'preflight' });
+  });
+
   it('refuses a wait missing its fields or with an unknown reason', () => {
     expect(parseWait({ reason: 'area', area: 'dashboard' })).toBeNull();
     expect(parseWait({ reason: 'parallel' })).toBeNull();

@@ -20,5 +20,8 @@ export const parseWait = (value: unknown): RunWait | null => {
   if (reason === WAIT_REASON.pull && typeof area === 'string' && isNumber(pull)) {
     return { reason, area, pull };
   }
+  if (reason === WAIT_REASON.preflight) {
+    return { reason };
+  }
   return null;
 };
