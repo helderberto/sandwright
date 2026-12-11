@@ -75,9 +75,7 @@ export const App = () => {
   useRunNotifications({
     runs,
     settings: notifications,
-    onOpen: (id) => {
-      navigate(`/?run=${encodeURIComponent(id)}`);
-    },
+    onOpen: navigate,
   });
   useAttentionBadge(attentionCount(runs ?? []));
   // Aged from when the runs arrived, so the list holds still between updates.

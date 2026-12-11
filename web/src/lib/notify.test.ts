@@ -69,6 +69,8 @@ describe('coalesce', () => {
         body: 'Sandbox exited with code 137',
         runId: 'r6',
         attention: true,
+        step: 'retry',
+        triage: false,
       },
     ]);
   });
@@ -95,6 +97,19 @@ describe('coalesce', () => {
     ).toBe('The run stopped.');
   });
 
+  it('carries the recommended step of a run that needs you, when the run allows it', () => {
+    const others = [batch({ id: 'x', status: 'running' })];
+    const blocked = batch({ id: 'b', status: 'blocked', allowedActions: ['continue'] });
+    const failed = batch({ id: 'f', status: 'failed', allowedActions: ['discard'] });
+    const done = batch({ id: 'd', status: 'done', allowedActions: ['retry'] });
+    const step = (run: RunEvent['run'], kind: RunEvent['kind']) =>
+      coalesce({ events: [{ kind, run }], runs: [run, ...others] })[0]?.step;
+
+    expect(step(blocked, 'attention')).toBe('continue');
+    expect(step(failed, 'attention')).toBeNull();
+    expect(step(done, 'finished')).toBeNull();
+  });
+
   it('sums up a batch that finished with several runs landing together', () => {
     const done = batch({ id: 'a', status: 'done' });
     const failed = batch({ id: 'c', status: 'failed' });
@@ -111,6 +126,8 @@ describe('coalesce', () => {
         body: '2 of 3 runs finished · 1 needs attention',
         runId: null,
         attention: true,
+        step: null,
+        triage: false,
       },
     ]);
   });
@@ -152,7 +169,13 @@ describe('parseSwitch', () => {
 });
 
 describe('kindsOf', () => {
-  const notification = { tag: 't', title: 'x', body: '' };
+  const notification = { tag: 't', title: 'x', body: '', step: null, triage: false };
+
+  it('counts the grouped notice of runs needing you as attention only', () => {
+    expect(kindsOf({ ...notification, runId: null, attention: true, triage: true })).toEqual([
+      'attention',
+    ]);
+  });
 
   it('counts a run needing attention as attention', () => {
     expect(kindsOf({ ...notification, runId: 'r1', attention: true })).toEqual(['attention']);
