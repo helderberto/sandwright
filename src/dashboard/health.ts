@@ -40,8 +40,11 @@ export const health = async ({
   lan,
   remote,
   hostStats,
+  build,
 }: {
   readonly version: string;
+  // The page build on disk, read on each check: a rebuild changes it.
+  readonly build?: () => Promise<string>;
   readonly installedVersion?: () => Promise<string>;
   readonly startedAt?: number;
   readonly port?: number;
@@ -56,6 +59,7 @@ export const health = async ({
     version,
     installed,
     outdated: installed !== version,
+    ...(build === undefined ? {} : { build: await build() }),
     ...(known
       ? {
           server: {

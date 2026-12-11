@@ -18,6 +18,12 @@ describe('health', () => {
       outdated: true,
     });
   });
+
+  it('names the page build it serves, so an open page can tell a new one', async () => {
+    expect(await health({ version: '1.0.0', build: async () => '1.0.0 42' })).toMatchObject({
+      build: '1.0.0 42',
+    });
+  });
 });
 
 describe('health server', () => {
