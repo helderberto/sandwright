@@ -10,7 +10,7 @@ vi.mock('@/hooks/use-runs');
 describe('PhoneTriage', () => {
   describe('Rendering', () => {
     it('says so when nothing needs you', () => {
-      render(<PhoneTriage runs={[]} canAct onStep={vi.fn()} />);
+      render(<PhoneTriage onOpen={vi.fn()} runs={[]} canAct onStep={vi.fn()} />);
 
       expect(screen.getByText('Nothing needs you.')).toBeInTheDocument();
     });
@@ -18,7 +18,9 @@ describe('PhoneTriage', () => {
 
   describe('User Interactions', () => {
     it('skips to the next run, and back to the first after the last', async () => {
-      const { user } = render(<PhoneTriage runs={TRIAGE_RUNS} canAct onStep={vi.fn()} />);
+      const { user } = render(
+        <PhoneTriage onOpen={vi.fn()} runs={TRIAGE_RUNS} canAct onStep={vi.fn()} />,
+      );
 
       await user.click(screen.getByRole('button', { name: 'Skip' }));
       expect(screen.getByRole('article', { name: 'task-b' })).toBeInTheDocument();
@@ -36,7 +38,7 @@ describe('PhoneTriage', () => {
         error: disagreementQuestion({ findings: [], replies: [], asked: [] }),
         allowedActions: ['continue', 'resolve'],
       });
-      const { user } = render(<PhoneTriage runs={[run]} canAct onStep={onStep} />);
+      const { user } = render(<PhoneTriage onOpen={vi.fn()} runs={[run]} canAct onStep={onStep} />);
 
       await user.click(screen.getByRole('button', { name: 'Do what the reviewer asks' }));
 
@@ -52,14 +54,16 @@ describe('PhoneTriage', () => {
         error: disagreementQuestion({ findings: [], replies: [], asked: [] }),
         allowedActions: ['continue'],
       });
-      render(<PhoneTriage runs={[run]} canAct={false} onStep={vi.fn()} />);
+      render(<PhoneTriage onOpen={vi.fn()} runs={[run]} canAct={false} onStep={vi.fn()} />);
 
       expect(screen.queryByRole('button', { name: 'Do what the reviewer asks' })).toBeNull();
     });
 
     it('holds the resolve with a line for its toast', async () => {
       const onStep = vi.fn();
-      const { user } = render(<PhoneTriage runs={TRIAGE_RUNS} canAct onStep={onStep} />);
+      const { user } = render(
+        <PhoneTriage onOpen={vi.fn()} runs={TRIAGE_RUNS} canAct onStep={onStep} />,
+      );
 
       await user.click(screen.getByRole('button', { name: 'Resolve' }));
 

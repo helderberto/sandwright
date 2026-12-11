@@ -14,18 +14,23 @@ const focusOnMount = (element: HTMLTextAreaElement | null) => {
 export const NoteBox = ({
   note,
   onNote,
+  label = 'Note for the next pass',
+  focus = true,
 }: {
   readonly note: string;
   readonly onNote: (note: string) => void;
+  readonly label?: string;
+  // Off when the box shows with the card, so the keyboard waits for a tap.
+  readonly focus?: boolean;
 }) => {
   const id = useId();
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm text-muted-foreground">
-        Note for the next pass
+        {label}
       </label>
       <textarea
-        ref={focusOnMount}
+        ref={focus ? focusOnMount : undefined}
         id={id}
         value={note}
         maxLength={NOTE_CAP}

@@ -7,6 +7,12 @@ const idle =
   'Agent idle for 1800 seconds — no output received. Increase the idleTimeoutSeconds option.';
 
 describe('RunErrorCause', () => {
+  it('asks for an answer when the run is blocked on a question', () => {
+    render(<RunErrorCause run={makeRun({ status: 'blocked', error: 'Pick a timeout.' })} />);
+
+    expect(screen.getByText('Answer it, then continue')).toBeVisible();
+  });
+
   it('shows the cause and its action, not the raw error', () => {
     render(<RunErrorCause run={makeRun({ status: 'failed', error: idle })} />);
 

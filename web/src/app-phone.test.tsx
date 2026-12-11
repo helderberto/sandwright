@@ -5,6 +5,13 @@ import { addToken, posted } from '@/test-support/triage';
 
 vi.mock('@/hooks/use-runs');
 
+// Needs you opens on the inbox; review steps through it from the first run.
+const review = async () => {
+  const view = render(<App />);
+  await view.user.click(screen.getByRole('button', { name: 'Review one by one' }));
+  return view;
+};
+
 const card = () => screen.getByRole('article', { name: 'task-a' });
 
 const holdOver = () =>
@@ -19,9 +26,9 @@ beforeEach(() => {
 
 describe('the phone layout', () => {
   describe('Rendering', () => {
-    it('opens on Needs attention, one run per screen, with the recommended step at the bottom', () => {
+    it('reviews Needs attention one run per screen, with the recommended step at the bottom', async () => {
       addToken();
-      render(<App />);
+      await review();
 
       expect(screen.getByRole('button', { name: /Needs you/ })).toHaveAttribute(
         'aria-current',
@@ -43,7 +50,7 @@ describe('the phone layout', () => {
   describe('User Interactions', () => {
     it('runs the recommended step from the bottom button, after 5 seconds to undo', async () => {
       addToken();
-      const { user } = render(<App />);
+      const { user } = await review();
 
       await user.click(screen.getByRole('button', { name: 'Continue' }));
 
@@ -55,7 +62,7 @@ describe('the phone layout', () => {
 
     it('runs the recommended step on a swipe right', async () => {
       addToken();
-      render(<App />);
+      await review();
 
       drag({ element: card(), from: [20, 200], to: [220, 205] });
       await holdOver();
@@ -65,7 +72,7 @@ describe('the phone layout', () => {
 
     it('resolves on a swipe left, and undo keeps the run', async () => {
       addToken();
-      const { user } = render(<App />);
+      const { user } = await review();
 
       drag({ element: card(), from: [220, 200], to: [20, 205] });
       expect(screen.getByRole('article', { name: 'task-b' })).toBeInTheDocument();
@@ -78,7 +85,7 @@ describe('the phone layout', () => {
 
     it('opens the note box with the keyboard ready, and sends the note with Continue', async () => {
       addToken();
-      const { user } = render(<App />);
+      const { user } = await review();
 
       await user.click(screen.getByRole('button', { name: 'Add a note' }));
       expect(screen.getByLabelText('Note for the next pass')).toHaveFocus();
@@ -112,7 +119,7 @@ describe('the phone layout', () => {
   describe('Edge Cases', () => {
     it('makes every tap target at least 44px', async () => {
       addToken();
-      const { user } = render(<App />);
+      const { user } = await review();
       await user.click(screen.getByRole('button', { name: 'Add a note' }));
       await user.click(screen.getByRole('button', { name: 'Continue' }));
 
@@ -132,7 +139,7 @@ describe('the phone layout', () => {
     });
 
     it('acts on nothing without a write token: no step buttons, no swipe', async () => {
-      render(<App />);
+      await review();
 
       drag({ element: card(), from: [20, 200], to: [220, 205] });
       await holdOver();

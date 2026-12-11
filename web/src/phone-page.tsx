@@ -1,12 +1,16 @@
+import { ChevronLeftIcon } from 'lucide-react';
 import { useState } from 'react';
 
+import { FilterPicker } from '@/components/filter-picker';
 import { FollowUps } from '@/components/follow-ups';
 import { PhoneHeader } from '@/components/phone-header';
+import { PhoneInbox } from '@/components/phone-inbox';
 import { PhoneRunList } from '@/components/phone-run-list';
 import { PhoneTabBar } from '@/components/phone-tab-bar';
 import { PhoneTriage } from '@/components/phone-triage';
 import { RunSheet } from '@/components/run-sheet';
 import { Toasts } from '@/components/toasts';
+import { Button } from '@/components/ui/button';
 import { useDrag } from '@/hooks/use-drag';
 import { useFollowUps } from '@/hooks/use-follow-ups';
 import { useHeldActs } from '@/hooks/use-held-acts';
@@ -14,7 +18,10 @@ import { useNow } from '@/hooks/use-now';
 import { usePageWriters } from '@/hooks/use-page-writers';
 import type { Connection } from '@/hooks/use-runs';
 import { isPull } from '@/lib/gesture';
-import type { PhoneTab } from '@/lib/phone';
+import { phoneFilters } from '@/lib/phone-filters';
+import { TAP, type PhoneTab } from '@/lib/phone';
+import { QUICK_LABELS } from '@/lib/quick-actions';
+import { cn } from '@/lib/utils';
 import { filterRuns } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
@@ -39,6 +46,8 @@ export const PhonePage = ({
   const held = useHeldActs({ quick, show: toaster.show });
   const [tab, setTab] = useState<PhoneTab>('attention');
   const [openId, setOpenId] = useState<string | null>(null);
+  // Null shows the list; otherwise the one-by-one review, from its start run.
+  const [review, setReview] = useState<{ readonly start: string | null } | null>(null);
   const [follow, setFollow] = useState(true);
   const now = useNow(runs.some((run) => run.status === 'running'));
   const pull = useDrag((delta) => {
@@ -46,11 +55,16 @@ export const PhonePage = ({
       onRefresh();
     }
   });
+  const [repo, setRepo] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const filters = phoneFilters({ runs, repo, status });
   const waiting = (run: RunRecord) => held.held.has(run.id) || (quick?.hidden.has(run.id) ?? false);
   const lists = {
-    attention: filterRuns(runs, { tab: 'attention', query: '' }).filter((run) => !waiting(run)),
-    running: filterRuns(runs, { tab: 'running', query: '' }),
-    all: filterRuns(runs, { tab: 'all', query: '' }),
+    attention: filterRuns(filters.runs, { tab: 'attention', query: '' }).filter(
+      (run) => !waiting(run),
+    ),
+    running: filterRuns(filters.runs, { tab: 'running', query: '' }),
+    all: filterRuns(filters.runs, { tab: 'all', query: '' }).filter(filters.byStatus),
   };
   const counts = {
     attention: lists.attention.length,
@@ -61,10 +75,64 @@ export const PhonePage = ({
     <div className="flex min-h-dvh flex-col" {...pull.handlers}>
       <PhoneHeader connection={connection} pulling={isPull({ delta: pull.delta, atTop: true })} />
       <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-24">
+        <div className="flex gap-2 empty:hidden">
+          <FilterPicker
+            label="Project"
+            all="All projects"
+            options={filters.projects}
+            value={repo}
+            onPick={setRepo}
+          />
+          {tab === 'all' ? (
+            <FilterPicker
+              label="Status"
+              all="Any status"
+              options={filters.statuses}
+              value={status}
+              onPick={setStatus}
+            />
+          ) : null}
+        </div>
         {tab === 'attention' ? (
           <>
             <FollowUps followUps={followUps} onFail={null} />
-            <PhoneTriage runs={lists.attention} canAct={quick !== null} onStep={held.hold} />
+            {review === null ? (
+              <PhoneInbox
+                runs={lists.attention}
+                canAct={quick !== null}
+                onPick={(start) => {
+                  setReview({ start });
+                }}
+                onReview={() => {
+                  setReview({ start: null });
+                }}
+                onStepAll={(action, ids) => {
+                  ids.forEach((id) => {
+                    held.hold({ action, id }, `${QUICK_LABELS[action]} ${ids.length} runs.`);
+                  });
+                }}
+              />
+            ) : (
+              <>
+                <Button
+                  variant="ghost"
+                  className={cn(TAP, 'self-start')}
+                  onClick={() => {
+                    setReview(null);
+                  }}
+                >
+                  <ChevronLeftIcon aria-hidden="true" />
+                  Back to the list
+                </Button>
+                <PhoneTriage
+                  runs={lists.attention}
+                  canAct={quick !== null}
+                  onStep={held.hold}
+                  onOpen={setOpenId}
+                  start={review.start}
+                />
+              </>
+            )}
           </>
         ) : (
           <PhoneRunList

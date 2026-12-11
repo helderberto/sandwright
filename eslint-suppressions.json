@@ -97,11 +97,6 @@
       "count": 1
     }
   },
-  "web/src/components/machine-badge.test.tsx": {
-    "testing-library/no-container": {
-      "count": 1
-    }
-  },
   "web/src/components/pair-device.tsx": {
     "jsx-a11y-x/label-has-associated-control": {
       "count": 2

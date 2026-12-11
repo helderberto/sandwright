@@ -21,7 +21,11 @@ export const QUICK_LABELS: Readonly<Record<QuickAction, string>> = {
 const STEPS: readonly CauseStep[] = ['continue', 'retry', 'resolve'];
 
 // What the error explanation says to do. Without an error, a failure retries and the rest continue.
+// A blocked run's error is its question: answering it continues the run.
 export const recommendedStep = (run: RunRecord): CauseStep => {
+  if (run.status === 'blocked') {
+    return 'continue';
+  }
   if (run.error !== null) {
     return explainError({ error: run.error }).step;
   }
