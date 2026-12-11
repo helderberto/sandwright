@@ -17,7 +17,7 @@ export const KeyHints = ({
   readonly onHelp: () => void;
 }) => (
   <div className="fixed inset-x-0 bottom-0 z-30 hidden border-t bg-background/90 backdrop-blur-sm md:block pointer-coarse:hidden">
-    <div className="mx-auto flex h-9 max-w-[120rem] items-center gap-4 px-6 text-xs text-muted-foreground">
+    <div className="mx-auto flex h-9 max-w-page items-center gap-4 px-6 text-xs text-muted-foreground">
       {HINTS.map((hint) => (
         <span key={hint.label} className="flex items-center gap-1.5">
           {hint.keys.map((key, index) => (

@@ -73,7 +73,7 @@ export const RunBodySkeleton = () => (
 export const RunPageSkeleton = () => (
   <main
     aria-busy="true"
-    className="mx-auto flex h-[calc(100dvh-3.5rem)] max-w-[120rem] flex-col gap-4 px-4 py-6 sm:px-6"
+    className="mx-auto flex h-[calc(100dvh-3.5rem)] max-w-page flex-col gap-4 px-4 py-6 sm:px-6"
   >
     <BackLink />
     <RunBodySkeleton />

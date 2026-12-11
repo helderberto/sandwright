@@ -70,6 +70,21 @@ describe('SettingsDevices', () => {
       );
     });
 
+    it('copies each pairing address whole, to send it to the phone', async () => {
+      const link = 'http://my-mac.local:4477/?pair=482913';
+      serve({
+        '/api/devices': () => json({ lan: true, devices: [] }),
+        '/api/pairing': () =>
+          json({ code: '482-913', links: [link], qr: null, expiresAt: '2026-12-07T10:05:00.000Z' }),
+      });
+      const { user } = render(<SettingsDevices token="tok" />);
+
+      await user.click(await screen.findByRole('button', { name: 'Pair a phone' }));
+      await user.click(await screen.findByRole('button', { name: `Copy ${link}` }));
+
+      expect(await navigator.clipboard.readText()).toBe(link);
+    });
+
     it('revokes a device', async () => {
       const state = { devices: [iphone] };
       const fetch = serve({

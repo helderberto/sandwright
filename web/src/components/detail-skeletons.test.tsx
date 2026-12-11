@@ -43,7 +43,7 @@ describe('RunPageSkeleton', () => {
     expect(screen.getByRole('status', { name: 'Loading the run' })).toBeInTheDocument();
     const page = screen.getByRole('main');
     expect(page).toHaveAttribute('aria-busy', 'true');
-    expect(page.className).toContain('max-w-[120rem]');
+    expect(page.className).toContain('max-w-page');
     expect(page.className).toContain('h-[calc(100dvh-3.5rem)]');
     expect(page.querySelector('[data-skeleton="run-header"]')).not.toBeNull();
     expect(page.querySelector('[data-skeleton="log"]')).not.toBeNull();

@@ -13,6 +13,7 @@ import { formatRelative } from '#/run-view';
 
 import { Icon } from './icon';
 import { SettingsGroup } from './settings-controls';
+import { CopyButton } from './copy-button';
 
 // While a code shows, the list follows, so a phone that pairs appears on its own.
 const REFRESH_MS = 3000;
@@ -37,9 +38,10 @@ const Pairing = ({ window }: { readonly window: PairingWindow }) => (
         minutes.
       </span>
       {window.links.map((link) => (
-        <code key={link} className="truncate font-mono text-xs">
-          {link}
-        </code>
+        <span key={link} className="flex items-start gap-1">
+          <code className="min-w-0 font-mono text-xs break-all">{link}</code>
+          <CopyButton value={link} label={`Copy ${link}`} className="-my-1 size-6 shrink-0" />
+        </span>
       ))}
     </div>
   </div>

@@ -11,7 +11,7 @@ describe('RunsSkeleton', () => {
     expect(screen.getByRole('status', { name: 'Loading runs' })).toBeInTheDocument();
     const page = screen.getByRole('main');
     expect(page).toHaveAttribute('aria-busy', 'true');
-    expect(page.className).toContain('max-w-[120rem]');
+    expect(page.className).toContain('max-w-page');
     expect(page.querySelector('[data-skeleton="summary"]')).not.toBeNull();
     expect(page.querySelector('[data-skeleton="toolbar"]')).not.toBeNull();
     expect(page.querySelector('[data-skeleton="list"]')).not.toBeNull();

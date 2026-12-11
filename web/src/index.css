@@ -118,6 +118,9 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* The connection pill's slot: its widest label, and its dot alone on a narrow screen. */
+  /* The width every page's content and the header share. */
+  --container-page: 120rem;
+
   --spacing-connection: 8.25rem;
   --spacing-connection-dot: 1.875rem;
 

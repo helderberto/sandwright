@@ -139,7 +139,7 @@ export const ThemeGrid = ({
         return inGroup.length === 0 ? null : (
           <div key={title} className="flex flex-col gap-2">
             <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(--spacing(36),1fr))] gap-3">
               {inGroup.map((option) => (
                 <Card
                   key={option.id}
