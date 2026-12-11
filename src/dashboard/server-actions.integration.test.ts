@@ -140,7 +140,7 @@ describe('dashboard run action routes', () => {
     const reply = await post(`/api/runs/${id}/stop`);
 
     expect(reply.status).toBe(200);
-    expect(reply.json).toMatchObject({ ok: true, message: expect.stringContaining('Asked') });
+    expect(reply.json).toMatchObject({ ok: true, message: expect.stringContaining('Stopping') });
     expect(existsSync(join(controlDir, `${id}.json`))).toBe(true);
   });
 

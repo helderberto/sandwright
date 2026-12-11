@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import type { RunRecord } from '#/shared';
+import { runLabel } from './run-label.ts';
 import type { ActionDeps, ActionResult, StartedRun } from './types.ts';
 
 // Seconds too, so two starts in one minute don't share a log.
@@ -7,9 +8,6 @@ const logStamp = (date: Date) =>
   date.toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
 
 type Started = { readonly ok: true; readonly message: string } & StartedRun;
-
-const labelOf = (record: RunRecord) =>
-  record.issue === null ? record.name : `#${record.issue.number}`;
 
 const VERB = { retry: 'Retrying', continue: 'Continuing' } as const;
 const NOUN = { retry: 'Retry', continue: 'Continue' } as const;
@@ -49,7 +47,7 @@ export const startRun = async ({
       reason: `The brief ${record.brief} is gone, so its task can't run again.`,
     };
   }
-  const label = labelOf(record);
+  const label = runLabel(record);
   const startLock = await deps.lockStart(lockId);
   if (startLock === null) {
     return {
