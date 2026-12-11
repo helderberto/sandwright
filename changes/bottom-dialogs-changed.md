@@ -1,0 +1,2 @@
+- Below 1024px, on phones and tablets, a dialog rises from the bottom, in thumb reach, with full-width buttons. On a larger screen it opens centered.
+- A result stays on screen while you point at it or focus it. One with Undo stays 10 seconds instead of 5, and each message shows its kind with an icon.

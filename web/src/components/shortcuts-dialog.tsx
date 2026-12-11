@@ -11,7 +11,7 @@ export const ShortcutsDialog = ({
   readonly onOpenChange: (open: boolean) => void;
 }) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-w-2xl">
+    <DialogContent className="lg:max-w-2xl">
       <div className="flex flex-col gap-1.5">
         <DialogTitle>Keyboard shortcuts</DialogTitle>
         <DialogDescription>They work anywhere but in the search box.</DialogDescription>
