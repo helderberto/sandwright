@@ -10,7 +10,7 @@
 ## Next
 1. (done) config + build-job
 2. (done) track-run `switched`; run-jobs wraps runner in runWithFallback, `hasLogin` dep (run-jobs-fallback.integration.test.ts).
-4. run-command/prepareAgents: secrets for fallback agents; skip unlogged with warning.
+4. (done) prepareAgents stages fallback logins, skips unlogged with a warning (fallback-logins.ts); hasLogin flows via run-items context.
 5. doctor: login check per fallback agent (warn).
 6. web: drawer section listing switches; row already shows record.agent.
 7. docs/configuration.md + changes/99-added.md.
