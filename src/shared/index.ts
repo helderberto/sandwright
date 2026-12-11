@@ -93,7 +93,7 @@ export type { CloudflareRemote, RemoteConfig, TailscaleRemote } from './remote-c
 export type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 export type { Outcome } from './outcome-types.ts';
 export type { FlakyHow, FlakyTest } from './flaky-types.ts';
-export type { AgentSwitch, Fallback, FallbackDefaults } from './fallback-types.ts';
+export type { AgentSwitch, Fallback, FallbackDefaults, Handover } from './fallback-types.ts';
 export type {
   Earlier,
   EarlierEnd,

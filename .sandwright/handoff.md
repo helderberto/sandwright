@@ -9,8 +9,7 @@
 
 ## Next
 1. (done) config + build-job
-2. track-run: `switched` tracker (record.agent/model, switches with afterPass).
-3. run-jobs: wrap runner in runWithFallback; `hasLogin` dep; integration test with fake runner.
+2. (done) track-run `switched`; run-jobs wraps runner in runWithFallback, `hasLogin` dep (run-jobs-fallback.integration.test.ts).
 4. run-command/prepareAgents: secrets for fallback agents; skip unlogged with warning.
 5. doctor: login check per fallback agent (warn).
 6. web: drawer section listing switches; row already shows record.agent.

@@ -26,3 +26,12 @@ export interface FallbackDefaults {
   readonly fallbackAfterMs?: number;
   readonly fallbackOnBlocked?: boolean;
 }
+
+// A handover as the run makes it. The record adds when, and the pass count.
+export interface Handover {
+  readonly from: AgentName;
+  readonly to: AgentName;
+  readonly reason: string;
+  // The next agent's model.
+  readonly model: string;
+}

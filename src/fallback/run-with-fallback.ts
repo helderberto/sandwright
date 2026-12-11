@@ -1,8 +1,7 @@
 import { agentNamed } from '#/agents';
-import { EARLIER_END, type AgentName, type Job, type Outcome } from '#/shared';
+import { EARLIER_END, type AgentName, type Handover, type Job, type Outcome } from '#/shared';
 import { handoverReason } from './handover-reason.ts';
 import { nextAgent } from './next-agent.ts';
-import type { Handover } from './types.ts';
 
 interface Chain {
   readonly hasLogin: (agent: AgentName) => boolean;
