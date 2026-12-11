@@ -23,18 +23,7 @@ import { SupersededBadge } from './run-tries';
 import { ListSkeleton } from './states';
 import { StatusBadge } from './status-badge';
 
-export const RunSheet = ({
-  run,
-  runs = [],
-  open,
-  now,
-  follow,
-  onFollowChange,
-  onClose,
-  onResolve = null,
-  onAct = null,
-  onOpen,
-}: {
+interface RunSheetProps {
   readonly run: RunRecord | null;
   // Every run, for the notes sent to the run's earlier tries.
   readonly runs?: readonly RunRecord[];
@@ -46,7 +35,22 @@ export const RunSheet = ({
   readonly onResolve?: ResolveRuns | null;
   readonly onAct?: ActOnRun | null;
   readonly onOpen: (id: string) => void;
-}) => (
+}
+
+const NO_RUNS: readonly RunRecord[] = [];
+
+export const RunSheet = ({
+  run,
+  runs = NO_RUNS,
+  open,
+  now,
+  follow,
+  onFollowChange,
+  onClose,
+  onResolve = null,
+  onAct = null,
+  onOpen,
+}: RunSheetProps) => (
   <Sheet
     open={open && run !== null}
     onOpenChange={(next) => {
