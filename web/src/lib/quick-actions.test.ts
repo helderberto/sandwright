@@ -5,6 +5,12 @@ import { quickActions, recommendedStep, shownOnTab } from './quick-actions';
 const ALL = ['continue', 'retry', 'discard', 'resolve'] as const;
 
 describe('recommendedStep', () => {
+  it('continues a blocked run, whatever it asks', () => {
+    expect(
+      recommendedStep(makeRun({ status: 'blocked', error: 'Someone needs to choose a timeout.' })),
+    ).toBe('continue');
+  });
+
   it.each([
     ['Budget exceeded', 'continue'],
     ['Agent idle for 1800 seconds', 'retry'],

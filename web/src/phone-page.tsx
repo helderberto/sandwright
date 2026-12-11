@@ -64,7 +64,12 @@ export const PhonePage = ({
         {tab === 'attention' ? (
           <>
             <FollowUps followUps={followUps} onFail={null} />
-            <PhoneTriage runs={lists.attention} canAct={quick !== null} onStep={held.hold} />
+            <PhoneTriage
+              runs={lists.attention}
+              canAct={quick !== null}
+              onStep={held.hold}
+              onOpen={setOpenId}
+            />
           </>
         ) : (
           <PhoneRunList

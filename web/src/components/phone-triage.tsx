@@ -1,12 +1,11 @@
 import { useState } from 'react';
 
-import { explainError } from '#/shared';
-
 import { Button } from '@/components/ui/button';
 import { useDrag } from '@/hooks/use-drag';
 import type { QuickRequest } from '@/hooks/use-quick-acts';
 import { swipeOf } from '@/lib/gesture';
 import { TAP } from '@/lib/phone';
+import { workSummary } from '@/lib/work-summary';
 import { QUICK_LABELS, quickActions } from '@/lib/quick-actions';
 import { repoName, runTitle } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
@@ -14,6 +13,9 @@ import { cn } from '@/lib/utils';
 
 import { DecisionButtons } from './decision-buttons';
 import { NoteBox } from './note-box';
+import { PhoneRunLinks } from './phone-run-links';
+import { SecondaryActions } from './secondary-actions';
+import { RunErrorCause } from './run-error-cause';
 import { StatusBadge } from './status-badge';
 
 type Step = 'continue' | 'retry' | 'resolve';
@@ -26,26 +28,27 @@ const HELD: Readonly<Record<Step, string>> = {
 
 export type HoldStep = (request: QuickRequest, text: string) => void;
 
-const reasonOf = (run: RunRecord) =>
-  run.error === null
-    ? null
-    : explainError({ error: run.error, budget: run.batch?.budget, prUrl: run.prUrl }).title;
-
 const TriageCard = ({
   run,
   position,
   canAct,
   onStep,
   onSkip,
+  onOpen,
 }: {
   readonly run: RunRecord;
   readonly position: string;
   readonly canAct: boolean;
   readonly onStep: HoldStep;
   readonly onSkip: () => void;
+  readonly onOpen: (id: string) => void;
 }) => {
-  const [note, setNote] = useState<string | null>(null);
   const step = canAct ? quickActions(run).primary : null;
+  // A blocked run asked something: the answer box is open from the start.
+  const asks = run.status === 'blocked' && step === 'continue';
+  const [note, setNote] = useState<string | null>(asks ? '' : null);
+  const answered = asks && (note?.trim() ?? '') !== '';
+  const work = workSummary(run);
   const resolve = canAct && run.allowedActions.includes('resolve');
   const title = runTitle(run);
   const send = (action: Step, answer?: string) => {
@@ -66,7 +69,6 @@ const TriageCard = ({
       send('resolve');
     }
   });
-  const reason = reasonOf(run);
   return (
     <div className="flex flex-1 flex-col gap-4">
       <article
@@ -83,7 +85,9 @@ const TriageCard = ({
           <span className="tabular-nums">{position}</span>
         </div>
         <h2 className="text-lg font-semibold break-words">{title}</h2>
-        {reason === null ? null : <p className="truncate text-sm">{reason}</p>}
+        <RunErrorCause run={run} />
+        {work === null ? null : <p className="text-xs text-muted-foreground">{work}</p>}
+        <PhoneRunLinks run={run} />
         {step === null ? null : (
           <p className="text-xs text-muted-foreground">
             {`Swipe right to ${QUICK_LABELS[step].toLowerCase()}${resolve ? ', left to resolve' : ''}.`}
@@ -100,39 +104,45 @@ const TriageCard = ({
             : null
         }
       />
-      {note === null ? null : <NoteBox note={note} onNote={setNote} />}
+      {note === null ? null : (
+        <NoteBox
+          note={note}
+          onNote={setNote}
+          {...(asks ? { label: 'Your answer', focus: false } : {})}
+        />
+      )}
       <div className="mt-auto flex flex-col gap-2">
-        <div className="grid grid-cols-3 gap-2">
-          {step === 'continue' && note === null ? (
-            <Button
-              variant="outline"
-              className={TAP}
-              onClick={() => {
-                setNote('');
-              }}
-            >
-              Add a note
-            </Button>
-          ) : (
-            <span />
-          )}
-          {resolve && step !== 'resolve' ? (
-            <Button
-              variant="outline"
-              className={TAP}
-              onClick={() => {
-                send('resolve');
-              }}
-            >
-              Resolve
-            </Button>
-          ) : (
-            <span />
-          )}
-          <Button variant="ghost" className={TAP} onClick={onSkip}>
-            Skip
-          </Button>
-        </div>
+        <SecondaryActions
+          actions={[
+            ...(step === 'continue' && note === null
+              ? [
+                  {
+                    label: 'Add a note',
+                    onClick: () => {
+                      setNote('');
+                    },
+                  },
+                ]
+              : []),
+            ...(resolve && step !== 'resolve'
+              ? [
+                  {
+                    label: 'Resolve',
+                    onClick: () => {
+                      send('resolve');
+                    },
+                  },
+                ]
+              : []),
+            {
+              label: 'Details',
+              onClick: () => {
+                onOpen(run.id);
+              },
+            },
+            { label: 'Skip', onClick: onSkip },
+          ]}
+        />
         {step === null ? null : (
           <Button
             className={cn(TAP, 'h-14 w-full text-base')}
@@ -140,7 +150,7 @@ const TriageCard = ({
               send(step);
             }}
           >
-            {QUICK_LABELS[step]}
+            {answered ? 'Continue with answer' : QUICK_LABELS[step]}
           </Button>
         )}
       </div>
@@ -153,10 +163,12 @@ export const PhoneTriage = ({
   runs,
   canAct,
   onStep,
+  onOpen,
 }: {
   readonly runs: readonly RunRecord[];
   readonly canAct: boolean;
   readonly onStep: HoldStep;
+  readonly onOpen: (id: string) => void;
 }) => {
   const [skipped, setSkipped] = useState(0);
   const index = runs.length === 0 ? 0 : skipped % runs.length;
@@ -171,6 +183,7 @@ export const PhoneTriage = ({
       position={`${index + 1} of ${runs.length}`}
       canAct={canAct}
       onStep={onStep}
+      onOpen={onOpen}
       onSkip={() => {
         setSkipped((count) => count + 1);
       }}

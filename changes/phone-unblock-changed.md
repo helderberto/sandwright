@@ -1,0 +1,1 @@
+On a phone, a blocked run shows its whole question, what its branch holds, and links to its issue, pull request and changes. Its answer box is open, Continue sends the answer, and Details opens the run. A blocked run now recommends Continue, not Retry.
