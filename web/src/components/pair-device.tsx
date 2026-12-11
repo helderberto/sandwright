@@ -51,7 +51,7 @@ export const PairDevice = ({ onPaired }: { readonly onPaired: () => void }) => {
             }}
             inputMode="numeric"
             autoComplete="one-time-code"
-            placeholder="482-913"
+            placeholder="6 digits"
             required
             aria-describedby={problem === null ? undefined : problemId}
           />
