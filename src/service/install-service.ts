@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import type { Exec } from '#/exec';
-import { SYSTEMD_UNIT } from './constants.ts';
+import { LAUNCHD_LABEL, SYSTEMD_UNIT } from './constants.ts';
 import { launchdPlist, servicePath, systemdUnit } from './service-files.ts';
 import type { ServiceLaunch } from './types.ts';
 
@@ -39,6 +39,30 @@ const lingerNote = async ({ user }: ServiceInput, { loginctl }: ServiceTools) =>
       ` Lingering needs sudo, so it keeps running only while you are logged in. Run: sudo loginctl enable-linger ${user}`,
   );
 
+// A loaded service keeps the copy it started with until it restarts, so a reinstall says how.
+const runningNote = async (
+  { input, path }: { input: ServiceInput; path: string },
+  tools: ServiceTools,
+) => {
+  if (input.platform === 'darwin') {
+    const domain = `gui/${input.uid ?? ''}`;
+    return tools
+      .launchctl(['print', `${domain}/${LAUNCHD_LABEL}`])
+      .then(
+        () =>
+          ` launchd still runs the copy it loaded before. To switch now, while no run is going: launchctl bootout ${domain} ${path} && launchctl bootstrap ${domain} ${path}`,
+        ignore,
+      );
+  }
+  return tools
+    .systemctl(['--user', 'is-active', SYSTEMD_UNIT])
+    .then(
+      () =>
+        ` The running service keeps its old command. To switch now, while no run is going: systemctl --user restart ${SYSTEMD_UNIT}`,
+      ignore,
+    );
+};
+
 // launchd loads the agents in LaunchAgents at login, so nothing runs before then.
 export const installService = async (input: ServiceInput, tools: ServiceTools) => {
   const path = pathFor(input);
@@ -52,7 +76,8 @@ export const installService = async (input: ServiceInput, tools: ServiceTools) =
   }
   const lingering =
     input.platform === 'linux' && input.headless ? await lingerNote(input, tools) : '';
-  return `Installed ${path}. At each login: sandwright resume --yes, then the dashboard${input.launch.watch ? ' and sandwright watch' : ''}. Its output: ${input.launch.logPath}${lingering}`;
+  const running = await runningNote({ input, path }, tools);
+  return `Installed ${path}. At each login: sandwright resume --yes, then the dashboard${input.launch.watch ? ' and sandwright watch' : ''}. Its output: ${input.launch.logPath}${lingering}${running}`;
 };
 
 // Unloading fails when the service isn't running: that's fine, the file goes anyway.
