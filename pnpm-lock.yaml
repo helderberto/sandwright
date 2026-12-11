@@ -211,20 +211,20 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@helderberto/eslint-config':
-        specifier: 0.1.0
-        version: 0.1.0(@typescript-eslint/utils@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2)
+        specifier: 0.5.0
+        version: 0.5.0(@typescript-eslint/eslint-plugin@8.74.0(@typescript-eslint/parser@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(@typescript-eslint/utils@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(@typescript/typescript6@6.0.2)(@vitest/coverage-v8@5.1.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(jsdom@31.0.1)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)
       '@helderberto/lefthook-config':
-        specifier: 0.1.0
-        version: 0.1.0(lefthook@2.2.4)
+        specifier: 0.1.1
+        version: 0.1.1(lefthook@2.2.4)
       '@helderberto/prettier-config':
-        specifier: 0.1.0
-        version: 0.1.0(prettier@3.10.2)
+        specifier: 0.1.1
+        version: 0.1.1(prettier@3.10.2)
       '@helderberto/tsconfig':
-        specifier: 0.1.0
-        version: 0.1.0(@typescript/typescript6@6.0.2)
+        specifier: 0.2.0
+        version: 0.2.0(@typescript/typescript6@6.0.2)
       '@helderberto/vitest-config':
-        specifier: 0.1.0
-        version: 0.1.0(@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2))(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)
+        specifier: 0.2.0
+        version: 0.2.0(@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2))(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)
       '@tailwindcss/vite':
         specifier: 4.3.5
         version: 4.3.5(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
@@ -697,13 +697,6 @@ packages:
   '@formatjs/icu-skeleton-parser@2.1.13':
     resolution: {integrity: sha512-IdAJ9NrHn7AF0zqncD9UpxQozTYyJtbwwrZnJMEKVxTcOOXtVkUb2XYTpNOGTAv58NCsk0rjRB9G+i2SvBmGAQ==}
 
-  '@helderberto/eslint-config@0.1.0':
-    resolution: {integrity: sha512-uF47Lvu8VYUuB0tJ52BprufKSZtTXqgc4bGlGrNENnH3PYsbn1s+hlhV6Gmjt/A1t6iHn5EHmULb/Q3gdlDGjg==}
-    engines: {node: '>=22'}
-    peerDependencies:
-      eslint: '>=10.0.0'
-      typescript: '>=4.8.4 <6.1.0'
-
   '@helderberto/eslint-config@0.4.0':
     resolution: {integrity: sha512-qV2GHDyUtF/CF3Xl8KJDDUO2vjn1a9CcOttCMqaEIAJ+ExnmM4FnJzF3Odi070mXRsxE0brsKZh0RIp695oCOw==}
     engines: {node: '>=22'}
@@ -711,29 +704,24 @@ packages:
       eslint: '>=10.0.0'
       typescript: '>=4.8.4 <6.1.0'
 
-  '@helderberto/lefthook-config@0.1.0':
-    resolution: {integrity: sha512-1im+TSIGGDg7fZQruV6vcxjWriS4N+vvCfiyOIC516Mi5O1GTOzrkLNrWMOGg0pREK3a2mD+gmO4fwgIgMcwkw==}
+  '@helderberto/eslint-config@0.5.0':
+    resolution: {integrity: sha512-r8iGScTKEvHAUASc0B5ey1IGckLTG+LYefw51gmUEn0WcRdGYbTR7Bv/JCRV8MM6UMZR1LrV9WQ5bDVXjKcNKw==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      eslint: '>=10.0.0'
+      typescript: '>=4.8.4 <6.1.0'
+
+  '@helderberto/lefthook-config@0.1.1':
+    resolution: {integrity: sha512-S+82YJ8iAFOeiIcQ50XYmfbBsqDF6x0cU2V0dUInaYIAeLCaSeWE04Li9Z/+qGjVuqren1BIM2g+rXI3qEbFag==}
     engines: {node: '>=22'}
     peerDependencies:
       lefthook: '>=2'
-
-  '@helderberto/prettier-config@0.1.0':
-    resolution: {integrity: sha512-cGTrEPFGsA8DZPiuW2LnSwZbHHhaIuEcoZkKUFsWRXf6bKkysB7HvgMDEV1VheV2m1YIbTgDoAtMSY4fFO7z/g==}
-    engines: {node: '>=22'}
-    peerDependencies:
-      prettier: '>=3.0.0'
 
   '@helderberto/prettier-config@0.1.1':
     resolution: {integrity: sha512-tFmu1jNPF/wejznUgo7UVIyiNAI2GXxb7zHeJhUPvLb8t+d1TZN8OcXCGK/227TRUBvlRrQ8TbH+8ahWjGPADQ==}
     engines: {node: '>=22'}
     peerDependencies:
       prettier: '>=3.0.0'
-
-  '@helderberto/tsconfig@0.1.0':
-    resolution: {integrity: sha512-eUcP5IBwDI2sIIFmsiTIYNQtEgeKnXCKkzC40hGyE/kN0HQL5wF0n7qzELhzAPV4oyJGRdD+P5IP0+Git9LqaQ==}
-    engines: {node: '>=22'}
-    peerDependencies:
-      typescript: '>=5.8.0'
 
   '@helderberto/tsconfig@0.2.0':
     resolution: {integrity: sha512-KDPOTWa6oeDCZI8Y8DtUudf0IZaC2k3Z4OfLrlBWRIxBf5MJ7saTBDziYfdAf0UjsuNP7ROaWqUyNG0teeO2iw==}
@@ -746,25 +734,6 @@ packages:
     engines: {node: '>=22'}
     peerDependencies:
       vite: '>=8.0.0'
-
-  '@helderberto/vitest-config@0.1.0':
-    resolution: {integrity: sha512-PylLsfuUDkoDNqd6iC8h9ZokUYsuyGlH8OwsMhy1i1Bbsh4B5e6P0PBrQCwUC9y4vgI15OOPPmV9n1qMjN6Zcg==}
-    engines: {node: '>=22'}
-    peerDependencies:
-      '@testing-library/jest-dom': '>=8.0.0'
-      '@testing-library/react': '>=16.0.0'
-      '@vitest/coverage-v8': '>=5.0.0'
-      jsdom: '>=26.0.0'
-      vitest: '>=5.0.0'
-    peerDependenciesMeta:
-      '@testing-library/jest-dom':
-        optional: true
-      '@testing-library/react':
-        optional: true
-      '@vitest/coverage-v8':
-        optional: true
-      jsdom:
-        optional: true
 
   '@helderberto/vitest-config@0.2.0':
     resolution: {integrity: sha512-a+/9nRMmnp/E9PIqMDOevXuV5CwP/5FTKeZGgddEDXJDIVP86fOgomVEln3aub9ucer+C8slaWcpN5R9auqo2A==}
@@ -5464,25 +5433,6 @@ snapshots:
 
   '@formatjs/icu-skeleton-parser@2.1.13': {}
 
-  '@helderberto/eslint-config@0.1.0(@typescript-eslint/utils@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2)':
-    dependencies:
-      '@eslint-react/eslint-plugin': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2)
-      '@eslint/js': 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))
-      eslint: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
-      eslint-config-prettier: 10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))
-      eslint-import-resolver-typescript: 4.4.5(eslint-plugin-import-x@4.18.1(@typescript-eslint/utils@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0))(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)
-      eslint-plugin-import-x: 4.18.1(@typescript-eslint/utils@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)
-      eslint-plugin-react-hooks: 7.1.1(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)
-      globals: 17.15.0
-      typescript: '@typescript/typescript6@6.0.2'
-      typescript-eslint: 8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2)
-    transitivePeerDependencies:
-      - '@typescript-eslint/utils'
-      - '@typescript/native'
-      - eslint-import-resolver-node
-      - eslint-plugin-import
-      - supports-color
-
   '@helderberto/eslint-config@0.4.0(@typescript-eslint/eslint-plugin@8.74.0(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)(typescript@7.0.2))(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)(typescript@7.0.2))(@typescript-eslint/utils@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)(typescript@7.0.2))(@vitest/coverage-v8@5.1.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(jsdom@29.1.1)(supports-color@7.2.0)(typescript@6.0.3)(typescript@7.0.2)(vite@8.4.2(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)':
     dependencies:
       '@eslint-react/eslint-plugin': 5.30.8(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)(typescript@7.0.2)
@@ -5511,19 +5461,43 @@ snapshots:
       - vite
       - vitest
 
-  '@helderberto/lefthook-config@0.1.0(lefthook@2.2.4)':
+  '@helderberto/eslint-config@0.5.0(@typescript-eslint/eslint-plugin@8.74.0(@typescript-eslint/parser@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(@typescript-eslint/utils@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(@typescript/typescript6@6.0.2)(@vitest/coverage-v8@5.1.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(jsdom@31.0.1)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)':
+    dependencies:
+      '@eslint-react/eslint-plugin': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2)
+      '@eslint/js': 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))
+      '@vitest/eslint-plugin': 1.6.28(@typescript-eslint/eslint-plugin@8.74.0(@typescript-eslint/parser@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(@typescript/typescript6@6.0.2)(@vitest/coverage-v8@5.1.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(jsdom@31.0.1)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)
+      eslint: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      eslint-config-prettier: 10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))
+      eslint-import-resolver-typescript: 4.4.5(eslint-plugin-import-x@4.18.1(@typescript-eslint/utils@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0))(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)
+      eslint-plugin-import-x: 4.18.1(@typescript-eslint/utils@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)
+      eslint-plugin-jsx-a11y-x: 0.2.1(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))
+      eslint-plugin-playwright: 2.12.2(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))
+      eslint-plugin-react-hooks: 7.1.1(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)
+      eslint-plugin-testing-library: 7.16.3(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2)
+      globals: 17.15.0
+      typescript: '@typescript/typescript6@6.0.2'
+      typescript-eslint: 8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2)
+    transitivePeerDependencies:
+      - '@typescript-eslint/eslint-plugin'
+      - '@typescript-eslint/utils'
+      - '@typescript/native'
+      - '@vitest/coverage-v8'
+      - eslint-import-resolver-node
+      - eslint-plugin-import
+      - jsdom
+      - supports-color
+      - vite
+      - vitest
+
+  '@helderberto/lefthook-config@0.1.1(lefthook@2.2.4)':
     dependencies:
       lefthook: 2.2.4
-
-  '@helderberto/prettier-config@0.1.0(prettier@3.10.2)':
-    dependencies:
-      prettier: 3.10.2
 
   '@helderberto/prettier-config@0.1.1(prettier@3.10.2)':
     dependencies:
       prettier: 3.10.2
 
-  '@helderberto/tsconfig@0.1.0(@typescript/typescript6@6.0.2)':
+  '@helderberto/tsconfig@0.2.0(@typescript/typescript6@6.0.2)':
     dependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
@@ -5540,17 +5514,6 @@ snapshots:
       - babel-plugin-react-compiler
       - oxc-transform-react
 
-  '@helderberto/vitest-config@0.1.0(@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2))(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)':
-    dependencies:
-      vitest: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
-    optionalDependencies:
-      '@testing-library/jest-dom': 8.0.0(@testing-library/dom@10.4.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)
-      '@testing-library/react': 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@vitest/coverage-v8': 5.1.2(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)
-      jsdom: 31.0.1
-    transitivePeerDependencies:
-      - vite
-
   '@helderberto/vitest-config@0.2.0(@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(@vitest/coverage-v8@5.1.2)(jsdom@29.1.1)(vite@8.4.2(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2))(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@vitest/coverage-v8@5.1.2)(jsdom@29.1.1)(vite@8.4.2(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)':
     dependencies:
       vitest: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@29.1.1)(vite@8.4.2(@types/node@26.6.11)(jiti@2.7.0))
@@ -5559,6 +5522,17 @@ snapshots:
       '@testing-library/react': 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@vitest/coverage-v8': 5.1.2(jsdom@29.1.1)(vite@8.4.2(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)
       jsdom: 29.1.1
+    transitivePeerDependencies:
+      - vite
+
+  '@helderberto/vitest-config@0.2.0(@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2))(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)':
+    dependencies:
+      vitest: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
+    optionalDependencies:
+      '@testing-library/jest-dom': 8.0.0(@testing-library/dom@10.4.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)
+      '@testing-library/react': 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@vitest/coverage-v8': 5.1.2(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)
+      jsdom: 31.0.1
     transitivePeerDependencies:
       - vite
 
@@ -7190,6 +7164,22 @@ snapshots:
       - jsdom
       - vite
 
+  '@vitest/eslint-plugin@1.6.28(@typescript-eslint/eslint-plugin@8.74.0(@typescript-eslint/parser@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(@typescript/typescript6@6.0.2)(@vitest/coverage-v8@5.1.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(jsdom@31.0.1)(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)':
+    dependencies:
+      '@typescript-eslint/scope-manager': 8.74.0
+      '@typescript-eslint/utils': 8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2)
+      eslint: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+    optionalDependencies:
+      '@typescript-eslint/eslint-plugin': 8.74.0(@typescript-eslint/parser@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2))(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2)
+      typescript: '@typescript/typescript6@6.0.2'
+      vitest: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
+    transitivePeerDependencies:
+      - '@typescript/native'
+      - '@vitest/coverage-v8'
+      - jsdom
+      - supports-color
+      - vite
+
   '@vitest/eslint-plugin@1.6.28(@typescript-eslint/eslint-plugin@8.74.0(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)(typescript@7.0.2))(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)(typescript@7.0.2))(@vitest/coverage-v8@5.1.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(jsdom@29.1.1)(supports-color@7.2.0)(typescript@6.0.3)(typescript@7.0.2)(vite@8.4.2(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)':
     dependencies:
       '@typescript-eslint/scope-manager': 8.74.0
@@ -8228,6 +8218,16 @@ snapshots:
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
+
+  eslint-plugin-testing-library@7.16.3(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2):
+    dependencies:
+      '@typescript-eslint/scope-manager': 8.74.0
+      '@typescript-eslint/utils': 8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@7.0.2)
+      eslint: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+    transitivePeerDependencies:
+      - '@typescript/native'
+      - supports-color
+      - typescript
 
   eslint-plugin-testing-library@7.16.3(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)(typescript@7.0.2):
     dependencies:

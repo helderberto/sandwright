@@ -45,4 +45,23 @@ export default [
     },
   },
   { rules: { 'no-param-reassign': ['error', { props: true }] } },
+  {
+    // Integration tests take `it` from the tempDir fixture in #/test-support, not from Vitest.
+    files: ['**/*.integration.test.ts'],
+    rules: {
+      'vitest/no-standalone-expect': [
+        'error',
+        {
+          additionalTestBlockFunctions: [
+            'it',
+            'it.for',
+            'it.each',
+            'it.skipIf',
+            'it.runIf',
+            'it.concurrent',
+          ],
+        },
+      ],
+    },
+  },
 ];
