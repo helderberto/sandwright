@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-11
+
+### Added
+
+- `sandwright add <path|url>` sets a project up in one step from anywhere: it clones a GitHub URL, runs the guided init (config, labels, watch, service, doctor), then lists the ready issues and names the first task.
+- Add a project from the dashboard, on this machine: paste a folder or GitHub URL, preview what the setup writes, then add it. It ends with the checks still to fix and the first tasks: ready issues the watch starts, open issues to hand to an agent with one tap, or Sort them with triage.
+- The bell opens a notification list with an unread badge: every run that finished or needs you this week, newest first. Tap one to open its run. It shows on a phone too.
+- An open dashboard tells you when a new version is ready, with a Reload button, on desktop and on the phone app. A phone app returning from the background checks right away.
+- Settings → Display → Text size: Small, Default or Large scales every page, for a phone at arm's length or a big monitor.
+- `sandwright update` pulls main in the clone sandwright runs from, installs and rebuilds the dashboard in one step. It refuses a clone with local changes or on another branch.
+
 ## [0.44.0] - 2026-12-11
 
 ### Added
@@ -612,7 +623,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.44.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.45.0...HEAD
+[0.45.0]: https://github.com/helderberto/sandwright/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/helderberto/sandwright/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/helderberto/sandwright/compare/v0.42.0...v0.43.0
 [0.42.0]: https://github.com/helderberto/sandwright/compare/v0.41.0...v0.42.0

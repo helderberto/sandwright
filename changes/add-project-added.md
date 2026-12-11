@@ -1,1 +1,0 @@
-`sandwright add <path|url>` sets a project up in one step from anywhere: it clones a GitHub URL, runs the guided init (config, labels, watch, service, doctor), then lists the ready issues and names the first task.
