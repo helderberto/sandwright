@@ -1,6 +1,6 @@
 # CI and releases
 
-Every pull request is checked, and every push to main can open a release pull request. Both workflows live in `.github/workflows/`.
+Every pull request is checked. A release is cut on demand ([ADR 0022](./adr/0022-releases-on-demand.md)). Both workflows live in `.github/workflows/`.
 
 ## Checks on a pull request
 
@@ -8,7 +8,7 @@ Every pull request is checked, and every push to main can open a release pull re
 
 The `test` job runs every test once, on `ubuntu-latest` with the Node version `.tool-versions` pins, the same as on your machine. The suite doesn't depend on the platform: tests that mention Bubblewrap or Seatbelt only pass the name around, and `pnpm test` skips the escape tests, which start a real sandbox.
 
-The `test-platforms` jobs run the suite again on `ubuntu-latest` with Node `24.14`, the floor in `engines`, and on `macos-15`. They run on every push to main, and on a pull request that changes platform code (`src/sandbox/`, `src/runners/`, `src/host-setup/`, `src/service/`) or the toolchain (`package.json`, `pnpm-lock.yaml`, `.tool-versions`, `.github/`). The account has few macOS runners, and a job that never gets one fails the pull request for nothing.
+The `test-platforms` jobs run the suite again on `ubuntu-latest` with Node `24.14`, the floor in `engines`, and on `macos-15`. They run in the release run's CI, and on a pull request that changes platform code (`src/sandbox/`, `src/runners/`, `src/host-setup/`, `src/service/`) or the toolchain (`package.json`, `pnpm-lock.yaml`, `.tool-versions`, `.github/`). The account has few macOS runners, and a job that never gets one fails the pull request for nothing.
 
 On CI, integration and dashboard DOM tests get two retries, since a shared runner can push a test past its timeout. Unit tests and escape tests never retry: an escape that succeeds even once is real. A test that passes only on retry still shows in the log, so fix it.
 
@@ -20,7 +20,7 @@ One failing job doesn't cancel the others, so you see every platform that breaks
 
 ## Escape tests
 
-The `escape` job runs `pnpm test:escape` on `ubuntu-latest` and `macos-15`. That project holds every test that starts a real sandbox: the escape tests, and the `*.sandbox.integration.test.ts` files that run a command or a whole run in sandwright's own sandbox, on Linux and macOS. It runs when a pull request changes `src/sandbox/` or `src/runners/`, and on every push to main, so the check before a merge is the check before a release. The `changes` job sets a `sandbox` output for that, and `ci` counts a skipped `escape` job as a pass. The Linux job installs Bubblewrap with `apt-get install -y bubblewrap`; macOS has Seatbelt built in. The VM mode's tests skip themselves when `limactl` or the VM isn't there, which is always the case on CI: the macOS runners have no Lima, so CI never runs them, and neither `pnpm test:escape:vm`. Run both on a Mac with the VM before you change `src/sandbox/`. See [Sandbox escape tests](./sandbox-and-safety.md#sandbox-escape-tests).
+The `escape` job runs `pnpm test:escape` on `ubuntu-latest` and `macos-15`. That project holds every test that starts a real sandbox: the escape tests, and the `*.sandbox.integration.test.ts` files that run a command or a whole run in sandwright's own sandbox, on Linux and macOS. It runs when a pull request changes `src/sandbox/` or `src/runners/`, and in the release run's CI, the check before a release. The `changes` job sets a `sandbox` output for that, and `ci` counts a skipped `escape` job as a pass. The Linux job installs Bubblewrap with `apt-get install -y bubblewrap`; macOS has Seatbelt built in. The VM mode's tests skip themselves when `limactl` or the VM isn't there, which is always the case on CI: the macOS runners have no Lima, so CI never runs them, and neither `pnpm test:escape:vm`. Run both on a Mac with the VM before you change `src/sandbox/`. See [Sandbox escape tests](./sandbox-and-safety.md#sandbox-escape-tests).
 
 ## Runner pinning and retry
 
@@ -28,7 +28,9 @@ Every macOS job runs on `macos-15`, not `macos-latest`. The label moves to a new
 
 A job can still fail with "The job was not acquired by Runner of type hosted even after multiple attempts": no runner came. `ci-retry.yml` runs when `CI` or `Release` completes with a failure, since a release runs CI as part of its job. It lists the run's failed or cancelled jobs, reads each one's annotations, and runs `gh run rerun --failed` when one carries that message and the run is on its first attempt. A second failure stays failed, and a test failure never retries. The decision lives in `scripts/ci/should-retry.ts`, with a unit test. The workflow runs only from the default branch, so a change to it takes effect after the merge.
 
-## Releases on a push to main
+## Releases on demand
+
+Run `gh workflow run release.yml` to cut a release. A push to main runs no release job, except to publish a release commit merged by hand.
 
 Each change adds its changelog entry as a fragment: a file of its own, `changes/<issue or branch>-<section>.md`, such as `changes/41-fixed.md`, holding the entry's text. Runs of one batch each add their own file, so merging one doesn't conflict with the rest, as edits to `CHANGELOG.md` would.
 
@@ -38,7 +40,10 @@ Each change adds its changelog entry as a fragment: a file of its own, `changes/
 
 ```mermaid
 flowchart TD
-    push[push to main] --> ci[checks]
+    run["gh workflow run release.yml"] --> ci[checks]
+    push[push to main] --> release{"head is chore(release): vX.Y.Z?"}
+    release -- no --> nothing[nothing runs]
+    release -- yes --> gh
     ci --> head{"head is chore(release): vX.Y.Z?"}
     head -- yes --> gh["GitHub Release vX.Y.Z, tag on that commit"]
     head -- no --> cut["release:cut on a branch"]
@@ -51,9 +56,9 @@ flowchart TD
     merge --> gh
 ```
 
-A push whose head is not a release commit runs `pnpm release:cut` on a branch `release/vX.Y.Z`, commits `chore(release): vX.Y.Z`, force-pushes it and opens a pull request titled like the commit, with the notes as body. A release pull request already open is reused: the run recuts it from the latest main and force-pushes, and one for another version is closed and its branch deleted. Then it dispatches `ci.yml` on the branch.
+A run on a main whose head is not a release commit runs `pnpm release:cut` on a branch `release/vX.Y.Z`, commits `chore(release): vX.Y.Z`, force-pushes it and opens a pull request titled like the commit, with the notes as body. A release pull request already open is reused: the run recuts it from the latest main and force-pushes, and one for another version is closed and its branch deleted. Then it dispatches `ci.yml` on the branch.
 
-Events from the workflow's token start no workflow, except `workflow_dispatch` and `repository_dispatch`, so the pull request alone gets no CI. That is why `ci.yml` has a `workflow_dispatch` trigger. The dispatched run reports the `ci` check on the branch head, which satisfies the required check. The same job finds that run by its head commit (`pnpm release:find-run`), watches it, and squash-merges the pull request with `--match-head-commit`, so a branch that moved is not merged. If CI fails, the job fails and the pull request stays open; the next push to main recuts it.
+Events from the workflow's token start no workflow, except `workflow_dispatch` and `repository_dispatch`, so the pull request alone gets no CI. That is why `ci.yml` has a `workflow_dispatch` trigger. The dispatched run reports the `ci` check on the branch head, which satisfies the required check. The same job finds that run by its head commit (`pnpm release:find-run`), watches it, and squash-merges the pull request with `--match-head-commit`, so a branch that moved is not merged. If CI fails, the job fails and the pull request stays open; the next run recuts it.
 
 A merge made with the workflow's token starts no `release.yml` run, so the same job publishes: it creates the GitHub Release, which makes the tag `vX.Y.Z` on the merge commit, with the notes `release:cut` wrote. The job has a 45-minute timeout for CI.
 
