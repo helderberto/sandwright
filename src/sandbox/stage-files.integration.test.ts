@@ -50,6 +50,17 @@ describe('stageFiles', () => {
     expect(await readFile(fresh, 'utf8')).toBe('ddd\n');
   });
 
+  it("copies back when git removed the file's folder meanwhile", async ({ tempDir }) => {
+    const { heads, mine, root } = await setup(tempDir);
+    const { binds, finish } = await stageFiles({ files: [mine], root });
+    await writeFile(join(binds[0]?.dir ?? '', 'mine'), 'eee\n');
+
+    await rm(heads, { recursive: true });
+    await finish();
+
+    expect(await readFile(mine, 'utf8')).toBe('eee\n');
+  });
+
   it('refuses to copy back an own file that became a symlink', async ({ tempDir }) => {
     const { mine, root } = await setup(tempDir);
     const secret = join(tempDir, 'secret');

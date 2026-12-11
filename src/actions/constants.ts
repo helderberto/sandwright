@@ -55,3 +55,11 @@ export const RESUME_ENV = 'SANDWRIGHT_RESUME';
 
 // The longest note sandwright continue takes, in characters: guidance, not a second brief.
 export const NOTE_CAP = 2000;
+
+// How long retry and continue wait to learn whether the run they spawned queued, and how often they look.
+export const START_WAIT_MS = 20_000;
+export const START_POLL_MS = 250;
+
+// What of a dead start's log goes into the reason: this many lines, at most this many characters.
+export const START_LOG_LINES = 3;
+export const START_LOG_MAX_CHARS = 300;

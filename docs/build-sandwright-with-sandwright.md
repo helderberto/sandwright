@@ -13,7 +13,7 @@ sandwright service install
 sandwright labels
 ```
 
-The repo's `.sandwright/config.json` is already there. It sets the checks `pnpm lint`, `pnpm typecheck` and `pnpm test`, copies `node_modules` into each worktree, since Seatbelt hides pnpm's store, and runs two at a time. `sandwright doctor` lists anything left.
+The repo's `.sandwright/config.json` is already there. It sets the checks `pnpm lint`, `pnpm typecheck` and `pnpm test`, installs dependencies with `pnpm install` in setup, and runs two at a time. It asks for [VM mode](./sandbox-vm.md): the dashboard and proxy tests start servers on loopback, which Seatbelt refuses. `sandwright doctor` lists anything left.
 
 ## Queue work
 

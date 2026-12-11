@@ -123,6 +123,12 @@ describe('waitText', () => {
     ).toBe('waits for area:dashboard (PR #1010)');
   });
 
+  it('says a run waits for the preflight', () => {
+    expect(waitText(makeRun({ status: 'queued', waitingFor: { reason: 'preflight' } }))).toBe(
+      'checking the base branch first',
+    );
+  });
+
   it('says nothing for a run that waits for nothing, or has started', () => {
     expect(waitText(makeRun({ status: 'queued', waitingFor: null }))).toBeNull();
     expect(

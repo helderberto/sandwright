@@ -1,8 +1,10 @@
 import { DECISION_NOTES, isDisagreement } from '#/shared';
 
-import { Button } from '@/components/ui/button';
+import { actionKey } from '@/lib/activity';
 import { TAP } from '@/lib/phone';
 import type { RunRecord } from '@/lib/types';
+
+import { ActionButton } from './action-button';
 
 const OPTIONS = [
   { label: "Keep the author's approach", note: DECISION_NOTES.keepAuthor },
@@ -23,16 +25,18 @@ export const DecisionButtons = ({ run, onChoose }: DecisionButtonsProps) =>
   onChoose !== null && asksForDecision(run) ? (
     <div className="flex flex-col gap-2">
       {OPTIONS.map(({ label, note }) => (
-        <Button
+        <ActionButton
           key={note}
           variant="outline"
           className={TAP}
+          pendingLabel="Continuing…"
+          busyKeys={[actionKey({ action: 'continue', id: run.id })]}
           onClick={() => {
             onChoose(note);
           }}
         >
           {label}
-        </Button>
+        </ActionButton>
       ))}
     </div>
   ) : null;

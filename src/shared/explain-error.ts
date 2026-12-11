@@ -40,6 +40,16 @@ const pullNumber = (prUrl: string | null | undefined) =>
 
 const CAUSES: readonly Cause[] = [
   {
+    pattern: /^(`[^`]+` fails on the base branch \S+), so the run didn't start/,
+    explain: (match) => ({
+      title: match[1] ?? 'A check fails on the base branch',
+      explanation:
+        'The checks fail before any agent pass, so the failure is in the project or the sandbox. The branch keeps its work.',
+      action: 'Fix the check on the base branch, then continue',
+      step: 'continue',
+    }),
+  },
+  {
     pattern: /idle for (\d+) seconds/i,
     explain: (match) => ({
       title: `The agent went quiet for ${Math.round(Number(match[1]) / 60)} minutes`,

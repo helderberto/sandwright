@@ -41,7 +41,11 @@ describe('passesPreflight', () => {
       log,
     });
 
-    expect(passed).toBe(false);
+    expect(passed).toEqual({
+      passed: false,
+      failure: failing,
+      logPath: expect.stringMatching(/preflight-corpore-20261208-0050-[0-9a-f]{6}\.log$/),
+    });
     const output = log.mock.calls.map(([line]) => String(line)).join('\n');
     expect(output).toContain('`npm test` failed on the base branch, so no run started');
     expect(output).toContain('ps: Operation not permitted');
@@ -65,7 +69,7 @@ describe('passesPreflight', () => {
 
     await expect(
       passesPreflight({ batch: { jobs: [], stamp, skip: false }, check, log: vi.fn() }),
-    ).resolves.toBe(true);
+    ).resolves.toEqual({ passed: true });
     expect(check).not.toHaveBeenCalled();
   });
 
@@ -76,7 +80,7 @@ describe('passesPreflight', () => {
         check: async () => null,
         log: vi.fn(),
       }),
-    ).resolves.toBe(true);
+    ).resolves.toEqual({ passed: true });
   });
 
   it('starts the runs without checking with --skip-preflight', async () => {
@@ -84,7 +88,7 @@ describe('passesPreflight', () => {
 
     await expect(
       passesPreflight({ batch: { jobs: [job], stamp, skip: true }, check, log: vi.fn() }),
-    ).resolves.toBe(true);
+    ).resolves.toEqual({ passed: true });
     expect(check).not.toHaveBeenCalled();
   });
 });

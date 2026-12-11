@@ -22,6 +22,7 @@ describe('checkMain', () => {
     })(job);
 
     expect(failure).toEqual({ command: 'npm test', output: 'FAIL' });
+    expect(preflight.mock.calls[0]?.[0].env).toMatchObject({ SANDWRIGHT_SLOT: '0' });
     const scratch = preflight.mock.calls[0]?.[0].branch;
     expect(scratch).not.toBe(job.branch);
     expect(git).toHaveBeenCalledWith([

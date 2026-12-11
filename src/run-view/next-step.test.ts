@@ -15,6 +15,20 @@ describe('nextStep', () => {
     });
   });
 
+  it('continues a failed run whose cause says the branch keeps its work', () => {
+    const run = makeRun({
+      id: 'r1',
+      status: 'failed',
+      allowedActions: UNFINISHED,
+      error: "`pnpm test` fails on the base branch main, so the run didn't start.",
+    });
+
+    expect(nextStep(run)).toEqual({
+      hint: 'Fix the check on the base branch, then continue',
+      commands: [`sandwright continue ${short}`, `sandwright discard ${short}`],
+    });
+  });
+
   it('continues a run whose checks failed or that ran out of passes', () => {
     expect(
       nextStep(makeRun({ id: 'r1', status: 'incomplete', allowedActions: UNFINISHED })),

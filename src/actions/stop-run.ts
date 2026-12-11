@@ -1,6 +1,7 @@
 import { RUN_STATUS } from '#/shared';
 import { LIVE_STATUSES } from './constants.ts';
 import { loadRun } from './load-run.ts';
+import { runLabel } from './run-label.ts';
 import type { ActionDeps, ActionResult } from './types.ts';
 
 // Stops one job of a batch through a control request; the batch's other jobs go on.
@@ -26,11 +27,11 @@ export const stopRun = async (
   if (record.status === RUN_STATUS.queued) {
     return {
       ok: true,
-      message: `Asked ${runId} to stop. It hasn't started, so it's skipped when its turn comes.`,
+      message: `Stopping ${runLabel(record)} — it hasn't started, so it never will.`,
     };
   }
   return {
     ok: true,
-    message: `Asked ${runId} to stop. It ends as stopped within a few seconds, and keeps its branch ${record.branch}.`,
+    message: `Stopping ${runLabel(record)} — it ends as stopped within a few seconds, and keeps its branch.`,
   };
 };

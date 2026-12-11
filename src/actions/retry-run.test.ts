@@ -1,6 +1,7 @@
 import type { RunRecord } from '#/shared';
 import { fakeExec, runRecord } from '#/test-support';
 import { retryRun } from './retry-run.ts';
+import type { StartOutcome } from './types.ts';
 
 // The branch and id a retry at 11:02 gets.
 const nextBranch = 'sandwright/fix-login-20261205-1102';
@@ -23,6 +24,8 @@ const deps = (
   spawnRun: vi.fn(async () => 5150),
   lockStart: vi.fn(async (): Promise<string | null> => lock),
   unlockStart: vi.fn(async () => {}),
+  recordStartPid: vi.fn(async () => {}),
+  awaitStart: vi.fn(async (): Promise<StartOutcome> => ({ kind: 'queued' })),
   fileExists: () => true,
   now: () => new Date('2026-12-05T11:02:03.000Z'),
 });
@@ -61,7 +64,7 @@ describe('retryRun', () => {
       ok: true,
       pid: 5150,
       logPath,
-      message: `Retrying ${runRecord().id} on a fresh branch: sandwright run started as pid 5150. Its output: ${logPath}`,
+      message: 'Retrying fix-login — run queued.',
     });
   });
 

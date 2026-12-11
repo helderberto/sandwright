@@ -4,6 +4,8 @@ import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
+import { ActionButton } from './action-button';
+
 const REASON_MAX_LENGTH = 500;
 
 interface ResolveFormProps {
@@ -53,9 +55,9 @@ export const ResolveForm = ({ label, confirm = null, onResolve }: ResolveFormPro
         {asking ? (
           <div role="group" aria-label={confirm ?? label} className="flex items-center gap-2">
             <span className="text-sm">{confirm}</span>
-            <Button type="submit" size="sm" disabled={pending}>
+            <ActionButton type="submit" size="sm" pending={pending} pendingLabel="Resolving…">
               Confirm
-            </Button>
+            </ActionButton>
             <Button
               type="button"
               variant="ghost"
@@ -68,10 +70,16 @@ export const ResolveForm = ({ label, confirm = null, onResolve }: ResolveFormPro
             </Button>
           </div>
         ) : (
-          <Button type="submit" variant="outline" size="sm" disabled={pending}>
-            <CheckIcon aria-hidden="true" />
+          <ActionButton
+            type="submit"
+            variant="outline"
+            size="sm"
+            icon={<CheckIcon aria-hidden="true" />}
+            pending={pending}
+            pendingLabel="Resolving…"
+          >
             {label}
-          </Button>
+          </ActionButton>
         )}
       </div>
     </form>

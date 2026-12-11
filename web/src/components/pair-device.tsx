@@ -1,6 +1,5 @@
 import { useId, useState, type FormEvent } from 'react';
 
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   defaultDeviceName,
@@ -10,6 +9,7 @@ import {
   type PairResult,
 } from '@/lib/devices';
 
+import { ActionButton } from './action-button';
 import { Icon } from './icon';
 
 const PROBLEMS: Readonly<Record<Exclude<PairResult, 'paired'>, string>> = {
@@ -81,9 +81,9 @@ export const PairDevice = ({ onPaired }: PairDeviceProps) => {
             {problem}
           </p>
         )}
-        <Button type="submit" className="w-fit" disabled={busy}>
+        <ActionButton type="submit" className="w-fit" pending={busy} pendingLabel="Pairing…">
           Pair
-        </Button>
+        </ActionButton>
       </form>
     </main>
   );

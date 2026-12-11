@@ -15,7 +15,8 @@ describe('stopRun', () => {
     expect(fakes.requestStop).toHaveBeenCalledWith(runRecord().id);
     expect(result).toEqual({
       ok: true,
-      message: `Asked ${runRecord().id} to stop. It ends as stopped within a few seconds, and keeps its branch sandwright/fix-login-20261205-0930.`,
+      message:
+        'Stopping fix-login — it ends as stopped within a few seconds, and keeps its branch.',
     });
   });
 
@@ -34,7 +35,10 @@ describe('stopRun', () => {
     const result = await stopRun({ runId: runRecord().id }, fakes);
 
     expect(fakes.requestStop).toHaveBeenCalled();
-    expect(result).toMatchObject({ ok: true, message: expect.stringContaining('skipped') });
+    expect(result).toMatchObject({
+      ok: true,
+      message: "Stopping fix-login — it hasn't started, so it never will.",
+    });
   });
 
   it('refuses a run whose process is gone', async () => {

@@ -19,6 +19,7 @@ import {
   setupNetworkOf,
 } from './network-of.ts';
 import { baseSpec } from './run-spec.ts';
+import { setupError } from './setup-error.ts';
 import { stageHome } from './stage-home.ts';
 import { closeWorktree, discardWorktree, openWorktree, type Worktree } from './worktree.ts';
 
@@ -31,8 +32,6 @@ const repoFilesOf = (job: Job) =>
     : [];
 
 const SHELL = ['sh', '-c'] as const;
-
-const ERROR_TAIL_CHARS = 4_000;
 
 // The name and email a host's git would sign commits with, so the sandbox's git can too.
 const identityOf = async (repo: string) => {
@@ -72,8 +71,8 @@ const runSetup = async ({
     redact(`${result.stdout}${result.stderr}\nsandwright: exit ${result.exitCode}: setup\n`),
   );
   if (result.exitCode !== 0) {
-    const printed = `${result.stdout}\n${result.stderr}`.slice(-ERROR_TAIL_CHARS).trim();
-    throw new Error(redact(`Setup failed (exit ${result.exitCode}): ${printed}`));
+    const output = `${result.stdout}\n${result.stderr}`;
+    throw new Error(redact(setupError({ exitCode: result.exitCode, output })));
   }
 };
 

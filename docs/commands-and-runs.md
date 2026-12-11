@@ -99,12 +99,17 @@ Before a batch starts its runs, sandwright runs the project's checks once on the
 
 ```mermaid
 flowchart LR
-  plan[Plan the batch] --> pre[Run the checks on the base branch]
+  plan[Plan the batch] --> queue[Save the runs as queued]
+  queue --> pre[Run the checks on the base branch]
   pre -->|all pass| runs[Start the runs]
-  pre -->|one fails| stop[Print the check and its output, start no run]
+  pre -->|one fails| stop[End the runs as failed, with the check]
 ```
 
-When a check fails, the batch starts no run and exits non-zero. It prints the check, the end of its output, and that the failure is in the project or the sandbox, not in a task. Fix it on the base branch, or pass `--skip-preflight` to start anyway.
+The runs are saved first, so they show on the dashboard at once as queued, "checking the base branch first", and a second tap on Continue sees them. A stop request during the preflight ends the run as stopped once the preflight is over.
+
+When a check fails, the batch starts no run and exits non-zero. Each run ends as failed, with the check and where its log is. The terminal output has the end of the check's output, and that the failure is in the project or the sandbox, not in a task. Fix it on the base branch, or pass `--skip-preflight` to start anyway.
+
+The preflight runs in a check slot, so it counts against `maxChecks`, and its sandbox gets the slot's `SANDWRIGHT_SLOT`, `SANDWRIGHT_PORT_BASE` and `SANDWRIGHT_RUN_ID` like a run's. It is shared per repo, base commit and checks: a batch whose base commit already passed reuses that result, and one that starts while another preflight is running waits for it. A failure is reused for ten minutes, then checked again.
 
 The preflight counts toward `--budget`. Its log is saved like a run's, as `preflight-<repo>-<batch-id>-<random>.log`, so two repos started in the same minute keep their own in `~/.local/state/sandwright/logs/`. A `--watch` batch skips it.
 
@@ -150,7 +155,7 @@ flowchart LR
 
 ### Resume at login
 
-`sandwright service install` adds a login service: a launchd agent on macOS, in `~/Library/LaunchAgents/dev.sandwright.agent.plist`, or a systemd user unit on Linux, in `~/.config/systemd/user/sandwright.service`. At each login it runs `sandwright resume --yes`, then starts the dashboard. When the machine config lists [`projects`](./configuration.md), it also starts `sandwright watch` beside it, and stops it with the dashboard. A project that a resumed batch already watches stays with that batch; `sandwright watch` checks it every minute and takes it back once that batch's watch is gone, so no listed project goes unwatched. Install again after you first add projects. It keeps the `PATH` you installed it with, and writes its output to `~/.local/state/sandwright/logs/service.log`. `sandwright service uninstall` removes it, and `sandwright doctor` shows whether it's installed.
+`sandwright service install` adds a login service: a launchd agent on macOS, in `~/Library/LaunchAgents/dev.sandwright.agent.plist`, or a systemd user unit on Linux, in `~/.config/systemd/user/sandwright.service`. At each login it runs `sandwright resume --yes`, then starts the dashboard. When the machine config lists [`projects`](./configuration.md), it also starts `sandwright watch` beside it, and stops it with the dashboard. A project that a resumed batch already watches stays with that batch; `sandwright watch` checks it every minute and takes it back once that batch's watch is gone, so no listed project goes unwatched. Install again after you first add projects, and after an update that changes the service. The watch starts in its own subshell, so launchd or systemd reaps it when it exits, and its runs never read as live after it's gone. It keeps the `PATH` you installed it with, and writes its output to `~/.local/state/sandwright/logs/service.log`. `sandwright service uninstall` removes it, and `sandwright doctor` shows whether it's installed.
 
 To restart the service, such as after updating sandwright so the watch runs the new code:
 
@@ -253,7 +258,7 @@ sandwright resolve --failed-before 2h --reason "fixed in 0.10.1"  # failures fro
 
 - `stop` works from any terminal. The batch's other runs go on, and a run still queued is skipped.
 - `stop --batch` asks each live run of the batch to stop, the same way. Each ends as stopped within a few seconds, and the batch still publishes what finished and prints its summary.
-- `retry` and `continue` start a new `sandwright run` in the background, with the run's repo, model and sandbox, and print where its output goes. `continue` takes `--iterations <n>`, and refuses a run that's done: use `retry` for that. It starts a new run, so it runs the [preflight](#preflight) first. Continuing several runs at once repeats the full checks several times at once, which overloads the machine: continue them one at a time. Continuing a blocked run tells its agent what it said it needed, so give it that first. `sandwright runs <id>` shows the reason as `Blocked`.
+- `retry` and `continue` start a new `sandwright run` in the background, with the run's repo, model and sandbox, and wait up to 20 seconds to learn how it started. It says `run queued` once the run shows under Running. If the run dies first, it says why and where its log is. If it's still preparing, it says so and where its log is. `continue` takes `--iterations <n>`, and refuses a run that's done: use `retry` for that. It starts a new run, so it runs the [preflight](#preflight) first. Runs continued together on the same base commit share one preflight. Continuing a blocked run tells its agent what it said it needed, so give it that first. `sandwright runs <id>` shows the reason as `Blocked`.
 - `continue --note "<text>"` gives the next pass your guidance, such as what you learned from its log. The note goes after the task in that pass's prompt, in a section from the person running sandwright, and only that pass gets it: an agent can't receive anything mid-pass. It's refused when empty or over 2000 characters. The run's record keeps it with the time you gave it, so the first pass that started after that time is the one that got it.
 - `discard` deletes the run's local branch, even unmerged, and its record, but only with `--yes`. Without it, it lists the commits you'd lose.
 - `revert` opens a pull request that reverts the squash commit of a run's merged pull request, from a throwaway worktree. It refuses a run without a merged pull request.

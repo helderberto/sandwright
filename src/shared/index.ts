@@ -102,7 +102,15 @@ export type {
   RunNote,
 } from './handoff-types.ts';
 export type { ContextLimit, PassEnd, PassEndReason, RunPass } from './pass-types.ts';
-export type { AreaHolder, AreaWait, HeldArea, LimitWait, PullWait, RunWait } from './wait-types.ts';
+export type {
+  AreaHolder,
+  AreaWait,
+  HeldArea,
+  LimitWait,
+  PreflightWait,
+  PullWait,
+  RunWait,
+} from './wait-types.ts';
 export type { BudgetSource, CauseStep, ErrorCause, RunBudget } from './cause-types.ts';
 export type {
   PostedReview,

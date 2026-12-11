@@ -10,6 +10,7 @@ import { PhoneTabBar } from '@/components/phone-tab-bar';
 import { PhoneTriage } from '@/components/phone-triage';
 import { ProjectSwitcher } from '@/components/project-switcher';
 import { RunSheet } from '@/components/run-sheet';
+import { PendingContext } from '@/components/pending-context';
 import { Toasts } from '@/components/toasts';
 import { Button } from '@/components/ui/button';
 import { useDrag } from '@/hooks/use-drag';
@@ -44,7 +45,7 @@ interface PhonePageProps {
 
 // The dashboard for one thumb: Needs you first, a tab bar at the bottom, pull to refresh.
 export const PhonePage = ({ runs, connection, onRefresh = reload }: PhonePageProps) => {
-  const { toaster, onResolve, onAct, quick } = usePageWriters(runs);
+  const { toaster, pending, onResolve, onAct, quick } = usePageWriters(runs);
   const { followUps } = useFollowUps();
   const held = useHeldActs({ quick, show: toaster.show });
   const [tab, setTab] = useState<PhoneTab>('attention');
@@ -86,96 +87,98 @@ export const PhonePage = ({ runs, connection, onRefresh = reload }: PhonePagePro
     all: lists.all.length,
   };
   return (
-    <div className="flex min-h-dvh flex-col" {...pull.handlers}>
-      <PhoneHeader
-        connection={connection}
-        pulling={isPull({ delta: pull.delta, atTop: true })}
-        title={
-          <ProjectSwitcher
-            projects={projects}
-            value={repo}
-            onPick={pickProject}
-            token={readCsrfToken()}
-          />
-        }
-      />
-      <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-24">
-        <div className="flex gap-2 empty:hidden">
-          {tab === 'all' ? (
-            <FilterPicker
-              label="Status"
-              all="Any status"
-              options={filters.statuses}
-              value={status}
-              onPick={setStatus}
+    <PendingContext value={pending}>
+      <div className="flex min-h-dvh flex-col" {...pull.handlers}>
+        <PhoneHeader
+          connection={connection}
+          pulling={isPull({ delta: pull.delta, atTop: true })}
+          title={
+            <ProjectSwitcher
+              projects={projects}
+              value={repo}
+              onPick={pickProject}
+              token={readCsrfToken()}
             />
-          ) : null}
-        </div>
-        {tab === 'attention' ? (
-          <>
-            <FollowUps followUps={followUps} onFail={null} />
-            {review === null ? (
-              <PhoneInbox
-                runs={lists.attention}
-                canAct={quick !== null}
-                onPick={(start) => {
-                  setReview({ start });
-                }}
-                onReview={() => {
-                  setReview({ start: null });
-                }}
-                onStepAll={(action, ids) => {
-                  ids.forEach((id) => {
-                    held.hold({ action, id }, `${QUICK_LABELS[action]} ${ids.length} runs.`);
-                  });
-                }}
+          }
+        />
+        <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-24">
+          <div className="flex gap-2 empty:hidden">
+            {tab === 'all' ? (
+              <FilterPicker
+                label="Status"
+                all="Any status"
+                options={filters.statuses}
+                value={status}
+                onPick={setStatus}
               />
-            ) : (
-              <>
-                <Button
-                  variant="ghost"
-                  className={cn(TAP, 'self-start')}
-                  onClick={() => {
-                    setReview(null);
-                  }}
-                >
-                  <ChevronLeftIcon aria-hidden="true" />
-                  Back to the list
-                </Button>
-                <PhoneTriage
+            ) : null}
+          </div>
+          {tab === 'attention' ? (
+            <>
+              <FollowUps followUps={followUps} onFail={null} />
+              {review === null ? (
+                <PhoneInbox
                   runs={lists.attention}
                   canAct={quick !== null}
-                  onStep={held.hold}
-                  onOpen={setOpenId}
-                  start={review.start}
+                  onPick={(start) => {
+                    setReview({ start });
+                  }}
+                  onReview={() => {
+                    setReview({ start: null });
+                  }}
+                  onStepAll={(action, ids) => {
+                    ids.forEach((id) => {
+                      held.hold({ action, id }, `${QUICK_LABELS[action]} ${ids.length} runs.`);
+                    });
+                  }}
                 />
-              </>
-            )}
-          </>
-        ) : (
-          <PhoneRunList
-            runs={lists[tab]}
-            empty={tab === 'running' ? 'Nothing is running.' : 'No runs yet.'}
-            onOpen={setOpenId}
-          />
-        )}
-      </main>
-      <PhoneTabBar tab={tab} counts={counts} onTab={setTab} />
-      <RunSheet
-        run={runs.find((run) => run.id === openId) ?? null}
-        runs={runs}
-        open={openId !== null}
-        now={now}
-        follow={follow}
-        onFollowChange={setFollow}
-        onClose={() => {
-          setOpenId(null);
-        }}
-        onResolve={onResolve}
-        onAct={onAct}
-        onOpen={setOpenId}
-      />
-      <Toasts toasts={toaster.toasts} onDismiss={toaster.dismiss} phone />
-    </div>
+              ) : (
+                <>
+                  <Button
+                    variant="ghost"
+                    className={cn(TAP, 'self-start')}
+                    onClick={() => {
+                      setReview(null);
+                    }}
+                  >
+                    <ChevronLeftIcon aria-hidden="true" />
+                    Back to the list
+                  </Button>
+                  <PhoneTriage
+                    runs={lists.attention}
+                    canAct={quick !== null}
+                    onStep={held.hold}
+                    onOpen={setOpenId}
+                    start={review.start}
+                  />
+                </>
+              )}
+            </>
+          ) : (
+            <PhoneRunList
+              runs={lists[tab]}
+              empty={tab === 'running' ? 'Nothing is running.' : 'No runs yet.'}
+              onOpen={setOpenId}
+            />
+          )}
+        </main>
+        <PhoneTabBar tab={tab} counts={counts} onTab={setTab} />
+        <RunSheet
+          run={runs.find((run) => run.id === openId) ?? null}
+          runs={runs}
+          open={openId !== null}
+          now={now}
+          follow={follow}
+          onFollowChange={setFollow}
+          onClose={() => {
+            setOpenId(null);
+          }}
+          onResolve={onResolve}
+          onAct={onAct}
+          onOpen={setOpenId}
+        />
+        <Toasts toasts={toaster.toasts} onDismiss={toaster.dismiss} phone />
+      </div>
+    </PendingContext>
   );
 };

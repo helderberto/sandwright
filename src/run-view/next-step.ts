@@ -1,4 +1,4 @@
-import { isHeld, shortRunId } from '#/shared';
+import { explainError, isHeld, shortRunId } from '#/shared';
 
 import { attentionLabel } from './attention-label.ts';
 import type { RunAction, RunRecord, RunStatus } from './types.ts';
@@ -18,6 +18,15 @@ const PLANS: Partial<Record<RunStatus, { readonly hint: string; readonly action:
   blocked: { hint: 'blocked: give it what it asks for, then continue', action: 'continue' },
   stopped: { hint: 'stopped: continue where it left off', action: 'continue' },
   interrupted: { hint: 'interrupted: continue where it left off', action: 'continue' },
+};
+
+// A failure whose cause keeps the branch's work continues it, rather than starting over.
+const planOf = (run: RunRecord) => {
+  const cause =
+    run.status === 'failed' && run.error !== null ? explainError({ error: run.error }) : null;
+  return cause?.step === 'continue'
+    ? { hint: cause.action, action: 'continue' as const }
+    : PLANS[run.status];
 };
 
 const discardCommand = (run: RunRecord): readonly string[] =>
@@ -42,7 +51,7 @@ export const nextStep = (run: RunRecord): NextStep | null => {
   if (conflict !== null) {
     return conflict;
   }
-  const plan = PLANS[run.status];
+  const plan = planOf(run);
   if (plan === undefined) {
     return null;
   }

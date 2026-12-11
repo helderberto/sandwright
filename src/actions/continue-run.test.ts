@@ -41,7 +41,7 @@ describe('continueRun', () => {
       ok: true,
       pid: 5150,
       logPath,
-      message: `Continuing ${id} on ${branch} with up to 10 more iterations: sandwright run started as pid 5150. Its output: ${logPath}`,
+      message: 'Continuing fix-login — run queued.',
     });
   });
 
@@ -66,10 +66,7 @@ describe('continueRun', () => {
 
     const result = await continueRun({ runId: id }, fakes);
 
-    expect(result).toMatchObject({
-      ok: true,
-      message: expect.stringContaining(`It picks up the worktree left at ${leftoverPath}`),
-    });
+    expect(result).toMatchObject({ ok: true });
   });
 
   it.each(['queued', 'running'] as const)('refuses a %s run', async (status) => {
@@ -117,7 +114,7 @@ describe('continueRun', () => {
 
     expect(await continueRun({ runId: id }, fakes)).toEqual({
       ok: false,
-      reason: `${id} is already starting. Look for it in sandwright runs in a moment.`,
+      reason: "fix-login is already starting — it shows under Running once it's queued.",
     });
     expect(fakes.spawnRun).not.toHaveBeenCalled();
   });

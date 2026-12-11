@@ -10,6 +10,7 @@ const setup = () => {
     act: vi.fn(async () => undefined),
     hidden: new Set(),
     failures: new Map(),
+    stalled: new Set(),
   };
   const show = vi.fn<(toasts: readonly ToastInput[]) => void>();
   const hook = renderHook(() => useHeldActs({ quick, show }));
@@ -38,6 +39,19 @@ describe('useHeldActs', () => {
     });
     expect(quick.act).toHaveBeenCalledWith(request);
     expect(result.current.held).toStrictEqual(new Set());
+  });
+
+  it('lets its Undo toast go once the action is sent, when Undo no longer can', () => {
+    const { result, show } = setup();
+
+    act(() => {
+      result.current.hold(request, 'Retrying a.');
+    });
+
+    expect(show).toHaveBeenCalledWith([expect.objectContaining({ lasts: HOLD_MS })]);
+    act(() => {
+      vi.advanceTimersByTime(HOLD_MS);
+    });
   });
 
   it("sends nothing once the toast's Undo is pressed", () => {

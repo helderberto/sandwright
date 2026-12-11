@@ -4,6 +4,7 @@ import type { RunAction } from '@/lib/types';
 import { makeRun } from '#/test-support';
 import { render, screen, within } from '@/test-support/testing-library';
 
+import { PendingContext } from './pending-context';
 import { RunQuickActions } from './run-quick-actions';
 
 const ALL: readonly RunAction[] = ['continue', 'retry', 'discard', 'resolve'];
@@ -15,6 +16,7 @@ const quick = (overrides: Partial<QuickActs> = {}): QuickActs => ({
   act: vi.fn().mockResolvedValue(undefined),
   hidden: new Set(),
   failures: new Map(),
+  stalled: new Set(),
   ...overrides,
 });
 
@@ -53,6 +55,26 @@ describe('RunQuickActions', () => {
       render(<RunQuickActions run={failed('boom')} quick={quick({ failures })} />);
 
       expect(screen.getByText('a is gone.')).toBeInTheDocument();
+    });
+  });
+
+  describe('Pending', () => {
+    it('shows its button busy and disabled while the action is in flight', () => {
+      render(
+        <PendingContext value={new Set(['continue:a'])}>
+          <RunQuickActions run={failed('Budget exceeded')} quick={quick()} />
+        </PendingContext>,
+      );
+
+      const button = screen.getByRole('button', { name: 'Continuing…' });
+      expect(button).toBeDisabled();
+      expect(button).toHaveAttribute('aria-busy', 'true');
+    });
+
+    it('says a run is still waiting to start once its hold has run out', () => {
+      render(<RunQuickActions run={failed('boom')} quick={quick({ stalled: new Set(['a']) })} />);
+
+      expect(screen.getByText('Still waiting for the run to start')).toBeInTheDocument();
     });
   });
 

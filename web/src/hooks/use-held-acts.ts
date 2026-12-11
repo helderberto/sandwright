@@ -41,6 +41,7 @@ export const useHeldActs = ({
       {
         kind: 'success',
         text,
+        lasts: HOLD_MS,
         undo: () => {
           window.clearTimeout(timer);
           release(request.id);

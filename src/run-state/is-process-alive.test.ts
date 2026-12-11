@@ -20,4 +20,22 @@ describe('isProcessAlive', () => {
 
     expect(isProcessAlive(4242)).toBe(true);
   });
+
+  it('is false for a zombie, which still answers signal 0', () => {
+    vi.spyOn(process, 'kill').mockImplementation(() => true);
+
+    expect(isProcessAlive(4242, { processState: () => 'Z+\n' })).toBe(false);
+  });
+
+  it('is true for a running process', () => {
+    vi.spyOn(process, 'kill').mockImplementation(() => true);
+
+    expect(isProcessAlive(4242, { processState: () => 'S\n' })).toBe(true);
+  });
+
+  it('is true when ps has nothing to say', () => {
+    vi.spyOn(process, 'kill').mockImplementation(() => true);
+
+    expect(isProcessAlive(4242, { processState: () => '' })).toBe(true);
+  });
 });

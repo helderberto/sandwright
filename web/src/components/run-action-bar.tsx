@@ -1,10 +1,11 @@
 import { CirclePlayIcon, RotateCcwIcon, SquareIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { actionKey, present } from '@/lib/activity';
 import type { ActOnRun } from '@/lib/run-actions';
 import type { RunAction, RunRecord } from '@/lib/types';
 
+import { ActionButton } from './action-button';
 import { ConfirmAction } from './confirm-action';
 import { RunDiscard } from './run-discard';
 
@@ -29,7 +30,7 @@ interface RunActionBarProps {
 
 // The run actions its record allows, through the dashboard's write routes.
 export const RunActionBar = ({ run, onAct }: RunActionBarProps) => {
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useState<RunAction | null>(null);
   const buttons = BUTTONS.filter(({ action }) => run.allowedActions.includes(action));
   const discard = run.allowedActions.includes('discard');
   const approve = run.allowedActions.includes('approve');
@@ -39,27 +40,31 @@ export const RunActionBar = ({ run, onAct }: RunActionBarProps) => {
   return (
     <section aria-label="Actions" className="flex flex-wrap items-start gap-2">
       {buttons.map(({ action, label, icon }) => (
-        <Button
+        <ActionButton
           key={action}
           variant="outline"
           size="sm"
-          disabled={pending}
+          icon={icon}
+          pending={pending === action}
+          disabled={pending !== null}
+          pendingLabel={`${present(action)}…`}
+          busyKeys={[actionKey({ action, id: action === 'stopBatch' ? run.batchId : run.id })]}
           onClick={() => {
-            setPending(true);
+            setPending(action);
             const id = action === 'stopBatch' ? run.batchId : run.id;
             void onAct({ action, id, body: {} }).finally(() => {
-              setPending(false);
+              setPending(null);
             });
           }}
         >
-          {icon}
           {label}
-        </Button>
+        </ActionButton>
       ))}
       {discard ? <RunDiscard key={run.id} run={run} onAct={onAct} /> : null}
       {approve ? (
         <ConfirmAction
           label="Approve anyway"
+          pendingLabel="Approving…"
           question="Open its pull request as it is, over the reviewer?"
           onConfirm={async () => {
             await onAct({ action: 'approve', id: run.id, body: {} });

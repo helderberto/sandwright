@@ -4,6 +4,7 @@ export { earlierFrom } from './earlier-from.ts';
 export { pendingNote } from './pending-note.ts';
 export { isReviewNotPassed, notPassedFindings } from './review-not-passed.ts';
 export { runOrigin } from './run-origin.ts';
+export { failedRecord } from './failed-record.ts';
 export { notStartedRecord } from './not-started-record.ts';
 export { publishedRecord } from './published-record.ts';
 export { queuedRecord, runId, withLiveness } from './run-record.ts';

@@ -10,7 +10,7 @@ import {
   type TrackedRun,
 } from '#/run-state';
 import { createHostShell } from '#/exec';
-import { runEnv, withSlot, type Slots } from '#/slots';
+import { withSlot, type Slots } from '#/slots';
 import { NotStartedError, WAIT_REASON, type Job, type RunRecord, type Runner } from '#/shared';
 import { takeMainChanges } from '#/main-notes';
 import { areaHold } from './area-hold.ts';
@@ -18,13 +18,9 @@ import { budgetGrace } from './budget-grace.ts';
 import { overlapsFor } from './overlaps-for.ts';
 import { BUDGET_GRACE_MS, PULL_HOLD_POLL_MS } from './constants.ts';
 import { withHostHooks } from './host-hooks.ts';
+import { withRunEnv } from './with-run-env.ts';
 import type { PullHold } from './pull-hold.ts';
 import { waitForPulls } from './wait-for-pulls.ts';
-
-const withRunEnv = ({ job, runId, slot }: { job: Job; runId: string; slot: number }): Job => ({
-  ...job,
-  env: { ...job.env, ...runEnv({ runId, slot }) },
-});
 
 // Runs the batch's jobs in the pool, each once a machine-wide slot is free too.
 // An issue waits while another in the batch holds one of its areas.
@@ -126,7 +122,7 @@ export const runJobs = async ({
               await save(notStartedRecord({ record, now: new Date().toISOString() }));
               return new NotStartedError();
             }
-            const own = slot === null ? job : withRunEnv({ job, runId: record.id, slot });
+            const own = withRunEnv({ job, runId: record.id, slot });
             const shell = shellFor({ cwd: own.repo, env: own.env });
             return withHostHooks(
               {

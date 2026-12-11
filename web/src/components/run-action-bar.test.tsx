@@ -59,6 +59,26 @@ describe('RunActionBar', () => {
       expect(onAct).toHaveBeenCalledWith(request);
     });
 
+    it('disables its buttons while one action is in flight, and frees them after', async () => {
+      const answer = Promise.withResolvers<{ ok: true; message: string }>();
+      const onAct = vi.fn().mockReturnValue(answer.promise);
+      const { user } = render(
+        <RunActionBar run={withActions(['retry', 'continue'])} onAct={onAct} />,
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+      const busy = screen.getByRole('button', { name: 'Continuing…' });
+      expect(busy).toBeDisabled();
+      expect(busy).toHaveAttribute('aria-busy', 'true');
+      expect(screen.getByRole('button', { name: 'Retry' })).toBeDisabled();
+
+      answer.resolve({ ok: true, message: 'ok' });
+
+      expect(await screen.findByRole('button', { name: 'Continue' })).toBeEnabled();
+      expect(onAct).toHaveBeenCalledTimes(1);
+    });
+
     it('Approve anyway publishes the run once you confirm', async () => {
       const onAct = vi.fn().mockResolvedValue({ ok: true, message: 'ok' });
       const { user } = render(<RunActionBar run={withActions(['approve'])} onAct={onAct} />);

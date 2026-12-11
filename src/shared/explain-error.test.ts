@@ -14,6 +14,18 @@ describe('explainError', () => {
     expect(cause.explanation).not.toContain('idleTimeoutSeconds');
   });
 
+  it('continues a run that never started because the base branch fails its checks', () => {
+    const cause = explainError({
+      error:
+        "`pnpm test` fails on the base branch main, so the run didn't start. Fix it on the base branch, or continue with --skip-preflight. Preflight log: /logs/preflight.log",
+    });
+
+    expect(cause).toMatchObject({
+      title: '`pnpm test` fails on the base branch main',
+      step: 'continue',
+    });
+  });
+
   it("names the budget's length and where it was set", () => {
     const cause = explainError({
       error: 'Budget exceeded',

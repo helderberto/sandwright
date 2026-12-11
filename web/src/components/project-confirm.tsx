@@ -3,6 +3,8 @@ import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 
+import { ActionButton } from './action-button';
+
 export interface ConfirmRequest {
   readonly question: string;
   readonly detail: ReactNode;
@@ -37,9 +39,10 @@ export const ProjectConfirm = ({ request, onClose }: ProjectConfirmProps) => {
             <Button variant="ghost" size="sm" onClick={onClose}>
               Cancel
             </Button>
-            <Button
+            <ActionButton
               size="sm"
-              disabled={pending}
+              pending={pending}
+              pendingLabel="Working…"
               onClick={() => {
                 setPending(true);
                 void request.onConfirm().finally(() => {
@@ -49,7 +52,7 @@ export const ProjectConfirm = ({ request, onClose }: ProjectConfirmProps) => {
               }}
             >
               {request.label}
-            </Button>
+            </ActionButton>
           </div>
         </DialogContent>
       )}

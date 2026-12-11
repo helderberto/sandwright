@@ -2,6 +2,7 @@ import { CheckIcon, CirclePlayIcon, EllipsisIcon, RotateCcwIcon } from 'lucide-r
 import { useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { actionKey, present } from '@/lib/activity';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +14,7 @@ import { QUICK_LABELS, quickActions, type QuickAction } from '@/lib/quick-action
 import { runTitle } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
+import { ActionButton } from './action-button';
 import { ProjectConfirm, type ConfirmRequest } from './project-confirm';
 
 const ICONS: Readonly<Record<QuickAction, ReactNode>> = {
@@ -59,10 +61,16 @@ export const RunQuickActions = ({ run, quick }: RunQuickActionsProps) => {
     >
       <div className="flex items-center gap-1">
         {primary === null ? null : (
-          <Button variant="outline" size="sm" onClick={choose(primary)}>
-            {ICONS[primary]}
+          <ActionButton
+            variant="outline"
+            size="sm"
+            icon={ICONS[primary]}
+            pendingLabel={`${present(primary)}…`}
+            busyKeys={[actionKey({ action: primary, id: run.id })]}
+            onClick={choose(primary)}
+          >
             {QUICK_LABELS[primary]}
-          </Button>
+          </ActionButton>
         )}
         {more.length === 0 ? null : (
           <DropdownMenu>
@@ -82,6 +90,9 @@ export const RunQuickActions = ({ run, quick }: RunQuickActionsProps) => {
         )}
       </div>
       {failure === undefined ? null : <p className="text-xs text-status-failed">{failure}</p>}
+      {quick.stalled.has(run.id) ? (
+        <p className="text-xs text-muted-foreground">Still waiting for the run to start</p>
+      ) : null}
       <ProjectConfirm
         request={confirm}
         onClose={() => {

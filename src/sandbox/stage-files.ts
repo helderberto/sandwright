@@ -16,6 +16,8 @@ const copyBack = async ({ staged, file }: { staged: string; file: string }) => {
   if (info === undefined || !info.isFile()) {
     return;
   }
+  // git prunes a ref folder once its last loose ref goes, as another run's branch -D does.
+  await mkdir(dirname(file), { recursive: true });
   const temp = `${file}.sandwright-${process.pid}`;
   await copyFile(staged, temp);
   await rename(temp, file);

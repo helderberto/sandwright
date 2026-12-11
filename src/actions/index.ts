@@ -46,4 +46,5 @@ export type {
   SpawnRunInput,
   ResolveSelection,
   StartedRun,
+  StartOutcome,
 } from './types.ts';

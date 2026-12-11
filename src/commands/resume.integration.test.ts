@@ -142,6 +142,7 @@ const resumeIn = (tempDir: string) => {
       spawned.splice(spawned.length, 0, input);
       return 5150;
     },
+    awaitStart: async () => ({ kind: 'queued' as const }),
     inspectProcess: async () => ({ kind: 'gone' as const }),
     fileExists: () => true,
     now: () => new Date('2026-12-05T12:00:00.000Z'),

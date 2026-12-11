@@ -98,7 +98,8 @@ export function Factory() {
           <p className="lede">
             A watch keeps picking up issues across every project you add, and a login service
             resumes it after a restart. On your Wi-Fi, a paired phone can continue, retry or resolve
-            a run. Through Cloudflare Access or Tailscale Serve, remote access stays read-only.
+            a run, and each tap says what happened: queued, or why it didn't start. Through
+            Cloudflare Access or Tailscale Serve, remote access stays read-only.
           </p>
           <pre className="code">
             <code>

@@ -22,6 +22,8 @@ const fakeDeps = (record: RunRecord, git: Readonly<Record<string, string>> = {})
   spawnRun: unexpected,
   lockStart: unexpected,
   unlockStart: unexpected,
+  recordStartPid: unexpected,
+  awaitStart: unexpected,
   fileExists: () => true,
   publishRun: unexpected,
   openFix: unexpected,
@@ -63,7 +65,7 @@ describe('performAction', () => {
 
     const result = await performAction({ action: 'continue', runId: id, note: 'Use v2' }, deps);
 
-    expect(result).toMatchObject({ ok: true, message: expect.stringContaining('with your note') });
+    expect(result).toMatchObject({ ok: true, message: 'Continuing fix-login — run queued.' });
     expect(fakes.writeRecord).toHaveBeenCalledWith(
       expect.objectContaining({ note: { text: 'Use v2', addedAt: '2026-12-05T11:02:03.000Z' } }),
     );
