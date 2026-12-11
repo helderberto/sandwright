@@ -25,6 +25,7 @@ import {
   stopCommand,
   triageCommand,
   unresolveCommand,
+  updateCommand,
   USAGE,
   watchCommand,
 } from '#/commands';
@@ -53,6 +54,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.doctor) {
     return doctorCommand(rest);
+  }
+  if (command === COMMAND.update) {
+    return updateCommand();
   }
   if (command === COMMAND.clean) {
     return cleanCommand(rest);

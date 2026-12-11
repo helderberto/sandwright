@@ -15,7 +15,7 @@ cd sandwright && pnpm install --frozen-lockfile && pnpm dashboard:build && npm l
 
 `corepack enable` provides pnpm. `npm link` puts `sandwright` on your PATH. With a system-wide Node it may need `sudo`; a version manager such as asdf or nvm avoids that.
 
-To update later, run `git pull && pnpm install --frozen-lockfile && pnpm dashboard:build` in the same folder.
+To update later, run `sandwright update`. It pulls `main`, installs and rebuilds the dashboard, and refuses a clone with local changes or on another branch.
 
 ## 2. Give the agents a login
 
