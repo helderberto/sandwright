@@ -24,6 +24,7 @@ import { projectStatusesNow } from './machine-projects.ts';
 import { accessLogCommand, allowFromConfig, journalAndFile } from './dashboard-access.ts';
 import { devicesCommand, pairCommand } from './dashboard-devices.ts';
 import { followUpsOf, openFixFor } from './dashboard-follow-ups.ts';
+import { pullStatesOf } from './dashboard-pulls.ts';
 import { watchDashboard } from './dashboard-watch.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { pushControl } from './push-control.ts';
@@ -168,6 +169,7 @@ export const dashboardCommand = async (argv: string[]) => {
     readReports: () => readReports(REPORTS_FILE),
     push: pushControl,
     readFollowUps: () => followUpsOf(followUpProjects),
+    readPulls: pullStatesOf(followUpProjects),
     openFix: openFixFor(followUpProjects),
     publishRun: async (record) => {
       const { machine, project } = await loadConfig({

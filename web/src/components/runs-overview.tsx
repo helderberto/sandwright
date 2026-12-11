@@ -1,0 +1,42 @@
+import type { SummaryWindowChoice } from '@/hooks/use-summary-window';
+import type { MachinePayload } from '@/lib/machine-types';
+import type { RunRecord } from '@/lib/types';
+
+import { LimitsLine } from './limits-line';
+import { ProjectOverview } from './project-overview';
+import { ErrorState } from './states';
+import { SummaryStrip } from './summary-strip';
+import { UpNext } from './up-next';
+
+// What heads the run list: the summary, the limits, what runs next and the chosen project.
+export const RunsOverview = ({
+  blocked,
+  runs,
+  projectRuns,
+  project,
+  machine,
+  now,
+  choice,
+  onOpen,
+}: {
+  // The runs can't load: say so in their place.
+  readonly blocked: boolean;
+  readonly runs: readonly RunRecord[] | null;
+  // The runs the project, origin and search leave.
+  readonly projectRuns: readonly RunRecord[] | null;
+  readonly project: string | null;
+  readonly machine: Pick<MachinePayload, 'watches' | 'queues'>;
+  readonly now: number;
+  readonly choice: SummaryWindowChoice;
+  readonly onOpen: (id: string) => void;
+}) =>
+  blocked ? (
+    <ErrorState />
+  ) : (
+    <>
+      <SummaryStrip runs={projectRuns} now={now} choice={choice} />
+      <LimitsLine runs={runs} watches={machine.watches} now={now} onOpen={onOpen} />
+      <UpNext queues={machine.queues} project={project} now={now} />
+      <ProjectOverview project={project} runs={projectRuns ?? []} onOpen={onOpen} />
+    </>
+  );

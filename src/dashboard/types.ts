@@ -4,6 +4,7 @@ import type { DeviceFiles } from '#/devices';
 import type { PushSubscription } from '#/push';
 import type { StoredReport } from '#/report';
 import type { FollowUp } from '#/follow-ups';
+import type { PullState } from '#/issues';
 import type { MachineState } from './machine-state.ts';
 import type { RemoteAccess } from './remote-gate.ts';
 
@@ -47,6 +48,8 @@ export interface DashboardOptions {
   readonly openFix?: ActionDeps['openFix'];
   // The open hitl follow-ups across the projects, for Needs attention and the phone.
   readonly readFollowUps?: () => Promise<readonly ProjectFollowUp[]>;
+  // Each run's pull request state by its url, so a branch merged by any route shows as merged.
+  readonly readPulls?: () => Promise<Readonly<Record<string, PullState>>>;
 }
 
 export interface ProjectFollowUp extends Omit<FollowUp, 'comments' | 'pr' | 'original'> {
