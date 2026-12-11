@@ -1,6 +1,7 @@
+import { makeRun } from '#/test-support';
 import { PhonePage } from '@/phone-page';
 import { drag, setUpPhone } from '@/test-support/phone';
-import { render, screen } from '@/test-support/testing-library';
+import { render, screen, within } from '@/test-support/testing-library';
 import { TRIAGE_RUNS } from '@/test-support/triage';
 
 vi.mock('@/hooks/use-runs');
@@ -16,6 +17,55 @@ describe('PhonePage', () => {
       drag({ element: screen.getByRole('banner'), from: [100, 10], to: [105, 160] });
 
       expect(onRefresh).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('Needs you', () => {
+    it('lists the runs, opens the one tapped on its card, and goes back to the list', async () => {
+      const { user } = render(<PhonePage runs={TRIAGE_RUNS} connection="live" />);
+
+      await user.click(screen.getByRole('button', { name: /task-b/ }));
+      expect(screen.getByRole('article', { name: 'task-b' })).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Back to the list' }));
+      expect(screen.queryByRole('article')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Review one by one' })).toBeInTheDocument();
+    });
+
+    it('reviews from the first run', async () => {
+      const { user } = render(<PhonePage runs={TRIAGE_RUNS} connection="live" />);
+
+      await user.click(screen.getByRole('button', { name: 'Review one by one' }));
+
+      expect(screen.getByRole('article', { name: 'task-a' })).toBeInTheDocument();
+    });
+  });
+
+  describe('Filters', () => {
+    const corpore = makeRun({ id: 'o', name: 'other-task', repo: '/w/corpore', status: 'failed' });
+    const done = makeRun({ id: 'd', name: 'landed-task', status: 'done' });
+
+    it('narrows every tab to one project', async () => {
+      const { user } = render(<PhonePage runs={[...TRIAGE_RUNS, corpore]} connection="live" />);
+
+      await user.click(screen.getByRole('button', { name: 'corpore' }));
+
+      expect(screen.getByRole('button', { name: /other-task/ })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /task-a/ })).toBeNull();
+    });
+
+    it('narrows All to one status', async () => {
+      const { user } = render(<PhonePage runs={[corpore, done]} connection="live" />);
+
+      await user.click(
+        within(screen.getByRole('navigation', { name: 'Views' })).getByRole('button', {
+          name: /^All/,
+        }),
+      );
+      await user.click(screen.getByRole('button', { name: 'Done' }));
+
+      expect(screen.getByRole('button', { name: /landed-task/ })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /other-task/ })).toBeNull();
     });
   });
 
