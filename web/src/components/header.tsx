@@ -3,7 +3,6 @@ import { NewspaperIcon, SettingsIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { InstallPrompt } from '@/hooks/use-install-prompt';
 import { followLink, REPORT_PATH, SETTINGS_PATH } from '@/hooks/use-page';
-import type { NotificationSettings } from '@/hooks/use-notification-settings';
 import type { PageSizeSetting } from '@/hooks/use-run-pages';
 import type { Connection } from '@/hooks/use-runs';
 import type { ThemePreference } from '@/lib/theme';
@@ -12,14 +11,13 @@ import { HeaderControls, HeaderFrame } from './header-frame';
 import { ConnectionIndicator } from './connection-indicator';
 import { InstallItems } from './install-items';
 import { MachineBadge } from './machine-badge';
-import { NotifyMenu } from './notify-menu';
+import { NotificationBell } from './notification-bell';
 import { PaletteHint } from './palette-hint';
 import { PageSizeItems } from './page-size-items';
 import { ThemeToggle } from './theme-toggle';
 
 export const Header = ({
   connection,
-  notifications,
   theme,
   pageSize,
   install,
@@ -27,7 +25,6 @@ export const Header = ({
   reportAt,
 }: {
   readonly connection: Connection;
-  readonly notifications: NotificationSettings;
   readonly theme: {
     readonly preference: ThemePreference;
     readonly setPreference: (preference: ThemePreference) => void;
@@ -43,7 +40,7 @@ export const Header = ({
       <PaletteHint />
       <MachineBadge name={machineName} />
       <ConnectionIndicator connection={connection} />
-      <NotifyMenu settings={notifications} />
+      <NotificationBell />
       <ThemeToggle preference={theme.preference} setPreference={theme.setPreference}>
         <PageSizeItems setting={pageSize} />
         <InstallItems prompt={install} />

@@ -7,6 +7,10 @@ export const LazyHeader = lazy(async () =>
   import('@/components/header').then(({ Header }) => ({ default: Header })),
 );
 
+export const LazyPhoneHeader = lazy(async () =>
+  import('@/components/phone-header').then(({ PhoneHeader }) => ({ default: PhoneHeader })),
+);
+
 export const LazyRunsPage = lazy(async () =>
   loadRunsPage().then(({ RunsPage }) => ({ default: RunsPage })),
 );

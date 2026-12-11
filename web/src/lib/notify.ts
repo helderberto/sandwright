@@ -17,7 +17,7 @@ export interface RunNotification {
   readonly attention: boolean;
 }
 
-const eventFor = (run: RunRecord): RunEvent | null => {
+export const eventFor = (run: RunRecord): RunEvent | null => {
   if (needsAttention(run)) {
     return { kind: 'attention', run };
   }
@@ -50,7 +50,7 @@ const finishedBody = (run: RunRecord): string =>
     .filter((part) => part !== null)
     .join(' · ') || 'The run is done.';
 
-const runNotification = (event: RunEvent): RunNotification => {
+export const runNotification = (event: RunEvent): RunNotification => {
   const { run } = event;
   const attention = event.kind === 'attention';
   return {
