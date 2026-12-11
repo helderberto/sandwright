@@ -43,6 +43,8 @@ export interface MachinePayload {
   readonly machineName?: string;
   // The palette devices that haven't chosen one start with, from dashboard.theme.
   readonly theme?: string;
+  // When the morning report is written, such as "08:00". Absent when none is scheduled.
+  readonly reportAt?: string;
   readonly maxAgents: number | null;
   readonly defaults: Partial<RunDefaults>;
   readonly watches: readonly MachineWatch[];

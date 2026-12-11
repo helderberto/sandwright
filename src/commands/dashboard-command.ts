@@ -37,6 +37,7 @@ const readMachine = async () => {
   return machineState({
     machineName: config?.machineName ?? hostname(),
     theme: config?.dashboard?.theme,
+    reportAt: config?.report?.at,
     maxAgents: config?.maxAgents ?? null,
     defaults: config?.defaults ?? {},
     batches: await readBatches(MACHINE_PATHS.batchesDir),

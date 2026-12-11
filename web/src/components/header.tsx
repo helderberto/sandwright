@@ -24,6 +24,7 @@ export const Header = ({
   pageSize,
   install,
   machineName,
+  reportAt,
 }: {
   readonly connection: Connection;
   readonly notifications: NotificationSettings;
@@ -34,6 +35,8 @@ export const Header = ({
   readonly pageSize: PageSizeSetting;
   readonly install: InstallPrompt;
   readonly machineName?: string;
+  // Absent when no morning report is scheduled: then there is nothing to link.
+  readonly reportAt?: string;
 }) => (
   <HeaderFrame>
     <HeaderControls>
@@ -45,11 +48,13 @@ export const Header = ({
         <PageSizeItems setting={pageSize} />
         <InstallItems prompt={install} />
       </ThemeToggle>
-      <Button variant="shell" size="icon" asChild>
-        <a href={REPORT_PATH} aria-label="Morning report" onClick={followLink}>
-          <NewspaperIcon />
-        </a>
-      </Button>
+      {reportAt === undefined ? null : (
+        <Button variant="shell" size="icon" asChild>
+          <a href={REPORT_PATH} aria-label="Morning report" onClick={followLink}>
+            <NewspaperIcon />
+          </a>
+        </Button>
+      )}
       <Button variant="shell" size="icon" asChild>
         <a href={SETTINGS_PATH} aria-label="Settings" onClick={followLink}>
           <SettingsIcon />

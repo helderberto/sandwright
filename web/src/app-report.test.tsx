@@ -1,5 +1,6 @@
 import { App } from '@/app';
 import { useRuns } from '@/hooks/use-runs';
+import { NO_MACHINE as MACHINE } from '@/lib/api';
 import { makeRun } from '#/test-support';
 import { render, screen } from '@/test-support/testing-library';
 
@@ -24,11 +25,15 @@ beforeEach(() => {
   );
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (url: string) =>
-      url === '/api/reports'
-        ? Response.json({ reports: [stored] })
-        : Promise.reject(new TypeError('Failed to fetch')),
-    ),
+    vi.fn(async (url: string) => {
+      if (url === '/api/reports') {
+        return Response.json({ reports: [stored] });
+      }
+      if (url === '/api/machine') {
+        return Response.json({ ...MACHINE, reportAt: '08:00' });
+      }
+      throw new TypeError('Failed to fetch');
+    }),
   );
   vi.mocked(useRuns).mockReturnValue({
     runs: [makeRun()],
@@ -51,9 +56,23 @@ describe('report page', () => {
     window.history.replaceState(null, '', '/');
     const { user } = render(<App />);
 
-    await user.click(screen.getByRole('link', { name: 'Morning report' }));
+    await user.click(await screen.findByRole('link', { name: 'Morning report' }));
 
     expect(window.location.pathname).toBe('/report');
     expect(await screen.findByText('#7 Search: blocked')).toBeInTheDocument();
+  });
+
+  it('has no header link when no report is scheduled', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url === '/api/machine' ? Response.json(MACHINE) : Promise.reject(new TypeError('offline')),
+      ),
+    );
+    window.history.replaceState(null, '', '/');
+    render(<App />);
+
+    expect(await screen.findByRole('link', { name: 'Settings' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Morning report' })).toBeNull();
   });
 });

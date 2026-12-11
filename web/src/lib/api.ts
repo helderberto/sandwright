@@ -92,6 +92,7 @@ export const fetchMachine = async (signal: AbortSignal): Promise<MachinePayload>
   return {
     ...(typeof body.machineName === 'string' ? { machineName: body.machineName } : {}),
     ...(typeof body.theme === 'string' ? { theme: body.theme } : {}),
+    ...(typeof body.reportAt === 'string' ? { reportAt: body.reportAt } : {}),
     maxAgents: typeof body.maxAgents === 'number' ? body.maxAgents : NO_MACHINE.maxAgents,
     defaults:
       typeof body.defaults === 'object' && body.defaults !== null

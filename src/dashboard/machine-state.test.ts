@@ -55,6 +55,21 @@ const batchQueue: BatchQueue = {
 };
 
 describe('machineState', () => {
+  const base = {
+    maxAgents: null,
+    defaults: {},
+    batches: [],
+    isAlive: alive,
+    usage: null,
+    queues: [],
+    batchQueues: [],
+  };
+
+  it('says when the morning report is due, and nothing when none is set', () => {
+    expect(machineState({ ...base, reportAt: '08:00' }).reportAt).toBe('08:00');
+    expect(machineState(base)).not.toHaveProperty('reportAt');
+  });
+
   it('gives the agent cap, the run defaults, each live watch with its next check, the plan usage and the queues', () => {
     const defaults = { parallel: 3, model: 'claude-opus-5-5' };
     expect(
