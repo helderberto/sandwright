@@ -10,6 +10,7 @@ sandwright isn't published to npm, so `package.json` is marked `private`. You in
 |---|---|
 | `pnpm start <args>` | Runs the CLI from source, like `sandwright <args>` |
 | `pnpm test` | Every test but the escape tests: unit, integration and dashboard |
+| `pnpm test:changed` | The tests that the branch's changes against `origin/main` reach. A change to the config or the lockfile runs them all |
 | `pnpm test:escape` | The sandbox escape tests: each tries to break out of a real sandbox, and checks it failed and left nothing on the host. It also runs the `*.sandbox.integration.test.ts` files, which run commands and a whole run in sandwright's own sandbox. Needs Bubblewrap on Linux. See [Sandbox escape tests](./sandbox-and-safety.md#sandbox-escape-tests) |
 | `pnpm test:escape:vm` | The escape suite against the [VM mode](./sandbox-vm.md) on macOS: the Linux expectations, run through Lima. Needs the VM set up |
 | `pnpm test:unit` | Unit tests: no filesystem, git or network |
@@ -35,4 +36,4 @@ sandwright isn't published to npm, so `package.json` is marked `private`. You in
 | Hook | Runs | So that |
 |---|---|---|
 | `pre-commit` | Prettier formats and ESLint lints the staged files, from `@helderberto/lefthook-config` | Each commit is formatted and linted |
-| `pre-push` | typecheck and every test | main never gets a broken build |
+| `pre-push` | typecheck and `pnpm test:changed` | a push takes seconds, and CI runs every test before main gets it |

@@ -6,5 +6,6 @@ pre-push:
   jobs:
     - name: typecheck
       run: pnpm typecheck
+    # The tests the branch touches; CI runs them all.
     - name: test
-      run: pnpm test
+      run: pnpm test:changed
