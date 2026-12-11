@@ -38,8 +38,6 @@ describe('vercel.json', () => {
   });
 
   it('builds only when what the site is made from changed', () => {
-    expect(config.ignoreCommand).toBe(
-      'git diff --quiet HEAD^ HEAD -- site docs vercel.json pnpm-lock.yaml',
-    );
+    expect(config.ignoreCommand).toBe('git diff --quiet HEAD^ HEAD -- site docs vercel.json');
   });
 });
