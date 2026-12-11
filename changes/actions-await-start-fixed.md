@@ -1,1 +1,1 @@
-Retry and continue now wait to see whether the new run started. They say `run queued`, or why it didn't start with a link to its log, instead of always saying it started; repeated taps no longer pile up errors.
+Retry and continue now wait to see whether the new run started. They say `run queued`, or why it didn't start and where its log is. Repeated taps no longer pile up errors.
