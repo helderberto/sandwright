@@ -2,9 +2,13 @@ import { useId, useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 
+import { ActionButton } from './action-button';
+
 interface ConfirmActionProps {
   readonly label: string;
   readonly question: string;
+  // The Confirm button's label while it works.
+  readonly pendingLabel?: string;
   readonly onConfirm: () => Promise<void>;
   // What it acts on, under the question.
   readonly detail?: ReactNode;
@@ -14,6 +18,7 @@ interface ConfirmActionProps {
 export const ConfirmAction = ({
   label,
   question,
+  pendingLabel = 'Working…',
   onConfirm,
   detail = null,
 }: ConfirmActionProps) => {
@@ -26,10 +31,11 @@ export const ConfirmAction = ({
         {question}
       </span>
       {detail}
-      <Button
+      <ActionButton
         size="sm"
         variant="default"
-        disabled={pending}
+        pending={pending}
+        pendingLabel={pendingLabel}
         onClick={() => {
           setPending(true);
           void onConfirm().finally(() => {
@@ -39,7 +45,7 @@ export const ConfirmAction = ({
         }}
       >
         Confirm
-      </Button>
+      </ActionButton>
       <Button
         size="sm"
         variant="ghost"

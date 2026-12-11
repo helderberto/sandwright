@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import type { ActOnRun } from '@/lib/run-actions';
 import type { RunRecord } from '@/lib/types';
 
+import { ActionButton } from './action-button';
+
 interface Preview {
   readonly message: string;
   readonly commits: readonly string[];
@@ -29,10 +31,16 @@ export const RunDiscard = ({ run, onAct }: RunDiscardProps) => {
   };
   if (preview === null) {
     return (
-      <Button variant="outline" size="sm" disabled={pending} onClick={() => void discard(false)}>
-        <Trash2Icon aria-hidden="true" />
+      <ActionButton
+        variant="outline"
+        size="sm"
+        icon={<Trash2Icon aria-hidden="true" />}
+        pending={pending}
+        pendingLabel="Discarding…"
+        onClick={() => void discard(false)}
+      >
         Discard
-      </Button>
+      </ActionButton>
     );
   }
   return (
@@ -52,9 +60,14 @@ export const RunDiscard = ({ run, onAct }: RunDiscardProps) => {
         </ul>
       )}
       <div className="flex gap-2">
-        <Button size="sm" disabled={pending} onClick={() => void discard(true)}>
+        <ActionButton
+          size="sm"
+          pending={pending}
+          pendingLabel="Discarding…"
+          onClick={() => void discard(true)}
+        >
           Discard for good
-        </Button>
+        </ActionButton>
         <Button
           size="sm"
           variant="ghost"

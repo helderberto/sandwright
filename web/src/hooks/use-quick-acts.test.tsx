@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ToastInput } from '@/lib/run-actions';
 import type { RunRecord } from '@/lib/types';
 import { makeRun } from '#/test-support';
+import { immediateActivity } from '@/test-support/immediate-activity';
 
 import { useQuickActs } from './use-quick-acts';
 
@@ -16,7 +17,10 @@ const setup = (runs: readonly RunRecord[] = [RUN]) => {
   const show = vi.fn<(toasts: readonly ToastInput[]) => void>();
   const hook = renderHook(
     ({ list }: { readonly list: readonly RunRecord[] }) =>
-      useQuickActs({ writer: { token: TOKEN, show }, runs: list }),
+      useQuickActs({
+        writer: { token: TOKEN, show, activity: immediateActivity(show) },
+        runs: list,
+      }),
     { initialProps: { list: runs } },
   );
   return { ...hook, show };
@@ -25,7 +29,10 @@ const setup = (runs: readonly RunRecord[] = [RUN]) => {
 describe('useQuickActs', () => {
   it('is null when the page cannot write', () => {
     const { result } = renderHook(() =>
-      useQuickActs({ writer: { token: null, show: vi.fn() }, runs: [RUN] }),
+      useQuickActs({
+        writer: { token: null, show: vi.fn(), activity: immediateActivity(vi.fn()) },
+        runs: [RUN],
+      }),
     );
 
     expect(result.current).toBeNull();

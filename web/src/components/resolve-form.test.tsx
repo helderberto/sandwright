@@ -64,7 +64,9 @@ describe('ResolveForm', () => {
 
       await user.click(screen.getByRole('button', { name: 'Resolve' }));
 
-      expect(screen.getByRole('button', { name: 'Resolve' })).toBeDisabled();
+      const busy = screen.getByRole('button', { name: 'Resolving…' });
+      expect(busy).toBeDisabled();
+      expect(busy).toHaveAttribute('aria-busy', 'true');
       done.resolve(undefined);
       expect(await screen.findByRole('button', { name: 'Resolve' })).toBeEnabled();
       expect(screen.getByLabelText('Reason (optional)')).toHaveValue('');

@@ -1,4 +1,5 @@
 import { groupCommands, sameCauseGroups, type CauseGroup } from '#/run-view';
+import { present } from '@/lib/activity';
 import { recommendedStep } from '@/lib/quick-actions';
 import type { ActOnRuns, ResolveRuns } from '@/lib/run-actions';
 import { runTitle } from '#/run-view';
@@ -46,6 +47,7 @@ const StepAll = ({ runs, onBulk }: StepAllProps) => {
     <ConfirmAction
       label={`${label} all ${ids.length}`}
       question={`${label} ${runsLabel(ids.length)}?`}
+      pendingLabel={`${present(step)}…`}
       detail={<RunNames runs={runs.filter((run) => ids.includes(run.id))} />}
       onConfirm={() => onBulk({ action: step, ids })}
     />
@@ -66,6 +68,7 @@ const BulkActions = ({ runs, onBulk }: BulkActionsProps) => {
         <ConfirmAction
           label={`Discard all ${discardable.length}`}
           question={`Discard ${runsLabel(discardable.length)}? Their branches and unmerged commits are deleted.`}
+          pendingLabel="Discarding…"
           onConfirm={() => onBulk({ action: 'discard', ids: discardable })}
         />
       )}

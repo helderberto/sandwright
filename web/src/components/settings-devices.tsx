@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { useBusy } from '@/hooks/use-busy';
 import { useNow } from '@/hooks/use-now';
 import {
   fetchDevices,
@@ -12,6 +12,7 @@ import {
 import { formatRelative } from '#/run-view';
 
 import { Icon } from './icon';
+import { ActionButton } from './action-button';
 import { SettingsGroup } from './settings-controls';
 import { CopyButton } from './copy-button';
 
@@ -61,6 +62,7 @@ export const SettingsDevices = ({ token }: SettingsDevicesProps) => {
   const [pairing, setPairing] = useState<PairingWindow | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const now = useNow(false);
+  const { track, busy } = useBusy();
   const refresh = useCallback(() => {
     fetchDevices(new AbortController().signal).then(setPayload, () => undefined);
   }, []);
@@ -78,7 +80,10 @@ export const SettingsDevices = ({ token }: SettingsDevicesProps) => {
   }, [pairing, refresh]);
 
   const pair = async () => {
-    const opened = await openPairing(token);
+    const opened = await track('pair', () => openPairing(token));
+    if (opened === null) {
+      return;
+    }
     if ('error' in opened) {
       setProblem(opened.error);
       return;
@@ -88,7 +93,7 @@ export const SettingsDevices = ({ token }: SettingsDevicesProps) => {
   };
 
   const revoke = async (id: string) => {
-    await revokeDevice({ id, token });
+    await track(`revoke:${id}`, () => revokeDevice({ id, token }));
     refresh();
   };
 
@@ -102,10 +107,16 @@ export const SettingsDevices = ({ token }: SettingsDevicesProps) => {
           <p className="text-sm text-pretty text-muted-foreground">
             Paired devices read the dashboard over your network. They can’t act on runs.
           </p>
-          <Button variant="outline" className="w-fit" onClick={() => void pair()}>
-            <Icon name="phone" />
+          <ActionButton
+            variant="outline"
+            className="w-fit"
+            icon={<Icon name="phone" />}
+            pending={busy('pair')}
+            pendingLabel="Opening…"
+            onClick={() => void pair()}
+          >
             Pair a phone
-          </Button>
+          </ActionButton>
           {problem === null ? null : (
             <p role="alert" className="text-sm text-status-failed">
               {problem}
@@ -132,14 +143,16 @@ export const SettingsDevices = ({ token }: SettingsDevicesProps) => {
                   {formatRelative(device.lastSeenAt, now)}
                 </span>
               </span>
-              <Button
+              <ActionButton
                 variant="outline"
                 size="sm"
                 aria-label={`Revoke ${device.name}`}
+                pending={busy(`revoke:${device.id}`)}
+                pendingLabel="Revoking…"
                 onClick={() => void revoke(device.id)}
               >
                 Revoke
-              </Button>
+              </ActionButton>
             </li>
           ))}
         </ul>

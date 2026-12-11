@@ -10,6 +10,7 @@ const setup = () => {
     act: vi.fn(async () => undefined),
     hidden: new Set(),
     failures: new Map(),
+    stalled: new Set(),
   };
   const show = vi.fn<(toasts: readonly ToastInput[]) => void>();
   const hook = renderHook(() => useHeldActs({ quick, show }));
