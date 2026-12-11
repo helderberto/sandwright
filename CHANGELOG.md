@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-11
+
+### Changed
+
+- Adding a project is easy to find: a + beside All projects at the top of the side panel, and Add a project… under the phone's project list. A phone says how to add from the Mac.
+- On a phone, the sandwright logo leads back to the runs.
+- On a phone, the project switcher sits in the top bar: it names the project in view, and a tap lists every project with how many runs need you. The choice is remembered on the device.
+
 ## [0.45.0] - 2026-12-11
 
 ### Added
@@ -623,7 +631,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.45.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.46.0...HEAD
+[0.46.0]: https://github.com/helderberto/sandwright/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/helderberto/sandwright/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/helderberto/sandwright/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/helderberto/sandwright/compare/v0.42.0...v0.43.0
