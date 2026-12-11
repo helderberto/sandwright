@@ -1,4 +1,4 @@
-import { LayersIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from 'lucide-react';
+import { PanelLeftCloseIcon, PanelLeftOpenIcon } from 'lucide-react';
 import { useEffect } from 'react';
 
 import { groupProjects, projectsFrom, railTotals } from '#/run-view';
@@ -18,7 +18,7 @@ import { timeZoneFor } from '@/lib/display';
 import { useDisplay } from './display-context';
 import { MachineStrip } from './machine-strip';
 import type { RailActions } from './project-actions';
-import { RAIL_LINK } from './project-card';
+import { RailHome } from './rail-home';
 import { WatchedProjects } from './watched-projects';
 import { GroupList, QuietGroup, type RailHandlers, Section } from './project-sidebar-groups';
 
@@ -106,27 +106,14 @@ export const ProjectSidebar = ({
           <ToggleIcon className="size-4" aria-hidden="true" />
         </button>
       </div>
-      <a
-        href="?"
-        aria-current={value === null ? 'page' : undefined}
-        aria-label={collapsed ? 'All projects' : undefined}
-        className={cn(RAIL_LINK, collapsed ? 'justify-center p-2' : 'flex-col px-3 py-2')}
-        onClick={(event) => {
-          event.preventDefault();
+      <RailHome
+        collapsed={collapsed}
+        current={value === null}
+        totals={totals}
+        onAll={() => {
           handlers.onChange(null);
         }}
-      >
-        {collapsed ? (
-          <LayersIcon className="size-5" aria-hidden="true" />
-        ) : (
-          <>
-            <span className="font-medium">All projects</span>
-            {totals === '' ? null : (
-              <span className="text-xs text-muted-foreground tabular-nums">{totals}</span>
-            )}
-          </>
-        )}
-      </a>
+      />
       {groupProjects({ projects, now, pins }).map((group) =>
         group.key === 'quiet' ? (
           <QuietGroup key={group.key} group={group} rail={rail} />

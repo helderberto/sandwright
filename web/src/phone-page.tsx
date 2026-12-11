@@ -8,6 +8,7 @@ import { PhoneInbox } from '@/components/phone-inbox';
 import { PhoneRunList } from '@/components/phone-run-list';
 import { PhoneTabBar } from '@/components/phone-tab-bar';
 import { PhoneTriage } from '@/components/phone-triage';
+import { ProjectSwitcher } from '@/components/project-switcher';
 import { RunSheet } from '@/components/run-sheet';
 import { Toasts } from '@/components/toasts';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,8 @@ import { isPull } from '@/lib/gesture';
 import { phoneFilters } from '@/lib/phone-filters';
 import { TAP, type PhoneTab } from '@/lib/phone';
 import { QUICK_LABELS } from '@/lib/quick-actions';
+import { readCsrfToken } from '@/lib/run-actions';
+import { readStored, store } from '@/lib/storage';
 import { cn } from '@/lib/utils';
 import { filterRuns } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
@@ -30,6 +33,8 @@ const reload = () => {
 };
 
 const atTop = () => window.scrollY <= 0;
+
+const PROJECT_KEY = 'sandwright:phone-project';
 
 interface PhonePageProps {
   readonly runs: readonly RunRecord[];
@@ -53,9 +58,20 @@ export const PhonePage = ({ runs, connection, onRefresh = reload }: PhonePagePro
       onRefresh();
     }
   });
-  const [repo, setRepo] = useState<string | null>(null);
+  const [stored, setStored] = useState<string | null>(() => readStored(PROJECT_KEY) || null);
+  // A remembered project with no runs left falls back to all of them.
+  const repo = runs.some((run) => run.repo === stored) ? stored : null;
+  const pickProject = (next: string | null) => {
+    setStored(next);
+    store({ key: PROJECT_KEY, value: next ?? '' });
+  };
   const [status, setStatus] = useState<string | null>(null);
   const filters = phoneFilters({ runs, repo, status });
+  const needsYou = filterRuns(runs, { tab: 'attention', query: '' });
+  const projects = filters.projects.map((project) => ({
+    ...project,
+    needsYou: needsYou.filter((run) => run.repo === project.value).length,
+  }));
   const waiting = (run: RunRecord) => held.held.has(run.id) || (quick?.hidden.has(run.id) ?? false);
   const lists = {
     attention: filterRuns(filters.runs, { tab: 'attention', query: '' }).filter(
@@ -71,16 +87,20 @@ export const PhonePage = ({ runs, connection, onRefresh = reload }: PhonePagePro
   };
   return (
     <div className="flex min-h-dvh flex-col" {...pull.handlers}>
-      <PhoneHeader connection={connection} pulling={isPull({ delta: pull.delta, atTop: true })} />
+      <PhoneHeader
+        connection={connection}
+        pulling={isPull({ delta: pull.delta, atTop: true })}
+        title={
+          <ProjectSwitcher
+            projects={projects}
+            value={repo}
+            onPick={pickProject}
+            token={readCsrfToken()}
+          />
+        }
+      />
       <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-24">
         <div className="flex gap-2 empty:hidden">
-          <FilterPicker
-            label="Project"
-            all="All projects"
-            options={filters.projects}
-            value={repo}
-            onPick={setRepo}
-          />
           {tab === 'all' ? (
             <FilterPicker
               label="Status"
