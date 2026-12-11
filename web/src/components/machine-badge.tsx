@@ -15,7 +15,7 @@ export const MachineBadge = ({ name }: { readonly name: string | undefined }) =>
     <span className={`hidden justify-end md:flex ${WIDTH}`}>
       <span
         title="The machine serving this dashboard"
-        className="inline-flex h-7 rounded-full border px-2.5 min-w-0 items-center gap-1.5 border-shell-muted/40 text-xs text-shell-muted"
+        className="inline-flex h-7 rounded-full border px-2.5 min-w-0 items-center gap-1.5 border-shell-border text-xs text-shell-muted"
       >
         <ServerIcon className="size-3.5 shrink-0" aria-hidden="true" />
         <span className="truncate">{name}</span>
