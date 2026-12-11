@@ -60,6 +60,7 @@ Each record states one decision and the reason for it.
 | [0019](./adr/0019-agents-review-each-other-on-the-pr.md) | Agents review each other on the pull request, and the person decides intent and disagreements |
 | [0020](./adr/0020-remote-sessions-are-read-only.md) | Keep a session that came through a tunnel read-only, behind a verified identity and a pairing code |
 | [0021](./adr/0021-lima-hosted-bubblewrap-on-macos.md) | Run Bubblewrap in a Lima VM on macOS, for tests that start servers |
+| [0022](./adr/0022-releases-on-demand.md) | Release on demand, not on every push to main |
 
 ## Conventions
 

@@ -1,9 +1,9 @@
 name: Release
 
-# Every push to main runs CI. Then a release commit gets its tag and GitHub Release, and any other
-# push opens or updates a release pull request, waits for its dispatched CI run, merges it and
-# publishes. The merge uses the workflow's token and starts no run, so the same job publishes.
-# main is protected, so nothing pushes to it directly.
+# Releases are on demand: gh workflow run release.yml runs CI, then opens or updates a release
+# pull request, waits for its dispatched CI run, merges it and publishes. The merge uses the
+# workflow's token and starts no run, so the same job publishes. A release commit merged by hand
+# is published by its push. Any other push to main runs nothing here. See ADR 0022.
 on:
   push:
     branches: [main]
@@ -18,10 +18,15 @@ permissions:
 
 jobs:
   ci:
+    if: github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/ci.yml
 
   release:
     needs: ci
+    # A skipped ci is a push: only a release commit goes on, to be published.
+    if: >-
+      always() && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' &&
+      startsWith(github.event.head_commit.message, 'chore(release): ')))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
