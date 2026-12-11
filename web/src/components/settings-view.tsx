@@ -1,4 +1,5 @@
 import { ArrowLeftIcon } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 
 import type { Display } from '@/hooks/use-display-settings';
 import type { InstallPrompt } from '@/hooks/use-install-prompt';
@@ -7,10 +8,12 @@ import type { PageSizeSetting } from '@/hooks/use-run-pages';
 import type { NotificationSettings } from '@/hooks/use-notification-settings';
 import { followLink } from '@/hooks/use-page';
 import type { Connection } from '@/hooks/use-runs';
+import { SETTINGS_SECTIONS, settingsSection } from '@/lib/settings-section';
 import type { ThemePreference } from '@/lib/theme';
 import type { MachinePayload } from '@/lib/machine-types';
 import type { HealthPayload } from '@/lib/types';
 
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { SettingsAbout } from './settings-about';
 import { SettingsAppearance } from './settings-appearance';
 import { SettingsDevices } from './settings-devices';
@@ -38,27 +41,66 @@ export interface SettingsProps {
   readonly install: InstallPrompt;
 }
 
-// Every setting lives in this browser and applies at once. Only Devices writes to the server.
-export const SettingsView = (props: SettingsProps) => (
-  <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16">
-    <a
-      href="/"
-      onClick={followLink}
-      className="inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground"
-    >
-      <ArrowLeftIcon className="size-4" aria-hidden="true" />
-      Back to runs
-    </a>
-    <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
-    <SettingsAppearance
-      preference={props.theme.preference}
-      setPreference={props.theme.setPreference}
-    />
-    <SettingsLive live={props.live} connection={props.connection} receivedAt={props.receivedAt} />
-    <SettingsNotifications settings={props.notifications} />
-    <SettingsInstall prompt={props.install} />
-    <SettingsDisplay {...props.display} pageSize={props.pageSize} />
-    {props.writeToken === null ? null : <SettingsDevices token={props.writeToken} />}
-    <SettingsAbout health={props.health} machine={props.machine} lan={props.lan} />
-  </main>
+const SectionBody = ({ children }: { readonly children: ReactNode }) => (
+  <div className="grid items-start gap-6 xl:grid-cols-2">{children}</div>
 );
+
+// Every setting lives in this browser and applies at once. Only Devices writes to the server.
+export const SettingsView = (props: SettingsProps) => {
+  const [section, setSection] = useState(() => settingsSection(window.location.search));
+  const pick = (value: string) => {
+    const next = settingsSection(`?section=${value}`);
+    setSection(next);
+    window.history.replaceState(window.history.state, '', `?section=${next}`);
+  };
+  return (
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16">
+      <a
+        href="/"
+        onClick={followLink}
+        className="inline-flex w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeftIcon className="size-4" aria-hidden="true" />
+        Back to runs
+      </a>
+      <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
+      <Tabs value={section} onValueChange={pick} className="gap-6 md:flex-row md:items-start">
+        <TabsList className="w-full justify-start overflow-x-auto md:sticky md:top-20 md:h-auto md:w-48 md:shrink-0 md:flex-col md:items-stretch">
+          {SETTINGS_SECTIONS.map(({ id, label }) => (
+            <TabsTrigger key={id} value={id} className="flex-none md:h-9 md:justify-start">
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="appearance">
+          <SectionBody>
+            <SettingsAppearance
+              preference={props.theme.preference}
+              setPreference={props.theme.setPreference}
+            />
+            <SettingsDisplay {...props.display} pageSize={props.pageSize} />
+          </SectionBody>
+        </TabsContent>
+        <TabsContent value="notifications">
+          <SectionBody>
+            <SettingsNotifications settings={props.notifications} />
+            <SettingsLive
+              live={props.live}
+              connection={props.connection}
+              receivedAt={props.receivedAt}
+            />
+          </SectionBody>
+        </TabsContent>
+        <TabsContent value="devices">
+          <SectionBody>
+            <SettingsInstall prompt={props.install} />
+            {props.writeToken === null ? null : <SettingsDevices token={props.writeToken} />}
+          </SectionBody>
+        </TabsContent>
+        <TabsContent value="about">
+          <SettingsAbout health={props.health} machine={props.machine} lan={props.lan} />
+        </TabsContent>
+      </Tabs>
+    </main>
+  );
+};

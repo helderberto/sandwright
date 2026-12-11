@@ -44,7 +44,7 @@ beforeEach(() => {
     receivedAt: null,
   });
   window.localStorage.clear();
-  window.history.replaceState(null, '', '/settings');
+  window.history.replaceState(null, '', '/settings?section=devices');
 });
 
 describe('installing the app', () => {
