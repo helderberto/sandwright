@@ -18,7 +18,7 @@ export const HeaderFrame = ({ children }: { readonly children: ReactNode }) => (
           sandwright
         </span>
       </a>
-      <span className="hidden text-sm text-shell-muted sm:inline">Runs</span>
+      <span className="hidden text-sm text-shell-muted lg:inline">Runs</span>
       {children}
     </div>
   </header>
@@ -37,7 +37,7 @@ export const HeaderShell = () => (
       <MachineBadge name={undefined} />
       <span
         data-skeleton="pill"
-        className="h-7 w-[1.875rem] sm:w-[8.25rem] rounded-full bg-shell-border/60"
+        className="h-7 w-connection-dot sm:w-connection rounded-full bg-shell-border/60"
       />
       {[0, 1, 2, 3].map((key) => (
         <span key={key} className="size-9 rounded-md bg-shell-border/40" />

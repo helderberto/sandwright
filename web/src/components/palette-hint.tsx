@@ -21,7 +21,7 @@ export const PaletteHint = () => {
       className="hidden h-9 items-center gap-2 rounded-md border border-shell-border px-2.5 text-sm text-shell-muted transition-colors hover:text-shell-foreground focus-visible:outline-2 focus-visible:outline-shell-foreground md:inline-flex pointer-coarse:hidden"
     >
       <SearchIcon className="size-4" aria-hidden="true" />
-      <kbd className="font-mono text-xs">{modifier()} K</kbd>
+      <kbd className="font-mono text-xs whitespace-nowrap">{modifier()} K</kbd>
     </button>
   );
 };

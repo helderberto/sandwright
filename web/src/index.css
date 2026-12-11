@@ -117,6 +117,10 @@
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
+  /* The connection pill's slot: its widest label, and its dot alone on a narrow screen. */
+  --spacing-connection: 8.25rem;
+  --spacing-connection-dot: 1.875rem;
+
   --animate-pulse-ring: pulse-ring 1.8s var(--ease-out-expo) infinite;
 
   @keyframes pulse-ring {
