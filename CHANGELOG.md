@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-12-11
+
+### Added
+
+- On a phone, Needs you is an inbox: what asks you, then what to continue, retry or resolve, each with its question. Tap one to open it, review them one by one, or retry a whole section at once. A project picker narrows every tab, and a status picker narrows All.
+
+### Changed
+
+- Pushing runs only the tests a branch reaches, and the dashboard's DOM tests share one DOM per worker: the full suite takes about a third less time.
+- A project's open branches say what to do with each: answer it, open a PR, review and merge it, or discard it because another pull request landed the work. Each links its pull request or changes, opens its run, and the list counts each state, needs-you first. The dashboard now reads each pull request's real state from GitHub, so a branch merged by hand or by the watch no longer shows as open.
+- On a phone, a blocked run shows its whole question, what its branch holds, and links to its issue, pull request and changes. Its answer box is open, Continue sends the answer, and Details opens the run. A blocked run now recommends Continue, not Retry.
+- The dashboard header links the morning report only when one is scheduled with report.at.
+- Settings sits in four sections, Appearance, Notifications, Devices and About, listed down the side on a wide screen and as tabs on a phone, on a wider page. The link keeps the section, as /settings?section=devices.
+
+### Fixed
+
+- Opening the command palette, a menu or a dialog no longer shifts the dashboard or hides its scrollbar, and a run row shows its full branch on hover.
+The command palette names each run's project and short id, and its highlight sits on the row it marks.
+- The dashboard header pills hug their text with even padding, and the header no longer overlaps or clips between 640 and 1024 pixels wide.
+- On a phone, Settings, the report and run pages keep the phone header, as Needs you does, instead of the desktop controls.
+
 ## [0.42.0] - 2026-12-10
 
 ### Added
@@ -573,7 +594,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.42.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.43.0...HEAD
+[0.43.0]: https://github.com/helderberto/sandwright/compare/v0.42.0...v0.43.0
 [0.42.0]: https://github.com/helderberto/sandwright/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/helderberto/sandwright/compare/v0.40.2...v0.41.0
 [0.40.2]: https://github.com/helderberto/sandwright/compare/v0.40.1...v0.40.2

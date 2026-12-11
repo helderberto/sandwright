@@ -47,7 +47,7 @@ beforeEach(() => {
   );
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
   window.localStorage.clear();
-  window.history.replaceState(null, '', '/settings');
+  window.history.replaceState(null, '', '/settings?section=notifications');
   showRuns([RUNNING, OTHER]);
 });
 

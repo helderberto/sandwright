@@ -10,7 +10,11 @@ const root = document.documentElement;
 
 const QUEUED_AT = new Date(Date.now() - 5 * 60_000).toISOString();
 
-const GROUPS = ['Appearance', 'Live updates', 'Notifications', 'Display', 'About'];
+const GROUPS = [
+  ['Appearance', ['Appearance', 'Display']],
+  ['Notifications', ['Notifications', 'Live updates']],
+  ['About', ['About']],
+] as const;
 
 const group = (name: string) => within(screen.getByRole('region', { name }));
 
@@ -41,14 +45,39 @@ afterEach(() => {
 });
 
 describe('settings view', () => {
-  describe('Rendering', () => {
-    it('renders every group at /settings', () => {
+  describe('Sections', () => {
+    it('opens on Appearance, and keeps the section picked in the link', async () => {
+      const { user } = render(<App />);
+
+      expect(screen.getByRole('region', { name: 'Appearance' })).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Notifications' })).toBeNull();
+
+      await user.click(screen.getByRole('tab', { name: 'Notifications' }));
+
+      expect(screen.getByRole('region', { name: 'Notifications' })).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Live updates' })).toBeInTheDocument();
+      expect(window.location.search).toBe('?section=notifications');
+    });
+
+    it('opens the section the link names', () => {
+      window.history.replaceState(null, '', '/settings?section=about');
       render(<App />);
 
+      expect(screen.getByRole('region', { name: 'About' })).toBeInTheDocument();
+    });
+  });
+
+  describe('Rendering', () => {
+    it('reaches every group from its section', async () => {
+      const { user } = render(<App />);
+
       expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
-      GROUPS.forEach((name) => {
-        expect(screen.getByRole('region', { name })).toBeInTheDocument();
-      });
+      for (const [tab, names] of GROUPS) {
+        await user.click(screen.getByRole('tab', { name: tab }));
+        names.forEach((name) => {
+          expect(screen.getByRole('region', { name })).toBeInTheDocument();
+        });
+      }
       expect(screen.queryByRole('tab', { name: /All/ })).not.toBeInTheDocument();
     });
   });
@@ -197,6 +226,7 @@ describe('settings view', () => {
     });
 
     it('keeps live updates paused across a reload', async () => {
+      window.history.replaceState(null, '', '/settings?section=notifications');
       const { user, unmount } = render(<App />);
 
       await user.click(group('Live updates').getByRole('switch', { name: 'Live updates' }));

@@ -15,9 +15,8 @@ import { serveDeviceRoute } from './serve-device-route.ts';
 import { serveEvents } from './serve-events.ts';
 import { serveLog } from './serve-log.ts';
 import { serveStatic } from './serve-static.ts';
-import { serveFollowUps, serveReports } from './serve-feeds.ts';
+import { serveFeed } from './serve-feeds.ts';
 import { servePush } from './serve-push.ts';
-import { serveProjects } from './serve-projects.ts';
 import { serveWork } from './serve-work.ts';
 import { serveProjectWrite } from './serve-project-write.ts';
 import { serveWrite } from './serve-write.ts';
@@ -90,11 +89,10 @@ const handle = async ({
         body: await (options.readMachine?.() ?? NO_MACHINE_STATE),
       });
     case 'projects':
-      return serveProjects({ res, runsDir: options.runsDir });
     case 'reports':
-      return serveReports({ res, options });
     case 'followUps':
-      return serveFollowUps({ res, options });
+    case 'pulls':
+      return serveFeed({ res, options, kind: route.kind });
     case 'runs':
       return sendJson({ res, status: 200, body: { runs: await readRuns() } });
     case 'log':

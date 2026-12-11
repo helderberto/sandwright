@@ -58,10 +58,15 @@ export default mergeConfig(
             name: 'web-dom',
             include: ['web/src/**/*.test.tsx'],
             environment: reactApp.test?.environment,
-            setupFiles: reactApp.test?.setupFiles,
+            setupFiles: [
+              ...[reactApp.test?.setupFiles ?? []].flat(),
+              './web/src/test-support/web-crypto.ts',
+            ],
             // Rendering the whole app with 100+ runs in a DOM takes 1 to 3s on a loaded machine, past the 5s default.
             testTimeout: 15_000,
             retry: RETRY_ON_CI,
+            // One DOM per worker, not per file: building jsdom was a third of this project's time.
+            pool: 'vmThreads',
           },
         },
       ],

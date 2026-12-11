@@ -31,6 +31,7 @@ import { useLiveRuns } from '@/hooks/use-live-runs';
 import { useNotificationSettings } from '@/hooks/use-notification-settings';
 import { useDefaultPalette } from '@/hooks/use-palette';
 import { usePhoneLayout } from '@/hooks/use-phone-layout';
+import { PhoneHeader } from '@/components/phone-header';
 import { navigate, runPagePath, usePage, useRunPageId } from '@/hooks/use-page';
 import { useRail } from '@/hooks/use-rail';
 import { useRunAnnouncements } from '@/hooks/use-run-announcements';
@@ -58,7 +59,8 @@ export const App = () => {
   const pageSize = usePageSize();
   const install = useInstallPrompt();
   const loadingRuns = pageState({ runs, connection }).loading;
-  const phone = usePhoneLayout() && page === 'runs' && connection !== 'unauthorized';
+  const phoneLayout = usePhoneLayout() && connection !== 'unauthorized';
+  const phone = phoneLayout && page === 'runs';
   useEffect(() => {
     if (!phone) {
       void loadRunsPage();
@@ -81,7 +83,9 @@ export const App = () => {
     <AnnounceContext value={announce}>
       <TooltipProvider>
         <DisplayContext value={display.display}>
-          {phone ? null : (
+          {phone ? null : phoneLayout ? (
+            <PhoneHeader connection={connection} pulling={false} />
+          ) : (
             <Suspense fallback={<HeaderShell />}>
               <LazyHeader
                 connection={connection}
@@ -90,6 +94,7 @@ export const App = () => {
                 pageSize={pageSize}
                 install={install}
                 machineName={rail.machine.machineName}
+                reportAt={rail.machine.reportAt}
               />
             </Suspense>
           )}
