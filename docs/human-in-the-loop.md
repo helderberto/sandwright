@@ -118,7 +118,7 @@ flowchart LR
 
 | Where | How | Needs |
 |---|---|---|
-| The dashboard's Report view | The last 7 reports, newest first, kept in `~/.local/state/sandwright/reports.json`. Open it from the newspaper icon in the header, or at `/report`. Read-only, so it also opens [from anywhere](./dashboard.md#from-anywhere) | Nothing |
+| The dashboard's Report view | The last 7 reports, newest first, kept in `~/.local/state/sandwright/reports.json`. Open it from the newspaper icon in the header, there once `report.at` is set, or at `/report`. Read-only, so it also opens [from anywhere](./dashboard.md#from-anywhere) | Nothing |
 | A push to your phone | Turn on "Morning report on this device" in Settings, Notifications. The push says how many need you, merged and reverted, and a tap opens the Report view | A paired device, and the dashboard over HTTPS: `--remote`, or `localhost` on the machine |
 | A notification on the machine | The macOS notification centre | macOS |
 | A comment on a GitHub issue | `"report": { "at": "08:00", "github": true }` comments each project's own report on one issue titled "Sandwright morning report", opens and pins it on first use, and edits the same comment each day instead of opening new issues | `gh` signed in to the project's repo |

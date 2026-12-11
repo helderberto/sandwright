@@ -90,6 +90,7 @@ export const App = () => {
                 pageSize={pageSize}
                 install={install}
                 machineName={rail.machine.machineName}
+                reportAt={rail.machine.reportAt}
               />
             </Suspense>
           )}

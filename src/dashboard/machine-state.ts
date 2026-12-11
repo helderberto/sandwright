@@ -20,6 +20,8 @@ export interface MachineState {
   readonly machineName?: string;
   // The palette devices that haven't chosen one start with.
   readonly theme?: string;
+  // When sandwright watch writes the morning report, such as "08:00". Unset means no report.
+  readonly reportAt?: string;
   readonly maxAgents: number | null;
   readonly defaults: Partial<RunDefaults>;
   readonly watches: readonly MachineWatch[];
@@ -66,6 +68,7 @@ const watchArgs = (batch: BatchFile) => {
 export const machineState = ({
   machineName,
   theme,
+  reportAt,
   maxAgents,
   defaults,
   batches,
@@ -78,6 +81,7 @@ export const machineState = ({
 }: {
   machineName?: string;
   theme?: string;
+  reportAt?: string;
   maxAgents: number | null;
   defaults: Partial<RunDefaults>;
   batches: readonly BatchFile[];
@@ -90,6 +94,7 @@ export const machineState = ({
 }): MachineState => ({
   ...(machineName === undefined ? {} : { machineName }),
   ...(theme === undefined ? {} : { theme }),
+  ...(reportAt === undefined ? {} : { reportAt }),
   maxAgents,
   defaults,
   watches: batches

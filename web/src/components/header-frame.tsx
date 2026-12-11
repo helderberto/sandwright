@@ -30,7 +30,7 @@ export const HeaderControls = ({ children }: { readonly children: ReactNode }) =
   <div className={CONTROLS}>{children}</div>
 );
 
-// Same sizes as the real controls: the connection pill and four icon buttons.
+// Same sizes as the real controls: the connection pill and three icon buttons.
 export const HeaderShell = () => (
   <HeaderFrame>
     <div className={CONTROLS} data-skeleton="controls" aria-hidden="true">
@@ -39,7 +39,7 @@ export const HeaderShell = () => (
         data-skeleton="pill"
         className="h-7 w-connection-dot sm:w-connection rounded-full bg-shell-border/60"
       />
-      {[0, 1, 2, 3].map((key) => (
+      {[0, 1, 2].map((key) => (
         <span key={key} className="size-9 rounded-md bg-shell-border/40" />
       ))}
     </div>
