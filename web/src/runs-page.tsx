@@ -8,6 +8,7 @@ import { RunSheet } from '@/components/run-sheet';
 import { RunToolbar } from '@/components/run-toolbar';
 import { RunsPanel } from '@/components/runs-panel';
 import { TabBody } from '@/components/tab-body';
+import { PendingContext } from '@/components/pending-context';
 import { Toasts } from '@/components/toasts';
 import { TriageMode } from '@/components/triage-view';
 import { RunsOverview } from '@/components/runs-overview';
@@ -31,7 +32,7 @@ import type { RunsPageProps } from '@/runs-page-props';
 export const RunsPage = (props: RunsPageProps) => {
   const { live, connection, health, rail, theme, notifications, pageSize } = props;
   const { runs } = live;
-  const { toaster, onResolve, onAct, onBulk, quick } = usePageWriters(runs ?? []);
+  const { toaster, pending, onResolve, onAct, onBulk, quick } = usePageWriters(runs ?? []);
   const [view, changeView, summaryWindow] = useViewState();
   const { tab, query, project, origin } = view;
   const [cursorId, setCursorId] = useState<string | null>(view.run);
@@ -104,7 +105,7 @@ export const RunsPage = (props: RunsPageProps) => {
   });
 
   return (
-    <>
+    <PendingContext value={pending}>
       <main className={pageClass()}>
         <PageNotices health={health} live={live} notifications={notifications} />
         <div className="flex flex-col gap-6 md:flex-row md:items-start">
@@ -197,6 +198,6 @@ export const RunsPage = (props: RunsPageProps) => {
       />
       <TriageMode triage={triage} runs={runs ?? []} quick={quick} />
       <Toasts toasts={toaster.toasts} onDismiss={toaster.dismiss} />
-    </>
+    </PendingContext>
   );
 };

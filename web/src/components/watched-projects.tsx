@@ -1,8 +1,10 @@
 import { useState } from 'react';
 
+import { useBusy } from '@/hooks/use-busy';
 import { setProjectWatch } from '@/lib/project-watch';
 import type { MachineProject, WatchState } from '@/lib/machine-types';
 import { cn } from '@/lib/utils';
+import { ActionButton } from './action-button';
 import { SECTION_LABEL } from './section-label';
 
 const LABELS: Readonly<Record<WatchState, string>> = {
@@ -22,16 +24,19 @@ interface RowProps {
 const Row = ({ project, token }: RowProps) => {
   // Shown at once after a click, until the next machine check brings the real state.
   const [paused, setPaused] = useState<boolean | null>(null);
+  const { track, busy } = useBusy();
   const state: WatchState = paused === null ? project.state : paused ? 'paused' : 'watching';
   const isPaused = state === 'paused';
   const name = nameOf(project.repo);
   const toggle = async (writeToken: string) => {
-    const ok = await setProjectWatch({
-      id: project.id,
-      action: isPaused ? 'resume' : 'pause',
-      token: writeToken,
-    });
-    if (ok) {
+    const ok = await track('watch', () =>
+      setProjectWatch({
+        id: project.id,
+        action: isPaused ? 'resume' : 'pause',
+        token: writeToken,
+      }),
+    );
+    if (ok === true) {
       setPaused(!isPaused);
     }
   };
@@ -43,16 +48,18 @@ const Row = ({ project, token }: RowProps) => {
         {isPaused && project.healthIssue !== undefined ? `, issue #${project.healthIssue}` : ''}
       </span>
       {token === null ? null : (
-        <button
-          type="button"
+        <ActionButton
+          variant="ghost"
           aria-label={`${isPaused ? 'Resume' : 'Pause'} ${name}`}
-          className="rounded-md px-2 py-0.5 text-xs hover:bg-muted"
+          className="h-auto rounded-md px-2 py-0.5 text-xs"
+          pending={busy('watch')}
+          pendingLabel={isPaused ? 'Resuming…' : 'Pausing…'}
           onClick={() => {
             void toggle(token);
           }}
         >
           {isPaused ? 'Resume' : 'Pause'}
-        </button>
+        </ActionButton>
       )}
     </li>
   );

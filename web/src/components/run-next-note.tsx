@@ -1,7 +1,7 @@
 import { CirclePlayIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { ActionButton } from './action-button';
 import { DecisionButtons } from './decision-buttons';
 import { formatRelative } from '#/run-view';
 import type { ActOnRun } from '@/lib/run-actions';
@@ -95,10 +95,17 @@ export const RunNextNote = ({ run, notes, now, onAct }: RunNextNoteProps) => {
           <span className="text-xs text-muted-foreground tabular-nums">
             {text.length} / {NOTE_CAP}
           </span>
-          <Button type="submit" variant="outline" size="sm" disabled={pending || note === ''}>
-            <CirclePlayIcon aria-hidden="true" />
+          <ActionButton
+            type="submit"
+            variant="outline"
+            size="sm"
+            icon={<CirclePlayIcon aria-hidden="true" />}
+            pending={pending}
+            disabled={note === ''}
+            pendingLabel="Continuing…"
+          >
             Continue with note
-          </Button>
+          </ActionButton>
         </div>
       </form>
     </section>

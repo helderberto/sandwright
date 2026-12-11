@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+import { actionKey, present, type Activity } from '@/lib/activity';
 import { postAction, type ActionOutcome } from '@/lib/post-action';
 import type { QuickAction } from '@/lib/quick-actions';
 import type { ToastInput } from '@/lib/run-actions';
@@ -18,11 +19,17 @@ export interface QuickActs {
   readonly hidden: ReadonlySet<string>;
   // The refusal of a run's last action, by run id.
   readonly failures: ReadonlyMap<string, string>;
+  // Runs whose action went through, but whose record hasn't changed for a minute.
+  readonly stalled: ReadonlySet<string>;
 }
+
+// How long a run stays hidden after its action went through, waiting for its record to change.
+export const STALL_MS = 60_000;
 
 interface Writer {
   readonly token: string | null;
   readonly show: (toasts: readonly ToastInput[]) => void;
+  readonly activity: Activity;
 }
 
 const BODIES: Readonly<Record<QuickAction, Readonly<Record<string, unknown>>>> = {
@@ -48,7 +55,17 @@ export const useQuickActs = ({
 }): QuickActs | null => {
   const [keys, setKeys] = useState<ReadonlySet<string>>(() => new Set());
   const [failures, setFailures] = useState<ReadonlyMap<string, string>>(() => new Map());
-  const { token, show } = writer;
+  const [stalledKeys, setStalledKeys] = useState<ReadonlySet<string>>(() => new Set());
+  const timersRef = useRef<readonly number[]>([]);
+  useEffect(
+    () => () => {
+      timersRef.current.forEach((timer) => {
+        window.clearTimeout(timer);
+      });
+    },
+    [],
+  );
+  const { token, show, activity } = writer;
   if (token === null) {
     return null;
   }
@@ -74,22 +91,43 @@ export const useQuickActs = ({
     }
     show([toast(outcome)]);
   };
+  const stall = (key: string) => {
+    const timer = window.setTimeout(() => {
+      unhide(key);
+      setStalledKeys((current) => new Set([...current, key]));
+    }, STALL_MS);
+    timersRef.current = [...timersRef.current, timer];
+  };
   const act = async ({ action, id, note }: QuickRequest) => {
     const run = runs.find((each) => each.id === id);
     const key = keyOf(run ?? { id, finishedAt: null });
-    hide(key);
-    fail(id, null);
-    const outcome = await postAction({
-      request: { action, id, body: note === undefined ? BODIES[action] : { note } },
-      token,
+    const request = { action, id, body: note === undefined ? BODIES[action] : { note } };
+    const outcome = await activity.run({
+      keys: [actionKey(request)],
+      text: `${present(action)} ${id}…`,
+      task: () => {
+        hide(key);
+        fail(id, null);
+        return postAction({ request, token });
+      },
+      toasts: (answer) => [
+        {
+          ...toast(answer),
+          ...(answer.ok && action === 'resolve' ? { undo: () => void undo(id, key)() } : {}),
+        },
+      ],
     });
-    if (!outcome.ok) {
-      unhide(key);
-      fail(id, outcome.reason);
+    if (outcome === null) {
+      return;
     }
-    const offer = outcome.ok && action === 'resolve' ? { undo: () => void undo(id, key)() } : {};
-    show([{ ...toast(outcome), ...offer }]);
+    if (outcome.ok) {
+      stall(key);
+      return;
+    }
+    unhide(key);
+    fail(id, outcome.reason);
   };
   const hidden = new Set(runs.filter((run) => keys.has(keyOf(run))).map((run) => run.id));
-  return { act, hidden, failures };
+  const stalled = new Set(runs.filter((run) => stalledKeys.has(keyOf(run))).map((run) => run.id));
+  return { act, hidden, failures, stalled };
 };

@@ -1,0 +1,1 @@
+Dashboard actions now show they are working: the button disables and spins while the request is in flight, a slow action shows a loading toast that its result replaces, and identical toasts no longer stack.
