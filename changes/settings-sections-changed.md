@@ -1,0 +1,1 @@
+Settings sits in four sections, Appearance, Notifications, Devices and About, listed down the side on a wide screen and as tabs on a phone, on a wider page. The link keeps the section, as /settings?section=devices.
