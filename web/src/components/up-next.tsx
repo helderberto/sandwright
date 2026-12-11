@@ -12,7 +12,11 @@ const PRIORITY_TEXT = {
   low: 'text-muted-foreground',
 } as const;
 
-const IssueLine = ({ issue }: { readonly issue: QueueEntry }) => (
+interface IssueLineProps {
+  readonly issue: QueueEntry;
+}
+
+const IssueLine = ({ issue }: IssueLineProps) => (
   <>
     <a href={issue.url} className="font-mono text-[0.75rem] text-primary hover:underline">
       #{issue.number}
@@ -24,7 +28,12 @@ const IssueLine = ({ issue }: { readonly issue: QueueEntry }) => (
   </>
 );
 
-const RepoQueue = ({ queue, now }: { readonly queue: IssueQueue; readonly now: number }) => {
+interface RepoQueueProps {
+  readonly queue: IssueQueue;
+  readonly now: number;
+}
+
+const RepoQueue = ({ queue, now }: RepoQueueProps) => {
   const name = projectName(queue.repo);
   return (
     <div className="flex flex-col gap-1">
@@ -63,16 +72,14 @@ const RepoQueue = ({ queue, now }: { readonly queue: IssueQueue; readonly now: n
   );
 };
 
-// Each repo's agent-ready issues in the order a batch takes them, as the CLI last saved them.
-export const UpNext = ({
-  queues,
-  project,
-  now,
-}: {
+interface UpNextProps {
   readonly queues: readonly IssueQueue[];
   readonly project: string | null;
   readonly now: number;
-}) => {
+}
+
+// Each repo's agent-ready issues in the order a batch takes them, as the CLI last saved them.
+export const UpNext = ({ queues, project, now }: UpNextProps) => {
   const shown = queues.filter(
     (queue) =>
       (project === null || queue.repo === project) && queue.ready.length + queue.blocked.length > 0,

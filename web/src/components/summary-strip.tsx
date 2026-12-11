@@ -104,15 +104,13 @@ const CostLine = ({ runs, window, now }: WindowedRuns) => {
   );
 };
 
-const Frame = ({
-  choice,
-  children,
-  footer,
-}: {
+interface FrameProps {
   readonly choice: SummaryWindowChoice;
   readonly children: ReactNode;
   readonly footer: ReactNode;
-}) => (
+}
+
+const Frame = ({ choice, children, footer }: FrameProps) => (
   <section
     aria-label="Summary"
     className="overflow-hidden rounded-xl border bg-surface shadow-[0_1px_2px_rgb(30_26_23/0.04)]"
@@ -182,15 +180,13 @@ const SummarySkeleton = () => (
   </>
 );
 
-export const SummaryStrip = ({
-  runs,
-  now,
-  choice,
-}: {
+interface SummaryStripProps {
   readonly runs: readonly RunRecord[] | null;
   readonly now: number;
   readonly choice: SummaryWindowChoice;
-}) => (
+}
+
+export const SummaryStrip = ({ runs, now, choice }: SummaryStripProps) => (
   <Frame
     choice={choice}
     footer={runs === null ? null : <CostLine runs={runs} window={choice.value} now={now} />}

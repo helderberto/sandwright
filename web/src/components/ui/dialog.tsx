@@ -16,14 +16,16 @@ const PLACEMENT = {
     'top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-xl data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
 } as const;
 
+interface DialogContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
+  readonly placement?: keyof typeof PLACEMENT;
+}
+
 export const DialogContent = ({
   className,
   children,
   placement = 'sheet',
   ...props
-}: ComponentProps<typeof DialogPrimitive.Content> & {
-  readonly placement?: keyof typeof PLACEMENT;
-}) => (
+}: DialogContentProps) => (
   <DialogPrimitive.Portal>
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"

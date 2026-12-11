@@ -13,21 +13,34 @@ const MACHINE_COMMAND = '$EDITOR ~/.config/sandwright/config.json';
 
 const projectCommand = (repo: string): string => `$EDITOR ${repo}/.sandwright/config.json`;
 
-const Fact = ({ term, children }: { readonly term: string; readonly children: ReactNode }) => (
+interface FactProps {
+  readonly term: string;
+  readonly children: ReactNode;
+}
+
+const Fact = ({ term, children }: FactProps) => (
   <>
     <dt className="text-muted-foreground">{term}</dt>
     <dd className="min-w-0">{children}</dd>
   </>
 );
 
-const Command = ({ value }: { readonly value: string }) => (
+interface CommandProps {
+  readonly value: string;
+}
+
+const Command = ({ value }: CommandProps) => (
   <span className="flex min-w-0 items-center gap-1">
     <code className="truncate font-mono text-xs">{value}</code>
     <CopyButton value={value} label={`Copy ${value}`} className="size-6" />
   </span>
 );
 
-const Defaults = ({ defaults }: { readonly defaults: Partial<RunDefaults> }) => {
+interface DefaultsProps {
+  readonly defaults: Partial<RunDefaults>;
+}
+
+const Defaults = ({ defaults }: DefaultsProps) => {
   const lines = describeDefaults(defaults);
   if (lines.length === 0) {
     return <span className="text-muted-foreground">None set</span>;
@@ -46,16 +59,14 @@ const Defaults = ({ defaults }: { readonly defaults: Partial<RunDefaults> }) => 
 const agentCap = (maxAgents: number | null): string =>
   maxAgents === null ? 'No cap' : `${maxAgents} agent${maxAgents === 1 ? '' : 's'}`;
 
-// Read-only: each value names the file to edit, and the dashboard never writes it.
-export const SettingsAbout = ({
-  health,
-  machine,
-  lan,
-}: {
+interface SettingsAboutProps {
   readonly health: HealthPayload | null;
   readonly machine: MachinePayload;
   readonly lan: boolean;
-}) => {
+}
+
+// Read-only: each value names the file to edit, and the dashboard never writes it.
+export const SettingsAbout = ({ health, machine, lan }: SettingsAboutProps) => {
   const projects = useProjectLinks();
   return (
     <SettingsGroup title="About">

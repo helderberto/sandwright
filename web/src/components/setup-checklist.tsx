@@ -9,8 +9,12 @@ const ICONS = {
   fail: { Icon: CircleXIcon, tone: 'text-status-failed', name: 'failing' },
 } as const;
 
+interface SetupChecklistProps {
+  readonly checks: readonly SetupCheck[];
+}
+
 // What sandwright doctor found for the new project, problems first.
-export const SetupChecklist = ({ checks }: { readonly checks: readonly SetupCheck[] }) => {
+export const SetupChecklist = ({ checks }: SetupChecklistProps) => {
   const sorted = checks.toSorted((a, b) => Number(a.status === 'ok') - Number(b.status === 'ok'));
   return (
     <section aria-labelledby="setup-checks" className="flex flex-col gap-2 text-sm">

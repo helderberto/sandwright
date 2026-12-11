@@ -3,13 +3,12 @@ import { SHORTCUT_GROUPS } from '@/lib/shortcuts';
 
 import { Kbd } from './kbd';
 
-export const ShortcutsDialog = ({
-  open,
-  onOpenChange,
-}: {
+interface ShortcutsDialogProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
-}) => (
+}
+
+export const ShortcutsDialog = ({ open, onOpenChange }: ShortcutsDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="lg:max-w-2xl">
       <div className="flex flex-col gap-1.5">

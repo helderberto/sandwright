@@ -1,22 +1,20 @@
-import { agentModel, explainError, shortRunId } from '#/shared';
+import { agentModel, explainError } from '#/shared';
 import { AlertCircleIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { attentionLabel, errorExcerpt } from '#/run-view';
 import type { QuickActs } from '@/hooks/use-quick-acts';
 import type { Landing } from '@/lib/landing';
 import { pausedText } from '#/run-view';
-import { needsAttention, repoName, runTitle } from '#/run-view';
+import { needsAttention, runTitle } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 import { BranchNode } from './branch-graph';
 import { Overlaps } from './overlaps';
 import { StuckChains } from './stuck-chains';
-import { CopyButton } from './copy-button';
 import { OriginLabel } from './origin-label';
-import { LandingNote, PrLanding } from './pr-landing';
+import { LandingNote } from './pr-landing';
 import { ResolvedBadge, ResolvedReason } from './resolved-badge';
 import { RunProgress } from './run-progress';
 import { RunQuickActions } from './run-quick-actions';
@@ -24,6 +22,7 @@ import { RunStarted } from './run-started';
 import { RunTime } from './run-time';
 import { EarlierTries, SupersededBadge } from './run-tries';
 import { STATUS_STYLES } from './status';
+import { Meta, PrColumn } from './run-row-parts';
 import { StatusBadge } from './status-badge';
 
 // Run | Status | Model | Started | Duration | Commits | PR | (room for a future actions menu)
@@ -35,45 +34,16 @@ export const rowGrid = (showModel: boolean): string =>
       : 'lg:grid-cols-[minmax(0,1fr)_8rem_7rem_5.5rem_4.5rem_7.5rem_2rem]',
   );
 
-const PrColumn = ({ landing }: { readonly landing: Landing | null }) =>
-  landing === null || landing.kind === 'waiting' ? null : <PrLanding landing={landing} />;
-
-const ShortId = ({ id }: { readonly id: string }) => {
-  const short = shortRunId(id);
-  return (
-    <span className="flex shrink-0 items-center">
-      <span className="font-mono text-[0.75rem] text-foreground/80">{short}</span>
-      <CopyButton
-        value={short}
-        label={`Copy run id ${short}`}
-        className="-my-1 size-6 opacity-60 group-hover:opacity-100 focus-visible:opacity-100"
-      />
-    </span>
-  );
-};
-
-const Meta = ({ run }: { readonly run: RunRecord }) => (
-  <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-    <ShortId id={run.id} />
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span className="shrink-0 rounded-sm" tabIndex={0}>
-          {repoName(run.repo)}
-        </span>
-      </TooltipTrigger>
-      <TooltipContent className="font-mono">{run.repo}</TooltipContent>
-    </Tooltip>
-    <span aria-hidden="true">/</span>
-    <span className="truncate font-mono text-[0.75rem] text-foreground/80" title={run.branch}>
-      {run.branch}
-    </span>
-    <CopyButton
-      value={run.branch}
-      label={`Copy branch ${run.branch}`}
-      className="-my-1 size-6 opacity-60 group-hover:opacity-100 focus-visible:opacity-100"
-    />
-  </div>
-);
+interface RunRowProps {
+  readonly run: RunRecord;
+  readonly landing: Landing | null;
+  readonly now: number;
+  readonly last: boolean;
+  readonly selected: boolean;
+  readonly showModel: boolean;
+  readonly onOpen: (id: string) => void;
+  readonly quick?: QuickActs | null;
+}
 
 export const RunRow = ({
   run,
@@ -84,16 +54,7 @@ export const RunRow = ({
   showModel,
   onOpen,
   quick = null,
-}: {
-  readonly run: RunRecord;
-  readonly landing: Landing | null;
-  readonly now: number;
-  readonly last: boolean;
-  readonly selected: boolean;
-  readonly showModel: boolean;
-  readonly onOpen: (id: string) => void;
-  readonly quick?: QuickActs | null;
-}) => {
+}: RunRowProps) => {
   const rowRef = useRef<HTMLLIElement>(null);
   const label = attentionLabel(run);
 

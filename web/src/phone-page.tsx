@@ -31,16 +31,14 @@ const reload = () => {
 
 const atTop = () => window.scrollY <= 0;
 
-// The dashboard for one thumb: Needs you first, a tab bar at the bottom, pull to refresh.
-export const PhonePage = ({
-  runs,
-  connection,
-  onRefresh = reload,
-}: {
+interface PhonePageProps {
   readonly runs: readonly RunRecord[];
   readonly connection: Connection;
   readonly onRefresh?: () => void;
-}) => {
+}
+
+// The dashboard for one thumb: Needs you first, a tab bar at the bottom, pull to refresh.
+export const PhonePage = ({ runs, connection, onRefresh = reload }: PhonePageProps) => {
   const { toaster, onResolve, onAct, quick } = usePageWriters(runs);
   const { followUps } = useFollowUps();
   const held = useHeldActs({ quick, show: toaster.show });

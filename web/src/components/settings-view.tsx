@@ -42,14 +42,13 @@ export interface SettingsProps {
   readonly install: InstallPrompt;
 }
 
-const SectionBody = ({
-  children,
-  wide = false,
-}: {
+interface SectionBodyProps {
   readonly children: ReactNode;
   // The first group takes the room and the second a narrow column, as the palettes need.
   readonly wide?: boolean;
-}) => (
+}
+
+const SectionBody = ({ children, wide = false }: SectionBodyProps) => (
   <div
     className={cn(
       'grid min-w-0 flex-1 items-start gap-6',

@@ -2,13 +2,12 @@ import { originLabel } from '@/lib/origins';
 import type { RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-export const OriginLabel = ({
-  run,
-  className,
-}: {
+interface OriginLabelProps {
   readonly run: RunRecord;
   readonly className?: string;
-}) =>
+}
+
+export const OriginLabel = ({ run, className }: OriginLabelProps) =>
   run.origin === null ? null : (
     <span
       title={`Origin: ${originLabel(run.origin)}`}

@@ -6,7 +6,11 @@ import { INSTALL_LABEL, IOS_INSTALL_HINT } from '@/lib/install';
 
 import { SettingsGroup } from './settings-controls';
 
-export const SettingsInstall = ({ prompt }: { readonly prompt: InstallPrompt }) => {
+interface SettingsInstallProps {
+  readonly prompt: InstallPrompt;
+}
+
+export const SettingsInstall = ({ prompt }: SettingsInstallProps) => {
   if (!prompt.canInstall && !prompt.iosHint) {
     return null;
   }

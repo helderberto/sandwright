@@ -2,8 +2,12 @@ import type { RunWork as Work } from '@/lib/types';
 
 const files = (count: number) => (count === 1 ? '1 file' : `${count} files`);
 
+interface RunWorkProps {
+  readonly work: Work | null;
+}
+
 // The branch's commits and changes; null while unknown, as for a record without its base.
-export const RunWork = ({ work }: { readonly work: Work | null }) => {
+export const RunWork = ({ work }: RunWorkProps) => {
   if (work === null) {
     return null;
   }

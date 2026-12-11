@@ -28,7 +28,11 @@ const stale = makeRun({
   finishedAt: '2026-12-05T09:00:00.000Z',
 });
 
-const Harness = ({ actions }: { readonly actions: RailActions }) => {
+interface HarnessProps {
+  readonly actions: RailActions;
+}
+
+const Harness = ({ actions }: HarnessProps) => {
   const [open, setOpen] = useState(false);
   return (
     <ProjectActions

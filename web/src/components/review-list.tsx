@@ -13,16 +13,14 @@ const VERDICT_STYLES: Readonly<Record<ReviewState, string>> = {
 const HEAD = 'px-3 py-2 text-left text-xs font-medium text-muted-foreground';
 const CELL = 'px-3 py-2 align-top';
 
-// One row per reviewed run. The title opens its drawer, with the findings and every round.
-export const ReviewList = ({
-  rows,
-  now,
-  onOpen,
-}: {
+interface ReviewListProps {
   readonly rows: readonly ReviewRow[];
   readonly now: number;
   readonly onOpen: (id: string) => void;
-}) => (
+}
+
+// One row per reviewed run. The title opens its drawer, with the findings and every round.
+export const ReviewList = ({ rows, now, onOpen }: ReviewListProps) => (
   <div className="overflow-x-auto rounded-xl border bg-surface">
     <table className="w-full text-sm">
       <thead className="border-b">

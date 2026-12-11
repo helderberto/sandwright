@@ -1,16 +1,14 @@
 import { PHONE_TABS, TAP, type PhoneTab } from '@/lib/phone';
 import { cn } from '@/lib/utils';
 
-// The phone's views, at the bottom where a thumb reaches.
-export const PhoneTabBar = ({
-  tab,
-  counts,
-  onTab,
-}: {
+interface PhoneTabBarProps {
   readonly tab: PhoneTab;
   readonly counts: Readonly<Record<PhoneTab, number>>;
   readonly onTab: (tab: PhoneTab) => void;
-}) => (
+}
+
+// The phone's views, at the bottom where a thumb reaches.
+export const PhoneTabBar = ({ tab, counts, onTab }: PhoneTabBarProps) => (
   <nav
     aria-label="Views"
     className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t bg-surface pb-[env(safe-area-inset-bottom)]"

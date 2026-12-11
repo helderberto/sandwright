@@ -46,7 +46,11 @@ export const PILLS: Readonly<Record<ProjectState, PillStyle>> = {
 
 export const PILL = 'inline-flex h-5 shrink-0 items-center gap-1 rounded-full border px-2 text-xs';
 
-export const Pill = ({ state }: { readonly state: ProjectState }) => {
+interface PillProps {
+  readonly state: ProjectState;
+}
+
+export const Pill = ({ state }: PillProps) => {
   const pill = PILLS[state];
   const Icon = pill.icon;
   return (

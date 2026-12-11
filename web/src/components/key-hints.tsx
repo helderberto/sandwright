@@ -8,14 +8,13 @@ const HINTS = [
   { keys: ['/'], label: 'search' },
 ] as const;
 
-// Desktop with a fine pointer only: phones and tablets have no keyboard to hint at.
-export const KeyHints = ({
-  message,
-  onHelp,
-}: {
+interface KeyHintsProps {
   readonly message: string | null;
   readonly onHelp: () => void;
-}) => (
+}
+
+// Desktop with a fine pointer only: phones and tablets have no keyboard to hint at.
+export const KeyHints = ({ message, onHelp }: KeyHintsProps) => (
   <div className="fixed inset-x-0 bottom-0 z-30 hidden border-t bg-background/90 backdrop-blur-sm md:block pointer-coarse:hidden">
     <div className="mx-auto flex h-9 max-w-page items-center gap-4 px-6 text-xs text-muted-foreground">
       {HINTS.map((hint) => (

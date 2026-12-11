@@ -26,7 +26,11 @@ const navigate = (go: () => void) => (event: MouseEvent) => {
 const badgeCount = (project: ProjectActivity): number =>
   project.attention > 0 ? project.attention : project.running;
 
-const Badge = ({ project }: { readonly project: ProjectActivity }) => (
+interface BadgeProps {
+  readonly project: ProjectActivity;
+}
+
+const Badge = ({ project }: BadgeProps) => (
   <span
     aria-hidden="true"
     className={cn(
@@ -38,7 +42,11 @@ const Badge = ({ project }: { readonly project: ProjectActivity }) => (
   </span>
 );
 
-const CollapsedCard = ({ project }: { readonly project: ProjectActivity }) => {
+interface CollapsedCardProps {
+  readonly project: ProjectActivity;
+}
+
+const CollapsedCard = ({ project }: CollapsedCardProps) => {
   const count = badgeCount(project);
   return (
     <span className="relative inline-flex">
@@ -55,6 +63,17 @@ const CollapsedCard = ({ project }: { readonly project: ProjectActivity }) => {
   );
 };
 
+interface ProjectCardProps {
+  readonly project: ProjectActivity;
+  readonly current: boolean;
+  readonly collapsed: boolean;
+  readonly actions: RailActions;
+  readonly pinned: boolean;
+  readonly onChange: (repo: string) => void;
+  readonly onAttention: (repo: string) => void;
+  readonly onPin: (repo: string) => void;
+}
+
 export const ProjectCard = ({
   project,
   current,
@@ -64,16 +83,7 @@ export const ProjectCard = ({
   onChange,
   onAttention,
   onPin,
-}: {
-  readonly project: ProjectActivity;
-  readonly current: boolean;
-  readonly collapsed: boolean;
-  readonly actions: RailActions;
-  readonly pinned: boolean;
-  readonly onChange: (repo: string) => void;
-  readonly onAttention: (repo: string) => void;
-  readonly onPin: (repo: string) => void;
-}) => {
+}: ProjectCardProps) => {
   const count = badgeCount(project);
   const needsYou = project.state === 'attention';
   const [menuOpen, setMenuOpen] = useState(false);

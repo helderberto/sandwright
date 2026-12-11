@@ -6,21 +6,17 @@ import { TriageCard, type HoldStep } from './triage-card';
 
 export type { HoldStep } from './triage-card';
 
-// Needs attention on a phone: one run per screen, its recommended step under the thumb.
-export const PhoneTriage = ({
-  runs,
-  canAct,
-  onStep,
-  onOpen,
-  start = null,
-}: {
+interface PhoneTriageProps {
   readonly runs: readonly RunRecord[];
   readonly canAct: boolean;
   readonly onStep: HoldStep;
   readonly onOpen: (id: string) => void;
   // The run to show first; the first run when null.
   readonly start?: string | null;
-}) => {
+}
+
+// Needs attention on a phone: one run per screen, its recommended step under the thumb.
+export const PhoneTriage = ({ runs, canAct, onStep, onOpen, start = null }: PhoneTriageProps) => {
   const [skipped, setSkipped] = useState(() =>
     Math.max(
       0,

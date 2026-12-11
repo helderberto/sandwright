@@ -7,13 +7,12 @@ import { Row } from './detail-row';
 
 const LINK = 'rounded-sm text-primary hover:underline';
 
-export const SupersededBadge = ({
-  run,
-  className,
-}: {
+interface SupersededBadgeProps {
   readonly run: RunRecord;
   readonly className?: string;
-}) =>
+}
+
+export const SupersededBadge = ({ run, className }: SupersededBadgeProps) =>
   run.triage.supersededBy === null ? null : (
     <span
       className={cn(
@@ -28,27 +27,25 @@ export const SupersededBadge = ({
 
 const earlierText = (count: number): string => `${count} earlier ${count === 1 ? 'try' : 'tries'}`;
 
-export const EarlierTries = ({
-  run,
-  className,
-}: {
+interface EarlierTriesProps {
   readonly run: RunRecord;
   readonly className?: string;
-}) =>
+}
+
+export const EarlierTries = ({ run, className }: EarlierTriesProps) =>
   run.triage.earlier.length === 0 ? null : (
     <p className={cn('text-xs text-muted-foreground tabular-nums', className)}>
       {earlierText(run.triage.earlier.length)}
     </p>
   );
 
-// What replaced the run, opening in the drawer.
-export const RunTries = ({
-  run,
-  onOpen,
-}: {
+interface RunTriesProps {
   readonly run: RunRecord;
   readonly onOpen: (id: string) => void;
-}) => {
+}
+
+// What replaced the run, opening in the drawer.
+export const RunTries = ({ run, onOpen }: RunTriesProps) => {
   const { supersededBy } = run.triage;
   if (supersededBy === null) {
     return null;

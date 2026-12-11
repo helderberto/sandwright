@@ -14,13 +14,12 @@ const LABELS: Readonly<Record<WatchState, string>> = {
 
 const nameOf = (repo: string) => repo.split('/').filter(Boolean).at(-1) ?? repo;
 
-const Row = ({
-  project,
-  token,
-}: {
+interface RowProps {
   readonly project: MachineProject;
   readonly token: string | null;
-}) => {
+}
+
+const Row = ({ project, token }: RowProps) => {
   // Shown at once after a click, until the next machine check brings the real state.
   const [paused, setPaused] = useState<boolean | null>(null);
   const state: WatchState = paused === null ? project.state : paused ? 'paused' : 'watching';
@@ -59,14 +58,13 @@ const Row = ({
   );
 };
 
-// Each project sandwright watch covers. Pausing stops new runs there; running ones go on.
-export const WatchedProjects = ({
-  projects,
-  token,
-}: {
+interface WatchedProjectsProps {
   readonly projects: readonly MachineProject[];
   readonly token: string | null;
-}) => (
+}
+
+// Each project sandwright watch covers. Pausing stops new runs there; running ones go on.
+export const WatchedProjects = ({ projects, token }: WatchedProjectsProps) => (
   <section className="flex flex-col gap-1">
     <h2 className={cn('px-2', SECTION_LABEL)}>Watch</h2>
     <ul aria-label="Watched projects" className="flex flex-col">

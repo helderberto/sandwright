@@ -57,18 +57,15 @@ const resolveRequest = ({
     ),
 });
 
-// A project's actions: copy its run command, open its ready issues, stop its batch, resolve stale.
-export const ProjectActions = ({
-  project,
-  actions,
-  open,
-  onOpenChange,
-}: {
+interface ProjectActionsProps {
   readonly project: { readonly repo: string; readonly label: string };
   readonly actions: RailActions;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
-}) => {
+}
+
+// A project's actions: copy its run command, open its ready issues, stop its batch, resolve stale.
+export const ProjectActions = ({ project, actions, open, onOpenChange }: ProjectActionsProps) => {
   const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);
   const announce = useAnnounce();
   const { onAct, onResolve } = actions;

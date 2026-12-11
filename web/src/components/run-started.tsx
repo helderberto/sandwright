@@ -4,8 +4,13 @@ import type { RunRecord } from '@/lib/types';
 
 import { useDisplay } from './display-context';
 
+interface RunStartedProps {
+  readonly run: RunRecord;
+  readonly now: number;
+}
+
 // When a run started: how long ago, and the exact time.
-export const RunStarted = ({ run, now }: { readonly run: RunRecord; readonly now: number }) => {
+export const RunStarted = ({ run, now }: RunStartedProps) => {
   const { utc } = useDisplay();
   if (run.startedAt === null) {
     return <span className="text-muted-foreground">—</span>;

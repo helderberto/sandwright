@@ -14,17 +14,15 @@ const currentBatch = (runs: readonly RunRecord[]): readonly RunRecord[] => {
   return live === undefined ? [] : runs.filter((run) => run.batchId === live.batchId);
 };
 
-// What heads the list with a project chosen: recent outcomes, the live batch, open branches.
-export const ProjectOverview = ({
-  project,
-  runs,
-  onOpen,
-}: {
+interface ProjectOverviewProps {
   readonly project: string | null;
   // The project's runs.
   readonly runs: readonly RunRecord[];
   readonly onOpen: (id: string) => void;
-}) => {
+}
+
+// What heads the list with a project chosen: recent outcomes, the live batch, open branches.
+export const ProjectOverview = ({ project, runs, onOpen }: ProjectOverviewProps) => {
   const pulls = usePullStates();
   if (project === null) {
     return null;

@@ -11,17 +11,14 @@ import { permissionHint } from './notify-hint';
 import { SwitchField } from './settings-controls';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from './ui/sheet';
 
-const Item = ({
-  item,
-  unread,
-  now,
-  onOpen,
-}: {
+interface ItemProps {
   readonly item: FeedItem;
   readonly unread: boolean;
   readonly now: number;
   readonly onOpen: (runId: string) => void;
-}) => (
+}
+
+const Item = ({ item, unread, now, onOpen }: ItemProps) => (
   <li>
     <button
       type="button"
@@ -49,17 +46,15 @@ const Item = ({
   </li>
 );
 
-// What finished or needs you this week. A notification opens its run.
-export const NotificationPanel = ({
-  open,
-  onOpenChange,
-  seenAt,
-}: {
+interface NotificationPanelProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   // When the list was opened before: newer items read as new.
   readonly seenAt: string | null;
-}) => {
+}
+
+// What finished or needs you this week. A notification opens its run.
+export const NotificationPanel = ({ open, onOpenChange, seenAt }: NotificationPanelProps) => {
   const { feed, onOpen, settings } = use(NotificationContext);
   const now = useNow(open);
   const phone = usePhoneLayout();

@@ -7,16 +7,14 @@ import { PausedNote } from './paused-note';
 import { PlanLimitBanner } from './plan-limit-banner';
 import { UpdateBanner } from './version-notice';
 
-// The notes above the runs: a newer version, the plan limit, notifications and a paused list.
-export const PageNotices = ({
-  health,
-  live,
-  notifications,
-}: {
+interface PageNoticesProps {
   readonly health: HealthPayload | null;
   readonly live: LiveRuns;
   readonly notifications: NotificationSettings;
-}) => (
+}
+
+// The notes above the runs: a newer version, the plan limit, notifications and a paused list.
+export const PageNotices = ({ health, live, notifications }: PageNoticesProps) => (
   <>
     <UpdateBanner health={health} />
     <PlanLimitBanner runs={live.runs ?? []} />

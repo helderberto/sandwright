@@ -10,22 +10,24 @@ import { SetupChecklist } from './setup-checklist';
 
 type Stage = 'ask' | 'preview' | 'done';
 
-const Output = ({ text }: { readonly text: string }) => (
+interface OutputProps {
+  readonly text: string;
+}
+
+const Output = ({ text }: OutputProps) => (
   <pre className="max-h-64 overflow-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap">
     {text}
   </pre>
 );
 
-// Adds a repo the way sandwright add does: preview, add, then its checks and first tasks.
-export const AddProjectDialog = ({
-  open,
-  onOpenChange,
-  token,
-}: {
+interface AddProjectDialogProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly token: string;
-}) => {
+}
+
+// Adds a repo the way sandwright add does: preview, add, then its checks and first tasks.
+export const AddProjectDialog = ({ open, onOpenChange, token }: AddProjectDialogProps) => {
   const [target, setTarget] = useState('');
   const [stage, setStage] = useState<Stage>('ask');
   const [reply, setReply] = useState<SetupReply | null>(null);

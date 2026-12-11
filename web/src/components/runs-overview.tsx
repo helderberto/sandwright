@@ -8,17 +8,7 @@ import { ErrorState } from './states';
 import { SummaryStrip } from './summary-strip';
 import { UpNext } from './up-next';
 
-// What heads the run list: the summary, the limits, what runs next and the chosen project.
-export const RunsOverview = ({
-  blocked,
-  runs,
-  projectRuns,
-  project,
-  machine,
-  now,
-  choice,
-  onOpen,
-}: {
+interface RunsOverviewProps {
   // The runs can't load: say so in their place.
   readonly blocked: boolean;
   readonly runs: readonly RunRecord[] | null;
@@ -29,7 +19,19 @@ export const RunsOverview = ({
   readonly now: number;
   readonly choice: SummaryWindowChoice;
   readonly onOpen: (id: string) => void;
-}) =>
+}
+
+// What heads the run list: the summary, the limits, what runs next and the chosen project.
+export const RunsOverview = ({
+  blocked,
+  runs,
+  projectRuns,
+  project,
+  machine,
+  now,
+  choice,
+  onOpen,
+}: RunsOverviewProps) =>
   blocked ? (
     <ErrorState />
   ) : (

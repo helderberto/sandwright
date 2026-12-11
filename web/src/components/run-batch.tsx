@@ -6,15 +6,13 @@ import { Row } from './detail-row';
 
 const LINEAGE_VERB = { retry: 'Retries', continue: 'Continues' } as const;
 
-export const RunBatch = ({
-  run,
-  now,
-  onOpen,
-}: {
+interface RunBatchProps {
   readonly run: RunRecord;
   readonly now: number;
   readonly onOpen: (id: string) => void;
-}) => {
+}
+
+export const RunBatch = ({ run, now, onOpen }: RunBatchProps) => {
   if (run.batch === null) {
     return null;
   }

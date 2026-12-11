@@ -1,7 +1,11 @@
 import type { RunRecord } from '@/lib/types';
 
+interface RunHandoffProps {
+  readonly run: RunRecord;
+}
+
 // The note the run's agents keep for the next one. Agent text: plain text, masked by the server.
-export const RunHandoff = ({ run }: { readonly run: RunRecord }) => {
+export const RunHandoff = ({ run }: RunHandoffProps) => {
   const note = run.handoff?.note.trim() ?? '';
   if (note === '') {
     return null;

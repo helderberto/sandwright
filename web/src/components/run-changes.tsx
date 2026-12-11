@@ -9,7 +9,11 @@ const LINK = 'rounded-sm text-primary hover:underline';
 
 const filesText = (count: number) => (count === 1 ? '1 file' : `${count} files`);
 
-const DiffLink = ({ run }: { readonly run: RunRecord }) => {
+interface DiffLinkProps {
+  readonly run: RunRecord;
+}
+
+const DiffLink = ({ run }: DiffLinkProps) => {
   const href = diffUrl(run);
   if (href === null) {
     return null;
@@ -21,8 +25,12 @@ const DiffLink = ({ run }: { readonly run: RunRecord }) => {
   );
 };
 
+interface RunChangesProps {
+  readonly run: RunRecord;
+}
+
 // The files the branch changed against its base, as of the latest pass. Paths are agent text.
-export const RunChanges = ({ run }: { readonly run: RunRecord }) => {
+export const RunChanges = ({ run }: RunChangesProps) => {
   const [expanded, setExpanded] = useState(false);
   const { diff } = run;
   if (diff === null) {

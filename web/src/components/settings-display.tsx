@@ -4,11 +4,11 @@ import { PAGE_SIZES, parsePageSize } from '@/lib/page-runs';
 
 import { ChoiceField, SettingsGroup, SwitchField } from './settings-controls';
 
-export const SettingsDisplay = ({
-  display,
-  changeDisplay,
-  pageSize,
-}: Display & { readonly pageSize: PageSizeSetting }) => (
+interface SettingsDisplayProps extends Display {
+  readonly pageSize: PageSizeSetting;
+}
+
+export const SettingsDisplay = ({ display, changeDisplay, pageSize }: SettingsDisplayProps) => (
   <SettingsGroup title="Display">
     <ChoiceField
       legend="Density"

@@ -8,7 +8,11 @@ import {
 import type { PageSizeSetting } from '@/hooks/use-run-pages';
 import { PAGE_SIZES, parsePageSize } from '@/lib/page-runs';
 
-export const PageSizeItems = ({ setting }: { readonly setting: PageSizeSetting }) => {
+interface PageSizeItemsProps {
+  readonly setting: PageSizeSetting;
+}
+
+export const PageSizeItems = ({ setting }: PageSizeItemsProps) => {
   const labelId = useId();
   return (
     <>

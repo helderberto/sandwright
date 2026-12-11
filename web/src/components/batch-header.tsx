@@ -37,7 +37,11 @@ const batchSummary = (runs: readonly RunRecord[]): string => {
     .join(' · ');
 };
 
-const Progress = ({ runs }: { readonly runs: readonly RunRecord[] }) => {
+interface ProgressProps {
+  readonly runs: readonly RunRecord[];
+}
+
+const Progress = ({ runs }: ProgressProps) => {
   const progress = batchProgress(runs);
   return (
     <span className="inline-flex items-center gap-1.5">
@@ -52,13 +56,12 @@ const Progress = ({ runs }: { readonly runs: readonly RunRecord[] }) => {
   );
 };
 
-const StopBatch = ({
-  batch,
-  onAct,
-}: {
+interface StopBatchProps {
   readonly batch: Batch;
   readonly onAct: ActOnRun | null;
-}) => {
+}
+
+const StopBatch = ({ batch, onAct }: StopBatchProps) => {
   const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);
   const live = batch.runs.filter((run) => run.allowedActions.includes('stopBatch')).length;
   if (onAct === null || live === 0) {
@@ -92,7 +95,11 @@ const StopBatch = ({
   );
 };
 
-const Facts = ({ parts }: { readonly parts: readonly (string | null)[] }) =>
+interface FactsProps {
+  readonly parts: readonly (string | null)[];
+}
+
+const Facts = ({ parts }: FactsProps) =>
   parts
     .filter((part) => part !== null)
     .map((part) => (

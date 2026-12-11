@@ -14,15 +14,13 @@ const CONNECTION_LABELS: Readonly<Record<Connection, string>> = {
   unauthorized: 'Locked: pair this device',
 };
 
-export const SettingsLive = ({
-  live,
-  connection,
-  receivedAt,
-}: {
+interface SettingsLiveProps {
   readonly live: LiveRuns;
   readonly connection: Connection;
   readonly receivedAt: number | null;
-}) => {
+}
+
+export const SettingsLive = ({ live, connection, receivedAt }: SettingsLiveProps) => {
   const now = useNow(true);
   return (
     <SettingsGroup title="Live updates">

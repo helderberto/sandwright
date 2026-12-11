@@ -25,8 +25,12 @@ const linksOf = (run: RunRecord): readonly Link[] => {
   ];
 };
 
+interface PhoneRunLinksProps {
+  readonly run: RunRecord;
+}
+
 // Where to read more on GitHub, each a chip a thumb can hit.
-export const PhoneRunLinks = ({ run }: { readonly run: RunRecord }) => {
+export const PhoneRunLinks = ({ run }: PhoneRunLinksProps) => {
   const links = linksOf(run);
   if (links.length === 0) {
     return null;

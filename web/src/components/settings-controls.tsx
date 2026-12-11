@@ -2,13 +2,12 @@ import { useId, type ReactNode } from 'react';
 
 import { Switch } from '@/components/ui/switch';
 
-export const SettingsGroup = ({
-  title,
-  children,
-}: {
+interface SettingsGroupProps {
   readonly title: string;
   readonly children: ReactNode;
-}) => {
+}
+
+export const SettingsGroup = ({ title, children }: SettingsGroupProps) => {
   const id = useId();
   return (
     <section
@@ -28,18 +27,20 @@ export interface Choice<T extends string> {
   readonly label: ReactNode;
 }
 
+interface ChoiceFieldProps<T extends string> {
+  readonly legend: string;
+  readonly value: T;
+  readonly choices: readonly Choice<T>[];
+  readonly onChange: (value: T) => void;
+}
+
 // Native radios: arrow keys move between them, and each reads as its label.
 export const ChoiceField = <T extends string>({
   legend,
   value,
   choices,
   onChange,
-}: {
-  readonly legend: string;
-  readonly value: T;
-  readonly choices: readonly Choice<T>[];
-  readonly onChange: (value: T) => void;
-}) => {
+}: ChoiceFieldProps<T>) => {
   const groupId = useId();
   return (
     <fieldset className="flex flex-col gap-2">
@@ -67,17 +68,14 @@ export const ChoiceField = <T extends string>({
   );
 };
 
-export const SwitchField = ({
-  label,
-  checked,
-  disabled = false,
-  onChange,
-}: {
+interface SwitchFieldProps {
   readonly label: string;
   readonly checked: boolean;
   readonly disabled?: boolean;
   readonly onChange: (checked: boolean) => void;
-}) => {
+}
+
+export const SwitchField = ({ label, checked, disabled = false, onChange }: SwitchFieldProps) => {
   const id = useId();
   return (
     <div className="flex min-h-9 items-center justify-between gap-4">

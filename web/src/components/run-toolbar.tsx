@@ -13,6 +13,14 @@ const TAB_LABELS: Readonly<Record<RunTab, string>> = {
   reviews: 'Reviews',
 };
 
+interface RunToolbarProps {
+  readonly query: string;
+  readonly counts: Readonly<Record<RunTab, number>>;
+  readonly onQueryChange: (query: string) => void;
+  readonly searchRef: RefObject<HTMLInputElement | null>;
+  readonly children?: ReactNode;
+}
+
 // Sits inside the <Tabs> that owns the run list, so each tab controls a real panel.
 export const RunToolbar = ({
   query,
@@ -20,13 +28,7 @@ export const RunToolbar = ({
   onQueryChange,
   searchRef,
   children,
-}: {
-  readonly query: string;
-  readonly counts: Readonly<Record<RunTab, number>>;
-  readonly onQueryChange: (query: string) => void;
-  readonly searchRef: RefObject<HTMLInputElement | null>;
-  readonly children?: ReactNode;
-}) => (
+}: RunToolbarProps) => (
   <div className="@container">
     <div className="flex flex-col gap-3 @3xl:flex-row @3xl:items-center">
       <TabsList

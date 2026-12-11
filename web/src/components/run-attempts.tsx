@@ -11,7 +11,12 @@ const LINK = 'rounded-sm text-primary hover:underline';
 const commitsText = (commits: number | null): string | null =>
   commits === null ? null : `${commits} ${commits === 1 ? 'commit' : 'commits'}`;
 
-const Summary = ({ attempt, now }: { readonly attempt: RunRecord; readonly now: number }) => {
+interface SummaryProps {
+  readonly attempt: RunRecord;
+  readonly now: number;
+}
+
+const Summary = ({ attempt, now }: SummaryProps) => {
   const { label, text } = STATUS_STYLES[attempt.status];
   const commits = commitsText(attempt.commits);
   return (
@@ -35,18 +40,15 @@ const ariaSummary = ({ attempt, now }: { readonly attempt: RunRecord; readonly n
     .filter((part) => part !== null)
     .join(', ');
 
-// Every run of the run's task, newest first, each opening in the drawer.
-export const RunAttempts = ({
-  run,
-  runs,
-  now,
-  onOpen,
-}: {
+interface RunAttemptsProps {
   readonly run: RunRecord;
   readonly runs: readonly RunRecord[];
   readonly now: number;
   readonly onOpen: (id: string) => void;
-}) => {
+}
+
+// Every run of the run's task, newest first, each opening in the drawer.
+export const RunAttempts = ({ run, runs, now, onOpen }: RunAttemptsProps) => {
   const attempts = taskAttempts({ run, runs });
   if (attempts.length < 2) {
     return null;

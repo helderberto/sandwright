@@ -3,7 +3,11 @@ import type { BatchQueue } from '@/lib/machine-types';
 const projectName = (repo: string): string =>
   repo.split(/[\\/]/).findLast((part) => part !== '') ?? repo;
 
-const RepoBatches = ({ queue }: { readonly queue: BatchQueue }) => {
+interface RepoBatchesProps {
+  readonly queue: BatchQueue;
+}
+
+const RepoBatches = ({ queue }: RepoBatchesProps) => {
   const name = projectName(queue.repo);
   return (
     <div className="flex flex-col gap-1">
@@ -24,8 +28,12 @@ const RepoBatches = ({ queue }: { readonly queue: BatchQueue }) => {
   );
 };
 
+interface BatchQueuesProps {
+  readonly queues: readonly BatchQueue[];
+}
+
 // sandwright queue's waiting batches, under the machine strip. Nothing shows while none waits.
-export const BatchQueues = ({ queues }: { readonly queues: readonly BatchQueue[] }) => {
+export const BatchQueues = ({ queues }: BatchQueuesProps) => {
   if (queues.length === 0) {
     return null;
   }

@@ -4,8 +4,12 @@ import { explainError } from '#/shared';
 
 import type { RunRecord } from '@/lib/types';
 
+interface RunErrorCauseProps {
+  readonly run: RunRecord;
+}
+
 // A run's error as its cause and one action. The raw error stays behind Details.
-export const RunErrorCause = ({ run }: { readonly run: RunRecord }) => {
+export const RunErrorCause = ({ run }: RunErrorCauseProps) => {
   if (run.error === null) {
     return null;
   }

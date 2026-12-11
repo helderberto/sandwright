@@ -10,14 +10,13 @@ export interface ConfirmRequest {
   readonly onConfirm: () => Promise<unknown>;
 }
 
-// Asks once more before a project action writes, and says what it touches.
-export const ProjectConfirm = ({
-  request,
-  onClose,
-}: {
+interface ProjectConfirmProps {
   readonly request: ConfirmRequest | null;
   readonly onClose: () => void;
-}) => {
+}
+
+// Asks once more before a project action writes, and says what it touches.
+export const ProjectConfirm = ({ request, onClose }: ProjectConfirmProps) => {
   const [pending, setPending] = useState(false);
   return (
     <Dialog

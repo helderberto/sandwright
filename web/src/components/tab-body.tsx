@@ -11,18 +11,7 @@ import { FollowUpsPanel } from './follow-ups-panel';
 import { LazyReviewsPanel } from './lazy-screens';
 import { ListSkeleton } from './states';
 
-// What a tab shows: Reviews its own list, Needs attention its cause groups above the run list.
-export const TabBody = ({
-  tab,
-  runs,
-  now,
-  onOpen,
-  onResolve,
-  onBulk,
-  onTriage,
-  onAct,
-  children,
-}: {
+interface TabBodyProps {
   readonly tab: RunTab;
   // The runs on this tab, after the project and the search.
   readonly runs: readonly RunRecord[];
@@ -35,7 +24,20 @@ export const TabBody = ({
   readonly onAct: ActOnRun | null;
   // The run list.
   readonly children: ReactNode;
-}) => {
+}
+
+// What a tab shows: Reviews its own list, Needs attention its cause groups above the run list.
+export const TabBody = ({
+  tab,
+  runs,
+  now,
+  onOpen,
+  onResolve,
+  onBulk,
+  onTriage,
+  onAct,
+  children,
+}: TabBodyProps) => {
   if (tab === 'reviews') {
     return (
       <Suspense fallback={<ListSkeleton label="Loading reviews" />}>

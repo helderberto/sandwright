@@ -18,7 +18,11 @@ import { mainCheckText } from '@/lib/main-check';
 import { useDisplay } from './display-context';
 import { Path, Row } from './detail-row';
 
-const When = ({ iso }: { readonly iso: string | null }) => {
+interface WhenProps {
+  readonly iso: string | null;
+}
+
+const When = ({ iso }: WhenProps) => {
   const { utc } = useDisplay();
   return iso === null ? (
     <span className="text-muted-foreground">—</span>
@@ -29,7 +33,12 @@ const When = ({ iso }: { readonly iso: string | null }) => {
   );
 };
 
-export const RunDetails = ({ run, now }: { readonly run: RunRecord; readonly now: number }) => {
+interface RunDetailsProps {
+  readonly run: RunRecord;
+  readonly now: number;
+}
+
+export const RunDetails = ({ run, now }: RunDetailsProps) => {
   const duration = runDuration(run, now);
   const cost = runCost(run);
   return (

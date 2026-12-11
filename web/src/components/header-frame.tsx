@@ -4,8 +4,12 @@ import markDark from '@/assets/mark-dark.svg';
 
 import { MachineBadge } from './machine-badge';
 
+interface HeaderFrameProps {
+  readonly children: ReactNode;
+}
+
 // The bar and brand, drawn at once and in place; the controls fill in when their chunk lands.
-export const HeaderFrame = ({ children }: { readonly children: ReactNode }) => (
+export const HeaderFrame = ({ children }: HeaderFrameProps) => (
   <header className="sticky top-0 z-40 bg-shell text-shell-foreground">
     <div className="mx-auto flex h-14 max-w-page items-center gap-3 px-4 sm:px-6">
       <a
@@ -26,7 +30,11 @@ export const HeaderFrame = ({ children }: { readonly children: ReactNode }) => (
 
 const CONTROLS = 'ml-auto flex items-center gap-1.5';
 
-export const HeaderControls = ({ children }: { readonly children: ReactNode }) => (
+interface HeaderControlsProps {
+  readonly children: ReactNode;
+}
+
+export const HeaderControls = ({ children }: HeaderControlsProps) => (
   <div className={CONTROLS}>{children}</div>
 );
 

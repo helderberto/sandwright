@@ -17,13 +17,12 @@ type StepAll = (step: CauseStep, ids: readonly string[]) => void;
 const askOf = (run: RunRecord): string | null =>
   run.error === null ? null : explainError({ error: run.error, prUrl: run.prUrl }).title;
 
-const Row = ({
-  run,
-  onPick,
-}: {
+interface RowProps {
   readonly run: RunRecord;
   readonly onPick: (id: string) => void;
-}) => {
+}
+
+const Row = ({ run, onPick }: RowProps) => {
   const ask = askOf(run);
   return (
     <li>
@@ -59,17 +58,14 @@ const bulkOf = (section: InboxSection, canAct: boolean): CauseStep | null =>
     ? section.step
     : null;
 
-const Section = ({
-  section,
-  canAct,
-  onPick,
-  onStepAll,
-}: {
+interface SectionProps {
   readonly section: InboxSection;
   readonly canAct: boolean;
   readonly onPick: (id: string) => void;
   readonly onStepAll: StepAll;
-}) => {
+}
+
+const Section = ({ section, canAct, onPick, onStepAll }: SectionProps) => {
   const bulk = bulkOf(section, canAct);
   return (
     <section aria-label={section.title} className="flex flex-col gap-2">
@@ -103,20 +99,16 @@ const Section = ({
   );
 };
 
-// Needs you on a phone, as an inbox: scan everything, open one, or review them in turn.
-export const PhoneInbox = ({
-  runs,
-  canAct,
-  onPick,
-  onReview,
-  onStepAll,
-}: {
+interface PhoneInboxProps {
   readonly runs: readonly RunRecord[];
   readonly canAct: boolean;
   readonly onPick: (id: string) => void;
   readonly onReview: () => void;
   readonly onStepAll: StepAll;
-}) => {
+}
+
+// Needs you on a phone, as an inbox: scan everything, open one, or review them in turn.
+export const PhoneInbox = ({ runs, canAct, onPick, onReview, onStepAll }: PhoneInboxProps) => {
   if (runs.length === 0) {
     return <p className="py-10 text-center text-sm text-muted-foreground">Nothing needs you.</p>;
   }

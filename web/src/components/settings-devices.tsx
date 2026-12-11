@@ -20,7 +20,11 @@ const REFRESH_MS = 3000;
 
 const qrSource = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
-const Pairing = ({ window }: { readonly window: PairingWindow }) => (
+interface PairingProps {
+  readonly window: PairingWindow;
+}
+
+const Pairing = ({ window }: PairingProps) => (
   <div className="flex flex-col gap-2 rounded-lg border p-4 sm:flex-row sm:items-center sm:gap-5">
     {window.qr === null ? null : (
       <img
@@ -47,8 +51,12 @@ const Pairing = ({ window }: { readonly window: PairingWindow }) => (
   </div>
 );
 
+interface SettingsDevicesProps {
+  readonly token: string;
+}
+
 // On this machine only: pairing a phone and revoking one are writes, behind the write token.
-export const SettingsDevices = ({ token }: { readonly token: string }) => {
+export const SettingsDevices = ({ token }: SettingsDevicesProps) => {
   const [payload, setPayload] = useState<DevicesPayload | null>(null);
   const [pairing, setPairing] = useState<PairingWindow | null>(null);
   const [problem, setProblem] = useState<string | null>(null);

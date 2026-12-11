@@ -5,16 +5,14 @@ import { cn } from '@/lib/utils';
 
 import { StatusBadge } from './status-badge';
 
-// One run per row, each a full-width tap that opens it.
-export const PhoneRunList = ({
-  runs,
-  empty,
-  onOpen,
-}: {
+interface PhoneRunListProps {
   readonly runs: readonly RunRecord[];
   readonly empty: string;
   readonly onOpen: (id: string) => void;
-}) =>
+}
+
+// One run per row, each a full-width tap that opens it.
+export const PhoneRunList = ({ runs, empty, onOpen }: PhoneRunListProps) =>
   runs.length === 0 ? (
     <p className="py-10 text-center text-sm text-muted-foreground">{empty}</p>
   ) : (

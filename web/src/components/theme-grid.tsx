@@ -52,7 +52,11 @@ const caption = (palette: Palette): string | null => {
   return palette.pinned === 'dark' ? 'Dark only' : 'Light only';
 };
 
-const Preview = ({ palette }: { readonly palette: Palette }) => (
+interface PreviewProps {
+  readonly palette: Palette;
+}
+
+const Preview = ({ palette }: PreviewProps) => (
   <span
     aria-hidden="true"
     style={previewStyle(palette)}
@@ -71,17 +75,14 @@ const Preview = ({ palette }: { readonly palette: Palette }) => (
   </span>
 );
 
-const Card = ({
-  palette,
-  name,
-  checked,
-  onChange,
-}: {
+interface CardProps {
   readonly palette: Palette;
   readonly name: string;
   readonly checked: boolean;
   readonly onChange: (id: string) => void;
-}) => {
+}
+
+const Card = ({ palette, name, checked, onChange }: CardProps) => {
   const note = caption(palette);
   return (
     <label className="relative flex cursor-pointer flex-col gap-2 rounded-lg border p-2 has-checked:border-foreground has-checked:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/40">
@@ -104,13 +105,12 @@ const Card = ({
   );
 };
 
-export const ThemeGrid = ({
-  palette,
-  onChange,
-}: {
+interface ThemeGridProps {
   readonly palette: string;
   readonly onChange: (id: string) => void;
-}) => {
+}
+
+export const ThemeGrid = ({ palette, onChange }: ThemeGridProps) => {
   const groupId = useId();
   const [query, setQuery] = useState('');
   const shown = PALETTES.filter((option) =>

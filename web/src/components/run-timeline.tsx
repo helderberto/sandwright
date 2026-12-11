@@ -14,7 +14,12 @@ const phaseEnd = ({ run, index, now }: { run: RunRecord; index: number; now: num
   return run.finishedAt === null ? now : Date.parse(run.finishedAt);
 };
 
-export const RunTimeline = ({ run, now }: { readonly run: RunRecord; readonly now: number }) => {
+interface RunTimelineProps {
+  readonly run: RunRecord;
+  readonly now: number;
+}
+
+export const RunTimeline = ({ run, now }: RunTimelineProps) => {
   const { utc } = useDisplay();
   const timeZone = timeZoneFor(utc);
   if (run.timeline.length === 0) {

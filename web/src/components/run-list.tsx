@@ -27,7 +27,11 @@ const NONE: readonly RunRecord[] = [];
 
 const NO_BATCH_CONTEXT: BatchContext = { watches: [], queues: [], onAct: null };
 
-const ColumnHeads = ({ showModel }: { readonly showModel: boolean }) => (
+interface ColumnHeadsProps {
+  readonly showModel: boolean;
+}
+
+const ColumnHeads = ({ showModel }: ColumnHeadsProps) => (
   <div
     className={cn(
       'hidden pr-3 pb-2 pl-12 text-xs font-medium text-muted-foreground',
@@ -46,21 +50,16 @@ const ColumnHeads = ({ showModel }: { readonly showModel: boolean }) => (
   </div>
 );
 
-const BatchGroup = ({
-  batch,
-  now,
-  cursorId,
-  showModel,
-  onOpen,
-  batchContext,
-}: {
+interface BatchGroupProps {
   readonly batch: Batch;
   readonly now: number;
   readonly cursorId: string | null;
   readonly showModel: boolean;
   readonly onOpen: (id: string) => void;
   readonly batchContext: BatchContext;
-}) => {
+}
+
+const BatchGroup = ({ batch, now, cursorId, showModel, onOpen, batchContext }: BatchGroupProps) => {
   const { collapseFinished } = useDisplay();
   const watch =
     batchContext.watches.find((candidate) => candidate.batchId === batch.batchId) ?? null;
@@ -103,6 +102,15 @@ const BatchGroup = ({
   );
 };
 
+interface AttentionGroupProps {
+  readonly runs: readonly RunRecord[];
+  readonly now: number;
+  readonly cursorId: string | null;
+  readonly showModel: boolean;
+  readonly onOpen: (id: string) => void;
+  readonly batchContext: BatchContext;
+}
+
 const AttentionGroup = ({
   runs,
   now,
@@ -110,14 +118,7 @@ const AttentionGroup = ({
   showModel,
   onOpen,
   batchContext,
-}: {
-  readonly runs: readonly RunRecord[];
-  readonly now: number;
-  readonly cursorId: string | null;
-  readonly showModel: boolean;
-  readonly onOpen: (id: string) => void;
-  readonly batchContext: BatchContext;
-}) => (
+}: AttentionGroupProps) => (
   <section aria-label="Needs attention" className="animate-in fade-in-0 duration-300">
     <h2 className="flex min-h-9 items-center text-sm">
       <span className="flex w-9 shrink-0 items-center pl-[7px]" aria-hidden="true">
@@ -146,14 +147,7 @@ const AttentionGroup = ({
   </section>
 );
 
-export const RunList = ({
-  attention = NONE,
-  batches,
-  now,
-  cursorId,
-  onOpen,
-  batchContext = NO_BATCH_CONTEXT,
-}: {
+interface RunListProps {
   // Runs that need you, shown above the batches.
   readonly attention?: readonly RunRecord[];
   readonly batches: readonly Batch[];
@@ -161,7 +155,16 @@ export const RunList = ({
   readonly cursorId: string | null;
   readonly onOpen: (id: string) => void;
   readonly batchContext?: BatchContext;
-}) => {
+}
+
+export const RunList = ({
+  attention = NONE,
+  batches,
+  now,
+  cursorId,
+  onOpen,
+  batchContext = NO_BATCH_CONTEXT,
+}: RunListProps) => {
   const showModel =
     new Set(
       [...attention, ...batches.flatMap((batch) => batch.runs)].map(

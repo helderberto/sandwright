@@ -2,7 +2,11 @@ import { RefreshCwIcon } from 'lucide-react';
 
 import type { HealthPayload } from '@/lib/types';
 
-export const UpdateBanner = ({ health }: { readonly health: HealthPayload | null }) =>
+interface UpdateBannerProps {
+  readonly health: HealthPayload | null;
+}
+
+export const UpdateBanner = ({ health }: UpdateBannerProps) =>
   health?.outdated === true ? (
     <p
       role="status"
@@ -13,7 +17,11 @@ export const UpdateBanner = ({ health }: { readonly health: HealthPayload | null
     </p>
   ) : null;
 
-export const VersionFooter = ({ health }: { readonly health: HealthPayload | null }) =>
+interface VersionFooterProps {
+  readonly health: HealthPayload | null;
+}
+
+export const VersionFooter = ({ health }: VersionFooterProps) =>
   health === null ? null : (
     <footer className="text-xs text-muted-foreground">{`sandwright v${health.version}`}</footer>
   );

@@ -8,7 +8,12 @@ const NOTE_MAX_LENGTH = 1000;
 
 export type FailFollowUp = (runId: string, note: string) => Promise<void>;
 
-const FailForm = ({ runId, onFail }: { readonly runId: string; readonly onFail: FailFollowUp }) => {
+interface FailFormProps {
+  readonly runId: string;
+  readonly onFail: FailFollowUp;
+}
+
+const FailForm = ({ runId, onFail }: FailFormProps) => {
   const id = useId();
   const [note, setNote] = useState('');
   const [pending, setPending] = useState(false);
@@ -45,15 +50,14 @@ const FailForm = ({ runId, onFail }: { readonly runId: string; readonly onFail: 
   );
 };
 
-// Checks only a person can make: each follow-up's checklist, and the one move that opens a fix.
-// onFail is null where the page can't write, such as a phone.
-export const FollowUps = ({
-  followUps,
-  onFail,
-}: {
+interface FollowUpsProps {
   readonly followUps: readonly FollowUpItem[];
   readonly onFail: FailFollowUp | null;
-}) =>
+}
+
+// Checks only a person can make: each follow-up's checklist, and the one move that opens a fix.
+// onFail is null where the page can't write, such as a phone.
+export const FollowUps = ({ followUps, onFail }: FollowUpsProps) =>
   followUps.length === 0 ? null : (
     <section aria-label="Checks only you can make" className="flex flex-col gap-3">
       <h2 className="text-sm font-medium">Checks only you can make</h2>

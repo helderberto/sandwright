@@ -23,15 +23,13 @@ const OPTIONS: Readonly<
   dark: { label: 'Dark', icon: MoonIcon },
 };
 
-export const ThemeToggle = ({
-  preference,
-  setPreference,
-  children,
-}: {
+interface ThemeToggleProps {
   readonly preference: ThemePreference;
   readonly setPreference: (preference: ThemePreference) => void;
   readonly children?: ReactNode;
-}) => {
+}
+
+export const ThemeToggle = ({ preference, setPreference, children }: ThemeToggleProps) => {
   const Current = OPTIONS[preference].icon;
   const { palette, setPalette } = usePalette();
   const paletteLabelId = useId();

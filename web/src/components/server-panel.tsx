@@ -9,16 +9,14 @@ import { cn } from '@/lib/utils';
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from './ui/sheet';
 
-// The server at a glance: how it is reached, how long it has run, and how busy its machine is.
-export const ServerPanel = ({
-  connection,
-  open,
-  onOpenChange,
-}: {
+interface ServerPanelProps {
   readonly connection: Connection;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
-}) => {
+}
+
+// The server at a glance: how it is reached, how long it has run, and how busy its machine is.
+export const ServerPanel = ({ connection, open, onOpenChange }: ServerPanelProps) => {
   const status = use(ServerContext);
   const now = useNow(true);
   const phone = usePhoneLayout();

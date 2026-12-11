@@ -6,17 +6,15 @@ import { Input } from '@/components/ui/input';
 
 const REASON_MAX_LENGTH = 500;
 
-// Resolve, with an optional reason, such as the release that fixed the cause.
-export const ResolveForm = ({
-  label,
-  confirm = null,
-  onResolve,
-}: {
+interface ResolveFormProps {
   readonly label: string;
   // Asked before resolving, as for a whole group: "Resolve 3 runs?"
   readonly confirm?: string | null;
   readonly onResolve: (reason: string | null) => Promise<void>;
-}) => {
+}
+
+// Resolve, with an optional reason, such as the release that fixed the cause.
+export const ResolveForm = ({ label, confirm = null, onResolve }: ResolveFormProps) => {
   const id = useId();
   const [reason, setReason] = useState('');
   const [pending, setPending] = useState(false);

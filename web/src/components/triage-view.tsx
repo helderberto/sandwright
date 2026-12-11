@@ -32,7 +32,11 @@ const keyInput = (event: KeyboardEvent) => ({
   typing: isTyping(event.target),
 });
 
-const Done = ({ onClose }: { readonly onClose: () => void }) => (
+interface DoneProps {
+  readonly onClose: () => void;
+}
+
+const Done = ({ onClose }: DoneProps) => (
   <div className="flex flex-col items-start gap-3 py-6">
     <p className="text-sm">No runs left to triage.</p>
     <Button size="sm" onClick={onClose}>
@@ -41,13 +45,7 @@ const Done = ({ onClose }: { readonly onClose: () => void }) => (
   </div>
 );
 
-// Steps through the runs that needed attention when it opened, one decision at a time.
-export const TriageView = ({
-  ids,
-  runs,
-  quick,
-  onClose,
-}: {
+interface TriageViewProps {
   // The runs to step through, fixed when triage opened.
   readonly ids: readonly string[];
   // Every run, for each one's latest record.
@@ -55,7 +53,10 @@ export const TriageView = ({
   // Null when the page can't write, as in LAN mode.
   readonly quick: QuickActs | null;
   readonly onClose: () => void;
-}) => {
+}
+
+// Steps through the runs that needed attention when it opened, one decision at a time.
+export const TriageView = ({ ids, runs, quick, onClose }: TriageViewProps) => {
   const [index, setIndex] = useState(0);
   const [note, setNote] = useState('');
   const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);
@@ -197,16 +198,14 @@ export const TriageView = ({
   );
 };
 
-// Triage mode while it's open. Each opening starts afresh on the first run.
-export const TriageMode = ({
-  triage,
-  runs,
-  quick,
-}: {
+interface TriageModeProps {
   readonly triage: TriageState;
   readonly runs: readonly RunRecord[];
   readonly quick: QuickActs | null;
-}) =>
+}
+
+// Triage mode while it's open. Each opening starts afresh on the first run.
+export const TriageMode = ({ triage, runs, quick }: TriageModeProps) =>
   triage.ids === null ? null : (
     <TriageView ids={triage.ids} runs={runs} quick={quick} onClose={triage.close} />
   );

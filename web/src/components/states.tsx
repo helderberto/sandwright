@@ -6,13 +6,21 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 import { EmptyPanel } from './empty-panel';
 
-const Panel = ({ children }: { readonly children: ReactNode }) => (
+interface PanelProps {
+  readonly children: ReactNode;
+}
+
+const Panel = ({ children }: PanelProps) => (
   <div className="flex flex-col items-center rounded-xl border border-dashed bg-surface/60 px-6 py-14 text-center animate-in fade-in-0 duration-500">
     {children}
   </div>
 );
 
-const Command = ({ children }: { readonly children: string }) => (
+interface CommandProps {
+  readonly children: string;
+}
+
+const Command = ({ children }: CommandProps) => (
   <code className="rounded-md border bg-muted px-2 py-1 font-mono text-[0.8125rem] text-foreground">
     {children}
   </code>
@@ -45,7 +53,11 @@ export const NothingNeedsYou = () => (
   </EmptyPanel>
 );
 
-export const NoMatches = ({ onReset }: { readonly onReset: () => void }) => (
+interface NoMatchesProps {
+  readonly onReset: () => void;
+}
+
+export const NoMatches = ({ onReset }: NoMatchesProps) => (
   <EmptyPanel
     heading="No runs match"
     action={
@@ -58,15 +70,13 @@ export const NoMatches = ({ onReset }: { readonly onReset: () => void }) => (
   </EmptyPanel>
 );
 
-export const NoProjectRuns = ({
-  name,
-  allHref,
-  onAll,
-}: {
+interface NoProjectRunsProps {
   readonly name: string;
   readonly allHref: string;
   readonly onAll: () => void;
-}) => (
+}
+
+export const NoProjectRuns = ({ name, allHref, onAll }: NoProjectRunsProps) => (
   <EmptyPanel
     heading={`No runs in ${name}`}
     action={
@@ -101,7 +111,11 @@ export const ErrorState = () => (
   </Panel>
 );
 
-export const ListSkeleton = ({ label = 'Loading runs' }: { readonly label?: string }) => (
+interface ListSkeletonProps {
+  readonly label?: string;
+}
+
+export const ListSkeleton = ({ label = 'Loading runs' }: ListSkeletonProps) => (
   <div className="rounded-xl border bg-surface p-4" role="status" aria-label={label}>
     {[0, 1].map((batch) => (
       <div key={batch} className="mb-5 last:mb-0">
@@ -121,8 +135,12 @@ export const ListSkeleton = ({ label = 'Loading runs' }: { readonly label?: stri
   </div>
 );
 
+interface ScreenSkeletonProps {
+  readonly label: string;
+}
+
 // A screen's place while its chunk loads.
-export const ScreenSkeleton = ({ label }: { readonly label: string }) => (
+export const ScreenSkeleton = ({ label }: ScreenSkeletonProps) => (
   <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
     <ListSkeleton label={label} />
   </main>

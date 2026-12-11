@@ -4,7 +4,11 @@ import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdow
 import type { InstallPrompt } from '@/hooks/use-install-prompt';
 import { INSTALL_LABEL, IOS_INSTALL_HINT } from '@/lib/install';
 
-export const InstallItems = ({ prompt }: { readonly prompt: InstallPrompt }) => {
+interface InstallItemsProps {
+  readonly prompt: InstallPrompt;
+}
+
+export const InstallItems = ({ prompt }: InstallItemsProps) => {
   if (!prompt.canInstall && !prompt.iosHint) {
     return null;
   }

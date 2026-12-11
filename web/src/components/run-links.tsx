@@ -5,7 +5,12 @@ import type { RunRecord } from '@/lib/types';
 
 import { Path, Row } from './detail-row';
 
-const External = ({ href, children }: { readonly href: string; readonly children: string }) => (
+interface ExternalProps {
+  readonly href: string;
+  readonly children: string;
+}
+
+const External = ({ href, children }: ExternalProps) => (
   <a
     href={href}
     target="_blank"
@@ -17,8 +22,12 @@ const External = ({ href, children }: { readonly href: string; readonly children
   </a>
 );
 
+interface RunSubjectProps {
+  readonly run: RunRecord;
+}
+
 // What the run works on, for the drawer's header: its issue, linked, or its brief.
-export const RunSubject = ({ run }: { readonly run: RunRecord }) => {
+export const RunSubject = ({ run }: RunSubjectProps) => {
   if (run.issue === null) {
     return 'brief';
   }
@@ -37,7 +46,11 @@ export const RunSubject = ({ run }: { readonly run: RunRecord }) => {
   );
 };
 
-export const RunLinks = ({ run }: { readonly run: RunRecord }) => (
+interface RunLinksProps {
+  readonly run: RunRecord;
+}
+
+export const RunLinks = ({ run }: RunLinksProps) => (
   <dl className="flex flex-col">
     {run.issue === null || run.issueUrl === null ? null : (
       <Row term="Issue">

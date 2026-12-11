@@ -21,13 +21,12 @@ const STATES: Readonly<Record<BranchState, StateLook>> = {
   unpublished: { label: 'Not published', counted: 'not published', tone: 'text-status-incomplete' },
 };
 
-const Row = ({
-  item,
-  onOpen,
-}: {
+interface RowProps {
   readonly item: OpenBranch;
   readonly onOpen: (id: string) => void;
-}) => (
+}
+
+const Row = ({ item, onOpen }: RowProps) => (
   <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
     <span className={`w-24 shrink-0 font-medium ${STATES[item.state].tone}`}>
       {STATES[item.state].label}
@@ -60,14 +59,13 @@ const Row = ({
   </li>
 );
 
-// Each branch with unmerged work, what to do with it, and a way to its run and its page.
-export const OpenBranchList = ({
-  branches,
-  onOpen,
-}: {
+interface OpenBranchListProps {
   readonly branches: readonly OpenBranch[];
   readonly onOpen: (id: string) => void;
-}) => {
+}
+
+// Each branch with unmerged work, what to do with it, and a way to its run and its page.
+export const OpenBranchList = ({ branches, onOpen }: OpenBranchListProps) => {
   const [all, setAll] = useState(false);
   const shown = all ? branches : branches.slice(0, SHOWN);
   const counts = BRANCH_ORDER.flatMap((state) => {

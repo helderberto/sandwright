@@ -8,13 +8,12 @@ const LABELS: Readonly<Record<SummaryWindow, string>> = {
   all: 'All',
 };
 
-export const SummaryWindowPicker = ({
-  value,
-  onChange,
-}: {
+interface SummaryWindowPickerProps {
   readonly value: SummaryWindow;
   readonly onChange: (value: SummaryWindow) => void;
-}) => (
+}
+
+export const SummaryWindowPicker = ({ value, onChange }: SummaryWindowPickerProps) => (
   <div
     role="group"
     aria-label="Summary window"
