@@ -34,6 +34,14 @@ describe('PairDevice', () => {
   });
 
   describe('User Interactions', () => {
+    it('adds the dash while the digits are typed', async () => {
+      const { user } = render(<PairDevice onPaired={vi.fn()} />);
+
+      await user.type(screen.getByRole('textbox', { name: 'Pairing code' }), '718857');
+
+      expect(screen.getByRole('textbox', { name: 'Pairing code' })).toHaveValue('718-857');
+    });
+
     it('pairs with the right code', async () => {
       const fetch = answer(200);
       vi.stubGlobal('fetch', fetch);
