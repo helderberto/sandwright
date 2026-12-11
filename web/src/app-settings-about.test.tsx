@@ -93,7 +93,11 @@ describe('about settings', () => {
       await about().findByText('4 agents');
 
       await user.click(screen.getByRole('tab', { name: 'Appearance' }));
-      await user.click(screen.getByRole('radio', { name: 'Compact' }));
+      await user.click(
+        within(screen.getByRole('group', { name: 'Density' })).getByRole('radio', {
+          name: 'Compact',
+        }),
+      );
       await user.click(screen.getByRole('radio', { name: 'Dark' }));
       await user.click(screen.getByRole('tab', { name: 'Notifications' }));
       await user.click(screen.getByRole('switch', { name: 'Live updates' }));

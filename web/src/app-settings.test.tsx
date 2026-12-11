@@ -17,6 +17,7 @@ const GROUPS = [
 ] as const;
 
 const group = (name: string) => within(screen.getByRole('region', { name }));
+const choice = (name: string) => within(screen.getByRole('group', { name }));
 
 const reload = (unmount: () => void) => {
   unmount();
@@ -172,11 +173,11 @@ describe('settings view', () => {
     it('applies the density at once and keeps it across a reload', async () => {
       const { user, unmount } = render(<App />);
 
-      await user.click(group('Display').getByRole('radio', { name: 'Compact' }));
+      await user.click(choice('Density').getByRole('radio', { name: 'Compact' }));
       expect(root.dataset.density).toBe('compact');
 
       reload(unmount);
-      expect(group('Display').getByRole('radio', { name: 'Compact' })).toBeChecked();
+      expect(choice('Density').getByRole('radio', { name: 'Compact' })).toBeChecked();
       expect(root.dataset.density).toBe('compact');
     });
 

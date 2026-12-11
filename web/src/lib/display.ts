@@ -2,9 +2,12 @@ import { formatRelative } from '#/run-view';
 
 export type Density = 'comfortable' | 'compact';
 export type TimeFormat = 'relative' | 'absolute';
+// How wide every page grows: the whole screen, or a centered column.
+export type PageWidth = 'wide' | 'compact';
 
 export interface DisplaySettings {
   readonly density: Density;
+  readonly width: PageWidth;
   readonly times: TimeFormat;
   readonly collapseFinished: boolean;
   readonly utc: boolean;
@@ -13,9 +16,11 @@ export interface DisplaySettings {
 export const DISPLAY_STORAGE_KEY = 'sandwright:display';
 export const DENSITIES: readonly Density[] = ['comfortable', 'compact'];
 export const TIME_FORMATS: readonly TimeFormat[] = ['relative', 'absolute'];
+export const PAGE_WIDTHS: readonly PageWidth[] = ['wide', 'compact'];
 
 export const DEFAULT_DISPLAY: DisplaySettings = {
   density: 'comfortable',
+  width: 'wide',
   times: 'relative',
   collapseFinished: false,
   utc: false,
@@ -42,6 +47,7 @@ export const parseDisplay = (value: string | null): DisplaySettings => {
   const utc = fields.get('utc');
   return {
     density: pick(DENSITIES, fields.get('density')) ?? DEFAULT_DISPLAY.density,
+    width: pick(PAGE_WIDTHS, fields.get('width')) ?? DEFAULT_DISPLAY.width,
     times: pick(TIME_FORMATS, fields.get('times')) ?? DEFAULT_DISPLAY.times,
     collapseFinished:
       typeof collapseFinished === 'boolean' ? collapseFinished : DEFAULT_DISPLAY.collapseFinished,
