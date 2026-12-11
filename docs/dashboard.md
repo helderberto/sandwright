@@ -672,7 +672,7 @@ flowchart LR
 | `POST /api/runs/<id>/unresolve` | body `{}`: the same answers |
 | `POST /api/runs/<id>/stop` | body `{}`: the same answers |
 | `POST /api/batches/<batch id>/stop` | body `{}`: stops every live run of the batch |
-| `POST /api/runs/<id>/retry` | body `{}`: the same answers, with the new run's `pid` and `logPath` |
+| `POST /api/runs/<id>/retry` | body `{}`: the same answers, with the new run's `pid` and `logPath`. It answers once the run is queued or has failed to start, up to 20 seconds |
 | `POST /api/runs/<id>/continue` | body `{ "iterations": 10 }` or `{}`, up to 100: the same answers as retry |
 | `POST /api/runs/<id>/discard` | body `{ "confirm": true }` deletes. Without it, a preview: `{ "ok": true, "applied": false, "commits": ["a1b2c3d Add login"], "message" }` |
 | `POST /api/pair` | body `{ "code": "482-913", "name": "iPhone" }`: a 200 with the session cookie, a 401 for a wrong code, or a 410 when no window is open. Open to other devices |

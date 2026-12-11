@@ -17,6 +17,8 @@ type ContinueDeps = Pick<
   | 'now'
   | 'lockStart'
   | 'unlockStart'
+  | 'recordStartPid'
+  | 'awaitStart'
 >;
 
 const noteRefusal = (note: string | undefined): string | null => {
@@ -102,11 +104,5 @@ export const continueRun = async (
   if (!started.ok) {
     return started;
   }
-  // No live run holds it: the record that would is this one, and it has ended.
-  const reuse =
-    state.worktree === null ? '' : ` It picks up the worktree left at ${state.worktree.path}.`;
-  return {
-    ...started,
-    message: `Continuing ${runId} on ${record.branch} with up to ${iterations} more iterations${note === undefined ? '' : ', with your note'}: sandwright run started as pid ${started.pid}. Its output: ${started.logPath}${reuse}`,
-  };
+  return started;
 };

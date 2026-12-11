@@ -18,7 +18,7 @@ describe('continueRun with a note', () => {
     expect(fakes.writeRecord.mock.invocationCallOrder[0]).toBeLessThan(
       fakes.spawnRun.mock.invocationCallOrder[0] ?? 0,
     );
-    expect(result).toMatchObject({ ok: true, message: expect.stringContaining('with your note') });
+    expect(result).toMatchObject({ ok: true });
   });
 
   it('stores who wrote a note taken from a reply on the issue', async () => {

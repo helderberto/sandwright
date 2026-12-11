@@ -162,7 +162,7 @@ sequenceDiagram
 - Each job's signal combines its own `AbortController` with the batch's, so Ctrl-C and `--budget` still stop every job. A job stopped while queued is skipped.
 - `stop --batch <batch-id>` writes a request for each live run of the batch, after checking that a live record of that batch names the pid and that `ps` shows a `sandwright run` there.
 - Ctrl-C saves the batch's live records as stopped synchronously, then aborts. A `SIGINT` handler may exit the process in the same tick, so async saves, publishing and the summary never run.
-- `retry` and `continue` spawn a detached `sandwright run` for the same brief or issue, repo, model and sandbox, with its output in `logs/retry-…` or `logs/continue-…`. `retry` gets a fresh branch. `continue` passes `--branch` to keep working on the run's branch, and sandwright reuses the run's leftover worktree if there is one.
+- `retry` and `continue` spawn a detached `sandwright run` for the same brief or issue, repo, model and sandbox, with its output in `logs/retry-…` or `logs/continue-…`. `retry` gets a fresh branch. `continue` passes `--branch` to keep working on the run's branch, and sandwright reuses the run's leftover worktree if there is one. The action holds a `.starting` lock in the control folder, notes the child's pid in it, and polls it for up to 20 seconds. The child deletes the lock once its run is queued, or marks it failed with the reason. A lock that is failed, or whose child is dead, is free to take again.
 - `discard` deletes the local branch with `git branch -D` and the record, only with `--yes`. Without it, it lists the commits that would be lost. It never touches a remote.
 
 ## What reaches the sandbox

@@ -1,3 +1,4 @@
+import type { StartOutcome } from '#/actions';
 import { fakeExec } from './fake-exec.ts';
 import { runRecord } from './run-record.ts';
 
@@ -28,6 +29,8 @@ export const continueDeps = ({
     writeRecord: vi.fn(async () => {}),
     lockStart: vi.fn(async (): Promise<string | null> => `/control/${id}.starting`),
     unlockStart: vi.fn(async () => {}),
+    recordStartPid: vi.fn(async () => {}),
+    awaitStart: vi.fn(async (): Promise<StartOutcome> => ({ kind: 'queued' })),
     fileExists: () => true,
     now: () => new Date('2026-12-05T11:02:03.000Z'),
   };
