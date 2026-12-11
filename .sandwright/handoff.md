@@ -20,6 +20,7 @@
 ## Tried and dropped
 - Wrapping runPastLimits around the fallback loop: a pause would restart at the first agent. The loop sits outside, and the attempt hands a long plan limit over before runPastLimits waits.
 - The lefthook lint step got OOM-killed (another process holds ~5GB). I ran eslint and prettier on the staged files myself, then committed with --no-verify.
+- sandwright's `pnpm lint` exited 137 (kernel kill). Measured peak eslint RSS: branch ~2.29GB, main ~2.29GB, same. One local run was killed at 1.87GB, the next passed: memory pressure in the VM, not the code. `pnpm lint` passes.
 
 ## Open questions
 - `agent` merges across layers before `agents[0]`, so a machine `agent` beats a project `agents` head.
