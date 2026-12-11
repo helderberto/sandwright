@@ -3,6 +3,7 @@ import {
   fetchDevices,
   openPairing,
   pairCodeFromUrl,
+  typedCode,
   pairThisDevice,
   revokeDevice,
 } from './devices';
@@ -93,5 +94,19 @@ describe('pairCodeFromUrl', () => {
     expect(pairCodeFromUrl('?pair=482913')).toBe('482-913');
     expect(pairCodeFromUrl('?pair=48')).toBe('');
     expect(pairCodeFromUrl('')).toBe('');
+  });
+});
+
+describe('typedCode', () => {
+  it.each([
+    ['7', '7'],
+    ['718', '718'],
+    ['7188', '718-8'],
+    ['718857', '718-857'],
+    ['718-857', '718-857'],
+    ['718 857 9', '718-857'],
+    ['abc', ''],
+  ])('shows %s as %s', (input, shown) => {
+    expect(typedCode(input)).toBe(shown);
   });
 });

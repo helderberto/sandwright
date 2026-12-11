@@ -1,1 +1,1 @@
-The pairing screen asks for 6 digits: the dash in the code is optional, so a phone's number pad is enough.
+The pairing code takes digits alone: the dash appears by itself as you type, so a phone's number pad is enough.

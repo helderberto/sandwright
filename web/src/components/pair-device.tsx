@@ -2,7 +2,13 @@ import { useId, useState, type FormEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { defaultDeviceName, pairCodeFromUrl, pairThisDevice, type PairResult } from '@/lib/devices';
+import {
+  defaultDeviceName,
+  pairCodeFromUrl,
+  pairThisDevice,
+  typedCode,
+  type PairResult,
+} from '@/lib/devices';
 
 import { Icon } from './icon';
 
@@ -23,7 +29,7 @@ export const PairDevice = ({ onPaired }: { readonly onPaired: () => void }) => {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
-    const result = await pairThisDevice({ code, name });
+    const result = await pairThisDevice({ code: code.replace(/\D/g, ''), name });
     setBusy(false);
     if (result === 'paired') {
       onPaired();
@@ -47,7 +53,7 @@ export const PairDevice = ({ onPaired }: { readonly onPaired: () => void }) => {
           <Input
             value={code}
             onChange={(event) => {
-              setCode(event.target.value);
+              setCode(typedCode(event.target.value));
             }}
             inputMode="numeric"
             autoComplete="one-time-code"

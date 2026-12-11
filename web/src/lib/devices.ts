@@ -89,7 +89,12 @@ const NAMES: readonly (readonly [RegExp, string])[] = [
 export const defaultDeviceName = (userAgent: string): string =>
   NAMES.find(([pattern]) => pattern.test(userAgent))?.[1] ?? 'This device';
 
+export const typedCode = (input: string): string => {
+  const digits = input.replace(/\D/g, '').slice(0, 6);
+  return digits.length > 3 ? `${digits.slice(0, 3)}-${digits.slice(3)}` : digits;
+};
+
 export const pairCodeFromUrl = (search: string): string => {
   const digits = new URLSearchParams(search).get('pair')?.replace(/\D/g, '') ?? '';
-  return digits.length === 6 ? `${digits.slice(0, 3)}-${digits.slice(3)}` : '';
+  return digits.length === 6 ? typedCode(digits) : '';
 };
