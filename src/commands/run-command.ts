@@ -7,7 +7,7 @@ import { createNotes } from '#/notes';
 import { keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
 import { queueSaver } from '#/queue';
-import { batchRunIdsSync, createSaveRecord, pruneRunRecords, readRunRecord } from '#/run-state';
+import { readRunRecord } from '#/run-state';
 import { createJobAsker, createJobUpdater } from '#/runners';
 import { awakeSetup } from './awake-setup.ts';
 import { agentPause, enterSandboxEnv, prepareAgents } from './agent-setup.ts';
@@ -24,12 +24,12 @@ import { planRun } from './plan-run.ts';
 import { planBatch } from './plan-batch.ts';
 import { planJobs } from './plan-jobs.ts';
 import { budgetClock, preflightBatch } from './preflight-batch.ts';
+import { queueThenPreflight } from './queue-then-preflight.ts';
 import { projectHealth } from './project-health.ts';
 import { checkIssues } from './check-follow-ups.ts';
 import { runItems } from './run-items.ts';
 import { checkRunBranch } from './check-run-branch.ts';
-import { trackRunBatch } from './track-run-batch.ts';
-import { stopOnCtrlC } from './stop-on-ctrl-c.ts';
+import { trackQueued } from './track-queued.ts';
 import { triagePass } from './triage-pass.ts';
 import { watchRuns } from './watch-runs.ts';
 
@@ -92,9 +92,6 @@ export const runBatch = async ({
   }
   const { signal, runs } = budgetClock({ signal: controller.signal, budgetMs: plan.budgetMs });
   const checked = { jobs, stamp, skip: cli.skipPreflight };
-  if (!(await preflightBatch({ batch: checked, run: { secrets, git: tools.git, signal } }))) {
-    return 1;
-  }
   const lineage = lineageFromEnv(process.env);
   const carried = await carriedJobs({
     jobs,
@@ -114,32 +111,27 @@ export const runBatch = async ({
       resume: resumeFromEnv(process.env),
     },
   });
-  stopOnCtrlC({
+  const { batch, save } = await trackQueued({
+    items,
+    track: { argv, plan, stamp, now: run.now, watch: cli.watch },
     controller,
-    records: {
-      dir: MACHINE_PATHS.runsDir,
-      ids: cli.watch
-        ? () => batchRunIdsSync({ dir: MACHINE_PATHS.runsDir, batchId: stamp })
-        : () => items.map(({ record }) => record.id),
+  });
+  const mayStart = await queueThenPreflight({
+    items,
+    deps: {
+      save,
+      queued,
+      end: batch.end,
+      signal: controller.signal,
+      preflight:
+        cli.skipPreflight || jobs.length === 0
+          ? null
+          : () => preflightBatch({ batch: checked, run: { secrets, git: tools.git, signal } }),
     },
   });
-  const batch = trackRunBatch({
-    dir: MACHINE_PATHS.batchesDir,
-    batch: {
-      id: stamp,
-      argv,
-      plan,
-      watch: cli.watch,
-      runIds: items.map(({ record }) => record.id),
-      resume: resumeFromEnv(process.env),
-      now: run.now,
-    },
-  });
-  process.prependOnceListener('SIGINT', batch.stop);
-  const save = batch.save(createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn }));
-  await pruneRunRecords({ dir: MACHINE_PATHS.runsDir }).catch(() => []);
-  await Promise.all(items.map(({ record }) => save(record)));
-  await queued();
+  if (!mayStart) {
+    return 1;
+  }
 
   for (const { job, record } of items) {
     console.log(`start  ${job.branch}  id: ${record.id}  log: ${job.logPath}`);

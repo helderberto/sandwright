@@ -26,6 +26,10 @@ export interface PreflightBatch {
   readonly skip: boolean;
 }
 
+export type PreflightResult =
+  | { readonly passed: true }
+  | { readonly passed: false; readonly failure: PreflightFailure; readonly logPath: string };
+
 // A check that already fails on the base branch would fail every run: none starts.
 export const passesPreflight = async ({
   batch,
@@ -35,16 +39,16 @@ export const passesPreflight = async ({
   batch: PreflightBatch;
   check: (job: Job) => Promise<PreflightFailure | null>;
   log: (line: string) => void;
-}) => {
+}): Promise<PreflightResult> => {
   const [first] = batch.jobs;
   if (batch.skip || first === undefined) {
-    return true;
+    return { passed: true };
   }
   const job = preflightJob({ job: first, stamp: batch.stamp });
   log(`preflight  checks the base branch  log: ${job.logPath}`);
   const failure = await check(job);
   if (failure === null) {
-    return true;
+    return { passed: true };
   }
   log(
     [
@@ -54,5 +58,5 @@ export const passesPreflight = async ({
       'Fix it on the base branch, or pass --skip-preflight if the check is flaky.',
     ].join('\n'),
   );
-  return false;
+  return { passed: false, failure, logPath: job.logPath };
 };

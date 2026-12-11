@@ -19,7 +19,7 @@ describe('preflightBatch', () => {
       run: { secrets: {}, git, signal },
     });
 
-    expect(passed).toBe(false);
+    expect(passed).toMatchObject({ passed: false });
     expect(preflight).toHaveBeenCalledWith(
       expect.objectContaining({ branch: 'sandwright/preflight-1' }),
       signal,
