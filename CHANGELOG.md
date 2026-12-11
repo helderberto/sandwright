@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-11
+
+### Added
+
+- Settings → Display → Page width: Wide fills the screen, as before; Compact keeps every page in a centered column.
+- The connection pill opens a server panel: version, uptime, the addresses the server is reached at, agents running against the cap, and the machine's load, flagged when it's too busy for runs.
+
+### Changed
+
+- Below 1024px, on phones and tablets, a dialog rises from the bottom, in thumb reach, with full-width buttons. On a larger screen it opens centered.
+- A result stays on screen while you point at it or focus it. One with Undo stays 10 seconds instead of 5, and each message shows its kind with an icon.
+- The pairing code takes digits alone: the dash appears by itself as you type, so a phone's number pad is enough.
+- Settings uses the full page width, as the runs page does: the palettes fill as many columns as fit, Display sits in a narrow column beside them on a wide screen. Its sections are tabs at every width. Pairing a phone shows each address whole, with a copy button.
+
+### Fixed
+
+- On a Mac, sandwright dashboard --lan prints and accepts the Mac's Bonjour name (its LocalHostName under .local), so the .local link opens on a phone. It printed the host name Node reports, which can differ and then never resolves.
+
 ## [0.43.0] - 2026-12-11
 
 ### Added
@@ -594,7 +612,8 @@ CI runs macOS on one Node version instead of two, skips the checks on a pull req
 - Your `AGENTS.md`, `CLAUDE.md`, rules and agent-skills plugin load inside the sandbox. `git push` is denied there.
 - A summary lists each brief as done, incomplete or failed, with its branch and commits, and macOS shows a notification when the batch ends.
 
-[unreleased]: https://github.com/helderberto/sandwright/compare/v0.43.0...HEAD
+[unreleased]: https://github.com/helderberto/sandwright/compare/v0.44.0...HEAD
+[0.44.0]: https://github.com/helderberto/sandwright/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/helderberto/sandwright/compare/v0.42.0...v0.43.0
 [0.42.0]: https://github.com/helderberto/sandwright/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/helderberto/sandwright/compare/v0.40.2...v0.41.0
