@@ -10,15 +10,15 @@ import {
 const NARROW = 'max-w-3xl';
 
 describe('SettingsSkeleton', () => {
-  it('holds the settings page: narrow, back link, title, then its cards', () => {
+  it('holds the settings page: back link, title, tab row, then its cards', () => {
     render(<SettingsSkeleton />);
 
     expect(screen.getByRole('status', { name: 'Loading settings' })).toBeInTheDocument();
     const page = screen.getByRole('main');
     expect(page).toHaveAttribute('aria-busy', 'true');
-    expect(page.className).toContain(NARROW);
     expect(page.querySelector('[data-skeleton="back"]')).not.toBeNull();
     expect(page.querySelector('[data-skeleton="title"]')).not.toBeNull();
+    expect(page.querySelector('[data-skeleton="tabs"]')).not.toBeNull();
     expect(page.querySelectorAll('[data-skeleton="card"]').length).toBeGreaterThanOrEqual(6);
   });
 });

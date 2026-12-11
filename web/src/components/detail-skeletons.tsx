@@ -1,6 +1,9 @@
 import { Skeleton } from '@/components/ui/skeleton';
 
 const NARROW_PAGE = 'mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16';
+// Settings' own width and tab row, so the page doesn't move when it loads.
+const SETTINGS_PAGE =
+  'mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16';
 
 const SETTINGS_CARDS = [0, 1, 2, 3, 4, 5, 6];
 const REPORT_SECTIONS = [0, 1, 2];
@@ -16,10 +19,11 @@ const BackLink = () => <Skeleton data-skeleton="back" className="h-5 w-28" />;
 
 // The settings page before its chunk lands: same frame, then a card per group.
 export const SettingsSkeleton = () => (
-  <main aria-busy="true" className={NARROW_PAGE}>
+  <main aria-busy="true" className={SETTINGS_PAGE}>
     <Status label="Loading settings" />
     <BackLink />
     <Skeleton data-skeleton="title" className="h-7 w-24" />
+    <Skeleton data-skeleton="tabs" className="h-9 w-full rounded-lg" />
     {SETTINGS_CARDS.map((key) => (
       <div
         key={key}

@@ -79,10 +79,10 @@ export const SettingsView = (props: SettingsProps) => {
         Back to runs
       </a>
       <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
-      <Tabs value={section} onValueChange={pick} className="gap-6 lg:flex-row lg:items-start">
-        <TabsList className="w-full justify-start overflow-x-auto lg:sticky lg:top-20 lg:h-auto lg:w-48 lg:shrink-0 lg:flex-col lg:items-stretch">
+      <Tabs value={section} onValueChange={pick} className="gap-6">
+        <TabsList className="w-full justify-start overflow-x-auto">
           {SETTINGS_SECTIONS.map(({ id, label }) => (
-            <TabsTrigger key={id} value={id} className="flex-none lg:h-9 lg:justify-start">
+            <TabsTrigger key={id} value={id} className="flex-none">
               {label}
             </TabsTrigger>
           ))}

@@ -1,1 +1,1 @@
-Settings uses the full page width, as the runs page does: the palettes fill as many columns as fit, Display sits in a narrow column beside them on a wide screen, and tablets get tabs instead of the side list. Pairing a phone shows each address whole, with a copy button.
+Settings uses the full page width, as the runs page does: the palettes fill as many columns as fit, Display sits in a narrow column beside them on a wide screen. Its sections are tabs at every width. Pairing a phone shows each address whole, with a copy button.
