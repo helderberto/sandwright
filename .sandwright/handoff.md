@@ -5,9 +5,10 @@
 - run-state: `parseSwitches`, record parses `switches`.
 - runners/pipeline: earlierLines names the previous agent and why (From sandwright section).
 - src/fallback: `nextAgent`, `handoverReason`, `runWithFallback` (pure, unit tested).
+- config: `defaults.agents`, `fallbackAfter`, `fallbackOnBlocked` (parse-fallback.ts, resolve-fallback.ts); `agent` beats `agents[0]`, chain = [agent, ...rest]. build-job copies `fallback`.
 
 ## Next
-1. config: parse `defaults.agents`, `fallbackAfter`, `fallbackOnBlocked`; resolve-plan builds `plan.fallback`; build-job copies it.
+1. (done) config + build-job
 2. track-run: `switched` tracker (record.agent/model, switches with afterPass).
 3. run-jobs: wrap runner in runWithFallback; `hasLogin` dep; integration test with fake runner.
 4. run-command/prepareAgents: secrets for fallback agents; skip unlogged with warning.
