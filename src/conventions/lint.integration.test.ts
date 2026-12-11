@@ -1,7 +1,17 @@
 import { ESLint } from 'eslint';
 import { check, resolveConfig } from 'prettier';
 
-const eslint = new ESLint({ cwd: process.cwd() });
+// The snippets have no file on disk, so the type-aware rules read them in a default project.
+const eslint = new ESLint({
+  cwd: process.cwd(),
+  overrideConfig: {
+    languageOptions: {
+      parserOptions: {
+        projectService: { allowDefaultProject: ['src/job/example.ts', 'src/job/example.test.ts'] },
+      },
+    },
+  },
+});
 // The first lint loads the presets and the import resolver, which takes seconds under load.
 // Collection has no timeout, so pay that cost here.
 await eslint.lintText("import { runPool } from '#/pool';\nexport const run = runPool;\n", {

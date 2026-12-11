@@ -26,7 +26,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@helderberto/eslint-config": "0.6.1",
+    "@helderberto/eslint-config": "0.8.0",
     "@helderberto/prettier-config": "0.1.1",
     "@helderberto/tsconfig": "0.2.0",
     "@helderberto/vite-config": "0.1.1",
