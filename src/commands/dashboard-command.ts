@@ -32,6 +32,7 @@ import { MACHINE_PATHS } from './constants.ts';
 import { pushControl } from './push-control.ts';
 import { REPORTS_FILE } from './report-files.ts';
 import { hostStats } from './host-stats.ts';
+import { installStamp } from './install-stamp.ts';
 import { packageVersion } from './package-version.ts';
 import { publishApproved } from './publish-approved.ts';
 
@@ -171,6 +172,7 @@ export const dashboardCommand = async (argv: string[]) => {
     distDir: DIST_DIR,
     version: await packageVersion(),
     installedVersion: () => packageVersion(),
+    build: () => installStamp({ distDir: DIST_DIR }),
     startedAt: Date.now(),
     hostStats,
     readSecrets: machineSecrets,

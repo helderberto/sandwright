@@ -24,6 +24,8 @@ export interface DashboardOptions {
   readonly controlDir: string;
   readonly distDir: string;
   readonly version: string;
+  // The page build on disk, so an open page can tell a new one.
+  readonly build?: () => Promise<string>;
   // The version in the package.json it started from, read again on each health check.
   readonly installedVersion?: () => Promise<string>;
   // When the server started and how busy its machine is, for the server panel.

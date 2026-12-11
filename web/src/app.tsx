@@ -19,6 +19,7 @@ import {
   SettingsSkeleton,
 } from '@/components/detail-skeletons';
 import { HeaderShell } from '@/components/header-frame';
+import { NewVersionNotice } from '@/components/new-version-notice';
 import { RunsSkeleton } from '@/components/page-skeletons';
 import { loadRunsPage } from '@/load-runs-page';
 import { ScreenSkeleton } from '@/components/states';
@@ -185,6 +186,7 @@ export const App = () => {
           </TooltipProvider>
         </NotificationContext>
       </ServerContext>
+      <NewVersionNotice health={health} phone={phoneLayout} />
       <p role="status" aria-label="Announcements" className="sr-only">
         {spoken}
       </p>

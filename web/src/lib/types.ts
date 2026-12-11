@@ -104,6 +104,7 @@ export interface HealthPayload {
   readonly version: string;
   readonly installed: string;
   readonly outdated: boolean;
+  readonly build?: string;
   readonly server?: ServerInfo;
 }
 
