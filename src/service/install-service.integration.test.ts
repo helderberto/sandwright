@@ -39,7 +39,7 @@ describe('installService', () => {
     expect(plist).toContain('<string>dev.sandwright.agent</string>');
     expect(plist).toContain("'/opt/sandwright/bin/sandwright.js' resume --yes");
     expect(message).toContain(path);
-    expect(fakes.launchctl).not.toHaveBeenCalled();
+    expect(fakes.launchctl.mock.calls).toEqual([[['print', 'gui/501/dev.sandwright.agent']]]);
   });
 
   it('writes and enables the systemd user unit on Linux', async ({ tempDir }) => {
@@ -67,6 +67,7 @@ describe('installService', () => {
     expect(fakes.systemctl.mock.calls).toEqual([
       [['--user', 'daemon-reload']],
       [['--user', 'enable', 'sandwright.service']],
+      [['--user', 'is-active', 'sandwright.service']],
     ]);
   });
 

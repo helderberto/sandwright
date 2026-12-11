@@ -62,6 +62,8 @@ export interface WatchOptions<R> {
   readonly onCheck?: () => Promise<readonly number[]>;
   // Asked before each check: true starts nothing new until it turns false. It never rejects.
   readonly paused?: () => Promise<boolean>;
+  // Issues a run in another process already holds, such as a resumed run or a dashboard continue.
+  readonly liveElsewhere?: () => Promise<readonly number[]>;
   // Told the agent-ready issues each poll found, in run order, so the dashboard can show Up next.
   readonly onQueue?: (queue: ReadyQueue) => void;
 }

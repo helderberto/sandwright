@@ -7,6 +7,7 @@ import type { Earlier, Job, RunBudget, RunPlan, SetupPaths } from '#/shared';
 import type { RunReport } from '#/summary';
 import { watchIssues, type PickedPull, type Sleep } from '#/watch';
 import { batchRecords, readBase } from './batch-records.ts';
+import { liveIssues } from './live-issues.ts';
 import { planJobs } from './plan-jobs.ts';
 import { succeeded } from './report-reason.ts';
 import { restartAfterCatchUp } from './restart-after-catch-up.ts';
@@ -198,6 +199,12 @@ export const watchRuns = async ({
     ...(watch.onQueue === undefined ? {} : { onQueue: watch.onQueue }),
     ...(watch.onCheck === undefined ? {} : { onCheck: watch.onCheck }),
     ...(watch.paused === undefined ? {} : { paused: watch.paused }),
+    liveElsewhere: () =>
+      liveIssues({
+        records: context.landing.tools.records ?? (async () => []),
+        repo: watch.plan.repo,
+        batchId: watch.batchId,
+      }),
   });
   return results.filter((result): result is RunReport => !(result instanceof Error));
 };
