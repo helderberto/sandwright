@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { hostname, networkInterfaces } from 'node:os';
 import { ACCESS_LOG_SHOWN, readAccessLog } from '#/access-log';
 import { readBatchQueues } from '#/batch-queue';
@@ -20,6 +21,7 @@ import { readReports } from '#/report';
 import { identityCheckFor } from '#/remote';
 import { readUsage } from '#/usage';
 import { machineSecrets } from './agent-secrets.ts';
+import { bonjourName } from './bonjour-name.ts';
 import { projectStatusesNow } from './machine-projects.ts';
 import { accessLogCommand, allowFromConfig, journalAndFile } from './dashboard-access.ts';
 import { devicesCommand, pairCommand } from './dashboard-devices.ts';
@@ -61,12 +63,16 @@ const DEVICE_FILES = {
   pairingFile: MACHINE_PATHS.pairingFile,
 };
 
+const readCommand = (command: string, args: readonly string[]) =>
+  execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+
 const lanAccess = () => {
   const interfaces = networkInterfaces();
+  const name = bonjourName({ platform: process.platform, read: readCommand, fallback: hostname() });
   return {
-    name: hostname(),
+    name,
     addresses: lanAddresses(interfaces),
-    hostnames: lanHostnames({ hostname: hostname(), interfaces }),
+    hostnames: lanHostnames({ hostname: name, interfaces }),
   };
 };
 
