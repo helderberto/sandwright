@@ -5,6 +5,7 @@ import type { PushSubscription } from '#/push';
 import type { StoredReport } from '#/report';
 import type { FollowUp } from '#/follow-ups';
 import type { PullState } from '#/issues';
+import type { HostStats } from './health.ts';
 import type { MachineState } from './machine-state.ts';
 import type { RemoteAccess } from './remote-gate.ts';
 
@@ -25,6 +26,9 @@ export interface DashboardOptions {
   readonly version: string;
   // The version in the package.json it started from, read again on each health check.
   readonly installedVersion?: () => Promise<string>;
+  // When the server started and how busy its machine is, for the server panel.
+  readonly startedAt?: number;
+  readonly hostStats?: () => HostStats;
   readonly pollMs?: number;
   readonly pingMs?: number;
   // Set by --lan: listen on every interface. Other devices need a session, from pairing.

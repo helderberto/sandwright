@@ -81,7 +81,7 @@ const handle = async ({
   const readRuns = () => readMaskedRuns({ options, device: !local });
   switch (route.kind) {
     case 'health':
-      return sendJson({ res, status: 200, body: await health(options) });
+      return sendJson({ res, status: 200, body: await health({ ...options, port }) });
     case 'machine':
       return sendJson({
         res,

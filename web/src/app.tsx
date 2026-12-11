@@ -42,6 +42,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { attentionCount } from '@/lib/notify';
 import { pageState } from '@/lib/page-class';
 import { readCsrfToken } from '@/lib/run-actions';
+import { ServerContext } from '@/lib/server-context';
 import { isThisMachine } from '@/lib/this-machine';
 
 // What every page shares: the live runs, notifications and settings. The URL picks the page.
@@ -81,85 +82,94 @@ export const App = () => {
 
   return (
     <AnnounceContext value={announce}>
-      <TooltipProvider>
-        <DisplayContext value={display.display}>
-          {phone ? null : phoneLayout ? (
-            <PhoneHeader connection={connection} pulling={false} />
-          ) : (
-            <Suspense fallback={<HeaderShell />}>
-              <LazyHeader
-                connection={connection}
-                notifications={notifications}
-                theme={theme}
-                pageSize={pageSize}
-                install={install}
-                machineName={rail.machine.machineName}
-                reportAt={rail.machine.reportAt}
-              />
-            </Suspense>
-          )}
-          {connection === 'unauthorized' ? (
-            <Suspense fallback={<ScreenSkeleton label="Loading pairing" />}>
-              <LazyPairDevice
-                onPaired={() => {
-                  window.location.replace('/');
-                }}
-              />
-            </Suspense>
-          ) : page === 'settings' ? (
-            <Suspense fallback={<SettingsSkeleton />}>
-              <LazySettingsView
-                theme={theme}
-                live={live}
-                connection={connection}
-                receivedAt={receivedAt}
-                notifications={notifications}
-                pageSize={pageSize}
-                display={display}
-                health={health}
-                machine={rail.machine}
-                lan={readCsrfToken() === null || !isThisMachine()}
-                writeToken={isThisMachine() ? readCsrfToken() : null}
-                install={install}
-              />
-            </Suspense>
-          ) : page === 'report' ? (
-            <Suspense fallback={<ReportSkeleton />}>
-              <LazyReportPage />
-            </Suspense>
-          ) : page === 'run' && runPageId !== null ? (
-            <Suspense fallback={<RunPageSkeleton />}>
-              <LazyRunPage
-                runs={live.runs}
-                id={runPageId}
-                onOpen={(id) => {
-                  navigate(runPagePath(id));
-                }}
-              />
-            </Suspense>
-          ) : phone ? (
-            <Suspense fallback={<PhoneSkeleton />}>
-              <LazyPhonePage runs={live.runs ?? []} connection={connection} />
-            </Suspense>
-          ) : (
-            <Suspense fallback={<RunsSkeleton />}>
-              {loadingRuns ? (
-                <RunsSkeleton />
-              ) : (
-                <LazyRunsPage
+      <ServerContext
+        value={{
+          health,
+          receivedAt,
+          running: (runs ?? []).filter((run) => run.status === 'running').length,
+          maxAgents: rail.machine.maxAgents,
+        }}
+      >
+        <TooltipProvider>
+          <DisplayContext value={display.display}>
+            {phone ? null : phoneLayout ? (
+              <PhoneHeader connection={connection} pulling={false} />
+            ) : (
+              <Suspense fallback={<HeaderShell />}>
+                <LazyHeader
+                  connection={connection}
+                  notifications={notifications}
+                  theme={theme}
+                  pageSize={pageSize}
+                  install={install}
+                  machineName={rail.machine.machineName}
+                  reportAt={rail.machine.reportAt}
+                />
+              </Suspense>
+            )}
+            {connection === 'unauthorized' ? (
+              <Suspense fallback={<ScreenSkeleton label="Loading pairing" />}>
+                <LazyPairDevice
+                  onPaired={() => {
+                    window.location.replace('/');
+                  }}
+                />
+              </Suspense>
+            ) : page === 'settings' ? (
+              <Suspense fallback={<SettingsSkeleton />}>
+                <LazySettingsView
+                  theme={theme}
                   live={live}
                   connection={connection}
-                  health={health}
-                  rail={rail}
-                  theme={theme}
+                  receivedAt={receivedAt}
                   notifications={notifications}
-                  pageSize={pageSize.size}
+                  pageSize={pageSize}
+                  display={display}
+                  health={health}
+                  machine={rail.machine}
+                  lan={readCsrfToken() === null || !isThisMachine()}
+                  writeToken={isThisMachine() ? readCsrfToken() : null}
+                  install={install}
                 />
-              )}
-            </Suspense>
-          )}
-        </DisplayContext>
-      </TooltipProvider>
+              </Suspense>
+            ) : page === 'report' ? (
+              <Suspense fallback={<ReportSkeleton />}>
+                <LazyReportPage />
+              </Suspense>
+            ) : page === 'run' && runPageId !== null ? (
+              <Suspense fallback={<RunPageSkeleton />}>
+                <LazyRunPage
+                  runs={live.runs}
+                  id={runPageId}
+                  onOpen={(id) => {
+                    navigate(runPagePath(id));
+                  }}
+                />
+              </Suspense>
+            ) : phone ? (
+              <Suspense fallback={<PhoneSkeleton />}>
+                <LazyPhonePage runs={live.runs ?? []} connection={connection} />
+              </Suspense>
+            ) : (
+              <Suspense fallback={<RunsSkeleton />}>
+                {loadingRuns ? (
+                  <RunsSkeleton />
+                ) : (
+                  <LazyRunsPage
+                    live={live}
+                    connection={connection}
+                    health={health}
+                    rail={rail}
+                    theme={theme}
+                    notifications={notifications}
+                    pageSize={pageSize.size}
+                  />
+                )}
+              </Suspense>
+            )}
+          </DisplayContext>
+        </TooltipProvider>
+      </ServerContext>
       <p role="status" aria-label="Announcements" className="sr-only">
         {spoken}
       </p>

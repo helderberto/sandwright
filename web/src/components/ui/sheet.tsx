@@ -8,11 +8,19 @@ export const Sheet = (props: ComponentProps<typeof SheetPrimitive.Root>) => (
   <SheetPrimitive.Root data-slot="sheet" {...props} />
 );
 
+const SIDES = {
+  right:
+    'inset-y-0 right-0 h-full w-full border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-2xl',
+  bottom:
+    'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl border-t pb-[env(safe-area-inset-bottom)] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
+} as const;
+
 export const SheetContent = ({
   className,
   children,
+  side = 'right',
   ...props
-}: ComponentProps<typeof SheetPrimitive.Content>) => (
+}: ComponentProps<typeof SheetPrimitive.Content> & { readonly side?: keyof typeof SIDES }) => (
   <SheetPrimitive.Portal>
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
@@ -28,7 +36,8 @@ export const SheetContent = ({
         }
       }}
       className={cn(
-        'fixed inset-y-0 right-0 z-50 outline-none flex h-full w-full flex-col border-l bg-background shadow-2xl shadow-black/20 transition ease-out-expo data-[state=closed]:duration-200 data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:duration-300 data-[state=open]:animate-in data-[state=open]:slide-in-from-right sm:max-w-2xl',
+        'fixed z-50 outline-none flex flex-col bg-background shadow-2xl shadow-black/20 transition ease-out-expo data-[state=closed]:duration-200 data-[state=closed]:animate-out data-[state=open]:duration-300 data-[state=open]:animate-in',
+        SIDES[side],
         className,
       )}
       {...props}
@@ -66,4 +75,8 @@ export const SheetDescription = ({
     className={cn('text-sm text-muted-foreground', className)}
     {...props}
   />
+);
+
+export const SheetTrigger = (props: ComponentProps<typeof SheetPrimitive.Trigger>) => (
+  <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
 );
