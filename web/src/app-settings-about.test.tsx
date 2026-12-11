@@ -37,7 +37,7 @@ beforeEach(() => {
     receivedAt: null,
   });
   window.localStorage.clear();
-  window.history.replaceState(null, '', '/settings');
+  window.history.replaceState(null, '', '/settings?section=about');
 });
 
 afterEach(() => {
@@ -92,8 +92,10 @@ describe('about settings', () => {
       const { user } = render(<App />);
       await about().findByText('4 agents');
 
+      await user.click(screen.getByRole('tab', { name: 'Appearance' }));
       await user.click(screen.getByRole('radio', { name: 'Compact' }));
       await user.click(screen.getByRole('radio', { name: 'Dark' }));
+      await user.click(screen.getByRole('tab', { name: 'Notifications' }));
       await user.click(screen.getByRole('switch', { name: 'Live updates' }));
 
       expect(fetch).toHaveBeenCalled();
