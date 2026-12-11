@@ -44,7 +44,7 @@ export const createKeyStore = ({
       }
       // An unknown kid means a rotation, or a forged token: refetch, but not on every request.
       if (cache.loading === null && age >= KEYS_MIN_REFETCH_MS) {
-        refresh();
+        void refresh();
       }
       await cache.loading;
       return known(kid);
