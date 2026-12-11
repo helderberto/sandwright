@@ -30,7 +30,7 @@ export const RunPage = ({
   const now = useNow(runs?.some((run) => run.status === 'running') ?? false);
   const run = runs?.find((candidate) => candidate.id === id) ?? null;
   return (
-    <main className="mx-auto flex h-[calc(100dvh-3.5rem)] max-w-[120rem] flex-col gap-4 px-4 py-6 sm:px-6">
+    <main className="mx-auto flex h-[calc(100dvh-3.5rem)] max-w-page flex-col gap-4 px-4 py-6 sm:px-6">
       <a
         href="/"
         onClick={followLink}

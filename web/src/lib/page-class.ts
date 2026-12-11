@@ -16,4 +16,4 @@ export const pageState = ({ runs, connection }: Loaded) => {
 };
 
 export const pageClass = (): string =>
-  cn('mx-auto flex max-w-[120rem] flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16');
+  cn('mx-auto flex max-w-page flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16');

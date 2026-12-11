@@ -325,7 +325,7 @@ One function decides it: `triageRuns`, in `src/shared/`. The summary, the tab co
 
 The gear in the header opens **Settings**, at `/settings`. The browser keeps each setting, and each applies at once. Nothing here writes to sandwright's config or touches a run. Only Devices sends anything but `GET`, and only on this machine.
 
-Its groups sit in four sections, listed down the side on a wide screen and as tabs on a phone. The link keeps the section, as `/settings?section=devices`:
+Its groups sit in four sections, as tabs. The link keeps the section, as `/settings?section=devices`:
 
 | Section | Groups |
 |---|---|
