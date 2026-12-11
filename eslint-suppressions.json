@@ -3,5 +3,170 @@
     "no-restricted-syntax": {
       "count": 1
     }
+  },
+  "src/config/parse-settings.test.ts": {
+    "vitest/expect-expect": {
+      "count": 15
+    }
+  },
+  "src/load/wait-for-load.test.ts": {
+    "vitest/prefer-called-exactly-once-with": {
+      "count": 1
+    }
+  },
+  "src/merge/update-with-main.test.ts": {
+    "vitest/prefer-called-exactly-once-with": {
+      "count": 1
+    }
+  },
+  "src/runners/pipeline/runner.integration.test.ts": {
+    "vitest/prefer-called-exactly-once-with": {
+      "count": 1
+    }
+  },
+  "src/runners/pipeline/update-session.test.ts": {
+    "vitest/prefer-called-exactly-once-with": {
+      "count": 1
+    }
+  },
+  "src/sandbox/escape/engine-sockets.integration.test.ts": {
+    "vitest/no-standalone-expect": {
+      "count": 3
+    }
+  },
+  "src/sandbox/escape/git-control-files.integration.test.ts": {
+    "vitest/no-standalone-expect": {
+      "count": 11
+    }
+  },
+  "src/sandbox/escape/homebrew.integration.test.ts": {
+    "vitest/no-standalone-expect": {
+      "count": 2
+    }
+  },
+  "src/sandbox/escape/host-secrets.integration.test.ts": {
+    "vitest/no-standalone-expect": {
+      "count": 9
+    }
+  },
+  "src/sandbox/escape/leftover-processes.integration.test.ts": {
+    "vitest/no-standalone-expect": {
+      "count": 3
+    }
+  },
+  "src/sandbox/escape/loopback-and-network.integration.test.ts": {
+    "vitest/no-standalone-expect": {
+      "count": 2
+    }
+  },
+  "src/sandbox/escape/outside-writes.integration.test.ts": {
+    "vitest/no-standalone-expect": {
+      "count": 8
+    }
+  },
+  "src/sandbox/escape/process-listing.integration.test.ts": {
+    "vitest/no-standalone-expect": {
+      "count": 3
+    }
+  },
+  "src/sandbox/escape/setup-network.integration.test.ts": {
+    "vitest/no-standalone-expect": {
+      "count": 4
+    }
+  },
+  "web/src/app-next-note.test.tsx": {
+    "testing-library/prefer-screen-queries": {
+      "count": 3
+    }
+  },
+  "web/src/components/empty-panel.test.tsx": {
+    "testing-library/no-container": {
+      "count": 1
+    }
+  },
+  "web/src/components/icon.test.tsx": {
+    "testing-library/no-container": {
+      "count": 6
+    }
+  },
+  "web/src/components/log-viewer.tsx": {
+    "jsx-a11y-x/label-has-associated-control": {
+      "count": 1
+    },
+    "jsx-a11y-x/no-noninteractive-tabindex": {
+      "count": 1
+    }
+  },
+  "web/src/components/machine-badge.test.tsx": {
+    "testing-library/no-container": {
+      "count": 1
+    }
+  },
+  "web/src/components/pair-device.tsx": {
+    "jsx-a11y-x/label-has-associated-control": {
+      "count": 2
+    }
+  },
+  "web/src/components/palette-results.tsx": {
+    "jsx-a11y-x/click-events-have-key-events": {
+      "count": 1
+    }
+  },
+  "web/src/components/project-sidebar.test.tsx": {
+    "testing-library/render-result-naming-convention": {
+      "count": 1
+    }
+  },
+  "web/src/components/run-quick-actions.test.tsx": {
+    "jsx-a11y-x/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y-x/no-static-element-interactions": {
+      "count": 1
+    }
+  },
+  "web/src/components/run-quick-actions.tsx": {
+    "jsx-a11y-x/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y-x/no-static-element-interactions": {
+      "count": 1
+    }
+  },
+  "web/src/components/run-row.tsx": {
+    "jsx-a11y-x/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y-x/no-noninteractive-tabindex": {
+      "count": 1
+    },
+    "jsx-a11y-x/no-static-element-interactions": {
+      "count": 1
+    }
+  },
+  "web/src/components/run-toolbar.tsx": {
+    "jsx-a11y-x/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "web/src/hooks/use-attention-badge.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 1
+    }
+  },
+  "web/src/hooks/use-held-acts.test.tsx": {
+    "testing-library/render-result-naming-convention": {
+      "count": 1
+    }
+  },
+  "web/src/hooks/use-quick-acts.test.tsx": {
+    "testing-library/render-result-naming-convention": {
+      "count": 1
+    }
+  },
+  "web/src/lib/show-notification.test.ts": {
+    "no-restricted-properties": {
+      "count": 1
+    }
   }
 }
