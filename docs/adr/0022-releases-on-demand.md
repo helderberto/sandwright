@@ -10,6 +10,15 @@ So a release is cut when someone asks for one:
 
 Main no longer gets a CI run of its own after a merge. The pull request's run is the check before a merge, with the platform and escape jobs when their paths change, and the release run's full CI is the check before a release.
 
+Blast radius:
+
+- **`.github/workflows/release.yml`**: its `ci` job runs only on a dispatch, and the release job on a push only for a release commit.
+- **Main after a merge**: no CI of its own. A break that only the full suite or macOS would catch shows up at the next release run, not at the merge.
+- **Versions and tags**: they move only when someone releases, so `CHANGELOG.md`, the GitHub Releases and the version the server panel shows lag main between releases.
+- **People who run sandwright**: none. `sandwright update` pulls main, as before.
+- **Contributors**: a change still adds its file to `changes/`. The release that gathers it comes later.
+- **Undoing it**: put the `push` path back in `release.yml`. Nothing else depends on this.
+
 Considered:
 
 | We go with | Instead of | Because |
