@@ -23,6 +23,8 @@
 - sandwright's `pnpm lint` exited 137 (kernel kill). Measured peak eslint RSS: branch ~2.29GB, main ~2.29GB, same. One local run was killed at 1.87GB, the next passed: memory pressure in the VM, not the code. `pnpm lint` passes.
 - The stop hook's `vitest related` runs with no `--project`, so it pulls in the escape project. Those sandbox tests can't run inside this sandbox, and the run then got OOM-killed. Run alone, under `pnpm test`'s projects: my 23 test files pass, and cli + queue integration tests pass, where they timed out under load.
 
+- Pass after lint 137 again: VM has ~1.5GB free (other tenants hold ~4GB, outside this sandbox). eslint needs >900MB heap (heap cap 900 → abort 134). `main` extracted via git archive, same `eslint .` → 137. Changed files lint clean. Reported blocked.
+
 ## Open questions
 - `agent` merges across layers before `agents[0]`, so a machine `agent` beats a project `agents` head.
 - A plan limit on the last agent fails the run, even when the reset is soon.
