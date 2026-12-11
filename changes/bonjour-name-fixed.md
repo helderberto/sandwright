@@ -1,0 +1,1 @@
+On a Mac, sandwright dashboard --lan prints and accepts the Mac's Bonjour name (its LocalHostName under .local), so the .local link opens on a phone. It printed the host name Node reports, which can differ and then never resolves.
