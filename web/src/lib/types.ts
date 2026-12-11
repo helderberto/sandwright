@@ -91,11 +91,20 @@ export interface RunDefaults {
   readonly reviewModel: string | null;
 }
 
+// Mirrors health() in src/dashboard/health.ts. Absent from a server before the server panel.
+export interface ServerInfo {
+  readonly startedAt: string;
+  readonly reach: { readonly mode: 'local' | 'lan' | 'remote'; readonly urls: readonly string[] };
+  readonly load: number;
+  readonly cores: number;
+}
+
 export interface HealthPayload {
   readonly ok: true;
   readonly version: string;
   readonly installed: string;
   readonly outdated: boolean;
+  readonly server?: ServerInfo;
 }
 
 export interface ProjectLinks {
