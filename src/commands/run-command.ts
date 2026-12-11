@@ -23,7 +23,8 @@ import { namedIssues } from './named-issues.ts';
 import { planRun } from './plan-run.ts';
 import { planBatch } from './plan-batch.ts';
 import { planJobs } from './plan-jobs.ts';
-import { budgetClock, preflightBatch } from './preflight-batch.ts';
+import { machinePreflight } from './machine-preflight.ts';
+import { budgetClock } from './preflight-batch.ts';
 import { queueThenPreflight } from './queue-then-preflight.ts';
 import { projectHealth } from './project-health.ts';
 import { checkIssues } from './check-follow-ups.ts';
@@ -123,10 +124,11 @@ export const runBatch = async ({
       queued,
       end: batch.end,
       signal: controller.signal,
-      preflight:
-        cli.skipPreflight || jobs.length === 0
-          ? null
-          : () => preflightBatch({ batch: checked, run: { secrets, git: tools.git, signal } }),
+      preflight: machinePreflight({
+        batch: checked,
+        run: { secrets, git: tools.git, signal },
+        machine: config.machine,
+      }),
     },
   });
   if (!mayStart) {

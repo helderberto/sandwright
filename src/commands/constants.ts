@@ -49,6 +49,8 @@ export const MACHINE_PATHS = {
   slotsDir: join(home, '.local', 'state', 'sandwright', 'slots'),
   // One file per run executing its checks, across every batch, capped by maxChecks.
   checkSlotsDir: join(home, '.local', 'state', 'sandwright', 'check-slots'),
+  // The latest preflight result per repo, base sha and checks, and the lock of the one running.
+  preflightDir: join(home, '.local', 'state', 'sandwright', 'preflight'),
   // Each batch's plan, saved as it goes, for sandwright resume.
   batchesDir: join(home, '.local', 'state', 'sandwright', 'batches'),
   // One file per agent and login while its plan limit pauses runs, across every batch.
