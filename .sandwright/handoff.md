@@ -12,7 +12,7 @@
 2. (done) track-run `switched`; run-jobs wraps runner in runWithFallback, `hasLogin` dep (run-jobs-fallback.integration.test.ts).
 4. (done) prepareAgents stages fallback logins, skips unlogged with a warning (fallback-logins.ts); hasLogin flows via run-items context.
 5. (done) doctor: fallback-specs.ts warns per fallback agent without a login; agentOf takes agents[0].
-6. web: drawer section listing switches; row already shows record.agent.
+6. (done) web: RunSwitches in the drawer; row shows record.agent (switched); agentModel drops empty model.
 7. docs/configuration.md + changes/99-added.md.
 
 ## Decisions
