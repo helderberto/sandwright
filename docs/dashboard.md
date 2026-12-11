@@ -363,6 +363,19 @@ Turn alerts on from the switch at the top of that list, from the prompt above th
 - You get a notification when a run needs attention, with the error's start, and when a run finishes, with the commit count. When several runs of a batch land together, you get one summary instead. Settings turns the first kind and the other two on or off separately.
 - With `--lan`, the page is plain HTTP, and most browsers allow notifications only on HTTPS or `localhost`, so they may stay off on your phone.
 - Clicking a notification brings the tab forward and opens that run.
+- When several runs need you at once, you get one notification, such as "3 runs need you", instead of one each. It opens triage mode.
+- Where the browser shows action buttons, a run that needs you carries its recommended step, **Continue** or **Retry**, and **Open**. The step goes through the service worker to the open dashboard, which takes it as a tap on the run's card: with your device's session, through the write guard, with the same toast. A page that can't write, as with `--lan`, opens the run instead. The grouped notification carries **Triage**.
+- Elsewhere, the notification is plain, and a click opens the run, or triage mode for the grouped one.
+
+| Browser | Action buttons |
+| --- | --- |
+| Chrome and Edge, desktop | yes, up to 2 |
+| Chrome and Edge, Android | yes, up to 2 |
+| Safari, macOS | no: plain notification |
+| Safari, iOS and iPadOS | no: plain notification |
+| Firefox | no: plain notification |
+
+The dashboard asks the browser: action buttons show where `Notification.maxActions` is above 0, and a service worker runs. The buttons need the dashboard open, in a tab or the installed app. Notifications while it's closed come with Web Push, in their own issue.
 - A short chime plays for runs that need attention, at most once every five seconds. The switch under it in the notification list turns sound off.
 - The tab's title counts runs that need attention, as in `(2) sandwright`, and the icon gets a dot.
 
