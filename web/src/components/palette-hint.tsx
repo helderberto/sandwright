@@ -18,10 +18,10 @@ export const PaletteHint = () => {
       onClick={() => {
         window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
       }}
-      className="hidden h-9 items-center gap-2 rounded-md border border-shell-border px-2.5 text-sm text-shell-muted transition-colors hover:text-shell-foreground focus-visible:outline-2 focus-visible:outline-shell-foreground md:inline-flex pointer-coarse:hidden"
+      className="hidden h-7 rounded-full border px-2.5 items-center gap-1.5 border-shell-border text-xs text-shell-muted transition-colors hover:text-shell-foreground focus-visible:outline-2 focus-visible:outline-shell-foreground md:inline-flex pointer-coarse:hidden"
     >
-      <SearchIcon className="size-4" aria-hidden="true" />
-      <kbd className="font-mono text-xs">{modifier()} K</kbd>
+      <SearchIcon className="size-3.5 shrink-0" aria-hidden="true" />
+      <kbd className="font-mono text-xs whitespace-nowrap">{modifier()} K</kbd>
     </button>
   );
 };

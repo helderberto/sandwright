@@ -1,22 +1,25 @@
 import { ServerIcon } from 'lucide-react';
 
-const WIDTH = 'sm:w-36';
+const WIDTH = 'md:w-36';
 
 // The host serving the dashboard, so a remote page says which machine it is on.
-// Its width is held before the name arrives, so the header does not shift.
+// Its slot holds the width before the name arrives, so the header does not shift.
+// The pill hugs the name, so the held room sits outside its border.
 export const MachineBadge = ({ name }: { readonly name: string | undefined }) => {
   if (name === undefined) {
     return (
-      <span data-skeleton="machine" aria-hidden="true" className={`hidden sm:block ${WIDTH}`} />
+      <span data-skeleton="machine" aria-hidden="true" className={`hidden md:block ${WIDTH}`} />
     );
   }
   return name === '' ? null : (
-    <span
-      title="The machine serving this dashboard"
-      className={`hidden items-center justify-end gap-1.5 rounded-full border border-shell-muted/40 px-2.5 py-0.5 text-xs text-shell-muted sm:inline-flex ${WIDTH}`}
-    >
-      <ServerIcon className="size-3.5 shrink-0" aria-hidden="true" />
-      <span className="truncate">{name}</span>
+    <span className={`hidden justify-end md:flex ${WIDTH}`}>
+      <span
+        title="The machine serving this dashboard"
+        className="inline-flex h-7 rounded-full border px-2.5 min-w-0 items-center gap-1.5 border-shell-border text-xs text-shell-muted"
+      >
+        <ServerIcon className="size-3.5 shrink-0" aria-hidden="true" />
+        <span className="truncate">{name}</span>
+      </span>
     </span>
   );
 };

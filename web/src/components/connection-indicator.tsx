@@ -11,17 +11,20 @@ const LABELS: Readonly<Record<Connection, { readonly label: string; readonly dot
 
 export const ConnectionIndicator = ({ connection }: { readonly connection: Connection }) => {
   const { label, dot } = LABELS[connection];
+  // The slot holds the widest label's room, so a new label never shifts the header.
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="inline-flex h-7 items-center gap-2 rounded-full sm:w-[8.25rem] sm:justify-start border border-shell-border px-2.5 text-xs font-medium text-shell-foreground"
-    >
-      <span
-        className={cn('size-2 rounded-full transition-colors duration-300', dot)}
-        aria-hidden="true"
-      />
-      <span className="sr-only sm:not-sr-only">{label}</span>
+    <div className="flex justify-start sm:w-connection">
+      <div
+        role="status"
+        aria-live="polite"
+        className="inline-flex h-7 rounded-full border px-2.5 items-center gap-2 border-shell-border text-xs font-medium text-shell-foreground"
+      >
+        <span
+          className={cn('size-2 rounded-full transition-colors duration-300', dot)}
+          aria-hidden="true"
+        />
+        <span className="sr-only sm:not-sr-only">{label}</span>
+      </div>
     </div>
   );
 };
