@@ -10,6 +10,14 @@ describe('PhoneRunList', () => {
 
       expect(screen.getByText('Nothing is running.')).toBeInTheDocument();
     });
+
+    it('says why a queued run waits', () => {
+      const run = makeRun({ id: 'a', status: 'queued', waitingFor: { reason: 'preflight' } });
+
+      render(<PhoneRunList runs={[run]} empty="" onOpen={vi.fn()} />);
+
+      expect(screen.getByText('checking the base branch first')).toBeInTheDocument();
+    });
   });
 
   describe('User Interactions', () => {

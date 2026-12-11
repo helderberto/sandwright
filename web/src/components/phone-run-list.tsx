@@ -1,5 +1,5 @@
 import { TAP } from '@/lib/phone';
-import { repoName, runTitle } from '#/run-view';
+import { repoName, runTitle, waitText } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -34,6 +34,9 @@ export const PhoneRunList = ({ runs, empty, onOpen }: PhoneRunListProps) =>
               <StatusBadge status={run.status} />
               {repoName(run.repo)}
             </span>
+            {waitText(run) === null ? null : (
+              <span className="text-xs text-muted-foreground">{waitText(run)}</span>
+            )}
           </button>
         </li>
       ))}
