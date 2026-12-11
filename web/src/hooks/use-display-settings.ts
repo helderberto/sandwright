@@ -13,7 +13,8 @@ export interface Display {
   readonly changeDisplay: (patch: Partial<DisplaySettings>) => void;
 }
 
-// Density, page width, times and collapsed batches, kept in the browser. Density and width style every page.
+// Density, page width, text size, times and collapsed batches, kept in the browser.
+// Density, width and text size style every page.
 export const useDisplaySettings = (): Display => {
   const [display, setDisplay] = useState(() => parseDisplay(readStored(DISPLAY_STORAGE_KEY)));
 
@@ -24,6 +25,10 @@ export const useDisplaySettings = (): Display => {
   useEffect(() => {
     document.documentElement.dataset.width = display.width;
   }, [display.width]);
+
+  useEffect(() => {
+    document.documentElement.dataset.textSize = display.textSize;
+  }, [display.textSize]);
 
   return {
     display,

@@ -33,6 +33,18 @@ export const SettingsDisplay = ({
       }}
     />
     <ChoiceField
+      legend="Text size"
+      value={display.textSize}
+      choices={[
+        { value: 'small', label: 'Small' },
+        { value: 'default', label: 'Default' },
+        { value: 'large', label: 'Large' },
+      ]}
+      onChange={(textSize) => {
+        changeDisplay({ textSize });
+      }}
+    />
+    <ChoiceField
       legend="Times"
       value={display.times}
       choices={[

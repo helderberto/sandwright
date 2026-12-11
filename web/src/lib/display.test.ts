@@ -11,6 +11,7 @@ describe('parseDisplay', () => {
     const display = {
       density: 'compact',
       width: 'compact',
+      textSize: 'large',
       times: 'absolute',
       collapseFinished: true,
       utc: true,
@@ -21,6 +22,11 @@ describe('parseDisplay', () => {
 
   it.each([null, '', '{ not json', '[]', '"compact"'])('gives the defaults for %j', (value) => {
     expect(parseDisplay(value)).toEqual(DEFAULT_DISPLAY);
+  });
+
+  it('starts at the default text size', () => {
+    expect(DEFAULT_DISPLAY.textSize).toBe('default');
+    expect(parseDisplay('{"textSize":"huge"}').textSize).toBe('default');
   });
 
   it('starts wide', () => {
