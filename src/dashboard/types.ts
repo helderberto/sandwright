@@ -7,6 +7,7 @@ import type { FollowUp } from '#/follow-ups';
 import type { PullState } from '#/issues';
 import type { HostStats } from './health.ts';
 import type { MachineState } from './machine-state.ts';
+import type { ProjectSetup } from './project-setup.ts';
 import type { RemoteAccess } from './remote-gate.ts';
 
 // What the dashboard asks of web push: the key a phone subscribes with, and where its subscription goes.
@@ -54,6 +55,8 @@ export interface DashboardOptions {
   readonly openFix?: ActionDeps['openFix'];
   // The open hitl follow-ups across the projects, for Needs attention and the phone.
   readonly readFollowUps?: () => Promise<readonly ProjectFollowUp[]>;
+  // Adds a repo from the page, as sandwright add does, and lists its first tasks.
+  readonly setup?: ProjectSetup;
   // Each run's pull request state by its url, so a branch merged by any route shows as merged.
   readonly readPulls?: () => Promise<Readonly<Record<string, PullState>>>;
 }

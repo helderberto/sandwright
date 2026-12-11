@@ -7,16 +7,30 @@ describe('AddProject', () => {
     render(<AddProject hasProjects={false} />);
 
     const steps = screen.getAllByRole('listitem');
-    expect(steps[0]).toHaveTextContent('cd <repo> && sandwright init');
+    expect(steps[0]).toHaveTextContent('sandwright add <path or url>');
     expect(steps[1]).toHaveTextContent('gh issue edit <number> --add-label agent-ready');
   });
 
-  it('copies the init command', async () => {
+  it('copies the add command', async () => {
     const { user } = render(<AddProject hasProjects={false} />);
 
-    await user.click(screen.getByRole('button', { name: 'Copy the init command' }));
+    await user.click(screen.getByRole('button', { name: 'Copy the add command' }));
 
-    expect(await navigator.clipboard.readText()).toBe('cd <repo> && sandwright init');
+    expect(await navigator.clipboard.readText()).toBe('sandwright add <path or url>');
+  });
+
+  it('opens the add dialog on this machine', async () => {
+    const { user } = render(<AddProject hasProjects={false} token="t" />);
+
+    await user.click(screen.getByRole('button', { name: 'Add a project…' }));
+
+    expect(await screen.findByLabelText('Folder or GitHub URL')).toBeInTheDocument();
+  });
+
+  it('offers only the commands where the page cannot write', () => {
+    render(<AddProject hasProjects={false} />);
+
+    expect(screen.queryByRole('button', { name: 'Add a project…' })).not.toBeInTheDocument();
   });
 
   it('copies the label command', async () => {

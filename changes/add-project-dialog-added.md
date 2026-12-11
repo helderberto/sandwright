@@ -1,0 +1,1 @@
+Add a project from the dashboard, on this machine: paste a folder or GitHub URL, preview what the setup writes, then add it. It ends with the checks still to fix and the first tasks: ready issues the watch starts, open issues to hand to an agent with one tap, or Sort them with triage.

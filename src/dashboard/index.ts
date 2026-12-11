@@ -9,3 +9,4 @@ export type { DashboardArgs } from './parse-dashboard-args.ts';
 export { startDashboard } from './server.ts';
 export { superviseDashboard } from './supervise-dashboard.ts';
 export type { Dashboard, DashboardOptions, PushControl } from './types.ts';
+export type { ProjectSetup } from './project-setup.ts';

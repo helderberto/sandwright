@@ -206,7 +206,7 @@ export const ProjectSidebar = ({
       {collapsed || machine.projects.length === 0 ? null : (
         <WatchedProjects projects={machine.projects} token={readCsrfToken()} />
       )}
-      {collapsed ? null : <AddProject hasProjects={projects.length > 0} />}
+      {collapsed ? null : <AddProject hasProjects={projects.length > 0} token={readCsrfToken()} />}
     </nav>
   );
 };

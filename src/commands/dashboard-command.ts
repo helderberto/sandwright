@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { once } from 'node:events';
 import { hostname, networkInterfaces } from 'node:os';
 import { ACCESS_LOG_SHOWN, readAccessLog } from '#/access-log';
 import { readBatchQueues } from '#/batch-queue';
@@ -32,6 +33,7 @@ import { MACHINE_PATHS } from './constants.ts';
 import { pushControl } from './push-control.ts';
 import { REPORTS_FILE } from './report-files.ts';
 import { hostStats } from './host-stats.ts';
+import { dashboardSetup } from './dashboard-setup.ts';
 import { installStamp } from './install-stamp.ts';
 import { packageVersion } from './package-version.ts';
 import { publishApproved } from './publish-approved.ts';
@@ -179,6 +181,7 @@ export const dashboardCommand = async (argv: string[]) => {
     readMachine,
     readReports: () => readReports(REPORTS_FILE),
     push: pushControl,
+    setup: dashboardSetup,
     readFollowUps: () => followUpsOf(followUpProjects),
     readPulls: pullStatesOf(followUpProjects),
     openFix: openFixFor(followUpProjects),
@@ -205,10 +208,7 @@ export const dashboardCommand = async (argv: string[]) => {
   } else {
     printLan({ access, port: dashboard.port });
   }
-  await new Promise<void>((resolve) => {
-    process.once('SIGINT', () => resolve());
-    process.once('SIGTERM', () => resolve());
-  });
+  await once(untilStopped(), 'abort');
   await dashboard.close();
   return 0;
 };

@@ -2,6 +2,7 @@ import { PROJECT_ID_PATTERN } from '#/projects';
 import { RUN_ID_PATTERN } from '#/run-state';
 import { ALLOWED_HOSTNAMES, LOG_LINES } from './constants.ts';
 import { deviceRoute, type DeviceRoute } from './device-route.ts';
+import type { SetupStep } from './project-setup.ts';
 import { pushRoute, type PushRoute } from './push-route.ts';
 
 export type Route =
@@ -21,6 +22,7 @@ export type Route =
   | { readonly kind: 'methodNotAllowed' }
   | { readonly kind: 'action'; readonly action: WriteAction; readonly id: string }
   | { readonly kind: 'projectAction'; readonly action: ProjectAction; readonly id: string }
+  | { readonly kind: 'projectSetup'; readonly step: SetupStep }
   | DeviceRoute
   | PushRoute;
 
@@ -38,6 +40,8 @@ const WRITE_ACTIONS = [
 ] as const;
 
 export type ProjectAction = 'pause' | 'resume';
+
+const PROJECT_SETUP_ROUTE = /^\/api\/projects\/(add|label|triage|status)$/;
 
 const PROJECT_ACTION_ROUTE = /^\/api\/projects\/([^/]+)\/(pause|resume)$/;
 
@@ -131,6 +135,10 @@ const projectActionRoute = (pathname: string): Route | null => {
 
 const actionRoute = (url: string): Route => {
   const pathname = new URL(url, 'http://localhost').pathname;
+  const [, step] = PROJECT_SETUP_ROUTE.exec(pathname) ?? [];
+  if (step === 'add' || step === 'label' || step === 'triage' || step === 'status') {
+    return { kind: 'projectSetup', step };
+  }
   const project = projectActionRoute(pathname);
   if (project !== null) {
     return project;
