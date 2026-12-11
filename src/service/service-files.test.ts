@@ -40,7 +40,7 @@ describe('launchdPlist', () => {
 
   it('starts sandwright watch beside the dashboard when projects are set', () => {
     expect(launchdPlist({ ...launch, watch: true })).toContain(
-      `<string>${SANDWRIGHT} resume --yes; ${SANDWRIGHT} watch &amp; exec ${SANDWRIGHT} dashboard</string>`,
+      `<string>${SANDWRIGHT} resume --yes; (${SANDWRIGHT} watch &amp;); exec ${SANDWRIGHT} dashboard</string>`,
     );
   });
 
@@ -67,7 +67,7 @@ describe('systemdUnit', () => {
 
   it('starts sandwright watch beside the dashboard when projects are set', () => {
     expect(systemdUnit({ ...launch, watch: true })).toContain(
-      `ExecStart=/bin/sh -c '"/opt/node/bin/node" "/Users/me/it'\\''s/sandwright/bin/sandwright.js" watch & exec "/opt/node/bin/node" "/Users/me/it'\\''s/sandwright/bin/sandwright.js" dashboard'`,
+      `ExecStart=/bin/sh -c '("/opt/node/bin/node" "/Users/me/it'\\''s/sandwright/bin/sandwright.js" watch &); exec "/opt/node/bin/node" "/Users/me/it'\\''s/sandwright/bin/sandwright.js" dashboard'`,
     );
   });
 
