@@ -1,3 +1,4 @@
+import { shortRunId } from '#/shared';
 import { makeRun } from '#/test-support';
 
 import { buildItems, filterItems } from './palette-items';
@@ -35,6 +36,12 @@ describe('buildItems', () => {
         .filter((item) => item.group === 'Runs')
         .map((item) => item.id),
     ).toEqual(['run:bbb222', 'run:aaa111']);
+  });
+
+  it('details a run by its project, short id and branch', () => {
+    expect(find('run:bbb222')?.detail).toBe(
+      `sandwright · ${shortRunId('bbb222')} · sandwright/41-fix`,
+    );
   });
 
   it('enables an action the selected run allows', () => {

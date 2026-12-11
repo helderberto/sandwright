@@ -1,4 +1,5 @@
-import { listProjects, runTitle, type RunRecord } from '#/run-view';
+import { listProjects, repoName, runTitle, type RunRecord } from '#/run-view';
+import { shortRunId } from '#/shared';
 
 import type { RunShortcut } from './shortcuts';
 
@@ -68,8 +69,8 @@ export const buildItems = ({
     id: `run:${run.id}`,
     group: 'Runs' as const,
     label: runTitle(run),
-    detail: `${run.id.slice(0, 8)} · ${run.branch}`,
-    keywords: `${run.id} ${run.branch} ${run.issue?.number ?? ''}`,
+    detail: `${repoName(run.repo)} · ${shortRunId(run.id)} · ${run.branch}`,
+    keywords: `${run.id} ${shortRunId(run.id)} ${run.branch} ${run.issue?.number ?? ''}`,
     command: { kind: 'run' as const, id: run.id },
     disabled: null,
   })),

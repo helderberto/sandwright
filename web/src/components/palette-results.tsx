@@ -34,15 +34,15 @@ const useHighlight = (activeId: string | undefined) => {
       highlightRef.current.style.height = '0px';
       return;
     }
-    highlightRef.current.style.transform = `translateY(${row.offsetTop}px)`;
+    // A row's offsetTop counts from its group, so measure it against the list itself.
+    const list = listRef.current;
+    const top = row.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+    highlightRef.current.style.transform = `translateY(${top}px)`;
     highlightRef.current.style.height = `${row.offsetHeight}px`;
-    if (row.offsetTop < listRef.current.scrollTop) {
-      listRef.current.scrollTop = row.offsetTop;
-    } else if (
-      row.offsetTop + row.offsetHeight >
-      listRef.current.scrollTop + listRef.current.clientHeight
-    ) {
-      listRef.current.scrollTop = row.offsetTop + row.offsetHeight - listRef.current.clientHeight;
+    if (top < list.scrollTop) {
+      list.scrollTop = top;
+    } else if (top + row.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = top + row.offsetHeight - list.clientHeight;
     }
   }, [activeId]);
   return { listRef, highlightRef };
