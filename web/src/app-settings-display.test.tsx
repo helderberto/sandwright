@@ -26,6 +26,7 @@ beforeEach(() => {
 
 afterEach(() => {
   root.removeAttribute('data-width');
+  root.removeAttribute('data-text-size');
 });
 
 describe('page width', () => {
@@ -40,5 +41,20 @@ describe('page width', () => {
     reload(unmount);
     expect(choice('Page width').getByRole('radio', { name: 'Compact' })).toBeChecked();
     expect(root.dataset.width).toBe('compact');
+  });
+});
+
+describe('text size', () => {
+  it('starts at the default size, and scales every page once another is chosen', async () => {
+    const { user, unmount } = render(<App />);
+    expect(choice('Text size').getByRole('radio', { name: 'Default' })).toBeChecked();
+    expect(root.dataset.textSize).toBe('default');
+
+    await user.click(choice('Text size').getByRole('radio', { name: 'Large' }));
+    expect(root.dataset.textSize).toBe('large');
+
+    reload(unmount);
+    expect(choice('Text size').getByRole('radio', { name: 'Large' })).toBeChecked();
+    expect(root.dataset.textSize).toBe('large');
   });
 });

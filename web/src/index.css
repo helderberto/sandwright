@@ -63,6 +63,15 @@
   --page-width: 80rem;
 }
 
+/* Text size scales the whole UI, which is sized in rem. Percentages keep the browser's own zoom. */
+:root[data-text-size='small'] {
+  font-size: 87.5%;
+}
+
+:root[data-text-size='large'] {
+  font-size: 112.5%;
+}
+
 :root.light {
   color-scheme: light;
 }
