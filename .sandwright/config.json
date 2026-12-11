@@ -1,5 +1,6 @@
 {
+  "setup": ["pnpm install --frozen-lockfile"],
   "checks": ["pnpm lint", "pnpm typecheck", "pnpm test"],
-  "copyToWorktree": ["node_modules"],
+  "sandbox": { "vm": true },
   "defaults": { "parallel": 2 }
 }
