@@ -135,6 +135,7 @@ export const WAIT_REASON = {
   machine: 'machine',
   area: 'area',
   pull: 'pull',
+  preflight: 'preflight',
 } as const;
 
 // The project's own config. It names the checks, so a change to it is a change to the checks.

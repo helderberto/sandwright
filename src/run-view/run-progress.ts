@@ -60,6 +60,9 @@ export const waitText = (run: RunRecord): string | null => {
   if (wait.reason === 'pull') {
     return `waits for area:${wait.area} (PR #${wait.pull})`;
   }
+  if (wait.reason === 'preflight') {
+    return 'checking the base branch first';
+  }
   return wait.reason === 'parallel'
     ? `waiting for a slot (${wait.limit} of ${wait.limit} running in this batch)`
     : `waiting for the machine cap (${wait.limit} of ${wait.limit} agents)`;
