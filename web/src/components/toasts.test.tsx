@@ -50,6 +50,47 @@ describe('Toasts', () => {
   });
 
   describe('Edge Cases', () => {
+    it('shows a loading toast as a busy polite status that never goes by itself', () => {
+      vi.useFakeTimers();
+      const onDismiss = vi.fn();
+      render(
+        <Toasts
+          toasts={[{ id: 4, kind: 'loading', text: 'Continuing #1…' }]}
+          onDismiss={onDismiss}
+        />,
+      );
+
+      act(() => {
+        vi.advanceTimersByTime(60_000);
+      });
+
+      expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
+      expect(onDismiss).not.toHaveBeenCalled();
+      vi.useRealTimers();
+    });
+
+    it('folds a long refusal to two lines, and expands it on request', async () => {
+      const { user } = render(
+        <Toasts
+          toasts={[{ id: 5, kind: 'error', text: `${'a run is already starting. '.repeat(5)}` }]}
+          onDismiss={() => undefined}
+        />,
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Show more' }));
+
+      expect(screen.getByRole('button', { name: 'Show less' })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
+    });
+
+    it('offers no way to fold a short refusal', () => {
+      render(<Toasts toasts={[TOASTS[1]]} onDismiss={() => undefined} />);
+
+      expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
+    });
+
     it('offers no Undo on a toast without one', () => {
       render(<Toasts toasts={TOASTS} onDismiss={() => undefined} />);
 
