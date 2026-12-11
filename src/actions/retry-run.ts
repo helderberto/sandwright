@@ -9,7 +9,16 @@ import type { ActionDeps, ActionResult, StartedRun } from './types.ts';
 
 type RetryDeps = Pick<
   ActionDeps,
-  'readRecord' | 'git' | 'logsDir' | 'spawnRun' | 'fileExists' | 'now' | 'lockStart' | 'unlockStart'
+  | 'readRecord'
+  | 'git'
+  | 'logsDir'
+  | 'spawnRun'
+  | 'fileExists'
+  | 'now'
+  | 'lockStart'
+  | 'unlockStart'
+  | 'recordStartPid'
+  | 'awaitStart'
 >;
 
 // Branches are stamped by the minute: a run started now would land on this branch.
@@ -77,8 +86,5 @@ export const retryRun = async (
   if (!started.ok) {
     return started;
   }
-  return {
-    ...started,
-    message: `Retrying ${runId} on a fresh branch: sandwright run started as pid ${started.pid}. Its output: ${started.logPath}`,
-  };
+  return started;
 };

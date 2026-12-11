@@ -16,6 +16,12 @@ export interface StartedRun {
   readonly logPath: string;
 }
 
+// How a started run's first moments went: queued, failed with why, or still preparing.
+export type StartOutcome =
+  | { readonly kind: 'queued' }
+  | { readonly kind: 'failed'; readonly reason: string }
+  | { readonly kind: 'preparing' };
+
 export interface Discarded {
   // False when only previewed: confirm wasn't given.
   readonly applied: boolean;
@@ -56,6 +62,14 @@ export interface ActionDeps {
   // Takes the start lock for a run id: its path, or null when another start holds it.
   readonly lockStart: (runId: string) => Promise<string | null>;
   readonly unlockStart: (path: string) => Promise<void>;
+  // Notes the spawned run's pid in its lock, so a lock whose run died counts as free.
+  readonly recordStartPid: (input: { path: string; pid: number }) => Promise<void>;
+  // Waits to learn whether the run holding the lock queued, failed, or is still preparing.
+  readonly awaitStart: (input: {
+    lock: string;
+    pid: number;
+    logPath: string;
+  }) => Promise<StartOutcome>;
   // Opens the run's pull request as it is, without merging: its url.
   readonly publishRun: (record: RunRecord) => Promise<string>;
   // Opens the fix issue for what a person found failing on the run's follow-up: its url.

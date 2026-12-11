@@ -21,6 +21,8 @@ const fakeDeps = (record: RunRecord, git: Readonly<Record<string, string>> = {})
   spawnRun: unexpected,
   lockStart: unexpected,
   unlockStart: unexpected,
+  recordStartPid: unexpected,
+  awaitStart: unexpected,
   fileExists: () => true,
   publishRun: vi.fn(async () => 'https://github.com/me/app/pull/7'),
   openFix: vi.fn(async () => 'https://github.com/me/app/issues/20'),
@@ -82,7 +84,7 @@ describe('performWrite', () => {
       deps,
     );
 
-    expect(result).toMatchObject({ ok: true, message: expect.stringContaining('with your note') });
+    expect(result).toMatchObject({ ok: true, message: 'Continuing fix-login — run queued.' });
     expect(fakes.writeRecord).toHaveBeenCalledWith(
       expect.objectContaining({
         note: { text: 'Use the v2 API', addedAt: '2026-12-05T11:02:03.000Z' },

@@ -17,6 +17,8 @@ export type ResumeActions = Pick<
   | 'now'
   | 'lockStart'
   | 'unlockStart'
+  | 'recordStartPid'
+  | 'awaitStart'
 >;
 
 // The new run learns it was resumed, so its record and batch carry the count and the gap.

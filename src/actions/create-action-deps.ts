@@ -7,10 +7,11 @@ import {
   removeRunRecord,
   writeRunRecord,
 } from '#/run-state';
+import { awaitStart } from './await-start.ts';
 import { writeStopRequest } from './control.ts';
 import { parseProcessStart } from './process-start.ts';
 import { spawnRun } from './spawn-run.ts';
-import { releaseStartLock, startLockPath, takeStartLock } from './start-lock.ts';
+import { recordStartPid, releaseStartLock, startLockPath, takeStartLock } from './start-lock.ts';
 import type { ActionDeps, ProcessInfo } from './types.ts';
 
 const ps = createExec({ bin: 'ps', cwd: '/' });
@@ -60,6 +61,8 @@ export const createActionDeps = ({
     return (await takeStartLock({ path, now: new Date() })) ? path : null;
   },
   unlockStart: releaseStartLock,
+  recordStartPid,
+  awaitStart,
   fileExists: existsSync,
   publishRun,
   openFix,
