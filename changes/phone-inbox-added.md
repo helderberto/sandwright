@@ -1,1 +1,1 @@
-On a phone, Needs you is an inbox: what asks you, then what to continue, retry or resolve, each with its question. Tap one to open it, review them one by one, or retry a whole section at once. Project chips narrow every tab, and status chips narrow All.
+On a phone, Needs you is an inbox: what asks you, then what to continue, retry or resolve, each with its question. Tap one to open it, review them one by one, or retry a whole section at once. A project picker narrows every tab, and a status picker narrows All.

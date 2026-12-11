@@ -1,7 +1,7 @@
 import { ChevronLeftIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { FilterChips } from '@/components/filter-chips';
+import { FilterPicker } from '@/components/filter-picker';
 import { FollowUps } from '@/components/follow-ups';
 import { PhoneHeader } from '@/components/phone-header';
 import { PhoneInbox } from '@/components/phone-inbox';
@@ -75,22 +75,24 @@ export const PhonePage = ({
     <div className="flex min-h-dvh flex-col" {...pull.handlers}>
       <PhoneHeader connection={connection} pulling={isPull({ delta: pull.delta, atTop: true })} />
       <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-24">
-        <FilterChips
-          label="Project"
-          all="All projects"
-          options={filters.projects}
-          value={repo}
-          onPick={setRepo}
-        />
-        {tab === 'all' ? (
-          <FilterChips
-            label="Status"
-            all="Any status"
-            options={filters.statuses}
-            value={status}
-            onPick={setStatus}
+        <div className="flex gap-2 empty:hidden">
+          <FilterPicker
+            label="Project"
+            all="All projects"
+            options={filters.projects}
+            value={repo}
+            onPick={setRepo}
           />
-        ) : null}
+          {tab === 'all' ? (
+            <FilterPicker
+              label="Status"
+              all="Any status"
+              options={filters.statuses}
+              value={status}
+              onPick={setStatus}
+            />
+          ) : null}
+        </div>
         {tab === 'attention' ? (
           <>
             <FollowUps followUps={followUps} onFail={null} />

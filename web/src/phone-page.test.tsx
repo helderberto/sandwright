@@ -48,7 +48,7 @@ describe('PhonePage', () => {
     it('narrows every tab to one project', async () => {
       const { user } = render(<PhonePage runs={[...TRIAGE_RUNS, corpore]} connection="live" />);
 
-      await user.click(screen.getByRole('button', { name: 'corpore' }));
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Project' }), 'corpore');
 
       expect(screen.getByRole('button', { name: /other-task/ })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /task-a/ })).toBeNull();
@@ -62,7 +62,7 @@ describe('PhonePage', () => {
           name: /^All/,
         }),
       );
-      await user.click(screen.getByRole('button', { name: 'Done' }));
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Status' }), 'Done');
 
       expect(screen.getByRole('button', { name: /landed-task/ })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /other-task/ })).toBeNull();
