@@ -22,6 +22,17 @@ export const SettingsDisplay = ({
       }}
     />
     <ChoiceField
+      legend="Page width"
+      value={display.width}
+      choices={[
+        { value: 'wide', label: 'Wide' },
+        { value: 'compact', label: 'Compact' },
+      ]}
+      onChange={(width) => {
+        changeDisplay({ width });
+      }}
+    />
+    <ChoiceField
       legend="Times"
       value={display.times}
       choices={[

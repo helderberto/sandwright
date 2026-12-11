@@ -10,6 +10,7 @@ describe('parseDisplay', () => {
   it('reads back what was serialized', () => {
     const display = {
       density: 'compact',
+      width: 'compact',
       times: 'absolute',
       collapseFinished: true,
       utc: true,
@@ -20,6 +21,11 @@ describe('parseDisplay', () => {
 
   it.each([null, '', '{ not json', '[]', '"compact"'])('gives the defaults for %j', (value) => {
     expect(parseDisplay(value)).toEqual(DEFAULT_DISPLAY);
+  });
+
+  it('starts wide', () => {
+    expect(DEFAULT_DISPLAY.width).toBe('wide');
+    expect(parseDisplay('{"width":"huge"}').width).toBe('wide');
   });
 
   it('keeps the known fields and defaults the rest', () => {
