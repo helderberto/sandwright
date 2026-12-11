@@ -33,6 +33,7 @@
     "start": "node src/cli.ts",
     "test": "vitest run --project unit --project integration --project web --project web-dom",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.release.json && tsc --noEmit -p web/tsconfig.json",
+    "test:changed": "vitest run --changed origin/main --project unit --project integration --project web --project web-dom",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:escape": "vitest run --project escape",
