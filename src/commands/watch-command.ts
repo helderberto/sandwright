@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { loadMachineConfig } from '#/config';
+import { keepWatched } from './keep-watched.ts';
 import { formatProjects, parseWatchArgs, withoutProject, withProject } from '#/projects';
 import { MACHINE_PATHS } from './constants.ts';
 import { offerRepoLabels } from './labels-command.ts';
@@ -19,7 +20,36 @@ const LISTENERS_PER_PROJECT = 4;
 
 const REPORT_CHECK_MS = 60_000;
 
-// A repo another process already watches, such as one sandwright resume restarted, stays with it.
+// How often a repo left to another watch is checked, to take it back once that watch is gone.
+const TAKE_BACK_MS = 60_000;
+
+const stopSignal = () => {
+  const stopping = new AbortController();
+  process.once('SIGINT', () => stopping.abort());
+  process.once('SIGTERM', () => stopping.abort());
+  return stopping.signal;
+};
+
+// True after the pause, false once the watch is stopping.
+const pause = (signal: AbortSignal) =>
+  new Promise<boolean>((resolve) => {
+    if (signal.aborted) {
+      resolve(false);
+      return;
+    }
+    const timer = setTimeout(() => resolve(true), TAKE_BACK_MS);
+    signal.addEventListener(
+      'abort',
+      () => {
+        clearTimeout(timer);
+        resolve(false);
+      },
+      { once: true },
+    );
+  });
+
+// A repo another process already watches, such as one sandwright resume restarted, stays with it
+// until that watch is gone. Then this watch takes it back, so no listed repo goes unwatched.
 const watchAll = async () => {
   const config = await loadMachineConfig(MACHINE_PATHS.configFile);
   const projects = listedProjects(config);
@@ -29,10 +59,12 @@ const watchAll = async () => {
   }
   const watched = (await liveWatches()).map(({ repo }) => repo);
   const own = projects.filter(({ repo }) => !watched.includes(repo));
-  projects
-    .filter(({ repo }) => watched.includes(repo))
-    .forEach(({ repo }) => console.log(`${repo}: another watch already covers it. Leaving it.`));
-  process.setMaxListeners(process.getMaxListeners() + own.length * LISTENERS_PER_PROJECT);
+  const deferred = projects.filter(({ repo }) => watched.includes(repo));
+  deferred.forEach(({ repo }) =>
+    console.log(`${repo}: another watch covers it. Watching it here once that watch stops.`),
+  );
+  process.setMaxListeners(process.getMaxListeners() + projects.length * LISTENERS_PER_PROJECT + 2);
+  const signal = stopSignal();
   const stopReport =
     config.report === undefined
       ? null
@@ -44,11 +76,19 @@ const watchAll = async () => {
             }),
           intervalMs: REPORT_CHECK_MS,
         });
-  await watchProjects({
-    projects: own,
-    start: (project) => runBatch({ argv: projectArgv(project), queued: async () => {} }),
-    warn: console.warn,
-  });
+  const startOne = (project: (typeof projects)[number]) =>
+    runBatch({ argv: projectArgv(project), queued: async () => {} });
+  await Promise.all([
+    watchProjects({ projects: own, start: startOne, warn: console.warn }),
+    keepWatched({
+      deferred,
+      liveRepos: async () => (await liveWatches()).map(({ repo }) => repo),
+      start: (project) =>
+        watchProjects({ projects: [project], start: startOne, warn: console.warn }),
+      log: console.log,
+      wait: () => pause(signal),
+    }),
+  ]);
   stopReport?.();
   return 0;
 };

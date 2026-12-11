@@ -35,7 +35,11 @@ export const makePrivateDirs = (base = tmpdir()): PrivateDirs => {
   function remove() {
     process.removeListener('exit', remove);
     handlers.forEach(({ signal, handler }) => process.removeListener(signal, handler));
-    rmSync(root, { recursive: true, force: true });
+    try {
+      rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    } catch {
+      // A process in the box still writes there. The OS clears its temp folder later; a throw here ends the watch.
+    }
   }
   process.on('exit', remove);
   handlers.forEach(({ signal, handler }) => process.once(signal, handler));

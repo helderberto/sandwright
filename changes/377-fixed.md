@@ -1,0 +1,1 @@
+A project left to a watch that `sandwright resume` restarted no longer goes unwatched when that watch dies: `sandwright watch` takes it back within a minute. A sandbox folder still in use at exit no longer ends the watch.
