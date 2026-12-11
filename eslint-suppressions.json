@@ -102,6 +102,11 @@
       "count": 3
     }
   },
+  "web/src/app-notification-actions.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
   "web/src/app-origin.test.tsx": {
     "no-restricted-syntax": {
       "count": 1
@@ -360,11 +365,6 @@
   "web/src/lib/run-writers.test.ts": {
     "no-restricted-syntax": {
       "count": 9
-    }
-  },
-  "web/src/lib/show-notification.test.ts": {
-    "no-restricted-properties": {
-      "count": 1
     }
   },
   "web/src/phone-page.test.tsx": {
