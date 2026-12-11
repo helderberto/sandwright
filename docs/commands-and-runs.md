@@ -6,6 +6,7 @@ What each command does, the options of `sandwright run`, the JSON each read comm
 
 ```bash
 sandwright init [--yes] [--dry-run]               # guided setup of the current repo: config, ports, labels, watch, service
+sandwright add <path|url> [--yes] [--dry-run]     # the same setup for any repo, cloning a URL, then its first task
 sandwright run [brief.md...] [options]            # no files: every brief in .sandwright/briefs/
 sandwright run --issues [n...] [options]          # GitHub issues instead of briefs
 sandwright run --issues --watch [options]         # keep picking up ready issues until stopped

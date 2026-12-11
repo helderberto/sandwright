@@ -16,6 +16,13 @@ const FIRST_SPECS: readonly CommandSpec[] = [
     example: 'sandwright init --dry-run',
   },
   {
+    name: 'add',
+    usage: 'sandwright add <path|url> [--yes] [--dry-run]',
+    flags: ['--yes', '--dry-run'],
+    runIds: false,
+    example: 'sandwright add https://github.com/acme/shop',
+  },
+  {
     name: 'run',
     usage: 'sandwright run [brief.md...] | --issues [n...] | --pr <n...> [options]',
     flags: [

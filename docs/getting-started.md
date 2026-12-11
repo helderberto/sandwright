@@ -67,6 +67,12 @@ sandwright init
 4. Offers `sandwright watch add` for this repo, and `sandwright service install` when no service is installed.
 5. Ends with `sandwright doctor` for this repo, so you see what is left.
 
+`sandwright add <path|url>` runs the same setup from anywhere. Given a GitHub URL, it clones the repo beside the current folder first. After the setup, it lists the repo's ready issues and names the next step: the watch starts them, or `sandwright triage` picks the issues an agent can finish when none is labelled `agent-ready`.
+
+```bash
+sandwright add https://github.com/acme/shop
+```
+
 Anything outside the repo (the machine config, GitHub, the service) asks first. `--yes` accepts every default, and `--dry-run` prints the plan and writes nothing. Without a terminal and without `--yes`, `init` asks nothing and names the commands to run later.
 
 It creates a `.sandwright/` folder to commit:

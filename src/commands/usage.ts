@@ -2,6 +2,8 @@ export const USAGE = `sandwright: run Claude Code agents in parallel sandboxes, 
 
 Usage:
   sandwright init                  Create .sandwright/ (config and briefs folder) in the current repo
+  sandwright add <path|url>        Set up a repo in one step: clone a URL, init, labels, watch, doctor,
+                                   then its first task
   sandwright run [brief.md...]     Run briefs. With none given, every .sandwright/briefs/*.md
   sandwright run --issues [n...]   Run GitHub issues: the numbers given (labelled or not, skipping
                                    any with an open blocker), or every open ready issue

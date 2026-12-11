@@ -4,6 +4,7 @@ import { join } from 'node:path';
 export const COMMAND = {
   run: 'run',
   init: 'init',
+  add: 'add',
   dashboard: 'dashboard',
   doctor: 'doctor',
   clean: 'clean',

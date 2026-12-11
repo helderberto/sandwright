@@ -15,7 +15,7 @@ import { overlapText, overlapsOf, type RunRecord } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
 import { runsNext } from './runs-next.ts';
 
-const nextIssues = async ({ json, repo }: { json: boolean; repo: string }) =>
+export const nextIssues = async ({ json, repo }: { json: boolean; repo: string }) =>
   runsNext({
     tools: {
       gh: createExec({ bin: 'gh', cwd: repo }),

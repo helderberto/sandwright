@@ -1,4 +1,5 @@
 import {
+  addCommand,
   cleanCommand,
   COMMAND,
   commandHelp,
@@ -42,6 +43,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.init) {
     return initCommand(rest);
+  }
+  if (command === COMMAND.add) {
+    return addCommand(rest);
   }
   if (command === COMMAND.labels) {
     return labelsCommand(rest);
