@@ -7,6 +7,7 @@ export { USAGE } from './usage.ts';
 export { dashboardCommand } from './dashboard-command.ts';
 export { discardCommand } from './discard-command.ts';
 export { revertCommand } from './revert-command.ts';
+export { addCommand } from './add-command.ts';
 export { doctorCommand } from './doctor-command.ts';
 export { updateCommand } from './update-command.ts';
 export { initCommand } from './init-command.ts';

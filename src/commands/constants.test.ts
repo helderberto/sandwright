@@ -5,6 +5,7 @@ describe('COMMAND', () => {
     expect(COMMAND).toEqual({
       run: 'run',
       init: 'init',
+      add: 'add',
       dashboard: 'dashboard',
       doctor: 'doctor',
       clean: 'clean',

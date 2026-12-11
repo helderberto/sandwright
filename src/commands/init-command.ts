@@ -2,7 +2,14 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadMachineConfig, PROJECT_DIR } from '#/config';
 import { formatReport } from '#/doctor';
-import { initProject, parseInitArgs, readProjectRaw, readRepoFacts, writeProjectRaw } from '#/init';
+import {
+  initProject,
+  parseInitArgs,
+  readProjectRaw,
+  readRepoFacts,
+  writeProjectRaw,
+  type InitArgs,
+} from '#/init';
 import { servicePath } from '#/service';
 import { makeAsk } from './ask-yes-no.ts';
 import { MACHINE_PATHS } from './constants.ts';
@@ -15,10 +22,9 @@ import { serviceCommand } from './service-command.ts';
 import { useColor } from './use-color.ts';
 import { addWatch } from './watch-command.ts';
 
-export const initCommand = async (argv: string[]) => {
-  const repo = process.cwd();
-  const args = parseInitArgs(argv);
-  await guidedInit({
+// The guided setup for one repo: sandwright init runs it on the current folder, add on any.
+export const initRepo = async ({ repo, args }: { repo: string; args: InitArgs }) =>
+  guidedInit({
     args,
     deps: {
       ask: makeAsk({ yes: args.yes, isTTY: process.stdin.isTTY === true }),
@@ -52,5 +58,8 @@ export const initCommand = async (argv: string[]) => {
         }),
     },
   });
+
+export const initCommand = async (argv: string[]) => {
+  await initRepo({ repo: process.cwd(), args: parseInitArgs(argv) });
   return 0;
 };
