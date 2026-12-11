@@ -2,7 +2,7 @@ import { App } from '@/app';
 import { useRuns } from '@/hooks/use-runs';
 import { PAGE_SIZE_KEY } from '@/lib/page-runs';
 import { makeRun } from '#/test-support';
-import { fireEvent, render, screen, within } from '@/test-support/testing-library';
+import { render, screen, within } from '@/test-support/testing-library';
 
 vi.mock('@/hooks/use-runs');
 
@@ -82,20 +82,20 @@ describe('run pages', () => {
   });
 
   describe('User Interactions', () => {
-    it('shows 50 more with Show more', () => {
-      render(<App />);
+    it('shows 50 more with Show more', async () => {
+      const { user } = render(<App />);
 
-      fireEvent.click(screen.getByRole('button', { name: /Show more/ }));
+      await user.click(screen.getByRole('button', { name: /Show more/ }));
 
       expect(rows()).toHaveLength(101);
       expect(screen.getByRole('button', { name: /Show more/ })).toBeInTheDocument();
     });
 
-    it('drops Show more once none are hidden', () => {
+    it('drops Show more once none are hidden', async () => {
       showFinished(51);
-      render(<App />);
+      const { user } = render(<App />);
 
-      fireEvent.click(screen.getByRole('button', { name: /Show more/ }));
+      await user.click(screen.getByRole('button', { name: /Show more/ }));
 
       expect(rows()).toHaveLength(52);
       expect(screen.queryByRole('button', { name: /Show more/ })).not.toBeInTheDocument();
@@ -112,18 +112,16 @@ describe('run pages', () => {
           .getAllByRole('menuitemradio')
           .map((item) => item.textContent),
       ).toEqual(['50', '100', '200', '500']);
-      fireEvent.click(within(group).getByRole('menuitemradio', { name: '200' }));
+      await user.click(within(group).getByRole('menuitemradio', { name: '200' }));
 
       expect(rows()).toHaveLength(52);
       expect(window.localStorage.getItem(PAGE_SIZE_KEY)).toBe('200');
     });
 
-    it('finds a run beyond the first page with search', () => {
-      render(<App />);
+    it('finds a run beyond the first page with search', async () => {
+      const { user } = render(<App />);
 
-      fireEvent.change(screen.getByRole('searchbox', { name: 'Search runs' }), {
-        target: { value: 'task-3.md' },
-      });
+      await user.type(screen.getByRole('searchbox', { name: 'Search runs' }), 'task-3.md');
 
       expect(screen.getByText('task-3.md')).toBeInTheDocument();
     });

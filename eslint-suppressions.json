@@ -74,9 +74,127 @@
       "count": 4
     }
   },
+  "web/src/app-actions.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-handoff.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-install.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-loading.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
   "web/src/app-next-note.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
     "testing-library/prefer-screen-queries": {
       "count": 3
+    }
+  },
+  "web/src/app-origin.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-pages.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-pair.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-palette.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-quick-actions.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-report.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "web/src/app-resolve.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-reviews.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-run-page.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-settings-about.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "web/src/app-settings-live.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-settings-notify.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-settings-phone.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-settings.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-summary-window.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-triage.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-utc.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-version.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "web/src/app-view.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
     }
   },
   "web/src/components/empty-panel.test.tsx": {
@@ -97,6 +215,11 @@
       "count": 1
     }
   },
+  "web/src/components/pair-device.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
   "web/src/components/pair-device.tsx": {
     "jsx-a11y-x/label-has-associated-control": {
       "count": 2
@@ -109,6 +232,11 @@
   },
   "web/src/components/project-sidebar.test.tsx": {
     "testing-library/render-result-naming-convention": {
+      "count": 1
+    }
+  },
+  "web/src/components/report-page.test.tsx": {
+    "no-restricted-syntax": {
       "count": 1
     }
   },
@@ -144,9 +272,39 @@
       "count": 1
     }
   },
+  "web/src/components/settings-devices.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/components/settings-report-push.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/components/tab-body.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/components/triage-run.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/components/watched-projects.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
   "web/src/hooks/use-attention-badge.test.tsx": {
     "testing-library/no-node-access": {
       "count": 1
+    }
+  },
+  "web/src/hooks/use-follow-ups.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
     }
   },
   "web/src/hooks/use-held-acts.test.tsx": {
@@ -154,13 +312,61 @@
       "count": 1
     }
   },
+  "web/src/hooks/use-pull-states.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
   "web/src/hooks/use-quick-acts.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 7
+    },
     "testing-library/render-result-naming-convention": {
       "count": 1
     }
   },
+  "web/src/lazy-screens.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/lib/api-reports.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/lib/api.test.ts": {
+    "no-restricted-syntax": {
+      "count": 10
+    }
+  },
+  "web/src/lib/devices.test.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "web/src/lib/post-action.test.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "web/src/lib/project-watch.test.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "web/src/lib/run-actions.test.ts": {
+    "no-restricted-syntax": {
+      "count": 9
+    }
+  },
   "web/src/lib/show-notification.test.ts": {
     "no-restricted-properties": {
+      "count": 1
+    }
+  },
+  "web/src/phone-page.test.tsx": {
+    "no-restricted-syntax": {
       "count": 1
     }
   }
