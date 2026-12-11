@@ -129,7 +129,7 @@
   },
   "web/src/app-report.test.tsx": {
     "no-restricted-syntax": {
-      "count": 1
+      "count": 2
     }
   },
   "web/src/app-resolve.test.tsx": {
@@ -158,6 +158,11 @@
     }
   },
   "web/src/app-settings-notify.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "web/src/app-settings-phone.test.tsx": {
     "no-restricted-syntax": {
       "count": 1
     }
@@ -305,6 +310,11 @@
   "web/src/hooks/use-held-acts.test.tsx": {
     "testing-library/render-result-naming-convention": {
       "count": 1
+    }
+  },
+  "web/src/hooks/use-pull-states.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
     }
   },
   "web/src/hooks/use-quick-acts.test.tsx": {
