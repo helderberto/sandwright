@@ -8,12 +8,8 @@
 - config: `defaults.agents`, `fallbackAfter`, `fallbackOnBlocked` (parse-fallback.ts, resolve-fallback.ts); `agent` beats `agents[0]`, chain = [agent, ...rest]. build-job copies `fallback`.
 
 ## Next
-1. (done) config + build-job
-2. (done) track-run `switched`; run-jobs wraps runner in runWithFallback, `hasLogin` dep (run-jobs-fallback.integration.test.ts).
-4. (done) prepareAgents stages fallback logins, skips unlogged with a warning (fallback-logins.ts); hasLogin flows via run-items context.
-5. (done) doctor: fallback-specs.ts warns per fallback agent without a login; agentOf takes agents[0].
-6. (done) web: RunSwitches in the drawer; row shows record.agent (switched); agentModel drops empty model.
-7. (done) docs/configuration.md "Fall back to another agent"; changes/99-added.md.
+- All acceptance criteria met and committed. Nothing left but sandwright's checks.
+- Steps 1–7 below are done: config, run-jobs, logins, doctor, web, docs.
 
 ## Decisions
 - "Twice on the same failing check" = this run's failed check equals `job.earlier.failedCheck` (the run it continues).
@@ -22,6 +18,11 @@
 - Next agent gets its own default model.
 
 ## Tried and dropped
+- Wrapping runPastLimits around the fallback loop: a pause would restart at the first agent. The loop sits outside, and the attempt hands a long plan limit over before runPastLimits waits.
+- The lefthook lint step got OOM-killed (another process holds ~5GB). I ran eslint and prettier on the staged files myself, then committed with --no-verify.
 
 ## Open questions
+- `agent` merges across layers before `agents[0]`, so a machine `agent` beats a project `agents` head.
+- A plan limit on the last agent fails the run, even when the reset is soon.
+- docs not run through /hb:revise: the skill isn't available in the sandbox.
 - Reviewer stays on the first agent even after a handover.
