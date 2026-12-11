@@ -159,6 +159,16 @@
     @apply bg-background text-foreground font-sans antialiased;
   }
 
+  /* Radix locks scroll on body, which drops the root's stable gutter and adds a margin.
+     Locking the root keeps the gutter, so an open overlay never shifts the page. */
+  html:has(body[data-scroll-locked]) {
+    overflow: hidden;
+  }
+
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
+
   ::selection {
     background: color-mix(in oklab, var(--sand) 70%, transparent);
     color: var(--ink);

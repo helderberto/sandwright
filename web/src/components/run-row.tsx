@@ -64,7 +64,9 @@ const Meta = ({ run }: { readonly run: RunRecord }) => (
       <TooltipContent className="font-mono">{run.repo}</TooltipContent>
     </Tooltip>
     <span aria-hidden="true">/</span>
-    <span className="truncate font-mono text-[0.75rem] text-foreground/80">{run.branch}</span>
+    <span className="truncate font-mono text-[0.75rem] text-foreground/80" title={run.branch}>
+      {run.branch}
+    </span>
     <CopyButton
       value={run.branch}
       label={`Copy branch ${run.branch}`}
