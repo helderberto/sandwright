@@ -6,6 +6,7 @@ import { TAP } from '@/lib/phone';
 import { cn } from '@/lib/utils';
 
 import { ConnectionIndicator } from './connection-indicator';
+import { NotificationBell } from './notification-bell';
 
 // The live connection's state, where a pull to refresh starts.
 export const PhoneHeader = ({
@@ -22,12 +23,13 @@ export const PhoneHeader = ({
         sandwright
       </span>
       <ConnectionIndicator connection={connection} />
+      <NotificationBell className={cn(TAP, 'ml-auto')} />
       <a
         href={SETTINGS_PATH}
         aria-label="Settings"
         className={cn(
           TAP,
-          'ml-auto inline-flex items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-shell-foreground',
+          'inline-flex items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-shell-foreground',
         )}
         onClick={followLink}
       >

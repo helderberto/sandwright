@@ -14,12 +14,16 @@ beforeEach(() => {
 });
 
 describe('settings on a phone', () => {
-  it('keeps the phone header, without the desktop controls', () => {
+  it('keeps the phone header, with its bell and without the desktop controls', () => {
     render(<App />);
 
     expect(
       within(screen.getByRole('banner')).getByRole('link', { name: 'Settings' }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Notifications/ })).toBeNull();
+    expect(
+      within(screen.getByRole('banner')).getByRole('button', { name: /^Notifications/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Appearance/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open the command palette' })).toBeNull();
   });
 });

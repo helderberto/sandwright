@@ -351,12 +351,14 @@ Each batch collapses from the chevron beside its name, keeping its header. A fin
 
 ### Notifications and sound
 
-Turn notifications on from the bell in the header, from the prompt above the list, or one kind at a time in [Settings](#settings). The browser asks for permission only then. The bell and the prompt turn both kinds on.
+The bell in the header, on a phone too, opens the notification list: every run that finished or needs you over the last 7 days, newest first, up to 50. A badge counts what came since you last opened it; a first visit starts the count then. Tapping a notification opens its run. The list is built from the runs, so it reads the same on every device and after a reload.
+
+Turn alerts on from the switch at the top of that list, from the prompt above the runs, or one kind at a time in [Settings](#settings). The browser asks for permission only then. The switch and the prompt turn both kinds on.
 
 - You get a notification when a run needs attention, with the error's start, and when a run finishes, with the commit count. When several runs of a batch land together, you get one summary instead. Settings turns the first kind and the other two on or off separately.
 - With `--lan`, the page is plain HTTP, and most browsers allow notifications only on HTTPS or `localhost`, so they may stay off on your phone.
 - Clicking a notification brings the tab forward and opens that run.
-- A short chime plays for runs that need attention, at most once every five seconds. The bell's menu turns sound off.
+- A short chime plays for runs that need attention, at most once every five seconds. The switch under it in the notification list turns sound off.
 - The tab's title counts runs that need attention, as in `(2) sandwright`, and the icon gets a dot.
 
 The chime is made in the browser, and nothing is fetched from the network.
