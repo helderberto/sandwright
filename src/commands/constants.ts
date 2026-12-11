@@ -26,6 +26,7 @@ export const COMMAND = {
   queue: 'queue',
   labels: 'labels',
   config: 'config',
+  update: 'update',
 } as const;
 
 export const HELP_ARGS = ['--help', '-h', 'help'] as const;

@@ -27,6 +27,7 @@ describe('COMMAND', () => {
       queue: 'queue',
       labels: 'labels',
       config: 'config',
+      update: 'update',
     });
   });
 });

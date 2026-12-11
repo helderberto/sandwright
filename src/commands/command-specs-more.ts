@@ -123,4 +123,11 @@ export const MORE_SPECS: readonly CommandSpec[] = [
     runIds: false,
     example: 'source <(sandwright completion zsh)',
   },
+  {
+    name: 'update',
+    usage: 'sandwright update',
+    flags: [],
+    runIds: false,
+    example: 'sandwright update',
+  },
 ];
