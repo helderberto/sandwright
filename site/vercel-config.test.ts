@@ -16,6 +16,7 @@ interface Rule {
 const config = JSON.parse(readFileSync(join(import.meta.dirname, '../vercel.json'), 'utf8')) as {
   readonly headers: readonly Rule[];
   readonly outputDirectory: string;
+  readonly ignoreCommand?: string;
 };
 const csp =
   config.headers.flatMap(({ headers }) => headers).find((h) => h.key === 'Content-Security-Policy')
@@ -34,5 +35,11 @@ describe('vercel.json', () => {
 
   it('serves the build output', () => {
     expect(config.outputDirectory).toBe('site/dist');
+  });
+
+  it('builds only when what the site is made from changed', () => {
+    expect(config.ignoreCommand).toBe(
+      'git diff --quiet HEAD^ HEAD -- site docs vercel.json pnpm-lock.yaml',
+    );
   });
 });
