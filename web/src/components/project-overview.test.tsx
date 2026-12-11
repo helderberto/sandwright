@@ -11,6 +11,7 @@ describe('ProjectOverview', () => {
     it('marks one outcome per finished run, newest last', () => {
       render(
         <ProjectOverview
+          onOpen={vi.fn()}
           project={REPO}
           runs={[
             makeRun({ ...FINISHED, id: 'a', status: 'done' }),
@@ -31,6 +32,7 @@ describe('ProjectOverview', () => {
     it("shows the current batch's progress", () => {
       render(
         <ProjectOverview
+          onOpen={vi.fn()}
           project={REPO}
           runs={[
             makeRun({ ...FINISHED, id: 'a', batchId: 'w1', status: 'done' }),
@@ -44,6 +46,7 @@ describe('ProjectOverview', () => {
     it('lists open branches: finished with commits, not merged', () => {
       render(
         <ProjectOverview
+          onOpen={vi.fn()}
           project={REPO}
           runs={[
             makeRun({ ...FINISHED, id: 'a', status: 'done', branch: 'feat/open', commits: 2 }),
@@ -68,7 +71,13 @@ describe('ProjectOverview', () => {
 
   describe('Edge Cases', () => {
     it('renders only with a project chosen', () => {
-      render(<ProjectOverview project={null} runs={[makeRun({ ...FINISHED, status: 'done' })]} />);
+      render(
+        <ProjectOverview
+          onOpen={vi.fn()}
+          project={null}
+          runs={[makeRun({ ...FINISHED, status: 'done' })]}
+        />,
+      );
       expect(screen.queryByRole('region', { name: 'Project overview' })).not.toBeInTheDocument();
       expect(screen.queryByRole('img')).not.toBeInTheDocument();
     });

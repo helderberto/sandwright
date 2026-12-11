@@ -1,6 +1,7 @@
 import type { StoredReport } from '#/report';
 
 import type { MachinePayload } from './machine-types';
+import type { PullStates } from './open-branches';
 import type {
   FollowUpItem,
   FollowUpsPayload,
@@ -22,6 +23,7 @@ export const MACHINE_URL = '/api/machine';
 export const PROJECTS_URL = '/api/projects';
 export const REPORTS_URL = '/api/reports';
 export const FOLLOW_UPS_URL = '/api/follow-ups';
+export const PULLS_URL = '/api/pulls';
 export const LOG_LINES = 400;
 
 export class HttpError extends Error {
@@ -114,6 +116,11 @@ export const fetchProjectLinks = async (signal: AbortSignal): Promise<readonly P
 export const fetchFollowUps = async (signal: AbortSignal): Promise<readonly FollowUpItem[]> => {
   const body = await getJson<Partial<FollowUpsPayload>>(FOLLOW_UPS_URL, signal);
   return Array.isArray(body.followUps) ? body.followUps : [];
+};
+
+export const fetchPulls = async (signal: AbortSignal): Promise<PullStates> => {
+  const body = await getJson<{ readonly pulls?: PullStates }>(PULLS_URL, signal);
+  return typeof body.pulls === 'object' && body.pulls !== null ? body.pulls : {};
 };
 
 // Only repos with a GitHub remote get a link.

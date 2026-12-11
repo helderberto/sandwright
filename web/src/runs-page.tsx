@@ -1,20 +1,16 @@
 import { useRef, useState } from 'react';
 
 import { KeyboardLayer } from '@/components/keyboard-layer';
-import { LimitsLine } from '@/components/limits-line';
 import { ProjectSidebar } from '@/components/project-sidebar';
 import { PageNotices } from '@/components/page-notices';
-import { ProjectOverview } from '@/components/project-overview';
 import { RunFilters } from '@/components/run-filters';
 import { RunSheet } from '@/components/run-sheet';
 import { RunToolbar } from '@/components/run-toolbar';
 import { RunsPanel } from '@/components/runs-panel';
 import { TabBody } from '@/components/tab-body';
-import { UpNext } from '@/components/up-next';
 import { Toasts } from '@/components/toasts';
 import { TriageMode } from '@/components/triage-view';
-import { ErrorState } from '@/components/states';
-import { SummaryStrip } from '@/components/summary-strip';
+import { RunsOverview } from '@/components/runs-overview';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { VersionFooter } from '@/components/version-notice';
 import { useAnnouncement } from '@/hooks/use-announcement';
@@ -121,13 +117,16 @@ export const RunsPage = (props: RunsPageProps) => {
             onView={changeView}
           />
           <div className="flex min-w-0 flex-1 flex-col gap-6">
-            {blocked ? <ErrorState /> : null}
-            {blocked ? null : <SummaryStrip runs={projectRuns} now={now} choice={summaryWindow} />}
-            {blocked ? null : (
-              <LimitsLine runs={runs} watches={rail.machine.watches} now={now} onOpen={openRun} />
-            )}
-            {blocked ? null : <UpNext queues={rail.machine.queues} project={project} now={now} />}
-            {blocked ? null : <ProjectOverview project={project} runs={projectRuns ?? []} />}
+            <RunsOverview
+              blocked={blocked}
+              runs={runs}
+              projectRuns={projectRuns}
+              project={project}
+              machine={rail.machine}
+              now={now}
+              choice={summaryWindow}
+              onOpen={openRun}
+            />
             <Tabs hidden={blocked} value={tab} onValueChange={changeTab} className="gap-4">
               <RunToolbar
                 query={query}

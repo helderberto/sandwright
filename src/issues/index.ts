@@ -2,6 +2,7 @@ export { PRIORITY, PULL_PROMPT } from './constants.ts';
 export { fetchFailedCheckNames } from './failed-check-names.ts';
 export { fetchOpenPulls, fetchPull } from './open-pulls.ts';
 export { fetchPullContext } from './pull-context.ts';
+export { fetchPullStates, type PullState } from './pull-states.ts';
 export { pullPromptArgs } from './pull-prompt-args.ts';
 export { fetchIssues, fetchOpenBlockers, fetchQueue, fetchSpec } from './github-issues.ts';
 export { issuePromptArgs } from './prompt-args.ts';
