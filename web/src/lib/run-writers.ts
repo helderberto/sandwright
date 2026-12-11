@@ -1,5 +1,6 @@
 import { actionKey, present, type Activity } from './activity';
 import { postAction, postEach, type ActionOutcome } from './post-action';
+import { runLabel } from './run-label';
 import type { ActOnRun, ActOnRuns, ResolveRuns, ToastInput } from './run-actions';
 
 export const resolveRuns = ({
@@ -71,7 +72,7 @@ export const createAct = ({
     : async (request) =>
         (await activity.run({
           keys: [actionKey(request)],
-          text: `${present(request.action)} ${request.id}…`,
+          text: `${present(request.action)} ${runLabel(request.id)}…`,
           task: () => postAction({ request, token }),
           toasts: (outcome) =>
             isPreview(outcome) ? [] : outcomeToasts({ results: [outcome], done: '' }),

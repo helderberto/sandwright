@@ -26,7 +26,7 @@ const ToastItem = ({ toast, onDismiss, phone }: ToastItemProps) => {
   // Pointer or focus on the toast holds it, so it never goes while being read or reached.
   const [held, setHeld] = useState({ pointer: false, focus: false });
   const holding = held.pointer || held.focus;
-  const lasts = toast.undo === undefined ? SUCCESS_MS : UNDO_MS;
+  const lasts = toast.lasts ?? (toast.undo === undefined ? SUCCESS_MS : UNDO_MS);
 
   useEffect(() => {
     if (error || loading || holding) {

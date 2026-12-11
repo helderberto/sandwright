@@ -4,6 +4,7 @@ import { actionKey, present, type Activity } from '@/lib/activity';
 import { postAction, type ActionOutcome } from '@/lib/post-action';
 import type { QuickAction } from '@/lib/quick-actions';
 import type { ToastInput } from '@/lib/run-actions';
+import { runLabel } from '@/lib/run-label';
 import type { RunRecord } from '@/lib/types';
 
 export interface QuickRequest {
@@ -104,7 +105,7 @@ export const useQuickActs = ({
     const request = { action, id, body: note === undefined ? BODIES[action] : { note } };
     const outcome = await activity.run({
       keys: [actionKey(request)],
-      text: `${present(action)} ${id}…`,
+      text: `${present(action)} ${runLabel(id)}…`,
       task: () => {
         hide(key);
         fail(id, null);

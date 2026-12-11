@@ -156,5 +156,24 @@ describe('Toasts', () => {
       expect(onDismiss).toHaveBeenCalledWith(3);
       vi.useRealTimers();
     });
+
+    it('lets a toast go when its own time is up, such as a hold that has sent', () => {
+      vi.useFakeTimers();
+      const onDismiss = vi.fn();
+      render(
+        <Toasts
+          toasts={[
+            { id: 4, kind: 'success', text: 'Continuing #33.', undo: vi.fn(), lasts: 2_000 },
+          ]}
+          onDismiss={onDismiss}
+        />,
+      );
+
+      act(() => {
+        vi.advanceTimersByTime(2_000);
+      });
+      expect(onDismiss).toHaveBeenCalledWith(4);
+      vi.useRealTimers();
+    });
   });
 });

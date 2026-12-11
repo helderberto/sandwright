@@ -41,6 +41,19 @@ describe('useHeldActs', () => {
     expect(result.current.held).toStrictEqual(new Set());
   });
 
+  it('lets its Undo toast go once the action is sent, when Undo no longer can', () => {
+    const { result, show } = setup();
+
+    act(() => {
+      result.current.hold(request, 'Retrying a.');
+    });
+
+    expect(show).toHaveBeenCalledWith([expect.objectContaining({ lasts: HOLD_MS })]);
+    act(() => {
+      vi.advanceTimersByTime(HOLD_MS);
+    });
+  });
+
   it("sends nothing once the toast's Undo is pressed", () => {
     const { result, quick, show } = setup();
 

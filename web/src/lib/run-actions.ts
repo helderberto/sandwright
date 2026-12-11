@@ -21,6 +21,8 @@ export interface ToastInput {
   readonly text: string;
   // Offered as a button while the toast shows.
   readonly undo?: () => void;
+  // How long it shows, in ms, when not the kind's own time.
+  readonly lasts?: number;
 }
 
 // The write token the server put in the page. Null in LAN mode, which can't write.
