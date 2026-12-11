@@ -22,4 +22,11 @@ describe('addTarget', () => {
       repo: '/work/shop',
     });
   });
+
+  it('reads a leading ~ as home, as typed in the page where no shell expands it', () => {
+    expect(addTarget({ target: '~/work/shop', cwd: '/elsewhere', home: '/home/me' })).toEqual({
+      kind: 'path',
+      repo: '/home/me/work/shop',
+    });
+  });
 });

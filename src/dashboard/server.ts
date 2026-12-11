@@ -18,7 +18,7 @@ import { serveStatic } from './serve-static.ts';
 import { serveFeed } from './serve-feeds.ts';
 import { servePush } from './serve-push.ts';
 import { serveWork } from './serve-work.ts';
-import { serveProjectWrite } from './serve-project-write.ts';
+import { serveProjectRoute } from './serve-project-setup.ts';
 import { serveWrite } from './serve-write.ts';
 import { routeRequest } from './route.ts';
 import { writeContext } from './write-context.ts';
@@ -134,10 +134,11 @@ const handle = async ({
       const context = writeContext(info, { deps, now, record });
       return serveWrite({ req, res, route, context });
     }
-    case 'projectAction': {
-      const context = { port, csrfToken, lan: !local, controlDir: options.controlDir };
-      const readMachine = options.readMachine ?? (async () => NO_MACHINE_STATE);
-      return serveProjectWrite({ req, res, route, context: { ...context, readMachine } });
+    case 'projectAction':
+    case 'projectSetup': {
+      const { controlDir, setup, readMachine = async () => NO_MACHINE_STATE } = options;
+      const context = { port, csrfToken, lan: !local, controlDir, readMachine, setup };
+      return serveProjectRoute({ req, res, route, context });
     }
     case 'pushKey':
     case 'pushSubscribe':
