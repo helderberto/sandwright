@@ -34,7 +34,7 @@ export const ProjectConfirm = ({
           <DialogDescription asChild>
             <div>{request.detail}</div>
           </DialogDescription>
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 max-lg:flex-col-reverse max-lg:*:h-11 max-lg:*:w-full">
             <Button variant="ghost" size="sm" onClick={onClose}>
               Cancel
             </Button>

@@ -1,5 +1,5 @@
-import { XIcon } from 'lucide-react';
-import { useEffect } from 'react';
+import { CircleAlertIcon, CircleCheckIcon, XIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import type { Toast } from '@/hooks/use-toasts';
@@ -7,6 +7,8 @@ import { TAP } from '@/lib/phone';
 import { cn } from '@/lib/utils';
 
 const SUCCESS_MS = 5000;
+// Long enough to read it and reach Undo.
+const UNDO_MS = 10_000;
 
 const ToastItem = ({
   toast,
@@ -18,27 +20,48 @@ const ToastItem = ({
   readonly phone: boolean;
 }) => {
   const error = toast.kind === 'error';
+  // Pointer or focus on the toast holds it, so it never goes while being read or reached.
+  const [held, setHeld] = useState({ pointer: false, focus: false });
+  const holding = held.pointer || held.focus;
+  const lasts = toast.undo === undefined ? SUCCESS_MS : UNDO_MS;
 
   useEffect(() => {
-    if (error) {
+    if (error || holding) {
       return undefined;
     }
     const timer = window.setTimeout(() => {
       onDismiss(toast.id);
-    }, SUCCESS_MS);
+    }, lasts);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [error, onDismiss, toast.id]);
+  }, [error, holding, lasts, onDismiss, toast.id]);
+  const KindIcon = error ? CircleAlertIcon : CircleCheckIcon;
 
   return (
     <li
       role={error ? 'alert' : 'status'}
+      onPointerEnter={() => {
+        setHeld((was) => ({ ...was, pointer: true }));
+      }}
+      onPointerLeave={() => {
+        setHeld((was) => ({ ...was, pointer: false }));
+      }}
+      onFocus={() => {
+        setHeld((was) => ({ ...was, focus: true }));
+      }}
+      onBlur={() => {
+        setHeld((was) => ({ ...was, focus: false }));
+      }}
       className={cn(
-        'flex items-start gap-2 rounded-lg border bg-surface p-3 text-sm shadow-md',
+        'flex items-start gap-2 rounded-lg border bg-surface p-3 text-sm shadow-lg duration-300 ease-out-expo animate-in fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none',
         error && 'border-status-failed/40 text-status-failed',
       )}
     >
+      <KindIcon
+        aria-hidden="true"
+        className={cn('mt-0.5 size-4 shrink-0', error ? 'text-status-failed' : 'text-status-done')}
+      />
       <p className="min-w-0 flex-1 break-words">{toast.text}</p>
       {toast.undo === undefined ? null : (
         <Button

@@ -1,4 +1,5 @@
 import { act } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 
 import { render, screen } from '@/test-support/render';
 
@@ -69,6 +70,50 @@ describe('Toasts', () => {
       vi.useRealTimers();
       await user.click(screen.getAllByRole('button', { name: 'Dismiss' })[1] ?? document.body);
       expect(onDismiss).toHaveBeenCalledWith(2);
+    });
+
+    it('holds a result while the pointer or focus is on it, and lets it go after', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const user = userEvent.setup({ delay: null });
+      const onDismiss = vi.fn();
+      render(<Toasts toasts={[TOASTS[0]]} onDismiss={onDismiss} />);
+      const toast = screen.getByRole('status');
+
+      await user.hover(toast);
+      act(() => {
+        vi.advanceTimersByTime(60_000);
+      });
+      expect(onDismiss).not.toHaveBeenCalled();
+
+      await user.unhover(toast);
+      act(() => {
+        vi.advanceTimersByTime(60_000);
+      });
+      expect(onDismiss).toHaveBeenCalledWith(1);
+      vi.useRealTimers();
+    });
+
+    it('gives a toast with Undo longer than a plain result', () => {
+      vi.useFakeTimers();
+      const onDismiss = vi.fn();
+      render(
+        <Toasts
+          toasts={[TOASTS[0], { id: 3, kind: 'success', text: 'Resolved c.', undo: vi.fn() }]}
+          onDismiss={onDismiss}
+        />,
+      );
+
+      act(() => {
+        vi.advanceTimersByTime(5_000);
+      });
+      expect(onDismiss).toHaveBeenCalledWith(1);
+      expect(onDismiss).not.toHaveBeenCalledWith(3);
+
+      act(() => {
+        vi.advanceTimersByTime(5_000);
+      });
+      expect(onDismiss).toHaveBeenCalledWith(3);
+      vi.useRealTimers();
     });
   });
 });

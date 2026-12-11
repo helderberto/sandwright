@@ -113,6 +113,7 @@ export const TriageView = ({
         }}
       >
         <DialogContent
+          placement="centered"
           className="top-0 left-0 flex h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col rounded-none sm:top-1/2 sm:left-1/2 sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:w-[calc(100%-2rem)] sm:max-w-3xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl"
           onKeyDown={(event) => {
             const to = triageKey(keyInput(event));
