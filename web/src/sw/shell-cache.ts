@@ -64,7 +64,7 @@ export const requestKind = ({
 };
 
 const offline = (): Response =>
-  new Response(offlinePageHtml, {
+  new Response(offlinePageHtml(), {
     status: 503,
     headers: { 'Content-Type': 'text/html; charset=utf-8' },
   });

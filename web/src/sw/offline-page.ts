@@ -85,7 +85,7 @@ const SCRIPT = `
       setInterval(retry, 3000);
       document.querySelector('.reload').addEventListener('click', () => location.reload());`;
 
-export const offlinePageHtml = `<!doctype html>
+export const offlinePageHtml = (): string => `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
