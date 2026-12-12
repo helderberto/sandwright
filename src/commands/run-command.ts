@@ -1,9 +1,11 @@
+import { basename } from 'node:path';
 import { agentNamed } from '#/agents';
 import { catchingUp, findStalePulls } from '#/catch-up';
 import { holdStartLock, lineageFromEnv, resumeFromEnv, startLockFromEnv } from '#/actions';
 import { checkCopyPaths, findBriefs, loadConfig } from '#/config';
 import { claimBatchId } from '#/batches';
 import { createNotes } from '#/notes';
+import { batchNotice, notify } from '#/notify';
 import { keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
 import { queueSaver } from '#/queue';
@@ -18,7 +20,7 @@ import { failedCount } from './failed-count.ts';
 import { hostTools, landingFor, mainGreenContext } from './host-tools.ts';
 import { makeRunner } from './make-runner.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
-import { notify } from './notify.ts';
+import { dashboardUrl } from './dashboard-url.ts';
 import { namedIssues } from './named-issues.ts';
 import { planRun } from './plan-run.ts';
 import { planBatch } from './plan-batch.ts';
@@ -189,7 +191,11 @@ export const runBatch = async ({
   console.log(batchSummary({ reports, budget, skipped: named.skipped }));
 
   const failed = failedCount(reports);
-  notify(`${reports.length - failed} of ${reports.length} runs finished`);
+  const dashboard = await dashboardUrl();
+  notify({
+    ...batchNotice({ project: basename(plan.repo), reports }),
+    ...(dashboard === null ? {} : { url: `${dashboard}/?tab=attention` }),
+  });
   return failed > 0 ? 1 : 0;
 };
 

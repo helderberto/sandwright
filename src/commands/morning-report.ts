@@ -1,6 +1,7 @@
 import { loadMachineConfig } from '#/config';
 import { readFlaky } from '#/flaky';
 import { isProjectPaused } from '#/projects';
+import { notify } from '#/notify';
 import {
   buildReport,
   deliverReport,
@@ -13,7 +14,6 @@ import {
 } from '#/report';
 import { readRunRecords } from '#/run-state';
 import { MACHINE_PATHS } from './constants.ts';
-import { notify } from './notify.ts';
 import { reportToPhones } from './report-to-phones.ts';
 import { REPORT_FILE, REPORTS_FILE } from './report-files.ts';
 import { reportToGithub } from './report-to-github.ts';
@@ -64,7 +64,7 @@ export const sendMorningReport = ({ at, repos }: { at: string; repos: readonly s
           }),
         channels: [
           async (sent) => {
-            notify(formatReport(sent).replaceAll(/["\\]/g, "'"));
+            notify({ title: 'sandwright', body: formatReport(sent) });
           },
           reportToPhones,
           async () =>

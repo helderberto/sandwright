@@ -1,5 +1,5 @@
 import { loadMachineConfig } from '#/config';
-import { DEFAULT_PORT, LOG_LINES, readRunLog } from '#/dashboard';
+import { LOG_LINES, readRunLog } from '#/dashboard';
 import { readPauses } from '#/pause';
 import { readQueues } from '#/queue';
 import type { RunRecord } from '#/run-view';
@@ -19,22 +19,12 @@ import {
 import { performAction, runStatusApp, type Snapshot, viewRuns } from '#/status-app';
 import { readUsage } from '#/usage';
 import { actionDeps } from './action-deps.ts';
+import { dashboardUrl } from './dashboard-url.ts';
 import { machineSecrets } from './agent-secrets.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { useColor } from './use-color.ts';
 
 const FOOTER = ['', 'Press q or Ctrl-C to quit.'];
-
-const DASHBOARD_PROBE_MS = 500;
-
-// The dashboard on its default port answers its health check when it's up.
-const dashboardUrl = async () => {
-  const url = `http://127.0.0.1:${DEFAULT_PORT}`;
-  const up = await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(DASHBOARD_PROBE_MS) })
-    .then((res) => res.ok)
-    .catch(() => false);
-  return up ? url : null;
-};
 
 const readReport = async () => {
   const config = await loadMachineConfig(MACHINE_PATHS.configFile).catch(() => null);

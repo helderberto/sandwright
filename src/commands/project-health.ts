@@ -1,8 +1,9 @@
+import { basename } from 'node:path';
 import type { Exec } from '#/exec';
 import { healthGate } from '#/health';
 import type { LabelNames } from '#/labels';
+import { notify } from '#/notify';
 import { MACHINE_PATHS } from './constants.ts';
-import { notify } from './notify.ts';
 
 // The watch's paused check for a project: its pause file, and its own health.
 export const projectHealth = ({
@@ -20,6 +21,6 @@ export const projectHealth = ({
     labels,
     controlDir: MACHINE_PATHS.controlDir,
     runsDir: MACHINE_PATHS.runsDir,
-    notify,
+    notify: (body) => notify({ title: `sandwright · ${basename(repo)}`, body }),
     warn: console.warn,
   });
