@@ -22,6 +22,7 @@ import { HeaderShell } from '@/components/header-frame';
 import { NewVersionNotice } from '@/components/new-version-notice';
 import { RunsSkeleton } from '@/components/page-skeletons';
 import { loadRunsPage } from '@/load-runs-page';
+import { ProjectsScreen } from '@/projects-screen';
 import { ScreenSkeleton } from '@/components/states';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useAnnouncement } from '@/hooks/use-announcement';
@@ -156,6 +157,8 @@ export const App = () => {
                 <Suspense fallback={<ReportSkeleton />}>
                   <LazyReportPage />
                 </Suspense>
+              ) : page === 'projects' ? (
+                <ProjectsScreen loading={loadingRuns} machine={rail.machine} runs={runs} />
               ) : page === 'run' && runPageId !== null ? (
                 <Suspense fallback={<RunPageSkeleton />}>
                   <LazyRunPage
