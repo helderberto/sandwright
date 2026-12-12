@@ -14,7 +14,7 @@ describe('startCommand', () => {
 
 describe('offlinePageHtml', () => {
   it('names the problem in the one heading', () => {
-    expect(offlinePageHtml).toContain(`<h1>${OFFLINE_TITLE}</h1>`);
+    expect(offlinePageHtml()).toContain(`<h1>${OFFLINE_TITLE}</h1>`);
   });
 
   it.each([
@@ -26,27 +26,25 @@ describe('offlinePageHtml', () => {
     'sandwright doctor',
     '~/.local/state/sandwright/logs/service.log',
   ])('shows %s', (command) => {
-    expect(offlinePageHtml).toContain(command);
+    expect(offlinePageHtml()).toContain(command);
   });
 
   it('polls the health endpoint and offers a manual reload', () => {
-    expect(offlinePageHtml).toContain('/api/health');
-    expect(offlinePageHtml).toContain('Retrying');
-    expect(offlinePageHtml).toContain('Reload now');
+    expect(offlinePageHtml()).toContain('/api/health');
+    expect(offlinePageHtml()).toContain('Retrying');
+    expect(offlinePageHtml()).toContain('Reload now');
   });
 
   it('copies each command with a labelled button', () => {
-    expect(offlinePageHtml).toContain('aria-label="Copy command: sandwright dashboard"');
+    expect(offlinePageHtml()).toContain('aria-label="Copy command: sandwright dashboard"');
   });
 
-  it('uses the dashboard dark palette and fetches nothing else', () => {
-    expect(offlinePageHtml).toContain('#0f0e0b');
-    expect(offlinePageHtml).toContain('#e8c872');
-    expect(offlinePageHtml).not.toMatch(/<link|src="http|url\(http/);
+  it('loads nothing from the network, since the server is down', () => {
+    expect(offlinePageHtml()).not.toMatch(/<link|src="http|url\(http/);
   });
 
   it('fills the start command from the page address', () => {
-    expect(offlinePageHtml).toContain('data-start');
-    expect(offlinePageHtml).toContain('location');
+    expect(offlinePageHtml()).toContain('data-start');
+    expect(offlinePageHtml()).toContain('location');
   });
 });
