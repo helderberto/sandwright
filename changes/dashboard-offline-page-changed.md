@@ -1,0 +1,1 @@
+The offline page, shown when the dashboard isn't running, now looks like the dashboard. It lists the commands to start or restart it, check what's wrong and find the service log, each with a copy button, and reloads by itself once the dashboard is back.
