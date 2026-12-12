@@ -28,5 +28,6 @@
 - Full `pnpm test:web` OOMs in the sandbox at default workers; `--maxWorkers=2` passes.
 
 ## Open questions
+- Stop hook runs `vitest related` with no `--project`. Because `vitest.config.ts` changed, that reruns every project, escape included. Escape tests fail in this sandbox the same way on main's config: `listen EINVAL` (socket path past Linux's ~107-byte limit under the long TMPDIR), plus SIGKILLed forks. `pnpm lint`, `pnpm typecheck` and `pnpm test` pass. Fix belongs in the hook (pass `pnpm test`'s projects), not this branch.
 - If `/api/machine` never answers, the page stays on its skeleton.
 - Palette and `G P` live on the runs page only, as before.
