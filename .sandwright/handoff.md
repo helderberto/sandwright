@@ -5,6 +5,7 @@
 - Table (`projects-table.tsx`, `project-cells.tsx`, `project-watch-toggle.tsx`), skeleton (`ProjectsSkeleton`, shared `projects-layout.ts`/`projects-head.tsx`).
 - `/projects` route (`use-page.ts`, `projects-screen.tsx`, `projects-page.tsx`), `G P` and palette item "Open the projects page".
 - Docs in `docs/dashboard.md`, `changes/324-*.md`.
+- `pnpm test` OOM (exit 137) fixed: root `vmMemoryLimit: '256MB'` in `vitest.config.ts`. Peak total memory 2.9 GB, was 4.2+ GB in one process.
 
 ## Next
 - Person: Lighthouse 100 and CLS 0 at 1440 and 390 in a real browser.
@@ -21,6 +22,9 @@
 - Skeleton shows while runs load or machine is still `NO_MACHINE`.
 
 ## Tried and dropped
+- `vmMemoryLimit` inside the web-dom project: vitest ignores it, it reads the root config only.
+- `512MB`: worker heaps peak near 430 MB, so it never recycled; no gain.
+- Main's web tree OOMs too: not caused by this branch.
 - Full `pnpm test:web` OOMs in the sandbox at default workers; `--maxWorkers=2` passes.
 
 ## Open questions
