@@ -4,6 +4,7 @@ import { AnnounceContext } from '@/components/announce-context';
 import { DisplayContext } from '@/components/display-context';
 import {
   LazyHeader,
+  LazyInsightsPage,
   LazyPhoneHeader,
   LazyPairDevice,
   LazyPhonePage,
@@ -18,6 +19,7 @@ import {
   RunPageSkeleton,
   SettingsSkeleton,
 } from '@/components/detail-skeletons';
+import { InsightsSkeleton } from '@/components/insights-skeleton';
 import { HeaderShell } from '@/components/header-frame';
 import { NewVersionNotice } from '@/components/new-version-notice';
 import { RunsSkeleton } from '@/components/page-skeletons';
@@ -155,6 +157,10 @@ export const App = () => {
               ) : page === 'report' ? (
                 <Suspense fallback={<ReportSkeleton />}>
                   <LazyReportPage />
+                </Suspense>
+              ) : page === 'insights' ? (
+                <Suspense fallback={<InsightsSkeleton />}>
+                  <LazyInsightsPage runs={live.runs} />
                 </Suspense>
               ) : page === 'run' && runPageId !== null ? (
                 <Suspense fallback={<RunPageSkeleton />}>

@@ -1,6 +1,6 @@
 import { INSIGHT_METRICS, type InsightMetric } from './insights';
 
-export const INSIGHTS_PATH = '/insights';
+import { INSIGHTS_PATH } from './insights-path';
 
 // What the URL picks: a project, and which number's runs to list, for one agent and model or all.
 export interface InsightsQuery {

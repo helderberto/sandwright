@@ -34,3 +34,7 @@ export const LazyPairDevice = lazy(async () =>
 export const LazyRunPage = lazy(async () =>
   import('@/components/run-page').then(({ RunPage }) => ({ default: RunPage })),
 );
+
+export const LazyInsightsPage = lazy(async () =>
+  import('@/components/insights-page').then(({ InsightsPage }) => ({ default: InsightsPage })),
+);
