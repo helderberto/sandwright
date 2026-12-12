@@ -60,3 +60,38 @@ describe('dashboard server triage', () => {
     });
   });
 });
+
+describe('dashboard server triage, a closed issue', () => {
+  it('takes a run whose issue is closed out of Needs attention', async ({ tempDir }) => {
+    const runsDir = join(tempDir, 'runs');
+    const logsDir = join(tempDir, 'logs');
+    await mkdir(logsDir, { recursive: true });
+    const issueUrl = 'https://github.com/me/app/issues/650';
+    const dashboard = await startDashboard({
+      port: 0,
+      version: '9.9.9',
+      runsDir,
+      logsDir,
+      controlDir: join(tempDir, 'control'),
+      distDir: join(tempDir, 'dist'),
+      readClosedIssues: async () => [issueUrl],
+    });
+    onTestFinished(() => dashboard.close());
+    const record = runRecord({
+      id: 'a',
+      status: 'blocked',
+      issue: { number: 650, title: 'Sort' },
+      issueUrl,
+      logPath: join(logsDir, 'run.log'),
+    });
+    await writeRunRecord({ dir: runsDir, record });
+
+    const body = await getJson({ port: dashboard.port, path: '/api/runs' });
+
+    expect(body).toMatchObject({
+      runs: [
+        { id: 'a', triage: { attention: false, supersededBy: { runId: null, url: issueUrl } } },
+      ],
+    });
+  });
+});

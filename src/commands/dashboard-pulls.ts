@@ -1,5 +1,6 @@
 import type { Exec } from '#/exec';
 import { fetchPullStates, type PullState } from '#/issues';
+import { closedIssuesOf } from './dashboard-issues.ts';
 
 type PullStates = Readonly<Record<string, PullState>>;
 
@@ -30,3 +31,9 @@ export const pullStatesOf = ({
     return states;
   };
 };
+
+// What the dashboard reads from GitHub: pull request states and closed issues.
+export const githubReads = (projects: Parameters<typeof pullStatesOf>[0]) => ({
+  readPulls: pullStatesOf(projects),
+  readClosedIssues: closedIssuesOf(projects),
+});

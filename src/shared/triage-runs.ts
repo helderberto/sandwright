@@ -29,11 +29,11 @@ const oldestFirst = (a: TriageRecord, b: TriageRecord) =>
 const supersession = ({
   run,
   later,
-  isIssueClosed,
+  closedIssues,
 }: {
   run: TriageRecord;
   later: readonly TriageRecord[];
-  isIssueClosed: (run: TriageRecord) => boolean;
+  closedIssues: readonly string[];
 }): Supersession | null => {
   if (!ENDED_SHORT.includes(run.status)) {
     return null;
@@ -42,18 +42,20 @@ const supersession = ({
   if (done !== undefined) {
     return { runId: done.id, url: done.prUrl };
   }
-  return run.issue !== null && isIssueClosed(run) ? { runId: null, url: run.issueUrl } : null;
+  return run.issueUrl !== null && closedIssues.includes(run.issueUrl)
+    ? { runId: null, url: run.issueUrl }
+    : null;
 };
 
 const triageTask = ({
   runs,
-  isIssueClosed,
+  closedIssues,
 }: {
   runs: readonly TriageRecord[];
-  isIssueClosed: (run: TriageRecord) => boolean;
+  closedIssues: readonly string[];
 }) =>
   runs.map((run, i): [string, RunTriage] => {
-    const supersededBy = supersession({ run, later: runs.slice(i + 1), isIssueClosed });
+    const supersededBy = supersession({ run, later: runs.slice(i + 1), closedIssues });
     // A run the budget never started isn't an attempt: the one before stays the latest.
     const latest = runs.slice(i + 1).every(({ status }) => status === RUN_STATUS.notStarted);
     return [
@@ -73,19 +75,17 @@ const triageTask = ({
     ];
   });
 
-const NEVER_CLOSED = () => false;
-
 // The one rule for Needs attention, shared by the dashboard, sandwright runs and sandwright mcp.
-// isIssueClosed is for a caller that read issue state on the host; records alone don't hold it.
+// closedIssues are issue urls a caller read on the host; records alone don't hold issue state.
 export const triageRuns = ({
   runs,
-  isIssueClosed = NEVER_CLOSED,
+  closedIssues = [],
 }: {
   runs: readonly TriageRecord[];
-  isIssueClosed?: (run: TriageRecord) => boolean;
+  closedIssues?: readonly string[];
 }): ReadonlyMap<string, RunTriage> =>
   new Map(
     [...Map.groupBy(runs, taskKey).values()].flatMap((task) =>
-      triageTask({ runs: task.toSorted(oldestFirst), isIssueClosed }),
+      triageTask({ runs: task.toSorted(oldestFirst), closedIssues }),
     ),
   );

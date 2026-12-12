@@ -44,7 +44,10 @@ export const readMaskedRuns = async ({
   const records = await readRunRecords({ dir: options.runsDir });
   const readSecrets = options.readSecrets ?? noSecrets;
   const redact = createRedact(readSecrets([...new Set(records.map(({ repo }) => repo))]));
-  const triage = triageRuns({ runs: records });
+  const triage = triageRuns({
+    runs: records,
+    closedIssues: (await options.readClosedIssues?.()) ?? [],
+  });
   const queues = (await options.readMachine?.())?.queues ?? [];
   const chains = queues.flatMap(({ repo, blocked }) =>
     stuckChains({ blocked, records: records.filter((record) => record.repo === repo) }).map(

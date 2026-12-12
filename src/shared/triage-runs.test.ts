@@ -105,13 +105,21 @@ describe('triageRuns', () => {
   it('supersedes a run whose issue is closed, when that is known', () => {
     const runs = [issueRun('a', { status: 'failed' })];
 
-    const triage = triageRuns({ runs, isIssueClosed: (run) => run.issue?.number === 650 });
+    const triage = triageRuns({ runs, closedIssues: ['https://github.com/me/app/issues/650'] });
 
     expect(triage.get('a')).toEqual({
       attention: false,
       earlier: [],
       supersededBy: { runId: null, url: 'https://github.com/me/app/issues/650' },
     });
+  });
+
+  it('keeps a run whose issue is open in Needs attention', () => {
+    const runs = [issueRun('a', { status: 'blocked' })];
+
+    const triage = triageRuns({ runs, closedIssues: ['https://github.com/me/app/issues/651'] });
+
+    expect(triage.get('a')).toMatchObject({ attention: true, supersededBy: null });
   });
 
   it('keeps resolved, live and done runs out of Needs attention', () => {
