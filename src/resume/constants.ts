@@ -11,3 +11,6 @@ export const LEFT_REASON = {
   resumedTwice: 'resumed twice already',
   budget: 'budget ran out',
 } as const;
+
+// A step past this is left running: resume must end, so the service can start the dashboard.
+export const STEP_TIMEOUT_MS = 2 * 60 * 1000;

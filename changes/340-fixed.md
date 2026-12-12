@@ -1,0 +1,1 @@
+- `sandwright resume --yes` always ends: a step still going after two minutes is left running, so the service goes on to start the dashboard.
