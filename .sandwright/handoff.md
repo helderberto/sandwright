@@ -28,7 +28,7 @@
 - Full `pnpm test:web` OOMs in the sandbox at default workers; `--maxWorkers=2` passes.
 
 ## Open questions
-- `pnpm lint` was killed once (137) in the check run. Rerun passed (exit 0), peak ~4.4 GB of 5.9 GB used, ~2-3 GB taken at idle outside this process tree. Branch changes no lint config: sandbox memory pressure, not code.
+- `pnpm lint` killed (137) twice in check runs. ESLint peaks ~2.26 GB RSS on this branch and on main alike (measured, `eslint .`). Heap cap 1024 MB aborts (needs more), so no real saving there. `free` shows 1.2-5.3 GB used by processes outside this sandbox namespace, swinging second to second: the OOM kill is VM memory pressure, not code. Reruns pass when memory is free. Needs a bigger VM or fewer tenants.
 - `pnpm test` can OOM (exit 137) in a 6 GB sandbox, on main too. Fix: root `vmMemoryLimit: '256MB'` in `vitest.config.ts` (peak 4.2 GB -> 2.9 GB). Reverted here: any change to `vitest.config.ts` or `package.json` makes the stop hook's `vitest related` rerun every project, escape included, which fails (socket path too long) and OOMs. Needs its own PR plus a hook limited to `pnpm test`'s projects.
 - If `/api/machine` never answers, the page stays on its skeleton.
 - Palette and `G P` live on the runs page only, as before.
