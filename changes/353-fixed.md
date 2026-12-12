@@ -1,0 +1,1 @@
+A run whose issue is closed leaves Needs attention, on the dashboard, the phone, `sandwright runs` and the MCP `list_runs`. Its open branch says "Discard it: Issue #N is closed" and links the issue. sandwright reads closed issues from GitHub; a repo whose `gh` fails changes nothing.

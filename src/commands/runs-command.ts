@@ -8,6 +8,7 @@ import {
 } from '#/actions';
 import { loadProjectConfig } from '#/config';
 import { createExec } from '#/exec';
+import { closedIssuesIn } from '#/issues';
 import { readQueues, writeQueue } from '#/queue';
 import { stuckChains } from '#/run-view';
 import { isProcessAlive, readRunRecords } from '#/run-state';
@@ -30,6 +31,12 @@ export const nextIssues = async ({ json, repo }: { json: boolean; repo: string }
     },
   });
 
+const closedIssuesOf = (records: readonly RunRecord[]) =>
+  closedIssuesIn({
+    repos: [...new Set(records.map(({ repo }) => repo))],
+    gh: (repo) => createExec({ bin: 'gh', cwd: repo }),
+  });
+
 const showRun = async ({
   runId,
   records,
@@ -46,7 +53,10 @@ const showRun = async ({
     return 1;
   }
   if (json) {
-    const run = runsJson({ records, isAlive: isProcessAlive }).find(({ id }) => id === record.id);
+    const closedIssues = await closedIssuesOf([record]);
+    const run = runsJson({ records, isAlive: isProcessAlive, closedIssues }).find(
+      ({ id }) => id === record.id,
+    );
     console.log(JSON.stringify(run, null, 2));
     return 0;
   }
@@ -74,10 +84,13 @@ export const runsCommand = async (argv: string[]) => {
   if (runId !== null) {
     return showRun({ runId, records, json });
   }
+  const closedIssues = await closedIssuesOf(records);
   if (json) {
-    console.log(JSON.stringify(runsJson({ records, isAlive: isProcessAlive }), null, 2));
+    console.log(
+      JSON.stringify(runsJson({ records, isAlive: isProcessAlive, closedIssues }), null, 2),
+    );
     return 0;
   }
-  console.log(formatRuns({ records, now: new Date() }).join('\n'));
+  console.log(formatRuns({ records, now: new Date(), closedIssues }).join('\n'));
   return 0;
 };

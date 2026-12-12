@@ -13,7 +13,8 @@ const ALONE: RunTriage = { attention: false, earlier: [], supersededBy: null };
 
 export const listRuns: ToolHandler<ListRunsInput> = async ({ input, deps }) => {
   const all = await deps.readRuns();
-  const triage = triageRuns({ runs: all });
+  const closedIssues = await deps.readClosedIssues([...new Set(all.map(({ repo }) => repo))]);
+  const triage = triageRuns({ runs: all, closedIssues });
   const matches = filterRuns({ runs: all, triage, ...input });
   const listed = matches.slice(0, input.limit ?? RUN_LIMIT.default);
   const redact = createRedact(deps.readSecrets([...new Set(listed.map(({ repo }) => repo))]));

@@ -99,6 +99,17 @@ describe('formatRuns', () => {
     expect(lines[2]).toContain('  superseded  ');
   });
 
+  it('shows a run whose issue is closed as superseded', () => {
+    const issueUrl = 'https://github.com/me/app/issues/650';
+    const lines = formatRuns({
+      records: [runRecord({ status: 'blocked', issue: { number: 650, title: 'Sort' }, issueUrl })],
+      now,
+      closedIssues: [issueUrl],
+    });
+
+    expect(lines[1]).toContain('  superseded  ');
+  });
+
   it("counts the earlier tries of a run's task", () => {
     const lines = formatRuns({
       records: [
@@ -140,6 +151,17 @@ describe('runsJson', () => {
       },
     });
     expect(earlier).toMatchObject({ id: 'a', triage: { attention: false } });
+  });
+
+  it('takes a run whose issue is closed out of Needs attention', () => {
+    const issueUrl = 'https://github.com/me/app/issues/650';
+    const records = [
+      runRecord({ status: 'blocked', issue: { number: 650, title: 'Sort' }, issueUrl }),
+    ];
+
+    const [run] = runsJson({ records, isAlive: () => false, closedIssues: [issueUrl] });
+
+    expect(run).toMatchObject({ triage: { attention: false, supersededBy: { url: issueUrl } } });
   });
 
   it('flags a done run held back at publish as needing attention, and lets it be resolved', () => {

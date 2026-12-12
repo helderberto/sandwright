@@ -31,6 +31,8 @@ export interface McpDeps {
   readonly doctor: (repo: string | null) => Promise<readonly CheckResult[]>;
   // The agent's secret values sandwright knows for these repos, only ever to mask them.
   readonly readSecrets: (repos: readonly string[]) => readonly string[];
+  // The urls of these repos' closed issues, read from GitHub. A repo whose gh fails adds none.
+  readonly readClosedIssues: (repos: readonly string[]) => Promise<readonly string[]>;
 }
 
 export type RunFilter = RunStatus | typeof NEEDS_ATTENTION;

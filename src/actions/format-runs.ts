@@ -65,14 +65,16 @@ const table = (rows: readonly (readonly string[])[]) => {
 export const formatRuns = ({
   records,
   now,
+  closedIssues = [],
 }: {
   records: readonly RunRecord[];
   now: Date;
+  closedIssues?: readonly string[];
 }): readonly string[] => {
   if (records.length === 0) {
     return ['No runs in the last seven days. Start one with sandwright run.'];
   }
-  const triage = triageRuns({ runs: records });
+  const triage = triageRuns({ runs: records, closedIssues });
   const overlaps = overlapsOf(records);
   const overlapping = (id: string) => [
     ...new Set(overlaps.filter(({ runId }) => runId === id).map(({ otherLabel }) => otherLabel)),
@@ -94,11 +96,13 @@ export const formatRuns = ({
 export const runsJson = ({
   records,
   isAlive,
+  closedIssues = [],
 }: {
   records: readonly RunRecord[];
   isAlive: (pid: number) => boolean;
+  closedIssues?: readonly string[];
 }) => {
-  const triage = triageRuns({ runs: records });
+  const triage = triageRuns({ runs: records, closedIssues });
   return records.map((record) => ({
     ...record,
     shortId: shortRunId(record.id),

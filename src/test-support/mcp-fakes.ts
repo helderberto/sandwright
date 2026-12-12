@@ -73,6 +73,7 @@ export const fakeMcpDeps = (overrides: Partial<McpDeps> = {}): McpDeps => ({
   git: unexpected('git'),
   doctor: unexpected('doctor'),
   readSecrets: () => [],
+  readClosedIssues: async () => [],
   ...overrides,
 });
 

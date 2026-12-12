@@ -73,6 +73,25 @@ describe('listRuns', () => {
     expect(readSecrets).toHaveBeenCalledWith([record.repo]);
   });
 
+  it('leaves out of needs_attention a run whose issue is closed, reading its repo', async () => {
+    const issueUrl = 'https://github.com/me/app/issues/650';
+    const readClosedIssues = vi.fn(async () => [issueUrl]);
+    const blocked = {
+      ...record,
+      status: 'blocked' as const,
+      issue: { number: 650, title: 'Sort' },
+      issueUrl,
+    };
+
+    const result = await listRuns({
+      input: { status: 'needs_attention' },
+      deps: fakeMcpDeps({ readRuns: async () => [blocked], readClosedIssues }),
+    });
+
+    expect(result.structuredContent).toMatchObject({ total: 0 });
+    expect(readClosedIssues).toHaveBeenCalledWith([record.repo]);
+  });
+
   it('says so when no run matches, and why that may be', async () => {
     const result = await listRuns({ input: { repo: 'api' }, deps: depsWith([record]) });
 

@@ -2,7 +2,8 @@ import { stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { continueRun, discardRun, retryRun, stopBatch, stopRun } from '#/actions';
 import { readRunLog } from '#/dashboard';
-import { createHostGit } from '#/exec';
+import { createExec, createHostGit } from '#/exec';
+import { closedIssuesIn } from '#/issues';
 import { parseMcpArgs, serveStdio, type McpActions, type McpDeps } from '#/mcp';
 import { readRunRecords } from '#/run-state';
 import { readSkill } from '#/skill';
@@ -25,6 +26,8 @@ const machineDeps = (cwd: string): McpDeps => ({
   isDirectory,
   git: createHostGit,
   readSecrets: machineSecrets,
+  readClosedIssues: (repos) =>
+    closedIssuesIn({ repos, gh: (repo) => createExec({ bin: 'gh', cwd: repo }) }),
   doctor: (repo) => machineDoctor({ repo: repo === null ? null : resolve(cwd, repo), cwd }),
 });
 
