@@ -94,7 +94,6 @@ describe('queuedRecord', () => {
       note: null,
       diff: null,
       revert: null,
-      switches: [],
     });
   });
 

@@ -20,11 +20,10 @@ import type { RunDiff } from './diff-types.ts';
 import type { PullRef } from './pull-types.ts';
 import type { RunRevert } from './revert-types.ts';
 import type { RunMainCheck } from './main-check-types.ts';
-import type { AgentSwitch, FallbackDefaults } from './fallback-types.ts';
 
 export type SandboxKind = (typeof SANDBOX)[keyof typeof SANDBOX];
 
-export interface RunDefaults extends FallbackDefaults {
+export interface RunDefaults {
   readonly agent: AgentName;
   readonly parallel: number;
   readonly budgetMs: number | null;
@@ -137,6 +136,19 @@ export interface Usage {
 // The agent vendor's plan limit stopped a pass. resetAt is null when the agent gave no time.
 export interface PlanLimit {
   readonly resetAt: string | null;
+}
+
+export interface ToolchainAccess {
+  readonly env: Readonly<Record<string, string>>;
+  readonly mounts: readonly string[];
+}
+
+export interface SetupPaths {
+  readonly skillsDir: string | null;
+  readonly home?: string;
+  readonly claudeHome: string;
+  readonly logsDir: string;
+  readonly toolchain: ToolchainAccess;
 }
 
 export type RunStatus = (typeof RUN_STATUS)[keyof typeof RUN_STATUS];
@@ -272,6 +284,4 @@ export interface RunRecord {
   readonly diff: RunDiff | null;
   // Set when keeping main green reverted this run's merge. Null otherwise, and in older records.
   readonly revert: RunRevert | null;
-  // Each handover along the fallback chain, in order. Empty without any, and in records written before.
-  readonly switches: readonly AgentSwitch[];
 }

@@ -17,7 +17,7 @@ A CLI flag beats the project file, which beats the machine file, which beats the
 
 ## What each setting does
 
-`defaults` takes `agent` (`claude-code` or `codex`: see [Choose the agent](#choose-the-agent)), `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewAgent` and `reviewModel`, the [reviewer](./check-and-merge.md#review)'s agent and model (see [Choose the reviewer](#choose-the-reviewer)), and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `agents`, `fallbackAfter` and `fallbackOnBlocked` set a [fallback chain](#fall-back-to-another-agent). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
+`defaults` takes `agent` (`claude-code` or `codex`: see [Choose the agent](#choose-the-agent)), `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewAgent` and `reviewModel`, the [reviewer](./check-and-merge.md#review)'s agent and model (see [Choose the reviewer](#choose-the-reviewer)), and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
 
 `cpuQuota` and `memoryMax`, in `defaults`, cap what each command of the [sandbox](#choose-a-sandbox) may use. `cpuQuota` is a percent of one core, so `200` is two cores. `memoryMax` is a size such as `"512M"` or `"4G"`. Unset, a run has no cap. Your machine file sets a ceiling: a project may lower a limit, never raise it. A project value above the machine's is capped to it, and the run logs one line saying so. With no machine limit, the project's applies.
 
@@ -207,28 +207,6 @@ Codex also logs in with a ChatGPT plan. Run `codex login`, or `codex login --dev
 `sandwright doctor` checks the login of the agent your config chooses: the plan file or the key it found, and in which file, never the value. It warns, with `codex login` as the fix, when the plan login has no usable token or was last refreshed over 30 days ago and has probably expired. It also checks that `codex` is installed, and gives `npm install -g @openai/codex` when it isn't. Codex runs show their current step and context size, and no cost, since Codex reports tokens only. With no `model`, Codex runs the model in its own config.
 
 The [reviewer](./check-and-merge.md#review) runs on the run's agent unless you [choose another](#choose-the-reviewer), and a Codex run skips the review unless you pass `--review` or set `reviewAgent`. The dashboard, the run summary and the run record show which agent ran.
-
-### Fall back to another agent
-
-Set `agents` in `defaults`, in either config, to hand a run to another agent when its own can't go on. Such as:
-
-```json
-{ "defaults": { "agents": ["claude-code", "codex"], "fallbackAfter": "30m", "fallbackOnBlocked": false } }
-```
-
-The first agent is the run's agent, and the rest are fallbacks, in order. `agent` or `--agent` beats the first: the chain then starts with it, and the rest keep their order. Each agent may appear once. Unset, or with one agent, there is no chain.
-
-A run hands over to the next agent when its agent:
-
-- hits its plan limit, and the reset is more than `fallbackAfter` away (default `"30m"`, a duration like `budget`). A sooner reset pauses the run as usual. A fallback agent's plan limit always hands over, since only the first agent's login pauses a run;
-- ends incomplete on the same failing check as the run it continues;
-- says it's blocked, when `fallbackOnBlocked` is `true` (default `false`).
-
-The next agent works on the same branch, under the same run id, and runs its own default model. Its first prompt holds the handoff note, with a **From sandwright** line naming the agent before it and why that one stopped. The run record lists each switch, with the pass the next agent started at. The dashboard row names the current agent, and the drawer's Agent switches section lists each switch.
-
-A chain never loops. When the last agent can't go on either, the run needs attention: a plan limit fails the run, and a blocked or incomplete run stays so.
-
-Each fallback agent needs its own login. A run stages the logins it finds, and skips an agent without one, with a warning. `sandwright doctor` checks each fallback agent's login as "Fallback <agent> login", and warns when one is missing.
 
 ### Choose the reviewer
 

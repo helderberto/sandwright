@@ -118,15 +118,6 @@ export interface RunPass {
   readonly costUsd?: number;
 }
 
-export interface RunSwitch {
-  readonly from: string;
-  readonly to: string;
-  readonly reason: string;
-  readonly at: string;
-  // The passes before it: the next agent's start at afterPass + 1.
-  readonly afterPass: number;
-}
-
 // Mirrors the record `sandwright dashboard` serves; keep it in step with the back end.
 export interface RunRecord {
   readonly id: string;
@@ -194,8 +185,6 @@ export interface RunRecord {
   } | null;
   // The files the branch changed against its base, as of the latest pass. Paths are agent text.
   readonly diff: RunDiff | null;
-  // Each handover along the fallback chain, in order. Absent from older servers.
-  readonly switches?: readonly RunSwitch[];
   // Served by the dashboard, not stored: what the run allows right now.
   readonly allowedActions: readonly RunAction[];
   // Served by the dashboard, not stored: where the run stands among the runs of its task.
