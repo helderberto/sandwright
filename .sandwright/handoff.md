@@ -12,6 +12,7 @@
 - Steps 1–7 below are done: config, run-jobs, logins, doctor, web, docs.
 
 ## Decisions
+- Reviewer flagged the service runningNote (444f67df) as scope creep. It came from the branch base, and main already has it (#380). Merged main, so it leaves the diff; no revert needed.
 - "Twice on the same failing check" = this run's failed check equals `job.earlier.failedCheck` (the run it continues).
 - A fallback agent's plan limit always hands over: the pause gate belongs to the first agent's login.
 - Chain end: plan limit throws (run failed, needs attention); blocked/incomplete outcomes stay as they are.
