@@ -30,7 +30,7 @@ export const StateCell = ({ row, state, now }: StateCellProps) => {
   const { label, icon: Icon, color } = STATES[state];
   return (
     <td className={CELL}>
-      <span className={`flex items-center gap-1.5 text-sm ${color}`}>
+      <span className={`flex items-center gap-1.5 text-sm whitespace-nowrap ${color}`}>
         <Icon className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
         {label}
         {state === 'paused' && row.healthIssue !== undefined ? `, issue #${row.healthIssue}` : ''}

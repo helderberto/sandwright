@@ -8,19 +8,12 @@ import { toQuery, DEFAULT_VIEW } from '@/lib/view-state';
 import { EmptyPanel } from './empty-panel';
 import { OutcomeStrip } from './outcome-strip';
 import { BudgetCell, CELL, FailureCell, MUTED, StateCell } from './project-cells';
+import { ProjectsHead } from './projects-head';
+import { PROJECT_ROW, PROJECTS_FRAME, PROJECTS_TABLE } from './projects-layout';
 import { ProjectWatchToggle } from './project-watch-toggle';
 
-const HEADINGS = [
-  'Project',
-  'State',
-  'Last 12 runs',
-  'Budget today',
-  'Open PRs',
-  'Last failure',
-  '',
-];
-
 const runsHref = (repo: string): string => `/${toQuery({ ...DEFAULT_VIEW, project: repo })}`;
+
 interface RowProps {
   readonly row: ProjectRow;
   readonly now: number;
@@ -32,7 +25,7 @@ const Row = ({ row, now, token }: RowProps) => {
   const [paused, setPaused] = useState<boolean | null>(null);
   const state: WatchState = paused === null ? row.state : paused ? 'paused' : 'watching';
   return (
-    <tr className="border-t">
+    <tr className={PROJECT_ROW}>
       <th scope="row" className={`${CELL} text-left font-medium`}>
         <a
           href={runsHref(row.repo)}
@@ -80,17 +73,9 @@ export const ProjectsTable = ({ rows, now, token }: ProjectsTableProps) =>
       Add a project to the machine file and start sandwright watch.
     </EmptyPanel>
   ) : (
-    <div className="overflow-x-auto rounded-xl border bg-surface">
-      <table className="w-full min-w-3xl border-collapse">
-        <thead>
-          <tr className={`text-left ${MUTED}`}>
-            {HEADINGS.map((heading) => (
-              <th key={heading} scope="col" className="px-3 py-2 font-medium">
-                {heading === '' ? <span className="sr-only">Actions</span> : heading}
-              </th>
-            ))}
-          </tr>
-        </thead>
+    <div className={PROJECTS_FRAME}>
+      <table className={PROJECTS_TABLE}>
+        <ProjectsHead />
         <tbody>
           {rows.map((row) => (
             <Row key={row.id} row={row} now={now} token={token} />
