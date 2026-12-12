@@ -109,17 +109,6 @@ Under the counts, **Cost** sums the [estimated cost](#estimated-cost) of the run
 
 The summary follows the project filter. The choice is kept in the link, as `?window=`, and in this browser, for links without one.
 
-### Insights
-
-`/insights`, the chart button in the header, shows whether runs are getting better. It counts the runs that finished, out of those started in the last 7 days:
-
-- **Merged**: the share that merged, as in the summary's **Landed**.
-- **Cost per merged PR**: the [estimated cost](#estimated-cost) of every run counted, failed ones included, divided by the merges.
-- **Rework passes**: the passes a failed check or a review sent back.
-- **First try**: the share of merges that needed one pass.
-
-Four tiles show them for every agent and model, then a table shows them for each. **Project** narrows both to one repo. Each number opens the runs behind it, under the table. Its link holds the choice, as `?project=`, `?show=`, `?agent=` and `?model=`.
-
 ### Estimated cost
 
 Each pass records what Claude Code reports it cost, its `total_cost_usd`, read from the agent's output. A run's cost sums its passes, a batch's sums its runs, and the summary's sums the runs in its window. Each says "estimated, at list price", as in "$1.50, estimated, at list price".
