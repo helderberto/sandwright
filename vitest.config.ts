@@ -13,9 +13,6 @@ export default mergeConfig(
   defineConfig({
     test: {
       setupFiles: ['./src/test-support/setup.ts'],
-      // A VM worker keeps every test file it ran until it hits this limit.
-      // Vitest reads it here, not per project. Its default lets the workers fill a 6 GB machine.
-      vmMemoryLimit: '256MB',
       projects: [
         {
           extends: true,
