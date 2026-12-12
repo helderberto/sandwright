@@ -10,6 +10,7 @@ const launch = (home: string) => ({
   path: '/opt/node/bin:/usr/bin',
   logPath: join(home, '.local', 'state', 'sandwright', 'logs', 'service.log'),
   watch: false,
+  lan: false,
 });
 
 const tools = () => ({

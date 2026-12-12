@@ -77,7 +77,7 @@ export const installService = async (input: ServiceInput, tools: ServiceTools) =
   const lingering =
     input.platform === 'linux' && input.headless ? await lingerNote(input, tools) : '';
   const running = await runningNote({ input, path }, tools);
-  return `Installed ${path}. At each login: sandwright resume --yes, then the dashboard${input.launch.watch ? ' and sandwright watch' : ''}. Its output: ${input.launch.logPath}${lingering}${running}`;
+  return `Installed ${path}. At each login: sandwright resume --yes, then the dashboard${input.launch.lan ? ', open to the LAN' : ''}${input.launch.watch ? ' and sandwright watch' : ''}. Its output: ${input.launch.logPath}${lingering}${running}`;
 };
 
 // Unloading fails when the service isn't running: that's fine, the file goes anyway.
