@@ -3,6 +3,7 @@ import { makeRun } from '#/test-support';
 import { openBranches } from './open-branches';
 
 const PR = 'https://github.com/o/r/pull/9';
+const ISSUE = 'https://github.com/o/r/issues/4';
 
 describe('openBranches', () => {
   it('lists each branch with finished commits once, by its latest run', () => {
@@ -102,6 +103,15 @@ describe('openBranches', () => {
       },
       'Discard it: PR #9 landed the work',
       { label: 'PR #9', href: PR },
+    ],
+    [
+      'replaced',
+      {
+        status: 'blocked',
+        triage: { attention: false, earlier: [], supersededBy: { runId: null, url: ISSUE } },
+      },
+      'Discard it: Issue #4 is closed',
+      { label: 'Issue #4', href: ISSUE },
     ],
     [
       'pr-open',

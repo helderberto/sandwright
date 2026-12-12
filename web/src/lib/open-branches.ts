@@ -43,12 +43,13 @@ const nextStepOf = (
   { pulls, landed }: { readonly pulls: PullStates; readonly landed: ReadonlyMap<string, string> },
 ): Omit<OpenBranch, 'branch' | 'run'> => {
   const key = issueKey(run);
-  const replaced =
-    run.triage.supersededBy?.url ?? (key === null ? null : (landed.get(key) ?? null));
+  const { supersededBy } = run.triage;
+  const replaced = supersededBy?.url ?? (key === null ? null : (landed.get(key) ?? null));
   if (replaced !== null) {
+    const why = supersededBy?.runId === null ? 'is closed' : 'landed the work';
     return {
       state: 'replaced',
-      next: `Discard it: ${githubRef(replaced)} landed the work`,
+      next: `Discard it: ${githubRef(replaced)} ${why}`,
       link: { label: githubRef(replaced), href: replaced },
     };
   }
