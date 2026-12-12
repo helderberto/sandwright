@@ -94,7 +94,7 @@ sandwright labels          # creates agent-ready and the other labels on GitHub
 sandwright run --issues    # works through every issue labelled agent-ready
 ```
 
-To keep it running: `sandwright watch add ~/code/my-app`, then `sandwright service install`.
+To keep it running: `sandwright watch add ~/code/my-app`, then `sandwright service install`. The service serves the dashboard on port 4477, to this machine only. For another port or your phone, run the dashboard in a terminal instead: `sandwright dashboard --port 4480 --lan --watch`.
 
 [Getting started](./docs/getting-started.md) walks through each step: the agent's login, a project's setup, and the factory.
 
