@@ -29,6 +29,7 @@
 - Stop hook's `vitest related` (no --project) runs the escape project. Those fail on environment: proxy socket path is 110 chars, over the 108-char unix socket limit (EINVAL), plus OOM kills. Branch touches nothing in src/sandbox. Not in `pnpm test`.
 
 ## Open questions
+- Stop hook loops: its unscoped `vitest related` runs the escape project, which fails here (socket path EINVAL, SIGKILL). Same related set under pnpm test's projects: 1121 files, 8714 tests pass. Needs the hook scoped to those projects, or a shorter TMPDIR.
 - `agent` merges across layers before `agents[0]`, so a machine `agent` beats a project `agents` head.
 - A plan limit on the last agent fails the run, even when the reset is soon.
 - docs not run through /hb:revise: the skill isn't available in the sandbox.
