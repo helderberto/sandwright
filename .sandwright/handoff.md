@@ -32,3 +32,4 @@
 - `pnpm test` can OOM (exit 137) in a 6 GB sandbox, on main too. Fix: root `vmMemoryLimit: '256MB'` in `vitest.config.ts` (peak 4.2 GB -> 2.9 GB). Reverted here: any change to `vitest.config.ts` or `package.json` makes the stop hook's `vitest related` rerun every project, escape included, which fails (socket path too long) and OOMs. Needs its own PR plus a hook limited to `pnpm test`'s projects.
 - If `/api/machine` never answers, the page stays on its skeleton.
 - Palette and `G P` live on the runs page only, as before.
+- Stop hook's `vitest related` (app.tsx pulls in most web-dom tests) killed (137) with 15 s timeouts. Retried by hand with `--maxWorkers=1` on 3 files: still killed, with 70 MB-1.5 GB free at start. Memory outside this sandbox (4-5.7 GB of 5.9 GB) leaves no room. Blocked on the environment.
