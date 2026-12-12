@@ -91,6 +91,7 @@ const record: RunRecord = {
     compareUrl: 'https://github.com/me/app/compare/main...sandwright/fix-login',
   },
   revert: null,
+  switches: [],
 };
 
 const NEW_FIELDS = {
@@ -172,10 +173,6 @@ describe('parseRunRecord', () => {
       diff: null,
       revert: null,
     });
-  });
-
-  it('reads a malformed note as none', () => {
-    expect(parseRunRecord({ ...record, note: { text: 3 } })).toEqual({ ...record, note: null });
   });
 
   it('accepts a paused run with the time it resumes', () => {

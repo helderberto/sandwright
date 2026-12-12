@@ -18,6 +18,7 @@ describe('earlierLines', () => {
     failed: 'failed with an error',
     done: 'pull request is open',
     blocked: 'said it was blocked',
+    'handed-over': 'handed this run to you',
   };
 
   it.each(Object.values(EARLIER_END))('says why the last one ended: %s', (ended) => {
@@ -47,6 +48,15 @@ describe('earlierLines', () => {
 
     expect(lines).toContain('What it said it needs:');
     expect(lines).toContain('Needs a token.');
+  });
+
+  it('names the agent the run was handed over from, and why it stopped', () => {
+    const lines = text({
+      ended: 'handed-over',
+      from: { agent: 'claude-code', reason: 'its plan limit resets in 3h' },
+    });
+
+    expect(lines).toContain('claude-code stopped: its plan limit resets in 3h.');
   });
 
   it('asks the agent to start from git status', () => {

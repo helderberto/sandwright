@@ -72,6 +72,7 @@ export type {
   RunPhase,
   RunPhaseEntry,
   RunRecord,
+  RunSwitch,
   RunResume,
   RunReview,
   RunStatus,

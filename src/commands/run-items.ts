@@ -10,7 +10,7 @@ import {
   type SaveRecord,
   type TrackedRun,
 } from '#/run-state';
-import type { Job, RunRecord, Runner, Updater } from '#/shared';
+import type { AgentName, Job, RunRecord, Runner, Updater } from '#/shared';
 import type { Slots } from '#/slots';
 import type { RunReport } from '#/summary';
 import { MACHINE_PATHS } from './constants.ts';
@@ -36,6 +36,8 @@ export interface RunContext {
   // Landing was tried for these runs: sandwright resume must not land them again.
   readonly landed: (runIds: readonly string[]) => void;
   readonly pause: PauseGate;
+  // Whether an agent in a fallback chain is logged in. Absent: every one is.
+  readonly hasLogin?: (agent: AgentName) => boolean;
   // Posts each run's notes to its issue and pull request as it moves.
   readonly notes: Notes;
   // Checks main after each merge, and reverts a merge that turned it red.
@@ -108,6 +110,7 @@ export const runItems = async ({
     control: { dir: controlDir, since },
     slots,
     pause,
+    ...(context.hasLogin === undefined ? {} : { hasLogin: context.hasLogin }),
     readRecords: () => readRunRecords({ dir: MACHINE_PATHS.runsDir }),
     pullHold: pullHoldFor({
       gh: landing.tools.gh,

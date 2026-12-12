@@ -13,6 +13,9 @@ export const BUILT_IN_DEFAULTS: RunDefaults = {
   reviewModel: null,
 };
 
+// A plan limit that resets further away than this hands a run to the next agent in its chain.
+export const DEFAULT_FALLBACK_AFTER_MS = 30 * 60_000;
+
 // Files a run adds or changes that count as its tests, for the fail-first step.
 export const DEFAULT_TEST_FILES: readonly string[] = [
   '**/*.test.*',

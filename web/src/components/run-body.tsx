@@ -20,6 +20,7 @@ import { RunPasses } from './run-passes';
 import { RunProposal } from './run-proposal';
 import { RunResolve } from './run-resolve';
 import { RunReviews } from './run-reviews';
+import { RunSwitches } from './run-switches';
 import { RunTimeline } from './run-timeline';
 import { RunWork } from './run-work';
 
@@ -74,6 +75,7 @@ export const RunBody = ({
       <RunDeviceHistory run={run} now={now} />
       <RunDetails run={run} now={now} />
       <RunTimeline run={run} now={now} />
+      <RunSwitches run={run} />
       <RunPasses run={run} now={now} />
       <RunReviews run={run} />
       <LogViewer run={run} log={log} follow={follow} onFollowChange={onFollowChange} />

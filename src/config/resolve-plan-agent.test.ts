@@ -69,6 +69,23 @@ describe('resolvePlan, the agent', () => {
     expect(plan({}).review).toBe(true);
   });
 
+  it('takes the first of agents as the agent, the rest as its fallback chain', () => {
+    const plan = resolvePlan({
+      cli,
+      machine: { defaults: {} },
+      project: { ...project, defaults: { agents: ['codex', 'claude-code'] } },
+    });
+
+    expect(plan).toMatchObject({
+      agent: 'codex',
+      fallback: { agents: ['codex', 'claude-code'], afterMs: 30 * 60_000, onBlocked: false },
+    });
+  });
+
+  it('has no fallback chain without agents', () => {
+    expect(resolvePlan({ cli, machine: { defaults: {} }, project })).not.toHaveProperty('fallback');
+  });
+
   it('keeps a model that was chosen', () => {
     expect(
       resolvePlan({
