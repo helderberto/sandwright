@@ -26,4 +26,5 @@
 - `git checkout` to base fails in the sandbox (HEAD ref read-only) but half-applies files. Use `git read-tree -u --reset <rev>`, then `--reset HEAD` to restore.
 
 ## Open questions
+- The stop hook's `vitest related` has no project filter. Changing `vitest.config.ts` makes every test related, the escape project too, which `pnpm test` excludes. Escape tests can't run in this box: the proxy socket path is 110 chars, over the 108-char limit. With `TMPDIR=/tmp`, nested sandboxes still fail (13 of 137 tests). The branch doesn't touch `src/sandbox`, `src/runners` or `src/test-support`. They need the CI `escape` job or a real host.
 - Proving an ad hoc-signed app posts with UNUserNotificationCenter needs a real Mac; not checked here (Linux sandbox).
