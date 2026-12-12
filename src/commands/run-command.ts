@@ -50,7 +50,7 @@ export const runBatch = async ({
       : await findBriefs(cli.repo);
   const { plan, budget } = planRun({ cli: { ...cli, briefs }, config, log: console.log });
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
-  const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
+  const { secrets, paths, hasLogin } = await prepareAgents({ plan, machine: config.machine });
   const tools = hostTools(plan.repo);
   const { labels, settings } = plan;
   await checkRunBranch({
@@ -157,6 +157,7 @@ export const runBatch = async ({
       warn: console.warn,
     }),
     pause: agentPause({ agent: agentNamed(plan.agent), secrets }),
+    hasLogin,
   };
   const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
   if (cli.watch) {

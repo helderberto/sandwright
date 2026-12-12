@@ -16,4 +16,8 @@ describe('agentModel', () => {
       'codex · gpt-5.1-codex-max',
     );
   });
+
+  it('names the agent alone when it runs its own default model', () => {
+    expect(agentModel({ agent: 'codex', model: '' })).toBe('codex');
+  });
 });
