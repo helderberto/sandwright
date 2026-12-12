@@ -98,8 +98,9 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
               }),
             );
     const running = [...current.running, ...pulls];
+    const live = new Set((await options.liveElsewhere?.()) ?? []);
     const issues = pickReady({
-      ready: await poll(),
+      ready: (await poll()).filter(({ number }) => !live.has(number)),
       running: busyIssues(running.map(({ task }) => task)),
       holders: running.flatMap(({ task }) => (task.kind === 'issue' ? [task] : [])),
       attempts: current.attempts,
