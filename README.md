@@ -96,6 +96,8 @@ sandwright run --issues    # works through every issue labelled agent-ready
 
 To keep it running: `sandwright watch add ~/code/my-app`, then `sandwright service install`. The service serves the dashboard on port 4477, to this machine only. For another port or your phone, run the dashboard in a terminal instead: `sandwright dashboard --port 4480 --lan --watch`, then pair from a second terminal with `sandwright dashboard pair --port 4480`.
 
+That dashboard stops when its terminal closes. On a cloud server, run it in `tmux` with `--remote` instead of `--lan`, so your phone reaches it through a tunnel with a login. See [From anywhere](./docs/dashboard.md#from-anywhere).
+
 [Getting started](./docs/getting-started.md) walks through each step: the agent's login, a project's setup, and the factory.
 
 ## How a run works
