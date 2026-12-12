@@ -57,6 +57,7 @@ const record = (overrides: Partial<RunRecord>): RunRecord => ({
   note: null,
   diff: null,
   revert: null,
+  switches: [],
   ...overrides,
 });
 

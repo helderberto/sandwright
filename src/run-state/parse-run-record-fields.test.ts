@@ -13,6 +13,30 @@ describe('parseRunRecord, needsYou', () => {
   });
 });
 
+describe('parseRunRecord, switches', () => {
+  const handover = {
+    from: 'claude-code',
+    to: 'codex',
+    reason: 'its plan limit resets at 2026-12-05T13:00:00.000Z',
+    at: '2026-12-05T10:00:00.000Z',
+    afterPass: 2,
+  };
+
+  it('keeps each handover', () => {
+    expect(parseRunRecord({ ...record, switches: [handover] })?.switches).toEqual([handover]);
+  });
+
+  it('is empty in a record written before it', () => {
+    expect(parseRunRecord({ ...record, switches: undefined })?.switches).toEqual([]);
+  });
+});
+
+describe('parseRunRecord, malformed note', () => {
+  it('reads a malformed note as none', () => {
+    expect(parseRunRecord({ ...record, note: { text: 3 } })).toEqual({ ...record, note: null });
+  });
+});
+
 describe('parseRunRecord, malformed fields', () => {
   it.each([
     ['base', { base: { branch: 'main' } }],
