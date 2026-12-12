@@ -1,0 +1,1 @@
+The dashboard has an Insights page, at `/insights`: per agent and model over the last 7 days, how often runs merge, what a merged pull request costs, how many passes a check or review sent back, and how many merged on the first try. Filter it by project, and open the runs behind any number.
