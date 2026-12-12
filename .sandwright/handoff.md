@@ -9,7 +9,7 @@
 - `changes/353-fixed.md`.
 
 ## Next
-- Nothing required.
+- Nothing for #353. Stop hook's `vitest related` (no --project) pulls in the escape project, which fails here: `listen EINVAL` on the box proxy socket, SIGKILLed workers. Same failure on base a8b30555. unit/integration/web related: 1109 files pass.
 
 ## Decisions
 - Match by issue url, not repo+number: run records hold `issueUrl`, and urls merge across repos like `/api/pulls`.
