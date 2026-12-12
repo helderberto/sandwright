@@ -83,7 +83,7 @@ const batchLimit = ({
 const dayOf = (time: number): string => new Date(time).toDateString();
 
 // Matches the watch: a run's time counts on the day it finished, from when it was queued.
-const usedToday = ({ runs, now }: { runs: readonly RunRecord[]; now: number }): number =>
+export const usedToday = ({ runs, now }: { runs: readonly RunRecord[]; now: number }): number =>
   runs
     .filter((run) => run.finishedAt !== null && dayOf(Date.parse(run.finishedAt)) === dayOf(now))
     .reduce((sum, run) => sum + Date.parse(run.finishedAt ?? '') - Date.parse(run.queuedAt), 0);
