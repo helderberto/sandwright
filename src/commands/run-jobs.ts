@@ -10,16 +10,8 @@ import {
   type TrackedRun,
 } from '#/run-state';
 import { createHostShell } from '#/exec';
-import { runWithFallback } from '#/fallback';
 import { withSlot, type Slots } from '#/slots';
-import {
-  NotStartedError,
-  WAIT_REASON,
-  type AgentName,
-  type Job,
-  type RunRecord,
-  type Runner,
-} from '#/shared';
+import { NotStartedError, WAIT_REASON, type Job, type RunRecord, type Runner } from '#/shared';
 import { takeMainChanges } from '#/main-notes';
 import { areaHold } from './area-hold.ts';
 import { budgetGrace } from './budget-grace.ts';
@@ -37,7 +29,6 @@ import { waitForPulls } from './wait-for-pulls.ts';
 // Each run gets its slot, and SANDWRIGHT_RUN_ID, _SLOT and _PORT_BASE in its env, host hooks included.
 // Once the budget runs out, no run starts: a running one gets BUDGET_GRACE_MS to finish.
 // At the agent's plan limit, runs pause and queued runs wait, across every batch, until it resets.
-// A job with a fallback chain hands over to its next agent instead, when one can't go on.
 export const runJobs = async ({
   items,
   limit,
@@ -53,7 +44,6 @@ export const runJobs = async ({
   pullHold,
   pullHoldMs = PULL_HOLD_POLL_MS,
   shellFor = createHostShell,
-  hasLogin = () => true,
 }: {
   items: readonly { job: Job; record: RunRecord }[];
   limit: number;
@@ -70,8 +60,6 @@ export const runJobs = async ({
   pullHold?: PullHold;
   pullHoldMs?: number;
   shellFor?: typeof createHostShell;
-  // Whether an agent in a job's fallback chain is logged in. One that isn't is skipped.
-  hasLogin?: (agent: AgentName) => boolean;
 }): Promise<readonly (TrackedRun | Error)[]> => {
   const entries = items.map((item) => ({ ...item, stop: new AbortController() }));
   const stopRun = (runId: string) =>
@@ -144,21 +132,13 @@ export const runJobs = async ({
               },
               () =>
                 trackRun({ record, save, signal: jobSignal, readDiff }, (trackers, track) =>
-                  runWithFallback(
-                    {
-                      job: own,
-                      chain: { hasLogin, onSwitch: track.switched, signal: jobSignal },
-                    },
-                    (current, handOver) =>
-                      runPastLimits({ gate: pause, signal: jobSignal, track }, (resumed) =>
-                        runner(resumed ? afterPlanLimit(current) : current, {
-                          signal: jobSignal,
-                          ...trackers,
-                          mainChanges: () =>
-                            takeMainChanges({ dir: control.dir, runId: record.id }),
-                          ...overlapsFor({ runId: record.id, readRecords }),
-                        }).catch(handOver),
-                      ),
+                  runPastLimits({ gate: pause, signal: jobSignal, track }, (resumed) =>
+                    runner(resumed ? afterPlanLimit(own) : own, {
+                      signal: jobSignal,
+                      ...trackers,
+                      mainChanges: () => takeMainChanges({ dir: control.dir, runId: record.id }),
+                      ...overlapsFor({ runId: record.id, readRecords }),
+                    }),
                   ),
                 ),
             );

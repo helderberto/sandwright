@@ -23,8 +23,6 @@ export interface Earlier {
   readonly failedCheck: FailedCheckOutput | null;
   // The error that ended it, for a failed run. Null otherwise.
   readonly error: string | null;
-  // The agent the run was handed over from, and why it stopped. Absent without a handover.
-  readonly from?: { readonly agent: string; readonly reason: string };
 }
 
 // Guidance the person running sandwright gave a continue, for the next pass. Their text, not an agent's.

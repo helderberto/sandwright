@@ -77,6 +77,5 @@ export const buildJob = (input: {
     ...(input.plan.contextLimit === undefined ? {} : { contextLimit: input.plan.contextLimit }),
     ...(input.plan.cpuQuota === undefined ? {} : { cpuQuota: input.plan.cpuQuota }),
     ...(input.plan.memoryMb === undefined ? {} : { memoryMb: input.plan.memoryMb }),
-    ...(input.plan.fallback === undefined ? {} : { fallback: input.plan.fallback }),
   };
 };
