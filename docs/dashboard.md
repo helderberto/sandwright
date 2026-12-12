@@ -368,6 +368,32 @@ Turn alerts on from the switch at the top of that list, from the prompt above th
 
 The chime is made in the browser, and nothing is fetched from the network.
 
+### Notifications on the machine
+
+When a batch ends, the CLI notifies on the machine itself, with or without the dashboard. The title names the project, and the body counts how the runs ended:
+
+```text
+sandwright · shop
+2 merged · 1 open · 1 needs you
+```
+
+When the dashboard is running, clicking it opens the dashboard on Needs attention.
+
+```mermaid
+flowchart LR
+    b[batch ends] --> mac{macOS?}
+    mac -- yes --> app{notifier app built?}
+    app -- yes --> n[sandwright Notifier]
+    app -- no --> o[osascript]
+    mac -- Linux --> s[notify-send]
+```
+
+- **macOS, with the notifier app.** `sandwright Notifier.app` shows the notification with sandwright's mark. Its few lines of Swift live in `src/notify/notifier/`. `sandwright service install` and `sandwright doctor --fix` build it with `swiftc`, sign it ad hoc, and put it in `~/Library/Application Support/sandwright/`. Nothing is downloaded. Building needs the Xcode command line tools: `xcode-select --install`. The first notification asks to allow sandwright Notifier; System Settings, Notifications, turns it back on.
+- **macOS, without it.** `osascript` shows it, so macOS names Script Editor as the sender.
+- **Linux.** `notify-send`, from libnotify.
+
+`sandwright doctor` says which sender is in use, and how to get the app. Each sender gets the text as arguments, never inside a script, so a run's name can't change what runs.
+
 ### Keyboard shortcuts
 
 Press `?` on the page for this list. Shortcuts don't fire while you type in the search box, or with Ctrl, Cmd or Alt held.

@@ -12,7 +12,7 @@ sandwright run --issues [n...] [options]          # GitHub issues instead of bri
 sandwright run --issues --watch [options]         # keep picking up ready issues until stopped
 sandwright triage [--repo <path>] [--dry-run] [--json]  # an agent labels issues it can finish
 sandwright labels [--repo <path>] [--dry-run]     # create or update the GitHub labels sandwright reads
-sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
+sandwright doctor [--repo <path>] [--json] [--fix]  # check this machine and repo are ready
 sandwright update                                  # pull main, install and rebuild this clone
 sandwright dashboard [--port <n>] [--lan] [--watch] # watch runs in the browser, or on your phone
 sandwright dashboard pair [--port <n>]            # pair a phone with a one-time code

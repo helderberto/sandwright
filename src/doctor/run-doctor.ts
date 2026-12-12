@@ -11,6 +11,7 @@ import { checkLogin } from './check-login.ts';
 import { checkLoad } from './check-load.ts';
 import { checkMachineConfig, checkSkills, loadMachine } from './check-machine-config.ts';
 import { checkNode } from './check-node.ts';
+import { checkNotifier } from './check-notifier.ts';
 import { checkRemote } from './check-remote.ts';
 import { checkProject } from './check-project.ts';
 import { agentOf } from './agent-of.ts';
@@ -143,6 +144,16 @@ const specsFor = async ({
       run: () =>
         checkService({ ...deps, platform: facts.platform, home, headless: facts.headless }),
     },
+    ...(facts.headless
+      ? []
+      : [
+          {
+            id: 'notifications',
+            label: 'Notifications',
+            optional: true,
+            run: () => checkNotifier({ ...deps, platform: facts.platform, home }),
+          },
+        ]),
     ...(facts.headless
       ? [
           {

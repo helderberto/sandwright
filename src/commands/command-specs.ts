@@ -85,8 +85,8 @@ const FIRST_SPECS: readonly CommandSpec[] = [
   },
   {
     name: 'doctor',
-    usage: 'sandwright doctor [--repo <path>] [--json]',
-    flags: ['--repo', '--json'],
+    usage: 'sandwright doctor [--repo <path>] [--json] [--fix]',
+    flags: ['--repo', '--json', '--fix'],
     runIds: false,
     example: 'sandwright doctor --json',
   },

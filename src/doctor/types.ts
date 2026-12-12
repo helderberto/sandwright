@@ -82,6 +82,8 @@ export interface DoctorFacts {
 export interface DoctorArgs {
   readonly repo: string | null;
   readonly json: boolean;
+  // Build what doctor can build itself, such as the notifier app.
+  readonly fix: boolean;
 }
 
 export type MachineLoad =

@@ -6,6 +6,7 @@ import { createExec } from '#/exec';
 import { installService, parseServiceArgs, uninstallService } from '#/service';
 import { isHeadless } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
+import { buildLocalNotifier, notifierNote } from './notifier-note.ts';
 
 export const serviceCommand = async (argv: string[]) => {
   const { action } = parseServiceArgs(argv);
@@ -32,5 +33,12 @@ export const serviceCommand = async (argv: string[]) => {
   console.log(
     await (action === 'install' ? installService(input, tools) : uninstallService(input, tools)),
   );
+  const note =
+    action === 'install'
+      ? await notifierNote({ platform: process.platform, build: buildLocalNotifier })
+      : null;
+  if (note !== null) {
+    console.log(note);
+  }
   return 0;
 };

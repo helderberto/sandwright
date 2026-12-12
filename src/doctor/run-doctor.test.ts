@@ -78,6 +78,7 @@ describe('runDoctor', () => {
       'dashboard:ok',
       'remote:ok',
       'service:ok',
+      'notifications:ok',
       'plan-usage:ok',
     ]);
   });
@@ -167,6 +168,16 @@ describe('runDoctor', () => {
       'stacks',
       'leftover-worktrees',
     ]);
+  });
+
+  it('says how notifications are sent, except on a headless host', async () => {
+    const desktop = await runDoctor({ deps: deps(), facts: facts() });
+    const server = await runDoctor({ deps: deps(), facts: facts({ headless: true }) });
+
+    expect(desktop.find(({ id }) => id === 'notifications')).toMatchObject({
+      detail: 'notify-send',
+    });
+    expect(server.map(({ id }) => id)).not.toContain('notifications');
   });
 
   it('checks lingering only on a headless host', async () => {

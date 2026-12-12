@@ -13,6 +13,7 @@ import {
 } from '#/doctor';
 import { isHeadless } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
+import { buildLocalNotifier, notifierNote } from './notifier-note.ts';
 import { useColor } from './use-color.ts';
 
 const PACKAGE_JSON = fileURLToPath(new URL('../../package.json', import.meta.url));
@@ -41,6 +42,12 @@ export const machineDoctor = async ({ repo, cwd }: { repo: string | null; cwd: s
 export const doctorCommand = async (argv: string[]) => {
   const cwd = process.cwd();
   const args = parseDoctorArgs({ argv, cwd });
+  const note = args.fix
+    ? await notifierNote({ platform: process.platform, build: buildLocalNotifier })
+    : null;
+  if (note !== null) {
+    console.error(note);
+  }
   const results = await machineDoctor({ repo: args.repo, cwd });
   const color = useColor({ isTTY: process.stdout.isTTY, env: process.env });
   console.log(args.json ? formatJson(results) : formatReport({ results, color }));

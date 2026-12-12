@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import type { DoctorArgs } from './types.ts';
 
-const USAGE = 'Usage: sandwright doctor [--repo <path>] [--json]';
+const USAGE = 'Usage: sandwright doctor [--repo <path>] [--json] [--fix]';
 
 const parse = ({
   argv,
@@ -16,11 +16,11 @@ const parse = ({
   if (flag === undefined) {
     return parsed;
   }
-  if (flag === '--json') {
+  if (flag === '--json' || flag === '--fix') {
     return parse({
       argv: [value, ...rest].filter((arg) => arg !== undefined),
       cwd,
-      parsed: { ...parsed, json: true },
+      parsed: { ...parsed, ...(flag === '--json' ? { json: true } : { fix: true }) },
     });
   }
   if (flag === '--repo') {
@@ -33,4 +33,4 @@ const parse = ({
 };
 
 export const parseDoctorArgs = ({ argv, cwd }: { argv: readonly string[]; cwd: string }) =>
-  parse({ argv, cwd, parsed: { repo: null, json: false } });
+  parse({ argv, cwd, parsed: { repo: null, json: false, fix: false } });
