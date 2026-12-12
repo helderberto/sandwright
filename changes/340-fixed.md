@@ -1,0 +1,2 @@
+- `sandwright resume --yes` always ends: a step still going after two minutes is left running, so the service goes on to start the dashboard.
+- A service restart no longer leaves the previous `sandwright watch` running old code: SIGTERM ends the watch at once, and the new service's `sandwright resume --yes` continues its runs.

@@ -1,7 +1,20 @@
 import type { RunResume } from '#/shared';
+import { STEP_TIMEOUT_MS } from './constants.ts';
 import type { ResumeDeps, ResumePlan } from './types.ts';
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+const TIMED_OUT = {
+  ok: false as const,
+  reason: `still going after ${STEP_TIMEOUT_MS / 1000}s. Resume goes on without it.`,
+};
+
+// A step that never settles must not keep resume, and the service after it, waiting.
+const bounded = <T>(work: Promise<T>) =>
+  new Promise<T | typeof TIMED_OUT>((done, fail) => {
+    const timer = setTimeout(() => done(TIMED_OUT), STEP_TIMEOUT_MS);
+    work.then(done, fail).finally(() => clearTimeout(timer));
+  });
 
 // One step: its line says what it did or why it didn't. Returns 1 when it failed.
 const step = async ({
@@ -13,10 +26,9 @@ const step = async ({
   log: ResumeDeps['log'];
   work: () => Promise<{ ok: true; message: string } | { ok: false; reason: string }>;
 }) => {
-  const result = await work().catch((error: unknown) => ({
-    ok: false as const,
-    reason: message(error),
-  }));
+  const result = await bounded(
+    work().catch((error: unknown) => ({ ok: false as const, reason: message(error) })),
+  );
   log(`${label}: ${result.ok ? result.message : result.reason}`);
   return result.ok ? 0 : 1;
 };

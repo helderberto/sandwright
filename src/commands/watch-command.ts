@@ -11,6 +11,7 @@ import { sendMorningReport } from './morning-report.ts';
 import { startReportSchedule } from './report-schedule.ts';
 import { runBatch } from './run-command.ts';
 import { watchProjects } from './watch-projects.ts';
+import { watchStopSignal } from './watch-stop-signal.ts';
 
 const SERVICE_HINT =
   'If sandwright service is installed, run sandwright service install again so login starts the watch.';
@@ -22,13 +23,6 @@ const REPORT_CHECK_MS = 60_000;
 
 // How often a repo left to another watch is checked, to take it back once that watch is gone.
 const TAKE_BACK_MS = 60_000;
-
-const stopSignal = () => {
-  const stopping = new AbortController();
-  process.once('SIGINT', () => stopping.abort());
-  process.once('SIGTERM', () => stopping.abort());
-  return stopping.signal;
-};
 
 // True after the pause, false once the watch is stopping.
 const pause = (signal: AbortSignal) =>
@@ -64,7 +58,7 @@ const watchAll = async () => {
     console.log(`${repo}: another watch covers it. Watching it here once that watch stops.`),
   );
   process.setMaxListeners(process.getMaxListeners() + projects.length * LISTENERS_PER_PROJECT + 2);
-  const signal = stopSignal();
+  const signal = watchStopSignal({ signals: process, exit: (code) => process.exit(code) });
   const stopReport =
     config.report === undefined
       ? null

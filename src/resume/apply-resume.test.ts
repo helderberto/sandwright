@@ -1,6 +1,7 @@
 import { newBatch, type BatchFile } from '#/batches';
 import { runRecord } from '#/test-support';
 import { applyResume } from './apply-resume.ts';
+import { STEP_TIMEOUT_MS } from './constants.ts';
 import type { ResumeDeps, ResumePlan } from './types.ts';
 
 const batch: BatchFile = newBatch({
@@ -98,6 +99,20 @@ describe('applyResume', () => {
 
     expect(deps.log).toHaveBeenCalledWith('  continue  sandwright-a: branch gone');
     expect(deps.log).toHaveBeenCalledWith('  publish   sandwright-c: push denied');
+    expect(deps.startWatch).toHaveBeenCalled();
+  });
+
+  it('gives up on a step that never ends, so resume ends and the service goes on', async () => {
+    vi.useFakeTimers();
+    const deps = fakeDeps({ publish: vi.fn(() => new Promise<string>(() => {})) });
+
+    const failed = applyResume([plan], deps);
+    await vi.advanceTimersByTimeAsync(STEP_TIMEOUT_MS);
+
+    expect(await failed).toBe(1);
+    expect(deps.log).toHaveBeenCalledWith(
+      '  publish   sandwright-c: still going after 120s. Resume goes on without it.',
+    );
     expect(deps.startWatch).toHaveBeenCalled();
   });
 });

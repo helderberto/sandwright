@@ -6,4 +6,6 @@ export interface ServiceLaunch {
   readonly logPath: string;
   // Projects are set: sandwright watch starts beside the dashboard.
   readonly watch: boolean;
+  // The dashboard listens on the LAN too, for phones to pair.
+  readonly lan: boolean;
 }
