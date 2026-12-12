@@ -23,5 +23,6 @@
 - Rich per-line skeleton: pushed main chunk 376 B over budget. Now fixed-height blocks.
 
 ## Open questions
+- Check run failed 7 tests in `add-project-dialog.test.tsx` (not touched here): input text interleaved, looks like a timed-out test's `user.type` bleeding into the next under load. Passes alone, in web projects twice and in full `pnpm test`.
 - Main chunk has ~180 B headroom; next eager addition will trip the budget.
 - Design canvas artifact not reachable from sandbox; layout follows existing pages.
