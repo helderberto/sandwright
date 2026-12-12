@@ -15,7 +15,8 @@
 - The worker holds no write token, so it never posts actions itself: the open page takes the step, like a tap. With no page open, the step button opens the run.
 - Triage goes through a URL param, not a message, so it works when the worker must open a new window and from a plain notification click.
 - Step messages are taken by `usePageWriters`, triage link by `useTriageMode`: `runs-page.tsx` sits at the 200-line cap.
-- New app test stubs `fetch` like the 42 other app tests (no MSW in the repo); one suppression added.
+- App test mocks `postAction` (the action layer), not `fetch`: no new lint suppression.
+- `show-notification.test.ts` suppression pruned: the rewrite dropped its `vi.waitFor`, and `eslint .` fails on unused suppressions.
 
 ## Tried and dropped
 - Calling the hook from `runs-page.tsx`: pushed it over `max-lines`.

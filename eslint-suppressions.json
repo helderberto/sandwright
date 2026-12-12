@@ -102,11 +102,6 @@
       "count": 3
     }
   },
-  "web/src/app-notification-actions.test.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "web/src/app-origin.test.tsx": {
     "no-restricted-syntax": {
       "count": 1

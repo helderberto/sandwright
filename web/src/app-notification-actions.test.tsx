@@ -2,11 +2,16 @@ import { act } from '@testing-library/react';
 
 import { App } from '@/app';
 import { useRuns } from '@/hooks/use-runs';
+import { postAction } from '@/lib/post-action';
 import { STEP_MESSAGE, TRIAGE_URL } from '@/sw/notification-click';
 import { makeRun } from '#/test-support';
 import { render, screen } from '@/test-support/testing-library';
 
 vi.mock('@/hooks/use-runs');
+vi.mock(import('@/lib/post-action'), async (original) => ({
+  ...(await original()),
+  postAction: vi.fn(() => new Promise<never>(() => undefined)),
+}));
 
 const TOKEN = ['csrf', 'f'.repeat(24)].join('-');
 
@@ -53,10 +58,6 @@ beforeEach(() => {
     'matchMedia',
     vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
   );
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(() => new Promise<Response>(() => undefined)),
-  );
   window.history.replaceState(null, '', '/');
   vi.mocked(useRuns).mockReturnValue({ runs: RUNS, connection: 'live', receivedAt: null });
 });
@@ -71,10 +72,9 @@ describe('notification actions', () => {
 
       post({ type: STEP_MESSAGE, step: 'retry', runId: 'r1' });
 
-      expect(fetch).toHaveBeenCalledWith('/api/runs/r1/retry', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-sandwright-csrf': TOKEN },
-        body: '{}',
+      expect(postAction).toHaveBeenCalledWith({
+        request: { action: 'retry', id: 'r1', body: {} },
+        token: TOKEN,
       });
     });
 
@@ -96,7 +96,7 @@ describe('notification actions', () => {
       post({ type: STEP_MESSAGE, step: 'retry', runId: 'r1' });
 
       expect(window.location.pathname).toBe('/runs/r1');
-      expect(fetch).not.toHaveBeenCalledWith('/api/runs/r1/retry', expect.anything());
+      expect(postAction).not.toHaveBeenCalled();
     });
   });
 });
