@@ -1,24 +1,10 @@
-export const OFFLINE_TITLE = 'Can’t reach sandwright on this machine';
+import { OFFLINE_TITLE, offlinePageHtml } from './offline-page';
+
+export { OFFLINE_TITLE };
 
 export const SHELL_BUILD_PARAM = 'build';
 
 const SHELL_PREFIX = 'sandwright-shell-';
-
-const OFFLINE_HTML = `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>sandwright</title>
-  </head>
-  <body style="font-family: system-ui, sans-serif; max-width: 36rem; margin: 4rem auto; padding: 0 1rem">
-    <h1>${OFFLINE_TITLE}</h1>
-    <p>Start the dashboard in a terminal, then reload:</p>
-    <pre>sandwright dashboard</pre>
-    <p><a href="/">Reload</a></p>
-  </body>
-</html>
-`;
 
 export type RequestKind = 'network' | 'page' | 'shell';
 
@@ -78,7 +64,7 @@ export const requestKind = ({
 };
 
 const offline = (): Response =>
-  new Response(OFFLINE_HTML, {
+  new Response(offlinePageHtml, {
     status: 503,
     headers: { 'Content-Type': 'text/html; charset=utf-8' },
   });
