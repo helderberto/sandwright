@@ -131,6 +131,7 @@ With the factory running:
 
 - **Queue work.** Label an issue `agent-ready`. The watch picks it up within the poll interval, 5 minutes by default. Label what only a person can do `hitl`.
 - **Watch.** `sandwright status`, or the dashboard at http://localhost:4477.
+- **On your phone.** Run `sandwright service install --lan`, then restart the service. Its dashboard then listens on your Wi-Fi too. Pair the phone once with `sandwright dashboard pair`. `sandwright service status` shows whether LAN is on. See [On your phone](./dashboard.md#on-your-phone).
 - **When a run needs you.** `sandwright continue <id> --note "..."` for another pass with your guidance, `sandwright retry <id>` for a fresh branch, `sandwright resolve <id>` once you've dealt with it yourself. Continue blocked runs one at a time: each one runs the [preflight](./commands-and-runs.md#preflight) checks again, and several at once overload the machine.
 - **After updating sandwright.** Restart the service so the watch runs the new code. A restart interrupts active runs, which resume on their own: see [Resume at login](./commands-and-runs.md#resume-at-login).
 - **After a reboot.** The service starts at login. Then:

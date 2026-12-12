@@ -476,6 +476,15 @@ On your phone (same Wi-Fi): http://my-mac.local:4477/
 On your phone (same Wi-Fi): http://192.168.1.20:4477/
 ```
 
+With the [login service](./commands-and-runs.md#resume-at-login), install it with `--lan` instead of starting a second dashboard:
+
+```bash
+sandwright service install --lan   # the service starts sandwright dashboard --lan
+sandwright service status          # installed, and whether LAN is on
+```
+
+Then restart the service, as `service install` says, and pair the phone as below. The service writes the addresses to `~/.local/state/sandwright/logs/service.log`. To turn LAN off again, run `sandwright service install` without `--lan`, then restart the service.
+
 These links carry no key. A phone gets in by pairing once:
 
 1. On the machine, run `sandwright dashboard pair`, or open [Settings](#settings) and choose **Pair a phone**. It shows a six-digit code, such as `482-913`, and a QR code.
