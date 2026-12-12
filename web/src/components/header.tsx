@@ -1,7 +1,6 @@
-import { ChartColumnIcon, NewspaperIcon, SettingsIcon } from 'lucide-react';
+import { NewspaperIcon, SettingsIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { INSIGHTS_PATH } from '@/lib/insights-path';
 import type { InstallPrompt } from '@/hooks/use-install-prompt';
 import { followLink, REPORT_PATH, SETTINGS_PATH } from '@/hooks/use-page';
 import type { PageSizeSetting } from '@/hooks/use-run-pages';
@@ -55,11 +54,6 @@ export const Header = ({
           </a>
         </Button>
       )}
-      <Button variant="shell" size="icon" asChild>
-        <a href={INSIGHTS_PATH} aria-label="Insights" onClick={followLink}>
-          <ChartColumnIcon />
-        </a>
-      </Button>
       <Button variant="shell" size="icon" asChild>
         <a href={SETTINGS_PATH} aria-label="Settings" onClick={followLink}>
           <SettingsIcon />

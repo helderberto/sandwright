@@ -1,8 +1,6 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 
-import { INSIGHTS_PATH } from '@/lib/insights-path';
-
-export type Page = 'runs' | 'settings' | 'run' | 'report' | 'insights';
+export type Page = 'runs' | 'settings' | 'run' | 'report';
 
 export const SETTINGS_PATH = '/settings';
 
@@ -25,9 +23,6 @@ const readPage = (): Page => {
   }
   if (window.location.pathname === REPORT_PATH) {
     return 'report';
-  }
-  if (window.location.pathname === INSIGHTS_PATH) {
-    return 'insights';
   }
   return readRunId() === null ? 'runs' : 'run';
 };
