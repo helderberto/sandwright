@@ -6,7 +6,7 @@
 - `doctor` check `notifications`; `doctor --fix` and `service install` build the app on macOS.
 - Docs: `docs/dashboard.md` "Notifications on the machine". `changes/189-changed.md`.
 
-- `vitest.config.ts`: web-dom `vmMemoryLimit: '300MB'`. `pnpm test` was OOM-killed (137), on base too; web-dom alone grew to 3.7G. Full suite passes now.
+- `package.json` `test`, `test:changed`, `test:web`: `--vmMemoryLimit 300MB` (only the web-dom vmThreads pool uses it). `pnpm test` was OOM-killed (137), on base too; web-dom alone grew to 3.7G. Full suite passes now.
 
 ## Next
 - A person on a Mac: build with `sandwright doctor --fix`, run a batch, record whether the notification shows and the permission prompt, in the PR.
@@ -26,5 +26,5 @@
 - `git checkout` to base fails in the sandbox (HEAD ref read-only) but half-applies files. Use `git read-tree -u --reset <rev>`, then `--reset HEAD` to restore.
 
 ## Open questions
-- The stop hook's `vitest related` has no project filter. Changing `vitest.config.ts` makes every test related, the escape project too, which `pnpm test` excludes. Escape tests can't run in this box: the proxy socket path is 110 chars, over the 108-char limit. With `TMPDIR=/tmp`, nested sandboxes still fail (13 of 137 tests). The branch doesn't touch `src/sandbox`, `src/runners` or `src/test-support`. They need the CI `escape` job or a real host.
+- The limit moved from `vitest.config.ts` to the scripts. The stop hook's `vitest related` has no project filter, and changing `vitest.config.ts` makes every test related, the escape project too, which `pnpm test` excludes. Escape tests can't run in this box: the proxy socket path is 110 chars, over the 108-char limit. With `TMPDIR=/tmp`, nested sandboxes still fail (13 of 137 tests). The branch doesn't touch `src/sandbox`, `src/runners` or `src/test-support`. They need the CI `escape` job or a real host.
 - Proving an ad hoc-signed app posts with UNUserNotificationCenter needs a real Mac; not checked here (Linux sandbox).

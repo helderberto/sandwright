@@ -67,8 +67,6 @@ export default mergeConfig(
             retry: RETRY_ON_CI,
             // One DOM per worker, not per file: building jsdom was a third of this project's time.
             pool: 'vmThreads',
-            // A shared DOM grows with each file. Recycling the worker keeps the run below a small machine's memory.
-            vmMemoryLimit: '300MB',
           },
         },
       ],
