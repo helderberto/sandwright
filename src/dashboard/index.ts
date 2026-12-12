@@ -1,4 +1,5 @@
 export { DEFAULT_PORT, DIST_DIR, ITERATIONS_MAX, LOG_LINES } from './constants.ts';
+export { parsePort } from './parse-dashboard-args.ts';
 export { machineState } from './machine-state.ts';
 export type { MachineProject, MachineState } from './machine-state.ts';
 export { dashboardUrls, lanAddresses, lanHostname, lanHostnames } from './lan-hosts.ts';

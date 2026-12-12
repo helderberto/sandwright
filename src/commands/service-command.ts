@@ -8,7 +8,7 @@ import { isHeadless } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
 
 export const serviceCommand = async (argv: string[]) => {
-  const { action } = parseServiceArgs(argv);
+  const { action, port } = parseServiceArgs(argv);
   const config = await loadMachineConfig(MACHINE_PATHS.configFile).catch(() => null);
   const input = {
     platform: process.platform,
@@ -22,6 +22,7 @@ export const serviceCommand = async (argv: string[]) => {
       path: process.env.PATH ?? '/usr/bin:/bin',
       logPath: join(MACHINE_PATHS.logsDir, 'service.log'),
       watch: (config?.projects ?? []).length > 0,
+      port,
     },
   };
   const tools = {

@@ -48,6 +48,12 @@ describe('launchdPlist', () => {
     expect(plist).not.toContain(' watch');
   });
 
+  it('serves the dashboard on the port it was installed with', () => {
+    expect(launchdPlist({ ...launch, port: 4480 })).toContain(
+      `exec ${SANDWRIGHT} dashboard --port 4480</string>`,
+    );
+  });
+
   it('escapes what XML would read as markup', () => {
     expect(launchdPlist({ ...launch, path: '/a&b' })).toContain('<string>/a&amp;b</string>');
   });
@@ -73,6 +79,13 @@ describe('systemdUnit', () => {
 
   it('starts no watch when no projects are set', () => {
     expect(unit).not.toContain(' watch');
+  });
+
+  it('serves the dashboard on the port it was installed with', () => {
+    expect(systemdUnit({ ...launch, port: 4480 })).toContain('dashboard --port 4480\n');
+    expect(systemdUnit({ ...launch, port: 4480, watch: true })).toContain(
+      `dashboard --port 4480'\n`,
+    );
   });
 
   it('starts at login with the PATH sandwright had', () => {

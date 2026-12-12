@@ -43,7 +43,8 @@ Usage:
   sandwright resume                Pick up batches a restart or crash cut short (--yes: don't ask)
   sandwright service install       At each login, resume batches and start the dashboard, and
                                    sandwright watch when projects are set
-                                   (launchd on macOS, systemd on Linux). uninstall removes it
+                                   (launchd on macOS, systemd on Linux). uninstall removes it.
+                                   --port <n>: serve the dashboard there (default: 4477)
   sandwright statusline            Your Claude Code status line: records plan usage for the
                                    dashboard (--then "<command>": show your own line instead)
   sandwright completion <shell>    Shell completions for bash, zsh or fish: commands, flags, run ids
