@@ -10,6 +10,8 @@ export interface FetchEvent extends ExtendableEvent {
 
 export interface NotificationEvent extends ExtendableEvent {
   readonly notification: Notification;
+  // The action button tapped, or empty for the notification itself.
+  readonly action: string;
 }
 
 export interface PushEvent extends ExtendableEvent {
@@ -20,6 +22,7 @@ export interface WindowClient {
   readonly url: string;
   readonly focus: () => Promise<WindowClient>;
   readonly navigate: (url: string) => Promise<WindowClient | null>;
+  readonly postMessage: (message: unknown) => void;
 }
 
 export interface WorkerScope {

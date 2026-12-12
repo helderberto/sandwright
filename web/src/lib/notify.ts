@@ -2,6 +2,9 @@ import { shortRunId } from '#/shared';
 
 import { errorExcerpt } from '#/run-view';
 import { isActive, needsAttention, runTitle } from '#/run-view';
+import type { NotificationStep } from '@/sw/notification-click';
+
+import { recommendedStep } from './quick-actions';
 import type { RunRecord } from './types';
 
 export interface RunEvent {
@@ -15,7 +18,16 @@ export interface RunNotification {
   readonly body: string;
   readonly runId: string | null;
   readonly attention: boolean;
+  // The recommended step a notification action can take, when the run allows it.
+  readonly step: NotificationStep | null;
+  // A notice of several runs needing you: it opens triage mode.
+  readonly triage: boolean;
 }
+
+const stepFor = (run: RunRecord): NotificationStep | null => {
+  const step = recommendedStep(run);
+  return step !== 'resolve' && run.allowedActions.includes(step) ? step : null;
+};
 
 export const eventFor = (run: RunRecord): RunEvent | null => {
   if (needsAttention(run)) {
@@ -63,6 +75,8 @@ export const runNotification = (event: RunEvent): RunNotification => {
       : finishedBody(run),
     runId: run.id,
     attention,
+    step: attention ? stepFor(run) : null,
+    triage: false,
   };
 };
 
@@ -81,6 +95,8 @@ const batchNotification = (members: readonly RunRecord[]): RunNotification => {
       .join(' · '),
     runId: null,
     attention: attention > 0,
+    step: null,
+    triage: false,
   };
 };
 
@@ -101,7 +117,7 @@ type NotificationKind = 'attention' | 'batches';
 
 // A batch summary of runs needing attention counts as both, so either switch shows it.
 export const kindsOf = (notification: RunNotification): readonly NotificationKind[] => {
-  if (notification.runId !== null) {
+  if (notification.runId !== null || notification.triage) {
     return [notification.attention ? 'attention' : 'batches'];
   }
   return notification.attention ? ['attention', 'batches'] : ['batches'];
