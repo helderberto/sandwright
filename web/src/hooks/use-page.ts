@@ -1,10 +1,12 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 
-export type Page = 'runs' | 'settings' | 'run' | 'report';
+export type Page = 'runs' | 'settings' | 'run' | 'report' | 'projects';
 
 export const SETTINGS_PATH = '/settings';
 
 export const REPORT_PATH = '/report';
+
+export const PROJECTS_PATH = '/projects';
 
 const RUN_PATH = '/runs/';
 
@@ -23,6 +25,9 @@ const readPage = (): Page => {
   }
   if (window.location.pathname === REPORT_PATH) {
     return 'report';
+  }
+  if (window.location.pathname === PROJECTS_PATH) {
+    return 'projects';
   }
   return readRunId() === null ? 'runs' : 'run';
 };

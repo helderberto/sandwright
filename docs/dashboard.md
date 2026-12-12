@@ -186,6 +186,18 @@ The button at the top, or `b`, collapses the rail to its badges, about 4rem wide
 
 With [`projects`](./configuration.md) set, the rail ends with **Watch**: each project `sandwright watch` covers, and its state. That's watching, paused, budget spent for today, or not watching. **Pause** stops new runs in that project until you press **Resume**. Runs already going finish. Pause and Resume sit behind the same write guard as run actions, on this machine only.
 
+#### The Projects page
+
+`/projects` compares every project in the machine config in one table, the ones needing you first: runs to look at, then a spent daily budget, then paused. Open it with `g` then `p`, or from the [command palette](#command-palette). Each row shows:
+
+- **State:** watching, paused, budget spent or stopped, each with its own mark, and when its issues were last polled.
+- **Last 12 runs:** a strip of marks, coloured and shaped by outcome.
+- **Budget today:** time the live watch used today against its daily cap.
+- **Open PRs:** pull requests its runs opened that haven't merged, counted from the run records. The dashboard doesn't ask GitHub.
+- **Last failure:** the run, linked to its page, with its reason and when.
+
+The project's name opens its runs. **Pause** and **Resume** work as in the rail; on a paired device they show disabled.
+
 #### Project actions
 
 Hover or focus a card to show its actions button. Right-clicking the card, or pressing `.` on it, opens the same menu. The menu shows only the actions that apply:
@@ -379,7 +391,7 @@ Press `?` on the page for this list. Shortcuts don't fire while you type in the 
 | `Enter` or `o` | open the selected run |
 | `Esc` | close the run, or clear the search |
 | `⌘K` or `Ctrl K` | open the [command palette](#command-palette) |
-| `g` then `r`, `p`, `a` | go to the runs, the projects rail, Needs attention |
+| `g` then `r`, `p`, `a` | go to the runs, the [Projects page](#the-projects-page), Needs attention |
 | `/` | search |
 | `1` `2` `3` `4` `5` | All, Running, Finished, Needs attention, Reviews |
 | `f` | follow the log on or off |

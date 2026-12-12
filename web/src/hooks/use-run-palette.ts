@@ -1,4 +1,4 @@
-import { navigate, REPORT_PATH, SETTINGS_PATH } from '@/hooks/use-page';
+import { navigate, PROJECTS_PATH, REPORT_PATH, SETTINGS_PATH } from '@/hooks/use-page';
 import { buildItems, type PaletteCommand } from '@/lib/palette-items';
 import type { ActOnRun, ResolveRuns } from '@/lib/run-actions';
 import { nextPreference, type ThemePreference } from '@/lib/theme';
@@ -20,10 +20,6 @@ export interface PaletteControls {
   readonly setTab: (tab: string) => void;
 }
 
-const focusProjects = () => {
-  document.querySelector<HTMLElement>('[aria-label="Projects"] :is(button, a)')?.focus();
-};
-
 // The palette's items and what each does, plus the G R, G P and G A shortcuts.
 export const useRunPalette = (controls: PaletteControls) => {
   const [open, setOpen] = useCommandPalette();
@@ -31,7 +27,7 @@ export const useRunPalette = (controls: PaletteControls) => {
 
   const goTo = (target: GoToTarget) => {
     if (target === 'projects') {
-      focusProjects();
+      navigate(PROJECTS_PATH);
     } else {
       controls.setTab(target === 'runs' ? 'all' : 'attention');
     }
@@ -47,6 +43,8 @@ export const useRunPalette = (controls: PaletteControls) => {
       controls.setPreference(nextPreference(controls.preference));
     } else if (command.kind === 'pair') {
       navigate(SETTINGS_PATH);
+    } else if (command.kind === 'projects') {
+      navigate(PROJECTS_PATH);
     } else if (command.kind === 'report') {
       navigate(REPORT_PATH);
     } else if (cursor !== null && command.action === 'resolve') {
