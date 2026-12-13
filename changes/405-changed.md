@@ -1,0 +1,1 @@
+With no `maxAgents`, `maxLoad` or `checkWorkers` set, sandwright derives them from the sandbox's CPUs and memory: the Lima VM's in VM mode, the host's otherwise. Each run budgets 3 GiB, so a VM with 4 CPUs and 6 GiB runs 2 agents at once. Settings in the machine file still win. `sandwright doctor` warns when `maxAgents` doesn't fit the memory.

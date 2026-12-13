@@ -29,15 +29,20 @@ macOS has no cgroups: `cpuQuota` only lowers the run's priority, and `memoryMax`
 
 `dashboard.theme` sets the [palette](./dashboard.md#appearance) devices start with until they pick their own, such as `"dashboard": { "theme": "dracula" }`. It is one of `sand`, `graphite`, `high-contrast`, `nord`, `catppuccin`, `solarized`, `gruvbox`, `rose-pine`, `tokyo-night` or `dracula`, or any id on the [grove themes page](./themes.md), such as `vesper` or `github`. Left out, it is `sand`. The old names `workshop` and `perimeter` still read as `sand`. Only the machine file may set it.
 
-`maxAgents` caps how many agents run at once across every `sandwright run` on the machine, such as `"maxAgents": 3`. It must be a whole number of 1 or more, and only the machine file may set it. Left out, nothing caps the total. `sandwright doctor` shows the cap when one is set.
+`maxAgents` caps how many agents run at once across every `sandwright run` on the machine, such as `"maxAgents": 3`. It must be a whole number of 1 or more, and only the machine file may set it. Left out, it is derived from the [sandbox's size](#what-each-setting-does). `sandwright doctor` warns when it doesn't fit the memory.
 
 `maxChecks`, `maxLoad` and `checkWorkers` keep parallel runs from overloading the machine: `maxAgents` caps agents, but each run's checks start their own test workers. Only the machine file may set them. See [Take turns for checks](./check-and-merge.md#take-turns-for-checks).
 
 | Setting | Default | Meaning |
 |---|---|---|
+| `maxAgents` | the lesser of the sandbox's CPUs and its memory ÷ 3 GiB | How many agents run at once across the machine. A whole number of 1 or more. |
 | `maxChecks` | `1` | How many runs execute their full checks at once across the machine. A whole number of 1 or more. |
-| `maxLoad` | the number of cores | A run holds its agent and its checks while the 1-minute load average is above this. A number above 0. |
-| `checkWorkers` | cores ÷ `maxChecks` | The workers each check may start. A whole number of 1 or more. |
+| `maxLoad` | the sandbox's CPUs | A run holds its agent and its checks while the 1-minute load average is above this. A number above 0. |
+| `checkWorkers` | the sandbox's CPUs ÷ `maxChecks` | The workers each check may start. A whole number of 1 or more. |
+
+**Sizing.** `maxAgents`, `maxLoad` and `checkWorkers` left out come from the size of the sandbox that runs share: the Lima VM's CPUs and memory when [`sandbox.vm`](./sandbox-vm.md) is on, the host's otherwise. Each run budgets 3 GiB of memory, so `maxAgents` is the lesser of the CPUs and the memory ÷ 3 GiB, and at least 1. A VM with 4 CPUs and 6 GiB gets 2 agents. A value in the machine file wins over what the size gives, so set it only to override.
+
+`memoryMax` isn't enforced on macOS, so a VM that is too small for its agents kills lint and tests for memory. `sandwright doctor` warns when `maxAgents` times 3 GiB is above the sandbox's memory.
 
 `projects` lists the repos [`sandwright watch`](./human-in-the-loop.md#run-several-projects-at-once) covers. Each entry needs `repo`, a path, which may start with `~`. `dailyBudget`, like `"6h"`, caps that project's agent time per day, and `parallel` its runs at once. Left out, they're no daily cap and your run `defaults`. Only the machine file may list projects: a project's own config can't add itself. `sandwright watch add <path>` and `sandwright watch rm <path>` edit the list for you.
 
