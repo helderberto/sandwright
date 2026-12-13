@@ -1,6 +1,46 @@
-import type { RunBudget, RunDiff, RunNote, RunOrigin, RunStatus, RunTriage } from '#/shared';
+import type {
+  AreaWait,
+  LimitWait,
+  PassReason,
+  PreflightWait,
+  PullWait,
+  ReviewFinding,
+  RunBase,
+  RunBatch,
+  RunDiff,
+  RunLineage,
+  RunNote,
+  RunOrigin,
+  RunPhase,
+  RunPhaseEntry,
+  RunResume,
+  RunReview,
+  RunStatus,
+  RunTriage,
+  RunWait,
+  Usage,
+} from '#/shared';
 
-export type { RunDiff, RunNote, RunStatus };
+export type {
+  AreaWait,
+  LimitWait,
+  PassReason,
+  PreflightWait,
+  PullWait,
+  ReviewFinding,
+  RunBase,
+  RunBatch,
+  RunDiff,
+  RunLineage,
+  RunNote,
+  RunPhase,
+  RunPhaseEntry,
+  RunResume,
+  RunReview,
+  RunStatus,
+  RunWait,
+  Usage,
+};
 
 export type DeviceActionName = 'continue' | 'retry' | 'resolve' | 'stop';
 
@@ -30,84 +70,6 @@ export type RunAction =
 export interface RunIssue {
   readonly number: number;
   readonly title: string;
-}
-
-export interface RunBase {
-  readonly branch: string;
-  readonly sha: string;
-}
-
-export interface RunBatch {
-  readonly position: number;
-  readonly size: number;
-  readonly merge: boolean;
-  readonly budgetEndsAt: string | null;
-  readonly budget: RunBudget | null;
-}
-
-export interface RunLineage {
-  readonly kind: 'retry' | 'continue';
-  readonly runId: string;
-}
-
-// A run sandwright resume started after a restart or crash ended its batch's process.
-export interface RunResume {
-  readonly count: number;
-  readonly gapMs: number;
-}
-
-export interface Usage {
-  readonly inputTokens: number;
-  readonly outputTokens: number;
-}
-
-export type RunPhase = 'setup' | 'working' | 'checking' | 'reviewing' | 'waiting';
-
-export interface RunPhaseEntry {
-  readonly phase: RunPhase;
-  readonly since: string;
-}
-
-export interface LimitWait {
-  readonly reason: 'parallel' | 'machine';
-  readonly limit: number;
-}
-
-// The run on issue holder has the area, so this run waits for it to end.
-export interface AreaWait {
-  readonly reason: 'area';
-  readonly area: string;
-  readonly holder: number;
-}
-
-// An open sandwright pull request has the area, so this run waits for it to merge or close.
-export interface PullWait {
-  readonly reason: 'pull';
-  readonly area: string;
-  readonly pull: number;
-}
-
-// The batch's checks on the base branch run first.
-export interface PreflightWait {
-  readonly reason: 'preflight';
-}
-
-export type RunWait = LimitWait | AreaWait | PullWait | PreflightWait;
-
-export type PassReason = 'first' | 'check-failed' | 'review-changes' | 'continue' | 'handoff';
-
-// Agent text: masked by the server, shown as untrusted content.
-export interface ReviewFinding {
-  readonly file: string;
-  readonly line: number | null;
-  readonly problem: string;
-}
-
-export interface RunReview {
-  readonly round: number;
-  readonly at: string;
-  readonly verdict: 'approve' | 'changes';
-  readonly findings: readonly ReviewFinding[];
 }
 
 export interface RunPass {

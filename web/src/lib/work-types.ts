@@ -1,15 +1,6 @@
-export interface WorkCommit {
-  readonly sha: string;
-  readonly subject: string;
-}
+import type { RunWork } from '#/dashboard';
 
-export interface RunWork {
-  readonly baseBranch: string;
-  readonly commits: readonly WorkCommit[];
-  readonly files: number;
-  readonly added: number;
-  readonly removed: number;
-}
+export type { RunWork } from '#/dashboard';
 
 export interface WorkPayload {
   readonly work: RunWork | null;
