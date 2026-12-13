@@ -26,7 +26,7 @@ You control how much work a batch does with `--budget` (time for the whole batch
 
 ## Can I use it with another coding agent, such as Codex?
 
-Yes: Claude Code and Codex, picked with `--agent` ([Choose the agent](./configuration.md#choose-the-agent)). Others go behind an adapter, as [ADR 0007](./adr/0007-vendor-neutral-agents.md) describes. MCP clients can also *read* your runs through [`sandwright mcp`](./mcp.md).
+Yes: Claude Code, Codex and OpenCode, picked with `--agent`. OpenCode runs DeepSeek, Qwen, Kimi and GLM models ([Choose the agent](./configuration.md#choose-the-agent)). Others go behind an adapter, as [ADR 0007](./adr/0007-vendor-neutral-agents.md) describes. MCP clients can also *read* your runs through [`sandwright mcp`](./mcp.md).
 
 ## What happens when my Claude plan hits its usage limit?
 
@@ -54,7 +54,7 @@ Its branch and commits stay. In the dashboard, or with `sandwright runs`, you'll
 
 ## Does my code leave my machine?
 
-The agent sends what it reads to its own API: Anthropic's for Claude Code, OpenAI's for Codex. Issue runs push their branch to your GitHub remote. The dashboard and `sandwright mcp` run on your machine, and the dashboard listens only on `localhost` unless you pass `--lan`.
+The agent sends what it reads to its own API: Anthropic's for Claude Code, OpenAI's for Codex, and the model provider's for OpenCode, such as DeepSeek's. Issue runs push their branch to your GitHub remote. The dashboard and `sandwright mcp` run on your machine, and the dashboard listens only on `localhost` unless you pass `--lan`.
 
 ## Can it work on private repos?
 
