@@ -25,8 +25,12 @@ describe('parseProjectConfig', () => {
       ...EMPTY,
       defaults: { agent: 'codex' },
     });
+    expect(parseProjectConfig({ defaults: { agent: 'opencode', model: 'zai/glm-5.4' } })).toEqual({
+      ...EMPTY,
+      defaults: { agent: 'opencode', model: 'zai/glm-5.4' },
+    });
     expect(() => parseProjectConfig({ defaults: { agent: 'gemini' } })).toThrow(
-      'defaults.agent must be one of claude-code, codex',
+      'defaults.agent must be one of claude-code, codex, opencode',
     );
   });
 

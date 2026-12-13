@@ -6,7 +6,7 @@ export const SANDBOXES = Object.values(SANDBOX);
 // Names of the sandboxes that ran through Sandcastle, which sandwright no longer has.
 export const REMOVED_SANDBOXES = ['seatbelt', 'bwrap', 'sandcastle'] as const;
 
-export const AGENT = { claudeCode: 'claude-code', codex: 'codex' } as const;
+export const AGENT = { claudeCode: 'claude-code', codex: 'codex', opencode: 'opencode' } as const;
 
 export const AGENTS = Object.values(AGENT);
 
