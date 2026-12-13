@@ -20,6 +20,16 @@ describe('batchAlive', () => {
     expect(batchAlive({ batch, info })).toBe(true);
   });
 
+  it('is alive while sandwright watch holds the pid for the projects it covers', () => {
+    const info = {
+      kind: 'found',
+      command: 'node /home/me/sandwright/bin/sandwright.js watch',
+      startedAt: new Date('2026-12-05T09:29:58Z'),
+    } as const;
+
+    expect(batchAlive({ batch, info })).toBe(true);
+  });
+
   it("can't be told apart from a live one when ps can't say", () => {
     expect(batchAlive({ batch, info: { kind: 'unverifiable' } })).toBe(true);
   });

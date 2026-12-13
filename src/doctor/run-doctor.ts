@@ -16,7 +16,6 @@ import { checkProject } from './check-project.ts';
 import { agentOf } from './agent-of.ts';
 import { repoSpecs } from './repo-specs.ts';
 import { reviewerSpecs } from './reviewer-specs.ts';
-import { fallbackSpecs } from './fallback-specs.ts';
 import { sandboxSpecs } from './check-vm.ts';
 import { checkService } from './check-service.ts';
 import { checkStateDirs } from './check-state-dirs.ts';
@@ -88,7 +87,6 @@ const specsFor = async ({
         }),
     },
     ...reviewerSpecs({ agent, defaults, deps, facts }),
-    ...fallbackSpecs({ agent, defaults, deps, facts }),
     {
       id: 'machine-config',
       label: 'Machine config',

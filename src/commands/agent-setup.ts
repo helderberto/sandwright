@@ -14,10 +14,9 @@ import {
 import { readRepoFacts } from '#/init';
 import { pausePath } from '#/pause';
 import { BUILT_IN_STACKS } from '#/stacks';
-import type { AgentName, RunPlan } from '#/shared';
+import type { RunPlan } from '#/shared';
 import { agentNamed, type Agent } from '#/agents';
 import { agentEnv, agentLogin } from './agent-env.ts';
-import { fallbackLogins } from './fallback-logins.ts';
 import { MACHINE_PATHS } from './constants.ts';
 
 // Setup problems doctor checks end with a pointer to it.
@@ -56,28 +55,18 @@ export const prepareAgents = async ({
       : [agentNamed(plan.agent)];
   const project = readEnvFile(join(plan.repo, PROJECT_ENV_FILE));
   const machineEnv = readEnvFile(MACHINE_PATHS.envFile);
-  const login = async (agent: Agent) => {
-    const loginFiles = await presentLoginFiles({
-      home: MACHINE_PATHS.home,
-      files: agent.loginFiles,
-    });
-    return hinted(() =>
-      agentEnv({ agent, loginFiles, project, machine: machineEnv, host: process.env }),
-    );
-  };
-  const secretsOf = await Promise.all(agents.map(login));
-  const fallback = await fallbackLogins({
-    agents: (plan.fallback?.agents ?? []).filter((name) =>
-      agents.every((agent) => agent.name !== name),
-    ),
-    login: (name) => login(agentNamed(name)),
-    warn: console.warn,
-  });
-  const loggedIn = new Set([...agents.map(({ name }) => name), ...fallback.loggedIn]);
-  const secrets = Object.fromEntries([
-    ...secretsOf.flatMap((env) => Object.entries(env)),
-    ...Object.entries(fallback.secrets),
-  ]);
+  const secretsOf = await Promise.all(
+    agents.map(async (agent) => {
+      const loginFiles = await presentLoginFiles({
+        home: MACHINE_PATHS.home,
+        files: agent.loginFiles,
+      });
+      return hinted(() =>
+        agentEnv({ agent, loginFiles, project, machine: machineEnv, host: process.env }),
+      );
+    }),
+  );
+  const secrets = Object.fromEntries(secretsOf.flatMap((env) => Object.entries(env)));
   const skillsSource =
     machine.skillsDir === undefined
       ? null
@@ -107,7 +96,7 @@ export const prepareAgents = async ({
     claudeHome: paths.claudeHome,
     logsDir: paths.logsDir,
   });
-  return { secrets, paths, hasLogin: (agent: AgentName) => loggedIn.has(agent) };
+  return { secrets, paths };
 };
 
 export const enterSandboxEnv = () => {

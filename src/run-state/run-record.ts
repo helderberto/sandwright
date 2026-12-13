@@ -115,7 +115,6 @@ export const queuedRecord = ({
   note: job.note ?? null,
   diff: null,
   revert: null,
-  switches: [],
 });
 
 export const startedRecord = ({ record, now }: { record: RunRecord; now: string }): RunRecord =>

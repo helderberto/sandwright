@@ -27,7 +27,6 @@ import { parseMainCheck } from './parse-main-check.ts';
 import { parseNote } from './parse-note.ts';
 import { parseFailFirst, parseResume, parseUsage } from './parse-counts.ts';
 import { parseRevert } from './parse-revert.ts';
-import { parseSwitches } from './parse-switches.ts';
 import { parseReviews } from './parse-reviews.ts';
 import { isPhase, parseTimeline } from './parse-timeline.ts';
 import { parseWait } from './parse-wait.ts';
@@ -196,7 +195,6 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     note: parseNote(value.note),
     diff: parseDiff(value.diff),
     revert: parseRevert(value.revert),
-    switches: parseSwitches(value.switches),
   };
 };
 

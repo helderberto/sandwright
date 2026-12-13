@@ -17,13 +17,11 @@ const ENDED: Readonly<Record<EarlierEnd, string>> = {
   done: 'The last run finished, and its pull request is open. This run works on it again.',
   blocked:
     "The last run's agent said it was blocked. A person continued it: check that what it needed is there now.",
-  'handed-over': "The last agent couldn't go on, so sandwright handed this run to you.",
 };
 
 // What sandwright knows of the run or attempt before this one.
-export const earlierLines = ({ ended, failedCheck, error, from }: Earlier) => [
+export const earlierLines = ({ ended, failedCheck, error }: Earlier) => [
   ended === null ? 'An earlier agent left this note on the branch.' : ENDED[ended],
-  ...(from === undefined ? [] : [`${from.agent} stopped: ${from.reason}.`]),
   ...(failedCheck === null
     ? []
     : [

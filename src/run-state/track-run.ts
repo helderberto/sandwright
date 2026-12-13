@@ -1,6 +1,5 @@
 import {
   redactHandoff,
-  type Handover,
   RUN_PHASE,
   RUN_STATUS,
   type Outcome,
@@ -23,11 +22,9 @@ import { finishedRecord, startedRecord } from './run-record.ts';
 export type SaveRecord = (record: RunRecord) => Promise<void>;
 
 // Saves the run as paused at the agent's plan limit, and as running again once it resumes.
-// switched saves the run as handed to the next agent in its fallback chain.
 export interface TrackPause {
   readonly paused: (resumesAt: string | null) => Promise<void>;
   readonly resumed: () => Promise<void>;
-  readonly switched: (handover: Handover) => Promise<void>;
 }
 
 export type ReadDiff = (record: RunRecord) => Promise<RunDiff | null>;
@@ -155,19 +152,6 @@ export const trackRun = async (
     },
     resumed: async () => {
       update((record) => ({ ...record, status: RUN_STATUS.running, resumesAt: null }));
-      await saveCurrent();
-    },
-    switched: async ({ model, ...handover }) => {
-      const at = now();
-      endOpenPasses({ passes: [...passes.values()], now: at }).forEach((pass) =>
-        passes.set(pass.number, pass),
-      );
-      update((record) => ({
-        ...record,
-        agent: handover.to,
-        model,
-        switches: [...record.switches, { ...handover, at, afterPass: passes.size }],
-      }));
       await saveCurrent();
     },
   };

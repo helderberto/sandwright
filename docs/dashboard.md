@@ -375,6 +375,19 @@ Turn alerts on from the switch at the top of that list, from the prompt above th
 - You get a notification when a run needs attention, with the error's start, and when a run finishes, with the commit count. When several runs of a batch land together, you get one summary instead. Settings turns the first kind and the other two on or off separately.
 - With `--lan`, the page is plain HTTP, and most browsers allow notifications only on HTTPS or `localhost`, so they may stay off on your phone.
 - Clicking a notification brings the tab forward and opens that run.
+- When several runs need you at once, you get one notification, such as "3 runs need you", instead of one each. It opens triage mode.
+- Where the browser shows action buttons, a run that needs you carries its recommended step, **Continue** or **Retry**, and **Open**. The step goes through the service worker to the open dashboard, which takes it as a tap on the run's card: with your device's session, through the write guard, with the same toast. A page that can't write, as with `--lan`, opens the run instead. The grouped notification carries **Triage**.
+- Elsewhere, the notification is plain, and a click opens the run, or triage mode for the grouped one.
+
+| Browser | Action buttons |
+| --- | --- |
+| Chrome and Edge, desktop | yes, up to 2 |
+| Chrome and Edge, Android | yes, up to 2 |
+| Safari, macOS | no: plain notification |
+| Safari, iOS and iPadOS | no: plain notification |
+| Firefox | no: plain notification |
+
+The dashboard asks the browser: action buttons show where `Notification.maxActions` is above 0, and a service worker runs. The buttons need the dashboard open, in a tab or the installed app. Notifications while it's closed come with Web Push, in their own issue.
 - A short chime plays for runs that need attention, at most once every five seconds. The switch under it in the notification list turns sound off.
 - The tab's title counts runs that need attention, as in `(2) sandwright`, and the icon gets a dot.
 
@@ -487,6 +500,15 @@ Dashboard (this machine): http://localhost:4477/
 On your phone (same Wi-Fi): http://my-mac.local:4477/
 On your phone (same Wi-Fi): http://192.168.1.20:4477/
 ```
+
+With the [login service](./commands-and-runs.md#resume-at-login), install it with `--lan` instead of starting a second dashboard:
+
+```bash
+sandwright service install --lan   # the service starts sandwright dashboard --lan
+sandwright service status          # installed, and whether LAN is on
+```
+
+Then restart the service, as `service install` says, and pair the phone as below. The service writes the addresses to `~/.local/state/sandwright/logs/service.log`. To turn LAN off again, run `sandwright service install` without `--lan`, then restart the service.
 
 These links carry no key. A phone gets in by pairing once:
 
@@ -617,7 +639,7 @@ The dashboard installs as its own app, with its own window and icon, apart from 
 
 The **Install app** entry shows only when the browser offers an install. It's gone once the app is installed.
 
-The installed app opens at once: a service worker keeps the app shell, its scripts, styles, fonts and icons, in a cache. It caches every script on install, the screens that load on demand included, so Settings or a run opens offline too. Run data never comes from that cache. The page itself, the API and the live connection always go to the network, so what you see is always current. When the dashboard isn't running, the app says "Can't reach sandwright on this machine", with the command to start it.
+The installed app opens at once: a service worker keeps the app shell, its scripts, styles, fonts and icons, in a cache. It caches every script on install, the screens that load on demand included, so Settings or a run opens offline too. Run data never comes from that cache. The page itself, the API and the live connection always go to the network, so what you see is always current. When the dashboard isn't running, the app says "Can't reach sandwright on this machine", in the dashboard's own look. It shows the command to start it, with `--port` or `--lan` when you opened the app on another port or address, the commands that keep the login service running or restart it, `sandwright status` and `sandwright doctor`, and where the service log is. Each command has a copy button. The page checks the server every few seconds and reloads once it answers.
 
 After `pnpm dashboard:build`, the next load gets the new build and drops the old shell. A stale shell never shows new data in an old UI.
 

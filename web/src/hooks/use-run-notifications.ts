@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { playChime } from '@/lib/chime';
 import { coalesce, diffRuns, kindsOf, type RunEvent, type RunNotification } from '@/lib/notify';
+import { groupAttention } from '@/lib/notify-group';
 import { showNotification } from '@/lib/show-notification';
 import type { RunRecord } from '@/lib/types';
 
@@ -14,7 +15,7 @@ const CHIME_GAP_MS = 5000;
 export const useRunNotifications = (options: {
   readonly runs: readonly RunRecord[] | null;
   readonly settings: NotificationSettings;
-  readonly onOpen: (id: string) => void;
+  readonly onOpen: (url: string) => void;
 }): void => {
   const { runs, settings, onOpen } = options;
   const previousRef = useRef<readonly RunRecord[] | null>(null);
@@ -42,7 +43,9 @@ export const useRunNotifications = (options: {
 
   const flush = useEffectEvent(() => {
     timerRef.current = 0;
-    const notifications = coalesce({ events: pendingRef.current, runs: previousRef.current ?? [] });
+    const notifications = groupAttention(
+      coalesce({ events: pendingRef.current, runs: previousRef.current ?? [] }),
+    );
     pendingRef.current = [];
     const wanted = { attention: settings.attentionOn, batches: settings.batchesOn };
     notifications

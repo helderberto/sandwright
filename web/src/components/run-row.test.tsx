@@ -39,19 +39,6 @@ describe('RunRow', () => {
     expect(screen.getAllByText('codex · gpt-5.1-codex-max').length).toBeGreaterThan(0);
   });
 
-  it('names the agent a fallback chain handed the run to', () => {
-    const handover = {
-      from: 'claude-code',
-      to: 'codex',
-      reason: 'its plan limit resets at 2026-01-10T15:00:00.000Z',
-      at: '2026-01-10T10:06:05.000Z',
-      afterPass: 1,
-    };
-    renderRow(makeRun({ agent: 'codex', model: 'gpt-5.5', switches: [handover] }));
-
-    expect(screen.getAllByText('codex · gpt-5.5').length).toBeGreaterThan(0);
-  });
-
   it('names Claude Code for a run recorded before agents were chosen', () => {
     renderRow(makeRun({ agent: null, model: 'claude-opus-5-5' }));
 

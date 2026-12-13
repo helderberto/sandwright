@@ -61,7 +61,6 @@ const record = {
   note: null,
   diff: null,
   revert: null,
-  switches: [],
 } as const satisfies RunRecord;
 
 describe('createSaveRecord', () => {

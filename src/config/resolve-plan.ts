@@ -8,7 +8,6 @@ import { resolveCheckLimits, workerEnv } from './resolve-check-limits.ts';
 import { splitHostPorts } from './split-host-ports.ts';
 import { resolveVm } from './resolve-vm.ts';
 import { resolveSettings } from './resolve-settings.ts';
-import { resolveFallback } from './resolve-fallback.ts';
 import type { SettingsLayer } from './settings-types.ts';
 import type { LoadedConfig } from './types.ts';
 
@@ -22,8 +21,7 @@ export const resolvePlan = ({
   cores = availableParallelism(),
 }: { cli: CliArgs; cores?: number } & LoadedConfig): RunPlan => {
   const chosen = { ...machine.defaults, ...project.defaults, ...cli.overrides };
-  const agent = chosen.agent ?? chosen.agents?.[0] ?? BUILT_IN_DEFAULTS.agent;
-  const fallback = resolveFallback({ agent, chosen });
+  const agent = chosen.agent ?? BUILT_IN_DEFAULTS.agent;
   const reviewAgent = chosen.reviewAgent ?? agent;
   const { open, dropped } = splitHostPorts({
     project: project.hostPorts,
@@ -59,7 +57,6 @@ export const resolvePlan = ({
     settings: resolveSettings([machine.settings, project.settings]),
     ...(open.length === 0 ? {} : { hostPorts: open }),
     ...(dropped.length === 0 ? {} : { droppedHostPorts: dropped }),
-    ...(fallback === undefined ? {} : { fallback }),
     ...(vm.on ? { vm: true } : {}),
     ...(vm.dropped ? { droppedVm: true } : {}),
     failFirst:

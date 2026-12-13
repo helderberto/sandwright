@@ -14,15 +14,17 @@ export const servicePath = ({ platform, home }: { platform: NodeJS.Platform; hom
 
 const shellQuote = (text: string) => `'${text.replaceAll("'", "'\\''")}'`;
 
+const dashboard = (lan: boolean) => (lan ? 'dashboard --lan' : 'dashboard');
+
 const xml = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 // launchd runs one program: a shell runs resume, starts the watch, then becomes the dashboard.
 // A subshell starts the watch, so launchd reaps it, not the dashboard. It shares the job, so launchd stops it with the dashboard.
-export const launchdPlist = ({ node, bin, path, logPath, watch }: ServiceLaunch) => {
+export const launchdPlist = ({ node, bin, path, logPath, watch, lan }: ServiceLaunch) => {
   const sandwright = `${shellQuote(node)} ${shellQuote(bin)}`;
   const watching = watch ? `(${sandwright} watch &); ` : '';
-  const script = `${sandwright} resume --yes; ${watching}exec ${sandwright} dashboard`;
+  const script = `${sandwright} resume --yes; ${watching}exec ${sandwright} ${dashboard(lan)}`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -53,11 +55,11 @@ export const launchdPlist = ({ node, bin, path, logPath, watch }: ServiceLaunch)
 
 // The leading - on ExecStartPre: a resume that fails still lets the dashboard start.
 // With projects, a shell starts the watch in a subshell, so init reaps it, then becomes the dashboard: the unit stops both.
-export const systemdUnit = ({ node, bin, path, watch }: ServiceLaunch) => {
+export const systemdUnit = ({ node, bin, path, watch, lan }: ServiceLaunch) => {
   const sandwright = `"${node}" "${bin}"`;
   const start = watch
-    ? `/bin/sh -c ${shellQuote(`(${sandwright} watch &); exec ${sandwright} dashboard`)}`
-    : `${sandwright} dashboard`;
+    ? `/bin/sh -c ${shellQuote(`(${sandwright} watch &); exec ${sandwright} ${dashboard(lan)}`)}`
+    : `${sandwright} ${dashboard(lan)}`;
   return `[Unit]
 Description=sandwright: resume batches a restart cut short, then serve the dashboard
 

@@ -114,7 +114,6 @@ export const EARLIER_END = {
   failed: 'failed',
   done: 'done',
   blocked: 'blocked',
-  handedOver: 'handed-over',
 } as const;
 
 export const REVIEW_VERDICT = { approve: 'approve', changes: 'changes' } as const;
