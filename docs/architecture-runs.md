@@ -134,7 +134,7 @@ Full details: [Preflight](./commands-and-runs.md#preflight).
 
 For each run, `sandwrightSandbox.create` in `src/runners/sandwright/sandwright-sandbox.ts` does this, in order:
 
-1. Makes the worktree and branch on the host, and copies in `copyToWorktree`.
+1. Makes the worktree and branch on the host, and copies in `copyToWorktree`. The batch's setup adds `.sandwright/worktrees/` to the repo's `.git/info/exclude` first, so git never lists it.
 2. Opens a box with a private home, tmp and bin. On macOS with VM mode, it starts the Lima VM first if it is stopped.
 3. Stages your rules and skills into that home.
 4. Runs the project's `setup` commands. They get any public host through the proxy and none of the run's secrets.
