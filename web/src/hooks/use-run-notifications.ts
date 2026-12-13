@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 
-import { playChime } from '@/lib/chime';
 import { coalesce, diffRuns, kindsOf, type RunEvent, type RunNotification } from '@/lib/notify';
 import { groupAttention } from '@/lib/notify-group';
 import { showNotification } from '@/lib/show-notification';
@@ -37,7 +36,9 @@ export const useRunNotifications = (options: {
     const batch = notifications.some((notification) => notification.runId === null);
     if (attention || batch) {
       chimedAtRef.current = now;
-      playChime(context, attention ? 'attention' : 'batch');
+      void import('@/lib/chime').then(({ playChime }) => {
+        playChime(context, attention ? 'attention' : 'batch');
+      });
     }
   });
 

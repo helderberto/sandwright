@@ -1,40 +1,42 @@
-import { lazy } from 'react';
+import { lazy, type ComponentType } from 'react';
 
 import { loadRunsPage } from '@/load-runs-page';
 
+const lazyNamed = <Props, Name extends string>(
+  load: () => Promise<Readonly<Record<Name, ComponentType<Props>>>>,
+  name: Name,
+) => lazy(async () => load().then((module) => ({ default: module[name] })));
+
 // Each page loads in its own chunk: a phone never loads the desktop page, nor Settings until opened.
-export const LazyHeader = lazy(async () =>
-  import('@/components/header').then(({ Header }) => ({ default: Header })),
+export const LazyHeader = lazyNamed(async () => import('@/components/header'), 'Header');
+
+export const LazyPhoneHeader = lazyNamed(
+  async () => import('@/components/phone-header'),
+  'PhoneHeader',
 );
 
-export const LazyPhoneHeader = lazy(async () =>
-  import('@/components/phone-header').then(({ PhoneHeader }) => ({ default: PhoneHeader })),
+export const LazyRunsPage = lazyNamed(loadRunsPage, 'RunsPage');
+
+export const LazyPhonePage = lazyNamed(async () => import('@/phone-page'), 'PhonePage');
+
+export const LazySettingsView = lazyNamed(
+  async () => import('@/components/settings-view'),
+  'SettingsView',
 );
 
-export const LazyRunsPage = lazy(async () =>
-  loadRunsPage().then(({ RunsPage }) => ({ default: RunsPage })),
+export const LazyReportPage = lazyNamed(
+  async () => import('@/components/report-page'),
+  'ReportPage',
 );
 
-export const LazyPhonePage = lazy(async () =>
-  import('@/phone-page').then(({ PhonePage }) => ({ default: PhonePage })),
+export const LazyPairDevice = lazyNamed(
+  async () => import('@/components/pair-device'),
+  'PairDevice',
 );
 
-export const LazySettingsView = lazy(async () =>
-  import('@/components/settings-view').then(({ SettingsView }) => ({ default: SettingsView })),
-);
+export const LazyRunPage = lazyNamed(async () => import('@/components/run-page'), 'RunPage');
 
-export const LazyReportPage = lazy(async () =>
-  import('@/components/report-page').then(({ ReportPage }) => ({ default: ReportPage })),
-);
-
-export const LazyPairDevice = lazy(async () =>
-  import('@/components/pair-device').then(({ PairDevice }) => ({ default: PairDevice })),
-);
-
-export const LazyRunPage = lazy(async () =>
-  import('@/components/run-page').then(({ RunPage }) => ({ default: RunPage })),
-);
-
-export const LazyProjectsPage = lazy(async () =>
-  import('@/components/projects-page').then(({ ProjectsPage }) => ({ default: ProjectsPage })),
+export const LazyProjectsScreen = lazyNamed(
+  async () => import('@/projects-screen'),
+  'ProjectsScreen',
 );
