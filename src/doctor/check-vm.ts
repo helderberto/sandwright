@@ -14,7 +14,7 @@ export const checkVmSandbox = async ({ exec }: { exec: DoctorExec }): Promise<Ch
   if (!probe.ok) {
     return fail({ id: ID, label: LABEL, detail: probe.detail, fix: probe.fix });
   }
-  const detail = `sandwright sandbox on ${probe.facts.bwrap ?? 'bubblewrap'}, in the Lima VM "${VM_NAME}"`;
+  const detail = `sandwright sandbox on ${probe.facts.bwrap ?? 'bubblewrap'}, in the running Lima VM "${VM_NAME}"`;
   return probe.facts.scope
     ? ok({ id: ID, label: LABEL, detail })
     : warn({
