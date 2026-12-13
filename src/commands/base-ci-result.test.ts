@@ -30,7 +30,7 @@ describe('baseCiResult', () => {
     expect(ci).toHaveBeenCalledTimes(3);
   });
 
-  it('stops waiting when the run stops, and reports no result', async () => {
+  it('stops waiting when the run stops, and reports it aborted', async () => {
     const controller = new AbortController();
     const ci = vi.fn(async () => {
       controller.abort(new Error('Stopped'));
@@ -39,7 +39,7 @@ describe('baseCiResult', () => {
 
     await expect(
       baseCiResult({ ci, sha: 'abc', signal: controller.signal, pollMs: 60_000 }),
-    ).resolves.toEqual({ state: 'none' });
+    ).resolves.toEqual({ state: 'aborted' });
     expect(ci).toHaveBeenCalledOnce();
   });
 });
