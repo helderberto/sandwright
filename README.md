@@ -162,6 +162,10 @@ It gets better with your rules in `~/AGENTS.md` and your [skills](./docs/configu
 
 Fixes and ideas are welcome: [CONTRIBUTING.md](./CONTRIBUTING.md) gets you from a clone to a pull request. Coding agents start with [AGENTS.md](./AGENTS.md).
 
+## Commercial support
+
+sandwright is MIT licensed and free for any use, including at work. For help adopting it at your company, custom features or support, reach out to [Helder Berto](https://github.com/helderberto).
+
 ## License
 
 [MIT License](./LICENSE) © [Helder Berto](https://github.com/helderberto)

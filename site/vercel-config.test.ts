@@ -17,6 +17,7 @@ const config = JSON.parse(readFileSync(join(import.meta.dirname, '../vercel.json
   readonly headers: readonly Rule[];
   readonly outputDirectory: string;
   readonly ignoreCommand?: string;
+  readonly git?: { readonly deploymentEnabled?: Readonly<Record<string, boolean>> };
 };
 const csp =
   config.headers.flatMap(({ headers }) => headers).find((h) => h.key === 'Content-Security-Policy')
@@ -37,7 +38,17 @@ describe('vercel.json', () => {
     expect(config.outputDirectory).toBe('site/dist');
   });
 
-  it('builds only when what the site is made from changed', () => {
-    expect(config.ignoreCommand).toBe('git diff --quiet HEAD^ HEAD -- site docs vercel.json');
+  it('diffs from the last successful deploy, falling back to the previous commit', () => {
+    expect(config.ignoreCommand).toBe(
+      'git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- site docs vercel.json',
+    );
+  });
+
+  it('never deploys agent and work branches', () => {
+    expect(config.git?.deploymentEnabled).toEqual({
+      'sandwright/**': false,
+      'build/**': false,
+      'worktree-*': false,
+    });
   });
 });

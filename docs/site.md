@@ -50,7 +50,16 @@ The site deploys to Vercel as static files. `vercel.json` at the repo root holds
 3. Set Node.js Version to 24.x in Settings, General. Vercel doesn't read `.tool-versions`; the root `engines` range only asks for 24.14 or newer.
 4. Deploy. No env var is needed: the build takes the site URL from Vercel.
 
-The production site is https://sandwright-factory.vercel.app, from the Vercel project that imports this repo. Every push to `main` redeploys it, and each pull request gets a preview.
+The production site is https://sandwright-factory.vercel.app, from the Vercel project that imports this repo. Every push to `main` redeploys it, and each pull request from a human branch gets a preview. See [Which builds run](#which-builds-run).
+
+### Which builds run
+
+Vercel rate-limits deployments, so these `vercel.json` rules keep builds to the ones that matter:
+
+- `git.deploymentEnabled` turns off `sandwright/**`, `build/**` and `worktree-*`. Agent and work branches get no deployment. `main` and human branches deploy.
+- `ignoreCommand` skips the build unless `site`, `docs` or `vercel.json` changed. It diffs against `VERCEL_GIT_PREVIOUS_SHA`, the last successful deploy of that branch, and falls back to `HEAD^` on a branch's first deploy. If the clone lacks that commit, `git` fails and the build runs.
+
+CI still builds the site and runs Lighthouse on every pull request, with or without a preview.
 
 ### The site URL
 
