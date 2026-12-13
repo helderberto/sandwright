@@ -22,6 +22,29 @@ export const findComment = async ({
   return ids.split('\n').find((id) => id.trim() !== '') ?? null;
 };
 
+// A comment sandwright wrote starts with its marker. One that only quotes it is someone else's.
+export const readOwnComment = async ({
+  gh,
+  at,
+}: {
+  gh: Exec;
+  at: { issue: number; marker: string };
+}) => {
+  const lines = await gh([
+    'api',
+    comments(at.issue),
+    '--paginate',
+    '--jq',
+    `.[] | select(.body | startswith(${JSON.stringify(at.marker)})) | {id, body} | tojson`,
+  ]);
+  const first = lines.split('\n').find((line) => line.trim() !== '');
+  if (first === undefined) {
+    return null;
+  }
+  const { id, body } = JSON.parse(first) as { id: number; body: string };
+  return { id: String(id), body };
+};
+
 // -f sends the body as a raw string: a body starting with @ is never read as a file.
 export const postComment = async ({ gh, at }: { gh: Exec; at: { issue: number; body: string } }) =>
   (await gh(['api', comments(at.issue), '-f', `body=${at.body}`, '--jq', '.id'])).trim();
