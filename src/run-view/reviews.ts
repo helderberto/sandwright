@@ -1,4 +1,5 @@
-import type { ReviewFinding, RunRecord, RunStatus } from './types.ts';
+import { LIVE_STATUSES } from '#/shared';
+import type { ReviewFinding, RunRecord } from './types.ts';
 
 export type ReviewState = 'reviewing' | 'approved' | 'changes' | 'notPassed';
 
@@ -32,9 +33,8 @@ export interface FileFindings {
   readonly findings: readonly ReviewFinding[];
 }
 
-const LIVE: readonly RunStatus[] = ['queued', 'running', 'paused'];
-
-const isReviewing = (run: RunRecord) => LIVE.includes(run.status) && run.phase === 'reviewing';
+const isReviewing = (run: RunRecord) =>
+  LIVE_STATUSES.includes(run.status) && run.phase === 'reviewing';
 
 export const reviewState = (run: RunRecord): ReviewState | null => {
   if (isReviewing(run)) {

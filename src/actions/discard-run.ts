@@ -1,8 +1,7 @@
 import { defaultBranch } from '#/clean';
 import type { Exec } from '#/exec';
-import { isSandwrightBranch, prefixOf } from '#/shared';
+import { isSandwrightBranch, LIVE_STATUSES, prefixOf } from '#/shared';
 import { branchState } from './branch-state.ts';
-import { LIVE_STATUSES } from './constants.ts';
 import { loadRun } from './load-run.ts';
 import type { ActionDeps, ActionResult, Discarded } from './types.ts';
 

@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { RunRecord } from '#/shared';
+import { LIVE_STATUSES, type RunRecord } from '#/shared';
 import { RECORD_EXTENSION } from './constants.ts';
 import { parseRunRecord } from './parse-run-record.ts';
-import { ACTIVE, finishedRecord } from './run-record.ts';
+import { finishedRecord } from './run-record.ts';
 
 const readSync = (path: string): RunRecord | null => {
   try {
@@ -44,7 +44,7 @@ export const stopRecordsSync = ({
   ids.forEach((id) => {
     const path = join(dir, `${id}${RECORD_EXTENSION}`);
     const record = readSync(path);
-    if (record === null || !ACTIVE.includes(record.status)) {
+    if (record === null || !LIVE_STATUSES.includes(record.status)) {
       return;
     }
     const stopped = {

@@ -1,6 +1,6 @@
-import { isSandwrightBranch, prefixOf, RUN_STATUS } from '#/shared';
+import { isSandwrightBranch, LIVE_STATUSES, prefixOf, RUN_STATUS } from '#/shared';
 import { branchState } from './branch-state.ts';
-import { DEFAULT_EXTRA_ITERATIONS, LIVE_STATUSES, NOTE_CAP } from './constants.ts';
+import { DEFAULT_EXTRA_ITERATIONS, NOTE_CAP } from './constants.ts';
 import { loadRun } from './load-run.ts';
 import { runArgv } from './run-argv.ts';
 import { startRun } from './start-run.ts';
