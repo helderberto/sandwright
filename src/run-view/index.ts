@@ -46,7 +46,6 @@ export {
   runTitle,
   summarize,
   tabCounts,
-  totalCommits,
 } from './runs.ts';
 export { type CauseGroup, groupCommands, sameCauseGroups } from './same-cause.ts';
 export { splitAttention } from './split-attention.ts';

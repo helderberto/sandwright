@@ -28,6 +28,3 @@ export const fetchFollowUps = async ({
   ) as readonly RawIssue[];
   return listed.flatMap((issue) => parseFollowUp(issue) ?? []);
 };
-
-export const fetchFollowUp = async ({ gh, issue }: { gh: Exec; issue: string }) =>
-  parseFollowUp(JSON.parse(await gh(['issue', 'view', issue, '--json', ISSUE_FIELDS])) as RawIssue);

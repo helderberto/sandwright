@@ -1,4 +1,5 @@
 import {
+  BWRAP_PROBE_ARGS,
   describeBwrapFailure,
   describeSeatbeltFailure,
   installCommand,
@@ -11,9 +12,6 @@ import type { CheckResult, DoctorDeps } from './types.ts';
 
 const ID = 'sandbox';
 const LABEL = 'Sandbox';
-
-// The same smallest sandbox a run starts first: it fails where unprivileged user namespaces are off.
-const PROBE_ARGS = ['--unshare-all', '--die-with-parent', '--ro-bind', '/', '/', 'true'];
 
 type OwnDeps = Pick<DoctorDeps, 'exec'>;
 
@@ -57,7 +55,7 @@ const checkBwrap = async ({ exec }: OwnDeps): Promise<CheckResult> => {
       fix: await distroInstall(exec),
     });
   }
-  const probe = await exec({ bin: 'bwrap', args: PROBE_ARGS });
+  const probe = await exec({ bin: 'bwrap', args: [...BWRAP_PROBE_ARGS] });
   if (!probe.ok) {
     return fail({
       id: ID,

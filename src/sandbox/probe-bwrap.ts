@@ -1,5 +1,15 @@
 import { USERNS_BLOCK } from './constants.ts';
 
+// The smallest sandbox a run starts: it fails where unprivileged user namespaces are off.
+export const BWRAP_PROBE_ARGS = [
+  '--unshare-all',
+  '--die-with-parent',
+  '--ro-bind',
+  '/',
+  '/',
+  'true',
+] as const;
+
 const INSTALL_BY_FAMILY: readonly { readonly ids: readonly string[]; readonly command: string }[] =
   [
     { ids: ['debian', 'ubuntu'], command: 'sudo apt install bubblewrap' },

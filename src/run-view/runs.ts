@@ -87,9 +87,6 @@ export const attentionBreakdown = (runs: readonly RunRecord[]): string =>
     .map(({ status, count }) => `${count} ${status}`)
     .join(' · ');
 
-export const totalCommits = (runs: readonly RunRecord[]): number =>
-  runs.reduce((sum, run) => sum + (run.commits ?? 0), 0);
-
 export const RUN_TABS: readonly RunTab[] = ['all', 'running', 'finished', 'attention', 'reviews'];
 
 export const isRunTab = (value: string): value is RunTab => RUN_TABS.some((tab) => tab === value);

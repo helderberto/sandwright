@@ -1,8 +1,6 @@
 import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
-import { installCommand, probeBwrap } from './probe-bwrap.ts';
-
-const PROBE_ARGS = ['--unshare-all', '--die-with-parent', '--ro-bind', '/', '/', 'true'];
+import { BWRAP_PROBE_ARGS, installCommand, probeBwrap } from './probe-bwrap.ts';
 
 interface Started {
   readonly ok: boolean;
@@ -12,7 +10,7 @@ interface Started {
 
 const startSandbox = () =>
   new Promise<Started>((resolve) => {
-    execFile('bwrap', PROBE_ARGS, (error, _stdout, stderr) => {
+    execFile('bwrap', [...BWRAP_PROBE_ARGS], (error, _stdout, stderr) => {
       resolve({
         ok: error === null,
         error: stderr.trim() === '' ? (error?.message ?? '') : stderr.trim(),
