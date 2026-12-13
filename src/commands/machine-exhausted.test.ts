@@ -19,7 +19,13 @@ const stopped = (id: string, overrides: Parameters<typeof runRecord>[0] = {}) =>
 
 const mark = async (records: readonly RunRecord[]) => {
   const save = vi.fn<SaveRecord>(async () => {});
-  await markMachineExhausted({ records: async () => records, save, repo: REPO, issue: 7 });
+  await markMachineExhausted({
+    records: async () => records,
+    save,
+    repo: REPO,
+    issue: 7,
+    reason: MACHINE_EXHAUSTED,
+  });
   return save;
 };
 

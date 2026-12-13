@@ -12,6 +12,9 @@ export type StopFacts = Pick<RunRecord, 'status' | 'error'> &
 // probably wrong, such as a project command that exits 137, so the run is for a person.
 export const MACHINE_EXHAUSTED = 'Keeps failing on the machine though doctor passes: ';
 
+// Starts the error of a run the watch gave up retrying while the project is paused for the machine.
+export const MACHINE_PAUSED = 'Stopped on the machine too often, and the project is paused: ';
+
 const SHORT: readonly string[] = [RUN_STATUS.failed, RUN_STATUS.incomplete, RUN_STATUS.blocked];
 
 // What sandwright writes when the machine fails a run: ssh (255) or a kill (137) ending the setup
@@ -33,7 +36,7 @@ const MAY_BE_MACHINE: readonly string[] = [RUN_STATUS.failed, RUN_STATUS.incompl
 
 const isMachine = (facts: StopFacts) =>
   MAY_BE_MACHINE.includes(facts.status) &&
-  !(facts.error ?? '').startsWith(MACHINE_EXHAUSTED) &&
+  ![MACHINE_EXHAUSTED, MACHINE_PAUSED].some((reason) => facts.error?.startsWith(reason)) &&
   MACHINE.test(facts.error ?? '');
 
 // The kind of a run's stop, or null for a run that did not stop short. The one place that tells

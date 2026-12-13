@@ -1,10 +1,12 @@
 import { setTimeout } from 'node:timers/promises';
 import { fetchQueue, type Issue } from '#/issues';
-import { MACHINE_DOWN_MS, MACHINE_RETRIES } from './constants.ts';
+import { MACHINE_RETRIES } from './constants.ts';
 import { busyIssues } from './busy-issues.ts';
 import { dayKey, msUntilNextDay, usedOn } from './daily-budget.ts';
 import { pickPulls } from './pick-pulls.ts';
+import { liftedPause } from './lifted-pause.ts';
 import { pickReady } from './pick-ready.ts';
+import { trackMachine } from './track-machine.ts';
 import type { PickedIssue, Running, Sleep, Task, WatchOptions, WatchState } from './types.ts';
 
 const toError = (error: unknown) => (error instanceof Error ? error : new Error(String(error)));
@@ -74,27 +76,6 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     return event;
   };
 
-  // Says so once the machine has failed its checks for MACHINE_DOWN_MS. Returns when it began failing.
-  const trackMachine = async ({
-    since,
-    checked,
-    ok,
-  }: {
-    since: number | null;
-    checked: boolean;
-    ok: boolean;
-  }) => {
-    if (!checked) {
-      return since;
-    }
-    const downSince = ok ? null : (since ?? Date.now());
-    if (downSince === null || Date.now() - downSince < MACHINE_DOWN_MS) {
-      return downSince;
-    }
-    await options.onMachineStall?.({ issue: null });
-    return null;
-  };
-
   const launchAll = async (state: WatchState<R>): Promise<WatchState<R>> => {
     const elsewhere = (await options.onCheck?.()) ?? [];
     const current = await refresh({
@@ -134,6 +115,7 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
       since: current.machineDownSince,
       checked: waiting,
       ok: machineOk,
+      onStall: options.onMachineStall,
     });
     const issues = picked
       .filter((pick) => machineOk || pick.afterMachineStop !== true)
@@ -151,8 +133,10 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     const spent =
       dailyBudgetMs !== null && usedOn({ usage: state.usage, day: dayKey(now) }) >= dailyBudgetMs;
     // Paused, the running ones go on: only new starts wait.
-    const paused = spent || ((await options.paused?.()) ?? false);
-    const launched = paused ? state : await launchAll(state);
+    const held = (await options.paused?.()) ?? false;
+    const paused = spent || held;
+    const resumed = liftedPause({ state, held });
+    const launched = paused ? resumed : await launchAll(resumed);
     const ms = spent ? msUntilNextDay(now) : pollMs;
     options.onNextCheck?.(new Date(now.getTime() + ms).toISOString());
     const event = await nextEvent({ ms, running: launched.running });
@@ -202,5 +186,6 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     stale: [],
     pullAttempts: [],
     machineDownSince: null,
+    held: false,
   });
 };
