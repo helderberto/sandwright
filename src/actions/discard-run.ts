@@ -21,7 +21,7 @@ const plural = (count: number) => (count === 1 ? '1 commit' : `${count} commits`
 // Deletes the run's local branch, unmerged work and all, and its record. Only with confirm.
 export const discardRun = async (
   { runId, confirm = false }: { runId: string; confirm?: boolean },
-  deps: Pick<ActionDeps, 'readRecord' | 'removeRecord' | 'git'>,
+  deps: Pick<ActionDeps, 'readRecord' | 'removeRecord' | 'endComment' | 'git'>,
 ): Promise<ActionResult<Discarded>> => {
   const loaded = await loadRun({ runId, readRecord: deps.readRecord });
   if (!loaded.ok) {
@@ -52,6 +52,7 @@ export const discardRun = async (
       };
     }
     await deps.removeRecord(runId);
+    await deps.endComment({ record, discarded: true });
     return {
       ok: true,
       applied: true,
@@ -99,6 +100,7 @@ export const discardRun = async (
   }
   await git(['branch', '-D', record.branch]);
   await deps.removeRecord(runId);
+  await deps.endComment({ record, discarded: true });
   return {
     ok: true,
     applied: true,

@@ -1,3 +1,4 @@
+import type { ActionDeps } from './types.ts';
 import { runRecord } from '#/test-support';
 import { resolveRun, unresolveRun } from './resolve-run.ts';
 
@@ -7,6 +8,7 @@ const id = runRecord().id;
 const deps = (record = runRecord({ status: 'failed' })) => ({
   readRecord: vi.fn(async () => record),
   writeRecord: vi.fn(async () => {}),
+  endComment: vi.fn<ActionDeps['endComment']>(async () => {}),
   now: () => now,
 });
 
@@ -25,6 +27,17 @@ describe('resolveRun', () => {
     expect(result).toEqual({
       ok: true,
       message: `Resolved ${id}: it no longer needs attention, and keeps its branch sandwright/fix-login-20261205-0930.`,
+    });
+  });
+
+  it("edits the run's comment to say it was resolved", async () => {
+    const record = runRecord({ status: 'interrupted' });
+    const fakes = deps(record);
+
+    await resolveRun({ runId: id, reason: null }, fakes);
+
+    expect(fakes.endComment).toHaveBeenCalledWith({
+      record: { ...record, resolvedAt: now.toISOString(), resolvedReason: null },
     });
   });
 
@@ -61,6 +74,7 @@ describe('resolveRun', () => {
       reason: `${id} is ${status}: only a failed, incomplete, blocked, stopped or interrupted run can be resolved.`,
     });
     expect(fakes.writeRecord).not.toHaveBeenCalled();
+    expect(fakes.endComment).not.toHaveBeenCalled();
   });
 
   it('refuses a run already resolved', async () => {

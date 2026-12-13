@@ -15,6 +15,7 @@ const fakeDeps = (record: RunRecord, git: Readonly<Record<string, string>> = {})
   readRecords: vi.fn(async () => [record]),
   removeRecord: vi.fn(async () => {}),
   writeRecord: vi.fn(async () => {}),
+  endComment: vi.fn(async () => {}),
   requestStop: vi.fn(async () => {}),
   inspectProcess: unexpected,
   git: () => fakeExec(git),
