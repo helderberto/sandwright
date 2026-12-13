@@ -18,7 +18,12 @@ describe('checkGates', () => {
 
   it('lets one run check at a time, up to the cores of load, by default', () => {
     expect(
-      checkGates({ machine: { defaults: {} }, size: { cpus: 8, memoryMb: 16_384 }, read: () => 0 }),
+      checkGates({
+        machine: { defaults: {} },
+        size: { cpus: 8, memoryMb: 16_384 },
+        hostCpus: 8,
+        read: () => 0,
+      }),
     ).toMatchObject({
       checkSlots: { max: 1 },
       load: { maxLoad: 8 },
