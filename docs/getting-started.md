@@ -2,7 +2,7 @@
 
 Install sandwright, give the agents a login, and run your first task. Then turn it into a factory that picks up issues on its own.
 
-You need Node 24.14 or later, a coding agent ([Claude Code](https://docs.claude.com/en/docs/claude-code) or [Codex](https://developers.openai.com/codex)), and macOS 14+ or Linux with Bubblewrap. The sandbox is built in.
+You need Node 24.14 or later, a coding agent ([Claude Code](https://docs.claude.com/en/docs/claude-code), [Codex](https://developers.openai.com/codex) or [OpenCode](https://opencode.ai/docs/)), and macOS 14+ or Linux with Bubblewrap. The sandbox is built in.
 
 ## 1. Install
 

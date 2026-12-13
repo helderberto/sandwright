@@ -1,8 +1,7 @@
 import { defaultBranch } from '#/clean';
 import type { Exec } from '#/exec';
-import { isSandwrightBranch, prefixOf } from '#/shared';
+import { isSandwrightBranch, LIVE_STATUSES, prefixOf, toError } from '#/shared';
 import { branchState } from './branch-state.ts';
-import { LIVE_STATUSES } from './constants.ts';
 import { loadRun } from './load-run.ts';
 import type { ActionDeps, ActionResult, Discarded } from './types.ts';
 
@@ -76,9 +75,7 @@ export const discardRun = async (
       reason: `${worktree.path} has uncommitted changes. Look at them, then run sandwright clean --force to remove the worktree, and discard again.`,
     };
   }
-  const ahead = await commitsAhead({ git, branch: record.branch }).catch((error: unknown) =>
-    error instanceof Error ? error : new Error(String(error)),
-  );
+  const ahead = await commitsAhead({ git, branch: record.branch }).catch(toError);
   if (ahead instanceof Error) {
     return {
       ok: false,

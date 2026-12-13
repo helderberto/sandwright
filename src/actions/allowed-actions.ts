@@ -1,6 +1,6 @@
 import { isReviewNotPassed, withLiveness } from '#/run-state';
-import { RUN_STATUS, type RunRecord } from '#/shared';
-import { ACTION, LIVE_STATUSES } from './constants.ts';
+import { LIVE_STATUSES, RUN_STATUS, type RunRecord } from '#/shared';
+import { ACTION } from './constants.ts';
 import { resolveRefusal } from './resolve-run.ts';
 import type { ActionName } from './types.ts';
 

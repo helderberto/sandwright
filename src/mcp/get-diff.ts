@@ -1,6 +1,6 @@
 import { defaultBranch } from '#/clean';
 import type { Exec } from '#/exec';
-import { createRedact } from '#/shared';
+import { createRedact, toError } from '#/shared';
 import { DIFF_BYTES, DIFF_FLAGS, HEADS, UNTRUSTED_NOTICE } from './constants.ts';
 import { findRun } from './find-run.ts';
 import { errorResult, textResult, untrusted } from './tool-result.ts';
@@ -70,9 +70,7 @@ export const getDiff: ToolHandler<GetDiffInput> = async ({ input, deps }) => {
     );
   }
   const redact = createRedact(deps.readSecrets([repo]));
-  const read = await readDiff({ git, ref, redact }).catch((error: unknown) =>
-    error instanceof Error ? error : new Error(String(error)),
-  );
+  const read = await readDiff({ git, ref, redact }).catch(toError);
   if (read instanceof Error) {
     return errorResult(`git couldn't read the diff: ${redact(read.message)}`);
   }

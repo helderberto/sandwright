@@ -1,41 +1,12 @@
+import type { AccessEvent as AccessRefusal } from '#/access-log';
+import type { BatchQueue } from '#/batch-queue';
+import type { MachineProject } from '#/dashboard';
 import type { IssueQueue, MachineWatch, PlanUsage, RunDefaults } from './types';
 
-// Mirrors MachineProject in src/dashboard/machine-state.ts: a project sandwright watch covers.
-export type WatchState = 'watching' | 'paused' | 'budget spent' | 'not watching';
-
-export interface MachineProject {
-  readonly id: string;
-  readonly repo: string;
-  readonly state: WatchState;
-  readonly dailyBudgetMs: number | null;
-  readonly parallel: number | null;
-  // The factory-health issue that paused the project, when one did.
-  readonly healthIssue?: number;
-}
-
-// Mirrors QueuedBatch and BatchQueue in src/batch-queue/types.ts: batches sandwright queue holds.
-export interface QueuedBatch {
-  readonly id: string;
-  readonly repo: string;
-  readonly argv: readonly string[];
-  readonly addedAt: string;
-}
-
-export interface BatchQueue {
-  readonly repo: string;
-  readonly runner: number | null;
-  readonly batches: readonly QueuedBatch[];
-}
-
-// Mirrors AccessEvent in src/access-log/types.ts: a refused remote request.
-export interface AccessRefusal {
-  readonly at: string;
-  readonly kind: 'refused' | 'paired' | 'revoked';
-  readonly reason?: string;
-  readonly login?: string;
-  readonly peer?: string;
-  readonly device?: string;
-}
+export type { AccessRefusal };
+export type { BatchQueue } from '#/batch-queue';
+export type { MachineProject } from '#/dashboard';
+export type WatchState = MachineProject['state'];
 
 // Mirrors /api/machine: the agent cap, the machine's run defaults, the live watches, plan usage and queues.
 export interface MachinePayload {

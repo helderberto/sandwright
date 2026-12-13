@@ -28,6 +28,13 @@ describe('agentSettings', () => {
     expect(settings.config).toMatchObject({ autoCompactEnabled: false });
   });
 
+  it('gives OpenCode no Claude settings, skills or hooks', () => {
+    expect(agentSettings({ ...job, agent: 'opencode', checks: ['npm test'] })).toEqual({
+      extraArgs: [],
+      config: {},
+    });
+  });
+
   it('gives another agent no Claude settings, skills or hooks', () => {
     expect(agentSettings({ ...job, agent: 'codex', checks: ['npm test'] })).toEqual({
       extraArgs: [],

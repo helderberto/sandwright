@@ -24,7 +24,11 @@ Stuck, or wondering about cost, servers or Windows? Start with the [FAQ](./faq.m
 ## How it's built
 
 - [Dashboard themes](./themes.md): every palette ported from grove, its source, and each colour adjusted for contrast.
-- [Architecture](./architecture.md): how a batch runs, how the modules fit together, how the dashboard sees runs, how you stop, retry, continue or discard one, and what reaches the sandbox.
+- [Architecture](./architecture.md): the hub. The big picture, the module map, and what sandwright keeps on disk, with how you stop, retry, continue or discard a run.
+- [How a run works](./architecture-runs.md): the lifecycle of a batch and a run, from plan to merge.
+- [How sandwright keeps it safe](./architecture-safety.md): the sandbox, what reaches it, and what leaves it.
+- [Where people come in](./architecture-people.md): how stops, needs-you, the dashboard, MCP and notifications reach you.
+- [Extending sandwright](./architecture-extending.md): adding an agent, a sandbox or a stack.
 - [VM mode on macOS](./sandbox-vm.md): run the Linux sandbox in a Lima VM, so tests that start servers work on a Mac.
 - [Run file](./run-file.md): the format other tools read to list a run and resume its session by hand.
 - [Commands](./commands.md): every package script and git hook in this repo.

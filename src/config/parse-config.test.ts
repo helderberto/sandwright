@@ -137,7 +137,7 @@ describe('parseMachineConfig', () => {
 
   it('rejects a reviewAgent it does not support', () => {
     expect(() => parseMachineConfig({ defaults: { reviewAgent: 'gemini' } })).toThrow(
-      'config.json: defaults.reviewAgent must be one of claude-code, codex',
+      'config.json: defaults.reviewAgent must be one of claude-code, codex, opencode',
     );
   });
 

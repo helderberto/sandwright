@@ -65,6 +65,8 @@ describe('resolvePlan, the agent', () => {
       resolvePlan({ cli: { ...cli, overrides }, machine: { defaults: {} }, project });
 
     expect(plan({ agent: 'codex' }).review).toBe(false);
+    expect(plan({ agent: 'opencode' }).review).toBe(false);
+    expect(plan({ agent: 'opencode', review: true }).review).toBe(true);
     expect(plan({ agent: 'codex', review: true }).review).toBe(true);
     expect(plan({}).review).toBe(true);
   });
@@ -77,5 +79,53 @@ describe('resolvePlan, the agent', () => {
         project,
       }),
     ).toMatchObject({ agent: 'codex', model: 'o9' });
+  });
+
+  it('runs OpenCode on a DeepSeek model unless another is chosen', () => {
+    const plan = (overrides: object) =>
+      resolvePlan({ cli: { ...cli, overrides }, machine: { defaults: {} }, project });
+
+    expect(plan({ agent: 'opencode' })).toMatchObject({
+      agent: 'opencode',
+      model: 'deepseek/deepseek-v4-pro',
+    });
+    expect(plan({ agent: 'opencode', model: 'moonshotai/kimi-k3' }).model).toBe(
+      'moonshotai/kimi-k3',
+    );
+  });
+
+  it('refuses a model OpenCode has no provider for, before the run starts, listing the providers', () => {
+    expect(() =>
+      resolvePlan({
+        cli: { ...cli, overrides: { agent: 'opencode', model: 'openai/gpt-5' } },
+        machine: { defaults: {} },
+        project,
+      }),
+    ).toThrow(/openai\/gpt-5.*deepseek, alibaba/);
+  });
+
+  it('refuses a model of another agent that OpenCode inherits from the config', () => {
+    expect(() =>
+      resolvePlan({
+        cli,
+        machine: { defaults: { agent: 'opencode', model: 'claude-opus-5-5' } },
+        project,
+      }),
+    ).toThrow(/must be provider\/model/);
+  });
+
+  it('refuses a reviewer model OpenCode has no provider for, only when the review runs', () => {
+    const overrides = { reviewAgent: 'opencode', reviewModel: 'gpt-5' } as const;
+
+    expect(() =>
+      resolvePlan({ cli: { ...cli, overrides }, machine: { defaults: {} }, project }),
+    ).toThrow(/--review-model|reviewModel/);
+    expect(
+      resolvePlan({
+        cli: { ...cli, overrides: { ...overrides, review: false } },
+        machine: { defaults: {} },
+        project,
+      }).review,
+    ).toBe(false);
   });
 });

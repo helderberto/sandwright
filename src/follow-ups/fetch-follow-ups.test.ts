@@ -1,6 +1,6 @@
 import type { Exec } from '#/exec';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
-import { fetchFollowUp, fetchFollowUps } from './fetch-follow-ups.ts';
+import { fetchFollowUps } from './fetch-follow-ups.ts';
 
 const follow = {
   number: 12,
@@ -20,13 +20,5 @@ describe('fetchFollowUps', () => {
     expect(found.map(({ number }) => number)).toEqual([12]);
     const args = gh.mock.calls[0]?.[0] ?? [];
     expect(args[args.indexOf('--label') + 1]).toBe('person');
-  });
-});
-
-describe('fetchFollowUp', () => {
-  it('reads one issue, or null when it is no follow-up', async () => {
-    const gh = vi.fn<Exec>(async () => JSON.stringify(other));
-
-    expect(await fetchFollowUp({ gh, issue: 'u' })).toBeNull();
   });
 });

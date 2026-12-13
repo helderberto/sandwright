@@ -1,4 +1,9 @@
-export { describeBwrapFailure, installCommand, probeBwrap } from './probe-bwrap.ts';
+export {
+  BWRAP_PROBE_ARGS,
+  describeBwrapFailure,
+  installCommand,
+  probeBwrap,
+} from './probe-bwrap.ts';
 export type { BwrapFailure, BwrapProbe } from './probe-bwrap.ts';
 export { SCOPE_PROBE_ARGS } from './linux-scope.ts';
 export { openBox } from './open-box.ts';

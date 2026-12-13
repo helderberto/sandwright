@@ -14,5 +14,6 @@ export const agentOf = async ({
 }) => {
   const project = repo === null ? null : await deps.loadProjectConfig(repo).catch(() => null);
   const defaults = { ...machine.config?.defaults, ...project?.defaults };
-  return { agent: agentNamed(defaults.agent ?? AGENT.claudeCode), defaults };
+  const agent = agentNamed(defaults.agent ?? AGENT.claudeCode);
+  return { agent, model: defaults.model ?? agent.defaultModel, defaults };
 };

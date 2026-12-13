@@ -1,5 +1,6 @@
 import { basename } from 'node:path';
 import type { Exec } from '#/exec';
+import { createIssue } from '#/issues';
 import { ensureLabel, type LabelNames } from '#/labels';
 import type { Sighting } from './types.ts';
 
@@ -20,15 +21,11 @@ export const openFlakyIssue = async ({
   labels: LabelNames;
 }): Promise<number> => {
   const label = await ensureLabel({ gh, names: labels, role: 'flaky' });
-  const output = await gh([
-    'issue',
-    'create',
-    '--title',
-    `Flaky test: ${file}`,
-    '--label',
+  return createIssue({
+    gh,
+    title: `Flaky test: ${file}`,
     label,
-    '--body',
-    [
+    body: [
       `\`${file}\` failed a check in ${sightings.length} sandwright runs of ${basename(repo)} on code the run didn't touch.`,
       'Each time it passed when rerun alone, or failed the same way on the base commit, so the run went on.',
       '',
@@ -37,12 +34,7 @@ export const openFlakyIssue = async ({
       '',
       'Later sightings are added here as comments.',
     ].join('\n'),
-  ]);
-  const number = /\/issues\/(\d+)/.exec(output)?.[1];
-  if (number === undefined) {
-    throw new Error(`gh issue create gave no issue number: ${output.trim()}`);
-  }
-  return Number(number);
+  });
 };
 
 export const commentFlakySighting = ({

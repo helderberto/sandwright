@@ -3,16 +3,10 @@ import type { BatchQueue } from '#/batch-queue';
 import type { BatchFile } from '#/batches';
 import { projectId, type ProjectStatus } from '#/projects';
 import { parseRunArgs } from '#/plan';
+import type { MachineWatch } from '#/run-view';
 import type { RunDefaults } from '#/shared';
 import type { IssueQueue } from '#/queue';
 import type { PlanUsage } from '#/usage';
-
-export interface MachineWatch {
-  readonly batchId: string;
-  readonly nextCheckAt: string | null;
-  readonly repo: string;
-  readonly dailyBudgetMs: number | null;
-}
 
 // What the dashboard shows about the whole machine: the control rail and the About settings.
 export interface MachineState {

@@ -1,5 +1,5 @@
 import type { StalePull } from '#/catch-up';
-import type { Job } from '#/shared';
+import { errorMessage, type Job } from '#/shared';
 
 export interface BatchCli {
   readonly issues: readonly number[] | null;
@@ -17,8 +17,6 @@ export interface BatchDeps {
   readonly checkReplies: () => Promise<readonly number[]>;
   readonly warn: (message: string) => void;
 }
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 // An issue batch first catches up the open pull requests the default branch left behind.
 // It also continues blocked runs a person answered. A watch does both on each poll instead.
@@ -41,7 +39,7 @@ export const planBatch = async ({
   const continued = await deps.checkReplies();
   const jobs = planned.filter((job) => !continued.includes(job.issue?.number ?? -1));
   const found = await deps.findStale().catch((error: unknown) => {
-    deps.warn(`Couldn't check open pull requests: ${message(error)}`);
+    deps.warn(`Couldn't check open pull requests: ${errorMessage(error)}`);
     return [];
   });
   const stale = found.filter(({ pull }) => !jobs.some((job) => job.pull?.number === pull));

@@ -41,6 +41,9 @@ const textBlocks = (event: Fields): readonly string[] => {
         : [],
     );
   }
+  if (event.type === 'text' && isObject(event.part)) {
+    return typeof event.part.text === 'string' ? [event.part.text] : [];
+  }
   if (event.type === 'item.completed' && isObject(event.item)) {
     return event.item.type === 'agent_message' && typeof event.item.text === 'string'
       ? [event.item.text]
@@ -60,7 +63,7 @@ const usageOf = (event: Fields) =>
     : undefined;
 
 // What one iteration's stream says: the agent's text, its session, token usage and last context.
-// Understands Claude Code's stream-json and Codex's --json; a line it can't read counts as text.
+// Understands Claude Code's stream-json, Codex's --json and OpenCode's --format json; a line it can't read counts as text.
 export const streamFacts = (lines: readonly string[]): IterationFacts => {
   const parsed = lines.map((line) => ({ line, event: parse(line) }));
   const text = parsed

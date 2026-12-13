@@ -1,12 +1,13 @@
 import {
+  type Outcome,
   redactHandoff,
   RUN_PHASE,
   RUN_STATUS,
-  type Outcome,
   type RunContext,
   type RunDiff,
   type RunPass,
   type RunRecord,
+  toError,
   type TrackActivity,
   type TrackCheck,
   type TrackPass,
@@ -41,8 +42,6 @@ export interface TrackedRun {
   readonly outcome: Outcome | Error;
   readonly record: RunRecord;
 }
-
-const toError = (error: unknown) => (error instanceof Error ? error : new Error(String(error)));
 
 const isoNow = () => new Date().toISOString();
 

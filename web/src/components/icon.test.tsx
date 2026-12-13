@@ -1,6 +1,9 @@
 import { render, screen } from '@/test-support/render';
 
-import { Icon, ICON_NAMES, strokeFor } from './icon';
+import { Icon, strokeFor, type IconName } from './icon';
+import { ICON_SHAPES } from './icon-shapes';
+
+const ICON_NAMES = Object.keys(ICON_SHAPES) as readonly IconName[];
 
 describe('Icon', () => {
   it('hides itself from assistive tech without a label', () => {

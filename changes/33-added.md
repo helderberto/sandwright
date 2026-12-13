@@ -1,0 +1,1 @@
+Run DeepSeek, Qwen, Kimi and GLM models through OpenCode: `--agent opencode --model deepseek/deepseek-v4-pro`. A run reaches its model provider's API host and no other, takes only that provider's key from your env file, and an unsupported provider is refused before the run starts. `sandwright doctor` checks that `opencode` is installed and the provider key is set.

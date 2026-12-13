@@ -1,5 +1,5 @@
 import type { Exec } from '#/exec';
-import { isSandwrightBranch } from '#/shared';
+import { errorMessage, isSandwrightBranch } from '#/shared';
 import { LIST_LIMIT, PULL_FIELDS } from './constants.ts';
 import type { OpenPull } from './types.ts';
 
@@ -63,10 +63,7 @@ export const fetchPull = async ({ gh, number }: { gh: Exec; number: number }) =>
   const raw: RawPull = await gh(['pr', 'view', String(number), '--json', PULL_FIELDS]).then(
     JSON.parse,
     (error: unknown) => {
-      throw new Error(
-        `Can't adopt PR #${number}: ${error instanceof Error ? error.message : String(error)}`,
-        { cause: error },
-      );
+      throw new Error(`Can't adopt PR #${number}: ${errorMessage(error)}`, { cause: error });
     },
   );
   const reason = refusal(raw);

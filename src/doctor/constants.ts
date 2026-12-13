@@ -8,21 +8,6 @@ export const COLORS = { ok: 'green', warn: 'yellow', fail: 'red' } as const;
 export const CHECK_TIMEOUT_MS = 15_000;
 export const EXEC_TIMEOUT_MS = 10_000;
 
-export const MIN_MACOS = 14;
-export const SANDBOX_EXEC = '/usr/bin/sandbox-exec';
-
-// The smallest sandbox bwrap can start: it fails where unprivileged user namespaces are off.
-export const BWRAP_SMOKE_ARGS = [
-  '--ro-bind',
-  '/',
-  '/',
-  '--dev',
-  '/dev',
-  '--proc',
-  '/proc',
-  'true',
-] as const;
-
 // Group and others: an env file with any of these bits set is readable beyond its owner.
 export const SHARED_MODE_BITS = 0o077;
 
@@ -30,9 +15,7 @@ export const SHARED_MODE_BITS = 0o077;
 export const LOGIN_STALE_DAYS = 30;
 
 export const LINKS = {
-  claude: 'https://docs.claude.com/en/docs/claude-code',
   gh: 'https://cli.github.com',
-  bwrap: 'https://github.com/containers/bubblewrap',
 } as const;
 
 export const DOCTOR_HINT = 'Run `sandwright doctor` to check your setup.';

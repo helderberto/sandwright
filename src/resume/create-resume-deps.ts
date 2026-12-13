@@ -1,25 +1,11 @@
 import { join } from 'node:path';
-import { continueRun, resumeEnv, retryRun, type ActionDeps } from '#/actions';
+import { continueRun, resumeEnv, retryRun, type ActionDeps, type StartDeps } from '#/actions';
 import { readBatch, updateBatchSync, type BatchFile } from '#/batches';
 import type { RunResume } from '#/shared';
 import type { ResumeDeps } from './types.ts';
 
-export type ResumeActions = Pick<
-  ActionDeps,
-  | 'readRecord'
-  | 'readRecords'
-  | 'writeRecord'
-  | 'inspectProcess'
-  | 'git'
-  | 'logsDir'
-  | 'spawnRun'
-  | 'fileExists'
-  | 'now'
-  | 'lockStart'
-  | 'unlockStart'
-  | 'recordStartPid'
-  | 'awaitStart'
->;
+export type ResumeActions = StartDeps &
+  Pick<ActionDeps, 'readRecord' | 'readRecords' | 'writeRecord' | 'inspectProcess' | 'git'>;
 
 // The new run learns it was resumed, so its record and batch carry the count and the gap.
 const told = ({ actions, resume }: { actions: ResumeActions; resume: RunResume }) => ({

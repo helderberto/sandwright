@@ -14,13 +14,6 @@ export const ACTION = {
   close: 'close',
 } as const;
 
-// Statuses whose sandwright run process still has the job: it may yet start, or is working.
-export const LIVE_STATUSES: readonly string[] = [
-  RUN_STATUS.queued,
-  RUN_STATUS.running,
-  RUN_STATUS.paused,
-];
-
 // Statuses of a run that ended short, for a person to look at until it's resolved.
 export const ATTENTION_STATUSES: readonly string[] = [
   RUN_STATUS.failed,

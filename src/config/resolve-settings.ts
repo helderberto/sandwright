@@ -4,7 +4,7 @@ import { SETTINGS } from './settings-schema.ts';
 import type { SettingsLayer } from './settings-types.ts';
 
 // The value of each key: the last layer that sets it, else the default.
-export const flattenSettings = (layers: readonly (SettingsLayer | undefined)[]): SettingsLayer =>
+const flattenSettings = (layers: readonly (SettingsLayer | undefined)[]): SettingsLayer =>
   Object.assign({}, ...SETTINGS.map(({ key, default: value }) => ({ [key]: value })), ...layers);
 
 // Every value was checked by its schema entry's parse, or is the entry's default, so the cast holds.

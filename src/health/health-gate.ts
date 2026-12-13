@@ -3,6 +3,7 @@ import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
 import { isProjectPaused, pauseProject, resumeProject } from '#/projects';
 import { readRunRecords } from '#/run-state';
+import { errorMessage } from '#/shared';
 import { RECHECK_MS } from './constants.ts';
 import { readHealth, writeHealth } from './health-file.ts';
 import { closeHealthIssue, isIssueClosed, raiseHealthIssue } from './health-issue.ts';
@@ -25,8 +26,6 @@ interface HealthGate {
   // Whether CI on the base branch is green. A pause on a red base lifts once it is.
   readonly baseCleared?: () => Promise<boolean>;
 }
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 // The watch's paused check, and the way to pause it for a machine that keeps failing.
 // A project pauses itself when its last runs fail the same way, or when machine stops won't clear.
@@ -136,7 +135,7 @@ export const healthGate = (gate: HealthGate) => {
 
   const guarded = <T>({ run, fallback }: { run: () => Promise<T>; fallback: () => Promise<T> }) =>
     run().catch((error: unknown) => {
-      gate.warn(`Couldn't check ${repo}'s health: ${message(error)}`);
+      gate.warn(`Couldn't check ${repo}'s health: ${errorMessage(error)}`);
       return fallback();
     });
 

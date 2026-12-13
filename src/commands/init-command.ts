@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadMachineConfig, PROJECT_DIR } from '#/config';
+import { PROJECT_DIR } from '#/config';
 import { formatReport } from '#/doctor';
 import {
   initProject,
@@ -16,7 +16,7 @@ import { MACHINE_PATHS } from './constants.ts';
 import { machineDoctor } from './doctor-command.ts';
 import { guidedInit } from './guided-init.ts';
 import { offerRepoLabels } from './labels-command.ts';
-import { listedProjects } from './machine-projects.ts';
+import { isWatched } from './machine-projects.ts';
 import { readMachineRaw, writeMachineRaw } from './machine-raw.ts';
 import { serviceCommand } from './service-command.ts';
 import { useColor } from './use-color.ts';
@@ -37,10 +37,7 @@ export const initRepo = async ({ repo, args }: { repo: string; args: InitArgs })
       readMachine: readMachineRaw,
       writeMachine: writeMachineRaw,
       offerLabels: (ask) => offerRepoLabels(repo, ask),
-      isWatched: async () =>
-        listedProjects(await loadMachineConfig(MACHINE_PATHS.configFile)).some(
-          (project) => project.repo === repo,
-        ),
+      isWatched: () => isWatched(repo),
       watch: async () => {
         await addWatch(repo);
       },

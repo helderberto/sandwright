@@ -1,3 +1,5 @@
+import { errorMessage } from '#/shared';
+
 const SECOND_MS = 1000;
 
 // Settles with the task's value, or with the fallback when it throws or outlasts the timeout.
@@ -17,8 +19,6 @@ export const withTimeout = <T>({
     );
     Promise.resolve()
       .then(task)
-      .then(resolve, (error: unknown) =>
-        resolve(fallback(error instanceof Error ? error.message : String(error))),
-      )
+      .then(resolve, (error: unknown) => resolve(fallback(errorMessage(error))))
       .finally(() => clearTimeout(timer));
   });

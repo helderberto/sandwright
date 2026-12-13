@@ -1,3 +1,4 @@
+import { errorMessage } from '#/shared';
 import { loadRun } from './load-run.ts';
 import type { ActionDeps, ActionResult } from './types.ts';
 
@@ -16,7 +17,7 @@ export const failRun = async (
   } catch (error) {
     return {
       ok: false,
-      reason: `Not opened: ${error instanceof Error ? error.message : String(error)}`,
+      reason: `Not opened: ${errorMessage(error)}`,
     };
   }
 };
