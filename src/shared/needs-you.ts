@@ -13,7 +13,11 @@ export type NeedsYouFacts = StopFacts & Pick<RunRecord, 'resolvedAt' | 'prUrl'>;
 export interface RunLinks {
   readonly issueClosed?: boolean;
   readonly pull?: PullState;
+  // Its pull request is a draft with passing checks and no conflicts.
+  readonly greenDraft?: boolean;
 }
+
+export const GREEN_DRAFT_REASON = 'Green draft: review it';
 
 // Statuses of a run that ended short, for a person to look at until it's resolved.
 export const ENDED_SHORT: readonly RunStatus[] = [
@@ -68,6 +72,10 @@ export const needsYou = ({
   if (!endedShort || run.resolvedAt !== null || stopKind(run) === 'machine' || isSpent(links)) {
     return null;
   }
+  // Only a person lifts a policy stop: it keeps its own reason.
+  if (links.greenDraft === true && stopKind(run) !== 'policy') {
+    return { reason: GREEN_DRAFT_REASON, action: 'Review' };
+  }
   return recommendation(run);
 };
 
@@ -80,6 +88,7 @@ export const linksOf = ({
   states: LinkStates;
 }): RunLinks => ({
   issueClosed: run.issueUrl !== null && states.closedIssues.includes(run.issueUrl),
+  greenDraft: run.prUrl !== null && (states.greenDrafts ?? []).includes(run.prUrl),
   ...(run.prUrl === null || states.pulls[run.prUrl] === undefined
     ? {}
     : { pull: states.pulls[run.prUrl] }),

@@ -125,6 +125,40 @@ describe('RunQuickActions', () => {
     });
   });
 
+  describe('A green draft', () => {
+    const green = makeRun({
+      id: 'a',
+      name: 'task-a',
+      status: 'incomplete',
+      prUrl: 'https://github.com/me/app/pull/9',
+      allowedActions: ['ready', 'close', 'continue', 'resolve'],
+      triage: {
+        attention: true,
+        needsYou: { action: 'Review', reason: 'Green draft: review it' },
+        earlier: [],
+        supersededBy: null,
+      },
+    });
+
+    it('marks it ready with its button', async () => {
+      const acts = quick();
+      const { user } = render(<RunQuickActions run={green} quick={acts} />);
+
+      await user.click(screen.getByRole('button', { name: 'Ready' }));
+
+      expect(acts.act).toHaveBeenCalledWith({ action: 'ready', id: 'a' });
+    });
+
+    it('closes it from the menu', async () => {
+      const acts = quick();
+      const { user } = render(<RunQuickActions run={green} quick={acts} />);
+
+      await user.click(within(await openMenu(user)).getByRole('menuitem', { name: 'Close' }));
+
+      expect(acts.act).toHaveBeenCalledWith({ action: 'close', id: 'a' });
+    });
+  });
+
   describe('Edge Cases', () => {
     it('shows nothing when the run allows none of the actions', () => {
       render(<RunQuickActions run={failed('boom', ['stop'])} quick={quick()} />);

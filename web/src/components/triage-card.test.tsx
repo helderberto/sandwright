@@ -72,4 +72,47 @@ describe('TriageCard', () => {
 
     expect(onOpen).toHaveBeenCalledWith('k');
   });
+
+  describe('a green draft', () => {
+    const green = makeRun({
+      id: 'g',
+      status: 'incomplete',
+      prUrl: 'https://github.com/o/r/pull/9',
+      allowedActions: ['ready', 'close', 'continue', 'resolve'],
+      triage: {
+        attention: true,
+        needsYou: { action: 'Review', reason: 'Green draft: review it' },
+        earlier: [],
+        supersededBy: null,
+      },
+    });
+
+    it('marks it ready with its main button, or closes it', async () => {
+      const onStep = vi.fn();
+      const { user } = render(
+        <TriageCard
+          run={green}
+          position="1 of 1"
+          onSkip={vi.fn()}
+          canAct
+          onStep={onStep}
+          onOpen={vi.fn()}
+        />,
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Ready' }));
+      await user.click(screen.getByRole('button', { name: 'Close' }));
+
+      expect(onStep).toHaveBeenNthCalledWith(
+        1,
+        { action: 'ready', id: 'g' },
+        expect.stringContaining('Marking ready'),
+      );
+      expect(onStep).toHaveBeenNthCalledWith(
+        2,
+        { action: 'close', id: 'g' },
+        expect.stringContaining('Closing'),
+      );
+    });
+  });
 });

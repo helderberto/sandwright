@@ -12,9 +12,9 @@ import type { RunRecord } from '@/lib/types';
 import { ProjectConfirm, type ConfirmRequest } from './project-confirm';
 import { TriageRun } from './triage-run';
 
-const ACTIONS: readonly QuickAction[] = ['continue', 'retry', 'resolve', 'discard'];
+const ACTIONS = ['ready', 'close', 'continue', 'retry', 'resolve', 'discard'] as const;
 
-const KEYS: Readonly<Record<QuickAction, string>> = {
+const KEYS: Readonly<Partial<Record<QuickAction, string>>> = {
   continue: 'c',
   retry: 'r',
   resolve: 'e',

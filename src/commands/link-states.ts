@@ -5,12 +5,19 @@ import type { LinkStates, RunRecord } from '#/shared';
 // GitHub is asked at most this often; the page asks each time it loads.
 const TTL_MS = 120_000;
 
-const NONE: LinkStates = { pulls: {}, closedIssues: [] };
+const NONE = { pulls: {}, greenDrafts: [], closedIssues: [] } as const;
 
-const readRepo = async (gh: Exec): Promise<LinkStates> => ({
-  pulls: await fetchPullStates(gh).catch(() => NONE.pulls),
-  closedIssues: await fetchClosedIssues(gh).catch(() => NONE.closedIssues),
-});
+const readRepo = async (gh: Exec): Promise<Required<LinkStates>> => {
+  const { states, greenDrafts } = await fetchPullStates(gh).catch(() => ({
+    states: NONE.pulls,
+    greenDrafts: NONE.greenDrafts,
+  }));
+  return {
+    pulls: states,
+    greenDrafts,
+    closedIssues: await fetchClosedIssues(gh).catch(() => NONE.closedIssues),
+  };
+};
 
 // Every project's pull request states and closed issues, kept for two minutes. What gh can't read
 // for a project is left out, so a failing gh changes nothing.
@@ -32,6 +39,7 @@ export const linkStatesOf = ({
     const perRepo = await Promise.all((await repos()).map((repo) => readRepo(gh(repo))));
     const states: LinkStates = {
       pulls: Object.assign({}, ...perRepo.map(({ pulls }) => pulls)) as LinkStates['pulls'],
+      greenDrafts: perRepo.flatMap(({ greenDrafts }) => greenDrafts),
       closedIssues: perRepo.flatMap(({ closedIssues }) => closedIssues),
     };
     cache.set('last', { at: now(), states });
@@ -51,6 +59,7 @@ export const dashboardReaders = (projects: Parameters<typeof linkStatesOf>[0]) =
   const read = linkStatesOf(projects);
   return {
     readPulls: async () => (await read()).pulls,
+    readGreenDrafts: async () => (await read()).greenDrafts ?? [],
     readClosedIssues: async () => (await read()).closedIssues,
   };
 };
