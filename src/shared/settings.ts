@@ -36,6 +36,8 @@ export interface Settings {
   readonly labels: { readonly extra: readonly ExtraLabel[] };
   // What an agent in sandwright's own sandbox reaches, besides its own API.
   readonly network: { readonly allow: readonly string[]; readonly mode: NetworkMode };
+  // Names of checks, such as a deploy, that the base CI result leaves out. A trailing * matches a prefix.
+  readonly preflight: { readonly ignoreChecks: readonly string[] };
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -44,4 +46,5 @@ export const DEFAULT_SETTINGS: Settings = {
   merge: { method: 'squash', deleteBranch: true },
   labels: { extra: [] },
   network: { allow: [], mode: 'enforce' },
+  preflight: { ignoreChecks: [] },
 };

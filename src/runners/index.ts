@@ -26,6 +26,10 @@ export const createJobAsker =
 export const createJobPreflight = (secrets: Secrets) =>
   createPreflight({ sandbox: sandwrightSandbox, secrets });
 
+// The check of main after a merge: a failure that only shows in parallel must still revert.
+export const createMainPreflight = (secrets: Secrets) =>
+  createPreflight({ sandbox: sandwrightSandbox, secrets, serialRerun: false });
+
 export const createJobRunner =
   ({ secrets, gates }: { secrets: Secrets; gates: Gates }): Runner =>
   (job, context) =>

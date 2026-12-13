@@ -22,12 +22,12 @@ const run = async ({ command, shell }: { command: string; shell: Shell }) => {
 // reruns the files it names, one at a time, and counts only if they fail again.
 export const firstFailure = ({
   checks,
-  rerun = () => null,
+  rerun = async () => null,
   shell,
 }: {
   checks: readonly string[];
   // The command that reruns the files a failed check's output names, or null.
-  rerun?: (output: string) => string | null;
+  rerun?: (output: string) => Promise<string | null>;
   shell: Shell;
 }) =>
   checks.reduce<Promise<PreflightFailure | null>>(async (previous, command) => {
@@ -39,10 +39,15 @@ export const firstFailure = ({
     if (first.exitCode === 0) {
       return null;
     }
-    const serial = rerun(first.output);
+    const serial = await rerun(first.output);
     if (serial === null) {
       return { command, output: first.output };
     }
     const second = await run({ command: serial, shell });
-    return second.exitCode === 0 ? null : { command, output: second.output };
+    if (second.exitCode === 0) {
+      return null;
+    }
+    // A rerun that names no failing file broke on its own, so it says nothing of the failure.
+    const failed = (await rerun(second.output)) !== null;
+    return { command, output: failed ? second.output : first.output };
   }, Promise.resolve(null));

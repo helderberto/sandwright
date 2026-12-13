@@ -66,7 +66,7 @@ describe('firstFailure', () => {
         .mockResolvedValueOnce({ exitCode: 1, stdout: 'FAIL a.test.ts', stderr: '' })
         .mockResolvedValueOnce(result(0))
         .mockResolvedValueOnce(result(0));
-      const rerun = vi.fn(() => 'rerun a.test.ts');
+      const rerun = vi.fn(async () => 'rerun a.test.ts');
 
       const failure = await firstFailure({
         checks: ['npm test', 'npm run lint'],
@@ -91,11 +91,30 @@ describe('firstFailure', () => {
 
       const failure = await firstFailure({
         checks: ['npm test'],
-        rerun: () => 'rerun a.test.ts',
+        rerun: async () => 'rerun a.test.ts',
         shell: shell(exec),
       });
 
       expect(failure).toEqual({ command: 'npm test', output: 'still broken' });
+    });
+
+    it('keeps the first output when the rerun itself errors, naming no failing file', async () => {
+      const exec = vi
+        .fn()
+        .mockResolvedValueOnce({ exitCode: 1, stdout: 'FAIL a.test.ts', stderr: '' })
+        .mockResolvedValueOnce({
+          exitCode: 1,
+          stdout: 'npm error could not determine',
+          stderr: '',
+        });
+
+      const failure = await firstFailure({
+        checks: ['npm test'],
+        rerun: async (output) => (output.includes('FAIL') ? 'rerun a.test.ts' : null),
+        shell: shell(exec),
+      });
+
+      expect(failure).toEqual({ command: 'npm test', output: 'FAIL a.test.ts' });
     });
 
     it('fails at once when there is nothing to rerun', async () => {
@@ -103,7 +122,7 @@ describe('firstFailure', () => {
 
       const failure = await firstFailure({
         checks: ['npm run typecheck'],
-        rerun: () => null,
+        rerun: async () => null,
         shell: shell(exec),
       });
 

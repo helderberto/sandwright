@@ -67,7 +67,7 @@ An open port is reachable at the same number on `127.0.0.1` inside the sandbox, 
 
 `labels` maps a label role to the name your repo already uses, such as `{ "ready": "ai" }`. The roles, their default names and what each label means are in [Labels](./tasks.md#labels). `sandwright labels` creates them under your names.
 
-`branchPrefix`, `pullRequest`, `merge` and `labels.extra` are the [settings below](#branches-pull-requests-and-merging).
+`branchPrefix`, `pullRequest`, `merge`, `labels.extra` and `preflight.ignoreChecks` are the [settings below](#branches-pull-requests-and-merging).
 
 `notes` sets where sandwright posts a run's [notes](./tasks.md#notes-on-the-issue): `"issue-and-pr"` (the default) on the issue and the pull request, `"pr-only"`, or `"off"`.
 
@@ -117,6 +117,7 @@ These settings go in either file. The machine file sets them for every repo, and
 | `labels.extra` | `[]` | More labels `sandwright labels` creates, each with a name, color and description |
 | `network.allow` | `[]` | Hosts an agent in sandwright's own sandbox may reach besides its API, such as `registry.npmjs.org` or `*.example.com` |
 | `network.mode` | `"enforce"` | Refuse hosts off the list, or only record them to build it: `enforce`, `observe` |
+| `preflight.ignoreChecks` | `[]` | Names of CI checks, such as a deploy or coverage, that a red base branch's preflight ignores. A trailing `*` matches a prefix, as in `deploy *` |
 | `stacks` | `[]` | Stacks to add or override, each with `name`, `markers`, `setup`, `checks`, `cache` and `toolchainPaths`. See [Add your own stack](./project-setup.md#add-your-own-stack) |
 <!-- settings:end -->
 
@@ -135,6 +136,14 @@ These settings go in either file. The machine file sets them for every repo, and
 - With `pullRequest.draft` on, pull requests open as drafts and sandwright leaves them for you to mark ready and merge, since GitHub refuses to merge a draft.
 - A direct merge with `merge.deleteBranch` on deletes the branch on GitHub. If branch protection holds the merge back, auto-merge is asked to delete it when it lands. The run's local branch stays until `sandwright clean --branches`.
 - Changing `branchPrefix` leaves earlier runs alone. Each run record keeps the prefix it was made under, so sandwright still finds those branches and pull requests, continues them, and tells them from a person's. Records from before the setting count as `sandwright/`.
+
+### Preflight
+
+`preflight.ignoreChecks` lists CI checks the [preflight](./commands-and-runs.md#preflight) leaves out of the base commit's result. A red check unrelated to your tests, such as a deploy or coverage report, would otherwise refuse every run. A name matches a check or a commit status exactly, and a trailing `*` matches a prefix. It is empty by default.
+
+```json
+{ "preflight": { "ignoreChecks": ["coverage", "deploy *"] } }
+```
 
 ### Network
 
