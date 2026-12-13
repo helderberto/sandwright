@@ -165,3 +165,11 @@ describe('explainError', () => {
     });
   });
 });
+
+describe('explainError, machine retries exhausted', () => {
+  it('shows the reason and offers a retry', () => {
+    const error = 'Keeps failing on the machine though doctor passes: The agent exited 137: Killed';
+
+    expect(explainError({ error })).toMatchObject({ title: error, action: 'Retry', step: 'retry' });
+  });
+});

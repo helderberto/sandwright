@@ -1,4 +1,4 @@
-import { explainError, isHeld, shortRunId } from '#/shared';
+import { explainError, isHeld, recommendedStep, shortRunId } from '#/shared';
 
 import { attentionLabel } from './attention-label.ts';
 import type { RunAction, RunRecord, RunStatus } from './types.ts';
@@ -20,13 +20,16 @@ const PLANS: Partial<Record<RunStatus, { readonly hint: string; readonly action:
   interrupted: { hint: 'interrupted: continue where it left off', action: 'continue' },
 };
 
-// A failure whose cause keeps the branch's work continues it, rather than starting over.
+// The action is the one recommendedStep names, so the CLI, MCP and dashboard agree. The status
+// table only words the hint.
 const planOf = (run: RunRecord) => {
-  const cause =
-    run.status === 'failed' && run.error !== null ? explainError({ error: run.error }) : null;
-  return cause?.step === 'continue'
-    ? { hint: cause.action, action: 'continue' as const }
-    : PLANS[run.status];
+  const action = recommendedStep(run);
+  const plan = PLANS[run.status];
+  if (plan === undefined || action === 'resolve' || plan.action === action) {
+    return plan;
+  }
+  const cause = run.error === null ? null : explainError({ error: run.error });
+  return { hint: cause?.action ?? plan.hint, action };
 };
 
 const discardCommand = (run: RunRecord): readonly string[] =>
@@ -50,6 +53,12 @@ export const nextStep = (run: RunRecord): NextStep | null => {
   const conflict = conflictStep(run);
   if (conflict !== null) {
     return conflict;
+  }
+  if (PLANS[run.status] !== undefined && recommendedStep(run) === 'resolve') {
+    return {
+      hint: 'review: read the branch, then push it yourself',
+      commands: discardCommand(run),
+    };
   }
   const plan = planOf(run);
   if (plan === undefined) {

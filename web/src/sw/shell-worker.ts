@@ -1,5 +1,5 @@
 import { parsePushMessage } from './push-message';
-import { notificationTarget } from './notification-target';
+import { notificationClick } from './notification-click';
 import { precacheShell } from './precache';
 import {
   dropOldShells,
@@ -48,9 +48,21 @@ const openOrFocus = async (url: string): Promise<WindowClient | null> => {
   return open.focus();
 };
 
+// A step goes to an open dashboard, which takes it with its own session and write token.
+// With none open, the worker holds no token: it opens the run instead.
+const takeStep = async ({ message, url }: { readonly message: unknown; readonly url: string }) => {
+  const [open] = await scope.clients.matchAll({ type: 'window' });
+  if (open === undefined) {
+    return scope.clients.openWindow(url);
+  }
+  open.postMessage(message);
+  return open.focus();
+};
+
 scope.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  event.waitUntil(openOrFocus(notificationTarget(event.notification.data)));
+  const click = notificationClick({ action: event.action, data: event.notification.data });
+  event.waitUntil(click.kind === 'step' ? takeStep(click) : openOrFocus(click.url));
 });
 
 // The morning report arrives while the dashboard is closed. A tap opens the Report view.

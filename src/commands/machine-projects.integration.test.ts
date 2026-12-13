@@ -56,7 +56,7 @@ describe('projectStatusesNow health issue', () => {
     await writeHealth({
       dir: MACHINE_PATHS.controlDir,
       repo,
-      state: { since: '2026-12-08T10:00:00Z', issue: 77 },
+      state: { since: '2026-12-08T10:00:00Z', issue: 77, cause: null, checkedAt: null },
     });
 
     const [status] = await projectStatusesNow();

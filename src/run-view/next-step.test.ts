@@ -38,6 +38,30 @@ describe('nextStep', () => {
     });
   });
 
+  it('retries an incomplete run whose error says to retry, as the dashboard recommends', () => {
+    const run = makeRun({
+      id: 'r1',
+      status: 'incomplete',
+      allowedActions: UNFINISHED,
+      error: 'Agent was idle for 600 seconds',
+    });
+
+    expect(nextStep(run)).toMatchObject({
+      commands: [`sandwright retry ${short}`, `sandwright discard ${short}`],
+    });
+  });
+
+  it('only offers discard for a stop a person has to review', () => {
+    const run = makeRun({
+      id: 'r1',
+      status: 'failed',
+      allowedActions: UNFINISHED,
+      error: 'it proposes a change to a guarded path',
+    });
+
+    expect(nextStep(run)?.commands).toEqual([`sandwright discard ${short}`]);
+  });
+
   it.each(['stopped', 'interrupted'] as const)('continues a run that was %s', (status) => {
     expect(nextStep(makeRun({ id: 'r1', status, allowedActions: UNFINISHED }))).toEqual({
       hint: `${status}: continue where it left off`,

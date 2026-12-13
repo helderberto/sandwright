@@ -14,7 +14,9 @@ interface Link {
 
 const linksOf = (run: RunRecord): readonly Link[] => {
   const changes = diffUrl(run);
-  const replaced = run.triage.supersededBy?.url ?? null;
+  const { supersededBy } = run.triage;
+  // A closed issue is already linked as the issue.
+  const replaced = supersededBy?.runId === null ? null : (supersededBy?.url ?? null);
   return [
     ...(run.issue === null || run.issueUrl === null
       ? []

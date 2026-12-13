@@ -1,5 +1,6 @@
 import { setTimeout } from 'node:timers/promises';
 import { fetchQueue, type Issue } from '#/issues';
+import { MACHINE_DOWN_MS, MACHINE_RETRIES } from './constants.ts';
 import { busyIssues } from './busy-issues.ts';
 import { dayKey, msUntilNextDay, usedOn } from './daily-budget.ts';
 import { pickPulls } from './pick-pulls.ts';
@@ -73,6 +74,27 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     return event;
   };
 
+  // Says so once the machine has failed its checks for MACHINE_DOWN_MS. Returns when it began failing.
+  const trackMachine = async ({
+    since,
+    checked,
+    ok,
+  }: {
+    since: number | null;
+    checked: boolean;
+    ok: boolean;
+  }) => {
+    if (!checked) {
+      return since;
+    }
+    const downSince = ok ? null : (since ?? Date.now());
+    if (downSince === null || Date.now() - downSince < MACHINE_DOWN_MS) {
+      return downSince;
+    }
+    await options.onMachineStall?.({ issue: null });
+    return null;
+  };
+
   const launchAll = async (state: WatchState<R>): Promise<WatchState<R>> => {
     const elsewhere = (await options.onCheck?.()) ?? [];
     const current = await refresh({
@@ -106,14 +128,18 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
       attempts: current.attempts,
     });
     // The machine is checked once, and only when a retry after a machine stop waits for it.
-    const machineOk =
-      !picked.some((pick) => pick.afterMachineStop === true) ||
-      ((await options.machineReady?.()) ?? true);
+    const waiting = picked.some((pick) => pick.afterMachineStop === true);
+    const machineOk = !waiting || ((await options.machineReady?.()) ?? true);
+    const machineDownSince = await trackMachine({
+      since: current.machineDownSince,
+      checked: waiting,
+      ok: machineOk,
+    });
     const issues = picked
       .filter((pick) => machineOk || pick.afterMachineStop !== true)
       .slice(0, Math.max(0, limit - running.length))
       .map(launchIssue);
-    return { ...current, running: [...running, ...issues] };
+    return { ...current, machineDownSince, running: [...running, ...issues] };
   };
 
   const step = async (state: WatchState<R>): Promise<readonly (R | Error)[]> => {
@@ -136,6 +162,14 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     const { task, startedAt, result } = event;
     const ok = !(result instanceof Error) && succeeded(result);
     const finishedAt = Date.now();
+    const machine = !ok && options.machineStop?.(result) === true;
+    const stops =
+      launched.attempts.filter(
+        (attempt) => attempt.issue === task.number && attempt.machine === true,
+      ).length + 1;
+    if (task.kind === 'issue' && machine && stops === MACHINE_RETRIES) {
+      await options.onMachineStall?.({ issue: task.number });
+    }
     return step({
       ...launched,
       running: launched.running.filter((run) => run.task !== task),
@@ -146,9 +180,7 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
               {
                 issue: task.number,
                 ok,
-                ...(!ok && options.machineStop?.(result) === true
-                  ? { machine: true, at: finishedAt }
-                  : {}),
+                ...(machine ? { machine: true, at: finishedAt } : {}),
               },
             ]
           : launched.attempts,
@@ -169,5 +201,6 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     head: null,
     stale: [],
     pullAttempts: [],
+    machineDownSince: null,
   });
 };

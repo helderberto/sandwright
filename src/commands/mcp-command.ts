@@ -10,6 +10,7 @@ import { actionDeps } from './action-deps.ts';
 import { machineSecrets } from './agent-secrets.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { machineDoctor } from './doctor-command.ts';
+import { runsLinkStates } from './link-states.ts';
 import { packageVersion } from './package-version.ts';
 
 const isDirectory = (path: string) =>
@@ -18,8 +19,11 @@ const isDirectory = (path: string) =>
     () => false,
   );
 
+const readRuns = () => readRunRecords({ dir: MACHINE_PATHS.runsDir });
+
 const machineDeps = (cwd: string): McpDeps => ({
-  readRuns: () => readRunRecords({ dir: MACHINE_PATHS.runsDir }),
+  readRuns,
+  readLinkStates: runsLinkStates(readRuns),
   readLog: ({ logPath, count, secrets }) =>
     readRunLog({ logPath, logsDir: MACHINE_PATHS.logsDir, count, secrets }),
   isDirectory,

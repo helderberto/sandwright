@@ -1,6 +1,7 @@
 import type { Exec } from '#/exec';
+import type { PullState } from '#/shared';
 
-export type PullState = 'open' | 'merged' | 'closed';
+export type { PullState };
 
 interface RawPull {
   readonly url: string;

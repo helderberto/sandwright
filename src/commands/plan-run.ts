@@ -1,6 +1,6 @@
 import { capLimits, resolveBudget, resolvePlan, type LoadedConfig } from '#/config';
-import { machineSize } from '#/sandbox';
-import { hostSize, type CliArgs } from '#/shared';
+import { hostSize, machineSize } from '#/sandbox';
+import type { CliArgs } from '#/shared';
 
 // The run's plan and budget, and the size of the sandbox they fit. A project limit above the
 // machine's ceiling is capped and logged.

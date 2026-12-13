@@ -3,6 +3,7 @@ import { makeRun } from '#/test-support';
 import { openBranches } from './open-branches';
 
 const PR = 'https://github.com/o/r/pull/9';
+const ISSUE = 'https://github.com/o/r/issues/12';
 
 describe('openBranches', () => {
   it('lists each branch with finished commits once, by its latest run', () => {
@@ -83,7 +84,12 @@ describe('openBranches', () => {
         branch: 'spent',
         commits: 1,
         status: 'done',
-        triage: { attention: false, earlier: [], supersededBy: { runId: 'x', url: PR } },
+        triage: {
+          attention: false,
+          needsYou: null,
+          earlier: [],
+          supersededBy: { runId: 'x', url: PR },
+        },
         queuedAt: '2026-01-03T00:00:00Z',
       }),
       makeRun({ branch: 'kept', commits: 1, status: 'done', queuedAt: '2026-01-02T00:00:00Z' }),
@@ -98,10 +104,31 @@ describe('openBranches', () => {
       'replaced',
       {
         status: 'blocked',
-        triage: { attention: false, earlier: [], supersededBy: { runId: 'b', url: PR } },
+        triage: {
+          attention: false,
+          needsYou: null,
+          earlier: [],
+          supersededBy: { runId: 'b', url: PR },
+        },
       },
       'Discard it: PR #9 landed the work',
       { label: 'PR #9', href: PR },
+    ],
+    [
+      'replaced',
+      {
+        status: 'failed',
+        issue: { number: 12, title: 'Sort' },
+        issueUrl: ISSUE,
+        triage: {
+          attention: false,
+          needsYou: null,
+          earlier: [],
+          supersededBy: { runId: null, url: ISSUE },
+        },
+      },
+      'Discard it: Issue #12 is closed',
+      { label: 'Issue #12', href: ISSUE },
     ],
     [
       'pr-open',

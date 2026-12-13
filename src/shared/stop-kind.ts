@@ -8,6 +8,10 @@ export type StopKind = 'machine' | 'agent' | 'policy';
 export type StopFacts = Pick<RunRecord, 'status' | 'error'> &
   Partial<Pick<RunRecord, 'blockedHosts' | 'proposal' | 'handoff'>>;
 
+// Starts the error of a run the watch gave up retrying while doctor passes. The machine label is
+// probably wrong, such as a project command that exits 137, so the run is for a person.
+export const MACHINE_EXHAUSTED = 'Keeps failing on the machine though doctor passes: ';
+
 const SHORT: readonly string[] = [RUN_STATUS.failed, RUN_STATUS.incomplete, RUN_STATUS.blocked];
 
 // An unreachable VM or ssh (255), a kill for memory (137), a stopped VM, or a timeout.
@@ -24,6 +28,7 @@ const isPolicy = (facts: StopFacts) =>
   POLICY_HOLD.test(facts.error ?? '');
 
 const isMachine = (facts: StopFacts) =>
+  !(facts.error ?? '').startsWith(MACHINE_EXHAUSTED) &&
   MACHINE.test(`${facts.error ?? ''}\n${facts.handoff?.failedCheck?.output ?? ''}`);
 
 // The kind of a run's stop, or null for a run that did not stop short. A refused network host

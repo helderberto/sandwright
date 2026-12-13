@@ -1,6 +1,5 @@
-import { statusLabel, type RunRecord } from '#/shared';
+import { statusLabel, triageRuns, type RunRecord } from '#/shared';
 import {
-  ATTENTION,
   ATTENTION_MARK,
   COLUMN,
   COLUMNS,
@@ -40,10 +39,16 @@ const time = ({ record, now }: { record: RunRecord; now: Date }) => {
   return duration(Math.max(0, end - new Date(record.startedAt).getTime()));
 };
 
-const needsAttention = (record: RunRecord) => ATTENTION.includes(record.status);
-
-const toRow = ({ record, now }: { record: RunRecord; now: Date }): Row => ({
-  status: `${needsAttention(record) ? ATTENTION_MARK : ' '} ${statusLabel(record)}`,
+const toRow = ({
+  record,
+  now,
+  attention,
+}: {
+  record: RunRecord;
+  now: Date;
+  attention: boolean;
+}): Row => ({
+  status: `${attention ? ATTENTION_MARK : ' '} ${statusLabel(record)}`,
   task: record.issue === null ? record.name : `#${record.issue.number}`,
   repo: record.repo.split(/[\\/]/).findLast((part) => part !== '') ?? record.repo,
   branch: record.branch,
@@ -83,7 +88,9 @@ export const formatStatus = ({ records, now, width, color }: StatusOptions): rea
   if (records.length === 0) {
     return [NO_RUNS];
   }
-  const rows = records.map((record) => toRow({ record, now }));
+  const triage = triageRuns({ runs: records });
+  const attention = (record: RunRecord) => triage.get(record.id)?.attention === true;
+  const rows = records.map((record) => toRow({ record, now, attention: attention(record) }));
   const widths = widthsOf([HEADER, ...rows]);
   const columns = fitColumns({ widths, width });
   const line = (row: Row) =>
@@ -94,8 +101,8 @@ export const formatStatus = ({ records, now, width, color }: StatusOptions): rea
       .join(GAP)
       .slice(0, width);
   const runLine = (record: RunRecord) => {
-    const text = line(toRow({ record, now }));
-    return color && needsAttention(record) ? `${RED.open}${text}${RED.close}` : text;
+    const text = line(toRow({ record, now, attention: attention(record) }));
+    return color && attention(record) ? `${RED.open}${text}${RED.close}` : text;
   };
   const batches = batchesOf(records).flatMap((batch, i) => [
     ...(i === 0 ? [] : ['']),
