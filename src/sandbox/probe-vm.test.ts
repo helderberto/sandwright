@@ -54,6 +54,60 @@ describe('probeVm', () => {
     expect(result).toMatchObject({ ok: false, fix: 'limactl start sandwright' });
   });
 
+  it('starts a stopped VM when asked to, then goes on', async () => {
+    const calls: string[][] = [];
+    const stopped = ok(JSON.stringify({ name: 'sandwright', status: 'Stopped' }));
+    const started = running();
+    const result = await probeVm({
+      start: true,
+      exec: async ({ bin, args }) => {
+        calls.push([bin, ...args]);
+        if (bin === 'ssh') {
+          return ok(HEALTHY);
+        }
+        return args[0] === 'start'
+          ? ok('')
+          : calls.some((c) => c[1] === 'start')
+            ? started
+            : stopped;
+      },
+    });
+    expect(result).toMatchObject({ ok: true, alias: 'lima-sandwright' });
+    expect(calls.filter((c) => c[0] === 'limactl').map((c) => c[1])).toEqual([
+      'list',
+      'start',
+      'list',
+    ]);
+    expect(calls).toContainEqual(['limactl', 'start', 'sandwright']);
+  });
+
+  it('gives the named error when a stopped VM fails to start', async () => {
+    const result = await probeVm({
+      start: true,
+      exec: async ({ args }) =>
+        args[0] === 'start'
+          ? failed('exiting, status is "Broken"')
+          : ok(JSON.stringify({ name: 'sandwright', status: 'Stopped' })),
+    });
+    expect(result).toMatchObject({
+      ok: false,
+      detail: expect.stringContaining('is not running (Stopped)'),
+      fix: 'limactl start sandwright',
+    });
+    expect(result).toMatchObject({ detail: expect.stringContaining('exiting, status is') });
+  });
+
+  it('leaves a stopped VM stopped unless asked to start it', async () => {
+    const calls: string[] = [];
+    await probeVm({
+      exec: async ({ args }) => {
+        calls.push(args[0] ?? '');
+        return ok(JSON.stringify({ name: 'sandwright', status: 'Stopped' }));
+      },
+    });
+    expect(calls).not.toContain('start');
+  });
+
   it('refuses a VM that does not mount the box folder for writing', async () => {
     const result = await probeVm({
       exec: exec({
