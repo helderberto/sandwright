@@ -113,8 +113,5 @@ describe('codex', () => {
 
   it('logs in with an OpenAI API key', () => {
     expect(codex.loginKeys).toEqual(['OPENAI_API_KEY']);
-    expect(codex.hasLogin({ OPENAI_API_KEY: 'x' })).toBe(true);
-    expect(codex.hasLogin({ OPENAI_API_KEY: '' })).toBe(false);
-    expect(codex.hasLogin({ CLAUDE_CODE_OAUTH_TOKEN: 'x' })).toBe(false);
   });
 });

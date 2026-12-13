@@ -91,7 +91,7 @@ The runner, asker, updater and preflight talk to two seams of sandwright's own (
 ```mermaid
 flowchart LR
     commands["#/commands"] --> logic["runner, asker, updater, preflight"]
-    logic --> agent{{"Agent<br/>headless, parseLine, hasLogin"}}
+    logic --> agent{{"Agent<br/>headless, parseLine, loginKeysFor"}}
     logic --> sandbox{{"Sandbox<br/>create, exec, run, close, ask"}}
     agent -.-> claude["claudeCode<br/>src/agents/claude-code/"]
     sandbox -.-> own["sandwrightSandbox<br/>src/runners/sandwright/"]

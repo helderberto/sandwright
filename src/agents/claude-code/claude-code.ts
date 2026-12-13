@@ -43,5 +43,4 @@ export const claudeCode: Agent = {
   loginFix: (envFile) =>
     `run claude setup-token, put CLAUDE_CODE_OAUTH_TOKEN=<token> in ${envFile}, then chmod 600 it`,
   keepSession,
-  hasLogin: (env) => LOGIN_KEYS.some((key) => Boolean(env[key])),
 };

@@ -6,6 +6,7 @@ describe('agentEnv', () => {
     expect(
       agentEnv({
         agent: claudeCode,
+        model: 'm',
         project: { CLAUDE_CODE_OAUTH_TOKEN: 'project' },
         machine: { CLAUDE_CODE_OAUTH_TOKEN: 'machine', GH_TOKEN: 'machine-gh' },
         host: { GH_TOKEN: 'host-gh', ANTHROPIC_API_KEY: 'host-key' },
@@ -21,6 +22,7 @@ describe('agentEnv', () => {
     expect(
       agentEnv({
         agent: claudeCode,
+        model: 'm',
         project: { CLAUDE_CODE_OAUTH_TOKEN: 't', AWS_SECRET: 'x' },
         machine: {},
         host: {},
@@ -32,6 +34,7 @@ describe('agentEnv', () => {
     expect(
       agentEnv({
         agent: claudeCode,
+        model: 'm',
         project: { CLAUDE_CODE_OAUTH_TOKEN: '' },
         machine: { CLAUDE_CODE_OAUTH_TOKEN: 'machine' },
         host: {},
@@ -41,7 +44,13 @@ describe('agentEnv', () => {
 
   it('fails without an agent login, naming both files', () => {
     expect(() =>
-      agentEnv({ agent: claudeCode, project: {}, machine: { GH_TOKEN: 'g' }, host: {} }),
+      agentEnv({
+        agent: claudeCode,
+        model: 'm',
+        project: {},
+        machine: { GH_TOKEN: 'g' },
+        host: {},
+      }),
     ).toThrow(/\.sandwright\/\.env.*~\/\.config\/sandwright\/env/);
   });
 });
@@ -49,10 +58,22 @@ describe('agentEnv', () => {
 describe('agentEnv, for codex', () => {
   it('takes the OpenAI key, and refuses a run whose only login is Claude', () => {
     expect(
-      agentEnv({ agent: codex, project: {}, machine: { OPENAI_API_KEY: 'k' }, host: {} }),
+      agentEnv({
+        agent: codex,
+        model: 'm',
+        project: {},
+        machine: { OPENAI_API_KEY: 'k' },
+        host: {},
+      }),
     ).toEqual({ OPENAI_API_KEY: 'k' });
     expect(() =>
-      agentEnv({ agent: codex, project: { CLAUDE_CODE_OAUTH_TOKEN: 't' }, machine: {}, host: {} }),
+      agentEnv({
+        agent: codex,
+        model: 'm',
+        project: { CLAUDE_CODE_OAUTH_TOKEN: 't' },
+        machine: {},
+        host: {},
+      }),
     ).toThrow(/No codex login. Put OPENAI_API_KEY/);
   });
 
@@ -60,12 +81,40 @@ describe('agentEnv, for codex', () => {
     expect(
       agentEnv({
         agent: codex,
+        model: 'm',
         project: {},
         machine: {},
         host: {},
         loginFiles: codex.loginFiles,
       }),
     ).toEqual({});
+  });
+});
+
+describe('agentEnv, by model', () => {
+  const byModel = {
+    ...claudeCode,
+    loginKeys: ['A_KEY', 'B_KEY'],
+    loginKeysFor: (model: string) => (model === 'a' ? ['A_KEY'] : ['B_KEY']),
+  };
+
+  it('stages the keys of the run model and no other agent key', () => {
+    const project = { A_KEY: 'a', B_KEY: 'b', GH_TOKEN: 'g' };
+
+    expect(agentEnv({ agent: byModel, model: 'a', project, machine: {}, host: {} })).toEqual({
+      A_KEY: 'a',
+      GH_TOKEN: 'g',
+    });
+    expect(agentEnv({ agent: byModel, model: 'b', project, machine: {}, host: {} })).toEqual({
+      B_KEY: 'b',
+      GH_TOKEN: 'g',
+    });
+  });
+
+  it('refuses a run whose model has no key, naming only the keys it needs', () => {
+    expect(() =>
+      agentEnv({ agent: byModel, model: 'a', project: { B_KEY: 'b' }, machine: {}, host: {} }),
+    ).toThrow(/Put A_KEY in/);
   });
 });
 

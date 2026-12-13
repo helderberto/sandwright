@@ -59,11 +59,8 @@ describe('claudeCode', () => {
     });
   });
 
-  it('is logged in with an OAuth token or an API key, and not without', () => {
-    expect(claudeCode.hasLogin({ CLAUDE_CODE_OAUTH_TOKEN: 'x' })).toBe(true);
-    expect(claudeCode.hasLogin({ ANTHROPIC_API_KEY: 'x' })).toBe(true);
-    expect(claudeCode.hasLogin({ ANTHROPIC_API_KEY: '' })).toBe(false);
-    expect(claudeCode.hasLogin({})).toBe(false);
+  it('logs in with an OAuth token or an API key', () => {
+    expect(claudeCode.loginKeys).toEqual(['CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY']);
   });
 
   it('logs in the same way on any model, and refuses none', () => {

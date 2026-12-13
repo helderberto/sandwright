@@ -96,6 +96,4 @@ export interface Agent {
     from: string;
     to: string;
   }) => Promise<void>;
-  // Whether the env holds what the agent needs to log in.
-  readonly hasLogin: (env: Readonly<Record<string, string | undefined>>) => boolean;
 }
