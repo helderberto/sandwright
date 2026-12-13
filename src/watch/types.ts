@@ -7,11 +7,17 @@ export interface PickedIssue {
   readonly issue: Issue;
   // Its run failed earlier in this watch.
   readonly retry: boolean;
+  // Its last run stopped on the machine, so it waits for the machine to pass its checks.
+  readonly afterMachineStop?: boolean;
 }
 
 export interface Attempt {
   readonly issue: number;
   readonly ok: boolean;
+  // The run stopped on the machine, not on the task. It retries without using up the issue's attempts.
+  readonly machine?: boolean;
+  // When the attempt ended, in ms since the epoch.
+  readonly at?: number;
 }
 
 export interface PickedPull {
