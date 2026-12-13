@@ -230,7 +230,7 @@ The pause holds for the whole machine. A file in `~/.local/state/sandwright/paus
 ```mermaid
 sequenceDiagram
     participant Run as A run
-    participant Pause as pauses/claude-&lt;login&gt;.json
+    participant Pause as pauses/claude-#lt;login#gt;.json
     participant Other as Other runs, any batch
 
     Run->>Run: Claude Code says the plan limit is reached
