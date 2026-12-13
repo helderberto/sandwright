@@ -15,7 +15,13 @@ import { firstPrompt } from './first-prompt.ts';
 import { flakyOf, noCommands, withFlaky } from './flaky-found.ts';
 import { carryOnPrompt, contextLines, HANDOFF_CAP, withNoteAsk } from './handoff-prompt.ts';
 import { REVIEW_ROUNDS } from './constants.ts';
-import { commandFailed, failFirstResult, notFailingFirst, secretFound } from './find-failure.ts';
+import {
+  commandFailed,
+  failFirstResult,
+  guardedFound,
+  notFailingFirst,
+  secretFound,
+} from './find-failure.ts';
 import { needsYouOf, passFacts } from './pass-facts.ts';
 import { parseReview } from './parse-review.ts';
 import { withPersonNote } from './person-note.ts';
@@ -110,10 +116,11 @@ export const runWithChecks = ({
       return { ...counted, completed: false };
     }
     const { checkFailure, tests, flaky } = await session.turn(async () => {
-      const secret = await secretFound({ session, secrets: run.secrets });
+      const early =
+        (await guardedFound(session)) ?? (await secretFound({ session, secrets: run.secrets }));
       const commands =
-        secret === null ? await commandFailed({ session, checks: run.checks }) : noCommands;
-      const found = secret ?? commands.failure;
+        early === null ? await commandFailed({ session, checks: run.checks }) : noCommands;
+      const found = early ?? commands.failure;
       return {
         checkFailure: found,
         tests: found === null && run.failFirst === true ? await session.failFirst() : [],

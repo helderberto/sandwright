@@ -5,6 +5,7 @@ import { NEEDS_YOU_TAG } from './parse-needs-you.ts';
 const OUTPUT_LINES = 120;
 
 export const SECRET_CHECK = 'secret scan';
+export const GUARD_CHECK = 'guarded paths';
 export const FAIL_FIRST_CHECK = 'new tests fail without the change';
 
 export interface CheckFailure {
@@ -20,6 +21,15 @@ export interface SecretFound {
   readonly line: number;
 }
 
+// The diff changes what the agent may not: CI, the changelog, or what defines the checks.
+// refusal is the message the edit hook gives for the same change.
+export interface GuardRefused {
+  readonly command: typeof GUARD_CHECK;
+  // What changed, in backticks, for a prompt.
+  readonly subject: string;
+  readonly refusal: string;
+}
+
 // No test file the run added or changed failed an assertion on the default branch's code.
 // Each either passed or couldn't load there.
 export interface NotFailingFirst {
@@ -28,7 +38,7 @@ export interface NotFailingFirst {
   readonly unloadable: readonly string[];
 }
 
-export type Failure = CheckFailure | SecretFound | NotFailingFirst;
+export type Failure = CheckFailure | SecretFound | GuardRefused | NotFailingFirst;
 
 const FAKE_SECRET = "`['sk', 'live', 'f'.repeat(24)].join('_')`";
 
@@ -51,7 +61,7 @@ export const checksPrompt = ({ task, checks }: { task: string; checks: readonly 
     '',
     '## Checks',
     '',
-    "When you print the completion signal, sandwright scans your branch's diff for secrets.",
+    "When you print the completion signal, sandwright checks it for guarded paths, such as `.github/`, and scans your branch's diff for secrets.",
     'Then sandwright runs these in your sandbox, in order.',
     'If one fails, you get its output and another pass:',
     '',
@@ -105,6 +115,13 @@ const secretFound = (found: SecretFound) => [
   'Commit, and print the completion signal once no added line looks like a secret.',
 ];
 
+const guardRefused = (refused: GuardRefused) => [
+  "You printed the completion signal, then sandwright checked your branch's diff against the guarded paths.",
+  `${refused.subject} changed. ${refused.refusal}`,
+  '',
+  'Revert that change, commit, and print the completion signal.',
+];
+
 const files = (names: readonly string[]) => inert(names.map((file) => `\`${file}\``).join(', '));
 
 const cantLoad = (found: NotFailingFirst) => [
@@ -127,6 +144,9 @@ const notFailingFirst = (found: NotFailingFirst) => [
 ];
 
 const failureLines = (failure: Failure) => {
+  if ('refusal' in failure) {
+    return guardRefused(failure);
+  }
   if ('file' in failure) {
     return secretFound(failure);
   }
@@ -141,6 +161,9 @@ export const failedCheckLines = (failure: Failure) => [
 
 // What the record keeps of a failure: a command's output, or what the step found.
 export const failureOutput = (failure: Failure) => {
+  if ('refusal' in failure) {
+    return `${failure.subject}: ${failure.refusal}`;
+  }
   if ('file' in failure) {
     return `${failure.file}:${failure.line} adds what looks like a secret`;
   }
