@@ -1,5 +1,6 @@
 import { RUN_STATUS } from './constants.ts';
 import { isHeld } from './held-run.ts';
+import { stopKind } from './stop-kind.ts';
 import type { RunTriage, Supersession } from './task-types.ts';
 import type { RunRecord, RunStatus } from './types.ts';
 
@@ -7,7 +8,10 @@ import type { RunRecord, RunStatus } from './types.ts';
 export type TriageRecord = Pick<
   RunRecord,
   'id' | 'repo' | 'brief' | 'status' | 'error' | 'queuedAt' | 'resolvedAt' | 'prUrl' | 'issueUrl'
-> & { readonly issue: { readonly number: number } | null };
+> &
+  Partial<Pick<RunRecord, 'blockedHosts' | 'proposal' | 'handoff'>> & {
+    readonly issue: { readonly number: number } | null;
+  };
 
 // Statuses of a run that ended short, for a person to look at until it's resolved.
 const ENDED_SHORT: readonly RunStatus[] = [
@@ -62,6 +66,7 @@ const triageTask = ({
         attention:
           latest &&
           supersededBy === null &&
+          stopKind(run) !== 'machine' &&
           (ENDED_SHORT.includes(run.status) || isHeld(run)) &&
           run.resolvedAt === null,
         earlier: runs

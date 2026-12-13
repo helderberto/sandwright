@@ -148,3 +148,29 @@ describe('triageRuns', () => {
     expect(triage.get('a')?.attention).toBe(true);
   });
 });
+
+describe('triageRuns, machine stops', () => {
+  it('leaves a run stopped by the machine out of Needs attention', () => {
+    const down = issueRun('m', {
+      status: 'failed',
+      error: 'Setup failed (exit 255) without output.',
+    });
+
+    expect(triageRuns({ runs: [down] }).get('m')?.attention).toBe(false);
+  });
+
+  it('keeps an agent question and a policy stop in Needs attention', () => {
+    const asked = issueRun('a', { status: 'blocked', error: 'Needs the staging key' });
+    const refused = issueRun('p', {
+      status: 'failed',
+      error: 'The agent exited 255: refused',
+      blockedHosts: ['evil.test'],
+    });
+    const triage = triageRuns({
+      runs: [asked, refused].map((run, i) => ({ ...run, issue: { number: i, title: 't' } })),
+    });
+
+    expect(triage.get('a')?.attention).toBe(true);
+    expect(triage.get('p')?.attention).toBe(true);
+  });
+});

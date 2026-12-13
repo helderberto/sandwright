@@ -65,6 +65,7 @@ export {
   type Settings,
 } from './settings.ts';
 export { isHeld } from './held-run.ts';
+export { isMachineError, stopKind, type StopFacts, type StopKind } from './stop-kind.ts';
 export { firstTry, type FirstTry } from './first-try.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
 export type {
