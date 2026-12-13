@@ -259,20 +259,6 @@ On a lift the watch comments the reason on the issue, closes it, resumes the pro
 - Start a batch. You run the command, or start a watch.
 - Give an agent GitHub access. Pushing and merging happen on your machine, with your `gh` login.
 
-## Coming next
-
-These move more of your touchpoints to where you already are, such as GitHub or your phone.
-
-| Issue | What changes for you |
-|---|---|
-| [#65](https://github.com/helderberto/sandwright/issues/65) | An agent that can't finish says why and stops, instead of using up its passes |
-| [#68](https://github.com/helderberto/sandwright/issues/68) | That agent asks on its issue, and your reply continues the run |
-| [#15](https://github.com/helderberto/sandwright/issues/15), [#69](https://github.com/helderberto/sandwright/issues/69) | A note for the next pass, from the terminal or the dashboard |
-| [#63](https://github.com/helderberto/sandwright/issues/63) | Each pull request is retested against the latest main before it merges |
-| [#64](https://github.com/helderberto/sandwright/issues/64) | A batch checks main first, and doesn't start when its checks already fail |
-| [#98](https://github.com/helderberto/sandwright/issues/98), [#99](https://github.com/helderberto/sandwright/issues/99) | Agents leave a handoff note, and a task moves to the next agent when one can't go on |
-| [#108](https://github.com/helderberto/sandwright/issues/108), [#109](https://github.com/helderberto/sandwright/issues/109) | A projects rail that shows what needs you across repos, with actions per project |
-
 ---
 
 Previous: [Check and merge](./check-and-merge.md) · Next: [Commands and runs](./commands-and-runs.md)

@@ -57,6 +57,8 @@ The agent sees only what sandwright hands it. The table lists the mounts. [What 
 
 These details close common holes.
 
+- **Each process stages its own copy of your rules.** Runs started together never share a mount. The folder, `~/.cache/sandwright/stage/<pid>-<id>`, is removed on exit, and the next start prunes the ones whose process is dead ([ADR 0003](./adr/0003-stage-claude-home-into-sandbox.md)).
+- **Issue text is a prompt value.** It goes to the agent as prompt text and is never run as shell.
 - **Nested `.git` is masked.** A toolchain mount can hold a clone, such as a plugin under `~/.pyenv/plugins`. The sandbox hides every `.git` it finds in a read-only mount, up to five folders deep. A planted hook there can't run on your machine later. Source: `src/sandbox/nested-git.ts`.
 - **Git control files are read-only.** The worktree's `.git` pointer, `HEAD`, `config` and hooks can't be edited or renamed aside. A hook or a changed remote can't run on the host.
 
@@ -137,9 +139,9 @@ The edit guard is a guardrail, not a wall. An agent can write a script that does
 
 ## Secrets
 
-- **Where they live.** Agent tokens sit in `.sandwright/.env` (git-ignored) or `~/.config/sandwright/env`. A run gets them as env variables, and no other secret of yours.
+- **Where they live.** Agent tokens sit in `.sandwright/.env` (git-ignored) or `~/.config/sandwright/env`. A run gets them as env variables, and no other secret of yours. sandwright parses the files without loading them into its own process, so `gh` and `git` on the host keep your login.
 - **Login files.** The Codex login file is copied into the run's private home. The copy is deleted when the run ends. Codex rotates the refresh token, so sandwright writes the file back to `~/.codex/auth.json` only when the run's copy is valid, newer and the same account. On any doubt your file stays as it was. See [Choose the agent](./configuration.md#choose-the-agent).
-- **Never printed.** Logs, the dashboard, proposals and `sandwright mcp` mask the agent's tokens and common token shapes. A login failure's log line names a reason, never a token.
+- **Never printed.** Logs, the dashboard, proposals, `sandwright mcp` and the errors of `gh` and `git` mask the agent's tokens and common token shapes. A login failure's log line names a reason, never a token.
 - **Setup runs without them.** Setup commands get no login or token.
 - **A scan guards the branch.** Before a push or merge, sandwright scans the added lines for the agent's tokens and token-shaped strings. A match holds the branch. The edit guard refuses the same shapes while the agent works.
 
