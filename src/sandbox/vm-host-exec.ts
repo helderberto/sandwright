@@ -10,12 +10,12 @@ export const hostEnv = (): Readonly<Record<string, string>> => ({
 
 const PROBE_TIMEOUT_MS = 30_000;
 
-export const hostExec: VmExec = ({ bin, args }) =>
+export const hostExec: VmExec = ({ bin, args, timeoutMs }) =>
   new Promise((resolve) => {
     execFile(
       bin,
       [...args],
-      { env: hostEnv(), timeout: PROBE_TIMEOUT_MS, maxBuffer: 1024 * 1024 },
+      { env: hostEnv(), timeout: timeoutMs ?? PROBE_TIMEOUT_MS, maxBuffer: 1024 * 1024 },
       (error, stdout, stderr) => {
         resolve({
           ok: error === null,
