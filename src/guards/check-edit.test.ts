@@ -13,6 +13,69 @@ describe('checkEdit', () => {
     expect(checkEdit({ cwd, input: { file_path: path, content: 'x' } })).toContain(rule);
   });
 
+  describe('eslint-suppressions.json', () => {
+    const file_path = '/w/repo/eslint-suppressions.json';
+    const entry = (count: number) => ({ 'a.ts': { 'no-x': { count } } });
+    const current = JSON.stringify({ ...entry(2), 'b.ts': { 'no-x': { count: 1 } } });
+
+    it('allows a write that only removes an entry', () => {
+      const content = JSON.stringify(entry(2));
+
+      expect(checkEdit({ cwd, current, input: { file_path, content } })).toBeNull();
+    });
+
+    it('refuses a write that adds an entry', () => {
+      const content = JSON.stringify({ ...entry(2), 'c.ts': { 'no-x': { count: 1 } } });
+
+      expect(checkEdit({ cwd, current, input: { file_path, content } })).toContain(
+        'eslint-suppressions.json',
+      );
+    });
+
+    it('refuses a write that raises a count', () => {
+      const content = JSON.stringify({ ...entry(3), 'b.ts': { 'no-x': { count: 1 } } });
+
+      expect(checkEdit({ cwd, current, input: { file_path, content } })).toContain(
+        'eslint-suppressions.json',
+      );
+    });
+
+    it('allows an edit that lowers a count', () => {
+      const input = { file_path, old_string: '"count":2', new_string: '"count":1' };
+
+      expect(checkEdit({ cwd, current, input })).toBeNull();
+    });
+
+    it('refuses a write when the current file is unknown', () => {
+      expect(checkEdit({ cwd, input: { file_path, content: '{}' } })).toContain(
+        'eslint-suppressions.json',
+      );
+    });
+
+    it('still refuses a tightening write under .github/', () => {
+      const input = { file_path: '/w/repo/.github/eslint-suppressions.json', content: '{}' };
+
+      expect(checkEdit({ cwd, current, input })).toContain('.github/');
+    });
+
+    it('still refuses a tightening write to a path the checks guard', () => {
+      const input = { file_path, content: '{}' };
+
+      expect(
+        checkEdit({ cwd, current, input, checkPaths: [file_path.slice(cwd.length + 1)] }),
+      ).toContain('defines the checks');
+    });
+
+    it('still refuses a secret in a tightening write', () => {
+      const content = JSON.stringify({ [`k=${fakeKey}`]: { 'no-x': { count: 1 } } });
+      const before = JSON.stringify({ [`k=${fakeKey}`]: { 'no-x': { count: 2 } } });
+
+      expect(checkEdit({ cwd, current: before, input: { file_path, content } })).toContain(
+        'secret',
+      );
+    });
+  });
+
   it('tells the agent to propose a .github/ change in its final message', () => {
     expect(
       checkEdit({ cwd, input: { file_path: '/w/repo/.github/workflows/ci.yml', content: 'x' } }),

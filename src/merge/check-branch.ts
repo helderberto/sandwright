@@ -1,3 +1,4 @@
+import { basename } from 'node:path';
 import type { Exec } from '#/exec';
 import {
   changedCheckScript,
@@ -5,6 +6,8 @@ import {
   findSecretInDiff,
   isGuardedPath,
   PROJECT_FILE,
+  SUPPRESSIONS_FILE,
+  tightensSuppressions,
 } from '#/shared';
 import { DIFF, GUARDED_DIR } from './constants.ts';
 
@@ -13,6 +16,30 @@ const showJson = ({ git, at }: { git: Exec; at: string }) =>
   git(['show', at])
     .then((content) => JSON.parse(content) as unknown)
     .catch(() => undefined);
+
+const showText = ({ git, at }: { git: Exec; at: string }) =>
+  git(['show', at]).catch(() => undefined);
+
+// The first suppressions file the branch changes by more than tightening it.
+const loosenedSuppressions = async ({
+  git,
+  branch,
+  changed,
+}: {
+  git: Exec;
+  branch: string;
+  changed: readonly string[];
+}) => {
+  const files = changed.filter((path) => basename(path) === SUPPRESSIONS_FILE);
+  const tightened = await Promise.all(
+    files.map(async (path) => {
+      const before = await showText({ git, at: `HEAD:${path}` });
+      const after = await showText({ git, at: `${branch}:${path}` });
+      return before !== undefined && after !== undefined && tightensSuppressions({ before, after });
+    }),
+  );
+  return files.find((_, index) => !tightened[index]) ?? null;
+};
 
 // Read from HEAD, not the branch, so the branch can't loosen what guards it.
 const changedCheck = async ({
@@ -24,6 +51,10 @@ const changedCheck = async ({
   branch: string;
   changed: readonly string[];
 }) => {
+  const loosened = await loosenedSuppressions({ git, branch, changed });
+  if (loosened !== null) {
+    return `${loosened}, which defines the checks`;
+  }
   const before = await showJson({ git, at: 'HEAD:package.json' });
   const guard = checkGuard({
     config: await showJson({ git, at: `HEAD:${PROJECT_FILE}` }),
@@ -54,7 +85,9 @@ export const checkBranch = async ({
   secrets: readonly string[];
   then: string;
 }) => {
-  const changed = (await git([...DIFF, '--name-only', `HEAD...${branch}`])).split('\n');
+  const changed = (await git([...DIFF, '--name-only', '--no-renames', `HEAD...${branch}`])).split(
+    '\n',
+  );
   const guarded = changed.find((file) => file.startsWith(GUARDED_DIR));
   if (guarded !== undefined) {
     throw new Error(`it changes ${guarded}: review the branch, then ${then}`);

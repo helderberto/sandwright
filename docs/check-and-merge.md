@@ -122,6 +122,12 @@ While it works, the [guard](./sandbox-and-safety.md#guards) refuses an agent's e
 
 Tests aren't guarded: writing and fixing them is the agent's job.
 
+A change that only tightens a check isn't held. For now that means `eslint-suppressions.json`: `pnpm lint` fails while an unused suppression is left in it, so an agent that fixes the code must delete the entry. A change to it passes when, parsed as JSON, the new file is a strict subset of the old one: entries removed or counts lowered, nothing added, no count raised, no rule renamed, and the file still valid. Anything else stays guarded.
+
+- **While it works,** the guard lets an `Edit`, `Write` or `MultiEdit` through when the file it would leave only tightens the one on disk. It applies the edit to the file's text to find out, and refuses an edit it can't apply exactly once. A shell write, such as `sed -i` or a redirect, is refused as before: no command filter can read what the shell leaves.
+- **At publish,** the branch is held unless its `eslint-suppressions.json` only tightens the base's. A deleted file, one that isn't valid JSON, or a new one is held. The hold reads "it changes eslint-suppressions.json, which defines the checks".
+- **The reviewer** is told a tightening-only change to it is allowed, not a finding. Adding an entry, raising a count or renaming a rule is still one.
+
 ### Lint on each edit
 
 When one of the checks runs lint, such as `npm run lint`, sandwright gives Claude Code a `PostToolUse` hook on `Edit`, `Write` and `MultiEdit`, passed with `--settings`. After each edit, it runs your project's ESLint, from `node_modules/.bin/eslint`, with `--fix` on that file alone. If errors remain, the hook shows them to the agent, which fixes them right away instead of at the checks. It skips files ESLint ignores, and projects without ESLint installed. It runs no typecheck or tests, so each edit stays fast.
@@ -207,7 +213,7 @@ These runs keep the review in the sandbox, as before, and their findings go in t
 
 ### Proposals for guarded paths
 
-Agents may not change `.github/`, `CHANGELOG.md` or `eslint-suppressions.json`: the [guard](./sandbox-and-safety.md#guards) refuses the edit. When a task needs a change there, the agent ends its final message with the exact change in a `<proposal>` block. The reviewer's prompt lists the guarded paths and the proposal, and the reviewer accepts a correct proposal in place of the edit, so the run can still pass review.
+Agents may not change `.github/`, `CHANGELOG.md` or `eslint-suppressions.json`, except to [only tighten](#guarded-checks) the last: the [guard](./sandbox-and-safety.md#guards) refuses the edit. When a task needs a change there, the agent ends its final message with the exact change in a `<proposal>` block. The reviewer's prompt lists the guarded paths and the proposal, and the reviewer accepts a correct proposal in place of the edit, so the run can still pass review.
 
 A run whose diff and proposal the reviewer approves ends as `done`, but sandwright doesn't publish or merge it. Its error reads "Not published: it proposes a change to a guarded path", and its record keeps the proposal. The run's drawer and `sandwright runs <run-id>` show it. Apply it to the branch, then push or merge it yourself, as with a branch that changes `.github/`. A proposal is agent text: it's masked like the log, and the dashboard shows it as untrusted text.
 
