@@ -10,6 +10,11 @@ const quoted = (arg: string) => `'${arg.replaceAll("'", String.raw`'\''`)}'`;
 // Claude's settings and plugin folders mean nothing to Codex, so only the model reaches it.
 export const codex: Agent = {
   name: 'codex',
+  cli: {
+    bin: 'codex',
+    label: 'Codex',
+    installFix: 'install Codex: npm install -g @openai/codex',
+  },
   // Empty leaves the model to Codex's own config.
   defaultModel: '',
   headless: ({ prompt, model }) => ({

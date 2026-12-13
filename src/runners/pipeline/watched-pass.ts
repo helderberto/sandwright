@@ -24,7 +24,7 @@ export const watchedPass = async ({
   commits,
 }: WatchedPassInput): Promise<Pass> => {
   const watch = contextWatch(limit, agent.parseLine);
-  const cost = costWatch();
+  const cost = costWatch(agent.parseLine);
   const failure = failureWatch(agent.parseLine);
   const read = (event: AgentEvent) => {
     watch.read(event);

@@ -1,5 +1,4 @@
 import { appendFile } from 'node:fs/promises';
-import { activityOf } from '#/agents';
 import type { AgentRun, PassRequest } from '#/runners';
 import type { RunOptions, RunResult } from '#/sandbox';
 import { redact, type Job } from '#/shared';
@@ -61,7 +60,7 @@ const iterate = async ({
           arm();
           void appendFile(job.logPath, `${line}\n`).catch(() => {});
           request.read?.({ type: 'raw', line, iteration: number, timestamp: new Date() });
-          request.trackActivity(activityOf(line));
+          request.trackActivity(request.agent.parseLine(line).activity);
         },
       },
     });

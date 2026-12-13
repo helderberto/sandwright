@@ -47,8 +47,22 @@ export interface LoginFile {
   readonly loginRefusal?: (input: { host: string; run: string }) => string | null;
 }
 
+// The agent's own command-line tool, as `sandwright doctor` checks it.
+export interface AgentCli {
+  // The executable on PATH. `<bin> --version` must exit 0 when it is installed. It is also the doctor check's id.
+  readonly bin: string;
+  // How the doctor names the agent, such as in "Claude Code".
+  readonly label: string;
+  // What a person does to install it, as a full sentence fragment such as "install X: <link or command>".
+  readonly installFix: string;
+}
+
+// The seam for one coding agent. An adapter in src/agents/<agent>/ fills every field, and no module
+// outside an adapter names an agent, a vendor, a model or a login: they read these fields instead.
+// A new agent is a new adapter registered in agent-named.ts, never a branch elsewhere.
 export interface Agent {
   readonly name: string;
+  readonly cli: AgentCli;
   // The model a run uses when none is chosen.
   readonly defaultModel: string;
   readonly headless: (input: { prompt: string; model: string; settings: AgentSettings }) => {
@@ -69,7 +83,6 @@ export interface Agent {
   readonly loginFiles: readonly LoginFile[];
   // What a person does to log in, given the env file to put the key in.
   readonly loginFix: (envFile: string) => string;
-  // Whether the env holds what the agent needs to log in.
   // Copies a finished pass's session out of the sandbox's private home into the host's,
   // where the agent's own CLI resumes it from the worktree.
   readonly keepSession: (input: {
@@ -78,5 +91,6 @@ export interface Agent {
     from: string;
     to: string;
   }) => Promise<void>;
+  // Whether the env holds what the agent needs to log in.
   readonly hasLogin: (env: Readonly<Record<string, string | undefined>>) => boolean;
 }

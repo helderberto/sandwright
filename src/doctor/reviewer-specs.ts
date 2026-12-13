@@ -1,9 +1,8 @@
 import { join } from 'node:path';
 import { agentNamed, type Agent } from '#/agents';
 import { PROJECT_ENV_FILE } from '#/config';
-import { AGENT, type RunDefaults } from '#/shared';
-import { checkClaude } from './check-claude.ts';
-import { checkCodex } from './check-codex.ts';
+import type { RunDefaults } from '#/shared';
+import { checkAgentCli } from './check-agent-cli.ts';
 import { checkLogin } from './check-login.ts';
 import type { CheckResult, DoctorDeps, DoctorFacts } from './types.ts';
 
@@ -13,9 +12,6 @@ interface ReviewerSpec {
   readonly optional: boolean;
   readonly run: () => Promise<CheckResult>;
 }
-
-const cliCheck = ({ agent, deps }: { agent: Agent; deps: DoctorDeps }) =>
-  agent.name === AGENT.codex ? checkCodex(deps) : checkClaude(deps);
 
 // The reviewer's own agent needs its CLI and login too, when it is not the run's agent.
 export const reviewerSpecs = ({
@@ -38,14 +34,14 @@ export const reviewerSpecs = ({
     return [];
   }
   const { paths, repo } = facts;
-  const cliId = `review-${reviewer.name === AGENT.codex ? 'codex' : 'claude'}`;
+  const cliId = `review-${reviewer.cli.bin}`;
   return [
     {
       id: cliId,
       label: `Reviewer ${reviewer.name}`,
       optional: false,
       run: async () => ({
-        ...(await cliCheck({ agent: reviewer, deps })),
+        ...(await checkAgentCli({ ...deps, agent: reviewer })),
         id: cliId,
         label: `Reviewer ${reviewer.name}`,
       }),

@@ -1,10 +1,8 @@
 import { join } from 'node:path';
 import { PROJECT_ENV_FILE } from '#/config';
 import { machineSize } from '#/sandbox';
-import { AGENT } from '#/shared';
 import { checkAgents } from './check-agents.ts';
-import { checkClaude } from './check-claude.ts';
-import { checkCodex } from './check-codex.ts';
+import { checkAgentCli } from './check-agent-cli.ts';
 import { checkDashboard } from './check-dashboard.ts';
 import { checkGh } from './check-gh.ts';
 import { checkLimits } from './check-limits.ts';
@@ -74,12 +72,12 @@ const specsFor = async ({
         }),
     },
     { id: 'user', label: 'User', optional: false, run: async () => checkUser({ uid: facts.uid }) },
-    ...(agent.name === AGENT.claudeCode
-      ? [{ id: 'claude', label: 'Claude Code', optional: false, run: () => checkClaude(deps) }]
-      : []),
-    ...(agent.name === AGENT.codex
-      ? [{ id: 'codex', label: 'Codex', optional: false, run: () => checkCodex(deps) }]
-      : []),
+    {
+      id: agent.cli.bin,
+      label: agent.cli.label,
+      optional: false,
+      run: () => checkAgentCli({ ...deps, agent }),
+    },
     {
       id: 'login',
       label: 'Agent login',
