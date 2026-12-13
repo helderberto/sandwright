@@ -105,7 +105,7 @@ It reads the CI result of the base commit first, with `gh` on the host, as publi
 - **Pending:** the runs wait, as "checking the base branch first", and poll every 15 seconds. The wait logs every five minutes and ends after 30 minutes, as a check that never reports would hold it forever. Then the log says why, and the project's checks run locally.
 - **No checks, a commit GitHub doesn't know, or `gh` unavailable:** the project's checks run locally, once on the base branch, in the same sandbox and setup the runs get, with no agent.
 
-A local check that fails is not the end yet. Under load, tests time out that pass alone, so sandwright reruns the failing test files serially, once, and only blocks if they fail again. It knows the failing files for Node projects, which it reruns with `vitest`. Other stacks fail at once.
+A local check that fails is not the end yet. Under load, tests time out that pass alone, so sandwright reruns the failing test files serially, once, and only blocks if they fail again. It does so only for Node projects that depend on `vitest`, read from `package.json`. It reruns only files that look like tests inside the repo, each quoted, and ignores any other name in the output. If the rerun itself breaks, the first failure's output is what you see. Other projects fail at once.
 
 ```mermaid
 flowchart LR
