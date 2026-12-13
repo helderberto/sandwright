@@ -16,6 +16,7 @@ const ICONS: Readonly<Record<PaletteCommand['kind'], IconName>> = {
   theme: 'agent',
   pair: 'phone',
   report: 'report',
+  projects: 'worktree',
 };
 
 export const optionId = (item: PaletteItem): string => `palette-option-${item.id}`;

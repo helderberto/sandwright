@@ -7,6 +7,7 @@ import {
   LazyPhoneHeader,
   LazyPairDevice,
   LazyPhonePage,
+  LazyProjectsScreen,
   LazyReportPage,
   LazyRunPage,
   LazyRunsPage,
@@ -153,6 +154,10 @@ export const App = () => {
               ) : page === 'report' ? (
                 <Suspense fallback={<ReportSkeleton />}>
                   <LazyReportPage />
+                </Suspense>
+              ) : page === 'projects' ? (
+                <Suspense fallback={<ScreenSkeleton label="Loading projects" />}>
+                  <LazyProjectsScreen loading={loadingRuns} machine={rail.machine} runs={runs} />
                 </Suspense>
               ) : page === 'run' && runPageId !== null ? (
                 <Suspense fallback={<RunPageSkeleton />}>

@@ -11,7 +11,8 @@ export type PaletteCommand =
   | { readonly kind: 'act'; readonly action: RunShortcut }
   | { readonly kind: 'theme' }
   | { readonly kind: 'pair' }
-  | { readonly kind: 'report' };
+  | { readonly kind: 'report' }
+  | { readonly kind: 'projects' };
 
 export interface PaletteItem {
   readonly id: string;
@@ -109,6 +110,15 @@ export const buildItems = ({
     keywords: 'device',
     command: { kind: 'pair' },
     disabled: canWrite ? null : READ_ONLY,
+  },
+  {
+    id: 'projects',
+    group: 'Actions',
+    label: 'Open the projects page',
+    detail: 'Compare every project',
+    keywords: 'health budget',
+    command: { kind: 'projects' },
+    disabled: null,
   },
   {
     id: 'report',

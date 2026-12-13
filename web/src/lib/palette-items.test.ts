@@ -65,10 +65,15 @@ describe('buildItems', () => {
   it('keeps navigation enabled where the page cannot write', () => {
     expect(find('theme', { canWrite: false })?.disabled).toBeNull();
     expect(find('report', { canWrite: false })?.disabled).toBeNull();
+    expect(find('projects', { canWrite: false })?.disabled).toBeNull();
   });
 });
 
 describe('filterItems', () => {
+  it('finds the projects page', () => {
+    expect(filterItems(build(), 'projects page').map((item) => item.id)).toContain('projects');
+  });
+
   it('matches a run by id, branch, title or issue number', () => {
     const items = build();
     const ids = (query: string) => filterItems(items, query).map((item) => item.id);
