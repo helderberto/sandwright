@@ -27,7 +27,6 @@ import { planRun } from './plan-run.ts';
 import { planBatch } from './plan-batch.ts';
 import { planJobs } from './plan-jobs.ts';
 import { machinePreflight } from './machine-preflight.ts';
-import { machineReady } from './machine-stop.ts';
 import { budgetClock } from './preflight-batch.ts';
 import { queueThenPreflight } from './queue-then-preflight.ts';
 import { projectHealth } from './project-health.ts';
@@ -186,7 +185,6 @@ export const runBatch = async ({
             onQueue: queueSaver({ dir: MACHINE_PATHS.queuesDir, repo: plan.repo }),
             onCheck: checkIssues({ gh: tools.gh, labels }),
             ...health,
-            machineReady: machineReady(doctor),
           },
           context,
         })

@@ -15,7 +15,7 @@ const green = JSON.stringify({
 });
 
 describe('projectHealth', () => {
-  it('hands the watch the pause check and the machine stall hook', () => {
+  it('hands the watch its health hooks', () => {
     const hooks = projectHealth({
       repo: '/me/app',
       gh: vi.fn(),
@@ -24,7 +24,7 @@ describe('projectHealth', () => {
       doctor: async () => [],
     });
 
-    expect(Object.keys(hooks).toSorted()).toEqual(['onMachineStall', 'paused']);
+    expect(Object.keys(hooks).toSorted()).toEqual(['machineReady', 'onMachineStall', 'paused']);
   });
 
   it("gates the project on the machine's control and runs folders", () => {

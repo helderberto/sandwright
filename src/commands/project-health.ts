@@ -5,9 +5,11 @@ import { fetchBaseChecks } from '#/issues';
 import type { LabelNames } from '#/labels';
 import { readDefaultHead } from '#/merge';
 import { MACHINE_PATHS } from './constants.ts';
+import { machineReady } from './machine-stop.ts';
 import { notify } from './notify.ts';
 
-// The watch's paused check for a project: its pause file, and its own health.
+// The watch's hooks for a project's health: its paused check, what to do when machine stops won't
+// clear, and when the machine may run a retry.
 // A pause lifts when the doctor check behind it passes, or CI on the default branch is green.
 export const projectHealth = ({
   repo,
@@ -34,5 +36,5 @@ export const projectHealth = ({
     notify,
     warn: console.warn,
   });
-  return { paused, onMachineStall: machineStalled };
+  return { paused, onMachineStall: machineStalled, machineReady: machineReady(doctor) };
 };
