@@ -1,6 +1,6 @@
 import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
-import { checkBranch } from '#/merge';
+import { checkBranch, dropHandoffNote } from '#/merge';
 import {
   failFirstLine,
   type FailFirstResult,
@@ -53,6 +53,7 @@ export const publishRun = async ({
   };
 }) => {
   const { branch, issue } = run;
+  await dropHandoffNote({ git: tools.git, branch, then: 'push it yourself' });
   await checkBranch({ git: tools.git, branch, secrets: run.secrets, then: 'push it yourself' });
   await tools.git(['push', 'origin', branch]);
   const url = await tools.gh([

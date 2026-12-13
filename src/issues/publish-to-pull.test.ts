@@ -33,6 +33,7 @@ describe('publishToPull', () => {
 
     expect(url).toBe('https://github.com/me/app/pull/686');
     expect(calls).toEqual([
+      'git ls-tree -r --name-only sandwright/670-sort-s1 -- .sandwright/handoff.md',
       'git diff --no-ext-diff --no-textconv --name-only --no-renames HEAD...sandwright/670-sort-s1',
       'git show HEAD:package.json',
       'git show HEAD:.sandwright/config.json',
@@ -101,5 +102,49 @@ describe('publishToPull with a mapped ready label', () => {
     });
 
     expect(gh).toHaveBeenCalledWith(['issue', 'edit', '670', '--remove-label', 'ai']);
+  });
+
+  describe('a branch that carries the handoff note', () => {
+    const NOTE = '.sandwright/handoff.md';
+    const run = {
+      pull,
+      issue: { number: 670, title: 'Sort' },
+      secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
+      reviews: [],
+    };
+
+    it('drops the note in its own commit before it pushes', async () => {
+      const git = vi.fn(async (args: readonly string[]) =>
+        args[0] === 'ls-tree' ? `${NOTE}\n` : '',
+      );
+
+      await publishToPull({ tools: { gh: vi.fn(async () => ''), git }, run });
+
+      const steps = git.mock.calls.map(([args]) => args.slice(0, 2).join(' '));
+      expect(steps.indexOf(`update-ref refs/heads/${pull.branch}`)).toBeGreaterThan(-1);
+      expect(steps.indexOf(`update-ref refs/heads/${pull.branch}`)).toBeLessThan(
+        steps.indexOf('push origin'),
+      );
+    });
+
+    it('holds the branch, naming the note, when dropping it fails', async () => {
+      const git = vi.fn(async (args: readonly string[]) => {
+        if (args[0] === 'ls-tree') {
+          return `${NOTE}\n`;
+        }
+        if (args[0] === 'worktree' && args[1] === 'add') {
+          throw new Error('fatal: cannot add');
+        }
+        return '';
+      });
+      const gh = vi.fn(async () => '');
+
+      await expect(publishToPull({ tools: { gh, git }, run })).rejects.toThrow(
+        `it carries ${NOTE} and dropping it failed: review the branch, then push it yourself`,
+      );
+      expect(git.mock.calls.some(([args]) => args[0] === 'push')).toBe(false);
+      expect(gh).not.toHaveBeenCalled();
+    });
   });
 });
