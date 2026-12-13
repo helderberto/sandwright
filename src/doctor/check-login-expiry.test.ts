@@ -20,6 +20,7 @@ const input = ({
   files?: Readonly<Record<string, Record<string, string>>>;
 }) => ({
   agent: codex,
+  model: 'm',
   projectEnvFile: null,
   machineEnvFile: MACHINE,
   hostEnv: {},

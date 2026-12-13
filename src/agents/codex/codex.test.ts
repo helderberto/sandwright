@@ -95,17 +95,23 @@ describe('codex', () => {
   });
 
   it('reaches OpenAI and the ChatGPT plan login', () => {
-    expect(codex.networkHosts).toEqual(['api.openai.com', 'auth.openai.com', 'chatgpt.com']);
+    expect(codex.networkHosts('gpt-5.1-codex-max')).toEqual([
+      'api.openai.com',
+      'auth.openai.com',
+      'chatgpt.com',
+    ]);
   });
 
   it('needs no env of its own in a sandbox', () => {
     expect(codex.sandboxEnv('/p/tmp')).toEqual({});
   });
 
+  it('logs in the same way on any model, and refuses none', () => {
+    expect(codex.loginKeysFor('gpt-5.1-codex-max')).toEqual(codex.loginKeys);
+    expect(codex.modelRefusal('anything')).toBeNull();
+  });
+
   it('logs in with an OpenAI API key', () => {
     expect(codex.loginKeys).toEqual(['OPENAI_API_KEY']);
-    expect(codex.hasLogin({ OPENAI_API_KEY: 'x' })).toBe(true);
-    expect(codex.hasLogin({ OPENAI_API_KEY: '' })).toBe(false);
-    expect(codex.hasLogin({ CLAUDE_CODE_OAUTH_TOKEN: 'x' })).toBe(false);
   });
 });

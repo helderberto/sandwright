@@ -32,12 +32,13 @@ classDiagram
         +headless(prompt, model, settings) command, stdin
         +reviewCommand(model) string
         +parseLine(line) AgentLine
-        +networkHosts string[]
+        +networkHosts(model) string[]
         +sandboxEnv(tmp) env
         +loginKeys string[]
+        +loginKeysFor(model) string[]
+        +modelRefusal(model) string
         +loginFiles LoginFile[]
         +loginFix(envFile) string
-        +hasLogin(env) boolean
         +keepSession(sessionId, worktree, from, to)
     }
     class AgentCli {
@@ -68,9 +69,10 @@ classDiagram
 | `headless` | The shell command that runs one pass without prompts, and the prompt it reads on stdin. |
 | `reviewCommand` | The command that reads a review prompt and prints a verdict. It gets no tools, so a reviewer can't edit or commit. |
 | `parseLine` | Turns one line of the agent's output into the current step, the context size, the cost and a failure. The context handoff, the dashboard and the cost budget read these. |
-| `networkHosts` | The hosts the agent's own calls need, such as its API. The locked sandbox allows them on top of `network.allow`. |
+| `networkHosts` | The hosts the agent's own calls need on this model, such as its API. The locked sandbox allows them on top of `network.allow`. An agent that serves many providers opens the model's provider alone. |
 | `sandboxEnv` | The env the agent needs inside the sandbox, given the run's private tmp. The sandbox adds none itself. |
-| `loginKeys`, `hasLogin` | The env keys that log the agent in, and whether the env holds one. |
+| `loginKeys`, `loginKeysFor` | Every env key that can log the agent in, which masking covers, and the ones that log a run on this model in, which are all a run stages. |
+| `modelRefusal` | Why the agent can't run a model, or null. A run refuses it before it starts, and `doctor` fails on it. |
 | `loginFiles` | Files the agent's own login leaves in the home, such as a plan login. A run stages them into the sandbox home. With `refreshedAt` and `loginRefusal`, a rotated login is written back to the host after the run. |
 | `loginFix` | The sentence `doctor` and a failed run show to fix a missing login. |
 | `keepSession` | Copies a finished pass's session out of the sandbox home to the host's, so the agent's own CLI can resume it. |
@@ -83,12 +85,13 @@ flowchart TB
     agent(["Agent object"])
     agent -->|"headless, parseLine"| pass["agent-pass and watched-pass<br/>runs a pass, tracks steps, context and cost"]
     agent -->|"reviewCommand"| reviewer["reviewer<br/>reads the PR as plain text"]
-    agent -->|"networkHosts"| net["network-of<br/>the sandbox allowlist"]
+    agent -->|"networkHosts(model)"| net["network-of<br/>the sandbox allowlist"]
     agent -->|"sandboxEnv"| sbx["sandwright-sandbox<br/>the box env"]
     agent -->|"loginFiles"| stage["stage-home and run-login<br/>stage and write back the login"]
-    agent -->|"loginKeys, hasLogin"| env["agent-env<br/>picks the key from the env files"]
+    agent -->|"loginKeys, loginKeysFor"| env["agent-env<br/>picks the key from the env files"]
+    agent -->|"modelRefusal"| plan["resolve-plan<br/>refuses a model before the run"]
     agent -->|"keepSession"| keep["keep-sessions<br/>session out of the box"]
-    agent -->|"cli, loginKeys, loginFiles, loginFix"| doctor["doctor<br/>CLI and login checks"]
+    agent -->|"cli, loginKeysFor, loginFiles, loginFix"| doctor["doctor<br/>CLI and login checks"]
 ```
 
 Each reader takes the `Agent` it is handed. `agentNamed(name)` in `src/agents/agent-named.ts` is the one place that turns a name into an object. A job carries its agent's name, and the reviewer may be a different agent.
@@ -98,9 +101,9 @@ Each reader takes the `Agent` it is handed. `agentNamed(name)` in `src/agents/ag
 1. Write `src/agents/<agent>/<agent>.ts` that exports an object of type `Agent`. Keep the output parsing in its own file, such as `<agent>-line.ts`, with tests beside each file.
 2. Add the name to `AGENT` in `src/shared/constants.ts`. This feeds `--agent`, `--review-agent` and `defaults.agent`.
 3. Register the object in `AGENT_ADAPTERS` in `src/agents/agent-named.ts`. That map is `satisfies Record<AgentName, Agent>`, so TypeScript fails until every name has an adapter.
-4. Add the agent's login keys to `ENV_KEYS` in `src/commands/env-keys.ts`. `agentEnv` copies only these keys from the env files and the shell into a run.
+4. List the agent's login keys in `loginKeys` and `loginKeysFor`. `src/commands/env-keys.ts` builds the masked keys from every adapter, and `agentEnv` copies only the keys `loginKeysFor(model)` names from the env files and the shell into a run.
 5. Export the adapter from `src/agents/index.ts` if another module needs it.
-6. Add the agent to the table in [Choose the agent](./configuration.md#choose-the-agent). `doctor` needs no change: it reads `cli`, `loginKeys`, `loginFiles` and `loginFix`.
+6. Add the agent to the table in [Choose the agent](./configuration.md#choose-the-agent). `doctor` needs no change: it reads `cli`, `loginKeysFor`, `loginFiles` and `loginFix`.
 7. Add `changes/<issue>-added.md`.
 
 Some Claude Code parts still sit outside its adapter, and a new agent gets the neutral default for each:

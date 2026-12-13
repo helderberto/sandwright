@@ -82,7 +82,7 @@ A project can ask for the VM, but only your machine file can allow it, so a clon
 
 No phase has a network of its own. Setup, checks and the agent reach one thing: a small proxy that sandwright runs on the host for each run. On Linux and in the VM, a bridge inside the sandbox forwards to the proxy's unix socket. On macOS, the profile allows one loopback port, the proxy's. A client that skips the proxy finds no route and fails at once.
 
-**Only the chosen agent's API host is allowed by default.** Claude Code gets `api.anthropic.com` and `console.anthropic.com`. Codex gets `api.openai.com`, `auth.openai.com` and `chatgpt.com`. Each agent adapter lists its own hosts in `networkHosts`. You add more with [`network.allow`](./configuration.md#network).
+**Only the chosen agent's API host is allowed by default.** Claude Code gets `api.anthropic.com` and `console.anthropic.com`. Codex gets `api.openai.com`, `auth.openai.com` and `chatgpt.com`. OpenCode gets the API host of its model's provider alone, such as `api.deepseek.com` for `deepseek/deepseek-v4-pro`, and a model of an unknown provider is refused before the run. Each agent adapter lists its own hosts in `networkHosts`, given the model. You add more with [`network.allow`](./configuration.md#network).
 
 ```mermaid
 flowchart TD

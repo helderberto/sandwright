@@ -54,6 +54,7 @@ export const reviewerSpecs = ({
         ...(await checkLogin({
           ...deps,
           agent: reviewer,
+          model: defaults.reviewModel ?? reviewer.defaultModel,
           projectEnvFile: repo === null ? null : join(repo, PROJECT_ENV_FILE),
           machineEnvFile: paths.envFile,
           hostEnv: facts.hostEnv,

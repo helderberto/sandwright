@@ -34,12 +34,13 @@ export const claudeCode: Agent = {
     costUsd: costOf(line),
     failure: null,
   }),
-  networkHosts: ['api.anthropic.com', 'console.anthropic.com'],
+  networkHosts: () => ['api.anthropic.com', 'console.anthropic.com'],
   sandboxEnv: (tmp) => ({ CLAUDE_CODE_TMPDIR: tmp }),
   loginKeys: LOGIN_KEYS,
+  loginKeysFor: () => LOGIN_KEYS,
+  modelRefusal: () => null,
   loginFiles: [],
   loginFix: (envFile) =>
     `run claude setup-token, put CLAUDE_CODE_OAUTH_TOKEN=<token> in ${envFile}, then chmod 600 it`,
   keepSession,
-  hasLogin: (env) => LOGIN_KEYS.some((key) => Boolean(env[key])),
 };

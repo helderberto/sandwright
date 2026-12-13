@@ -42,7 +42,7 @@ const specsFor = async ({
 }): Promise<readonly CheckSpec[]> => {
   const { paths, repo } = facts;
   const machine = await loadMachine({ path: paths.configFile, ...deps });
-  const { agent, defaults } = await agentOf({ deps, repo, machine });
+  const { agent, model, defaults } = await agentOf({ deps, repo, machine });
   const home = paths.home;
   const sizeOf = () =>
     machineSize({
@@ -86,6 +86,7 @@ const specsFor = async ({
         checkLogin({
           ...deps,
           agent,
+          model,
           projectEnvFile: repo === null ? null : join(repo, PROJECT_ENV_FILE),
           machineEnvFile: paths.envFile,
           hostEnv: facts.hostEnv,

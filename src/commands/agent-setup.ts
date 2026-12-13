@@ -51,18 +51,21 @@ export const prepareAgents = async ({
   const reviewer = agentNamed(plan.reviewAgent ?? plan.agent);
   const agents =
     plan.review && reviewer.name !== plan.agent
-      ? [agentNamed(plan.agent), reviewer]
-      : [agentNamed(plan.agent)];
+      ? [
+          { agent: agentNamed(plan.agent), model: plan.model },
+          { agent: reviewer, model: plan.reviewModel ?? plan.model },
+        ]
+      : [{ agent: agentNamed(plan.agent), model: plan.model }];
   const project = readEnvFile(join(plan.repo, PROJECT_ENV_FILE));
   const machineEnv = readEnvFile(MACHINE_PATHS.envFile);
   const secretsOf = await Promise.all(
-    agents.map(async (agent) => {
+    agents.map(async ({ agent, model }) => {
       const loginFiles = await presentLoginFiles({
         home: MACHINE_PATHS.home,
         files: agent.loginFiles,
       });
       return hinted(() =>
-        agentEnv({ agent, loginFiles, project, machine: machineEnv, host: process.env }),
+        agentEnv({ agent, model, loginFiles, project, machine: machineEnv, host: process.env }),
       );
     }),
   );

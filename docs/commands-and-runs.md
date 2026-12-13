@@ -64,7 +64,7 @@ Colour and symbols show only on a terminal. With `NO_COLOR` set, or output piped
 | `--context-limit <200000\|70%>` | off | Hand a pass off to a fresh agent once its context passes this many tokens or this share of the model's window. See [Context handoff](./concepts.md#context-handoff) |
 | `--review-agent <claude-code\|codex>` | the run's agent | The agent that reviews. See [Choose the reviewer](./configuration.md#choose-the-reviewer) |
 | `--agent <claude-code\|codex>` | `claude-code` | The coding agent for the run. See [Choose the agent](./configuration.md#choose-the-agent) |
-| `--model <id>` | `claude-opus-5-5` for `claude-code`, `gpt-5.1-codex-max` for `codex` | The agent's model |
+| `--model <id>` | `claude-opus-5-5` for `claude-code`, `gpt-5.1-codex-max` for `codex`, `deepseek/deepseek-v4-pro` for `opencode` | The agent's model |
 | `--sandbox sandwright` | `sandwright` | The only [sandbox](./configuration.md#choose-a-sandbox), kept so old scripts keep working. `seatbelt`, `bwrap` and `sandcastle` are refused |
 | `--no-keep-awake` | kept awake | Let the machine sleep while the batch runs |
 | `--ignore-blockers` | off | With `--issues` and numbers: run the issues named even when a blocker is still open. Without it, a named issue with an open blocker is skipped, with a line such as `skipped #126: blocked by #73 (open)`, and the rest run. When every one is blocked, the command says so and exits non-zero |

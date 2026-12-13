@@ -20,11 +20,11 @@ export const networkOf = ({
   job,
   agent,
 }: {
-  job: Pick<Job, 'network' | 'hostPorts'>;
+  job: Pick<Job, 'network' | 'hostPorts' | 'model'>;
   agent: Pick<Agent, 'networkHosts'>;
 }): Network => ({
   mode: job.network?.mode ?? 'enforce',
-  allow: [...new Set([...agent.networkHosts, ...(job.network?.allow ?? [])])],
+  allow: [...new Set([...agent.networkHosts(job.model), ...(job.network?.allow ?? [])])],
   ...hostPortsOf(job),
 });
 

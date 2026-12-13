@@ -1,4 +1,4 @@
-import { agentNamed } from '#/agents';
+import { agentNamed, type Agent } from '#/agents';
 import { hostSize } from '#/sandbox';
 import { AGENT, type CliArgs, type MachineSize, type RunPlan, type Stack } from '#/shared';
 import { BUILT_IN_STACKS, mergeStacks } from '#/stacks';
@@ -14,6 +14,14 @@ import type { LoadedConfig } from './types.ts';
 // Every value in a settings layer was checked by the stacks schema entry's parse.
 const userStacks = (layer: SettingsLayer | undefined) => (layer?.stacks ?? []) as readonly Stack[];
 
+// A model its agent can't run is refused here, before a run, a sandbox or a login is touched.
+const refuseModel = ({ agent, model, label }: { agent: Agent; model: string; label: string }) => {
+  const refusal = agent.modelRefusal(model);
+  if (refusal !== null) {
+    throw new Error(`${label}: ${refusal}`);
+  }
+};
+
 export const resolvePlan = ({
   cli,
   machine,
@@ -23,6 +31,18 @@ export const resolvePlan = ({
   const chosen = { ...machine.defaults, ...project.defaults, ...cli.overrides };
   const agent = chosen.agent ?? BUILT_IN_DEFAULTS.agent;
   const reviewAgent = chosen.reviewAgent ?? agent;
+  const model = chosen.model ?? agentNamed(agent).defaultModel;
+  const review = chosen.review ?? (chosen.reviewAgent !== undefined || agent === AGENT.claudeCode);
+  const reviewModel =
+    chosen.reviewModel ?? (reviewAgent === agent ? null : agentNamed(reviewAgent).defaultModel);
+  refuseModel({ agent: agentNamed(agent), model, label: 'model' });
+  if (review) {
+    refuseModel({
+      agent: agentNamed(reviewAgent),
+      model: reviewModel ?? model,
+      label: 'reviewModel',
+    });
+  }
   const { open, dropped } = splitHostPorts({
     project: project.hostPorts,
     machine: machine.hostPorts,
@@ -33,13 +53,12 @@ export const resolvePlan = ({
     ...chosen,
     ...capLimits({ machine: machine.defaults, project: project.defaults }).limits,
     agent,
-    model: chosen.model ?? agentNamed(agent).defaultModel,
+    model,
     reviewAgent,
     // Another agent's model name means nothing to the reviewer: it gets its own default.
-    reviewModel:
-      chosen.reviewModel ?? (reviewAgent === agent ? null : agentNamed(reviewAgent).defaultModel),
+    reviewModel,
     // Reviewing on Claude, which a Codex run has no login for, stays off unless a reviewer is set.
-    review: chosen.review ?? (chosen.reviewAgent !== undefined || agent === AGENT.claudeCode),
+    review,
     stacks: mergeStacks({
       builtIn: BUILT_IN_STACKS,
       machine: userStacks(machine.settings),

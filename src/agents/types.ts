@@ -73,12 +73,17 @@ export interface Agent {
   // The reviewer reads only what its prompt holds, so it gets no tools to edit or commit with.
   readonly reviewCommand: (model: string) => string;
   readonly parseLine: (line: string) => AgentLine;
-  // The hosts the agent's own calls need, such as its API. A locked sandbox allows these by default.
-  readonly networkHosts: readonly string[];
+  // The hosts the agent's own calls need on this model, such as its API. A locked sandbox allows
+  // these by default, and no others of the agent's: a model's provider is the only host it opens.
+  readonly networkHosts: (model: string) => readonly string[];
   // Env the agent needs to run in a sandbox, given the run's private tmp. The sandbox adds none itself.
   readonly sandboxEnv: (tmp: string) => Readonly<Record<string, string>>;
-  // The env keys that log the agent in, any one of them.
+  // Every env key that can log the agent in, whatever the model. A run's logs and diffs mask the values.
   readonly loginKeys: readonly string[];
+  // The env keys that log a run on this model in, any one of them. A run stages these and no others.
+  readonly loginKeysFor: (model: string) => readonly string[];
+  // Why the agent can't run this model, naming what it can, or null when it can. Checked before a run starts.
+  readonly modelRefusal: (model: string) => string | null;
   // The files an agent's own login leaves in the home. A run stages them into the sandbox home.
   readonly loginFiles: readonly LoginFile[];
   // What a person does to log in, given the env file to put the key in.
@@ -91,6 +96,4 @@ export interface Agent {
     from: string;
     to: string;
   }) => Promise<void>;
-  // Whether the env holds what the agent needs to log in.
-  readonly hasLogin: (env: Readonly<Record<string, string | undefined>>) => boolean;
 }

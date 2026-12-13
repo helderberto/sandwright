@@ -13,6 +13,7 @@ const input = ({
   hostEnv = {},
   projectEnvFile = PROJECT,
   agent = claudeCode,
+  model = 'm',
   present = [],
 }: {
   present?: readonly string[];
@@ -21,8 +22,10 @@ const input = ({
   hostEnv?: EnvSource;
   projectEnvFile?: string | null;
   agent?: Agent;
+  model?: string;
 }) => ({
   agent,
+  model,
   projectEnvFile,
   machineEnvFile: MACHINE,
   hostEnv,

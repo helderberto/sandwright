@@ -19,6 +19,21 @@ describe('readAgentSecrets', () => {
     ).toEqual(['repo-gh-token', 'machine-token', 'host-key']);
   });
 
+  it('reads the provider keys of an OpenCode run from the env files', async ({ tempDir }) => {
+    const repo = join(tempDir, 'app');
+    await mkdir(join(repo, '.sandwright'), { recursive: true });
+    await writeFile(join(repo, '.sandwright', '.env'), 'MOONSHOT_API_KEY=project-moonshot\n');
+    const machineEnvFile = join(tempDir, 'env');
+    await writeFile(machineEnvFile, 'DEEPSEEK_API_KEY=machine-deepseek\n');
+
+    expect(
+      readAgentSecrets({
+        repos: [repo],
+        machine: { envFile: machineEnvFile, host: { ZHIPU_API_KEY: 'host-zhipu' } },
+      }),
+    ).toEqual(['project-moonshot', 'machine-deepseek', 'host-zhipu']);
+  });
+
   it('reads nothing from an env path it cannot read', async ({ tempDir }) => {
     await mkdir(join(tempDir, 'app', '.sandwright', '.env'), { recursive: true });
 
