@@ -5,6 +5,7 @@ export {
   PROJECT_ENV_FILE,
   PROJECT_FILE,
   PROJECT_GITIGNORE,
+  RUN_MEMORY_MB,
 } from './constants.ts';
 export { capLimits } from './cap-limits.ts';
 export { defaultChecks } from './default-checks.ts';
