@@ -70,6 +70,7 @@ export { isHeld } from './held-run.ts';
 export { isMachineError, stopKind, type StopFacts, type StopKind } from './stop-kind.ts';
 export { firstTry, type FirstTry } from './first-try.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
+export { needsYou, recommendation, recommendedStep, type NeedsYouFacts } from './needs-you.ts';
 export type {
   IssueRef,
   Job,
@@ -149,5 +150,13 @@ export type { RunRevert } from './revert-types.ts';
 export { githubRepoUrl } from './github-repo-url.ts';
 export { diffUrl } from './diff-url.ts';
 export { isHeadless } from './is-headless.ts';
-export type { EarlierTry, RunTriage, Supersession } from './task-types.ts';
+export type {
+  EarlierTry,
+  LinkStates,
+  NeedsYou,
+  NeedsYouAction,
+  PullState,
+  RunTriage,
+  Supersession,
+} from './task-types.ts';
 export { repoGitEnvKeys, withoutRepoGitEnv } from './repo-git-env.ts';

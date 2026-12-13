@@ -21,6 +21,7 @@ describe('sentNotes', () => {
       note: second,
       triage: {
         attention: true,
+        needsYou: null,
         earlier: [{ id: 'r1', status: 'incomplete', queuedAt: earlier.queuedAt }],
         supersededBy: null,
       },
