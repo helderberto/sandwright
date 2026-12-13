@@ -1,10 +1,10 @@
 import { DEFAULT_SETTINGS, type Settings } from '#/shared';
 import type { SettingsLayer } from './settings-types.ts';
 
-// A project entry covers a machine entry when they match exactly, or when the project's wildcard
-// covers every host the machine's entry names.
-const covers = ({ project, machine }: { project: string; machine: string }) => {
-  const [wanted, held] = [project.toLowerCase(), machine.toLowerCase()];
+// One entry covers another when they match exactly, or when its wildcard covers every host the
+// other names.
+const covers = ({ pattern, host }: { pattern: string; host: string }) => {
+  const [wanted, held] = [pattern.toLowerCase(), host.toLowerCase()];
   return wanted === held || (wanted.startsWith('*.') && held.endsWith(wanted.slice(1)));
 };
 
@@ -23,20 +23,27 @@ export const resolveNetwork = ({
   const machineMode = (machine?.['network.mode'] ??
     DEFAULT_SETTINGS.network.mode) as Settings['network']['mode'];
   const projectMode = project?.['network.mode'];
+  const machineCovers = (listed: string) =>
+    machineHosts.some((held) => covers({ pattern: held, host: listed }));
+  const kept = (listed: string) =>
+    machineCovers(listed) || machineHosts.some((held) => covers({ pattern: listed, host: held }));
   const allow =
     projectHosts === undefined
       ? machineHosts
-      : machineHosts.filter((held) =>
-          projectHosts.some((listed) => covers({ project: listed, machine: held })),
-        );
+      : [
+          ...machineHosts.filter((held) =>
+            projectHosts.some((listed) => covers({ pattern: listed, host: held })),
+          ),
+          ...projectHosts.filter(
+            (listed) => machineCovers(listed) && !machineHosts.includes(listed),
+          ),
+        ];
   return {
     network: {
       allow,
       mode: projectMode === 'enforce' ? ('enforce' as const) : machineMode,
     },
-    droppedHosts: (projectHosts ?? []).filter(
-      (listed) => !machineHosts.some((held) => covers({ project: listed, machine: held })),
-    ),
+    droppedHosts: (projectHosts ?? []).filter((listed) => !kept(listed)),
     droppedMode: projectMode === 'observe' && machineMode !== 'observe',
   };
 };

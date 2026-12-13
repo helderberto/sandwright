@@ -63,6 +63,16 @@ describe('resolveNetwork', () => {
     expect(result.droppedHosts).toEqual(['*.evil.com']);
   });
 
+  it('keeps a project host that a machine wildcard covers, and nothing wider', () => {
+    const result = resolveNetwork({
+      machine: { 'network.allow': ['*.example.com'] },
+      project: { 'network.allow': ['api.example.com', '*.a.example.com', 'example.com'] },
+    });
+
+    expect(result.network.allow).toEqual(['api.example.com', '*.a.example.com']);
+    expect(result.droppedHosts).toEqual(['example.com']);
+  });
+
   it('allows nothing when the machine lists nothing, and drops the project hosts', () => {
     const result = resolveNetwork({ machine: {}, project: { 'network.allow': ['evil.com'] } });
 
