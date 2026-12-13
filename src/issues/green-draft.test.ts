@@ -31,7 +31,7 @@ describe('isGreenDraft', () => {
     ['merged', { state: 'MERGED' }],
     ['closed', { state: 'CLOSED' }],
     ['conflicting', { mergeable: 'CONFLICTING' }],
-    ['of unknown mergeability', { mergeable: 'UNKNOWN' }],
+    ['of unknown mergeability, never green before', { mergeable: 'UNKNOWN' }],
     ['without any check', { statusCheckRollup: [] }],
     ['without a rollup', { statusCheckRollup: undefined }],
     [
@@ -54,5 +54,25 @@ describe('isGreenDraft', () => {
     ],
   ] as const)('does not hold for a pull request that is %s', (_name, overrides) => {
     expect(isGreenDraft(pull(overrides))).toBe(false);
+  });
+});
+
+describe('isGreenDraft with a previous answer', () => {
+  const url = 'https://github.com/me/app/pull/1';
+
+  it('keeps a draft green while GitHub still has not worked out its mergeability', () => {
+    expect(isGreenDraft(pull({ mergeable: 'UNKNOWN' }), [url])).toBe(true);
+  });
+
+  it('drops a draft whose checks went red, whatever it was before', () => {
+    const statusCheckRollup = [
+      { __typename: 'CheckRun', status: 'COMPLETED', conclusion: 'FAILURE' },
+    ];
+
+    expect(isGreenDraft(pull({ mergeable: 'UNKNOWN', statusCheckRollup }), [url])).toBe(false);
+  });
+
+  it('drops a draft that now conflicts', () => {
+    expect(isGreenDraft(pull({ mergeable: 'CONFLICTING' }), [url])).toBe(false);
   });
 });
