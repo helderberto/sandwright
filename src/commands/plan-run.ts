@@ -1,18 +1,25 @@
 import { capLimits, resolveBudget, resolvePlan, type LoadedConfig } from '#/config';
-import type { CliArgs } from '#/shared';
+import { machineSize } from '#/sandbox';
+import { hostSize, type CliArgs } from '#/shared';
 
-// The run's plan and budget. A project limit above the machine's ceiling is capped and logged.
-export const planRun = ({
+// The run's plan and budget, and the size of the sandbox they fit. A project limit above the
+// machine's ceiling is capped and logged.
+export const planRun = async ({
   cli,
   config,
-  log,
+  log = console.log,
 }: {
   cli: CliArgs;
   config: LoadedConfig;
-  log: (line: string) => void;
+  log?: (line: string) => void;
 }) => {
   capLimits({ machine: config.machine.defaults, project: config.project.defaults }).notes.forEach(
     (note) => log(note),
   );
-  return { plan: resolvePlan({ cli, ...config }), budget: resolveBudget({ cli, ...config }) };
+  const size = await machineSize({ vm: config.machine.vm, host: hostSize() });
+  return {
+    plan: resolvePlan({ cli, ...config, size }),
+    budget: resolveBudget({ cli, ...config }),
+    size,
+  };
 };

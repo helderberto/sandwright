@@ -53,9 +53,10 @@ const project = {
 
 describe('resolvePlan stacks', () => {
   it('plans the built-in stacks when no config adds any', () => {
-    expect(resolvePlan({ cli, machine: { defaults: {} }, project, cores: 8 }).stacks).toEqual(
-      BUILT_IN_STACKS,
-    );
+    expect(
+      resolvePlan({ cli, machine: { defaults: {} }, project, size: { cpus: 8, memoryMb: 16_384 } })
+        .stacks,
+    ).toEqual(BUILT_IN_STACKS);
   });
 
   it('adds the machine stacks, then the project ones, which win by name', () => {
@@ -66,7 +67,7 @@ describe('resolvePlan stacks', () => {
         settings: { stacks: [stack({ name: 'zig', checks: ['machine'] })] },
       },
       project: { ...project, settings: { stacks: [stack({ name: 'zig', checks: ['project'] })] } },
-      cores: 8,
+      size: { cpus: 8, memoryMb: 16_384 },
     });
 
     expect(plan.stacks?.filter(({ name }) => name === 'zig')).toEqual([
@@ -83,7 +84,7 @@ describe('resolvePlan stacks', () => {
         ...project,
         settings: { stacks: [stack({ name: 'zig', toolchainPaths: ['~/.zig'] })] },
       },
-      cores: 8,
+      size: { cpus: 8, memoryMb: 16_384 },
     });
 
     expect(plan.stacks?.find(({ name }) => name === 'zig')?.toolchainPaths).toEqual([]);

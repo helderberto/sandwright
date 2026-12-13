@@ -149,5 +149,6 @@ export type { RunRevert } from './revert-types.ts';
 export { githubRepoUrl } from './github-repo-url.ts';
 export { diffUrl } from './diff-url.ts';
 export { isHeadless } from './is-headless.ts';
+export { hostSize, type MachineSize } from './machine-size.ts';
 export type { EarlierTry, RunTriage, Supersession } from './task-types.ts';
 export { repoGitEnvKeys, withoutRepoGitEnv } from './repo-git-env.ts';

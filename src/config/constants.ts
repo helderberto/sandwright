@@ -49,3 +49,6 @@ export const DASHBOARD_THEMES = [
   'dracula',
   ...GROVE_THEMES,
 ] as const;
+
+// The memory one run budgets: its agent, its sandbox and its checks. Agents fit memory by this.
+export const RUN_MEMORY_MB = 3072;

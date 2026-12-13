@@ -25,6 +25,8 @@ describe('parseVmList', () => {
         status: 'Running',
         hostname: 'lima-sandwright',
         sshConfigFile: '/h/.lima/sandwright/ssh.config',
+        cpus: 4,
+        memory: 6 * 1024 ** 3,
         config: {
           mounts: [
             { location: '/a', mountPoint: '/a', writable: true },
@@ -38,10 +40,17 @@ describe('parseVmList', () => {
       kind: 'running',
       sshConfig: '/h/.lima/sandwright/ssh.config',
       alias: 'lima-sandwright',
+      size: { cpus: 4, memoryMb: 6144 },
       mounts: [
         { location: '/a', writable: true },
         { location: '/b', writable: false },
       ],
     });
+  });
+
+  it('has no size when Lima reports none', () => {
+    const stdout = entry({ status: 'Running', sshConfigFile: '/c/ssh.config' });
+
+    expect(parseVmList({ stdout, name: 'sandwright' })).toMatchObject({ size: null });
   });
 });

@@ -1,6 +1,7 @@
 import type { MachineConfig } from '#/config';
 import type { Exec } from '#/exec';
 import { fetchBaseChecks } from '#/issues';
+import type { MachineSize } from '#/shared';
 import { checkGates } from './check-gates.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import type { PreflightBatch } from './preflight.ts';
@@ -14,6 +15,7 @@ export const machinePreflight = ({
   batch,
   run,
   machine,
+  size,
 }: {
   batch: PreflightBatch;
   run: {
@@ -23,6 +25,7 @@ export const machinePreflight = ({
     signal: AbortSignal;
   };
   machine: MachineConfig;
+  size?: MachineSize;
 }) =>
   batch.skip || batch.jobs.length === 0
     ? null
@@ -34,7 +37,7 @@ export const machinePreflight = ({
             git: run.git,
             signal: run.signal,
             ci: (sha) => fetchBaseChecks({ gh: run.gh, sha }),
-            slots: checkGates({ machine }).checkSlots,
+            slots: checkGates({ machine, size }).checkSlots,
             share: ({ key, run: work }) =>
               sharedPreflight({
                 shared: { dir: MACHINE_PATHS.preflightDir, log: console.log, signal: run.signal },

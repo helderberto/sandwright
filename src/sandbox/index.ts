@@ -4,6 +4,8 @@ export { SCOPE_PROBE_ARGS } from './linux-scope.ts';
 export { openBox } from './open-box.ts';
 export { isMounted } from './vm-mounts.ts';
 export { probeVm } from './probe-vm.ts';
+export { machineSize } from './machine-size.ts';
+export { hostExec } from './vm-host-exec.ts';
 export type { VmExec, VmExecResult, VmProbe } from './probe-vm.ts';
 export { SETUP_DOC, VM_BOX_DIR, VM_NAME, VM_ROOT } from './vm-constants.ts';
 export { SANDBOX_EXEC as SEATBELT_PROBE_BIN } from './seatbelt-constants.ts';
