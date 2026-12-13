@@ -9,10 +9,20 @@ export const machineStop = (result: RunReport | Error) => {
 };
 
 // True once the doctor checks pass, so a retry after a machine stop has a machine to run on.
-export const machineReady = (doctor: () => Promise<readonly CheckResult[]>) => async () => {
-  try {
-    return exitCode(await doctor()) === 0;
-  } catch {
-    return false;
-  }
-};
+// A stopped VM starts first, since doctor only looks and a run that died with the VM never will.
+export const machineReady =
+  ({
+    doctor,
+    startVm,
+  }: {
+    doctor: () => Promise<readonly CheckResult[]>;
+    startVm?: () => Promise<unknown>;
+  }) =>
+  async () => {
+    try {
+      await startVm?.();
+      return exitCode(await doctor()) === 0;
+    } catch {
+      return false;
+    }
+  };

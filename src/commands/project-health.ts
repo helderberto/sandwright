@@ -7,6 +7,7 @@ import { readDefaultHead } from '#/merge';
 import { MACHINE_PATHS } from './constants.ts';
 import { machineReady } from './machine-stop.ts';
 import { notify } from './notify.ts';
+import { vmStarter } from './vm-starter.ts';
 
 // The watch's hooks for a project's health: its paused check, what to do when machine stops won't
 // clear, and when the machine may run a retry.
@@ -17,12 +18,15 @@ export const projectHealth = ({
   git,
   labels,
   doctor,
+  vm,
 }: {
   repo: string;
   gh: Exec;
   git: Exec;
   labels: LabelNames;
   doctor: () => Promise<readonly CheckResult[]>;
+  // Whether the runs are in the VM mode, so a retry after a machine stop starts a stopped VM.
+  vm?: boolean;
 }) => {
   const { paused, machineStalled } = healthGate({
     repo,
@@ -36,5 +40,9 @@ export const projectHealth = ({
     notify,
     warn: console.warn,
   });
-  return { paused, onMachineStall: machineStalled, machineReady: machineReady(doctor) };
+  return {
+    paused,
+    onMachineStall: machineStalled,
+    machineReady: machineReady({ doctor, ...vmStarter({ vm }) }),
+  };
 };

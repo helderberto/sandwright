@@ -8,6 +8,12 @@ vi.mock('#/health', () => ({
   healthGate: vi.fn(() => ({ paused: async () => false, machineStalled: async () => {} })),
 }));
 
+const startVm = vi.fn(async () => {});
+
+vi.mock('./vm-starter.ts', () => ({
+  vmStarter: ({ vm }: { vm?: boolean }) => (vm === true ? { startVm } : {}),
+}));
+
 const gateInput = () => vi.mocked(health.healthGate).mock.calls[0]?.[0];
 
 const green = JSON.stringify({
@@ -25,6 +31,20 @@ describe('projectHealth', () => {
     });
 
     expect(Object.keys(hooks).toSorted()).toEqual(['machineReady', 'onMachineStall', 'paused']);
+  });
+
+  it('starts the VM before it asks doctor whether a retry may run', async () => {
+    const hooks = projectHealth({
+      repo: '/me/app',
+      gh: vi.fn(),
+      git: vi.fn(),
+      labels: DEFAULT_LABEL_NAMES,
+      doctor: async () => [],
+      vm: true,
+    });
+
+    expect(await hooks.machineReady()).toBe(true);
+    expect(startVm).toHaveBeenCalledTimes(1);
   });
 
   it("gates the project on the machine's control and runs folders", () => {

@@ -27,15 +27,50 @@ describe('machineReady', () => {
   });
 
   it('is true once doctor has no failing check, warnings aside', async () => {
-    expect(await machineReady(async () => [result('ok'), result('warn')])()).toBe(true);
+    const doctor = async () => [result('ok'), result('warn')];
+
+    expect(await machineReady({ doctor })()).toBe(true);
   });
 
   it('is false while a check fails, or doctor itself throws', async () => {
-    expect(await machineReady(async () => [result('fail')])()).toBe(false);
+    expect(await machineReady({ doctor: async () => [result('fail')] })()).toBe(false);
     expect(
-      await machineReady(async () => {
-        throw new Error('limactl hung');
+      await machineReady({
+        doctor: async () => {
+          throw new Error('limactl hung');
+        },
       })(),
     ).toBe(false);
+  });
+
+  it('starts a stopped VM before the doctor checks run', async () => {
+    const calls: string[] = [];
+
+    const ready = await machineReady({
+      startVm: async () => {
+        calls.push('start');
+      },
+      doctor: async () => {
+        calls.push('doctor');
+        return [result('ok')];
+      },
+    })();
+
+    expect(ready).toBe(true);
+    expect(calls).toEqual(['start', 'doctor']);
+  });
+
+  it('is false when starting the VM throws, and never runs doctor', async () => {
+    const doctor = vi.fn(async () => [result('ok')]);
+
+    const ready = await machineReady({
+      startVm: async () => {
+        throw new Error('limactl hung');
+      },
+      doctor,
+    })();
+
+    expect(ready).toBe(false);
+    expect(doctor).not.toHaveBeenCalled();
   });
 });

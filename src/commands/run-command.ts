@@ -165,7 +165,7 @@ export const runBatch = async ({
   };
   const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
   const doctor = () => machineDoctor({ repo: plan.repo, cwd: plan.repo });
-  const health = projectHealth({ repo: plan.repo, gh: tools.gh, git: tools.git, labels, doctor });
+  const health = projectHealth({ repo: plan.repo, ...tools, labels, doctor, vm: plan.vm });
   if (cli.watch) {
     announceWatch({ stamp, pollMs, log: console.log });
   }
