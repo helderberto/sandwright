@@ -33,6 +33,10 @@ export const BUILT_IN_STACKS: readonly Stack[] = [
     requires: ['node'],
     installHint: 'install Node from https://nodejs.org, or with nvm, mise or asdf',
     toolchainPaths: ['~/.nvm/versions'],
+    rerun: {
+      failedFile: String.raw`^\s*FAIL\s+(?:\|[^|]*\|\s+)?(\S+\.(?:test|spec)\.[cm]?[jt]sx?)`,
+      command: 'npm exec -- vitest run --no-file-parallelism {files}',
+    },
   }),
   entry({
     name: 'bun',

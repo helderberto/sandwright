@@ -1,3 +1,4 @@
+import type { BaseChecks } from '#/issues';
 import type { Job } from '#/shared';
 import { withSlot } from '#/slots';
 import type { PreflightResult } from './preflight.ts';
@@ -19,12 +20,22 @@ const job = {
   checks: ['npm test'],
 } as unknown as Job;
 
-const setup = () => {
+const setup = (...answers: readonly BaseChecks[]) => {
+  const ci = vi.fn<(sha: string) => Promise<BaseChecks>>(async () => ({ state: 'none' }));
+  answers.forEach((answer) => ci.mockResolvedValueOnce(answer));
   const git = vi.fn(async (args: readonly string[]) => (args[0] === 'rev-parse' ? 'abc123\n' : ''));
   const share = vi.fn(({ run }: { run: () => Promise<PreflightResult> }) => run());
   const { signal } = new AbortController();
-  const run = { secrets: {}, git, signal, slots: { dir: '/slots', max: null }, share };
-  return { git, share, signal, run };
+  const run = {
+    secrets: {},
+    git,
+    signal,
+    slots: { dir: '/slots', max: null },
+    share,
+    ci,
+    pollMs: 0,
+  };
+  return { git, share, signal, run, ci };
 };
 
 describe('preflightBatch', () => {
@@ -80,6 +91,62 @@ describe('preflightBatch', () => {
     await preflightBatch({ batch: { jobs: [job], stamp: '1', skip: true }, run });
 
     expect(share).not.toHaveBeenCalled();
+  });
+});
+
+describe('preflightBatch with CI', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.mocked(withSlot).mockImplementation(async (_options, work) => work(3));
+  });
+
+  const batch = { jobs: [job], stamp: '1', skip: false };
+
+  it('starts the runs on a green head commit, without running the checks', async () => {
+    const { run, ci } = setup({ state: 'green' });
+
+    await expect(preflightBatch({ batch, run })).resolves.toEqual({ passed: true });
+    expect(ci).toHaveBeenCalledWith('abc123');
+    expect(preflight).not.toHaveBeenCalled();
+  });
+
+  it('refuses on a red head commit, naming the failing check', async () => {
+    const url = 'https://github.com/me/app/commit/abc123/checks';
+    const { run } = setup({ state: 'red', failing: ['test', 'lint'], url });
+
+    const result = await preflightBatch({ batch, run });
+
+    expect(result).toEqual({
+      passed: false,
+      failure: { command: 'test', output: 'CI check test failed on abc123.' },
+      logPath: url,
+    });
+    expect(preflight).not.toHaveBeenCalled();
+  });
+
+  it('waits while the head commit is pending, then follows its result', async () => {
+    const { run, ci } = setup({ state: 'pending' }, { state: 'pending' }, { state: 'green' });
+
+    await expect(preflightBatch({ batch, run })).resolves.toEqual({ passed: true });
+    expect(ci).toHaveBeenCalledTimes(3);
+    expect(preflight).not.toHaveBeenCalled();
+  });
+
+  it('checks locally when the repo has no checks', async () => {
+    preflight.mockResolvedValueOnce(null);
+    const { run } = setup({ state: 'none' });
+
+    await expect(preflightBatch({ batch, run })).resolves.toEqual({ passed: true });
+    expect(preflight).toHaveBeenCalledOnce();
+  });
+
+  it('reads no CI result when the batch skips the preflight', async () => {
+    const { run, ci } = setup({ state: 'red', failing: ['test'], url: 'u' });
+
+    await expect(preflightBatch({ batch: { ...batch, skip: true }, run })).resolves.toEqual({
+      passed: true,
+    });
+    expect(ci).not.toHaveBeenCalled();
   });
 });
 
