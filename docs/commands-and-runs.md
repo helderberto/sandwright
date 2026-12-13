@@ -165,9 +165,7 @@ launchctl kickstart -k gui/$(id -u)/dev.sandwright.agent   # macOS
 systemctl --user restart sandwright.service                # Linux
 ```
 
-A restart interrupts every active run, like a reboot. The restart sends SIGTERM to the previous service's `sandwright watch`, which ends at once, its agents with it, as a crash would. It doesn't stop its runs as `stop --batch` does: the new service adopts them. At start it runs `sandwright resume --yes`, which continues them on the new code, at most twice in a row. The new `sandwright watch` doesn't start them again. No process of the old code keeps running, except runs that `resume` or the dashboard started on their own: those finish on the code they started with. Restart between batches when you can.
-
-`sandwright resume --yes` always ends, so the dashboard after it always starts. A step still going after two minutes is left running, and its line says so.
+A restart interrupts every active run, like a reboot. At start the service runs `sandwright resume --yes`, which resumes them, at most twice in a row. Restart between batches when you can.
 
 ## Queue batches
 
