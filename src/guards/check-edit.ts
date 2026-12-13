@@ -1,6 +1,7 @@
 import { basename, relative, sep } from 'node:path';
-import { findSecret, isGuardedPath } from '#/shared';
+import { findSecret, isGuardedPath, SUPPRESSIONS_FILE } from '#/shared';
 import { REFUSAL } from './constants.ts';
+import { tightensEdit } from './tightens-edit.ts';
 import type { EditInput, GuardContext, PathInput } from './types.ts';
 
 const ESLINT_DISABLE = /eslint-disable/g;
@@ -16,12 +17,12 @@ const changes = (input: EditInput) => [
   })),
 ];
 
-export const pathRefusal = ({ path, cwd, checkPaths = [] }: PathInput) => {
+export const pathRefusal = ({ path, cwd, checkPaths = [], tightening = false }: PathInput) => {
   const name = basename(path);
   if (name === 'CHANGELOG.md') {
     return REFUSAL.changelog;
   }
-  if (name === 'eslint-suppressions.json') {
+  if (name === SUPPRESSIONS_FILE && !tightening) {
     return REFUSAL.suppressions;
   }
   if (relative(cwd, path).split(sep).includes('.github')) {
@@ -33,8 +34,15 @@ export const pathRefusal = ({ path, cwd, checkPaths = [] }: PathInput) => {
   return null;
 };
 
-export const checkEdit = ({ input, cwd, checkPaths }: { input: EditInput } & GuardContext) => {
-  const byPath = pathRefusal({ path: input.file_path ?? '', cwd, checkPaths });
+export const checkEdit = ({
+  input,
+  cwd,
+  checkPaths,
+  current,
+}: { input: EditInput } & GuardContext) => {
+  const path = input.file_path ?? '';
+  const tightening = basename(path) === SUPPRESSIONS_FILE && tightensEdit({ input, current });
+  const byPath = pathRefusal({ path, cwd, checkPaths, tightening });
   if (byPath !== null) {
     return byPath;
   }

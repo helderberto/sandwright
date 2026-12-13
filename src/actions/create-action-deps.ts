@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { createExec, createHostGit } from '#/exec';
+import { closePull, readyPull } from '#/issues';
 import {
   isProcessAlive,
   readRunRecord,
@@ -9,6 +10,7 @@ import {
 } from '#/run-state';
 import { awaitStart } from './await-start.ts';
 import { writeStopRequest } from './control.ts';
+import { createEndComment } from './end-comment.ts';
 import { parseProcessStart } from './process-start.ts';
 import { spawnRun } from './spawn-run.ts';
 import { recordStartPid, releaseStartLock, startLockPath, takeStartLock } from './start-lock.ts';
@@ -52,6 +54,10 @@ export const createActionDeps = ({
   readRecords: () => readRunRecords({ dir: runsDir }),
   removeRecord: (id) => removeRunRecord({ dir: runsDir, id }),
   writeRecord: (record) => writeRunRecord({ dir: runsDir, record }),
+  endComment: createEndComment({
+    gh: (repo) => createExec({ bin: 'gh', cwd: repo }),
+    warn: console.warn,
+  }),
   requestStop: (id) => writeStopRequest({ dir: controlDir, runId: id, now: new Date() }),
   inspectProcess,
   git: createHostGit,
@@ -65,6 +71,11 @@ export const createActionDeps = ({
   awaitStart,
   fileExists: existsSync,
   publishRun,
+  changePull: ({ record, change }) => {
+    const gh = createExec({ bin: 'gh', cwd: record.repo });
+    const url = record.prUrl ?? '';
+    return change === 'ready' ? readyPull({ gh, url }) : closePull({ gh, url });
+  },
   openFix,
   now: () => new Date(),
 });

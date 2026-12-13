@@ -62,6 +62,37 @@ These are the runs that stop and wait. Everything else either landed or is still
 | Already handled | You fixed it another way, or a later run did | `sandwright resolve <id>` clears it from Needs attention, keeping its branch and log |
 | Work you don't want | Any of the above | `sandwright discard <id>` removes its branch and worktree |
 
+## Stops the machine fixes itself
+
+Each stop has a kind. Only an agent's question or a policy stop waits for you. The kind comes from sandwright's own error text for a failed or incomplete run. What an agent or a check printed, such as a test that "timed out", never makes a machine stop.
+
+| Kind | Examples | What happens |
+|---|---|---|
+| Machine | The VM or ssh is down (`exit 255`, "the VM is not running"), the run was killed for memory (`exit 137`), the agent went silent past its idle timeout | A watch retries it on its own. It never shows in Needs attention and never counts toward the project's health |
+| Agent | The agent is blocked and asks for something, or a review doesn't converge | Waits for you, as above |
+| Policy | A guarded path or a secret holds the branch, or a host the network allowlist refuses | Waits for you. A network refusal is never retried or worked around: only you change the allowlist, so the sandbox stays closed |
+
+```mermaid
+flowchart TD
+    s[a run stops short] --> k{kind?}
+    k -- machine --> d{sandwright doctor<br/>passes?}
+    d -- no --> w[wait, check again at the next poll]
+    d -- yes --> b[retry after a backoff of 1, 2, 4, 8 minutes]
+    k -- agent --> n[Needs attention]
+    k -- policy --> n
+```
+
+A watch retries a machine stop once `sandwright doctor` has no failing check, after at least 1 minute, then 2, 4 and 8. A machine stop doesn't use up the issue's two tries for a run that failed on its task.
+
+When the VM is stopped, the watch starts it before the check, so a VM that died mid-run comes back without you. Doctor itself never starts it.
+
+A machine that keeps failing pauses the project with a [factory-health issue](#when-a-project-keeps-failing-the-same-way) that names the failing doctor check and its fix. It pauses on the 5th stop of one issue while doctor fails, or when `sandwright doctor` fails for 30 minutes with a retry waiting. When a pause lifts, each issue's machine stops count from zero, so retries resume.
+
+An issue that stops on the machine 5 times in one watch always goes to Needs attention, with a retry. The reason depends on doctor:
+
+- Doctor passes: "Keeps failing on the machine though doctor passes". The machine label is probably wrong, such as a project command that exits 137, and no pause is raised.
+- Doctor fails: "Stopped on the machine too often, and the project is paused".
+
 A run "not published" shows as done, and counts as needing attention. Its row says why, such as "held: .github change", and `sandwright resolve <id>` clears it once you've pushed the branch.
 
 ## A review that doesn't converge
@@ -175,7 +206,7 @@ Your attention is the scarce part, so spend it at the edges of the day, not on w
 - **One watch for every repo.** List your repos once with `sandwright watch add <path>`, then run `sandwright watch`. It watches each listed project in one process, with the same rules as `sandwright run --issues --watch`: blockers, priority labels and areas, each project within its own `dailyBudget`. A project whose repo is gone, or whose `gh` fails, is reported and skipped, and the others keep going. `sandwright watch --list` shows each project's state.
 - **In the background, across logins.** With `projects` set, `sandwright service install` starts `sandwright watch` at each login, beside the dashboard. Label an issue `agent-ready` from your phone, and a run starts within the poll interval, 5 minutes by default.
 - **Pause one project.** The dashboard rail lists each watched project: watching, paused, or budget spent for today. Pause stops new runs there until you resume it. Running ones finish.
-- **A project that pauses itself.** When flaky checks or a broken machine make every run fail the same way, a watch pauses its project after 3 runs in a row with the same cause, and opens one issue labelled `factory-health`. The dashboard rail, `sandwright watch --list` and a notification show the paused project and its issue. Fix the cause, then close the issue or resume the project: the watch restarts and counts again from there.
+- **A project that pauses itself.** When flaky checks or a broken machine make every run fail the same way, a watch pauses its project after 3 runs in a row with the same cause, and opens one issue labelled `factory-health`. The dashboard rail, `sandwright watch --list` and a notification show the paused project and its issue. The watch rechecks the cause and lifts the pause by itself once it clears. Otherwise, fix the cause, then close the issue or resume the project: the watch restarts and counts again from there.
 - **A rhythm.** In the evening, read and label issues. In the morning, open Needs attention, and read what merged.
 
 ```mermaid
@@ -193,7 +224,7 @@ sandwright groups a project's runs that ended failed, incomplete or blocked by t
 - Without a failing check, the first line of the run's error, lowercased, with every number replaced by `#`, such as `error: sandbox # died`. Ids, ports and times don't tell causes apart.
 - A failure that names neither has no cause and never counts.
 
-The project's 3 newest finished runs decide. Only done, failed, incomplete and blocked runs count. A run that got through (done), a different cause, or an unknown cause ends the streak. Stopped, interrupted and not-started runs are skipped, since you or the budget ended them.
+The project's 3 newest finished runs decide. Only done, failed, incomplete and blocked runs count. A run that got through (done), a different cause, or an unknown cause ends the streak. Stopped, interrupted and not-started runs are skipped, since you or the budget ended them. [Machine stops](#stops-the-machine-fixes-itself) are skipped too: a VM that was down for an hour doesn't pause the project, and doesn't break a streak either.
 
 ```mermaid
 flowchart LR
@@ -203,10 +234,23 @@ flowchart LR
     p --> n[notification, dashboard and<br/>watch --list show it]
     n --> c{issue closed, or<br/>project resumed?}
     c -- yes --> f[watch restarts and<br/>counts from zero]
-    c -- no --> n
+    c -- no --> k{cause cleared?<br/>checked every 5 min}
+    k -- yes --> l[watch comments the reason,<br/>closes the issue and resumes]
+    k -- no --> n
+    l --> f
 ```
 
 Pausing is the same pause as the dashboard's button: running ones finish, nothing new starts. The issue names the cause and lists the 3 runs. The issue is made on your machine with your `gh` login, like every other write to GitHub. Runs that ended before the resume never count again, so a fixed cause that is still in old runs doesn't pause the project twice.
+
+### The pause lifts by itself
+
+Every 5 minutes the watch checks whether the cause behind the pause is gone, by what the cause is:
+
+- **A failing doctor check**, the pause for a machine that keeps failing: it runs `sandwright doctor`, and lifts once that check no longer fails.
+- **The base branch fails** its checks, so no run started: it reads CI on the default branch, and lifts once it is green.
+- **Anything else** has nothing to check, so it waits for you to close the issue or resume the project.
+
+On a lift the watch comments the reason on the issue, closes it, resumes the project and sends a notification. A project has one open `factory-health` issue at a time: a new pause comments on the open one, whatever caused the earlier one.
 
 ## What sandwright never does without you
 

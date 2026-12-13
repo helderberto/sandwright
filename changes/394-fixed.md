@@ -1,0 +1,1 @@
+A run that dies no longer leaves a stale "working" comment on its issue. The next run of the issue edits it to say how it ended, such as "Ended: interrupted", and `sandwright resolve` and `sandwright discard` edit the run's comment to say so.

@@ -1,5 +1,7 @@
 import type { MachineConfig } from '#/config';
 import type { Exec } from '#/exec';
+import { fetchBaseChecks } from '#/issues';
+import type { MachineSize } from '#/shared';
 import { checkGates } from './check-gates.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import type { PreflightBatch } from './preflight.ts';
@@ -13,10 +15,20 @@ export const machinePreflight = ({
   batch,
   run,
   machine,
+  size,
+  ignoreChecks = [],
 }: {
   batch: PreflightBatch;
-  run: { secrets: Readonly<Record<string, string>>; git: Exec; signal: AbortSignal };
+  run: {
+    secrets: Readonly<Record<string, string>>;
+    git: Exec;
+    gh: Exec;
+    signal: AbortSignal;
+  };
   machine: MachineConfig;
+  size?: MachineSize;
+  // CI checks the base commit's result leaves out, from the preflight.ignoreChecks setting.
+  ignoreChecks?: readonly string[];
 }) =>
   batch.skip || batch.jobs.length === 0
     ? null
@@ -24,8 +36,11 @@ export const machinePreflight = ({
         preflightBatch({
           batch,
           run: {
-            ...run,
-            slots: checkGates({ machine }).checkSlots,
+            secrets: run.secrets,
+            git: run.git,
+            signal: run.signal,
+            ci: (sha) => fetchBaseChecks({ gh: run.gh, sha, ignore: ignoreChecks }),
+            slots: checkGates({ machine, size }).checkSlots,
             share: ({ key, run: work }) =>
               sharedPreflight({
                 shared: { dir: MACHINE_PATHS.preflightDir, log: console.log, signal: run.signal },

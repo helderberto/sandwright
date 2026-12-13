@@ -11,8 +11,9 @@ import { createExec } from '#/exec';
 import { readQueues, writeQueue } from '#/queue';
 import { stuckChains } from '#/run-view';
 import { isProcessAlive, readRunRecords } from '#/run-state';
-import { overlapText, overlapsOf, type RunRecord } from '#/shared';
+import { overlapText, overlapsOf, type LinkStates, type RunRecord } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
+import { runsLinkStates } from './link-states.ts';
 import { runsNext } from './runs-next.ts';
 
 export const nextIssues = async ({ json, repo }: { json: boolean; repo: string }) =>
@@ -33,10 +34,12 @@ export const nextIssues = async ({ json, repo }: { json: boolean; repo: string }
 const showRun = async ({
   runId,
   records,
+  states,
   json,
 }: {
   runId: string;
   records: readonly RunRecord[];
+  states: LinkStates;
   json: boolean;
 }) => {
   const found = await expandRunId(runId, { readRecords: async () => records });
@@ -46,7 +49,9 @@ const showRun = async ({
     return 1;
   }
   if (json) {
-    const run = runsJson({ records, isAlive: isProcessAlive }).find(({ id }) => id === record.id);
+    const run = runsJson({ records, isAlive: isProcessAlive, states }).find(
+      ({ id }) => id === record.id,
+    );
     console.log(JSON.stringify(run, null, 2));
     return 0;
   }
@@ -71,13 +76,14 @@ export const runsCommand = async (argv: string[]) => {
     return 0;
   }
   const records = await readRunRecords({ dir: MACHINE_PATHS.runsDir });
+  const states = await runsLinkStates(async () => records)();
   if (runId !== null) {
-    return showRun({ runId, records, json });
+    return showRun({ runId, records, states, json });
   }
   if (json) {
-    console.log(JSON.stringify(runsJson({ records, isAlive: isProcessAlive }), null, 2));
+    console.log(JSON.stringify(runsJson({ records, isAlive: isProcessAlive, states }), null, 2));
     return 0;
   }
-  console.log(formatRuns({ records, now: new Date() }).join('\n'));
+  console.log(formatRuns({ records, now: new Date(), states }).join('\n'));
   return 0;
 };

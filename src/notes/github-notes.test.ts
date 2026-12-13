@@ -1,5 +1,11 @@
 import { fakeExec } from '#/test-support';
-import { editComment, findComment, postComment, updatePullNotes } from './github-notes.ts';
+import {
+  editComment,
+  findComment,
+  postComment,
+  readOwnComment,
+  updatePullNotes,
+} from './github-notes.ts';
 
 const COMMENTS = 'repos/{owner}/{repo}/issues/7/comments';
 
@@ -19,6 +25,29 @@ describe('findComment', () => {
     });
 
     await expect(findComment({ gh, at: { issue: 7, marker: '<!-- m -->' } })).resolves.toBeNull();
+  });
+});
+
+describe('readOwnComment', () => {
+  const query = `api ${COMMENTS} --paginate --jq .[] | select(.body | startswith("<!-- m -->")) | {id, body} | tojson`;
+
+  it('reads the id and body of a comment that starts with the marker', async () => {
+    const gh = fakeExec({
+      [query]: `${JSON.stringify({ id: 41, body: '<!-- m -->\nline' })}\n`,
+    });
+
+    await expect(readOwnComment({ gh, at: { issue: 7, marker: '<!-- m -->' } })).resolves.toEqual({
+      id: '41',
+      body: '<!-- m -->\nline',
+    });
+  });
+
+  it('is null when no comment starts with it', async () => {
+    const gh = fakeExec({ [query]: '' });
+
+    await expect(
+      readOwnComment({ gh, at: { issue: 7, marker: '<!-- m -->' } }),
+    ).resolves.toBeNull();
   });
 });
 

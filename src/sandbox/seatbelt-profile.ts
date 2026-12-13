@@ -69,6 +69,7 @@ export const buildProfile = (spec: ProfileSpec): Profile => {
     prefix: 'A',
     values: anchorsOf({ roots: spec.writable, protectedPaths: spec.protectedPaths }),
   });
+  const masks = named({ prefix: 'G', values: spec.masked.map(checkedPath) });
   const mach = named({ prefix: 'M', values: spec.machServices.map(checkedMach) });
   const text = [
     '(version 1)',
@@ -87,6 +88,7 @@ export const buildProfile = (spec: ProfileSpec): Profile => {
     ...networkRules(spec),
     '(allow network-bind (local udp "localhost:*"))',
     ...protectedPaths.map((item) => `(deny file-write* (subpath ${param(item)}))`),
+    ...masks.map((item) => `(deny file-read* (subpath ${param(item)}))`),
     ...anchors.map((item) => `(deny file-write-unlink (literal ${param(item)}))`),
     `(deny network-outbound (remote unix-socket (path-regex ${each({ values: ENGINE_SOCKETS, wrap: (pattern) => `#"${pattern}"` })})))`,
     '(deny mach-lookup (xpc-service-name-prefix ""))',
@@ -95,9 +97,16 @@ export const buildProfile = (spec: ProfileSpec): Profile => {
   return {
     text,
     params: Object.fromEntries(
-      [...reads, ...writes, ...files, ...locks, ...protectedPaths, ...anchors, ...mach].map(
-        (item) => [item.key, item.value],
-      ),
+      [
+        ...reads,
+        ...writes,
+        ...files,
+        ...locks,
+        ...protectedPaths,
+        ...masks,
+        ...anchors,
+        ...mach,
+      ].map((item) => [item.key, item.value]),
     ),
   };
 };

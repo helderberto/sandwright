@@ -54,4 +54,28 @@ describe('sameCauseStreak', () => {
     expect(sameCauseStreak(input(records))?.runs).toHaveLength(3);
     expect(sameCauseStreak({ ...input(records), since: '2026-12-05T10:02:30.000Z' })).toBeNull();
   });
+
+  it('does not count machine stops, so they neither join nor break a streak', () => {
+    const machine = { error: 'Setup failed (exit 255) without output.' };
+    const records = [
+      finished({ n: 1 }),
+      finished({ n: 2, ...machine }),
+      finished({ n: 3 }),
+      finished({ n: 4, ...machine }),
+      finished({ n: 5 }),
+    ];
+
+    expect(sameCauseStreak(input(records))?.runs.map(({ id }) => id)).toEqual([
+      'run-5',
+      'run-3',
+      'run-1',
+    ]);
+  });
+
+  it('finds no streak in machine stops alone', () => {
+    const machine = { error: 'Setup failed (exit 255) without output.' };
+    const records = [1, 2, 3].map((n) => finished({ n, ...machine }));
+
+    expect(sameCauseStreak(input(records))).toBeNull();
+  });
 });

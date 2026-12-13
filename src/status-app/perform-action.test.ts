@@ -16,6 +16,7 @@ const fakeDeps = (record: RunRecord, git: Readonly<Record<string, string>> = {})
   readRecords: vi.fn(async () => [record]),
   removeRecord: vi.fn(async () => {}),
   writeRecord: vi.fn(async () => {}),
+  endComment: vi.fn(async () => {}),
   requestStop: vi.fn(async () => {}),
   inspectProcess: unexpected,
   git: () => fakeExec(git),
@@ -27,6 +28,7 @@ const fakeDeps = (record: RunRecord, git: Readonly<Record<string, string>> = {})
   fileExists: () => true,
   publishRun: unexpected,
   openFix: unexpected,
+  changePull: unexpected,
   now: () => new Date('2026-12-05T11:02:03.000Z'),
 });
 

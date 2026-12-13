@@ -85,7 +85,7 @@ describe('routeRequest', () => {
     },
   );
 
-  it.each(['resolve', 'unresolve', 'approve', 'fail'] as const)(
+  it.each(['resolve', 'unresolve', 'approve', 'fail', 'ready', 'close'] as const)(
     'routes a POST to %s a run',
     (action) => {
       expect(routeRequest({ method: 'POST', url: `/api/runs/sandwright-fix-1/${action}` })).toEqual(

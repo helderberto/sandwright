@@ -1,4 +1,4 @@
-import { availableParallelism, userInfo } from 'node:os';
+import { userInfo } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { DIST_DIR } from '#/dashboard';
 import {
@@ -11,6 +11,7 @@ import {
   resolveRepo,
   runDoctor,
 } from '#/doctor';
+import { hostSize } from '#/sandbox';
 import { isHeadless } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
 import { useColor } from './use-color.ts';
@@ -19,6 +20,7 @@ const PACKAGE_JSON = fileURLToPath(new URL('../../package.json', import.meta.url
 
 // The doctor checks on this machine, and on repo or else cwd when it's a git repo.
 export const machineDoctor = async ({ repo, cwd }: { repo: string | null; cwd: string }) => {
+  const host = hostSize();
   const deps = createSystemDeps({ packageJson: PACKAGE_JSON });
   return runDoctor({
     deps,
@@ -28,7 +30,8 @@ export const machineDoctor = async ({ repo, cwd }: { repo: string | null; cwd: s
       user: userInfo().username,
       headless: isHeadless({ platform: process.platform, env: process.env }),
       nodeVersion: process.versions.node,
-      cores: availableParallelism(),
+      cores: host.cpus,
+      memoryMb: host.memoryMb,
       hostEnv: process.env,
       paths: { ...MACHINE_PATHS, distDir: DIST_DIR },
       repo: await resolveRepo({ repo, cwd, exec: deps.exec }),

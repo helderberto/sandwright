@@ -1,3 +1,4 @@
+import { runsJson } from '#/actions';
 import type { RunRecord } from '#/shared';
 import { UNTRUSTED_NOTICE } from './constants.ts';
 import { fakeMcpDeps, fakeRun } from '#/test-support';
@@ -80,5 +81,60 @@ describe('listRuns', () => {
     expect(text(result)).toBe(
       'No runs match. sandwright keeps run records for seven days; runs from other machines are not here.',
     );
+  });
+
+  it('says what each run that needs you needs from you, and leaves out one whose issue closed', async () => {
+    const issue = { number: 5, title: 'Sort' };
+    const open = { ...record, id: 'open', status: 'failed' as const, issue, branch: 'a' };
+    const closed = {
+      ...record,
+      id: 'closed',
+      status: 'failed' as const,
+      issue: { number: 6, title: 'Order' },
+      issueUrl: 'https://github.com/me/app/issues/6',
+      branch: 'b',
+    };
+    const deps = fakeMcpDeps({
+      readRuns: async () => [open, closed],
+      readLinkStates: async () => ({ pulls: {}, closedIssues: [closed.issueUrl] }),
+    });
+
+    const result = await listRuns({ input: { status: 'needs_attention' }, deps });
+
+    expect(result.structuredContent).toMatchObject({
+      total: 1,
+      runs: [{ id: 'open', needsYou: { action: 'Retry', reason: 'Run failed' } }],
+    });
+    expect(text(result)).toContain('needs you: Retry, Run failed');
+  });
+
+  it('lists the runs sandwright runs --json says need you', async () => {
+    const closedUrl = 'https://github.com/me/app/issues/6';
+    const mixed = [
+      { ...record, id: 'a', status: 'failed' as const, branch: 'a', brief: 'a.md' },
+      { ...record, id: 'b', status: 'blocked' as const, branch: 'b', brief: 'b.md' },
+      {
+        ...record,
+        id: 'c',
+        status: 'failed' as const,
+        brief: 'c.md',
+        issue: { number: 6, title: 'x' },
+        issueUrl: closedUrl,
+      },
+      { ...record, id: 'd', status: 'done' as const, brief: 'd.md' },
+    ];
+    const states = { pulls: {}, closedIssues: [closedUrl] };
+
+    const result = await listRuns({
+      input: { status: 'needs_attention' },
+      deps: fakeMcpDeps({ readRuns: async () => mixed, readLinkStates: async () => states }),
+    });
+
+    const cli = runsJson({ records: mixed, isAlive: () => false, states })
+      .filter(({ triage }) => triage?.attention === true)
+      .map(({ id }) => id);
+    const listed = result.structuredContent?.runs as readonly { id: string }[];
+    expect(listed.map(({ id }) => id).toSorted()).toEqual(cli.toSorted());
+    expect(cli.toSorted()).toEqual(['a', 'b']);
   });
 });

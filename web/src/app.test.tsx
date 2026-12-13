@@ -127,7 +127,10 @@ describe('needs attention', () => {
   it('groups runs that failed the same way', async () => {
     const failed = (id: string, error: string) =>
       makeRun({ id, name: `${id}.md`, status: 'failed', error, allowedActions: ['retry'] });
-    showRuns([failed('a', 'Timed out after 10ms'), failed('b', 'Timed out after 20ms')]);
+    showRuns([
+      failed('a', 'Check failed: 3 tests failed'),
+      failed('b', 'Check failed: 5 tests failed'),
+    ]);
     const { user } = render(<App />);
 
     await user.click(tab('Needs attention'));

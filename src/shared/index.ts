@@ -21,10 +21,12 @@ export {
   SANDBOXES,
   SECRET_PATTERN,
   SETUP_ERROR_PATTERN,
+  SUPPRESSIONS_FILE,
   WAIT_REASON,
 } from './constants.ts';
 export { changedCheckScript, checkGuard, isGuardedPath } from './check-guard.ts';
 export type { PlannedStacks, Stack } from './stack.ts';
+export { tightensSuppressions } from './tightens-suppressions.ts';
 export { createRedact } from './create-redact.ts';
 export { explainError } from './explain-error.ts';
 export {
@@ -65,8 +67,23 @@ export {
   type Settings,
 } from './settings.ts';
 export { isHeld } from './held-run.ts';
+export {
+  MACHINE_EXHAUSTED,
+  MACHINE_PAUSED,
+  stopKind,
+  type StopFacts,
+  type StopKind,
+} from './stop-kind.ts';
 export { firstTry, type FirstTry } from './first-try.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
+export {
+  ENDED_SHORT,
+  GREEN_DRAFT_REASON,
+  needsYou,
+  recommendation,
+  recommendedStep,
+  type NeedsYouFacts,
+} from './needs-you.ts';
 export type {
   IssueRef,
   Job,
@@ -146,5 +163,14 @@ export type { RunRevert } from './revert-types.ts';
 export { githubRepoUrl } from './github-repo-url.ts';
 export { diffUrl } from './diff-url.ts';
 export { isHeadless } from './is-headless.ts';
-export type { EarlierTry, RunTriage, Supersession } from './task-types.ts';
+export type {
+  EarlierTry,
+  LinkStates,
+  NeedsYou,
+  NeedsYouAction,
+  PullState,
+  RunTriage,
+  Supersession,
+} from './task-types.ts';
+export { type MachineSize } from './machine-size.ts';
 export { repoGitEnvKeys, withoutRepoGitEnv } from './repo-git-env.ts';

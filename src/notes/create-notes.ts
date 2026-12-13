@@ -3,6 +3,7 @@ import { RUN_STATUS, type RunRecord } from '#/shared';
 import { cantGoOn } from './cant-go-on.ts';
 import { blockedComment } from './blocked-comment.ts';
 import { blockedMarker, evidenceMarker, NOTES_MODE, runMarker } from './constants.ts';
+import { settleEarlierRuns } from './end-run-comment.ts';
 import { evidenceComment } from './evidence-comment.ts';
 import { editComment, findComment, postComment, updatePullNotes } from './github-notes.ts';
 import { pullNotes } from './pull-notes.ts';
@@ -21,6 +22,7 @@ export const createNotes = (setup: NotesSetup) => {
   const onIssue = mode === NOTES_MODE.issueAndPr;
   const commentIds = new Map<string, string>();
   const sent = new Map<string, string>();
+  const settled = new Set<number>();
 
   const quietly = (work: () => Promise<void>) =>
     work().catch((error: unknown) => {
@@ -43,12 +45,26 @@ export const createNotes = (setup: NotesSetup) => {
     sent.set(key, text);
   };
 
+  const settleDead = async ({ issue, current }: { issue: number; current: string }) => {
+    if (settled.has(issue) || setup.records === undefined) {
+      return;
+    }
+    settled.add(issue);
+    await settleEarlierRuns({
+      gh: tools.gh,
+      issue,
+      current,
+      records: await setup.records(),
+    });
+  };
+
   const syncRunning = async ({ record, merged }: { record: RunRecord; merged: boolean }) => {
     const issue = record.issue?.number;
     const unstarted: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.notStarted];
     if (!onIssue || issue === undefined || unstarted.includes(record.status)) {
       return;
     }
+    await quietly(() => settleDead({ issue, current: record.id }));
     const body = runningComment({ record, merged });
     await once({
       key: `run:${record.id}`,

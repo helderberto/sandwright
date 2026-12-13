@@ -39,6 +39,8 @@ const BODIES: Readonly<Record<QuickAction, Readonly<Record<string, unknown>>>> =
   resolve: { reason: null },
   // The card asked first: the discard goes through without a preview.
   discard: { confirm: true },
+  ready: {},
+  close: {},
 };
 
 // A run hides until its record changes, so it shows again if it needs attention once more.

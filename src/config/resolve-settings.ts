@@ -24,5 +24,6 @@ export const resolveSettings = (layers: readonly (SettingsLayer | undefined)[]):
     },
     labels: { extra: at(flat, 'labels.extra') },
     network: { allow: at(flat, 'network.allow'), mode: at(flat, 'network.mode') },
+    preflight: { ignoreChecks: at(flat, 'preflight.ignoreChecks') },
   };
 };

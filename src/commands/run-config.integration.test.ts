@@ -24,16 +24,17 @@ describe('sandwright config', () => {
     await run(['list']);
 
     expect(lines).toEqual([
-      'branchPrefix        "ai/"                 machine file',
-      'pullRequest.labels  []                    default',
-      'pullRequest.draft   false                 default',
-      'pullRequest.title   "{title} (#{issue})"  default',
-      'merge.method        "rebase"              project file',
-      'merge.deleteBranch  true                  default',
-      'labels.extra        []                    default',
-      'network.allow       []                    default',
-      'network.mode        "enforce"             default',
-      'stacks              []                    default',
+      'branchPrefix            "ai/"                 machine file',
+      'pullRequest.labels      []                    default',
+      'pullRequest.draft       false                 default',
+      'pullRequest.title       "{title} (#{issue})"  default',
+      'merge.method            "rebase"              project file',
+      'merge.deleteBranch      true                  default',
+      'labels.extra            []                    default',
+      'network.allow           []                    default',
+      'network.mode            "enforce"             default',
+      'preflight.ignoreChecks  []                    default',
+      'stacks                  []                    default',
     ]);
   });
 

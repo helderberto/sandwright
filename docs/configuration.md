@@ -29,15 +29,20 @@ macOS has no cgroups: `cpuQuota` only lowers the run's priority, and `memoryMax`
 
 `dashboard.theme` sets the [palette](./dashboard.md#appearance) devices start with until they pick their own, such as `"dashboard": { "theme": "dracula" }`. It is one of `sand`, `graphite`, `high-contrast`, `nord`, `catppuccin`, `solarized`, `gruvbox`, `rose-pine`, `tokyo-night` or `dracula`, or any id on the [grove themes page](./themes.md), such as `vesper` or `github`. Left out, it is `sand`. The old names `workshop` and `perimeter` still read as `sand`. Only the machine file may set it.
 
-`maxAgents` caps how many agents run at once across every `sandwright run` on the machine, such as `"maxAgents": 3`. It must be a whole number of 1 or more, and only the machine file may set it. Left out, nothing caps the total. `sandwright doctor` shows the cap when one is set.
+`maxAgents` caps how many agents run at once across every `sandwright run` on the machine, such as `"maxAgents": 3`. It must be a whole number of 1 or more, and only the machine file may set it. Left out, it is derived from the [sandbox's size](#what-each-setting-does). `sandwright doctor` warns when it doesn't fit the memory.
 
 `maxChecks`, `maxLoad` and `checkWorkers` keep parallel runs from overloading the machine: `maxAgents` caps agents, but each run's checks start their own test workers. Only the machine file may set them. See [Take turns for checks](./check-and-merge.md#take-turns-for-checks).
 
 | Setting | Default | Meaning |
 |---|---|---|
+| `maxAgents` | the lesser of the sandbox's CPUs and its memory ÷ 3 GiB | How many agents run at once across the machine. A whole number of 1 or more. |
 | `maxChecks` | `1` | How many runs execute their full checks at once across the machine. A whole number of 1 or more. |
-| `maxLoad` | the number of cores | A run holds its agent and its checks while the 1-minute load average is above this. A number above 0. |
-| `checkWorkers` | cores ÷ `maxChecks` | The workers each check may start. A whole number of 1 or more. |
+| `maxLoad` | the host's CPUs | A run holds its agent and its checks while the 1-minute load average is above this. A number above 0. |
+| `checkWorkers` | the sandbox's CPUs ÷ `maxChecks` | The workers each check may start. A whole number of 1 or more. |
+
+**Sizing.** `maxAgents` and `checkWorkers` left out come from the size of the sandbox that runs share: the Lima VM's CPUs and memory when [`sandbox.vm`](./sandbox-vm.md) is on, the host's otherwise. Each run budgets 3 GiB of memory, so `maxAgents` is the lesser of the CPUs and the memory ÷ 3 GiB, and at least 1. A VM with 4 CPUs and 6 GiB gets 2 agents. A stopped VM starts first. If it won't start, the run is sized for 1 agent and logs why, never from the host's larger size. `maxLoad` left out is the host's CPUs even in the VM, because it is compared with the host's load average. A value in the machine file wins over what the size gives, so set it only to override.
+
+`memoryMax` isn't enforced on macOS, so a VM that is too small for its agents kills lint and tests for memory. `sandwright doctor` warns when `maxAgents` times 3 GiB is above the sandbox's memory.
 
 `projects` lists the repos [`sandwright watch`](./human-in-the-loop.md#run-several-projects-at-once) covers. Each entry needs `repo`, a path, which may start with `~`. `dailyBudget`, like `"6h"`, caps that project's agent time per day, and `parallel` its runs at once. Left out, they're no daily cap and your run `defaults`. Only the machine file may list projects: a project's own config can't add itself. `sandwright watch add <path>` and `sandwright watch rm <path>` edit the list for you.
 
@@ -62,7 +67,7 @@ An open port is reachable at the same number on `127.0.0.1` inside the sandbox, 
 
 `labels` maps a label role to the name your repo already uses, such as `{ "ready": "ai" }`. The roles, their default names and what each label means are in [Labels](./tasks.md#labels). `sandwright labels` creates them under your names.
 
-`branchPrefix`, `pullRequest`, `merge` and `labels.extra` are the [settings below](#branches-pull-requests-and-merging).
+`branchPrefix`, `pullRequest`, `merge`, `labels.extra` and `preflight.ignoreChecks` are the [settings below](#branches-pull-requests-and-merging).
 
 `notes` sets where sandwright posts a run's [notes](./tasks.md#notes-on-the-issue): `"issue-and-pr"` (the default) on the issue and the pull request, `"pr-only"`, or `"off"`.
 
@@ -112,6 +117,7 @@ These settings go in either file. The machine file sets them for every repo, and
 | `labels.extra` | `[]` | More labels `sandwright labels` creates, each with a name, color and description |
 | `network.allow` | `[]` | Hosts an agent in sandwright's own sandbox may reach besides its API, such as `registry.npmjs.org` or `*.example.com` |
 | `network.mode` | `"enforce"` | Refuse hosts off the list, or only record them to build it: `enforce`, `observe` |
+| `preflight.ignoreChecks` | `[]` | Names of CI checks, such as a deploy or coverage, that a red base branch's preflight ignores. A trailing `*` matches a prefix, as in `deploy *` |
 | `stacks` | `[]` | Stacks to add or override, each with `name`, `markers`, `setup`, `checks`, `cache` and `toolchainPaths`. See [Add your own stack](./project-setup.md#add-your-own-stack) |
 <!-- settings:end -->
 
@@ -130,6 +136,14 @@ These settings go in either file. The machine file sets them for every repo, and
 - With `pullRequest.draft` on, pull requests open as drafts and sandwright leaves them for you to mark ready and merge, since GitHub refuses to merge a draft.
 - A direct merge with `merge.deleteBranch` on deletes the branch on GitHub. If branch protection holds the merge back, auto-merge is asked to delete it when it lands. The run's local branch stays until `sandwright clean --branches`.
 - Changing `branchPrefix` leaves earlier runs alone. Each run record keeps the prefix it was made under, so sandwright still finds those branches and pull requests, continues them, and tells them from a person's. Records from before the setting count as `sandwright/`.
+
+### Preflight
+
+`preflight.ignoreChecks` lists CI checks the [preflight](./commands-and-runs.md#preflight) leaves out of the base commit's result. A red check unrelated to your tests, such as a deploy or coverage report, would otherwise refuse every run. A name matches a check or a commit status exactly, and a trailing `*` matches a prefix. It is empty by default.
+
+```json
+{ "preflight": { "ignoreChecks": ["coverage", "deploy *"] } }
+```
 
 ### Network
 

@@ -3,6 +3,7 @@ import {
   shortRunId,
   statusLabel,
   triageRuns,
+  type LinkStates,
   type RunRecord,
   type RunTriage,
 } from '#/shared';
@@ -54,6 +55,9 @@ const baseStatusText = ({ record, triage }: TriagedRecord) => {
   return (triage?.supersededBy ?? null) === null ? statusLabel(record) : 'superseded';
 };
 
+const needsYouText = (triage: RunTriage | undefined) =>
+  triage?.needsYou == null ? '-' : `${triage.needsYou.action}: ${triage.needsYou.reason}`;
+
 const table = (rows: readonly (readonly string[])[]) => {
   const widths = (rows[0] ?? []).map((_, i) => Math.max(...rows.map((row) => row[i]?.length ?? 0)));
   return rows.map((row) =>
@@ -65,20 +69,22 @@ const table = (rows: readonly (readonly string[])[]) => {
 export const formatRuns = ({
   records,
   now,
+  states,
 }: {
   records: readonly RunRecord[];
   now: Date;
+  states?: LinkStates;
 }): readonly string[] => {
   if (records.length === 0) {
     return ['No runs in the last seven days. Start one with sandwright run.'];
   }
-  const triage = triageRuns({ runs: records });
+  const triage = triageRuns({ runs: records, states });
   const overlaps = overlapsOf(records);
   const overlapping = (id: string) => [
     ...new Set(overlaps.filter(({ runId }) => runId === id).map(({ otherLabel }) => otherLabel)),
   ];
   return table([
-    ['ID', 'STATUS', 'ORIGIN', 'TASK', 'BRANCH', 'AGE'],
+    ['ID', 'STATUS', 'ORIGIN', 'TASK', 'BRANCH', 'AGE', 'NEEDS YOU'],
     ...records.map((record) => [
       shortRunId(record.id),
       statusText({ record, triage: triage.get(record.id), overlaps: overlapping(record.id) }),
@@ -86,6 +92,7 @@ export const formatRuns = ({
       taskText({ record, triage: triage.get(record.id) }),
       record.branch,
       age({ from: record.queuedAt, now }),
+      needsYouText(triage.get(record.id)),
     ]),
   ]);
 };
@@ -94,11 +101,13 @@ export const formatRuns = ({
 export const runsJson = ({
   records,
   isAlive,
+  states,
 }: {
   records: readonly RunRecord[];
   isAlive: (pid: number) => boolean;
+  states?: LinkStates;
 }) => {
-  const triage = triageRuns({ runs: records });
+  const triage = triageRuns({ runs: records, states });
   return records.map((record) => ({
     ...record,
     shortId: shortRunId(record.id),

@@ -1,5 +1,6 @@
 export { allowedActions } from './allowed-actions.ts';
 export { approveRun } from './approve-run.ts';
+export { closeRun, readyRun } from './change-pull-run.ts';
 export { branchState } from './branch-state.ts';
 export {
   ACTION,

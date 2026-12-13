@@ -55,6 +55,8 @@ export interface ActionDeps {
   readonly readRecords: () => Promise<readonly RunRecord[]>;
   readonly removeRecord: (id: string) => Promise<void>;
   readonly writeRecord: (record: RunRecord) => Promise<void>;
+  // Edits the run's comment on its issue to say it was resolved, or discarded. Never throws.
+  readonly endComment: (input: { record: RunRecord; discarded?: boolean }) => Promise<void>;
   readonly requestStop: (id: string) => Promise<void>;
   readonly inspectProcess: (pid: number) => Promise<ProcessInfo>;
   readonly git: (repo: string) => Exec;
@@ -72,6 +74,8 @@ export interface ActionDeps {
   }) => Promise<StartOutcome>;
   // Opens the run's pull request as it is, without merging: its url.
   readonly publishRun: (record: RunRecord) => Promise<string>;
+  // Takes the run's pull request out of draft, or closes it. Throws when GitHub refuses.
+  readonly changePull: (input: { record: RunRecord; change: 'ready' | 'close' }) => Promise<void>;
   // Opens the fix issue for what a person found failing on the run's follow-up: its url.
   readonly openFix: (record: RunRecord, note: string) => Promise<string>;
   readonly fileExists: (path: string) => boolean;

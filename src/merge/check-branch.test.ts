@@ -89,4 +89,84 @@ describe('checkBranch', () => {
   it('lets through a branch with no check changes in a repo without config', async () => {
     await expect(check(fakeGit({ changed: ['src/a.ts'] }))).resolves.toBeUndefined();
   });
+
+  describe('eslint-suppressions.json', () => {
+    const OLD = JSON.stringify({
+      'a.ts': { 'no-x': { count: 2 } },
+      'b.ts': { 'no-y': { count: 1 } },
+    });
+    const held = (file: string) =>
+      `it changes ${file}, which defines the checks: review the branch, then ${THEN}`;
+
+    const changing = ({
+      after,
+      file = 'eslint-suppressions.json',
+    }: {
+      after?: string;
+      file?: string;
+    }) =>
+      fakeGit({
+        changed: ['src/a.ts', file],
+        base: { [file]: OLD },
+        branch: after === undefined ? {} : { [file]: after },
+      });
+
+    it.each([
+      ['removes an entry', { 'a.ts': { 'no-x': { count: 2 } } }],
+      ['lowers a count', { 'a.ts': { 'no-x': { count: 1 } }, 'b.ts': { 'no-y': { count: 1 } } }],
+      ['removes every entry', {}],
+    ])('lets through a branch that %s', async (_, after) => {
+      await expect(check(changing({ after: JSON.stringify(after) }))).resolves.toBeUndefined();
+    });
+
+    it('lets through a tightening change to one in a subfolder', async () => {
+      const git = changing({ file: 'web/eslint-suppressions.json', after: '{}' });
+
+      await expect(check(git)).resolves.toBeUndefined();
+    });
+
+    it.each([
+      [
+        'adds an entry',
+        {
+          'a.ts': { 'no-x': { count: 2 } },
+          'b.ts': { 'no-y': { count: 1 } },
+          'c.ts': { 'no-z': { count: 1 } },
+        },
+      ],
+      ['raises a count', { 'a.ts': { 'no-x': { count: 3 } }, 'b.ts': { 'no-y': { count: 1 } } }],
+      ['renames a rule', { 'a.ts': { 'no-w': { count: 2 } }, 'b.ts': { 'no-y': { count: 1 } } }],
+    ])('holds a branch that %s', async (_, after) => {
+      await expect(check(changing({ after: JSON.stringify(after) }))).rejects.toThrow(
+        held('eslint-suppressions.json'),
+      );
+    });
+
+    it('holds a branch that leaves it as invalid JSON', async () => {
+      await expect(check(changing({ after: '{"a.ts": ' }))).rejects.toThrow(
+        held('eslint-suppressions.json'),
+      );
+    });
+
+    it('holds a branch that deletes the file', async () => {
+      await expect(check(changing({}))).rejects.toThrow(held('eslint-suppressions.json'));
+    });
+
+    it('holds a branch that adds the file where the base has none', async () => {
+      const git = fakeGit({
+        changed: ['eslint-suppressions.json'],
+        branch: { 'eslint-suppressions.json': '{}' },
+      });
+
+      await expect(check(git)).rejects.toThrow(held('eslint-suppressions.json'));
+    });
+
+    it('looks for changes without following renames, so a moved file shows up', async () => {
+      const git = fakeGit({ changed: [] });
+
+      await check(git);
+
+      expect(git).toHaveBeenCalledWith(expect.arrayContaining(['--name-only', '--no-renames']));
+    });
+  });
 });

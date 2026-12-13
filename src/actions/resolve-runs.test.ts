@@ -1,3 +1,4 @@
+import type { ActionDeps } from './types.ts';
 import { runRecord } from '#/test-support';
 import { resolveRuns } from './resolve-runs.ts';
 
@@ -20,6 +21,7 @@ const records = [
 const deps = () => ({
   readRecords: vi.fn(async () => records),
   writeRecord: vi.fn(async () => {}),
+  endComment: vi.fn<ActionDeps['endComment']>(async () => {}),
   now: () => now,
 });
 
@@ -43,6 +45,14 @@ describe('resolveRuns', () => {
       })),
     );
     expect(result).toEqual({ ok: true, message: 'Resolved 2 runs: a1, a2.' });
+  });
+
+  it("edits each resolved run's comment", async () => {
+    const fakes = deps();
+
+    await resolveRuns({ selection: { batchId: 'b-1' }, reason: null }, fakes);
+
+    expect(fakes.endComment.mock.calls.map(([{ record }]) => record.id)).toEqual(['a1', 'a2']);
   });
 
   it('resolves every failed run that finished before a time', async () => {

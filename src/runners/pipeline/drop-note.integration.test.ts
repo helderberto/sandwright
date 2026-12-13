@@ -62,4 +62,27 @@ describe('DROP_NOTE_COMMAND', () => {
 
     await expect(git(tempDir, 'rev-parse', 'HEAD')).resolves.toBe(head);
   });
+
+  it('finishes a cherry-pick in progress, keeping its resolved work, then drops the note', async ({
+    tempDir,
+  }) => {
+    await repoWithNote(tempDir);
+    await git(tempDir, 'checkout', '-q', 'main');
+    await git(tempDir, 'checkout', '-qb', 'other');
+    await writeFile(join(tempDir, 'README.md'), '# App\nfrom other\n');
+    await git(tempDir, 'commit', '-qam', 'feat: other');
+    await git(tempDir, 'checkout', '-q', 'sandwright/fix');
+    await writeFile(join(tempDir, 'README.md'), '# App\nfrom fix\n');
+    await git(tempDir, 'commit', '-qam', 'docs: fix readme');
+    await git(tempDir, 'cherry-pick', 'other').catch(() => undefined);
+    await writeFile(join(tempDir, 'README.md'), '# App\nresolved\n');
+    await git(tempDir, 'add', 'README.md');
+
+    await sh(tempDir, DROP_NOTE_COMMAND);
+
+    await expect(git(tempDir, 'ls-files')).resolves.toBe('README.md\nfix.ts');
+    await expect(git(tempDir, 'show', 'HEAD~1:README.md')).resolves.toBe('# App\nresolved');
+    await expect(git(tempDir, 'log', '-1', '--format=%s', 'HEAD~1')).resolves.toBe('feat: other');
+    await expect(git(tempDir, 'status', '--porcelain')).resolves.toBe('');
+  });
 });
