@@ -31,6 +31,7 @@ export { retryRun } from './retry-run.ts';
 export { holdStartLock, startLockFromEnv } from './start-lock.ts';
 export { SANDWRIGHT_BIN } from './spawn-run.ts';
 export { stopBatch } from './stop-batch.ts';
+export type { StartDeps } from './start-run.ts';
 export { stopRun } from './stop-run.ts';
 export type {
   ActionDeps,

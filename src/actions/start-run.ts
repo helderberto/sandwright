@@ -7,6 +7,18 @@ import type { ActionDeps, ActionResult, StartedRun } from './types.ts';
 const logStamp = (date: Date) =>
   date.toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
 
+export type StartDeps = Pick<
+  ActionDeps,
+  | 'logsDir'
+  | 'spawnRun'
+  | 'fileExists'
+  | 'now'
+  | 'lockStart'
+  | 'unlockStart'
+  | 'recordStartPid'
+  | 'awaitStart'
+>;
+
 type Started = { readonly ok: true; readonly message: string } & StartedRun;
 
 const VERB = { retry: 'Retrying', continue: 'Continuing' } as const;
@@ -26,17 +38,7 @@ export const startRun = async ({
   kind: 'retry' | 'continue';
   // The id the new run's record gets: two starts of it at once would race for one branch.
   lockId?: string;
-  deps: Pick<
-    ActionDeps,
-    | 'logsDir'
-    | 'spawnRun'
-    | 'fileExists'
-    | 'now'
-    | 'lockStart'
-    | 'unlockStart'
-    | 'recordStartPid'
-    | 'awaitStart'
-  >;
+  deps: StartDeps;
 }): Promise<Started | Extract<ActionResult, { ok: false }>> => {
   if (!deps.fileExists(record.repo)) {
     return { ok: false, reason: `The repo ${record.repo} is gone.` };

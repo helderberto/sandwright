@@ -3,23 +3,10 @@ import { branchState } from './branch-state.ts';
 import { DEFAULT_EXTRA_ITERATIONS, NOTE_CAP } from './constants.ts';
 import { loadRun } from './load-run.ts';
 import { runArgv } from './run-argv.ts';
-import { startRun } from './start-run.ts';
+import { startRun, type StartDeps } from './start-run.ts';
 import type { ActionDeps, ActionResult, StartedRun } from './types.ts';
 
-type ContinueDeps = Pick<
-  ActionDeps,
-  | 'readRecord'
-  | 'writeRecord'
-  | 'git'
-  | 'logsDir'
-  | 'spawnRun'
-  | 'fileExists'
-  | 'now'
-  | 'lockStart'
-  | 'unlockStart'
-  | 'recordStartPid'
-  | 'awaitStart'
->;
+type ContinueDeps = StartDeps & Pick<ActionDeps, 'readRecord' | 'writeRecord' | 'git'>;
 
 const noteRefusal = (note: string | undefined): string | null => {
   if (note === undefined) {
@@ -101,8 +88,5 @@ export const continueRun = async (
   }
   const argv = runArgv({ record, branch: record.branch, iterations });
   const started = await startRun({ record, argv, kind: 'continue', deps });
-  if (!started.ok) {
-    return started;
-  }
   return started;
 };

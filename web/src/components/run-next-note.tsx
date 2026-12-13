@@ -4,11 +4,9 @@ import { useId, useState } from 'react';
 import { ActionButton } from './action-button';
 import { DecisionButtons } from './decision-buttons';
 import { formatRelative } from '#/run-view';
+import { NOTE_CAP } from '@/lib/note-cap';
 import type { ActOnRun } from '@/lib/run-actions';
 import type { RunNote, RunRecord } from '@/lib/types';
-
-// sandwright continue takes no longer note.
-const NOTE_CAP = 2000;
 
 interface SentNotesProps {
   readonly notes: readonly RunNote[];

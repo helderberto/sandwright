@@ -1,20 +1,13 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadMachineConfig } from '#/config';
 import { createExec } from '#/exec';
 import { formatQueue, type IssueQueue } from '#/queue';
 import { addTarget } from './add-target.ts';
-import { MACHINE_PATHS } from './constants.ts';
 import { firstTask } from './first-task.ts';
 import { initRepo } from './init-command.ts';
-import { listedProjects } from './machine-projects.ts';
+import { isWatched } from './machine-projects.ts';
 import { parseAddArgs } from './parse-add-args.ts';
 import { nextIssues } from './runs-command.ts';
-
-const isWatched = async (repo: string) =>
-  listedProjects(await loadMachineConfig(MACHINE_PATHS.configFile)).some(
-    (project) => project.repo === repo,
-  );
 
 // sandwright add: clone when given a remote, set the repo up, then name its first task.
 export const addCommand = async (argv: string[]) => {
