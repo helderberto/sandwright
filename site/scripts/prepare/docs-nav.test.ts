@@ -21,4 +21,19 @@ describe('buildNav', () => {
     expect(flatten(nav).map(({ page }) => page)).not.toContain('index');
     expect(nav.at(-1)?.links[0]?.page).toBe('adr/0001-x');
   });
+
+  it('puts How it works after Set up, hub first, then the deep dives', () => {
+    const how = buildNav(
+      ['architecture-extending', 'architecture', 'architecture-runs', 'concepts'].map((page) => ({
+        page,
+        label: page,
+      })),
+    ).find(({ heading }) => heading === 'How it works');
+
+    expect(how?.links.map(({ page }) => page)).toEqual([
+      'architecture',
+      'architecture-runs',
+      'architecture-extending',
+    ]);
+  });
 });
