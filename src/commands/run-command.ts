@@ -8,9 +8,8 @@ import { keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
 import { queueSaver } from '#/queue';
 import { readRunRecord } from '#/run-state';
-import { machineSize } from '#/sandbox';
-import { hostSize } from '#/shared';
 import { createJobAsker, createJobUpdater } from '#/runners';
+import { announceWatch } from './announce-watch.ts';
 import { awakeSetup } from './awake-setup.ts';
 import { agentPause, enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
@@ -53,8 +52,7 @@ export const runBatch = async ({
     cli.issues !== null || cli.pulls !== null || cli.briefs.length > 0
       ? cli.briefs
       : await findBriefs(cli.repo);
-  const size = await machineSize({ vm: config.machine.vm, host: hostSize() });
-  const { plan, budget } = planRun({ cli: { ...cli, briefs }, config, size, log: console.log });
+  const { plan, budget, size } = await planRun({ cli: { ...cli, briefs }, config });
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
   const tools = hostTools(plan.repo);
@@ -168,9 +166,7 @@ export const runBatch = async ({
   };
   const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
   if (cli.watch) {
-    console.log(
-      `watch  batch: ${stamp}  checks every ${pollMs / 60_000}m for ready issues, until Ctrl-C or sandwright stop --batch ${stamp}`,
-    );
+    announceWatch({ stamp, pollMs, log: console.log });
   }
   const reports = await keepingAwake(awake, () =>
     (cli.watch
