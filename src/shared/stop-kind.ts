@@ -15,7 +15,7 @@ const MACHINE =
   /\bexit(?:ed)?(?: code)? (?:255|137)\b|killed for passing its memory limit|is not running \(|printed nothing for \d+s|timed out|timeout of \d+ ?ms|exceeded timeout|ETIMEDOUT/i;
 
 const POLICY_HOLD =
-  /it proposes a change to a guarded path|it changes \.github\/|defines the checks|which a check runs|looks like a secret/;
+  /it proposes a change to a guarded path|it changes \.github\/|defines the checks|which a check runs|looks like a secret|not on the network allowlist/;
 
 const isPolicy = (facts: StopFacts) =>
   (facts.blockedHosts?.length ?? 0) > 0 ||

@@ -64,6 +64,16 @@ describe('stopKind, agent and policy stops', () => {
   });
 });
 
+describe('stopKind, a network refusal quoted in the error', () => {
+  it('is policy, and never a machine stop to retry', () => {
+    const error =
+      'The agent exited 255: evil.test is not on the network allowlist. Add "evil.test" to network.allow to allow it.';
+
+    expect(stopped({ error })).toBe('policy');
+    expect(isMachineError(error)).toBe(false);
+  });
+});
+
 describe('stopKind, runs that did not stop short', () => {
   it('is null for a done, running or stopped run', () => {
     expect(stopKind(runRecord({ status: 'done' }))).toBeNull();
