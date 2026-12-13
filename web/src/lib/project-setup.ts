@@ -1,25 +1,7 @@
+import type { SetupStatus } from '#/dashboard';
 import { CSRF_HEADER } from './post-action';
 
-export interface SetupIssue {
-  readonly number: number;
-  readonly title: string;
-  readonly url: string;
-}
-
-export interface SetupCheck {
-  readonly label: string;
-  readonly status: 'ok' | 'warn' | 'fail';
-  readonly detail: string;
-  readonly fix: string | null;
-}
-
-export interface SetupStatus {
-  readonly repo: string;
-  readonly watched: boolean;
-  readonly checks: readonly SetupCheck[];
-  readonly ready: readonly SetupIssue[];
-  readonly unlabelled: readonly SetupIssue[];
-}
+export type { SetupCheck, SetupIssue, SetupStatus } from '#/dashboard';
 
 export interface SetupReply {
   readonly ok?: boolean;
