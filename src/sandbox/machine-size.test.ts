@@ -32,9 +32,31 @@ describe('machineSize', () => {
     await expect(machineSize({ vm: true, platform: 'linux', host, exec })).resolves.toEqual(host);
   });
 
-  it('is the host size when the VM does not answer', async () => {
-    await expect(
-      machineSize({ vm: 'always', platform: 'darwin', host, exec: down }),
-    ).resolves.toEqual(host);
+  it('starts a stopped VM before it reads the size', async () => {
+    const calls: string[] = [];
+    const stopped = JSON.stringify({ name: 'sandwright', status: 'Stopped' });
+    const starting: VmExec = async ({ bin, args }) => {
+      calls.push(`${bin} ${args[0]}`);
+      return {
+        ok: true,
+        stdout: calls.includes('limactl start') ? lima : stopped,
+        error: '',
+        missing: false,
+      };
+    };
+
+    const size = await machineSize({ vm: true, platform: 'darwin', host, exec: starting });
+
+    expect(calls).toContain('limactl start');
+    expect(size).toEqual({ cpus: 4, memoryMb: 6144 });
+  });
+
+  it('is one agent of room, never the host size, when the VM will not answer', async () => {
+    const log = vi.fn();
+
+    const size = await machineSize({ vm: 'always', platform: 'darwin', host, exec: down, log });
+
+    expect(size).toEqual({ cpus: 1, memoryMb: 3072 });
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('VM'));
   });
 });
