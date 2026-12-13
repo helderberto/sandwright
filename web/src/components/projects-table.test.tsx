@@ -104,5 +104,23 @@ describe('ProjectsTable', () => {
       });
       expect(await screen.findByRole('button', { name: 'Pause app' })).toBeInTheDocument();
     });
+
+    it('follows the machine once its next check brings a new state', async () => {
+      vi.mocked(setProjectWatch).mockResolvedValueOnce(true);
+      const { user, rerender } = renderTable([row({ state: 'watching' })]);
+
+      await user.click(screen.getByRole('button', { name: 'Pause app' }));
+      expect(await screen.findByRole('button', { name: 'Resume app' })).toBeInTheDocument();
+
+      rerender(
+        <ProjectsTable
+          rows={[row({ state: 'watching', lastPoll: '2026-12-07T11:59:00.000Z' })]}
+          now={NOW}
+          token="tok"
+        />,
+      );
+
+      expect(screen.getByRole('button', { name: 'Pause app' })).toBeInTheDocument();
+    });
   });
 });

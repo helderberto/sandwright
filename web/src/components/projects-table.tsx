@@ -20,10 +20,18 @@ interface RowProps {
   readonly token: string | null;
 }
 
+interface OptimisticPause {
+  readonly paused: boolean;
+  readonly state: WatchState;
+  readonly lastPoll: string | null;
+}
+
 const Row = ({ row, now, token }: RowProps) => {
   // Shown at once after a click, until the next machine check brings the real state.
-  const [paused, setPaused] = useState<boolean | null>(null);
-  const state: WatchState = paused === null ? row.state : paused ? 'paused' : 'watching';
+  const [optimistic, setOptimistic] = useState<OptimisticPause | null>(null);
+  const fresh =
+    optimistic !== null && optimistic.state === row.state && optimistic.lastPoll === row.lastPoll;
+  const state: WatchState = !fresh ? row.state : optimistic.paused ? 'paused' : 'watching';
   return (
     <tr className={PROJECT_ROW}>
       <th scope="row" className={`${CELL} text-left font-medium`}>
@@ -53,7 +61,9 @@ const Row = ({ row, now, token }: RowProps) => {
           name={row.name}
           paused={state === 'paused'}
           token={token}
-          onChange={setPaused}
+          onChange={(paused) => {
+            setOptimistic({ paused, state: row.state, lastPoll: row.lastPoll });
+          }}
         />
       </td>
     </tr>
