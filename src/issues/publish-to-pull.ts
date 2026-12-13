@@ -1,6 +1,6 @@
 import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
-import { checkBranch } from '#/merge';
+import { checkBranch, dropHandoffNote } from '#/merge';
 import type { IssueRef, PullRef, Review } from '#/shared';
 import { reviewSection } from './review-section.ts';
 
@@ -19,6 +19,7 @@ export const publishToPull = async ({
   };
 }) => {
   const { pull, issue } = run;
+  await dropHandoffNote({ git: tools.git, branch: pull.branch, then: 'push it yourself' });
   await checkBranch({
     git: tools.git,
     branch: pull.branch,

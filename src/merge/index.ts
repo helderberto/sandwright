@@ -1,5 +1,6 @@
 export { changedFiles } from './changed-files.ts';
 export { checkBranch } from './check-branch.ts';
+export { dropHandoffNote } from './drop-handoff-note.ts';
 export { mergeIntoHead } from './merge-into-head.ts';
 export { fetchDefault } from './fetch-default.ts';
 export { compareWithBase, readBaseState } from './read-base-state.ts';
