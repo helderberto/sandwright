@@ -71,6 +71,7 @@ export interface DoctorFacts {
   readonly headless: boolean;
   readonly nodeVersion: string;
   readonly cores: number;
+  readonly memoryMb: number;
   readonly hostEnv: EnvSource;
   readonly paths: DoctorPaths;
   // The repo to check, or null outside one.

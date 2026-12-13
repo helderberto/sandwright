@@ -42,7 +42,7 @@ describe('resolvePlan', () => {
         notes: 'issue-and-pr' as const,
         labels: DEFAULT_LABEL_NAMES,
       },
-      cores: 8,
+      size: { cpus: 8, memoryMb: 16_384 },
     });
 
     expect(plan).toEqual({
@@ -77,7 +77,12 @@ describe('resolvePlan', () => {
     };
 
     expect(
-      resolvePlan({ cli, machine: { defaults: {}, maxChecks: 2 }, project, cores: 8 }).env,
+      resolvePlan({
+        cli,
+        machine: { defaults: {}, maxChecks: 2 },
+        project,
+        size: { cpus: 8, memoryMb: 16_384 },
+      }).env,
     ).toEqual({ VITEST_MAX_WORKERS: '4', JEST_WORKERS: '1' });
   });
 
@@ -97,12 +102,19 @@ describe('resolvePlan', () => {
     };
     const machine = { defaults: {} };
 
-    expect(resolvePlan({ cli, machine, project, cores: 8 }).failFirst).toEqual({
+    expect(
+      resolvePlan({ cli, machine, project, size: { cpus: 8, memoryMb: 16_384 } }).failFirst,
+    ).toEqual({
       testFiles: ['**/*.test.ts'],
       testCommand: 'npm test -- {files}',
     });
     expect(
-      resolvePlan({ cli, machine, project: { ...project, failFirst: false }, cores: 8 }).failFirst,
+      resolvePlan({
+        cli,
+        machine,
+        project: { ...project, failFirst: false },
+        size: { cpus: 8, memoryMb: 16_384 },
+      }).failFirst,
     ).toBeNull();
   });
 
@@ -123,7 +135,7 @@ describe('resolvePlan', () => {
         notes: 'issue-and-pr' as const,
         labels: DEFAULT_LABEL_NAMES,
       },
-      cores: 8,
+      size: { cpus: 8, memoryMb: 16_384 },
     });
 
     expect(plan).toMatchObject({ budgetMs: null, sandbox: 'sandwright' });
@@ -144,16 +156,24 @@ describe('resolvePlan', () => {
       labels: DEFAULT_LABEL_NAMES,
     };
 
-    expect(resolvePlan({ cli, machine: { defaults: {} }, project, cores: 8 }).merge).toBe(true);
     expect(
-      resolvePlan({ cli, machine: { defaults: { merge: false } }, project, cores: 8 }).merge,
+      resolvePlan({ cli, machine: { defaults: {} }, project, size: { cpus: 8, memoryMb: 16_384 } })
+        .merge,
+    ).toBe(true);
+    expect(
+      resolvePlan({
+        cli,
+        machine: { defaults: { merge: false } },
+        project,
+        size: { cpus: 8, memoryMb: 16_384 },
+      }).merge,
     ).toBe(false);
     expect(
       resolvePlan({
         cli: { ...cli, overrides: { merge: false } },
         machine: { defaults: {} },
         project,
-        cores: 8,
+        size: { cpus: 8, memoryMb: 16_384 },
       }).merge,
     ).toBe(false);
   });
@@ -175,7 +195,9 @@ describe('resolvePlan', () => {
     };
     const machine = { defaults: {}, settings: { branchPrefix: 'ai/', 'merge.method': 'merge' } };
 
-    expect(resolvePlan({ cli, machine, project, cores: 8 }).settings).toEqual({
+    expect(
+      resolvePlan({ cli, machine, project, size: { cpus: 8, memoryMb: 16_384 } }).settings,
+    ).toEqual({
       ...DEFAULT_SETTINGS,
       branchPrefix: 'ai/',
       merge: { method: 'rebase', deleteBranch: true },

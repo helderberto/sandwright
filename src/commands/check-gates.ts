@@ -1,22 +1,28 @@
-import { availableParallelism } from 'node:os';
 import { systemLoad } from '#/load';
 import { resolveCheckLimits, type MachineConfig } from '#/config';
 import type { Gates } from '#/runners';
+import { hostSize, type MachineSize } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
 
 // The machine-wide turns for checks, and the load above which runs hold back.
 export const checkGates = ({
   machine,
-  cores = availableParallelism(),
+  size = hostSize(),
   read = systemLoad,
 }: {
   machine: MachineConfig;
-  cores?: number;
+  size?: MachineSize;
   read?: () => number;
 }): Gates => {
-  const { maxChecks, maxLoad } = resolveCheckLimits({ machine, cores });
+  const { maxChecks, maxLoad } = resolveCheckLimits({ machine, size });
   return {
     checkSlots: { dir: MACHINE_PATHS.checkSlotsDir, max: maxChecks },
     load: { maxLoad, read },
   };
 };
+
+// The machine-wide cap on agents running at once.
+export const agentSlots = ({ machine, size }: { machine: MachineConfig; size: MachineSize }) => ({
+  dir: MACHINE_PATHS.slotsDir,
+  max: resolveCheckLimits({ machine, size }).maxAgents,
+});

@@ -1,6 +1,12 @@
-import { availableParallelism } from 'node:os';
 import { agentNamed } from '#/agents';
-import { AGENT, type CliArgs, type RunPlan, type Stack } from '#/shared';
+import {
+  AGENT,
+  hostSize,
+  type CliArgs,
+  type MachineSize,
+  type RunPlan,
+  type Stack,
+} from '#/shared';
 import { BUILT_IN_STACKS, mergeStacks } from '#/stacks';
 import { capLimits } from './cap-limits.ts';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
@@ -18,8 +24,8 @@ export const resolvePlan = ({
   cli,
   machine,
   project,
-  cores = availableParallelism(),
-}: { cli: CliArgs; cores?: number } & LoadedConfig): RunPlan => {
+  size = hostSize(),
+}: { cli: CliArgs; size?: MachineSize } & LoadedConfig): RunPlan => {
   const chosen = { ...machine.defaults, ...project.defaults, ...cli.overrides };
   const agent = chosen.agent ?? BUILT_IN_DEFAULTS.agent;
   const reviewAgent = chosen.reviewAgent ?? agent;
@@ -52,7 +58,7 @@ export const resolvePlan = ({
     afterRun: project.afterRun,
     checks: project.checks ?? [],
     copyToWorktree: project.copyToWorktree,
-    env: { ...workerEnv(resolveCheckLimits({ machine, cores }).checkWorkers), ...project.env },
+    env: { ...workerEnv(resolveCheckLimits({ machine, size }).checkWorkers), ...project.env },
     labels: project.labels,
     settings: resolveSettings([machine.settings, project.settings]),
     ...(open.length === 0 ? {} : { hostPorts: open }),
