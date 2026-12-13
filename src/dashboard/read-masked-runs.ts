@@ -1,14 +1,16 @@
-import { allowedActions } from '#/actions';
+import { allowedActions, type ActionName } from '#/actions';
 import { DEVICE_ACTIONS, readDeviceActions } from '#/devices';
 import { isProcessAlive, readRunRecords } from '#/run-state';
 import { stuckChains } from '#/run-view';
 import {
+  GREEN_DRAFT_REASON,
   createRedact,
   overlapText,
   overlapsOf,
   redactRecord,
   triageRuns,
   type RunOverlap,
+  type RunTriage,
 } from '#/shared';
 import type { DashboardOptions } from './server.ts';
 
@@ -26,6 +28,10 @@ const stopsOf = ({
     .map(({ text }) => text);
   return stops.length === 0 ? {} : { stops };
 };
+
+// A green draft's run can mark its pull request ready, or close it.
+const pullActions = (triage: RunTriage | undefined): readonly ActionName[] =>
+  triage?.needsYou?.reason === GREEN_DRAFT_REASON ? ['ready', 'close'] : [];
 
 const overlapsIn = ({ runId, overlaps }: { runId: string; overlaps: readonly RunOverlap[] }) => {
   const texts = overlaps.filter((overlap) => overlap.runId === runId).map(overlapText);
@@ -60,9 +66,10 @@ export const readMaskedRuns = async ({
   const history = options.lan ? readDeviceActions(options.lan.devices) : [];
   return records.map((record) => ({
     ...redactRecord({ record, redact }),
-    allowedActions: allowedActions(record, isProcessAlive).filter(
-      (action) => !device || DEVICE_ACTIONS.some((each) => each === action),
-    ),
+    allowedActions: [
+      ...allowedActions(record, isProcessAlive),
+      ...pullActions(triage.get(record.id)),
+    ].filter((action) => !device || DEVICE_ACTIONS.some((each) => each === action)),
     triage: triage.get(record.id),
     ...stopsOf({ record, chains }),
     ...overlapsIn({ runId: record.id, overlaps }),

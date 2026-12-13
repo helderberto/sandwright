@@ -27,6 +27,8 @@ const PRESENT_LABELS: Readonly<Partial<Record<RunAction, string>>> = {
   discard: 'Discarding',
   resolve: 'Resolving',
   approve: 'Approving',
+  ready: 'Marking ready',
+  close: 'Closing',
 };
 
 export const present = (action: RunAction) => PRESENT_LABELS[action] ?? 'Working';

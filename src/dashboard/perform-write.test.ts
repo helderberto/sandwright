@@ -27,6 +27,7 @@ const fakeDeps = (record: RunRecord, git: Readonly<Record<string, string>> = {})
   fileExists: () => true,
   publishRun: vi.fn(async () => 'https://github.com/me/app/pull/7'),
   openFix: vi.fn(async () => 'https://github.com/me/app/issues/20'),
+  changePull: vi.fn(async () => {}),
   now: () => new Date('2026-12-05T11:02:03.000Z'),
 });
 
@@ -136,4 +137,23 @@ describe('performWrite', () => {
       expect.objectContaining({ prUrl: 'https://github.com/me/app/pull/7' }),
     );
   });
+
+  it.each(['ready', 'close'] as const)(
+    '%s changes the pull request of a run and resolves it',
+    async (action) => {
+      const prUrl = 'https://github.com/me/app/pull/9';
+      const deps = fakeDeps(runRecord({ status: 'incomplete', prUrl }));
+
+      const result = await performWrite({ action, id, body: {} }, deps);
+
+      expect(result).toMatchObject({ ok: true });
+      expect(deps.changePull).toHaveBeenCalledWith({
+        record: expect.objectContaining({ prUrl }),
+        change: action,
+      });
+      expect(deps.writeRecord).toHaveBeenCalledWith(
+        expect.objectContaining({ resolvedAt: '2026-12-05T11:02:03.000Z' }),
+      );
+    },
+  );
 });

@@ -10,6 +10,11 @@ describe('parseWriteBody', () => {
     expect(parseWriteBody({ action: 'resolve', text })).toEqual({ reason });
   });
 
+  it.each(['ready', 'close'] as const)('reads an empty %s body only', (action) => {
+    expect(parseWriteBody({ action, text: '{}' })).toEqual({});
+    expect(parseWriteBody({ action, text: '{"other":1}' })).toBeNull();
+  });
+
   it('reads an empty approve body', () => {
     expect(parseWriteBody({ action: 'approve', text: '{}' })).toEqual({});
     expect(parseWriteBody({ action: 'fail', text: '{"note":"Safari"}' })).toEqual({
