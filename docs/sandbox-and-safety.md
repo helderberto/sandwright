@@ -121,6 +121,8 @@ Before Claude Code runs a tool, a `PreToolUse` hook checks it. sandwright passes
 
 Both also refuse writes to the files that define the checks: `.sandwright/config.json`, the configs of the tools the checks run, such as `vitest.config.*` or `tsconfig*.json`, and the `checkGuard` entries. The reason tells the agent to propose the change in a `<proposal>` block instead. The hook works out that set from the worktree's `.sandwright/config.json` and `package.json`. Tests stay editable. See [Guarded checks](./check-and-merge.md#guarded-checks).
 
+The hook is Claude Code's. Every agent, Claude Code too, also gets the pass guard: when a pass prints the completion signal, sandwright checks the branch's diff against the same guarded set, before any check runs. A change to a guarded path fails the pass with the hook's message, and the next pass reverts it or proposes it. An `eslint-suppressions.json` that only tightens passes. Codex and OpenCode have no hook, so they learn of a refusal here, not at publish.
+
 The hooks are guardrails, not walls: an agent can write a script that does what a refused call would. The shell guard is best effort, since no command filter is complete. The checks at publish stay the gate: sandwright holds a branch that changes `.github/`, a guarded check file, or a `package.json` script a check runs, reading the guarded set from your checkout, not the agent's branch. The hook needs `node` in the sandbox. Without it, the hook can't run, and only the publish checks remain.
 
 A repo's own `.claude/settings.json` hooks also run in the sandbox, without a trust prompt, since `claude -p` asks none. A repo you run sandwright on can run commands that way, so treat its committed settings as code that runs.
