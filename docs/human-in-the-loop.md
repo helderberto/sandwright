@@ -82,7 +82,7 @@ flowchart TD
     k -- policy --> n
 ```
 
-A watch retries a machine stop once `sandwright doctor` has no failing check, after at least 1 minute, then 2, 4 and 8. An issue that stops on the machine 5 times in one watch is left for the next watch, still outside Needs attention. A machine that keeps failing, in either way, pauses the project with a [factory-health issue](#when-a-project-keeps-failing-the-same-way) that names the failing doctor check and its fix: the 5th stop of one issue, or `sandwright doctor` failing for 30 minutes with a retry waiting. A machine stop doesn't use up the issue's two tries for a run that failed on its task.
+A watch retries a machine stop once `sandwright doctor` has no failing check, after at least 1 minute, then 2, 4 and 8. An issue that stops on the machine 5 times in one watch is left for the next watch, still outside Needs attention. A machine that keeps failing, in either way, pauses the project with a [factory-health issue](#when-a-project-keeps-failing-the-same-way) that names the failing doctor check and its fix: the 5th stop of one issue, or `sandwright doctor` failing for 30 minutes with a retry waiting. When an issue uses up its 5 stops but every doctor check passes, the machine label is probably wrong, such as a project command that exits 137: no pause is raised, and the run goes to Needs attention as "Keeps failing on the machine though doctor passes", with a retry. A machine stop doesn't use up the issue's two tries for a run that failed on its task.
 
 A run "not published" shows as done, and counts as needing attention. Its row says why, such as "held: .github change", and `sandwright resolve <id>` clears it once you've pushed the branch.
 

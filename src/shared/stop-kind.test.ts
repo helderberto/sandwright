@@ -1,5 +1,5 @@
 import { runRecord } from '#/test-support';
-import { isMachineError, stopKind } from './stop-kind.ts';
+import { MACHINE_EXHAUSTED, isMachineError, stopKind } from './stop-kind.ts';
 
 const stopped = (overrides: Parameters<typeof runRecord>[0]) =>
   stopKind(runRecord({ status: 'failed', ...overrides }));
@@ -87,5 +87,13 @@ describe('isMachineError', () => {
     expect(isMachineError('Setup failed (exit 255) without output.')).toBe(true);
     expect(isMachineError('Not published: it changes .github/ and timed out')).toBe(false);
     expect(isMachineError('Reviewer and author disagree')).toBe(false);
+  });
+});
+
+describe('stopKind, machine retries exhausted', () => {
+  it('classes a machine-looking stop as agent once the watch marked its retries used up', () => {
+    const error = `${MACHINE_EXHAUSTED}The agent exited 137: Killed`;
+
+    expect(stopped({ error })).toBe('agent');
   });
 });

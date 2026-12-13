@@ -78,7 +78,7 @@ describe('healthGate, a cause that clears', () => {
     it('pauses the project and names the failing doctor check and its fix', async ({ tempDir }) => {
       const { machineStalled, gh, notify, controlDir } = await setup({ tempDir, errors: [] });
 
-      await machineStalled();
+      expect(await machineStalled()).toBe(true);
 
       expect(await isProjectPaused({ dir: controlDir, repo: REPO })).toBe(true);
       const body = ghCalls(gh, 'create')[0]?.join(' ') ?? '';
@@ -109,7 +109,7 @@ describe('healthGate, a cause that clears', () => {
       const { machineStalled, gh, controlDir, world } = await setup({ tempDir, errors: [] });
       world.doctor = 'ok';
 
-      await machineStalled();
+      expect(await machineStalled()).toBe(false);
 
       expect(await isProjectPaused({ dir: controlDir, repo: REPO })).toBe(false);
       expect(ghCalls(gh, 'create')).toHaveLength(0);

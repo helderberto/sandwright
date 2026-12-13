@@ -8,6 +8,7 @@ import type { RunReport } from '#/summary';
 import { watchIssues, type PickedPull } from '#/watch';
 import { batchRecords, readBase } from './batch-records.ts';
 import { liveIssues } from './live-issues.ts';
+import { markMachineExhausted } from './machine-exhausted.ts';
 import { machineStop } from './machine-stop.ts';
 import { planJobs } from './plan-jobs.ts';
 import { succeeded } from './report-reason.ts';
@@ -187,7 +188,17 @@ export const watchRuns = async ({
     ...(watch.onCheck === undefined ? {} : { onCheck: watch.onCheck }),
     ...(watch.paused === undefined ? {} : { paused: watch.paused }),
     ...(watch.machineReady === undefined ? {} : { machineReady: watch.machineReady }),
-    ...(watch.onMachineStall === undefined ? {} : { onMachineStall: watch.onMachineStall }),
+    onMachineStall: async ({ issue }) => {
+      const paused = (await watch.onMachineStall?.()) ?? false;
+      if (!paused && issue !== null) {
+        await markMachineExhausted({
+          records: context.landing.tools.records ?? (async () => []),
+          save: context.save,
+          repo: watch.plan.repo,
+          issue,
+        });
+      }
+    },
     liveElsewhere: () =>
       liveIssues({
         records: context.landing.tools.records ?? (async () => []),

@@ -27,7 +27,7 @@ const watch = ({
 }: {
   results: readonly string[];
   machineReady: () => Promise<boolean>;
-  onMachineStall?: () => Promise<void>;
+  onMachineStall?: (stall: { issue: number | null }) => Promise<void>;
   checks: number;
 }) => {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -106,6 +106,7 @@ describe('watchIssues, machine stops', () => {
 
     expect(start).toHaveBeenCalledTimes(MACHINE_RETRIES);
     expect(onMachineStall).toHaveBeenCalledTimes(1);
+    expect(onMachineStall).toHaveBeenCalledWith({ issue: 7 });
   });
 
   it('says the machine stalled once it has failed its checks for a sustained period', async () => {
@@ -120,6 +121,7 @@ describe('watchIssues, machine stops', () => {
     await done;
 
     expect(onMachineStall).toHaveBeenCalledTimes(1);
+    expect(onMachineStall).toHaveBeenCalledWith({ issue: null });
   });
 
   it('keeps quiet while the machine failed its checks only briefly, or passed since', async () => {

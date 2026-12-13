@@ -60,8 +60,8 @@ export interface WatchOptions<R> {
   // Never rejects.
   readonly machineReady?: () => Promise<boolean>;
   // Told when machine stops won't clear: an issue used up its retries, or the machine failed its
-  // checks for MACHINE_DOWN_MS. Never rejects.
-  readonly onMachineStall?: () => Promise<void>;
+  // checks for MACHINE_DOWN_MS. Names the issue that used up its retries, null for the machine. Never rejects.
+  readonly onMachineStall?: (stall: { readonly issue: number | null }) => Promise<void>;
   readonly limit: number;
   readonly pollMs: number;
   readonly dailyBudgetMs: number | null;

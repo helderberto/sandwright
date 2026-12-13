@@ -91,7 +91,7 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     if (downSince === null || Date.now() - downSince < MACHINE_DOWN_MS) {
       return downSince;
     }
-    await options.onMachineStall?.();
+    await options.onMachineStall?.({ issue: null });
     return null;
   };
 
@@ -168,7 +168,7 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
         (attempt) => attempt.issue === task.number && attempt.machine === true,
       ).length + 1;
     if (task.kind === 'issue' && machine && stops === MACHINE_RETRIES) {
-      await options.onMachineStall?.();
+      await options.onMachineStall?.({ issue: task.number });
     }
     return step({
       ...launched,

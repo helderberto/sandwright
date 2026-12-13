@@ -101,13 +101,17 @@ export const healthGate = (gate: HealthGate) => {
     return true;
   };
 
-  const stalled = async () => {
-    if (gate.doctor === undefined || (await isProjectPaused({ dir, repo }))) {
-      return;
+  // Whether the project is paused for the machine: false when every doctor check passes.
+  const stalled = async (): Promise<boolean> => {
+    if (gate.doctor === undefined) {
+      return false;
+    }
+    if (await isProjectPaused({ dir, repo })) {
+      return true;
     }
     const failing = failingCheck(await gate.doctor());
     if (failing === null) {
-      return;
+      return false;
     }
     const state = await readHealth({ dir, repo });
     const issue = await raiseHealthIssue({
@@ -127,6 +131,7 @@ export const healthGate = (gate: HealthGate) => {
     });
     await pauseProject({ dir, repo, now: now() });
     gate.notify(`${repo} paused: the machine keeps failing. See issue #${issue}`);
+    return true;
   };
 
   const guarded = <T>({ run, fallback }: { run: () => Promise<T>; fallback: () => Promise<T> }) =>
@@ -137,6 +142,6 @@ export const healthGate = (gate: HealthGate) => {
 
   return {
     paused: () => guarded({ run: check, fallback: () => isProjectPaused({ dir, repo }) }),
-    machineStalled: () => guarded({ run: stalled, fallback: async () => undefined }),
+    machineStalled: () => guarded({ run: stalled, fallback: async () => false }),
   };
 };
