@@ -1,4 +1,5 @@
 import type { SaveRecord } from '#/run-state';
+import { errorMessage } from '#/shared';
 import { withLanded, withRecord } from './batch-file.ts';
 import { updateBatchSync, writeBatchSync } from './batch-store.ts';
 import type { BatchFile } from './types.ts';
@@ -22,7 +23,7 @@ export const trackBatch = ({
       write();
     } catch (error) {
       warn(
-        `warning: couldn't save batch ${batch.id}, so sandwright resume can't pick it up: ${error instanceof Error ? error.message : String(error)}`,
+        `warning: couldn't save batch ${batch.id}, so sandwright resume can't pick it up: ${errorMessage(error)}`,
       );
     }
   };

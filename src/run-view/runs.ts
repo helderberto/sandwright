@@ -1,4 +1,4 @@
-import { ENDED_SHORT, shortRunId } from '#/shared';
+import { ENDED_SHORT, LIVE_STATUSES, shortRunId } from '#/shared';
 
 import { reviewState } from './reviews.ts';
 import type { RunRecord, RunStatus } from './types.ts';
@@ -23,12 +23,10 @@ export interface Batch {
   readonly runs: readonly RunRecord[];
 }
 
-const ACTIVE: readonly RunStatus[] = ['queued', 'running', 'paused'];
-
 // The server decides it with the shared rule: the latest run of a task, ended short, unresolved.
 export const needsAttention = (run: RunRecord): boolean => run.triage.attention;
 
-export const isActive = (status: RunStatus): boolean => ACTIVE.includes(status);
+export const isActive = (status: RunStatus): boolean => LIVE_STATUSES.includes(status);
 
 export const summarize = (runs: readonly RunRecord[]): RunSummary => ({
   running: runs.filter((run) => run.status === 'running').length,
@@ -88,9 +86,6 @@ export const attentionBreakdown = (runs: readonly RunRecord[]): string =>
     .filter(({ count }) => count > 0)
     .map(({ status, count }) => `${count} ${status}`)
     .join(' · ');
-
-export const totalCommits = (runs: readonly RunRecord[]): number =>
-  runs.reduce((sum, run) => sum + (run.commits ?? 0), 0);
 
 export const RUN_TABS: readonly RunTab[] = ['all', 'running', 'finished', 'attention', 'reviews'];
 

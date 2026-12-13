@@ -1,7 +1,5 @@
 import type { Exec } from '#/exec';
-import type { Settings } from '#/shared';
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+import { errorMessage, type Settings } from '#/shared';
 
 // The branch is deleted on GitHub only: gh would also try its local copy, which a worktree holds.
 const deleteRemoteBranch = (gh: Exec, branch: string) =>
@@ -39,7 +37,7 @@ export const mergePullRequest = async ({
       ]);
       return 'auto-merge on';
     } catch (auto) {
-      throw new Error(`${message(direct)}, and auto-merge failed: ${message(auto)}`, {
+      throw new Error(`${errorMessage(direct)}, and auto-merge failed: ${errorMessage(auto)}`, {
         cause: auto,
       });
     }

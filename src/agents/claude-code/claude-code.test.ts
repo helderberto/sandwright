@@ -16,7 +16,10 @@ describe('claudeCode', () => {
   });
 
   it('reaches the Anthropic API and its login', () => {
-    expect(claudeCode.networkHosts).toEqual(['api.anthropic.com', 'console.anthropic.com']);
+    expect(claudeCode.networkHosts('claude-opus-5-5')).toEqual([
+      'api.anthropic.com',
+      'console.anthropic.com',
+    ]);
   });
 
   it('keeps its scratch folder in the sandbox private tmp, not the shared /tmp', () => {
@@ -56,11 +59,13 @@ describe('claudeCode', () => {
     });
   });
 
-  it('is logged in with an OAuth token or an API key, and not without', () => {
-    expect(claudeCode.hasLogin({ CLAUDE_CODE_OAUTH_TOKEN: 'x' })).toBe(true);
-    expect(claudeCode.hasLogin({ ANTHROPIC_API_KEY: 'x' })).toBe(true);
-    expect(claudeCode.hasLogin({ ANTHROPIC_API_KEY: '' })).toBe(false);
-    expect(claudeCode.hasLogin({})).toBe(false);
+  it('logs in with an OAuth token or an API key', () => {
+    expect(claudeCode.loginKeys).toEqual(['CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY']);
+  });
+
+  it('logs in the same way on any model, and refuses none', () => {
+    expect(claudeCode.loginKeysFor('claude-sonnet-5-5')).toEqual(claudeCode.loginKeys);
+    expect(claudeCode.modelRefusal('anything')).toBeNull();
   });
 
   it('reviews in print mode, with no tools and no MCP servers, quoting the model', () => {

@@ -1,25 +1,12 @@
 import { batchStamp, branchFor } from '#/job';
 import { runId as runIdOf } from '#/run-state';
-import { prefixOf, type RunRecord } from '#/shared';
-import { LIVE_STATUSES } from './constants.ts';
+import { LIVE_STATUSES, prefixOf, type RunRecord } from '#/shared';
 import { loadRun } from './load-run.ts';
 import { runArgv } from './run-argv.ts';
-import { startRun } from './start-run.ts';
+import { startRun, type StartDeps } from './start-run.ts';
 import type { ActionDeps, ActionResult, StartedRun } from './types.ts';
 
-type RetryDeps = Pick<
-  ActionDeps,
-  | 'readRecord'
-  | 'git'
-  | 'logsDir'
-  | 'spawnRun'
-  | 'fileExists'
-  | 'now'
-  | 'lockStart'
-  | 'unlockStart'
-  | 'recordStartPid'
-  | 'awaitStart'
->;
+type RetryDeps = StartDeps & Pick<ActionDeps, 'readRecord' | 'git'>;
 
 // Branches are stamped by the minute: a run started now would land on this branch.
 const nextBranchTaken = async ({ record, deps }: { record: RunRecord; deps: RetryDeps }) => {
@@ -83,8 +70,5 @@ export const retryRun = async (
     lockId: runIdOf(next.branch),
     deps,
   });
-  if (!started.ok) {
-    return started;
-  }
   return started;
 };

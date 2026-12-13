@@ -6,7 +6,7 @@ import {
   TITLE_PLACEHOLDERS,
   type ExtraLabel,
 } from '#/shared';
-import { isRecord, parseBoolean, parseString } from './parse-fields.ts';
+import { isRecord, parseBoolean, parseList, parseString, requireList } from './parse-fields.ts';
 import { parseStacks } from './parse-stacks.ts';
 
 export const SETTING_KINDS = ['text', 'flag', 'list', 'choice', 'labels', 'stacks'] as const;
@@ -36,13 +36,6 @@ const parseBranchPrefix = ({ file, path, value }: Field) => {
     throw new Error(`${file}: ${path} must be a folder-like prefix ending in /, such as ai/`);
   }
   return value;
-};
-
-const parseNames = ({ file, path, value }: Field) => {
-  if (!Array.isArray(value)) {
-    throw new Error(`${file}: ${path} must be a list`);
-  }
-  return value.map((name, i) => parseString({ file, path: `${path}[${i}]`, value: name }));
 };
 
 const parseTitle = ({ file, path, value }: Field) => {
@@ -79,11 +72,8 @@ const parseNetworkMode = ({ file, path, value }: Field) => {
 
 const HOST_PATTERN = /^(\*\.)?[a-z0-9]([a-z0-9._-]*[a-z0-9])?$/i;
 
-const parseHosts = ({ file, path, value }: Field) => {
-  if (!Array.isArray(value)) {
-    throw new Error(`${file}: ${path} must be a list`);
-  }
-  return value.map((host, i) => {
+const parseHosts = ({ file, path, value }: Field) =>
+  requireList({ file, path, value }).map((host, i) => {
     if (typeof host !== 'string' || !HOST_PATTERN.test(host)) {
       throw new Error(
         `${file}: ${path}[${i}] must be a host such as api.example.com, or *.example.com for its subdomains`,
@@ -91,7 +81,6 @@ const parseHosts = ({ file, path, value }: Field) => {
     }
     return host;
   });
-};
 
 const parseExtraLabel = ({ file, path, value }: Field): ExtraLabel => {
   if (!isRecord(value)) {
@@ -114,12 +103,10 @@ const parseExtraLabel = ({ file, path, value }: Field): ExtraLabel => {
   };
 };
 
-const parseExtraLabels = ({ file, path, value }: Field) => {
-  if (!Array.isArray(value)) {
-    throw new Error(`${file}: ${path} must be a list`);
-  }
-  return value.map((label, i) => parseExtraLabel({ file, path: `${path}[${i}]`, value: label }));
-};
+const parseExtraLabels = ({ file, path, value }: Field) =>
+  requireList({ file, path, value }).map((label, i) =>
+    parseExtraLabel({ file, path: `${path}[${i}]`, value: label }),
+  );
 
 export const SETTINGS: readonly SettingDef[] = [
   {
@@ -134,7 +121,7 @@ export const SETTINGS: readonly SettingDef[] = [
     kind: 'list',
     default: DEFAULT_SETTINGS.pullRequest.labels,
     description: 'Labels added to every pull request sandwright opens',
-    parse: parseNames,
+    parse: parseList,
   },
   {
     key: 'pullRequest.draft',
@@ -192,7 +179,7 @@ export const SETTINGS: readonly SettingDef[] = [
     default: DEFAULT_SETTINGS.preflight.ignoreChecks,
     description:
       "Names of CI checks, such as a deploy or coverage, that a red base branch's preflight ignores. A trailing `*` matches a prefix, as in `deploy *`",
-    parse: parseNames,
+    parse: parseList,
   },
   {
     key: 'stacks',

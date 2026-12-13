@@ -1,4 +1,5 @@
 import type { Exec } from '#/exec';
+import { createIssue } from '#/issues';
 import { ensureLabel, type LabelNames } from '#/labels';
 import type { HealthReport } from './types.ts';
 
@@ -33,21 +34,7 @@ export const raiseHealthIssue = async ({
     await gh(['issue', 'comment', String(existing.number), '--body', report.body]);
     return existing.number;
   }
-  const output = await gh([
-    'issue',
-    'create',
-    '--title',
-    report.title,
-    '--label',
-    label,
-    '--body',
-    report.body,
-  ]);
-  const number = /\/issues\/(\d+)/.exec(output)?.[1];
-  if (number === undefined) {
-    throw new Error(`gh issue create gave no issue number: ${output.trim()}`);
-  }
-  return Number(number);
+  return createIssue({ gh, title: report.title, label, body: report.body });
 };
 
 export const closeHealthIssue = async ({

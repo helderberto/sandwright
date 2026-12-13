@@ -6,7 +6,7 @@ export const SANDBOXES = Object.values(SANDBOX);
 // Names of the sandboxes that ran through Sandcastle, which sandwright no longer has.
 export const REMOVED_SANDBOXES = ['seatbelt', 'bwrap', 'sandcastle'] as const;
 
-export const AGENT = { claudeCode: 'claude-code', codex: 'codex' } as const;
+export const AGENT = { claudeCode: 'claude-code', codex: 'codex', opencode: 'opencode' } as const;
 
 export const AGENTS = Object.values(AGENT);
 
@@ -55,6 +55,13 @@ export const RUN_STATUS = {
   // The batch's budget ran out before it started. Its task is ready for the next batch.
   notStarted: 'not-started',
 } as const;
+
+// Statuses whose sandwright run process still has the job: it may yet start, or is working.
+export const LIVE_STATUSES: readonly string[] = [
+  RUN_STATUS.queued,
+  RUN_STATUS.running,
+  RUN_STATUS.paused,
+];
 
 // What started a run. Records written before origins have none.
 export const RUN_ORIGIN = {

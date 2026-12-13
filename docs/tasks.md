@@ -140,7 +140,7 @@ Every part of sandwright reads the role, never a fixed name: triage, the queue, 
 
 ### Priority: which ready issues run first
 
-When more issues are ready than `--parallel` allows, two labels set the order:
+When more issues are ready than `--parallel` allows, these labels set the order:
 
 | Label | Runs |
 | --- | --- |

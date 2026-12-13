@@ -1,4 +1,4 @@
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+import { errorMessage } from '#/shared';
 
 // Ticks now and every interval. A failed tick warns and the next one tries again.
 export const startReportSchedule = ({
@@ -9,7 +9,7 @@ export const startReportSchedule = ({
   intervalMs: number;
 }): (() => void) => {
   const run = () => {
-    tick().catch((error: unknown) => console.warn(`Morning report: ${message(error)}`));
+    tick().catch((error: unknown) => console.warn(`Morning report: ${errorMessage(error)}`));
   };
   run();
   const timer = setInterval(run, intervalMs);

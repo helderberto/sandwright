@@ -17,6 +17,8 @@ interface Source {
 
 interface LoginInput extends Pick<DoctorDeps, 'readEnvFile' | 'fileMode' | 'readText'> {
   readonly agent: Agent;
+  // The model the run uses: the key to look for depends on it.
+  readonly model: string;
   // The project's .sandwright/.env, or null outside a repo.
   readonly projectEnvFile: string | null;
   readonly machineEnvFile: string;
@@ -105,10 +107,20 @@ const missingFiles = (input: LoginInput) =>
 
 // Same precedence as a run, key by key: project file, machine file, shell. Never the value.
 export const checkLogin = async (input: LoginInput): Promise<CheckResult> => {
+  const refusal = input.agent.modelRefusal(input.model);
+  if (refusal !== null) {
+    return fail({
+      id: ID,
+      label: LABEL,
+      detail: refusal,
+      fix: 'set defaults.model in .sandwright/config.json or pass --model with a model it can run',
+    });
+  }
   const sources = sourcesOf(input);
+  const keys = input.agent.loginKeysFor(input.model);
   const found = [
     ...(await loginFileSources(input)),
-    ...input.agent.loginKeys.flatMap((key) => {
+    ...keys.flatMap((key) => {
       const source = sources.find(({ env }) => Boolean(env[key]));
       return source === undefined ? [] : [`${key} from ${source.name}`];
     }),
@@ -117,11 +129,11 @@ export const checkLogin = async (input: LoginInput): Promise<CheckResult> => {
     return fail({
       id: ID,
       label: LABEL,
-      detail: `no ${input.agent.loginKeys.join(' or ')} in ${sources.map(({ name }) => name).join(', ')}${missingFiles(input).join('')}`,
+      detail: `no ${keys.join(' or ')} in ${sources.map(({ name }) => name).join(', ')}${missingFiles(input).join('')}`,
       fix: input.agent.loginFix(displayPath({ path: input.machineEnvFile, home: input.home })),
     });
   }
-  const keyed = input.agent.loginKeys.some((key) => sources.some(({ env }) => Boolean(env[key])));
+  const keyed = keys.some((key) => sources.some(({ env }) => Boolean(env[key])));
   const problems = keyed ? [] : await fileProblems(input);
   if (problems.length > 0) {
     return warn({

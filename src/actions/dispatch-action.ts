@@ -1,35 +1,30 @@
-import {
-  approveRun,
-  closeRun,
-  continueRun,
-  discardRun,
-  failRun,
-  readyRun,
-  resolveRun,
-  retryRun,
-  stopBatch,
-  stopRun,
-  unresolveRun,
-  type ActionDeps,
-} from '#/actions';
-import type { WriteAction } from './route.ts';
+import { approveRun } from './approve-run.ts';
+import { closeRun, readyRun } from './change-pull-run.ts';
+import { continueRun } from './continue-run.ts';
+import { discardRun } from './discard-run.ts';
+import { failRun } from './fail-run.ts';
+import { resolveRun, unresolveRun } from './resolve-run.ts';
+import { retryRun } from './retry-run.ts';
+import { stopBatch } from './stop-batch.ts';
+import { stopRun } from './stop-run.ts';
+import type { ActionDeps, ActionName } from './types.ts';
 
 // The keys every action's body may hold. Each action's schema already refused the others.
-export interface WriteBody {
+export interface ActionBody {
   readonly reason?: string | null;
   readonly iterations?: number;
   readonly note?: string;
   readonly confirm?: boolean;
 }
 
-export interface WriteRequest {
-  readonly action: WriteAction;
+export interface DispatchRequest {
+  readonly action: ActionName | 'fail';
   readonly id: string;
-  readonly body: WriteBody;
+  readonly body: ActionBody;
 }
 
 // The same action code as the CLI. Refusals come back as values.
-export const performWrite = ({ action, id, body }: WriteRequest, deps: ActionDeps) => {
+export const dispatchAction = ({ action, id, body }: DispatchRequest, deps: ActionDeps) => {
   switch (action) {
     case 'stop':
       return stopRun({ runId: id }, deps);

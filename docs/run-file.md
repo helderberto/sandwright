@@ -19,7 +19,7 @@ flowchart LR
 | `repo` | The project's path. |
 | `branch` | The run's branch. |
 | `worktree` | Where the branch is checked out. Resume the session here. |
-| `agent` | The agent's name, `claude-code` or `codex`. It picks the resume command. `null` in a file from before agents were chosen, which ran `claude-code`. |
+| `agent` | The agent's name, `claude-code`, `codex` or `opencode`. It picks the resume command. `null` in a file from before agents were chosen, which ran `claude-code`. |
 | `model` | The agent's model. |
 | `sessionId` | The agent's latest session, or `null` before the first pass ends. |
 | `status` | `queued`, `running`, `paused`, `done`, `incomplete`, `blocked`, `failed`, `stopped`, `interrupted` or `not-started`. |

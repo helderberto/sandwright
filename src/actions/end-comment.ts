@@ -1,5 +1,6 @@
 import type { Exec } from '#/exec';
 import { endRunComment } from '#/notes';
+import { errorMessage } from '#/shared';
 import type { ActionDeps } from './types.ts';
 
 // Notes never stop an action: a failed edit is only warned about.
@@ -20,6 +21,6 @@ export const createEndComment =
       record,
       ...(discarded === undefined ? {} : { discarded }),
     }).catch((error: unknown) => {
-      warn(`notes: ${error instanceof Error ? error.message : String(error)}`);
+      warn(`notes: ${errorMessage(error)}`);
     });
   };

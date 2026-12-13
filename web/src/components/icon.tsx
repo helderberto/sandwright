@@ -2,9 +2,6 @@ import { ICON_SHAPES } from './icon-shapes';
 
 export type IconName = keyof typeof ICON_SHAPES;
 
-// Object.keys widens to string; the keys are the shapes' own names.
-export const ICON_NAMES = Object.keys(ICON_SHAPES) as readonly IconName[];
-
 // 1.75 at 16px and below keeps a hairline wall legible; 1.5 from 24px.
 export const strokeFor = (size: number): number => {
   if (size <= 16) {

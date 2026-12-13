@@ -1,7 +1,7 @@
-import type { ActionDeps } from '#/actions';
 import type { RunRecord } from '#/shared';
 import { continueDeps, fakeExec, runRecord } from '#/test-support';
-import { performWrite } from './perform-write.ts';
+import { dispatchAction } from './dispatch-action.ts';
+import type { ActionDeps } from './types.ts';
 
 const id = runRecord().id;
 
@@ -31,11 +31,11 @@ const fakeDeps = (record: RunRecord, git: Readonly<Record<string, string>> = {})
   now: () => new Date('2026-12-05T11:02:03.000Z'),
 });
 
-describe('performWrite', () => {
+describe('dispatchAction', () => {
   it('stops a running run', async () => {
     const deps = fakeDeps(runRecord({ status: 'running' }));
 
-    const result = await performWrite({ action: 'stop', id, body: {} }, deps);
+    const result = await dispatchAction({ action: 'stop', id, body: {} }, deps);
 
     expect(result).toMatchObject({ ok: true });
     expect(deps.requestStop).toHaveBeenCalledWith(id);
@@ -44,7 +44,7 @@ describe('performWrite', () => {
   it('opens a fix issue for "It failed", with the note', async () => {
     const deps = fakeDeps(runRecord({ status: 'done' }));
 
-    const result = await performWrite(
+    const result = await dispatchAction(
       { action: 'fail', id, body: { note: 'Safari flips it' } },
       deps,
     );
@@ -56,7 +56,7 @@ describe('performWrite', () => {
   it('stops a batch by its id', async () => {
     const deps = fakeDeps(runRecord({ status: 'failed' }));
 
-    const result = await performWrite({ action: 'stopBatch', id: 'b1', body: {} }, deps);
+    const result = await dispatchAction({ action: 'stopBatch', id: 'b1', body: {} }, deps);
 
     expect(result).toEqual({ ok: false, reason: 'No live run in batch b1. Nothing to stop.' });
   });
@@ -64,7 +64,7 @@ describe('performWrite', () => {
   it('retries a run, and returns its refusal', async () => {
     const deps = fakeDeps(runRecord({ status: 'failed', prUrl: 'https://github.com/o/r/pull/1' }));
 
-    const result = await performWrite({ action: 'retry', id, body: {} }, deps);
+    const result = await dispatchAction({ action: 'retry', id, body: {} }, deps);
 
     expect(result).toMatchObject({ ok: false, reason: expect.stringContaining('pull request') });
   });
@@ -72,7 +72,7 @@ describe('performWrite', () => {
   it('continues a run with the iterations given', async () => {
     const deps = fakeDeps(runRecord());
 
-    const result = await performWrite({ action: 'continue', id, body: { iterations: -1 } }, deps);
+    const result = await dispatchAction({ action: 'continue', id, body: { iterations: -1 } }, deps);
 
     expect(result).toMatchObject({ ok: false, reason: expect.stringContaining('got -1') });
   });
@@ -81,7 +81,7 @@ describe('performWrite', () => {
     const fakes = continueDeps();
     const deps = { ...fakeDeps(runRecord()), ...fakes };
 
-    const result = await performWrite(
+    const result = await dispatchAction(
       { action: 'continue', id, body: { note: ' Use the v2 API ' } },
       deps,
     );
@@ -100,8 +100,8 @@ describe('performWrite', () => {
     const git = { 'worktree list --porcelain': '' };
     const deps = fakeDeps(record, git);
 
-    const preview = await performWrite({ action: 'discard', id, body: { confirm: false } }, deps);
-    const applied = await performWrite({ action: 'discard', id, body: { confirm: true } }, deps);
+    const preview = await dispatchAction({ action: 'discard', id, body: { confirm: false } }, deps);
+    const applied = await dispatchAction({ action: 'discard', id, body: { confirm: true } }, deps);
 
     expect(preview).toMatchObject({ ok: true, applied: false, commits: [] });
     expect(applied).toMatchObject({ ok: true, applied: true });
@@ -111,8 +111,8 @@ describe('performWrite', () => {
   it('resolves a run with its reason, and unresolves it', async () => {
     const deps = fakeDeps(runRecord({ status: 'failed' }));
 
-    await performWrite({ action: 'resolve', id, body: { reason: 'fixed' } }, deps);
-    const undo = await performWrite({ action: 'unresolve', id, body: {} }, deps);
+    await dispatchAction({ action: 'resolve', id, body: { reason: 'fixed' } }, deps);
+    const undo = await dispatchAction({ action: 'unresolve', id, body: {} }, deps);
 
     expect(deps.writeRecord).toHaveBeenCalledWith(
       expect.objectContaining({ resolvedReason: 'fixed' }),
@@ -129,7 +129,7 @@ describe('performWrite', () => {
       }),
     );
 
-    const result = await performWrite({ action: 'approve', id, body: {} }, deps);
+    const result = await dispatchAction({ action: 'approve', id, body: {} }, deps);
 
     expect(result).toMatchObject({ ok: true });
     expect(deps.publishRun).toHaveBeenCalledTimes(1);
@@ -144,7 +144,7 @@ describe('performWrite', () => {
       const prUrl = 'https://github.com/me/app/pull/9';
       const deps = fakeDeps(runRecord({ status: 'incomplete', prUrl }));
 
-      const result = await performWrite({ action, id, body: {} }, deps);
+      const result = await dispatchAction({ action, id, body: {} }, deps);
 
       expect(result).toMatchObject({ ok: true });
       expect(deps.changePull).toHaveBeenCalledWith({

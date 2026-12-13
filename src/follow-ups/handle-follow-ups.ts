@@ -1,5 +1,6 @@
 import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
+import { errorMessage } from '#/shared';
 import { handledMarker } from './constants.ts';
 import { fetchFollowUps } from './fetch-follow-ups.ts';
 import { openFixIssue } from './open-fix-issue.ts';
@@ -9,8 +10,6 @@ type Reverted =
   { readonly ok: true; readonly message: string } | { readonly ok: false; readonly reason: string };
 
 const COMMAND = /^(fail|revert):\s*([\s\S]*)$/i;
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const comment = ({ gh, followUp, text }: { gh: Exec; followUp: FollowUp; text: string }) =>
   gh(['issue', 'comment', String(followUp.number), '--body', text]);
@@ -114,12 +113,12 @@ export const handleFollowUps = async ({
       await handleOne({ gh, labels, revert, owner, followUp }).then(
         () => undefined,
         (error: unknown) => {
-          warn(`Couldn't handle follow-up #${followUp.number}: ${message(error)}`);
+          warn(`Couldn't handle follow-up #${followUp.number}: ${errorMessage(error)}`);
         },
       );
     }
     log(`checked ${followUps.length} follow-ups`);
   } catch (error) {
-    warn(`Couldn't check follow-ups: ${message(error)}`);
+    warn(`Couldn't check follow-ups: ${errorMessage(error)}`);
   }
 };

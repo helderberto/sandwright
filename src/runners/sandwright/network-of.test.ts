@@ -9,8 +9,8 @@ import {
   SETUP_NETWORK,
 } from './network-of.ts';
 
-const agent = { networkHosts: ['api.anthropic.com'] };
-const jobWith = (network: Job['network']) => ({ network }) as Job;
+const agent = { networkHosts: () => ['api.anthropic.com'] };
+const jobWith = (network: Job['network']) => ({ network, model: 'm' }) as Job;
 
 describe('networkOf', () => {
   it('enforces the agent API alone by default', () => {
@@ -30,9 +30,18 @@ describe('networkOf', () => {
   });
 });
 
+describe('networkOf, by model', () => {
+  it('asks the agent for the hosts of the run model alone', () => {
+    const byModel = { networkHosts: (model: string) => [`${model}.example.com`] };
+
+    expect(networkOf({ job: { model: 'a' }, agent: byModel }).allow).toEqual(['a.example.com']);
+    expect(networkOf({ job: { model: 'b' }, agent: byModel }).allow).toEqual(['b.example.com']);
+  });
+});
+
 describe('host ports', () => {
   it('adds the job host ports to the agent network', () => {
-    const job = { hostPorts: [5432] };
+    const job = { hostPorts: [5432], model: 'm' };
 
     expect(networkOf({ job, agent }).hostPorts).toEqual([5432]);
   });

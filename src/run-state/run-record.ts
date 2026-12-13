@@ -1,4 +1,5 @@
 import {
+  LIVE_STATUSES,
   redact,
   RUN_FILE_VERSION,
   RUN_PHASE,
@@ -35,8 +36,6 @@ type RecordedJob = Pick<
   | 'reviewModel'
   | 'note'
 > & { readonly reviewAgent?: AgentName | null };
-
-export const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running, RUN_STATUS.paused];
 
 export const runId = (branch: string) => branch.replaceAll('/', '-');
 
@@ -184,6 +183,6 @@ export const withLiveness = ({
   record: RunRecord;
   isAlive: (pid: number) => boolean;
 }): RunRecord =>
-  ACTIVE.includes(record.status) && !isAlive(record.pid)
+  LIVE_STATUSES.includes(record.status) && !isAlive(record.pid)
     ? { ...record, status: RUN_STATUS.interrupted }
     : record;

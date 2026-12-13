@@ -12,6 +12,11 @@ const withSpace = (args: readonly string[]) => args.map((arg) => ` ${quoted(arg)
 
 export const claudeCode: Agent = {
   name: 'claude-code',
+  cli: {
+    bin: 'claude',
+    label: 'Claude Code',
+    installFix: 'install Claude Code: https://docs.claude.com/en/docs/claude-code',
+  },
   defaultModel: 'claude-opus-5-5',
   headless: ({ prompt, model, settings }) => {
     const json = JSON.stringify(settings.config);
@@ -29,12 +34,13 @@ export const claudeCode: Agent = {
     costUsd: costOf(line),
     failure: null,
   }),
-  networkHosts: ['api.anthropic.com', 'console.anthropic.com'],
+  networkHosts: () => ['api.anthropic.com', 'console.anthropic.com'],
   sandboxEnv: (tmp) => ({ CLAUDE_CODE_TMPDIR: tmp }),
   loginKeys: LOGIN_KEYS,
+  loginKeysFor: () => LOGIN_KEYS,
+  modelRefusal: () => null,
   loginFiles: [],
   loginFix: (envFile) =>
     `run claude setup-token, put CLAUDE_CODE_OAUTH_TOKEN=<token> in ${envFile}, then chmod 600 it`,
   keepSession,
-  hasLogin: (env) => LOGIN_KEYS.some((key) => Boolean(env[key])),
 };

@@ -13,6 +13,11 @@ export const listedProjects = (config: MachineConfig) =>
     repo: expandHome({ path: project.repo, home: MACHINE_PATHS.home }),
   }));
 
+export const isWatched = async (repo: string) =>
+  listedProjects(await loadMachineConfig(MACHINE_PATHS.configFile)).some(
+    (project) => project.repo === repo,
+  );
+
 // The watches running now, in any process.
 export const liveWatches = async () =>
   machineState({

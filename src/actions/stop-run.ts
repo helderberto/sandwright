@@ -1,5 +1,4 @@
-import { RUN_STATUS } from '#/shared';
-import { LIVE_STATUSES } from './constants.ts';
+import { LIVE_STATUSES, RUN_STATUS } from '#/shared';
 import { loadRun } from './load-run.ts';
 import { runLabel } from './run-label.ts';
 import type { ActionDeps, ActionResult } from './types.ts';

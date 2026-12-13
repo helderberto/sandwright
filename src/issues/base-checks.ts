@@ -1,6 +1,6 @@
 import type { Exec } from '#/exec';
-import { BASE_CHECKS_QUERY, FAILED_CONCLUSIONS } from './constants.ts';
-import type { RawCheck } from './failing-checks.ts';
+import { BASE_CHECKS_QUERY } from './constants.ts';
+import { checkName, isFailed, type RawCheck } from './failing-checks.ts';
 
 export type BaseChecks =
   | { readonly state: 'green' }
@@ -22,11 +22,6 @@ interface Rollup {
   };
 }
 
-const nameOf = (check: RawCheck) => check.name ?? check.context ?? 'check';
-
-const isFailed = (check: RawCheck) =>
-  FAILED_CONCLUSIONS.includes(check.conclusion ?? check.state ?? '');
-
 // A run with no conclusion yet, or a status still pending.
 const isPending = (check: RawCheck) =>
   check.__typename === 'CheckRun'
@@ -35,7 +30,7 @@ const isPending = (check: RawCheck) =>
 
 const isIgnored = ({ check, ignore }: { check: RawCheck; ignore: readonly string[] }) =>
   ignore.some((name) =>
-    name.endsWith('*') ? nameOf(check).startsWith(name.slice(0, -1)) : nameOf(check) === name,
+    name.endsWith('*') ? checkName(check).startsWith(name.slice(0, -1)) : checkName(check) === name,
   );
 
 // The verdict on the checks left once the ignored ones go, or null when none is ignored.
@@ -52,7 +47,7 @@ const withoutIgnored = ({
   if (counted.length === nodes.length) {
     return null;
   }
-  const failing = counted.filter(isFailed).map(nameOf);
+  const failing = counted.filter(isFailed).map(checkName);
   if (failing.length > 0) {
     return { state: 'red', failing, url };
   }
@@ -102,7 +97,7 @@ export const fetchBaseChecks = async ({
     if (rollup.state === 'PENDING' || rollup.state === 'EXPECTED') {
       return { state: 'pending' };
     }
-    return { state: 'red', failing: rollup.contexts.nodes.filter(isFailed).map(nameOf), url };
+    return { state: 'red', failing: rollup.contexts.nodes.filter(isFailed).map(checkName), url };
   } catch {
     return { state: 'none' };
   }

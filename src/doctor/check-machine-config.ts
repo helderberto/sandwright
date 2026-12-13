@@ -1,4 +1,5 @@
 import { expandHome, type MachineConfig } from '#/config';
+import { errorMessage } from '#/shared';
 import { displayPath } from './display-path.ts';
 import { fail, ok } from './result.ts';
 import type { CheckResult, DoctorDeps, MachineLoad } from './types.ts';
@@ -12,7 +13,7 @@ export const loadMachine = async ({
   try {
     return { found, config: await loadMachineConfig(path), error: null };
   } catch (error) {
-    return { found, config: null, error: error instanceof Error ? error.message : String(error) };
+    return { found, config: null, error: errorMessage(error) };
   }
 };
 

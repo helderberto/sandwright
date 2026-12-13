@@ -15,6 +15,7 @@ import {
   parseString,
   rejectUnknownKeys,
 } from './parse-config.ts';
+import { parseList } from './parse-fields.ts';
 import type { ProjectConfig } from './types.ts';
 import { NOTES_MODE, NOTES_MODES, type NotesMode } from '#/notes';
 import { DEFAULT_LABEL_NAMES, LABEL_ROLES, type LabelNames } from '#/labels';
@@ -43,15 +44,8 @@ const rejectAccessWidening = (value: unknown) => {
   }
 };
 
-const parseList = ({ path, value }: { path: string; value: unknown }) => {
-  const list = value ?? [];
-  if (!Array.isArray(list)) {
-    throw new Error(`${PROJECT_FILE}: ${path} must be a list`);
-  }
-  return list.map((item, i) =>
-    parseString({ file: PROJECT_FILE, path: `${path}[${i}]`, value: item }),
-  );
-};
+const parseProjectList = ({ path, value }: { path: string; value: unknown }) =>
+  parseList({ file: PROJECT_FILE, path, value: value ?? [] });
 
 const isInsideRepo = (path: string) =>
   !isAbsolute(path) && !path.startsWith('~') && !path.split(/[\\/]/).includes('..');
@@ -62,7 +56,7 @@ export const isEnvFile = (path: string) => {
 };
 
 const parseRepoPaths = (value: unknown) =>
-  parseList({ path: 'copyToWorktree', value }).map((path, i) => {
+  parseProjectList({ path: 'copyToWorktree', value }).map((path, i) => {
     const at = `${PROJECT_FILE}: copyToWorktree[${i}]`;
     if (!isInsideRepo(path)) {
       throw new Error(`${at} must be a path inside the repo, got "${path}"`);
@@ -76,7 +70,7 @@ const parseRepoPaths = (value: unknown) =>
   });
 
 const parseHoldPaths = (value: unknown) =>
-  parseList({ path: 'holdPaths', value }).map((path, i) => {
+  parseProjectList({ path: 'holdPaths', value }).map((path, i) => {
     if (!isInsideRepo(path)) {
       throw new Error(
         `${PROJECT_FILE}: holdPaths[${i}] must be a path inside the repo, got "${path}"`,
@@ -99,7 +93,7 @@ const parseTriage = (value: unknown) => {
   const raw = asRecord({ file: PROJECT_FILE, path: 'triage', value });
   rejectUnknownKeys({ file: PROJECT_FILE, raw, allowed: ['trustedAuthors'] });
   return {
-    trustedAuthors: parseList({ path: 'triage.trustedAuthors', value: raw.trustedAuthors }),
+    trustedAuthors: parseProjectList({ path: 'triage.trustedAuthors', value: raw.trustedAuthors }),
   };
 };
 
@@ -173,13 +167,14 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
     ],
   });
   // Only checked here: the guard hook and the publish hold read it from the repo itself.
-  parseList({ path: 'checkGuard', value: raw.checkGuard });
+  parseProjectList({ path: 'checkGuard', value: raw.checkGuard });
   return {
-    setup: parseList({ path: 'setup', value: raw.setup }),
-    beforeRun: parseList({ path: 'beforeRun', value: raw.beforeRun }),
-    afterRun: parseList({ path: 'afterRun', value: raw.afterRun }),
+    setup: parseProjectList({ path: 'setup', value: raw.setup }),
+    beforeRun: parseProjectList({ path: 'beforeRun', value: raw.beforeRun }),
+    afterRun: parseProjectList({ path: 'afterRun', value: raw.afterRun }),
     // null: not set, so the project's own typecheck and test scripts are used.
-    checks: raw.checks === undefined ? null : parseList({ path: 'checks', value: raw.checks }),
+    checks:
+      raw.checks === undefined ? null : parseProjectList({ path: 'checks', value: raw.checks }),
     copyToWorktree: parseRepoPaths(raw.copyToWorktree),
     env: parseEnv(raw.env),
     defaults: parseDefaults({ file: PROJECT_FILE, value: raw.defaults }),
@@ -191,7 +186,7 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
     testFiles:
       raw.testFiles === undefined
         ? DEFAULT_TEST_FILES
-        : parseList({ path: 'testFiles', value: raw.testFiles }),
+        : parseProjectList({ path: 'testFiles', value: raw.testFiles }),
     testCommand: parseTestCommand(raw.testCommand),
     notes: parseNotes(raw.notes),
     labels: parseLabels(raw.labels),

@@ -10,6 +10,11 @@ const quoted = (arg: string) => `'${arg.replaceAll("'", String.raw`'\''`)}'`;
 // Claude's settings and plugin folders mean nothing to Codex, so only the model reaches it.
 export const codex: Agent = {
   name: 'codex',
+  cli: {
+    bin: 'codex',
+    label: 'Codex',
+    installFix: 'install Codex: npm install -g @openai/codex',
+  },
   // Empty leaves the model to Codex's own config.
   defaultModel: '',
   headless: ({ prompt, model }) => ({
@@ -28,13 +33,14 @@ export const codex: Agent = {
   }),
   // sandwright reads no Codex session id yet, so a pass has none to keep.
   keepSession: async () => {},
-  networkHosts: ['api.openai.com', 'auth.openai.com', 'chatgpt.com'],
+  networkHosts: () => ['api.openai.com', 'auth.openai.com', 'chatgpt.com'],
   sandboxEnv: () => ({}),
   loginKeys: LOGIN_KEYS,
+  loginKeysFor: () => LOGIN_KEYS,
+  modelRefusal: () => null,
   loginFiles: [
     { path: '.codex/auth.json', name: 'ChatGPT plan login', refreshedAt: authStamp, loginRefusal },
   ],
   loginFix: (envFile) =>
     `run codex login (codex login --device-auth with no browser, then keep cli_auth_credentials_store = "file"), or put OPENAI_API_KEY=<key> in ${envFile} and chmod 600 it`,
-  hasLogin: (env) => LOGIN_KEYS.some((key) => Boolean(env[key])),
 };

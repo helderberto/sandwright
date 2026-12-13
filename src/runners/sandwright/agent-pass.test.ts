@@ -1,14 +1,17 @@
 import { appendFile } from 'node:fs/promises';
-import type { Agent } from '#/agents';
+import { claudeCode, codex, type Agent } from '#/agents';
 import type { PassRequest } from '#/runners';
 import type { RunOptions, RunResult } from '#/sandbox';
 import { runAgentPass } from './agent-pass.ts';
 
 vi.mock('node:fs/promises', () => ({ appendFile: vi.fn(async () => {}) }));
 
-const agent = {
-  headless: ({ prompt }: { prompt: string }) => ({ command: 'agent --go', stdin: prompt }),
-} as unknown as Agent;
+const agent: Agent = {
+  ...claudeCode,
+  headless: ({ prompt }) => ({ command: 'agent --go', stdin: prompt }),
+};
+
+const codexAgent: Agent = { ...codex, headless: agent.headless };
 
 const text = (message: string) =>
   JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: message }] } });
@@ -104,13 +107,26 @@ describe('runAgentPass', () => {
     expect(appendFile).toHaveBeenCalledWith('/log', 'a line\n');
   });
 
-  it('marks activity from each line', async () => {
+  it("marks activity from the run's agent's own parser", async () => {
     const trackActivity = vi.fn();
-    const { run } = harness([{ lines: [text('x')] }]);
+    const { run } = harness([{ lines: [text('Looking at the form.')] }]);
 
     await run({ maxIterations: 1, trackActivity });
 
-    expect(trackActivity).toHaveBeenCalled();
+    expect(trackActivity).toHaveBeenCalledWith('Looking at the form.');
+  });
+
+  it('marks activity from a Codex line', async () => {
+    const trackActivity = vi.fn();
+    const line = JSON.stringify({
+      type: 'item.started',
+      item: { id: 'item_1', type: 'command_execution', command: 'npm test', status: 'in_progress' },
+    });
+    const { run } = harness([{ lines: [line] }]);
+
+    await run({ maxIterations: 1, trackActivity, agent: codexAgent });
+
+    expect(trackActivity).toHaveBeenCalledWith('Running npm test');
   });
 
   it('throws what the agent printed when it exits nonzero', async () => {

@@ -3,7 +3,14 @@ import type { LabelNames } from '#/labels';
 import { holdPull, publishFollowUp, publishRun, publishToPull } from '#/issues';
 import { mergeIntoHead, readBaseState } from '#/merge';
 import { runId } from '#/run-state';
-import { prefixesOf, type Job, type MainCheck, type RunRecord, type Settings } from '#/shared';
+import {
+  type Job,
+  type MainCheck,
+  prefixesOf,
+  type RunRecord,
+  type Settings,
+  toError,
+} from '#/shared';
 import type { RunReport } from '#/summary';
 import { afterMerge } from './after-merge.ts';
 import { mergeClean } from './merge-clean.ts';
@@ -41,11 +48,7 @@ export interface Landing<J extends LandingJob = LandingJob> {
   readonly mainCheck?: (input: { job: J; pr: string; wasGreen: boolean }) => Promise<MainCheck>;
 }
 
-const settle = <T>(work: Promise<T>) =>
-  work.then(
-    (value) => value,
-    (error: unknown) => (error instanceof Error ? error : new Error(String(error))),
-  );
+const settle = <T>(work: Promise<T>) => work.then((value) => value, toError);
 
 // Finished with commits, and passed its checks when the project has some.
 const isFinished = ({ outcome }: RunReport) =>

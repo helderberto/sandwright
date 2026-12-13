@@ -11,13 +11,13 @@ Each setting lives in one place, chosen by whose it is:
 | `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `sandbox.hostPorts`, `sandbox.vm`, `copyToWorktree`, `env`, run `defaults`, `triage`, `labels` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `~/.config/sandwright/config.json` | no | your `skillsDir`, `keepAwake`, `machineName`, `dashboard`, `report`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch, your run `defaults` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
-| `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex (or its plan login, below), and `GH_TOKEN` only for briefs that call `gh` themselves |
+| `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex (or its plan login, below), the model provider's key for OpenCode (see [Choose the agent](#choose-the-agent)), and `GH_TOKEN` only for briefs that call `gh` themselves |
 
 A CLI flag beats the project file, which beats the machine file, which beats the built-in default. Tokens work the same way, key by key: `.sandwright/.env`, then `~/.config/sandwright/env`, then your shell's environment.
 
 ## What each setting does
 
-`defaults` takes `agent` (`claude-code` or `codex`: see [Choose the agent](#choose-the-agent)), `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewAgent` and `reviewModel`, the [reviewer](./check-and-merge.md#review)'s agent and model (see [Choose the reviewer](#choose-the-reviewer)), and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
+`defaults` takes `agent` (`claude-code`, `codex` or `opencode`: see [Choose the agent](#choose-the-agent)), `parallel`, `budget` (like `"2h"`, or `"none"`; a budget in your machine config limits every batch in every repo), `iterations`, `model`, `merge` (`true` or `false`), `review` (`true` or `false`), `reviewAgent` and `reviewModel`, the [reviewer](./check-and-merge.md#review)'s agent and model (see [Choose the reviewer](#choose-the-reviewer)), and `contextLimit`. `contextLimit` hands a pass off to a fresh agent once its context passes a token count, such as `200000`, or a share of the model's window, such as `"70%"`. A share must be over 0% and at most 100%, and a count 1 or more. Unset, it's off: see [Context handoff](./concepts.md#context-handoff). `keepAwake` (default `true`) keeps the machine awake while a batch runs: set it to `false` to let it sleep.
 
 `cpuQuota` and `memoryMax`, in `defaults`, cap what each command of the [sandbox](#choose-a-sandbox) may use. `cpuQuota` is a percent of one core, so `200` is two cores. `memoryMax` is a size such as `"512M"` or `"4G"`. Unset, a run has no cap. Your machine file sets a ceiling: a project may lower a limit, never raise it. A project value above the machine's is capped to it, and the run logs one line saying so. With no machine limit, the project's applies.
 
@@ -154,7 +154,7 @@ These settings go in either file. The machine file sets them for every repo, and
 ```
 
 - An entry is a host, or `*.domain` for its subdomains at any depth, not the bare domain. A URL, a port, a path and a bare `*` are refused.
-- The agent's own API host is always allowed: `api.anthropic.com` and `console.anthropic.com` for Claude Code, `api.openai.com`, `auth.openai.com` and `chatgpt.com` for Codex.
+- The agent's own API host is always allowed: `api.anthropic.com` and `console.anthropic.com` for Claude Code, `api.openai.com`, `auth.openai.com` and `chatgpt.com` for Codex. OpenCode allows the API host of its model's provider alone: see [OpenCode](#opencode).
 - `"observe"` reaches every host and logs each one in the run's log, so a few real nights build the list. Switch to `"enforce"` once it holds what the project needs.
 - The machine file owns the network. A project can only narrow it.
 - A project's `network.mode` counts only when it is `enforce`. An `observe` there is ignored.
@@ -210,26 +210,55 @@ Each sandwright process copies it, without `.git`, into its own staging folder a
 
 ## Choose the agent
 
-`--agent <name>` on `sandwright run`, or `defaults.agent` in either config, picks the coding agent. It is `claude-code` unless you say otherwise, and any other name is refused with the list of supported ones: `claude-code` and `codex`.
+`--agent <name>` on `sandwright run`, or `defaults.agent` in either config, picks the coding agent. It is `claude-code` unless you say otherwise, and any other name is refused with the list of supported ones: `claude-code`, `codex` and `opencode`.
 
 `--model` and `defaults.model` go to the chosen agent. Without one, each agent runs its own default model.
 
-| Agent | Login | Gets |
-|---|---|---|
-| `claude-code` | `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or `ANTHROPIC_API_KEY` | Your [skills](#skills), the staged Claude home, and the repo's `AGENTS.md` |
-| `codex` | your ChatGPT plan (`codex login`) or `OPENAI_API_KEY` | The repo's `AGENTS.md` only |
+| Agent | Install | Login | Model example | Gets |
+|---|---|---|---|---|
+| `claude-code` | [Claude Code](https://docs.claude.com/en/docs/claude-code) | `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or `ANTHROPIC_API_KEY` | `claude-opus-5-5` | Your [skills](#skills), the staged Claude home, and the repo's `AGENTS.md` |
+| `codex` | `npm install -g @openai/codex` | your ChatGPT plan (`codex login`) or `OPENAI_API_KEY` | `gpt-5.1-codex-max` | The repo's `AGENTS.md` only |
+| `opencode` | `npm install -g @opencode/cli` | the provider's key, such as `DEEPSEEK_API_KEY` | `deepseek/deepseek-v4-pro` | The repo's `AGENTS.md` only |
 
 Put a key in `.sandwright/.env` or `~/.config/sandwright/env`, like the Claude token.
 
-Codex also logs in with a ChatGPT plan. Run `codex login`, or `codex login --device-auth` on a host with no browser. A run copies `~/.codex/auth.json` into its sandbox home, only that file, and the rest of your home stays hidden. Codex rotates the refresh token, so after the run sandwright writes the file back to `~/.codex/auth.json` when the run's copy is valid, its `last_refresh` is newer than yours, and the refresh really rotated: a new `refresh_token`, and an `id_token` and `access_token` that are well-formed JWTs for the same account (subject, email and ChatGPT account) and expire later than yours. sandwright reads the tokens without checking their signatures or calling the network. Only the tokens and `last_refresh` may differ: another `account_id`, auth mode or an added `OPENAI_API_KEY` is refused. On any doubt your file stays as it was, and the run's log says why, never with a token. It writes one run at a time, through a temp file and a rename, with mode 600, so parallel runs never put an older token over a newer one. The copy staged for the run is deleted when the run ends. With no browser, you can instead run `codex login` on another machine and copy its `auth.json` over. If Codex keeps credentials in your OS keyring, set `cli_auth_credentials_store = "file"` in `~/.codex/config.toml` and log in again, so the file exists.
+Codex also logs in with a ChatGPT plan. Run `codex login`, or `codex login --device-auth` on a host with no browser. A run copies `~/.codex/auth.json` into its sandbox home, only that file, and the rest of your home stays hidden. Codex rotates the refresh token, so after the run sandwright writes the file back to `~/.codex/auth.json` when the run's copy is valid, its `last_refresh` is newer than yours, and the refresh rotated: a new `refresh_token`, and an `id_token` and `access_token` that are well-formed JWTs for the same account (subject, email and ChatGPT account) and expire later than yours. sandwright reads the tokens without checking their signatures or calling the network. Only the tokens and `last_refresh` may differ: another `account_id`, auth mode or an added `OPENAI_API_KEY` is refused. On any doubt your file stays as it was, and the run's log says why, never with a token. It writes one run at a time, through a temp file and a rename, with mode 600, so parallel runs never put an older token over a newer one. The copy staged for the run is deleted when the run ends. With no browser, you can instead run `codex login` on another machine and copy its `auth.json` over. If Codex keeps credentials in your OS keyring, set `cli_auth_credentials_store = "file"` in `~/.codex/config.toml` and log in again, so the file exists.
 
 `sandwright doctor` checks the login of the agent your config chooses: the plan file or the key it found, and in which file, never the value. It warns, with `codex login` as the fix, when the plan login has no usable token or was last refreshed over 30 days ago and has probably expired. It also checks that `codex` is installed, and gives `npm install -g @openai/codex` when it isn't. Codex runs show their current step and context size, and no cost, since Codex reports tokens only. With no `model`, Codex runs the model in its own config.
 
 The [reviewer](./check-and-merge.md#review) runs on the run's agent unless you [choose another](#choose-the-reviewer), and a Codex run skips the review unless you pass `--review` or set `reviewAgent`. The dashboard, the run summary and the run record show which agent ran.
 
+### OpenCode
+
+`opencode` runs [OpenCode 2](https://opencode.ai/docs/), which reaches many model providers. sandwright supports the Chinese models people use most. `--model` and `defaults.model` take `provider/model`, and a provider outside this table is refused before the run starts, with the list of the supported ones:
+
+| Provider | Model example | Key in the env file | Host the run may reach |
+|---|---|---|---|
+| `deepseek` | `deepseek/deepseek-v4-pro` (the default) | `DEEPSEEK_API_KEY` | `api.deepseek.com` |
+| `alibaba` (Qwen, international) | `alibaba/qwen3.7-plus` | `DASHSCOPE_API_KEY` | `dashscope-intl.aliyuncs.com` |
+| `alibaba-cn` (Qwen, China) | `alibaba-cn/qwen3.7-plus` | `DASHSCOPE_API_KEY` | `dashscope.aliyuncs.com` |
+| `moonshotai` (Kimi, international) | `moonshotai/kimi-k3` | `MOONSHOT_API_KEY` | `api.moonshot.ai` |
+| `moonshotai-cn` (Kimi, China) | `moonshotai-cn/kimi-k3` | `MOONSHOT_API_KEY` | `api.moonshot.cn` |
+| `zai` (GLM, Z.ai) | `zai/glm-5.4` | `ZHIPU_API_KEY` | `api.z.ai` |
+| `zhipuai` (GLM, Zhipu) | `zhipuai/glm-5.4` | `ZHIPU_API_KEY` | `open.bigmodel.cn` |
+
+```sh
+sandwright run task.md --agent opencode --model zai/glm-5.4
+```
+
+Provider ids, key names and hosts come from [models.dev](https://models.dev), which OpenCode reads its catalog from.
+
+- **The network stays shut.** A run allows its model's provider host and no other, never a wildcard: a DeepSeek run reaches `api.deepseek.com` and not Moonshot, Zhipu or DashScope. sandwright turns off OpenCode's update check and its model catalog fetch, since the allowlist would refuse both. Add other hosts with [`network.allow`](#network) as for any agent.
+- **One key per run.** Put the provider's key in `.sandwright/.env` or `~/.config/sandwright/env`. A run stages only the key of its model's provider, so a DeepSeek run never holds your Moonshot key. `sandwright doctor` checks that `opencode` is installed and that the chosen model's provider key is present, and in which file, never the value. It fails on a provider that isn't in the table.
+- **Steps, context and cost.** OpenCode runs show their current step and context size, and a cost at the model's list price.
+- **Guards.** The [guard](./sandbox-and-safety.md#guards) that refuses an edit to a guarded file while the agent works is a Claude Code hook, so an OpenCode run has none. It relies on the hold at publish, which refuses a branch that changes a guarded file: see [Guarded checks](./check-and-merge.md#guarded-checks).
+- **Reviewer.** The reviewer runs with every OpenCode tool denied. An OpenCode run skips the review unless you pass `--review` or set `reviewAgent`, like Codex. The reviewer's model must use the same provider as the run, or the run's network won't reach its host.
+- **Sessions.** OpenCode keeps all sessions in one database, not a file per session, so sandwright copies none back to the host.
+- **macOS.** OpenCode starts a private server on the sandbox's own loopback. The macOS Seatbelt profile allows no TCP bind, so expect such a run to need Linux or the [VM mode](./sandbox-vm.md).
+
 ### Choose the reviewer
 
-The reviewer is the run's own agent by default, often on the same model, so it tends to miss the same mistakes. Set `reviewAgent` in `defaults`, in the machine or the project config, or pass `--review-agent <claude-code|codex>`, to have the other agent review: Codex can review Claude Code's work, and the other way round. An unknown agent is refused. The project beats the machine, and the flag beats both.
+The reviewer is the run's own agent by default, often on the same model, so it tends to miss the same mistakes. Set `reviewAgent` in `defaults`, in the machine or the project config, or pass `--review-agent <claude-code|codex|opencode>`, to have another agent review: Codex can review Claude Code's work, and the other way round. An unknown agent is refused. The project beats the machine, and the flag beats both.
 
 With `reviewAgent` set, `reviewModel` names a model of that agent. Left out, the reviewer uses its agent's default model, not the run's. Setting `reviewAgent` also turns the review on for a Codex run, which skips it by default. The reviewer reads the same prompt and gives the same typed verdict, whichever agent it is.
 

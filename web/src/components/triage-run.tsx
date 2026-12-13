@@ -2,6 +2,7 @@ import { useId } from 'react';
 
 import { useRunLog } from '@/hooks/use-run-log';
 import { QUICK_LABELS, recommendedStep } from '@/lib/quick-actions';
+import { NOTE_CAP } from '@/lib/note-cap';
 import { repoName, runTitle } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
@@ -11,9 +12,6 @@ import { RunReviews } from './run-reviews';
 import { StatusBadge } from './status-badge';
 
 const LOG_TAIL = 20;
-// sandwright continue takes no longer note.
-const NOTE_CAP = 2000;
-
 interface LogTailProps {
   readonly run: RunRecord;
 }
