@@ -14,9 +14,10 @@ const READY_TRIES = 50;
 
 const bind = (flag: string, path: string) => [flag, path, path];
 
-// Hides a .git inside a read-only mount: a folder under an empty tmpfs, a file under an empty file.
+// Hides a .git inside a read-only mount: a folder under an empty tmpfs that is then remounted
+// read-only, so nothing can fill it, and a file under an empty file.
 const mask = ({ path, directory }: NestedGit) =>
-  directory ? ['--tmpfs', path] : ['--ro-bind', '/dev/null', path];
+  directory ? ['--tmpfs', path, '--remount-ro', path] : ['--ro-bind', '/dev/null', path];
 
 // A host port and the unix socket that forwards to it.
 export interface HostSocket {
@@ -86,7 +87,6 @@ export const buildArgs = ({
   '--tmpfs',
   '/tmp',
   ...spec.readOnly.flatMap((path) => bind('--ro-bind', path)),
-  ...masked.flatMap(mask),
   ...bind('--bind', box.home),
   ...bind('--bind', box.tmp),
   ...bind('--ro-bind', box.bin),
@@ -94,6 +94,8 @@ export const buildArgs = ({
   ...hostSockets.flatMap((host) => bind('--ro-bind', host.socket)),
   ...writeArgs(spec),
   ...staged.flatMap(({ dir, parent }) => ['--bind', dir, parent]),
+  // Last, after every bind: a later bind over a masked path would win in bwrap.
+  ...masked.flatMap(mask),
   '--chdir',
   spec.worktree,
   '--',

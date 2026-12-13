@@ -21,8 +21,10 @@ export interface Stack {
   readonly rerun?: {
     // A regex whose first group is a failing file, matched on each line of the check's output.
     readonly failedFile: string;
-    // The command, with {files} for the failing files.
+    // The command, with {files} for the failing files, each quoted.
     readonly command: string;
+    // A package the project must depend on for the command to work, such as its test runner.
+    readonly dependency?: string;
   };
 }
 

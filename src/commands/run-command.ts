@@ -132,6 +132,7 @@ export const runBatch = async ({
         run: { secrets, git: tools.git, gh: tools.gh, signal },
         machine: config.machine,
         size,
+        ignoreChecks: plan.settings.preflight.ignoreChecks,
       }),
     },
   });

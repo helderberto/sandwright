@@ -1,8 +1,14 @@
 import { claudeCode, codex } from '#/agents';
 import type { Job } from '#/shared';
-import { createJobAsker, createJobRunner, createJobUpdater } from './index.ts';
+import {
+  createJobAsker,
+  createJobPreflight,
+  createJobRunner,
+  createJobUpdater,
+  createMainPreflight,
+} from './index.ts';
 import type { Gates } from './index.ts';
-import { createAsker, createRunner, createUpdater } from './pipeline/index.ts';
+import { createAsker, createPreflight, createRunner, createUpdater } from './pipeline/index.ts';
 
 vi.mock('./pipeline/index.ts', () => ({
   createAsker: vi.fn(() => vi.fn()),
@@ -34,5 +40,15 @@ describe('the job factories', () => {
 
     expect(vi.mocked(createAsker).mock.calls[0]?.[0].agent).toBe(codex);
     expect(vi.mocked(createUpdater).mock.calls[0]?.[0].agent).toBe(codex);
+  });
+
+  it('reruns failing files serially in the batch preflight, but not in the check of main', () => {
+    createJobPreflight({});
+    createMainPreflight({});
+
+    expect(vi.mocked(createPreflight).mock.calls.map(([options]) => options.serialRerun)).toEqual([
+      undefined,
+      false,
+    ]);
   });
 });

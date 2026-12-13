@@ -118,10 +118,16 @@ describe('preflightBatch with CI', () => {
 
     expect(result).toEqual({
       passed: false,
-      failure: { command: 'test', output: 'CI check test failed on abc123.' },
+      failure: {
+        command: 'test',
+        output: expect.stringContaining('CI check test failed on abc123'),
+      },
       logPath: url,
     });
     expect(preflight).not.toHaveBeenCalled();
+    expect(console.log).toHaveBeenCalledWith(
+      expect.stringMatching(/`test`.*--skip-preflight.*preflight\.ignoreChecks/s),
+    );
   });
 
   it('waits while the head commit is pending, then follows its result', async () => {
@@ -148,6 +154,19 @@ describe('preflightBatch with CI', () => {
     expect(result).toEqual({ passed: false, aborted: true });
     expect(preflight).not.toHaveBeenCalled();
     expect(withSlot).not.toHaveBeenCalled();
+  });
+
+  it('checks locally, saying why, when CI is still pending after the wait cap', async () => {
+    preflight.mockResolvedValueOnce(null);
+    const { run, ci } = setup();
+    ci.mockResolvedValue({ state: 'pending' });
+
+    await expect(
+      preflightBatch({ batch, run: { ...run, pollMs: 1, maxWaitMs: 2 } }),
+    ).resolves.toEqual({ passed: true });
+
+    expect(preflight).toHaveBeenCalledOnce();
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('still pending'));
   });
 
   it('checks locally when the repo has no checks', async () => {
