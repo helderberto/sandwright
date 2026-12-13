@@ -7,6 +7,7 @@ import {
   shortRunId,
   statusLabel,
   type ErrorCause,
+  type NeedsYou,
   type RunRecord,
   type RunTriage,
   type Supersession,
@@ -37,6 +38,7 @@ export interface RunSummary extends Pick<
   readonly shortId: string;
   readonly earlierTries: number;
   readonly supersededBy: Supersession | null;
+  readonly needsYou: NeedsYou | null;
   readonly cause: ErrorCause | null;
   // In US dollars at list price, summed over its passes. Null when none reported a cost.
   readonly estimatedCostUsd: number | null;
@@ -104,6 +106,7 @@ export const runSummary = (record: RunRecord, triage: RunTriage): RunSummary => 
   origin: record.origin,
   earlierTries: triage.earlier.length,
   supersededBy: triage.supersededBy,
+  needsYou: triage.needsYou,
   estimatedCostUsd: runCost(record),
 });
 
@@ -132,6 +135,9 @@ export const formatRun = (run: RunSummary) => {
   ];
   return [
     facts.join(' · '),
+    ...(run.needsYou === null
+      ? []
+      : [`  needs you: ${run.needsYou.action}, ${run.needsYou.reason}`]),
     ...(run.cause === null ? [] : [`  cause: ${run.cause.title}. ${run.cause.action}`]),
     ...(run.error === null ? [] : [`  error: ${run.error}`]),
     ...(run.prUrl === null ? [] : [`  pr: ${run.prUrl}`]),
