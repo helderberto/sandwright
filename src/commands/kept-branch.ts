@@ -1,6 +1,7 @@
 import { branchState, LIVE_STATUSES } from '#/actions';
 import type { Exec } from '#/exec';
 import { RUN_STATUS, type RunRecord } from '#/shared';
+import { commitsAhead } from './commits-ahead.ts';
 
 const candidates = ({
   records,
@@ -18,8 +19,7 @@ const candidates = ({
         record.issue?.number === issue &&
         record.resolvedAt === null &&
         record.status !== RUN_STATUS.done &&
-        !LIVE_STATUSES.includes(record.status) &&
-        (record.commits ?? 0) > 0,
+        !LIVE_STATUSES.includes(record.status),
     )
     .toSorted((a, b) => b.queuedAt.localeCompare(a.queuedAt));
 
@@ -40,10 +40,12 @@ export const keptRun = async ({
     candidates({ records, repo, issue }).map(async (record) => ({
       record,
       state: await branchState({ git, branch: record.branch }),
+      ahead: await commitsAhead({ git, branch: record.branch }).catch(() => 0),
     })),
   );
   const found = states.find(
-    ({ state }) => state.exists && (state.worktree === null || state.worktree.leftover),
+    ({ state, ahead }) =>
+      state.exists && ahead > 0 && (state.worktree === null || state.worktree.leftover),
   );
   return found?.record ?? null;
 };

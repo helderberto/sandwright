@@ -128,7 +128,7 @@ export const runBatch = async ({
       signal: controller.signal,
       preflight: machinePreflight({
         batch: checked,
-        run: { secrets, git: tools.git, signal },
+        run: { secrets, git: tools.git, gh: tools.gh, signal },
         machine: config.machine,
       }),
     },

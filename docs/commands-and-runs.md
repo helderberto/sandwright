@@ -95,21 +95,36 @@ flowchart LR
 
 ## Preflight
 
-Before a batch starts its runs, sandwright runs the project's checks once on the base branch, in the same sandbox and setup the runs get, with no agent. A check that already fails there would fail every run, and each run would spend its passes on a failure that isn't its own.
+Before a batch starts its runs, sandwright makes sure the base branch passes. A check that already fails there would fail every run, and each run would spend its passes on a failure that isn't its own.
+
+It reads the CI result of the base commit first, with `gh` on the host, as publishing does. Nothing in the sandbox talks to GitHub.
+
+- **Green:** the runs start, and the checks are not run again.
+- **Red:** no run starts. The message names the failing check and links the commit's checks.
+- **Pending:** the runs wait, as "checking the base branch first", and poll until CI settles.
+- **No checks, a commit GitHub doesn't know, or `gh` unavailable:** the project's checks run locally, once on the base branch, in the same sandbox and setup the runs get, with no agent.
+
+A local check that fails is not the end yet. Under load, tests time out that pass alone, so sandwright reruns the failing test files serially, once, and only blocks if they fail again. It knows the failing files for Node projects, which it reruns with `vitest`. Other stacks fail at once.
 
 ```mermaid
 flowchart LR
   plan[Plan the batch] --> queue[Save the runs as queued]
-  queue --> pre[Run the checks on the base branch]
-  pre -->|all pass| runs[Start the runs]
-  pre -->|one fails| stop[End the runs as failed, with the check]
+  queue --> pre[Read the base commit's CI]
+  pre -->|green| runs[Start the runs]
+  pre -->|red| stop[End the runs as failed, with the check]
+  pre -->|pending| pre
+  pre -->|no CI| local[Run the checks locally]
+  local -->|all pass| runs
+  local -->|one fails| serial[Rerun its failing files serially]
+  serial -->|pass| runs
+  serial -->|fail| stop
 ```
 
 The runs are saved first, so they show on the dashboard at once as queued, "checking the base branch first", and a second tap on Continue sees them. A stop request during the preflight ends the run as stopped once the preflight is over.
 
-When a check fails, the batch starts no run and exits non-zero. Each run ends as failed, with the check and where its log is. The terminal output has the end of the check's output, and that the failure is in the project or the sandbox, not in a task. Fix it on the base branch, or pass `--skip-preflight` to start anyway.
+When a check fails, in CI or after the serial rerun, the batch starts no run and exits non-zero. Each run ends as failed, with the check and where its log is. The terminal output has the end of the check's output, and that the failure is in the project or the sandbox, not in a task. Fix it on the base branch, or pass `--skip-preflight` to start anyway.
 
-The preflight runs in a check slot, so it counts against `maxChecks`, and its sandbox gets the slot's `SANDWRIGHT_SLOT`, `SANDWRIGHT_PORT_BASE` and `SANDWRIGHT_RUN_ID` like a run's. It is shared per repo, base commit and checks: a batch whose base commit already passed reuses that result, and one that starts while another preflight is running waits for it. A failure is reused for ten minutes, then checked again.
+The local preflight runs in a check slot, so it counts against `maxChecks`, and its sandbox gets the slot's `SANDWRIGHT_SLOT`, `SANDWRIGHT_PORT_BASE` and `SANDWRIGHT_RUN_ID` like a run's. It is shared per repo, base commit and checks: a batch whose base commit already passed reuses that result, and one that starts while another preflight is running waits for it. A failure is reused for ten minutes, then checked again.
 
 The preflight counts toward `--budget`. Its log is saved like a run's, as `preflight-<repo>-<batch-id>-<random>.log`, so two repos started in the same minute keep their own in `~/.local/state/sandwright/logs/`. A `--watch` batch skips it.
 

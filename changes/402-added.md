@@ -1,0 +1,1 @@
+A run in VM mode starts the Lima VM when it's stopped, instead of failing until you run `limactl start sandwright` by hand. If the VM can't start, the run stops with the same named error and the reason. `sandwright doctor` reports the VM as running.

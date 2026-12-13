@@ -1,6 +1,6 @@
 import { SETUP_DOC, VM_BOX_DIR, VM_NAME } from './vm-constants.ts';
 import { isMounted } from './vm-mounts.ts';
-import { parseVmList, type VmMount } from './parse-vm-list.ts';
+import { parseVmList, type VmMount, type VmState } from './parse-vm-list.ts';
 import { parseProbe, probeScript, type VmFacts } from './vm-probe-script.ts';
 import { quote } from './vm-shell-quote.ts';
 
@@ -14,6 +14,7 @@ export interface VmExecResult {
 export type VmExec = (input: {
   readonly bin: string;
   readonly args: readonly string[];
+  readonly timeoutMs?: number;
 }) => Promise<VmExecResult>;
 
 export interface VmReady {
@@ -68,23 +69,78 @@ export const refusalOfFacts = (facts: VmFacts): VmRefused | null => {
   return null;
 };
 
-// Whether the VM can run a box, and if not, what is wrong and how to fix it. A box never runs
-// without the VM: there is no fallback.
-export const probeVm = async ({ exec }: { exec: VmExec }): Promise<VmProbe> => {
+const notRunning = ({ status, why = '' }: { status: string; why?: string }): VmRefused =>
+  refuse({
+    detail: `the VM "${VM_NAME}" is not running (${status})${why}`,
+    fix: `limactl start ${VM_NAME}`,
+  });
+
+const START_TIMEOUT_MS = 5 * 60_000;
+
+const listVm = async ({
+  exec,
+}: {
+  exec: VmExec;
+}): Promise<{ readonly state: VmState } | { readonly refusal: VmRefused }> => {
   const listed = await exec({ bin: 'limactl', args: ['list', '--json'] });
   if (listed.missing) {
-    return refuse({
-      detail: 'limactl is not installed',
-      fix: `brew install lima, then set up the VM: ${SEE}`,
-    });
+    return {
+      refusal: refuse({
+        detail: 'limactl is not installed',
+        fix: `brew install lima, then set up the VM: ${SEE}`,
+      }),
+    };
   }
   if (!listed.ok) {
-    return refuse({
-      detail: `limactl list failed: ${listed.error}`,
-      fix: 'run limactl list by hand to see why',
-    });
+    return {
+      refusal: refuse({
+        detail: `limactl list failed: ${listed.error}`,
+        fix: 'run limactl list by hand to see why',
+      }),
+    };
   }
-  const state = parseVmList({ stdout: listed.stdout, name: VM_NAME });
+  return { state: parseVmList({ stdout: listed.stdout, name: VM_NAME }) };
+};
+
+const startVm = async ({
+  exec,
+  status,
+}: {
+  exec: VmExec;
+  status: string;
+}): Promise<{ readonly state: VmState } | { readonly refusal: VmRefused }> => {
+  const started = await exec({
+    bin: 'limactl',
+    args: ['start', VM_NAME],
+    timeoutMs: START_TIMEOUT_MS,
+  });
+  return started.ok
+    ? listVm({ exec })
+    : { refusal: notRunning({ status, why: `, and starting it failed: ${started.error}` }) };
+};
+
+// Whether the VM can run a box, and if not, what is wrong and how to fix it. A box never runs
+// without the VM: there is no fallback. With `start`, a stopped VM is started once first; if it
+// won't start, the refusal is the same one a stopped VM gets, plus why the start failed.
+export const probeVm = async ({
+  exec,
+  start = false,
+}: {
+  exec: VmExec;
+  start?: boolean;
+}): Promise<VmProbe> => {
+  const first = await listVm({ exec });
+  if ('refusal' in first) {
+    return first.refusal;
+  }
+  const second =
+    start && first.state.kind === 'stopped'
+      ? await startVm({ exec, status: first.state.status })
+      : first;
+  if ('refusal' in second) {
+    return second.refusal;
+  }
+  const { state } = second;
   if (state.kind === 'missing') {
     return refuse({
       detail: `the VM "${VM_NAME}" does not exist`,
@@ -92,10 +148,7 @@ export const probeVm = async ({ exec }: { exec: VmExec }): Promise<VmProbe> => {
     });
   }
   if (state.kind === 'stopped') {
-    return refuse({
-      detail: `the VM "${VM_NAME}" is not running (${state.status})`,
-      fix: `limactl start ${VM_NAME}`,
-    });
+    return notRunning({ status: state.status });
   }
   if (!isMounted({ path: VM_BOX_DIR, mounts: state.mounts, writable: true })) {
     return refuse({
