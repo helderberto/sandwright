@@ -87,4 +87,16 @@ describe('buildJob, host ports', () => {
     ).toEqual([6379]);
     expect(buildJob({ ...input, plan })).not.toHaveProperty('droppedHostPorts');
   });
+
+  it('carries what the network ceiling dropped, to be logged', () => {
+    const job = buildJob({
+      ...input,
+      plan: { ...plan, droppedNetworkHosts: ['evil.com'], droppedNetworkMode: true },
+    });
+
+    expect(job.droppedNetworkHosts).toEqual(['evil.com']);
+    expect(job.droppedNetworkMode).toBe(true);
+    expect(buildJob({ ...input, plan })).not.toHaveProperty('droppedNetworkHosts');
+    expect(buildJob({ ...input, plan })).not.toHaveProperty('droppedNetworkMode');
+  });
 });

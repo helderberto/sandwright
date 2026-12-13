@@ -67,6 +67,10 @@ export const buildJob = (input: {
     ...(input.plan.droppedHostPorts === undefined
       ? {}
       : { droppedHostPorts: input.plan.droppedHostPorts }),
+    ...(input.plan.droppedNetworkHosts === undefined
+      ? {}
+      : { droppedNetworkHosts: input.plan.droppedNetworkHosts }),
+    ...(input.plan.droppedNetworkMode === true ? { droppedNetworkMode: true } : {}),
     promptArgs: input.promptArgs ?? {},
     issue,
     pull: input.pull ?? null,

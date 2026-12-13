@@ -9,3 +9,10 @@ export interface VmChoice {
   readonly vm?: boolean;
   readonly droppedVm?: boolean;
 }
+
+// What the machine file's network ceiling dropped from a project's config: hosts it listed, and an
+// `observe` mode it asked for. Both are ignored and logged once.
+export interface DroppedNetwork {
+  readonly droppedNetworkHosts?: readonly string[];
+  readonly droppedNetworkMode?: boolean;
+}
