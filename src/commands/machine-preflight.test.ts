@@ -32,7 +32,20 @@ describe('machinePreflight', () => {
 
     const given = vi.mocked(preflightBatch).mock.calls.at(-1)?.[0].run;
     await expect(given?.ci('abc')).resolves.toEqual({ state: 'green' });
-    expect(fetchBaseChecks).toHaveBeenCalledWith({ gh, sha: 'abc' });
+    expect(fetchBaseChecks).toHaveBeenCalledWith({ gh, sha: 'abc', ignore: [] });
+  });
+
+  it('leaves the checks the project ignores out of the CI result', async () => {
+    await machinePreflight({
+      batch: { jobs, stamp: '1', skip: false },
+      run,
+      machine,
+      ignoreChecks: ['deploy'],
+    })?.();
+
+    const given = vi.mocked(preflightBatch).mock.calls.at(-1)?.[0].run;
+    await given?.ci('abc');
+    expect(fetchBaseChecks).toHaveBeenLastCalledWith({ gh, sha: 'abc', ignore: ['deploy'] });
   });
 
   it('has nothing to check with --skip-preflight or no jobs', () => {

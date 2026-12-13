@@ -73,9 +73,13 @@ const fromCi = async ({
     return null;
   }
   const name = result.failing[0] ?? 'CI';
-  const failure = { command: name, output: `CI check ${name} failed on ${sha.slice(0, 8)}.` };
+  const hint = 'Pass --skip-preflight, or list the check in preflight.ignoreChecks, to go on.';
+  const failure = {
+    command: name,
+    output: `CI check ${name} failed on ${sha.slice(0, 8)}. ${hint}`,
+  };
   console.log(
-    `\`${name}\` failed in CI on the base branch, so no run started.\n${result.url}\nFix it on the base branch, or pass --skip-preflight if the check is flaky.`,
+    `\`${name}\` failed in CI on the base branch, so no run started.\n${result.url}\nFix it on the base branch. ${hint}`,
   );
   return { passed: false, failure, logPath: result.url };
 };

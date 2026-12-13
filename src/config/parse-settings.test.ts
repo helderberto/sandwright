@@ -133,6 +133,26 @@ describe('network', () => {
   });
 });
 
+describe('preflight', () => {
+  it('ignores no check by default', () => {
+    expect(resolved({}).preflight).toEqual({ ignoreChecks: [] });
+  });
+
+  it('takes the names of the checks the base CI result ignores', () => {
+    expect(resolved({ preflight: { ignoreChecks: ['deploy', 'preview *'] } }).preflight).toEqual({
+      ignoreChecks: ['deploy', 'preview *'],
+    });
+  });
+
+  it('refuses ignoreChecks that is not a list of names', () => {
+    const parse = (ignoreChecks: unknown) => () =>
+      parseSettings({ file: FILE, raw: { preflight: { ignoreChecks } } });
+
+    expect(parse('deploy')).toThrow(/preflight.ignoreChecks must be a list/);
+    expect(parse([3])).toThrow(/preflight.ignoreChecks\[0\]/);
+  });
+});
+
 describe('layers', () => {
   it('lets a later layer override an earlier one, key by key', () => {
     const machine = parseSettings({

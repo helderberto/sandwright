@@ -118,10 +118,16 @@ describe('preflightBatch with CI', () => {
 
     expect(result).toEqual({
       passed: false,
-      failure: { command: 'test', output: 'CI check test failed on abc123.' },
+      failure: {
+        command: 'test',
+        output: expect.stringContaining('CI check test failed on abc123'),
+      },
       logPath: url,
     });
     expect(preflight).not.toHaveBeenCalled();
+    expect(console.log).toHaveBeenCalledWith(
+      expect.stringMatching(/`test`.*--skip-preflight.*preflight\.ignoreChecks/s),
+    );
   });
 
   it('waits while the head commit is pending, then follows its result', async () => {

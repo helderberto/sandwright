@@ -101,7 +101,7 @@ Before a batch starts its runs, sandwright makes sure the base branch passes. A 
 It reads the CI result of the base commit first, with `gh` on the host, as publishing does. Nothing in the sandbox talks to GitHub.
 
 - **Green:** the runs start, and the checks are not run again.
-- **Red:** no run starts. The message names the failing check and links the commit's checks.
+- **Red:** no run starts. The message names the failing check, links the commit's checks, and says that `--skip-preflight` or the [`preflight.ignoreChecks`](./configuration.md#preflight) setting lets runs go on. Checks listed there, such as a deploy, count for nothing.
 - **Pending:** the runs wait, as "checking the base branch first", and poll every 15 seconds. The wait logs every five minutes and ends after 30 minutes, as a check that never reports would hold it forever. Then the log says why, and the project's checks run locally.
 - **No checks, a commit GitHub doesn't know, or `gh` unavailable:** the project's checks run locally, once on the base branch, in the same sandbox and setup the runs get, with no agent.
 
