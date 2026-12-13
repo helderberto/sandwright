@@ -49,7 +49,7 @@ const assertWritable = ({
 export const openVmBox = async ({
   onHost,
 }: { onHost?: (event: ObservedHost) => void } = {}): Promise<Box> => {
-  const probe = await probeVm({ exec: hostExec });
+  const probe = await probeVm({ exec: hostExec, start: true });
   if (!probe.ok) {
     throw new Error(`${probe.detail}. Fix: ${probe.fix}`);
   }

@@ -5,6 +5,7 @@ import { runPool } from '#/pool';
 import {
   notStartedRecord,
   trackRun,
+  type ReadCommits,
   type ReadDiff,
   type SaveRecord,
   type TrackedRun,
@@ -40,6 +41,7 @@ export const runJobs = async ({
   slots,
   pause,
   readDiff,
+  readCommits,
   readRecords,
   pullHold,
   pullHoldMs = PULL_HOLD_POLL_MS,
@@ -55,6 +57,7 @@ export const runJobs = async ({
   slots: Slots;
   pause: PauseGate;
   readDiff?: ReadDiff;
+  readCommits?: ReadCommits;
   // The records of every run, to find the ones that change the same files.
   readRecords?: () => Promise<readonly RunRecord[]>;
   pullHold?: PullHold;
@@ -131,15 +134,17 @@ export const runJobs = async ({
                 warn: console.warn,
               },
               () =>
-                trackRun({ record, save, signal: jobSignal, readDiff }, (trackers, track) =>
-                  runPastLimits({ gate: pause, signal: jobSignal, track }, (resumed) =>
-                    runner(resumed ? afterPlanLimit(own) : own, {
-                      signal: jobSignal,
-                      ...trackers,
-                      mainChanges: () => takeMainChanges({ dir: control.dir, runId: record.id }),
-                      ...overlapsFor({ runId: record.id, readRecords }),
-                    }),
-                  ),
+                trackRun(
+                  { record, save, signal: jobSignal, readDiff, readCommits },
+                  (trackers, track) =>
+                    runPastLimits({ gate: pause, signal: jobSignal, track }, (resumed) =>
+                      runner(resumed ? afterPlanLimit(own) : own, {
+                        signal: jobSignal,
+                        ...trackers,
+                        mainChanges: () => takeMainChanges({ dir: control.dir, runId: record.id }),
+                        ...overlapsFor({ runId: record.id, readRecords }),
+                      }),
+                    ),
                 ),
             );
           },
