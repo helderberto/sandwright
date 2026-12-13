@@ -54,6 +54,11 @@ export interface WatchOptions<R> {
   readonly labels: LabelNames;
   readonly start: (pick: PickedIssue) => Promise<R>;
   readonly succeeded: (result: R) => boolean;
+  // Whether a run ended on the machine, such as a stopped VM, not on its task. It retries on its own.
+  readonly machineStop?: (result: R | Error) => boolean;
+  // Asked before a retry after a machine stop: true once the machine passes its doctor checks.
+  // Never rejects.
+  readonly machineReady?: () => Promise<boolean>;
   readonly limit: number;
   readonly pollMs: number;
   readonly dailyBudgetMs: number | null;
