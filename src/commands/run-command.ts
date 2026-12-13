@@ -29,7 +29,7 @@ import { planJobs } from './plan-jobs.ts';
 import { machinePreflight } from './machine-preflight.ts';
 import { budgetClock } from './preflight-batch.ts';
 import { queueThenPreflight } from './queue-then-preflight.ts';
-import { projectHealth } from './project-health.ts';
+import { planHealth } from './project-health.ts';
 import { checkIssues } from './check-follow-ups.ts';
 import { runItems } from './run-items.ts';
 import { checkRunBranch } from './check-run-branch.ts';
@@ -132,6 +132,7 @@ export const runBatch = async ({
         run: { secrets, git: tools.git, gh: tools.gh, signal },
         machine: config.machine,
         size,
+        ignoreChecks: plan.settings.preflight.ignoreChecks,
       }),
     },
   });
@@ -165,7 +166,7 @@ export const runBatch = async ({
   };
   const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
   const doctor = () => machineDoctor({ repo: plan.repo, cwd: plan.repo });
-  const health = projectHealth({ repo: plan.repo, gh: tools.gh, git: tools.git, labels, doctor });
+  const health = planHealth({ plan, tools, doctor });
   if (cli.watch) {
     announceWatch({ stamp, pollMs, log: console.log });
   }

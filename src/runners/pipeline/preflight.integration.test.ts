@@ -4,6 +4,9 @@ import type { Job } from '#/shared';
 import { fakeSandbox, it } from '#/test-support';
 import { createPreflight } from './preflight.ts';
 
+const VITEST = JSON.stringify({ devDependencies: { vitest: '^3' } });
+const FAILING = ' FAIL  |integration| src/cli.integration.test.ts > cli\n';
+
 const jobWith = ({ checks, dir }: { checks: readonly string[]; dir: string }) =>
   ({ name: 'p', branch: 'sandwright/p-s1', logPath: join(dir, 'p.log'), checks }) as Job;
 
@@ -45,13 +48,11 @@ describe('createPreflight', () => {
   });
 
   it('passes a failing test file that passes when it reruns serially', async ({ tempDir }) => {
-    const rerun = 'npm exec -- vitest run --no-file-parallelism src/cli.integration.test.ts';
+    const rerun = "npm exec -- vitest run --no-file-parallelism 'src/cli.integration.test.ts'";
     const { sandbox, session } = fakeSandbox({
       commands: {
-        'npm test': {
-          exitCode: 1,
-          stdout: ' FAIL  |integration| src/cli.integration.test.ts > cli\n',
-        },
+        'npm test': { exitCode: 1, stdout: FAILING },
+        'cat package.json': { stdout: VITEST },
         [rerun]: { exitCode: 0, stdout: 'ok' },
       },
     });
@@ -62,7 +63,47 @@ describe('createPreflight', () => {
     );
 
     expect(failure).toBeNull();
-    expect(session.exec.mock.calls.map(([command]) => command)).toEqual(['npm test', rerun]);
+    expect(session.exec.mock.calls.map(([command]) => command)).toEqual([
+      'npm test',
+      'cat package.json',
+      rerun,
+    ]);
+  });
+
+  it('fails at once when the project does not depend on vitest', async ({ tempDir }) => {
+    const { sandbox, session } = fakeSandbox({
+      commands: {
+        'npm test': { exitCode: 1, stdout: FAILING },
+        'cat package.json': { stdout: JSON.stringify({ devDependencies: { jest: '^29' } }) },
+      },
+    });
+
+    const failure = await createPreflight({ sandbox, secrets: {} })(
+      jobWith({ checks: ['npm test'], dir: tempDir }),
+      new AbortController().signal,
+    );
+
+    expect(failure).toEqual({ command: 'npm test', output: FAILING });
+    expect(session.exec.mock.calls.map(([command]) => command)).not.toContainEqual(
+      expect.stringContaining('vitest'),
+    );
+  });
+
+  it('never reruns serially when asked not to', async ({ tempDir }) => {
+    const { sandbox, session } = fakeSandbox({
+      commands: {
+        'npm test': { exitCode: 1, stdout: FAILING },
+        'cat package.json': { stdout: VITEST },
+      },
+    });
+
+    const failure = await createPreflight({ sandbox, secrets: {}, serialRerun: false })(
+      jobWith({ checks: ['npm test'], dir: tempDir }),
+      new AbortController().signal,
+    );
+
+    expect(failure).toEqual({ command: 'npm test', output: FAILING });
+    expect(session.exec.mock.calls.map(([command]) => command)).toEqual(['npm test']);
   });
 
   it("writes a check's output to the log while it runs", async ({ tempDir }) => {

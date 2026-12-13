@@ -96,8 +96,8 @@ export const MORE_SPECS: readonly CommandSpec[] = [
   },
   {
     name: 'service',
-    usage: 'sandwright service install | uninstall',
-    flags: ['install', 'uninstall'],
+    usage: 'sandwright service install [--lan] | uninstall | status',
+    flags: ['install', 'uninstall', 'status', '--lan'],
     runIds: false,
     example: 'sandwright service install',
   },

@@ -74,6 +74,8 @@ export interface ActionDeps {
   }) => Promise<StartOutcome>;
   // Opens the run's pull request as it is, without merging: its url.
   readonly publishRun: (record: RunRecord) => Promise<string>;
+  // Takes the run's pull request out of draft, or closes it. Throws when GitHub refuses.
+  readonly changePull: (input: { record: RunRecord; change: 'ready' | 'close' }) => Promise<void>;
   // Opens the fix issue for what a person found failing on the run's follow-up: its url.
   readonly openFix: (record: RunRecord, note: string) => Promise<string>;
   readonly fileExists: (path: string) => boolean;

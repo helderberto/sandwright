@@ -7,7 +7,7 @@ import { createExec, type Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
 import type { Job, MachineSize, Settings } from '#/shared';
 import { fetchQueue } from '#/issues';
-import { createJobPreflight } from '#/runners';
+import { createMainPreflight } from '#/runners';
 import { actionDeps } from './action-deps.ts';
 import { checkGates } from './check-gates.ts';
 import { checkMain } from './check-main.ts';
@@ -62,7 +62,7 @@ export const mainGreenContext = ({
   signal: AbortSignal;
 }) => {
   const check = checkMain({
-    preflight: createJobPreflight(secrets),
+    preflight: createMainPreflight(secrets),
     git: tools.git,
     slots: checkGates({ machine: config.machine, size }).checkSlots,
     signal,

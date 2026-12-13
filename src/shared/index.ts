@@ -69,7 +69,7 @@ export {
 export { isHeld } from './held-run.ts';
 export {
   MACHINE_EXHAUSTED,
-  isMachineError,
+  MACHINE_PAUSED,
   stopKind,
   type StopFacts,
   type StopKind,
@@ -78,6 +78,7 @@ export { firstTry, type FirstTry } from './first-try.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
 export {
   ENDED_SHORT,
+  GREEN_DRAFT_REASON,
   needsYou,
   recommendation,
   recommendedStep,

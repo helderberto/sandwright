@@ -64,11 +64,11 @@ These are the runs that stop and wait. Everything else either landed or is still
 
 ## Stops the machine fixes itself
 
-Each stop has a kind. Only an agent's question or a policy stop waits for you.
+Each stop has a kind. Only an agent's question or a policy stop waits for you. The kind comes from sandwright's own error text for a failed or incomplete run. What an agent or a check printed, such as a test that "timed out", never makes a machine stop.
 
 | Kind | Examples | What happens |
 |---|---|---|
-| Machine | The VM or ssh is down (`exit 255`, "the VM is not running"), the run was killed for memory (`exit 137`), a test or the agent timed out | A watch retries it on its own. It never shows in Needs attention and never counts toward the project's health |
+| Machine | The VM or ssh is down (`exit 255`, "the VM is not running"), the run was killed for memory (`exit 137`), the agent went silent past its idle timeout | A watch retries it on its own. It never shows in Needs attention and never counts toward the project's health |
 | Agent | The agent is blocked and asks for something, or a review doesn't converge | Waits for you, as above |
 | Policy | A guarded path or a secret holds the branch, or a host the network allowlist refuses | Waits for you. A network refusal is never retried or worked around: only you change the allowlist, so the sandbox stays closed |
 
@@ -82,7 +82,16 @@ flowchart TD
     k -- policy --> n
 ```
 
-A watch retries a machine stop once `sandwright doctor` has no failing check, after at least 1 minute, then 2, 4 and 8. An issue that stops on the machine 5 times in one watch is left for the next watch, still outside Needs attention. A machine that keeps failing, in either way, pauses the project with a [factory-health issue](#when-a-project-keeps-failing-the-same-way) that names the failing doctor check and its fix: the 5th stop of one issue, or `sandwright doctor` failing for 30 minutes with a retry waiting. When an issue uses up its 5 stops but every doctor check passes, the machine label is probably wrong, such as a project command that exits 137: no pause is raised, and the run goes to Needs attention as "Keeps failing on the machine though doctor passes", with a retry. A machine stop doesn't use up the issue's two tries for a run that failed on its task.
+A watch retries a machine stop once `sandwright doctor` has no failing check, after at least 1 minute, then 2, 4 and 8. A machine stop doesn't use up the issue's two tries for a run that failed on its task.
+
+When the VM is stopped, the watch starts it before the check, so a VM that died mid-run comes back without you. Doctor itself never starts it.
+
+A machine that keeps failing pauses the project with a [factory-health issue](#when-a-project-keeps-failing-the-same-way) that names the failing doctor check and its fix. It pauses on the 5th stop of one issue while doctor fails, or when `sandwright doctor` fails for 30 minutes with a retry waiting. When a pause lifts, each issue's machine stops count from zero, so retries resume.
+
+An issue that stops on the machine 5 times in one watch always goes to Needs attention, with a retry. The reason depends on doctor:
+
+- Doctor passes: "Keeps failing on the machine though doctor passes". The machine label is probably wrong, such as a project command that exits 137, and no pause is raised.
+- Doctor fails: "Stopped on the machine too often, and the project is paused".
 
 A run "not published" shows as done, and counts as needing attention. Its row says why, such as "held: .github change", and `sandwright resolve <id>` clears it once you've pushed the branch.
 

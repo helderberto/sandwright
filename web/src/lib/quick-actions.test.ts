@@ -2,6 +2,8 @@ import { makeRun } from '#/test-support';
 
 import { quickActions, recommendedStep, shownOnTab } from './quick-actions';
 
+import type { RunAction } from './types';
+
 const ALL = ['continue', 'retry', 'discard', 'resolve'] as const;
 
 describe('recommendedStep', () => {
@@ -70,5 +72,33 @@ describe('quickActions', () => {
     const run = makeRun({ status: 'failed', error: 'x', allowedActions: ['discard'] });
 
     expect(quickActions(run)).toEqual({ primary: null, more: ['discard'] });
+  });
+
+  describe('a green draft', () => {
+    const green = (allowedActions: readonly RunAction[]) =>
+      makeRun({
+        status: 'incomplete',
+        prUrl: 'https://github.com/me/app/pull/9',
+        allowedActions,
+        triage: {
+          attention: true,
+          needsYou: { action: 'Review', reason: 'Green draft: review it' },
+          earlier: [],
+          supersededBy: null,
+        },
+      });
+
+    it('makes Ready the button, with Close and the other actions in the menu', () => {
+      const run = green(['ready', 'close', 'continue', 'discard', 'resolve']);
+
+      expect(quickActions(run)).toEqual({
+        primary: 'ready',
+        more: ['close', 'continue', 'resolve', 'discard'],
+      });
+    });
+
+    it('offers neither when the run does not allow them', () => {
+      expect(quickActions(green(['continue'])).primary).toBe('continue');
+    });
   });
 });

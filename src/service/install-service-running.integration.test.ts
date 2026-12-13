@@ -14,6 +14,7 @@ const input = (home: string, platform: NodeJS.Platform) => ({
     path: '/opt/node/bin:/usr/bin',
     logPath: join(home, 'service.log'),
     watch: true,
+    lan: false,
   },
 });
 

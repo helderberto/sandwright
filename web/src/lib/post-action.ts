@@ -31,6 +31,8 @@ const VERBS: Readonly<Record<RunAction, string>> = {
   resolve: 'resolve',
   unresolve: 'unresolve',
   approve: 'approve',
+  ready: 'mark ready',
+  close: 'close the pull request of',
   fail: 'report a failure',
 };
 

@@ -42,4 +42,40 @@ describe('baseCiResult', () => {
     ).resolves.toEqual({ state: 'aborted' });
     expect(ci).toHaveBeenCalledOnce();
   });
+
+  it('gives up waiting after the cap, and says so', async () => {
+    const ci = vi.fn(async () => ({ state: 'pending' }) as const);
+
+    await expect(
+      baseCiResult({
+        ci,
+        sha: 'abc',
+        signal: new AbortController().signal,
+        pollMs: 10,
+        maxWaitMs: 30,
+        log: () => {},
+      }),
+    ).resolves.toEqual({ state: 'timed-out' });
+    expect(ci).toHaveBeenCalledTimes(4);
+  });
+
+  it('logs when the wait starts, then every few minutes', async () => {
+    const ci = vi.fn(async () => ({ state: 'pending' }) as const);
+    const lines: string[] = [];
+
+    await baseCiResult({
+      ci,
+      sha: 'abcdef123456',
+      signal: new AbortController().signal,
+      pollMs: 10,
+      maxWaitMs: 100,
+      logEveryMs: 50,
+      log: (line) => void lines.push(line),
+    });
+
+    expect(lines).toEqual([
+      expect.stringContaining('waiting for CI on abcdef12 (0s'),
+      expect.stringContaining('waiting for CI on abcdef12 (0.05s'),
+    ]);
+  });
 });

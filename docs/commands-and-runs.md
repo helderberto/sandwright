@@ -37,7 +37,8 @@ sandwright queue add --issues <n...>              # queue a batch for this repo 
 sandwright queue [--repo <path>]                  # list the queued batches, next first
 sandwright queue rm <batch-id>                    # drop a queued batch
 sandwright queue run                              # run the queued batches one at a time
-sandwright service install                        # at each login: resume, then the dashboard (and sandwright watch)
+sandwright service install [--lan]                # at each login: resume, then the dashboard (and sandwright watch)
+sandwright service status                         # whether it's installed, and whether LAN is on
 sandwright service uninstall                      # remove the login service
 sandwright mcp [--allow-actions]                  # serve runs to your coding agent, read-only unless allowed
 sandwright statusline [--then "<command>"]        # your Claude Code status line: records plan usage
@@ -100,11 +101,11 @@ Before a batch starts its runs, sandwright makes sure the base branch passes. A 
 It reads the CI result of the base commit first, with `gh` on the host, as publishing does. Nothing in the sandbox talks to GitHub.
 
 - **Green:** the runs start, and the checks are not run again.
-- **Red:** no run starts. The message names the failing check and links the commit's checks.
-- **Pending:** the runs wait, as "checking the base branch first", and poll until CI settles.
+- **Red:** no run starts. The message names the failing check, links the commit's checks, and says that `--skip-preflight` or the [`preflight.ignoreChecks`](./configuration.md#preflight) setting lets runs go on. Checks listed there, such as a deploy, count for nothing.
+- **Pending:** the runs wait, as "checking the base branch first", and poll every 15 seconds. The wait logs every five minutes and ends after 30 minutes, as a check that never reports would hold it forever. Then the log says why, and the project's checks run locally.
 - **No checks, a commit GitHub doesn't know, or `gh` unavailable:** the project's checks run locally, once on the base branch, in the same sandbox and setup the runs get, with no agent.
 
-A local check that fails is not the end yet. Under load, tests time out that pass alone, so sandwright reruns the failing test files serially, once, and only blocks if they fail again. It knows the failing files for Node projects, which it reruns with `vitest`. Other stacks fail at once.
+A local check that fails is not the end yet. Under load, tests time out that pass alone, so sandwright reruns the failing test files serially, once, and only blocks if they fail again. It does so only for Node projects that depend on `vitest`, read from `package.json`. It reruns only files that look like tests inside the repo, each quoted, and ignores any other name in the output. If the rerun itself breaks, the first failure's output is what you see. Other projects fail at once.
 
 ```mermaid
 flowchart LR
@@ -170,7 +171,7 @@ flowchart LR
 
 ### Resume at login
 
-`sandwright service install` adds a login service: a launchd agent on macOS, in `~/Library/LaunchAgents/dev.sandwright.agent.plist`, or a systemd user unit on Linux, in `~/.config/systemd/user/sandwright.service`. At each login it runs `sandwright resume --yes`, then starts the dashboard. When the machine config lists [`projects`](./configuration.md), it also starts `sandwright watch` beside it, and stops it with the dashboard. A project that a resumed batch already watches stays with that batch; `sandwright watch` checks it every minute and takes it back once that batch's watch is gone, so no listed project goes unwatched. A watch leaves an issue that another process already runs, such as a resumed run or a Continue from the dashboard, so an issue never runs twice at once. Install again after you first add projects, and after an update that changes the service. A service that's already running keeps the copy it started with until it restarts, so install says how to switch now. The watch starts in its own subshell, so launchd or systemd reaps it when it exits, and its runs never read as live after it's gone. It keeps the `PATH` you installed it with, and writes its output to `~/.local/state/sandwright/logs/service.log`. `sandwright service uninstall` removes it, and `sandwright doctor` shows whether it's installed.
+`sandwright service install` adds a login service: a launchd agent on macOS, in `~/Library/LaunchAgents/dev.sandwright.agent.plist`, or a systemd user unit on Linux, in `~/.config/systemd/user/sandwright.service`. At each login it runs `sandwright resume --yes`, then starts the dashboard. When the machine config lists [`projects`](./configuration.md), it also starts `sandwright watch` beside it, and stops it with the dashboard. A project that a resumed batch already watches stays with that batch; `sandwright watch` checks it every minute and takes it back once that batch's watch is gone, so no listed project goes unwatched. A watch leaves an issue that another process already runs, such as a resumed run or a Continue from the dashboard, so an issue never runs twice at once. Install again after you first add projects, and after an update that changes the service. A service that's already running keeps the copy it started with until it restarts, so install says how to switch now. The watch starts in its own subshell, so launchd or systemd reaps it when it exits, and its runs never read as live after it's gone. It keeps the `PATH` you installed it with, and writes its output to `~/.local/state/sandwright/logs/service.log`. With `--lan`, the service starts `sandwright dashboard --lan`, so your phone reaches it on your network. Pairing and what a paired device may do stay as [On your phone](./dashboard.md#on-your-phone) describes. `sandwright service status` shows whether it's installed and whether LAN is on. `sandwright service uninstall` removes it, and `sandwright doctor` shows whether it's installed.
 
 To restart the service, such as after updating sandwright so the watch runs the new code:
 

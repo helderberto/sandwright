@@ -36,6 +36,63 @@ describe('fetchBaseChecks', () => {
     });
   });
 
+  describe('with checks to ignore', () => {
+    const nodes = [
+      { __typename: 'CheckRun', name: 'test', conclusion: 'SUCCESS' },
+      { __typename: 'CheckRun', name: 'coverage', conclusion: 'FAILURE' },
+      { __typename: 'StatusContext', context: 'deploy - app', state: 'FAILURE' },
+    ];
+
+    it('is green when only ignored checks fail', async () => {
+      const gh = withRollup('FAILURE', nodes);
+
+      await expect(
+        fetchBaseChecks({ gh, sha: 'abc123', ignore: ['coverage', 'deploy *'] }),
+      ).resolves.toEqual({ state: 'green' });
+    });
+
+    it('is red, naming the checks left, when another fails too', async () => {
+      const gh = withRollup('FAILURE', [
+        ...nodes,
+        { __typename: 'CheckRun', name: 'lint', conclusion: 'FAILURE' },
+      ]);
+
+      await expect(
+        fetchBaseChecks({ gh, sha: 'abc123', ignore: ['coverage', 'deploy *'] }),
+      ).resolves.toMatchObject({ state: 'red', failing: ['lint'] });
+    });
+
+    it('is pending when the checks left are still running', async () => {
+      const gh = withRollup('FAILURE', [
+        ...nodes,
+        { __typename: 'CheckRun', name: 'lint', conclusion: null },
+      ]);
+
+      await expect(
+        fetchBaseChecks({ gh, sha: 'abc123', ignore: ['coverage', 'deploy *'] }),
+      ).resolves.toEqual({ state: 'pending' });
+    });
+
+    it('is green when the only check still running is ignored', async () => {
+      const gh = withRollup('PENDING', [
+        { __typename: 'CheckRun', name: 'test', conclusion: 'SUCCESS' },
+        { __typename: 'StatusContext', context: 'deploy - app', state: 'PENDING' },
+      ]);
+
+      await expect(fetchBaseChecks({ gh, sha: 'abc123', ignore: ['deploy *'] })).resolves.toEqual({
+        state: 'green',
+      });
+    });
+
+    it('stays red when the failing check is not ignored', async () => {
+      const gh = withRollup('FAILURE', nodes);
+
+      await expect(
+        fetchBaseChecks({ gh, sha: 'abc123', ignore: ['other'] }),
+      ).resolves.toMatchObject({ state: 'red', failing: ['coverage', 'deploy - app'] });
+    });
+  });
+
   it.each(['PENDING', 'EXPECTED'])('waits on a %s head commit', async (state) => {
     await expect(fetchBaseChecks({ gh: withRollup(state), sha: 'abc123' })).resolves.toEqual({
       state: 'pending',

@@ -16,6 +16,7 @@ export const machinePreflight = ({
   run,
   machine,
   size,
+  ignoreChecks = [],
 }: {
   batch: PreflightBatch;
   run: {
@@ -26,6 +27,8 @@ export const machinePreflight = ({
   };
   machine: MachineConfig;
   size?: MachineSize;
+  // CI checks the base commit's result leaves out, from the preflight.ignoreChecks setting.
+  ignoreChecks?: readonly string[];
 }) =>
   batch.skip || batch.jobs.length === 0
     ? null
@@ -36,7 +39,7 @@ export const machinePreflight = ({
             secrets: run.secrets,
             git: run.git,
             signal: run.signal,
-            ci: (sha) => fetchBaseChecks({ gh: run.gh, sha }),
+            ci: (sha) => fetchBaseChecks({ gh: run.gh, sha, ignore: ignoreChecks }),
             slots: checkGates({ machine, size }).checkSlots,
             share: ({ key, run: work }) =>
               sharedPreflight({

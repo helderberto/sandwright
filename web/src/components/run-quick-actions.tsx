@@ -22,6 +22,8 @@ const ICONS: Readonly<Record<QuickAction, ReactNode>> = {
   retry: <RotateCcwIcon aria-hidden="true" />,
   resolve: <CheckIcon aria-hidden="true" />,
   discard: null,
+  ready: <CheckIcon aria-hidden="true" />,
+  close: null,
 };
 
 interface RunQuickActionsProps {

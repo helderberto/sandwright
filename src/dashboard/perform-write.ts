@@ -1,8 +1,10 @@
 import {
   approveRun,
+  closeRun,
   continueRun,
   discardRun,
   failRun,
+  readyRun,
   resolveRun,
   retryRun,
   stopBatch,
@@ -47,5 +49,9 @@ export const performWrite = ({ action, id, body }: WriteRequest, deps: ActionDep
       return failRun({ runId: id, note: body.note ?? '' }, deps);
     case 'approve':
       return approveRun({ runId: id }, deps);
+    case 'ready':
+      return readyRun({ runId: id }, deps);
+    case 'close':
+      return closeRun({ runId: id }, deps);
   }
 };

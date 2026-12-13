@@ -114,4 +114,6 @@ export interface WatchState<R> {
   // When the machine first failed its checks with a retry waiting, in ms since the epoch.
   // Null while it passes, or after the watch said it stalled.
   readonly machineDownSince: number | null;
+  // Whether the project was paused at the last check, so a lifted pause is seen once.
+  readonly held: boolean;
 }

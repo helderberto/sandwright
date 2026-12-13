@@ -37,6 +37,8 @@ const WRITE_ACTIONS = [
   'discard',
   'approve',
   'fail',
+  'ready',
+  'close',
 ] as const;
 
 export type ProjectAction = 'pause' | 'resume';

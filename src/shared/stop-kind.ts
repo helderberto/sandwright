@@ -12,11 +12,16 @@ export type StopFacts = Pick<RunRecord, 'status' | 'error'> &
 // probably wrong, such as a project command that exits 137, so the run is for a person.
 export const MACHINE_EXHAUSTED = 'Keeps failing on the machine though doctor passes: ';
 
+// Starts the error of a run the watch gave up retrying while the project is paused for the machine.
+export const MACHINE_PAUSED = 'Stopped on the machine too often, and the project is paused: ';
+
 const SHORT: readonly string[] = [RUN_STATUS.failed, RUN_STATUS.incomplete, RUN_STATUS.blocked];
 
-// An unreachable VM or ssh (255), a kill for memory (137), a stopped VM, or a timeout.
+// What sandwright writes when the machine fails a run: ssh (255) or a kill (137) ending the setup
+// or the agent, a stopped or unreachable VM, a memory kill, or its own idle timeout. Anchored on
+// its own wording, so text an agent or a check printed never reads as a machine stop.
 const MACHINE =
-  /\bexit(?:ed)?(?: code)? (?:255|137)\b|killed for passing its memory limit|is not running \(|printed nothing for \d+s|timed out|timeout of \d+ ?ms|exceeded timeout|ETIMEDOUT/i;
+  /^(?:Setup failed \(exit (?:255|137)\)|The agent exited (?:255|137):|the VM ".*" is not running \(|can't reach the VM ".*" over ssh|The agent printed nothing for \d+s)|killed for passing its memory limit/;
 
 const POLICY_HOLD =
   /it proposes a change to a guarded path|it changes \.github\/|defines the checks|which a check runs|looks like a secret|not on the network allowlist/;
@@ -27,12 +32,17 @@ const isPolicy = (facts: StopFacts) =>
   isHeld(facts) ||
   POLICY_HOLD.test(facts.error ?? '');
 
-const isMachine = (facts: StopFacts) =>
-  !(facts.error ?? '').startsWith(MACHINE_EXHAUSTED) &&
-  MACHINE.test(`${facts.error ?? ''}\n${facts.handoff?.failedCheck?.output ?? ''}`);
+const MAY_BE_MACHINE: readonly string[] = [RUN_STATUS.failed, RUN_STATUS.incomplete];
 
-// The kind of a run's stop, or null for a run that did not stop short. A refused network host
-// is always policy: only a person changes the allowlist, so it never retries.
+const isMachine = (facts: StopFacts) =>
+  MAY_BE_MACHINE.includes(facts.status) &&
+  ![MACHINE_EXHAUSTED, MACHINE_PAUSED].some((reason) => facts.error?.startsWith(reason)) &&
+  MACHINE.test(facts.error ?? '');
+
+// The kind of a run's stop, or null for a run that did not stop short. The one place that tells
+// a machine stop from the rest, for the triage and for the watch's retries. Policy comes first:
+// a refused network host is never retried, since only a person changes the allowlist. Only a
+// failed or incomplete run can be machine, and only on sandwright's own error text.
 export const stopKind = (facts: StopFacts): StopKind | null => {
   if (!SHORT.includes(facts.status) && !isHeld(facts)) {
     return null;
@@ -42,6 +52,3 @@ export const stopKind = (facts: StopFacts): StopKind | null => {
   }
   return isMachine(facts) ? 'machine' : 'agent';
 };
-
-// The kind of a stop known only by its error text, such as a report's.
-export const isMachineError = (error: string) => MACHINE.test(error) && !POLICY_HOLD.test(error);

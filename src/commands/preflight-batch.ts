@@ -2,7 +2,7 @@ import type { Exec } from '#/exec';
 import type { BaseChecks } from '#/issues';
 import { createJobPreflight } from '#/runners';
 import { withSlot, type Slots } from '#/slots';
-import { baseCiResult } from './base-ci-result.ts';
+import { baseCiResult, CI_MAX_WAIT_MS } from './base-ci-result.ts';
 import { passesPreflight, type PreflightBatch, type PreflightResult } from './preflight.ts';
 import type { PreflightKey } from './shared-preflight.ts';
 import { withRunEnv } from './with-run-env.ts';
@@ -16,6 +16,7 @@ interface PreflightRun {
   // The CI result of a base commit, read on the host.
   readonly ci: (sha: string) => Promise<BaseChecks>;
   readonly pollMs?: number;
+  readonly maxWaitMs?: number;
   // Reuses the result of the same repo, base sha and checks, or waits for the one in flight.
   readonly share: (input: {
     key: PreflightKey;
@@ -48,9 +49,21 @@ const fromCi = async ({
   run: PreflightRun;
   sha: string;
 }): Promise<PreflightResult | null> => {
-  const result = await baseCiResult({ ci: run.ci, sha, signal: run.signal, pollMs: run.pollMs });
+  const result = await baseCiResult({
+    ci: run.ci,
+    sha,
+    signal: run.signal,
+    pollMs: run.pollMs,
+    maxWaitMs: run.maxWaitMs,
+  });
   if (result.state === 'aborted') {
     return { passed: false, aborted: true };
+  }
+  if (result.state === 'timed-out') {
+    console.log(
+      `preflight  CI is still pending on ${sha.slice(0, 8)} after ${CI_MAX_WAIT_MS / 60_000} minutes, so the checks run here`,
+    );
+    return null;
   }
   if (result.state === 'green') {
     console.log(`preflight  CI is green on ${sha.slice(0, 8)}, so the checks are not run`);
@@ -60,9 +73,13 @@ const fromCi = async ({
     return null;
   }
   const name = result.failing[0] ?? 'CI';
-  const failure = { command: name, output: `CI check ${name} failed on ${sha.slice(0, 8)}.` };
+  const hint = 'Pass --skip-preflight, or list the check in preflight.ignoreChecks, to go on.';
+  const failure = {
+    command: name,
+    output: `CI check ${name} failed on ${sha.slice(0, 8)}. ${hint}`,
+  };
   console.log(
-    `\`${name}\` failed in CI on the base branch, so no run started.\n${result.url}\nFix it on the base branch, or pass --skip-preflight if the check is flaky.`,
+    `\`${name}\` failed in CI on the base branch, so no run started.\n${result.url}\nFix it on the base branch. ${hint}`,
   );
   return { passed: false, failure, logPath: result.url };
 };

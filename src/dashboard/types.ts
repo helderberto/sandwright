@@ -59,6 +59,8 @@ export interface DashboardOptions {
   readonly setup?: ProjectSetup;
   // Each run's pull request state by its url, so a branch merged by any route shows as merged.
   readonly readPulls?: () => Promise<Readonly<Record<string, PullState>>>;
+  // The urls of the pull requests that are green drafts, so their runs ask for a review.
+  readonly readGreenDrafts?: () => Promise<readonly string[]>;
   // The urls of the closed issues, so a run whose issue closed leaves Needs attention.
   readonly readClosedIssues?: () => Promise<readonly string[]>;
 }

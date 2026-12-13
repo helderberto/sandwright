@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { createExec, createHostGit } from '#/exec';
+import { closePull, readyPull } from '#/issues';
 import {
   isProcessAlive,
   readRunRecord,
@@ -70,6 +71,11 @@ export const createActionDeps = ({
   awaitStart,
   fileExists: existsSync,
   publishRun,
+  changePull: ({ record, change }) => {
+    const gh = createExec({ bin: 'gh', cwd: record.repo });
+    const url = record.prUrl ?? '';
+    return change === 'ready' ? readyPull({ gh, url }) : closePull({ gh, url });
+  },
   openFix,
   now: () => new Date(),
 });

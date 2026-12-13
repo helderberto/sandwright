@@ -41,6 +41,36 @@ describe('buildArgs', () => {
     expect(list.indexOf('/opt/tool/plugins/x/.git')).toBeGreaterThan(list.indexOf('/opt/tool'));
   });
 
+  it('makes the empty tmpfs of a masked .git folder read-only', () => {
+    const list = buildArgs({
+      spec,
+      layout,
+      box,
+      socket: null,
+      masked: [{ path: '/opt/tool/plugins/x/.git', directory: true }],
+    });
+
+    expect(
+      has(list, '--tmpfs', '/opt/tool/plugins/x/.git', '--remount-ro', '/opt/tool/plugins/x/.git'),
+    ).toBe(true);
+  });
+
+  it('puts every mask after every bind, so no writable bind can cover one', () => {
+    const list = buildArgs({
+      spec,
+      layout,
+      box,
+      socket: '/p/proxy.sock',
+      staged: [{ dir: '/p/stage/0', parent: '/opt/tool/plugins/x' }],
+      masked: [{ path: '/opt/tool/plugins/x/.git', directory: true }],
+    });
+
+    const mask = list.indexOf('--remount-ro');
+    const lastBind = list.map((arg) => arg === '--bind').lastIndexOf(true);
+    expect(mask).toBeGreaterThan(lastBind);
+    expect(mask).toBeGreaterThan(list.lastIndexOf('--ro-bind'));
+  });
+
   it('masks a nested .git file with an empty file', () => {
     const list = buildArgs({
       spec,

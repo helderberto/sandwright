@@ -1,5 +1,5 @@
 import { runRecord } from '#/test-support';
-import { needsYou } from './needs-you.ts';
+import { linksOf, needsYou } from './needs-you.ts';
 
 const stopped = (overrides: Parameters<typeof runRecord>[0]) =>
   runRecord({ status: 'failed', ...overrides });
@@ -61,7 +61,7 @@ describe('needsYou, one reason and one action a state', () => {
   });
 
   it('is null for a stop the machine retries itself', () => {
-    expect(needsYou({ run: stopped({ error: 'ssh exited 255' }) })).toBeNull();
+    expect(needsYou({ run: stopped({ error: 'The agent exited 255: ssh failed' }) })).toBeNull();
   });
 });
 
@@ -83,5 +83,59 @@ describe('needsYou, with the issue and pull request state', () => {
       action: 'Retry',
       reason: 'Run failed',
     });
+  });
+});
+
+describe('needsYou, for a green draft', () => {
+  const prUrl = 'https://github.com/me/app/pull/9';
+  const links = { pull: 'open', greenDraft: true } as const;
+
+  it.each(['failed', 'incomplete', 'interrupted'] as const)(
+    'asks for a review of the green draft of a %s run',
+    (status) => {
+      expect(needsYou({ run: runRecord({ status, prUrl }), links })).toEqual({
+        action: 'Review',
+        reason: 'Green draft: review it',
+      });
+    },
+  );
+
+  it('leaves a stop only a person lifts as it is', () => {
+    const run = stopped({ prUrl, error: 'it proposes a change to a guarded path' });
+
+    expect(needsYou({ run, links })).toEqual({ action: 'Review', reason: 'Held for your review' });
+  });
+
+  it('is still null once resolved, for a machine stop, or for a run that did not stop short', () => {
+    expect(
+      needsYou({ run: stopped({ prUrl, resolvedAt: '2026-12-08T10:00:00.000Z' }), links }),
+    ).toBeNull();
+    expect(
+      needsYou({ run: stopped({ prUrl, error: 'The agent exited 255: ssh failed' }), links }),
+    ).toBeNull();
+    expect(needsYou({ run: runRecord({ status: 'done', prUrl }), links })).toBeNull();
+  });
+
+  it('is null when its issue is closed', () => {
+    expect(
+      needsYou({ run: stopped({ prUrl }), links: { ...links, issueClosed: true } }),
+    ).toBeNull();
+  });
+});
+
+describe('linksOf, for a green draft', () => {
+  const prUrl = 'https://github.com/me/app/pull/9';
+  const run = { prUrl, issueUrl: null };
+
+  it('marks a pull request GitHub lists as a green draft', () => {
+    const states = { pulls: { [prUrl]: 'open' }, closedIssues: [], greenDrafts: [prUrl] } as const;
+
+    expect(linksOf({ run, states })).toMatchObject({ greenDraft: true });
+  });
+
+  it('leaves any other pull request unmarked', () => {
+    const states = { pulls: { [prUrl]: 'open' }, closedIssues: [], greenDrafts: [] } as const;
+
+    expect(linksOf({ run, states })).toMatchObject({ greenDraft: false });
   });
 });
