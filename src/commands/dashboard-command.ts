@@ -27,7 +27,7 @@ import { projectStatusesNow } from './machine-projects.ts';
 import { accessLogCommand, allowFromConfig, journalAndFile } from './dashboard-access.ts';
 import { devicesCommand, pairCommand } from './dashboard-devices.ts';
 import { followUpsOf, openFixFor } from './dashboard-follow-ups.ts';
-import { dashboardReaders } from './link-states.ts';
+import { dashboardReaders, issueUrlsOfRuns } from './link-states.ts';
 import { watchDashboard } from './dashboard-watch.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { pushControl } from './push-control.ts';
@@ -132,6 +132,7 @@ const followUpProjects = {
     ...new Set((await readRunRecords({ dir: MACHINE_PATHS.runsDir })).map(({ repo }) => repo)),
   ],
   gh: (repo: string) => createExec({ bin: 'gh', cwd: repo }),
+  issueUrls: issueUrlsOfRuns(() => readRunRecords({ dir: MACHINE_PATHS.runsDir })),
   labels: async (repo: string) =>
     (await loadConfig({ machinePath: MACHINE_PATHS.configFile, repo })).project.labels,
 };

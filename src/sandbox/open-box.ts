@@ -5,7 +5,7 @@ import { assertMounts } from './assert-mounts.ts';
 import { buildArgs } from './build-args.ts';
 import { ensureBwrap } from './ensure-bwrap.ts';
 import { openHub, type ObservedHost } from './network-hub.ts';
-import { nestedGit, type NestedGit } from './nested-git.ts';
+import { nestedGit } from './nested-git.ts';
 import { makePrivateDirs } from './private-dirs.ts';
 import { sandboxEnv } from './sandbox-env.ts';
 import { backendFor } from './backend-for.ts';
@@ -34,7 +34,6 @@ export const openBox = async ({
   const dirs = makePrivateDirs();
   const hub = openHub({ dirs, onHost });
   const running = new Set<() => void>();
-  const nestedGitCache = new Map<string, readonly NestedGit[]>();
   const id = basename(dirs.root).replace('sandwright-box-', '');
   return {
     id,
@@ -58,7 +57,7 @@ export const openBox = async ({
         socket,
         staged: binds,
         hostSockets,
-        masked: nestedGit({ roots: spec.readOnly, cache: nestedGitCache }),
+        masked: nestedGit({ roots: spec.readOnly }),
       });
       const env = sandboxEnv({
         env: spec.env,
