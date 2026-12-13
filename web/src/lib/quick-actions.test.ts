@@ -19,6 +19,12 @@ describe('recommendedStep', () => {
     expect(recommendedStep(makeRun({ status: 'failed', error }))).toBe(step);
   });
 
+  it('reviews a stop only a person can lift, even when it is blocked', () => {
+    const run = makeRun({ status: 'blocked', error: 'Pick one', proposal: 'diff --git a/x b/x' });
+
+    expect(recommendedStep(run)).toBe('resolve');
+  });
+
   it.each([
     ['failed', 'retry'],
     ['blocked', 'continue'],

@@ -23,12 +23,36 @@ describe('PhoneRunLinks', () => {
     render(
       <PhoneRunLinks
         run={makeRun({
-          triage: { attention: false, earlier: [], supersededBy: { runId: 'b', url: PR } },
+          triage: {
+            attention: false,
+            needsYou: null,
+            earlier: [],
+            supersededBy: { runId: 'b', url: PR },
+          },
         })}
       />,
     );
 
     expect(screen.getByRole('link', { name: 'Replaced by PR #221' })).toHaveAttribute('href', PR);
+  });
+
+  it('links a closed issue once', () => {
+    render(
+      <PhoneRunLinks
+        run={makeRun({
+          issue: { number: 17, title: 't' },
+          issueUrl: ISSUE,
+          triage: {
+            attention: false,
+            needsYou: null,
+            earlier: [],
+            supersededBy: { runId: null, url: ISSUE },
+          },
+        })}
+      />,
+    );
+
+    expect(screen.getAllByRole('link', { name: /Issue #17/ })).toHaveLength(1);
   });
 
   it('shows nothing for a run with nothing to link', () => {

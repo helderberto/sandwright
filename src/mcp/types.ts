@@ -1,7 +1,7 @@
 import type { ActionResult, Discarded, StartedRun } from '#/actions';
 import type { CheckResult } from '#/doctor';
 import type { Exec } from '#/exec';
-import type { RunRecord, RunStatus } from '#/shared';
+import type { LinkStates, RunRecord, RunStatus } from '#/shared';
 import type { NEEDS_ATTENTION } from './constants.ts';
 
 export interface TextContent {
@@ -18,6 +18,8 @@ export interface ToolResult {
 // Everything a tool reads from the machine, so each handler runs against fakes.
 export interface McpDeps {
   readonly readRuns: () => Promise<readonly RunRecord[]>;
+  // What gh says of the runs' issues and pull requests; nothing when gh fails.
+  readonly readLinkStates: () => Promise<LinkStates>;
   // The last count lines, masked; null when the log the record names is outside the logs folder.
   readonly readLog: (input: {
     readonly logPath: string;

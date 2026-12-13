@@ -1,6 +1,6 @@
 import { ChevronRightIcon } from 'lucide-react';
 
-import { explainError, type CauseStep } from '#/shared';
+import type { CauseStep } from '#/shared';
 
 import { Button } from '@/components/ui/button';
 import { inboxSections, type InboxSection } from '@/lib/inbox-sections';
@@ -14,16 +14,13 @@ import { StatusBadge } from './status-badge';
 
 type StepAll = (step: CauseStep, ids: readonly string[]) => void;
 
-const askOf = (run: RunRecord): string | null =>
-  run.error === null ? null : explainError({ error: run.error, prUrl: run.prUrl }).title;
-
 interface RowProps {
   readonly run: RunRecord;
   readonly onPick: (id: string) => void;
 }
 
 const Row = ({ run, onPick }: RowProps) => {
-  const ask = askOf(run);
+  const ask = run.triage.needsYou?.reason ?? null;
   return (
     <li>
       <button

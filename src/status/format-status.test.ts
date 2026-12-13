@@ -93,6 +93,20 @@ describe('formatStatus', () => {
     expect(line?.startsWith(`! ${status}`)).toBe(true);
   });
 
+  it('leaves a resolved run, or one a later run replaced, unmarked', () => {
+    const resolved = runRecord({
+      id: 'r',
+      status: 'failed',
+      resolvedAt: '2026-12-05T11:00:00.000Z',
+    });
+    const replaced = runRecord({ id: 'a', status: 'failed', queuedAt: '2026-12-05T09:00:00.000Z' });
+    const later = runRecord({ id: 'b', status: 'done', queuedAt: '2026-12-05T10:00:00.000Z' });
+
+    const lines = formatStatus({ ...plain, records: [resolved, replaced, later] });
+
+    expect(lines.filter((line) => line.startsWith('!'))).toEqual([]);
+  });
+
   it('writes no escape codes without colour', () => {
     const lines = formatStatus({ ...plain, records: [done, running, failed] });
 

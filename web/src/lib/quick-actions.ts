@@ -1,7 +1,9 @@
-import { explainError, type CauseStep } from '#/shared';
+import { recommendedStep, type CauseStep } from '#/shared';
 
 import type { RunTab } from '#/run-view';
 import type { RunRecord } from './types';
+
+export { recommendedStep };
 
 export type QuickAction = CauseStep | 'discard';
 
@@ -19,18 +21,6 @@ export const QUICK_LABELS: Readonly<Record<QuickAction, string>> = {
 };
 
 const STEPS: readonly CauseStep[] = ['continue', 'retry', 'resolve'];
-
-// What the error explanation says to do. Without an error, a failure retries and the rest continue.
-// A blocked run's error is its question: answering it continues the run.
-export const recommendedStep = (run: RunRecord): CauseStep => {
-  if (run.status === 'blocked') {
-    return 'continue';
-  }
-  if (run.error !== null) {
-    return explainError({ error: run.error }).step;
-  }
-  return run.status === 'failed' ? 'retry' : 'continue';
-};
 
 // A run leaves Needs attention as soon as its one-click action starts.
 export const shownOnTab = ({

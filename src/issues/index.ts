@@ -3,6 +3,7 @@ export { fetchBaseChecks, type BaseChecks } from './base-checks.ts';
 export { fetchFailedCheckNames } from './failed-check-names.ts';
 export { fetchOpenPulls, fetchPull } from './open-pulls.ts';
 export { fetchPullContext } from './pull-context.ts';
+export { fetchClosedIssues } from './closed-issues.ts';
 export { fetchPullStates, type PullState } from './pull-states.ts';
 export { pullPromptArgs } from './pull-prompt-args.ts';
 export { fetchIssues, fetchOpenBlockers, fetchQueue, fetchSpec } from './github-issues.ts';

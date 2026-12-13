@@ -259,7 +259,7 @@ Each run also has a short id, 6 characters derived from its id, such as `hpc5m0`
 Every command that takes a run id accepts the short id, the full id, or any prefix of either that matches one run. A prefix that matches several runs lists them, with both ids, and exits with an error. So does an id no run has.
 
 ```bash
-sandwright runs                              # short id, status, origin, brief or issue, branch, age
+sandwright runs                              # short id, status, origin, brief or issue, branch, age, what needs you
 sandwright runs hpc5m0                       # one run, with its handoff note and any proposal to apply
 sandwright stop hpc5m0                       # stop one run, keep its branch
 sandwright stop --batch 20261205-0930        # stop every run of a batch, keep their branches

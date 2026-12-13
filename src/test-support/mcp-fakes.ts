@@ -68,6 +68,7 @@ export const fakeRun = (overrides: Partial<RunRecord> = {}): RunRecord => ({
 // For tests: deps that fail loudly unless a test gives them. No secret values are known.
 export const fakeMcpDeps = (overrides: Partial<McpDeps> = {}): McpDeps => ({
   readRuns: unexpected('readRuns'),
+  readLinkStates: async () => ({ pulls: {}, closedIssues: [] }),
   readLog: unexpected('readLog'),
   isDirectory: unexpected('isDirectory'),
   git: unexpected('git'),

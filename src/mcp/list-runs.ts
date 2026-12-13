@@ -9,11 +9,11 @@ const NONE =
 
 const NEXT = 'Call get_run, read_log or get_diff with a run id for more.';
 
-const ALONE: RunTriage = { attention: false, earlier: [], supersededBy: null };
+const ALONE: RunTriage = { attention: false, needsYou: null, earlier: [], supersededBy: null };
 
 export const listRuns: ToolHandler<ListRunsInput> = async ({ input, deps }) => {
   const all = await deps.readRuns();
-  const triage = triageRuns({ runs: all });
+  const triage = triageRuns({ runs: all, states: await deps.readLinkStates() });
   const matches = filterRuns({ runs: all, triage, ...input });
   const listed = matches.slice(0, input.limit ?? RUN_LIMIT.default);
   const redact = createRedact(deps.readSecrets([...new Set(listed.map(({ repo }) => repo))]));
