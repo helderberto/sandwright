@@ -107,4 +107,66 @@ describe('the PreToolUse guard hook', () => {
       },
     );
   });
+
+  describe('with an eslint-suppressions.json on disk', () => {
+    const OLD = JSON.stringify({
+      'a.ts': { 'no-x': { count: 2 } },
+      'b.ts': { 'no-y': { count: 1 } },
+    });
+
+    const inRepo = async (tempDir: string) => {
+      await writeFile(join(tempDir, 'eslint-suppressions.json'), OLD);
+      return (tool_input: object, tool_name = 'Write') =>
+        runHook({
+          tool_name,
+          cwd: tempDir,
+          tool_input: { file_path: join(tempDir, 'eslint-suppressions.json'), ...tool_input },
+        });
+    };
+
+    it('allows a write that removes an entry', async ({ tempDir }) => {
+      const content = JSON.stringify({ 'a.ts': { 'no-x': { count: 2 } } });
+
+      expect((await inRepo(tempDir))({ content }).status).toBe(0);
+    });
+
+    it('allows an edit that lowers a count', async ({ tempDir }) => {
+      const edit = { old_string: '"count":2', new_string: '"count":1' };
+
+      expect((await inRepo(tempDir))(edit, 'Edit').status).toBe(0);
+    });
+
+    it('refuses a write that adds an entry', async ({ tempDir }) => {
+      const content = JSON.stringify({ ...JSON.parse(OLD), 'c.ts': { 'no-z': { count: 1 } } });
+      const result = (await inRepo(tempDir))({ content });
+
+      expect(result.status).toBe(2);
+      expect(result.stderr).toContain('eslint-suppressions');
+    });
+
+    it('refuses an edit that raises a count', async ({ tempDir }) => {
+      const edit = { old_string: '"count":2', new_string: '"count":5' };
+
+      expect((await inRepo(tempDir))(edit, 'Edit').status).toBe(2);
+    });
+
+    it('refuses a shell write, which the publish hold checks instead', async ({ tempDir }) => {
+      const result = (await inRepo(tempDir))(
+        { command: 'echo {} > eslint-suppressions.json' },
+        'Bash',
+      );
+
+      expect(result.status).toBe(2);
+    });
+
+    it('refuses a write when the file is not on disk', ({ tempDir }) => {
+      const result = runHook({
+        tool_name: 'Write',
+        cwd: tempDir,
+        tool_input: { file_path: join(tempDir, 'eslint-suppressions.json'), content: '{}' },
+      });
+
+      expect(result.status).toBe(2);
+    });
+  });
 });
