@@ -13,6 +13,7 @@ const input = ({
   hostEnv = {},
   projectEnvFile = PROJECT,
   agent = claudeCode,
+  model = 'm',
   present = [],
 }: {
   present?: readonly string[];
@@ -21,8 +22,10 @@ const input = ({
   hostEnv?: EnvSource;
   projectEnvFile?: string | null;
   agent?: Agent;
+  model?: string;
 }) => ({
   agent,
+  model,
   projectEnvFile,
   machineEnvFile: MACHINE,
   hostEnv,
@@ -32,6 +35,43 @@ const input = ({
     JSON.stringify({ tokens: { refresh_token: 'r_x' }, last_refresh: '2026-12-08T12:00:00Z' }),
   readEnvFile: (path: string) => files[path] ?? {},
   fileMode: async (path: string) => (present.includes(path) ? 0o100600 : (modes[path] ?? null)),
+});
+
+describe('checkLogin, by model', () => {
+  const byModel: Agent = {
+    ...claudeCode,
+    loginKeys: ['A_KEY', 'B_KEY'],
+    loginKeysFor: (model) => (model === 'a' ? ['A_KEY'] : ['B_KEY']),
+    modelRefusal: (model) => (model === 'bad' ? `no such model ${model}` : null),
+  };
+
+  it('looks for the key of the run model alone', async () => {
+    const files = { [MACHINE]: { A_KEY: 'x', B_KEY: 'y' } };
+
+    expect((await checkLogin(input({ agent: byModel, model: 'a', files }))).detail).toBe(
+      'A_KEY from ~/.config/sandwright/env',
+    );
+    expect((await checkLogin(input({ agent: byModel, model: 'b', files }))).detail).toBe(
+      'B_KEY from ~/.config/sandwright/env',
+    );
+  });
+
+  it('fails when the key of the run model is missing, whatever other keys are there', async () => {
+    const result = await checkLogin(
+      input({ agent: byModel, model: 'a', files: { [MACHINE]: { B_KEY: 'y' } } }),
+    );
+
+    expect(result.status).toBe('fail');
+    expect(result.detail).toMatch(/^no A_KEY in /);
+    expect(result.detail).not.toContain('B_KEY');
+  });
+
+  it('fails on a model the agent refuses, with its reason', async () => {
+    const result = await checkLogin(input({ agent: byModel, model: 'bad' }));
+
+    expect(result).toMatchObject({ status: 'fail', detail: 'no such model bad' });
+    expect(result.fix).toContain('--model');
+  });
 });
 
 describe('checkLogin', () => {
