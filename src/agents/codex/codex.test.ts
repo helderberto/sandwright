@@ -106,6 +106,11 @@ describe('codex', () => {
     expect(codex.sandboxEnv('/p/tmp')).toEqual({});
   });
 
+  it('logs in the same way on any model, and refuses none', () => {
+    expect(codex.loginKeysFor('gpt-5.1-codex-max')).toEqual(codex.loginKeys);
+    expect(codex.modelRefusal('anything')).toBeNull();
+  });
+
   it('logs in with an OpenAI API key', () => {
     expect(codex.loginKeys).toEqual(['OPENAI_API_KEY']);
     expect(codex.hasLogin({ OPENAI_API_KEY: 'x' })).toBe(true);

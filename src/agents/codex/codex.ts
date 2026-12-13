@@ -36,6 +36,8 @@ export const codex: Agent = {
   networkHosts: () => ['api.openai.com', 'auth.openai.com', 'chatgpt.com'],
   sandboxEnv: () => ({}),
   loginKeys: LOGIN_KEYS,
+  loginKeysFor: () => LOGIN_KEYS,
+  modelRefusal: () => null,
   loginFiles: [
     { path: '.codex/auth.json', name: 'ChatGPT plan login', refreshedAt: authStamp, loginRefusal },
   ],

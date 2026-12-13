@@ -66,6 +66,11 @@ describe('claudeCode', () => {
     expect(claudeCode.hasLogin({})).toBe(false);
   });
 
+  it('logs in the same way on any model, and refuses none', () => {
+    expect(claudeCode.loginKeysFor('claude-sonnet-5-5')).toEqual(claudeCode.loginKeys);
+    expect(claudeCode.modelRefusal('anything')).toBeNull();
+  });
+
   it('reviews in print mode, with no tools and no MCP servers, quoting the model', () => {
     expect(claudeCode.reviewCommand('claude-sonnet-5-5')).toBe(
       "claude -p --model 'claude-sonnet-5-5' --tools '' --strict-mcp-config --output-format text",
