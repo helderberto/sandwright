@@ -1,7 +1,8 @@
 import { systemLoad } from '#/load';
 import { resolveCheckLimits, type MachineConfig } from '#/config';
 import type { Gates } from '#/runners';
-import { hostSize, type MachineSize } from '#/shared';
+import { hostSize } from '#/sandbox';
+import type { MachineSize } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
 
 // The machine-wide turns for checks, and the load above which runs hold back.
