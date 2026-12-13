@@ -26,6 +26,16 @@ describe('checkGates', () => {
   });
 });
 
+describe('checkGates in a VM smaller than the host', () => {
+  it('caps the load at the host CPUs, which the load average counts', () => {
+    const size = { cpus: 4, memoryMb: 6144 };
+
+    expect(
+      checkGates({ machine: { defaults: {} }, size, hostCpus: 8, read: () => 0 }),
+    ).toMatchObject({ load: { maxLoad: 8 } });
+  });
+});
+
 describe('agentSlots', () => {
   it('caps the agents at what the size holds, unless the machine config says', () => {
     const size = { cpus: 4, memoryMb: 6144 };

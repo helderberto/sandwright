@@ -9,14 +9,16 @@ const ID = { id: 'agents', label: 'Agent capacity' } as const;
 export const checkAgents = ({
   config,
   size,
+  hostCpus,
 }: {
   config: MachineConfig | null;
   size: MachineSize;
+  hostCpus: number;
 }): CheckResult => {
   if (config === null) {
     return ok({ ...ID, detail: 'no machine config (optional)' });
   }
-  const { maxAgents } = resolveCheckLimits({ machine: config, size });
+  const { maxAgents } = resolveCheckLimits({ machine: config, size, hostCpus });
   const total = maxAgents * RUN_MEMORY_MB;
   const sum = `${maxAgents} ${maxAgents === 1 ? 'agent' : 'agents'} × ${RUN_MEMORY_MB}M`;
   if (total > size.memoryMb) {

@@ -23,7 +23,7 @@ A secret in the diff counts as a failed check. The agent's next pass gets the fi
 Parallel runs overload a machine fast, and checks that time out on a busy machine fail for reasons the branch didn't cause. Three machine settings in `~/.config/sandwright/config.json` prevent that:
 
 - **Check slots.** `maxChecks` (default `1`) caps how many runs execute their full checks at once, across every batch. The others wait in a "Waiting for a check slot" phase, shown in the dashboard as `running (waiting)`. A slot lives in `~/.local/state/sandwright/check-slots/`, and a crashed batch's slot is reclaimed.
-- **Load gate.** A run doesn't start its agent, or its checks, while the 1-minute load average is above `maxLoad` (default: the sandbox's CPUs, the VM's in VM mode). It waits, says "Waiting for the load to drop", and goes on once the load falls.
+- **Load gate.** A run doesn't start its agent, or its checks, while the 1-minute load average is above `maxLoad` (default: the host's CPUs, which its load average counts). It waits, says "Waiting for the load to drop", and goes on once the load falls.
 - **Workers per check.** sandwright sets `VITEST_MAX_WORKERS` and `JEST_WORKERS` in the sandbox to `checkWorkers` (default: the sandbox's CPUs ÷ `maxChecks`), so a check can't start more workers than its share. A key in the project's `env` wins.
 
 `sandwright doctor` warns when `maxChecks` × `checkWorkers` exceeds the sandbox's CPUs. See [Configuration](./configuration.md#what-each-setting-does) for how the sandbox's size sets the defaults.

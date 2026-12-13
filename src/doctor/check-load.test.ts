@@ -3,7 +3,7 @@ import { checkLoad } from './check-load.ts';
 describe('checkLoad', () => {
   it('passes with the default check slot', () => {
     expect(
-      checkLoad({ config: { defaults: {} }, size: { cpus: 8, memoryMb: 16_384 } }),
+      checkLoad({ config: { defaults: {} }, size: { cpus: 8, memoryMb: 16_384 }, hostCpus: 8 }),
     ).toMatchObject({
       id: 'load',
       status: 'ok',
@@ -16,6 +16,7 @@ describe('checkLoad', () => {
       checkLoad({
         config: { defaults: {}, maxChecks: 2, checkWorkers: 4 },
         size: { cpus: 8, memoryMb: 16_384 },
+        hostCpus: 8,
       }),
     ).toMatchObject({ status: 'ok', detail: '2 checks × 4 workers fit 8 cores' });
   });
@@ -25,6 +26,7 @@ describe('checkLoad', () => {
       checkLoad({
         config: { defaults: {}, maxAgents: 3, maxChecks: 1, checkWorkers: 8 },
         size: { cpus: 8, memoryMb: 16_384 },
+        hostCpus: 8,
       }),
     ).toMatchObject({ status: 'ok' });
   });
@@ -34,6 +36,7 @@ describe('checkLoad', () => {
       checkLoad({
         config: { defaults: {}, maxAgents: 3, maxChecks: 3, checkWorkers: 8 },
         size: { cpus: 8, memoryMb: 16_384 },
+        hostCpus: 8,
       }),
     ).toMatchObject({
       status: 'warn',
@@ -43,7 +46,9 @@ describe('checkLoad', () => {
   });
 
   it('passes without a machine config', () => {
-    expect(checkLoad({ config: null, size: { cpus: 8, memoryMb: 16_384 } })).toMatchObject({
+    expect(
+      checkLoad({ config: null, size: { cpus: 8, memoryMb: 16_384 }, hostCpus: 8 }),
+    ).toMatchObject({
       status: 'ok',
     });
   });

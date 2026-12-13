@@ -58,7 +58,10 @@ export const resolvePlan = ({
     afterRun: project.afterRun,
     checks: project.checks ?? [],
     copyToWorktree: project.copyToWorktree,
-    env: { ...workerEnv(resolveCheckLimits({ machine, size }).checkWorkers), ...project.env },
+    env: {
+      ...workerEnv(resolveCheckLimits({ machine, size, hostCpus: hostSize().cpus }).checkWorkers),
+      ...project.env,
+    },
     labels: project.labels,
     settings: resolveSettings([machine.settings, project.settings]),
     ...(open.length === 0 ? {} : { hostPorts: open }),

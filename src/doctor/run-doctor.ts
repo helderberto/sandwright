@@ -106,13 +106,15 @@ const specsFor = async ({
       id: 'load',
       label: 'Machine load',
       optional: true,
-      run: async () => checkLoad({ config: machine.config, size: await sizeOf() }),
+      run: async () =>
+        checkLoad({ config: machine.config, size: await sizeOf(), hostCpus: facts.cores }),
     },
     {
       id: 'agents',
       label: 'Agent capacity',
       optional: true,
-      run: async () => checkAgents({ config: machine.config, size: await sizeOf() }),
+      run: async () =>
+        checkAgents({ config: machine.config, size: await sizeOf(), hostCpus: facts.cores }),
     },
     {
       id: 'skills',

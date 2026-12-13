@@ -9,14 +9,16 @@ const ID = { id: 'load', label: 'Machine load' } as const;
 export const checkLoad = ({
   config,
   size,
+  hostCpus,
 }: {
   config: MachineConfig | null;
   size: MachineSize;
+  hostCpus: number;
 }): CheckResult => {
   if (config === null) {
     return ok({ ...ID, detail: 'no machine config (optional)' });
   }
-  const { maxChecks, checkWorkers } = resolveCheckLimits({ machine: config, size });
+  const { maxChecks, checkWorkers } = resolveCheckLimits({ machine: config, size, hostCpus });
   const total = maxChecks * checkWorkers;
   const sum = `${maxChecks} ${maxChecks === 1 ? 'check' : 'checks'} × ${checkWorkers} workers`;
   if (total > size.cpus) {
