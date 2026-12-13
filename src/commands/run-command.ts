@@ -8,11 +8,14 @@ import { keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
 import { queueSaver } from '#/queue';
 import { readRunRecord } from '#/run-state';
+import { machineSize } from '#/sandbox';
+import { hostSize } from '#/shared';
 import { createJobAsker, createJobUpdater } from '#/runners';
 import { awakeSetup } from './awake-setup.ts';
 import { agentPause, enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
 import { batchSummary } from './batch-summary.ts';
+import { agentSlots } from './check-gates.ts';
 import { carriedJobs } from './earlier-for.ts';
 import { failedCount } from './failed-count.ts';
 import { hostTools, landingFor, mainGreenContext } from './host-tools.ts';
@@ -48,7 +51,8 @@ export const runBatch = async ({
     cli.issues !== null || cli.pulls !== null || cli.briefs.length > 0
       ? cli.briefs
       : await findBriefs(cli.repo);
-  const { plan, budget } = planRun({ cli: { ...cli, briefs }, config, log: console.log });
+  const size = await machineSize({ vm: config.machine.vm, host: hostSize() });
+  const { plan, budget } = planRun({ cli: { ...cli, briefs }, config, size, log: console.log });
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
   const tools = hostTools(plan.repo);
@@ -58,7 +62,7 @@ export const runBatch = async ({
     current: settings.branchPrefix,
     records: tools.records,
   });
-  const runner = makeRunner({ secrets, machine: config.machine, tools, plan });
+  const runner = makeRunner({ secrets, machine: config.machine, size, tools, plan });
   const stamp = await claimBatchId({ dir: MACHINE_PATHS.batchesDir, date: new Date() });
   enterSandboxEnv();
   const controller = new AbortController();
@@ -128,6 +132,7 @@ export const runBatch = async ({
         batch: checked,
         run: { secrets, git: tools.git, signal },
         machine: config.machine,
+        size,
       }),
     },
   });
@@ -146,8 +151,8 @@ export const runBatch = async ({
     save,
     controlDir: MACHINE_PATHS.controlDir,
     landing: landingFor({ tools, secrets, plan, project: config.project }),
-    ...mainGreenContext({ plan, tools, secrets, config, signal: controller.signal }),
-    slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
+    ...mainGreenContext({ plan, tools, secrets, config, size, signal: controller.signal }),
+    slots: agentSlots({ machine: config.machine, size }),
     landed: batch.landed,
     notes: createNotes({
       mode: config.project.notes,
