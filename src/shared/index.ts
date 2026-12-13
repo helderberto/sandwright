@@ -21,10 +21,12 @@ export {
   SANDBOXES,
   SECRET_PATTERN,
   SETUP_ERROR_PATTERN,
+  SUPPRESSIONS_FILE,
   WAIT_REASON,
 } from './constants.ts';
 export { changedCheckScript, checkGuard, isGuardedPath } from './check-guard.ts';
 export type { PlannedStacks, Stack } from './stack.ts';
+export { tightensSuppressions } from './tightens-suppressions.ts';
 export { createRedact } from './create-redact.ts';
 export { explainError } from './explain-error.ts';
 export {

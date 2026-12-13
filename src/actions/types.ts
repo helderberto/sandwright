@@ -55,6 +55,8 @@ export interface ActionDeps {
   readonly readRecords: () => Promise<readonly RunRecord[]>;
   readonly removeRecord: (id: string) => Promise<void>;
   readonly writeRecord: (record: RunRecord) => Promise<void>;
+  // Edits the run's comment on its issue to say it was resolved, or discarded. Never throws.
+  readonly endComment: (input: { record: RunRecord; discarded?: boolean }) => Promise<void>;
   readonly requestStop: (id: string) => Promise<void>;
   readonly inspectProcess: (pid: number) => Promise<ProcessInfo>;
   readonly git: (repo: string) => Exec;

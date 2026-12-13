@@ -115,7 +115,7 @@ Before Claude Code runs a tool, a `PreToolUse` hook checks it. sandwright passes
 | Tool | Refused |
 |---|---|
 | `Bash` | `--no-verify`, `git push`, `gh`, `rm -rf` on a path outside the worktree, and writes to `CHANGELOG.md`, `.github/` or `eslint-suppressions.json`: redirection, `tee`, `sed -i`, `perl -i`, `cp`, `mv`, `rm`, `install`, `ln`, `git checkout` or `git restore`, and an inline `python -c` or `node -e` script that names one |
-| `Edit`, `Write`, `MultiEdit` | writes to `CHANGELOG.md`, `.github/` or `eslint-suppressions.json`, an added `eslint-disable`, and a token-shaped string |
+| `Edit`, `Write`, `MultiEdit` | writes to `CHANGELOG.md`, `.github/` or `eslint-suppressions.json` (unless it [only tightens](./check-and-merge.md#guarded-checks) it), an added `eslint-disable`, and a token-shaped string |
 
 Both also refuse writes to the files that define the checks: `.sandwright/config.json`, the configs of the tools the checks run, such as `vitest.config.*` or `tsconfig*.json`, and the `checkGuard` entries. The reason tells the agent to propose the change in a `<proposal>` block instead. The hook works out that set from the worktree's `.sandwright/config.json` and `package.json`. Tests stay editable. See [Guarded checks](./check-and-merge.md#guarded-checks).
 

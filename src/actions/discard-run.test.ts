@@ -1,3 +1,4 @@
+import type { ActionDeps } from './types.ts';
 import { fakeExec, runRecord } from '#/test-support';
 import { discardRun } from './discard-run.ts';
 
@@ -35,6 +36,7 @@ const deps = ({
     exec,
     readRecord: vi.fn(async () => record),
     removeRecord: vi.fn(async () => {}),
+    endComment: vi.fn<ActionDeps['endComment']>(async () => {}),
     git: vi.fn(() => exec),
   };
 };
@@ -42,6 +44,27 @@ const deps = ({
 const ran = (exec: ReturnType<typeof fakeExec>) => exec.mock.calls.map(([args]) => args.join(' '));
 
 describe('discardRun', () => {
+  it("edits the run's comment to say it was discarded, only with confirm", async () => {
+    const record = runRecord({ status: 'stopped' });
+    const previewed = deps({ record });
+    const confirmed = deps({ record });
+
+    await discardRun({ runId: id }, previewed);
+    await discardRun({ runId: id, confirm: true }, confirmed);
+
+    expect(previewed.endComment).not.toHaveBeenCalled();
+    expect(confirmed.endComment).toHaveBeenCalledWith({ record, discarded: true });
+  });
+
+  it('edits the comment of a run whose branch is already gone', async () => {
+    const fakes = deps({ branchExists: false });
+
+    const result = await discardRun({ runId: id, confirm: true }, fakes);
+
+    expect(fakes.endComment).toHaveBeenCalledOnce();
+    expect(result).toMatchObject({ ok: true, applied: true });
+  });
+
   it('without confirm, says what would be lost and changes nothing', async () => {
     const fakes = deps();
 

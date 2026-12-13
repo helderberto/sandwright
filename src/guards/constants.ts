@@ -12,7 +12,7 @@ export const REFUSAL = {
   checks:
     'This file defines the checks your work must pass, so a change to it is refused at publish. Leave it as it is. If the task needs it changed, end your final message with the exact change in a `<proposal>` block, for a person to apply.',
   suppressions:
-    '`eslint-suppressions.json` holds old violations only. Fix what ESLint reports instead.',
+    '`eslint-suppressions.json` holds old violations only. Fix what ESLint reports instead. Deleting an entry or lowering a count is allowed, through Edit or Write.',
   eslintDisable: '`eslint-disable` is not allowed. Fix what ESLint reports instead.',
   secret:
     'The content holds a token-shaped secret. Build fake secrets in tests from parts, such as `["sk", "live", "f".repeat(24)].join("_")`.',

@@ -1,0 +1,1 @@
+An agent can delete an unused entry from `eslint-suppressions.json`, or lower a count, with its edit tools, and sandwright publishes the branch. Adding an entry, raising a count or any other change to the file is still refused, and the reviewer no longer flags a change that only tightens it.
