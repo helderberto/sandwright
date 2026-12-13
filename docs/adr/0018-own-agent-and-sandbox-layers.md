@@ -25,3 +25,5 @@ Considered:
 | Replacing Sandcastle only once the escape tests pass | Switching at once | The sandbox is the security boundary; the switch waits for tests that prove it |
 | A file contract with grove | A shared library | The two are in different languages; a file is all grove needs |
 | Our own sandbox | Forking Sandcastle | sandwright needs a small part of Sandcastle; the rest is cloud sandboxes and a CLI we don't run |
+
+Note, 2026-12-13: the Sandcastle adapter is gone. The one adapter is `src/runners/sandwright/`, behind the `Sandbox` interface in `src/runners/sandbox-types.ts`.

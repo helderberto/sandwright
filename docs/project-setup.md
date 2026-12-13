@@ -116,6 +116,8 @@ A stack is data, in the same shape the built-in ones have. Add one under `stacks
 | `toolchainEnv` | Env vars that point a version manager at its root, which must be one of the `toolchainPaths` or hold one, as `{ "ZIGUP_ROOT": "~/.local/share/zigup" }`. The root itself is not mounted. |
 | `requires`, `installHint` | The programs `sandwright doctor` looks for when the repo has this stack, and what it tells you to run when one is missing. |
 
+The built-in stacks also carry a `rerun`, which reruns failed test files serially. A stack in your config can't set it: it's refused as an unknown key.
+
 The machine file is the ceiling for what reaches the host. A project may only list `toolchainPaths` that the built-in stacks or the machine file already list, and `sandwright doctor` warns about the rest, which are left out. Caches and env are safe in a project file, as they only name folders in the box.
 
 Check it with `sandwright init` in a repo of that stack, then `sandwright doctor`.
