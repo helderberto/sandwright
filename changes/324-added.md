@@ -1,0 +1,1 @@
+A Projects page in the dashboard, at `/projects`: one table comparing every configured project, the ones needing you first, with its state and last poll, its last 12 runs, budget used today, open pull requests and last failure. Open it with `g` then `p`, or from the command palette.

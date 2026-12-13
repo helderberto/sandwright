@@ -13,13 +13,13 @@ interface StatusProps {
   readonly label: string;
 }
 
-const Status = ({ label }: StatusProps) => (
+export const Status = ({ label }: StatusProps) => (
   <p role="status" aria-label={label} className="sr-only">
     {label}
   </p>
 );
 
-const BackLink = () => <Skeleton data-skeleton="back" className="h-5 w-28" />;
+export const BackLink = () => <Skeleton data-skeleton="back" className="h-5 w-28" />;
 
 // The settings page before its chunk lands: same frame, then a card per group.
 export const SettingsSkeleton = () => (
