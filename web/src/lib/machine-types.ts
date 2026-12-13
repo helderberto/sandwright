@@ -6,6 +6,7 @@ import type { IssueQueue, MachineWatch, PlanUsage, RunDefaults } from './types';
 export type { AccessRefusal };
 export type { BatchQueue } from '#/batch-queue';
 export type { MachineProject } from '#/dashboard';
+export type WatchState = MachineProject['state'];
 
 // Mirrors /api/machine: the agent cap, the machine's run defaults, the live watches, plan usage and queues.
 export interface MachinePayload {
