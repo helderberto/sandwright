@@ -29,7 +29,11 @@ export interface TrackPause {
 
 export type ReadDiff = (record: RunRecord) => Promise<RunDiff | null>;
 
+export type ReadCommits = (record: RunRecord) => Promise<number | null>;
+
 const noDiff: ReadDiff = async () => null;
+
+const noCommits: ReadCommits = async () => null;
 
 export type Trackers = Omit<RunContext, 'signal'>;
 
@@ -52,6 +56,7 @@ export const trackRun = async (
     signal,
     now = isoNow,
     readDiff = noDiff,
+    readCommits = noCommits,
   }: {
     record: RunRecord;
     save: SaveRecord;
@@ -59,6 +64,8 @@ export const trackRun = async (
     now?: () => string;
     // What the branch changed against its base, read as each pass ends.
     readDiff?: ReadDiff;
+    // The commits the branch has ahead of its base, read when a run ends without an outcome.
+    readCommits?: ReadCommits;
   },
   run: (trackers: Trackers, pause: TrackPause) => Promise<Outcome>,
 ): Promise<TrackedRun> => {
@@ -159,12 +166,16 @@ export const trackRun = async (
     { trackPass, trackPassEnd, trackCheck, trackWait, trackReview, trackActivity },
     pause,
   ).catch(toError);
-  const finished = finishedRecord({
+  const ended = finishedRecord({
     record: current(),
     outcome,
     aborted: signal.aborted,
     now: now(),
   });
+  const finished =
+    outcome instanceof Error
+      ? { ...ended, commits: await readCommits(ended).catch(() => null) }
+      : ended;
   await pending.get('saved');
   await save(finished);
   return { outcome, record: finished };

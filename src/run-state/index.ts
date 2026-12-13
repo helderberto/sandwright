@@ -20,5 +20,5 @@ export { revertedRecord } from './reverted-record.ts';
 export { createSaveRecord } from './save-record.ts';
 export { batchRunIdsSync, stopRecordsSync } from './stop-records-sync.ts';
 export { trackRun } from './track-run.ts';
-export type { ReadDiff, SaveRecord, TrackedRun, TrackPause } from './track-run.ts';
+export type { ReadCommits, ReadDiff, SaveRecord, TrackedRun, TrackPause } from './track-run.ts';
 export { readDiff } from './read-diff.ts';
