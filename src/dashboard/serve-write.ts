@@ -1,8 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { ActionDeps } from '#/actions';
+import { dispatchAction, type ActionDeps } from '#/actions';
 import { WRITE_BODY_MAX_BYTES } from './constants.ts';
 import { parseWriteBody } from './parse-write-body.ts';
-import { performWrite } from './perform-write.ts';
 import { readBody } from './read-body.ts';
 import { sendJson } from './respond.ts';
 import type { WriteAction } from './route.ts';
@@ -40,7 +39,7 @@ export const serveWrite = async ({
   if (body === null) {
     return sendJson({ res, status: 400, body: { error: 'Bad request' } });
   }
-  const result = await performWrite({ action: route.action, id: route.id, body }, context.deps);
+  const result = await dispatchAction({ action: route.action, id: route.id, body }, context.deps);
   if (result.ok) {
     context.onDone?.();
   }

@@ -7,6 +7,7 @@ export { LIVE_STATUSES } from '#/shared';
 export { continueRun } from './continue-run.ts';
 export { takeStopRequests, watchControl, writeStopRequest } from './control.ts';
 export { createActionDeps } from './create-action-deps.ts';
+export { dispatchAction, type ActionBody, type DispatchRequest } from './dispatch-action.ts';
 export { discardRun } from './discard-run.ts';
 export { expandRunId } from './expand-run-id.ts';
 export { failRun } from './fail-run.ts';
