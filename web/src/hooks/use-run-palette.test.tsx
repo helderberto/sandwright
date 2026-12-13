@@ -72,18 +72,18 @@ describe('useRunPalette', () => {
     expect(controls.setTab).toHaveBeenLastCalledWith('all');
   });
 
-  it('focuses the projects rail with G P', () => {
+  it('opens the projects page with G P', () => {
     setup();
-    const rail = document.createElement('nav');
-    rail.setAttribute('aria-label', 'Projects');
-    const link = document.createElement('button');
-    rail.append(link);
-    document.body.append(rail);
-    onTestFinished(() => {
-      rail.remove();
-    });
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'g', bubbles: true }));
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', bubbles: true }));
-    expect(link).toHaveFocus();
+    expect(window.location.pathname).toBe('/projects');
+  });
+
+  it('opens the projects page from the palette', () => {
+    const { result } = setup();
+    act(() => {
+      result.current.onRun({ kind: 'projects' });
+    });
+    expect(window.location.pathname).toBe('/projects');
   });
 });
