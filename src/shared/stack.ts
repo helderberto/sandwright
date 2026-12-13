@@ -17,6 +17,13 @@ export interface Stack {
   // Programs the stack needs on the host, for doctor.
   readonly requires: readonly string[];
   readonly installHint: string;
+  // How to rerun the test files a failed check names, one at a time, as load makes them time out.
+  readonly rerun?: {
+    // A regex whose first group is a failing file, matched on each line of the check's output.
+    readonly failedFile: string;
+    // The command, with {files} for the failing files.
+    readonly command: string;
+  };
 }
 
 // What a plan and a job carry of the stacks. Absent counts as the built-in ones.
