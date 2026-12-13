@@ -1,0 +1,1 @@
+A draft pull request with every check passing and no conflicts now shows in Needs you as "Green draft: review it", even when its run ended incomplete or failed after the push. The dashboard offers Ready, which marks the pull request ready, and Close, which closes it. Red, conflicting, pending and ready pull requests don't show.
