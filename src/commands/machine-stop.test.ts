@@ -11,6 +11,27 @@ describe('machineStop', () => {
     expect(machineStop(new Error('the VM "sandwright" is not running (Stopped)'))).toBe(true);
   });
 
+  it('is false for a blocked question, a hold, a proposal or a refused host, whatever the text', () => {
+    const outcome = (extra: object) => ({
+      job,
+      outcome: { commits: 1, completed: false, ...extra },
+    });
+
+    expect(machineStop(outcome({ blocked: 'The login test timed out. Which account?' }))).toBe(
+      false,
+    );
+    expect(machineStop(outcome({ proposal: 'edit .github/ci.yml' }))).toBe(false);
+    expect(
+      machineStop({
+        job,
+        outcome: new Error('The agent exited 255: ssh: connect to host 127.0.0.1 port 60022'),
+      }),
+    ).toBe(true);
+    expect(
+      machineStop(outcome({ failedCheck: 'pnpm test: Test timed out in 5000ms, exit 137' })),
+    ).toBe(false);
+  });
+
   it('is false for a run that finished, or ended on its task', () => {
     expect(machineStop({ job, outcome: { commits: 1, completed: true } })).toBe(false);
     expect(machineStop({ job, outcome: new Error('Review not passed') })).toBe(false);

@@ -64,11 +64,11 @@ These are the runs that stop and wait. Everything else either landed or is still
 
 ## Stops the machine fixes itself
 
-Each stop has a kind. Only an agent's question or a policy stop waits for you.
+Each stop has a kind. Only an agent's question or a policy stop waits for you. The kind comes from sandwright's own error text for a failed or incomplete run. What an agent or a check printed, such as a test that "timed out", never makes a machine stop.
 
 | Kind | Examples | What happens |
 |---|---|---|
-| Machine | The VM or ssh is down (`exit 255`, "the VM is not running"), the run was killed for memory (`exit 137`), a test or the agent timed out | A watch retries it on its own. It never shows in Needs attention and never counts toward the project's health |
+| Machine | The VM or ssh is down (`exit 255`, "the VM is not running"), the run was killed for memory (`exit 137`), the agent went silent past its idle timeout | A watch retries it on its own. It never shows in Needs attention and never counts toward the project's health |
 | Agent | The agent is blocked and asks for something, or a review doesn't converge | Waits for you, as above |
 | Policy | A guarded path or a secret holds the branch, or a host the network allowlist refuses | Waits for you. A network refusal is never retried or worked around: only you change the allowlist, so the sandbox stays closed |
 
