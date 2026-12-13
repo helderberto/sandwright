@@ -1,0 +1,1 @@
+An issue run now continues the branch of an earlier run that was interrupted or stopped, even when its record never counted commits. sandwright counts the branch's commits from git. A stopped run records its commit count.

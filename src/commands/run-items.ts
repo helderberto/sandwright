@@ -13,6 +13,7 @@ import {
 import type { Job, RunRecord, Runner, Updater } from '#/shared';
 import type { Slots } from '#/slots';
 import type { RunReport } from '#/summary';
+import { commitsAhead } from './commits-ahead.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { pullHoldFor } from './pull-hold.ts';
 import { mainCheckFor, type MainGreen } from './main-check-for.ts';
@@ -115,6 +116,8 @@ export const runItems = async ({
       records: landing.tools.records ?? (async () => []),
     }),
     readDiff: (record) => readDiff({ git: createHostGit(record.repo), run: record }),
+    readCommits: (record) =>
+      commitsAhead({ git: createHostGit(record.repo), branch: record.branch }),
   });
   await recordFlakies({ items, tracked, context });
   const order = mergeOrder({
