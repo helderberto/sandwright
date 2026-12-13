@@ -4,6 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 import { assertMounts } from './assert-mounts.ts';
+import { nestedGit, type NestedGit } from './nested-git.ts';
 import { buildArgs } from './build-args.ts';
 import { openHub, type ObservedHost } from './network-hub.ts';
 import { makePrivateDirs } from './private-dirs.ts';
@@ -56,6 +57,7 @@ export const openVmBox = async ({
   const dirs = makePrivateDirs(VM_BOX_DIR);
   const hub = openHub({ dirs, onHost });
   const running = new Set<() => void>();
+  const nestedGitCache = new Map<string, readonly NestedGit[]>();
   const id = basename(dirs.root).replace('sandwright-box-', '');
   return {
     id,
@@ -85,11 +87,10 @@ export const openVmBox = async ({
       const beatFile = join(dirs.root, `beat-${runId}`);
       const heartbeat = startHeartbeat(beatFile);
       try {
+        const readOnly = splitMounted({ paths: spec.readOnly, mounts: probe.mounts }).kept;
         const args = buildArgs({
-          spec: {
-            ...spec,
-            readOnly: splitMounted({ paths: spec.readOnly, mounts: probe.mounts }).kept,
-          },
+          spec: { ...spec, readOnly },
+          masked: nestedGit({ roots: readOnly, cache: nestedGitCache }),
           layout: probe.facts.layout,
           box: dirs,
           socket: guest.proxy,
