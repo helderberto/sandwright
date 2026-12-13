@@ -6,6 +6,7 @@ const launch = {
   path: '/opt/node/bin:/usr/bin:/bin',
   logPath: '/Users/me/.local/state/sandwright/logs/service.log',
   watch: false,
+  lan: false,
 };
 
 const SANDWRIGHT = `'/opt/node/bin/node' '/Users/me/it'\\''s/sandwright/bin/sandwright.js'`;
@@ -48,6 +49,12 @@ describe('launchdPlist', () => {
     expect(plist).not.toContain(' watch');
   });
 
+  it('opens the dashboard to the LAN with --lan', () => {
+    expect(launchdPlist({ ...launch, lan: true })).toContain(
+      `exec ${SANDWRIGHT} dashboard --lan</string>`,
+    );
+  });
+
   it('escapes what XML would read as markup', () => {
     expect(launchdPlist({ ...launch, path: '/a&b' })).toContain('<string>/a&amp;b</string>');
   });
@@ -73,6 +80,15 @@ describe('systemdUnit', () => {
 
   it('starts no watch when no projects are set', () => {
     expect(unit).not.toContain(' watch');
+  });
+
+  it('opens the dashboard to the LAN with --lan, watch or not', () => {
+    expect(systemdUnit({ ...launch, lan: true })).toContain(
+      `ExecStart="/opt/node/bin/node" "/Users/me/it's/sandwright/bin/sandwright.js" dashboard --lan\n`,
+    );
+    expect(systemdUnit({ ...launch, lan: true, watch: true })).toContain(
+      `exec "/opt/node/bin/node" "/Users/me/it'\\''s/sandwright/bin/sandwright.js" dashboard --lan'`,
+    );
   });
 
   it('starts at login with the PATH sandwright had', () => {
