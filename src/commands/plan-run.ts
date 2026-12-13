@@ -16,7 +16,7 @@ export const planRun = async ({
   capLimits({ machine: config.machine.defaults, project: config.project.defaults }).notes.forEach(
     (note) => log(note),
   );
-  const size = await machineSize({ vm: config.machine.vm, host: hostSize() });
+  const size = await machineSize({ vm: config.machine.vm, host: hostSize(), log });
   return {
     plan: resolvePlan({ cli, ...config, size }),
     budget: resolveBudget({ cli, ...config }),

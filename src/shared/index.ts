@@ -69,7 +69,7 @@ export {
 export { isHeld } from './held-run.ts';
 export {
   MACHINE_EXHAUSTED,
-  isMachineError,
+  MACHINE_PAUSED,
   stopKind,
   type StopFacts,
   type StopKind,

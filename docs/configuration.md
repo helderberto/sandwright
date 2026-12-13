@@ -40,7 +40,7 @@ macOS has no cgroups: `cpuQuota` only lowers the run's priority, and `memoryMax`
 | `maxLoad` | the host's CPUs | A run holds its agent and its checks while the 1-minute load average is above this. A number above 0. |
 | `checkWorkers` | the sandbox's CPUs ÷ `maxChecks` | The workers each check may start. A whole number of 1 or more. |
 
-**Sizing.** `maxAgents` and `checkWorkers` left out come from the size of the sandbox that runs share: the Lima VM's CPUs and memory when [`sandbox.vm`](./sandbox-vm.md) is on, the host's otherwise. Each run budgets 3 GiB of memory, so `maxAgents` is the lesser of the CPUs and the memory ÷ 3 GiB, and at least 1. A VM with 4 CPUs and 6 GiB gets 2 agents. `maxLoad` left out is the host's CPUs even in the VM, because it is compared with the host's load average. A value in the machine file wins over what the size gives, so set it only to override.
+**Sizing.** `maxAgents` and `checkWorkers` left out come from the size of the sandbox that runs share: the Lima VM's CPUs and memory when [`sandbox.vm`](./sandbox-vm.md) is on, the host's otherwise. Each run budgets 3 GiB of memory, so `maxAgents` is the lesser of the CPUs and the memory ÷ 3 GiB, and at least 1. A VM with 4 CPUs and 6 GiB gets 2 agents. A stopped VM starts first. If it won't start, the run is sized for 1 agent and logs why, never from the host's larger size. `maxLoad` left out is the host's CPUs even in the VM, because it is compared with the host's load average. A value in the machine file wins over what the size gives, so set it only to override.
 
 `memoryMax` isn't enforced on macOS, so a VM that is too small for its agents kills lint and tests for memory. `sandwright doctor` warns when `maxAgents` times 3 GiB is above the sandbox's memory.
 

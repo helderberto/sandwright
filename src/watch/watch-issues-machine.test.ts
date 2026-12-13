@@ -24,7 +24,11 @@ const watch = ({
   machineReady,
   onMachineStall,
   checks,
+  paused,
+  onCheck,
 }: {
+  paused?: () => Promise<boolean>;
+  onCheck?: (check: number) => void;
   results: readonly string[];
   machineReady: () => Promise<boolean>;
   onMachineStall?: (stall: { issue: number | null }) => Promise<void>;
@@ -37,6 +41,7 @@ const watch = ({
   );
   const sleep = vi.fn<Sleep>(async () => {
     vi.setSystemTime(Date.now() + POLL_MS);
+    onCheck?.(sleep.mock.calls.length);
     if (sleep.mock.calls.length >= checks) {
       controller.abort();
     }
@@ -49,6 +54,7 @@ const watch = ({
     machineStop: (result) => result === 'vm down',
     machineReady,
     ...(onMachineStall === undefined ? {} : { onMachineStall }),
+    ...(paused === undefined ? {} : { paused }),
     limit: 1,
     pollMs: POLL_MS,
     dailyBudgetMs: null,
@@ -107,6 +113,26 @@ describe('watchIssues, machine stops', () => {
     expect(start).toHaveBeenCalledTimes(MACHINE_RETRIES);
     expect(onMachineStall).toHaveBeenCalledTimes(1);
     expect(onMachineStall).toHaveBeenCalledWith({ issue: 7 });
+  });
+
+  it('retries again once the pause a stalled machine raised lifts', async () => {
+    const state = { paused: false };
+    const { start, done } = watch({
+      results: Array.from({ length: 20 }, () => 'vm down'),
+      machineReady: async () => true,
+      onMachineStall: async () => {
+        state.paused = true;
+      },
+      paused: async () => state.paused,
+      onCheck: (check) => {
+        state.paused = check > 20 ? false : state.paused;
+      },
+      checks: 40,
+    });
+
+    await done;
+
+    expect(start.mock.calls.length).toBeGreaterThan(MACHINE_RETRIES);
   });
 
   it('says the machine stalled once it has failed its checks for a sustained period', async () => {

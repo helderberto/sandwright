@@ -61,7 +61,7 @@ describe('needsYou, one reason and one action a state', () => {
   });
 
   it('is null for a stop the machine retries itself', () => {
-    expect(needsYou({ run: stopped({ error: 'ssh exited 255' }) })).toBeNull();
+    expect(needsYou({ run: stopped({ error: 'The agent exited 255: ssh failed' }) })).toBeNull();
   });
 });
 
@@ -110,7 +110,9 @@ describe('needsYou, for a green draft', () => {
     expect(
       needsYou({ run: stopped({ prUrl, resolvedAt: '2026-12-08T10:00:00.000Z' }), links }),
     ).toBeNull();
-    expect(needsYou({ run: stopped({ prUrl, error: 'ssh exited 255' }), links })).toBeNull();
+    expect(
+      needsYou({ run: stopped({ prUrl, error: 'The agent exited 255: ssh failed' }), links }),
+    ).toBeNull();
     expect(needsYou({ run: runRecord({ status: 'done', prUrl }), links })).toBeNull();
   });
 
