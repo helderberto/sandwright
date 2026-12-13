@@ -101,6 +101,7 @@ flowchart LR
 - **What passes.** An exact host or a `*.domain` pattern from the agent's own API hosts and [`network.allow`](./configuration.md#network). Both HTTPS (`CONNECT`) and plain HTTP go through.
 - **A refused host never stalls the queue.** The proxy answers `403` at once, naming the host and the line to add. A client that skips the proxy finds no route and fails at once too. The host goes into the run's log, and into the run record as a suggestion: `sandwright runs <id>` lists each one as "Allow `<host>`? Add `<host>` to `network.allow`".
 - **Observe first.** `network.mode: "observe"` allows every host and logs each one the run reached, so you can build the list from real nights.
+- **A refusal is a policy stop.** A run that ends on a refused host waits for you, never retries on its own and never counts as a [machine stop](./human-in-the-loop.md#stops-the-machine-fixes-itself). Only you change `network.allow`.
 - **The proxy guards the host too.** It dials the address a name resolved to, never the name twice, and refuses any name that resolves to loopback, a private, link-local, multicast or other special range. That holds in observe mode and for an IP literal, even one on the allowlist, so DNS rebinding can't reach the dashboard or a service on your LAN. A name on a private network, such as an internal registry, therefore can't be allowed.
 - **Hardening.** The proxy refuses a request whose `Host` header differs from its URL, userinfo, an origin-form request, a request with both `Content-Length` and `Transfer-Encoding`, and a header section over 16 KiB. Any of them, and a `CONNECT` that isn't `host:port`, fails before a connection opens.
 
@@ -115,7 +116,7 @@ Before Claude Code runs a tool, a `PreToolUse` hook checks it. sandwright passes
 | Tool | Refused |
 |---|---|
 | `Bash` | `--no-verify`, `git push`, `gh`, `rm -rf` on a path outside the worktree, and writes to `CHANGELOG.md`, `.github/` or `eslint-suppressions.json`: redirection, `tee`, `sed -i`, `perl -i`, `cp`, `mv`, `rm`, `install`, `ln`, `git checkout` or `git restore`, and an inline `python -c` or `node -e` script that names one |
-| `Edit`, `Write`, `MultiEdit` | writes to `CHANGELOG.md`, `.github/` or `eslint-suppressions.json`, an added `eslint-disable`, and a token-shaped string |
+| `Edit`, `Write`, `MultiEdit` | writes to `CHANGELOG.md`, `.github/` or `eslint-suppressions.json` (unless it [only tightens](./check-and-merge.md#guarded-checks) it), an added `eslint-disable`, and a token-shaped string |
 
 Both also refuse writes to the files that define the checks: `.sandwright/config.json`, the configs of the tools the checks run, such as `vitest.config.*` or `tsconfig*.json`, and the `checkGuard` entries. The reason tells the agent to propose the change in a `<proposal>` block instead. The hook works out that set from the worktree's `.sandwright/config.json` and `package.json`. Tests stay editable. See [Guarded checks](./check-and-merge.md#guarded-checks).
 

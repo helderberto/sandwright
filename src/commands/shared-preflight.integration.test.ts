@@ -1,3 +1,4 @@
+import { readdir } from 'node:fs/promises';
 import { it } from '#/test-support';
 import type { PreflightResult } from './preflight.ts';
 import { FAILURE_TTL_MS, sharedPreflight, type PreflightKey } from './shared-preflight.ts';
@@ -106,5 +107,58 @@ describe('sharedPreflight', () => {
     await sharedPreflight({ shared: shared(tempDir), key, run: again });
 
     expect(again).toHaveBeenCalledOnce();
+  });
+
+  it('ends a wait on the lock at once when stopped, without running the checks', async ({
+    tempDir,
+  }) => {
+    const stuck = vi.fn(() => new Promise<PreflightResult>(() => {}));
+    void sharedPreflight({ shared: shared(tempDir), key, run: stuck });
+    await vi.waitFor(() => expect(stuck).toHaveBeenCalled());
+    const controller = new AbortController();
+    const run = vi.fn(async () => passed);
+    const waiting = sharedPreflight({
+      shared: shared(tempDir, { signal: controller.signal, pollMs: 60_000 }),
+      key,
+      run,
+    });
+
+    controller.abort(new Error('Stopped with Ctrl-C'));
+
+    await expect(waiting).resolves.toEqual({ passed: false, aborted: true });
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('ends at once when already stopped, without running the checks', async ({ tempDir }) => {
+    const controller = new AbortController();
+    controller.abort(new Error('Stopped'));
+    const run = vi.fn(async () => passed);
+
+    const result = await sharedPreflight({
+      shared: shared(tempDir, { signal: controller.signal }),
+      key,
+      run,
+    });
+
+    expect(result).toEqual({ passed: false, aborted: true });
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('frees the lock of a preflight stopped while it runs, and stores no result', async ({
+    tempDir,
+  }) => {
+    const controller = new AbortController();
+    const run = vi.fn(async () => {
+      controller.abort(new Error('Stopped'));
+      return failed;
+    });
+    const next = vi.fn(async () => passed);
+
+    await sharedPreflight({ shared: shared(tempDir, { signal: controller.signal }), key, run });
+    const result = await sharedPreflight({ shared: shared(tempDir), key, run: next });
+
+    expect(result).toEqual(passed);
+    expect(next).toHaveBeenCalledOnce();
+    expect(await readdir(tempDir)).toEqual([expect.stringMatching(/\.json$/)]);
   });
 });

@@ -7,11 +7,17 @@ export interface PickedIssue {
   readonly issue: Issue;
   // Its run failed earlier in this watch.
   readonly retry: boolean;
+  // Its last run stopped on the machine, so it waits for the machine to pass its checks.
+  readonly afterMachineStop?: boolean;
 }
 
 export interface Attempt {
   readonly issue: number;
   readonly ok: boolean;
+  // The run stopped on the machine, not on the task. It retries without using up the issue's attempts.
+  readonly machine?: boolean;
+  // When the attempt ended, in ms since the epoch.
+  readonly at?: number;
 }
 
 export interface PickedPull {
@@ -48,6 +54,11 @@ export interface WatchOptions<R> {
   readonly labels: LabelNames;
   readonly start: (pick: PickedIssue) => Promise<R>;
   readonly succeeded: (result: R) => boolean;
+  // Whether a run ended on the machine, such as a stopped VM, not on its task. It retries on its own.
+  readonly machineStop?: (result: R | Error) => boolean;
+  // Asked before a retry after a machine stop: true once the machine passes its doctor checks.
+  // Never rejects.
+  readonly machineReady?: () => Promise<boolean>;
   readonly limit: number;
   readonly pollMs: number;
   readonly dailyBudgetMs: number | null;

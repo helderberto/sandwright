@@ -69,7 +69,7 @@ const dropDeadLock = async ({ path, alive }: { path: string; alive: (pid: number
 
 // One preflight per repo, base sha and checks at a time, across every sandwright process.
 // A later one reuses a pass, or waits for the one in flight and reuses its result.
-// A stopped one runs at once, unshared, so it ends fast.
+// A stopped one ends at once without running the checks.
 export const sharedPreflight = async ({
   shared,
   key,
@@ -97,7 +97,7 @@ export const sharedPreflight = async ({
   };
   const attempt = async (): Promise<PreflightResult> => {
     if (signal.aborted) {
-      return run();
+      return { passed: false, aborted: true };
     }
     const reused = usable({ stored: await readStored(resultPath), now: now() });
     if (reused !== null) {

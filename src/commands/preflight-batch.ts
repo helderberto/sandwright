@@ -39,8 +39,8 @@ export const budgetClock = ({
   return { signal: AbortSignal.any([signal, budget]), runs: { signal, budget } };
 };
 
-// Green or red CI settles the preflight without running the checks. No CI, or none readable,
-// leaves it to the local checks.
+// Green or red CI settles the preflight without running the checks, and a stop ends it.
+// No CI, or none readable, leaves it to the local checks.
 const fromCi = async ({
   run,
   sha,
@@ -49,6 +49,9 @@ const fromCi = async ({
   sha: string;
 }): Promise<PreflightResult | null> => {
   const result = await baseCiResult({ ci: run.ci, sha, signal: run.signal, pollMs: run.pollMs });
+  if (result.state === 'aborted') {
+    return { passed: false, aborted: true };
+  }
   if (result.state === 'green') {
     console.log(`preflight  CI is green on ${sha.slice(0, 8)}, so the checks are not run`);
     return { passed: true };

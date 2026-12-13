@@ -97,6 +97,9 @@ export const reviewerPrompt = ({
     'When the task needs a change there, the agent proposes it in its final message, with the exact content, and a person applies it.',
     'If the proposal makes that change correctly, accept the proposal instead of asking for the edit.',
     '',
+    'A change to `eslint-suppressions.json` that only tightens it is allowed, not a finding: it removes entries or lowers counts, and adds nothing. A lint run fails while an unused suppression is left in it.',
+    'Adding an entry, raising a count or renaming a rule stays guarded.',
+    '',
     "## The agent's proposal",
     '',
     ...(proposal === null
