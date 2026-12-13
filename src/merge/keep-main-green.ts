@@ -1,4 +1,4 @@
-import type { MainCheck } from '#/shared';
+import { type MainCheck, toError } from '#/shared';
 
 interface Failure {
   readonly command: string;
@@ -13,11 +13,7 @@ interface Tools {
   readonly reopen: (input: { failure: Failure; revert: string }) => Promise<void>;
 }
 
-const settle = <T>(work: Promise<T>) =>
-  work.then(
-    (value) => value,
-    (error: unknown) => (error instanceof Error ? error : new Error(String(error))),
-  );
+const settle = <T>(work: Promise<T>) => work.then((value) => value, toError);
 
 // Checks main after a merge. A merge of ours that turned a green main red is reverted and its
 // issue reopened. A person's merge, or a main that was red already, is only reported.

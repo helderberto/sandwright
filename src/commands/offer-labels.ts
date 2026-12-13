@@ -1,3 +1,5 @@
+import { errorMessage } from '#/shared';
+
 // The labels step of init and watch add: asked on a terminal, otherwise only named.
 export const offerLabels = async ({
   confirm,
@@ -19,8 +21,6 @@ export const offerLabels = async ({
   try {
     (await sync()).forEach((line) => log(line));
   } catch (error) {
-    log(
-      `Couldn't create the labels: ${error instanceof Error ? error.message : String(error)}. Run sandwright labels to retry.`,
-    );
+    log(`Couldn't create the labels: ${errorMessage(error)}. Run sandwright labels to retry.`);
   }
 };

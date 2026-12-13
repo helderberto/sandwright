@@ -54,6 +54,7 @@ export { legacyWorktreeOf, worktreeOf } from './worktree-of.ts';
 export { agentModel, runAgent } from './run-agent.ts';
 export { COST_LABEL, formatCost, runCost, totalCost } from './run-cost.ts';
 export { redactHandoff, redactRecord } from './redact-record.ts';
+export { errorMessage, toError } from './error-message.ts';
 export { shortRunId } from './short-run-id.ts';
 export { statusLabel } from './status-label.ts';
 export {

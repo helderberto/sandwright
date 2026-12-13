@@ -1,7 +1,7 @@
 import { catchingUp, findStalePulls } from '#/catch-up';
 import { readDefaultHead } from '#/merge';
 import type { Issue } from '#/issues';
-import type { Earlier } from '#/shared';
+import { type Earlier, errorMessage } from '#/shared';
 import type { RunReport } from '#/summary';
 import { watchIssues, type PickedPull } from '#/watch';
 import { runOne } from './run-one.ts';
@@ -13,8 +13,6 @@ import { succeeded } from './report-reason.ts';
 import { restartAfterCatchUp } from './restart-after-catch-up.ts';
 import type { RunContext } from './run-items.ts';
 import type { WatchInput } from './types.ts';
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const planFor = ({ watch, context }: { watch: WatchInput; context: RunContext }) => ({
   plan: watch.plan,
@@ -88,7 +86,7 @@ export const watchRuns = async ({
     labels: watch.plan.labels,
     start: (pick) =>
       runIssue({ pick, watch, context }).catch((error: unknown) => {
-        watch.warn(`Couldn't run #${pick.issue.number}: ${message(error)}`);
+        watch.warn(`Couldn't run #${pick.issue.number}: ${errorMessage(error)}`);
         throw error;
       }),
     succeeded,
@@ -116,7 +114,7 @@ export const watchRuns = async ({
               }),
           });
         const report = await runPull({ pick, watch, context }).catch(async (error: unknown) => {
-          watch.warn(`Couldn't catch up PR #${pick.stale.pull}: ${message(error)}`);
+          watch.warn(`Couldn't catch up PR #${pick.stale.pull}: ${errorMessage(error)}`);
           await restart();
           throw error;
         });

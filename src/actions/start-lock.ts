@@ -1,6 +1,7 @@
 import { mkdir, open, readFile, rm, stat } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { isProcessAlive, RUN_ID_PATTERN } from '#/run-state';
+import { errorMessage } from '#/shared';
 import { START_LOCK_ENV, START_LOCK_EXTENSION, START_LOCK_MAX_AGE_MS } from './constants.ts';
 
 export const startLockPath = ({ dir, runId }: { dir: string; runId: string }) => {
@@ -162,7 +163,7 @@ export const holdStartLock = async <T>(
     await markStartFailed({ path: lock, reason });
   };
   const result = await work(release).catch(async (error: unknown) => {
-    await fail(error instanceof Error ? error.message : String(error));
+    await fail(errorMessage(error));
     throw error;
   });
   await fail(null);

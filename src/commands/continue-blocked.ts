@@ -2,6 +2,7 @@ import { NOTE_CAP, type ActionResult, type StartedRun } from '#/actions';
 import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
 import { findBlockedReply } from '#/notes';
+import { errorMessage } from '#/shared';
 
 export interface ReplyNote {
   readonly runId: string;
@@ -20,8 +21,6 @@ const TRIMMED = '… (trimmed)';
 
 const capped = (text: string) =>
   text.length <= NOTE_CAP ? text : `${text.slice(0, NOTE_CAP - TRIMMED.length)}${TRIMMED}`;
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 // Each issue labelled blocked whose question a writer answered: its run continues with the reply.
 // The label goes first, so a later check can't continue the same run twice.
@@ -79,14 +78,14 @@ export const continueBlocked = async ({
     const continued = await Promise.all(
       issues.map((issue) =>
         continueIssue(issue).catch((error: unknown) => {
-          warn(`Couldn't check #${issue} for a reply: ${message(error)}`);
+          warn(`Couldn't check #${issue} for a reply: ${errorMessage(error)}`);
           return [];
         }),
       ),
     );
     return continued.flat();
   } catch (error) {
-    warn(`Couldn't check blocked issues for replies: ${message(error)}`);
+    warn(`Couldn't check blocked issues for replies: ${errorMessage(error)}`);
     return [];
   }
 };

@@ -6,6 +6,7 @@ import {
   type MachineConfig,
   type ProjectConfig,
 } from '#/config';
+import { errorMessage } from '#/shared';
 import { checkProjectVm } from './check-vm.ts';
 import { displayPath } from './display-path.ts';
 import { fail, ok, warn } from './result.ts';
@@ -24,8 +25,6 @@ interface ProjectInput extends ProjectDeps {
   readonly platform?: NodeJS.Platform;
   readonly home: string;
 }
-
-const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const loadProject = async ({
   repo,
@@ -56,7 +55,7 @@ const loadProject = async ({
       result: fail({
         id: 'project-config',
         label,
-        detail: messageOf(error),
+        detail: errorMessage(error),
         fix: `fix ${PROJECT_FILE}: see docs/project-setup.md`,
       }),
     };
@@ -76,7 +75,7 @@ const checkCopies = async ({
     return fail({
       id: 'copy-paths',
       label,
-      detail: messageOf(error),
+      detail: errorMessage(error),
       fix: `fix copyToWorktree in ${PROJECT_FILE}`,
     });
   }

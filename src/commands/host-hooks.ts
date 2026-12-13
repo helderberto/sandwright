@@ -1,3 +1,5 @@
+import { errorMessage } from '#/shared';
+
 export interface HostHooks {
   readonly beforeRun: readonly string[];
   readonly afterRun: readonly string[];
@@ -21,7 +23,7 @@ export const withHostHooks = async <T>(
     return await work();
   } finally {
     await inOrder(hooks.afterRun, run).catch((error: unknown) => {
-      warn(`afterRun failed: ${error instanceof Error ? error.message : String(error)}`);
+      warn(`afterRun failed: ${errorMessage(error)}`);
     });
   }
 };

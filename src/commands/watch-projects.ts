@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
 import type { WatchedProject } from '#/config';
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+import { errorMessage } from '#/shared';
 
 // Watches each project at once. One that can't start or fails is reported and skipped.
 export const watchProjects = async ({
@@ -20,7 +19,7 @@ export const watchProjects = async ({
         return;
       }
       await start(project).catch((error: unknown) => {
-        warn(`${project.repo}: ${message(error)}. Skipping it.`);
+        warn(`${project.repo}: ${errorMessage(error)}. Skipping it.`);
       });
     }),
   );

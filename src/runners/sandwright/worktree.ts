@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { appendFile, cp, mkdir, realpath } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHostGit } from '#/exec';
-import { legacyWorktreeOf, worktreeOf, type Job } from '#/shared';
+import { errorMessage, type Job, legacyWorktreeOf, worktreeOf } from '#/shared';
 import { branchFolders, gitMounts, type GitMounts } from './git-mounts.ts';
 
 export interface Worktree {
@@ -103,7 +103,7 @@ export const closeWorktree = async ({ job, path }: { job: Job; path: string }) =
       await createHostGit(job.repo)(['worktree', 'remove', '--force', path]);
     }
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
+    const reason = errorMessage(error);
     await appendFile(job.logPath, `\nsandwright: kept the worktree ${path}: ${reason}\n`).catch(
       () => {},
     );
