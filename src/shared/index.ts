@@ -172,5 +172,5 @@ export type {
   RunTriage,
   Supersession,
 } from './task-types.ts';
-export { hostSize, type MachineSize } from './machine-size.ts';
+export { type MachineSize } from './machine-size.ts';
 export { repoGitEnvKeys, withoutRepoGitEnv } from './repo-git-env.ts';

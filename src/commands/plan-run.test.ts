@@ -1,5 +1,5 @@
 import { parseRunArgs } from '#/plan';
-import { hostSize } from '#/shared';
+import { hostSize } from '#/sandbox';
 import { planRun } from './plan-run.ts';
 
 const config = (machine: object, project: object) =>
