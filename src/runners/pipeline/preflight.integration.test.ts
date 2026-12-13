@@ -44,6 +44,27 @@ describe('createPreflight', () => {
     expect(await readFile(join(tempDir, 'p.log'), 'utf8')).toContain('sandwright: preflight');
   });
 
+  it('passes a failing test file that passes when it reruns serially', async ({ tempDir }) => {
+    const rerun = 'npm exec -- vitest run --no-file-parallelism src/cli.integration.test.ts';
+    const { sandbox, session } = fakeSandbox({
+      commands: {
+        'npm test': {
+          exitCode: 1,
+          stdout: ' FAIL  |integration| src/cli.integration.test.ts > cli\n',
+        },
+        [rerun]: { exitCode: 0, stdout: 'ok' },
+      },
+    });
+
+    const failure = await createPreflight({ sandbox, secrets: {} })(
+      jobWith({ checks: ['npm test'], dir: tempDir }),
+      new AbortController().signal,
+    );
+
+    expect(failure).toBeNull();
+    expect(session.exec.mock.calls.map(([command]) => command)).toEqual(['npm test', rerun]);
+  });
+
   it("writes a check's output to the log while it runs", async ({ tempDir }) => {
     const { sandbox, session } = fakeSandbox();
     session.exec.mockImplementation(async (_command, options) => {

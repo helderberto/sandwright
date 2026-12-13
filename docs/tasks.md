@@ -55,7 +55,7 @@ An unfinished run keeps its branch local, and the issue keeps its label. So does
 
 Agents can't reach GitHub from the sandbox, so sandwright posts what they learn from your machine, from the run's [handoff note](./concepts.md#handoff-note):
 
-- **One running comment per run.** It appears when the run starts, `Working on this: run <short id>, branch …`, and is edited in place as passes and phases move. It links the pull request once one opens, and ends with a one-line summary when the run merges.
+- **One running comment per run.** It appears when the run starts, `Working on this: run <short id>, branch …`, and is edited in place as passes and phases move. It links the pull request once one opens, and ends with a one-line summary when the run merges. A run that dies leaves it stale, so the next run of the issue edits it to say how it ended, such as `Ended: interrupted.`; `sandwright resolve` and `sandwright discard` edit it to say so too. Only a comment that starts with the run's marker is edited.
 - **An evidence comment when a run can't go on.** A run that failed, ran out of passes, didn't pass review, or was held back gets a new comment, so the issue notifies you. Its sections: why it stopped and the next step, the evidence (the failing check's last lines, the error, the reviewer's findings), what each pass tried, where the work is (the branch, a compare link and its commits), what's needed (the agent's open questions), and how to continue with `sandwright continue <short id> --note "…"`.
 
 A run posts at most one running comment and one evidence comment per issue. A restart finds its comment again and edits it. Agent text is scanned like a branch before publishing: a line that looks like a secret is replaced with "(withheld: looked like a secret)". Each section is trimmed to a fixed length. If GitHub fails, the run goes on and sandwright warns.
@@ -296,9 +296,9 @@ The agent works from a built-in prompt. To write your own, add `.sandwright/issu
 
 ### Continue a kept branch
 
-A run stopped by the budget, by going idle, or by running out of passes keeps its branch and commits. The next `sandwright run --issues` that picks the issue, with no open pull request, continues that branch instead of starting over: it works on the earlier commits, and its prompt says how the earlier run ended.
+A run stopped by the budget, by going idle, by running out of passes, or interrupted because its process died keeps its branch and commits. The next `sandwright run --issues` that picks the issue, with no open pull request, continues that branch instead of starting over: it works on the earlier commits, and its prompt says how the earlier run ended.
 
-- The most recent run of the issue in this repo that kept a branch with commits wins.
+- The most recent run of the issue in this repo that kept a branch with commits wins. sandwright counts the commits from git, the ones the branch has beyond the default branch, so a run that never recorded its count still counts.
 - A run doesn't count when it is done, resolved, still running, or discarded, or when its branch is gone or checked out in a folder of yours.
 - `--fresh` starts each issue on a new branch instead.
 

@@ -195,7 +195,9 @@ describe('watchRuns', () => {
     });
     const git = fakeExec({
       'worktree list --porcelain': '',
+      'symbolic-ref -q refs/remotes/origin/HEAD': 'refs/remotes/origin/main',
       [`rev-parse --verify -q refs/heads/${kept.branch}`]: 'abc',
+      [`rev-list --count refs/remotes/origin/main..refs/heads/${kept.branch}`]: '3',
     });
 
     const { done } = watchIn({ tempDir, gh, git, records: async () => [kept] });

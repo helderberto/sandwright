@@ -1,4 +1,5 @@
 export { PRIORITY, PULL_PROMPT } from './constants.ts';
+export { fetchBaseChecks, type BaseChecks } from './base-checks.ts';
 export { fetchFailedCheckNames } from './failed-check-names.ts';
 export { fetchOpenPulls, fetchPull } from './open-pulls.ts';
 export { fetchPullContext } from './pull-context.ts';

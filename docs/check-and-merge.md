@@ -282,7 +282,7 @@ With `--no-merge`, nothing changes: no update, no merge.
 
 Each branch passed its checks against the `main` it saw. Two merges can still interact in a way neither covers, and every run after them inherits the failure.
 
-Before a batch's first merge, sandwright runs the same checks on `main` to learn whether it is green. After each pull request merges, it fetches `main` and runs the project's checks on it, in a check slot like any other run's checks.
+Before a batch's first merge, sandwright learns whether `main` is green. The batch's [preflight](./commands-and-runs.md#preflight) reads the CI result of the base commit with `gh` on the host, and runs the checks locally only when the repo has no CI. A failing test file is rerun serially once before it counts. After each pull request merges, it fetches `main` and runs the project's checks on it, in a check slot like any other run's checks. The same serial rerun applies: a failure that passes alone doesn't trigger a revert.
 
 - **Passed:** the next merge goes ahead.
 - **Failed, and `main` was green before the merge:** sandwright opens a pull request that reverts the merge's commit (a merge commit against its first parent), with the same code as `sandwright revert <run-id>`, and merges it with the project's `merge.method` and `merge.deleteBranch`. It reopens the run's issue with the failing command, the end of its output and the revert's link, as the note for the next run.

@@ -9,6 +9,7 @@ import {
 } from '#/run-state';
 import { awaitStart } from './await-start.ts';
 import { writeStopRequest } from './control.ts';
+import { createEndComment } from './end-comment.ts';
 import { parseProcessStart } from './process-start.ts';
 import { spawnRun } from './spawn-run.ts';
 import { recordStartPid, releaseStartLock, startLockPath, takeStartLock } from './start-lock.ts';
@@ -52,6 +53,10 @@ export const createActionDeps = ({
   readRecords: () => readRunRecords({ dir: runsDir }),
   removeRecord: (id) => removeRunRecord({ dir: runsDir, id }),
   writeRecord: (record) => writeRunRecord({ dir: runsDir, record }),
+  endComment: createEndComment({
+    gh: (repo) => createExec({ bin: 'gh', cwd: repo }),
+    warn: console.warn,
+  }),
   requestStop: (id) => writeStopRequest({ dir: controlDir, runId: id, now: new Date() }),
   inspectProcess,
   git: createHostGit,

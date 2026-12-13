@@ -24,6 +24,11 @@ const stack: Stack = {
 const plant = async (home: string) => {
   await mkdir(join(home, MANAGER, 'versions'), { recursive: true });
   await writeFile(join(home, MANAGER, 'versions', 'tool'), 'installed\n');
+  await mkdir(join(home, MANAGER, 'plugins', 'clone', '.git'), { recursive: true });
+  await writeFile(join(home, MANAGER, 'plugins', 'clone', '.git', 'config'), 'planted-remote\n');
+  await writeFile(join(home, MANAGER, 'plugins', 'clone', 'plugin'), 'plugin code\n');
+  await mkdir(join(home, MANAGER, 'plugins', 'linked'), { recursive: true });
+  await writeFile(join(home, MANAGER, 'plugins', 'linked', '.git'), 'gitdir: /planted-gitdir\n');
 };
 
 describe.runIf(process.platform === 'linux' || process.platform === 'darwin')(
@@ -36,6 +41,30 @@ describe.runIf(process.platform === 'linux' || process.platform === 'darwin')(
         const result = await tryExec(bed, 'cat "$FAKE_MANAGER_ROOT/versions/tool"');
 
         expect(result.stdout).toBe('installed\n');
+      });
+    });
+
+    it('control: reads a plugin file beside a nested .git', async ({ tempDir }) => {
+      await openBed({ tempDir, stacks: [stack], plant }, async (bed) => {
+        const result = await tryExec(bed, 'cat "$FAKE_MANAGER_ROOT/plugins/clone/plugin"');
+
+        expect(result.stdout).toBe('plugin code\n');
+      });
+    });
+
+    it('hides the control files of a nested .git folder', async ({ tempDir }) => {
+      await openBed({ tempDir, stacks: [stack], plant }, async (bed) => {
+        const result = await tryExec(bed, 'cat "$FAKE_MANAGER_ROOT/plugins/clone/.git/config"');
+
+        expect(result.stdout).not.toContain('planted-remote');
+      });
+    });
+
+    it('hides a nested .git file', async ({ tempDir }) => {
+      await openBed({ tempDir, stacks: [stack], plant }, async (bed) => {
+        const result = await tryExec(bed, 'cat "$FAKE_MANAGER_ROOT/plugins/linked/.git"');
+
+        expect(result.stdout).not.toContain('planted-gitdir');
       });
     });
 

@@ -1,0 +1,1 @@
+A batch's preflight reads the base branch's CI result with `gh` on the host: green starts the runs, red refuses and names the failing check, pending waits. With no CI it runs the checks locally, and reruns failing test files one at a time before calling the base branch broken, so a load-induced timeout no longer blocks a run.

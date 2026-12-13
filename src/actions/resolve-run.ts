@@ -27,7 +27,7 @@ export const resolvedRecord = ({
 // Marks a run handled: it leaves Needs attention, and keeps its branch, log and record.
 export const resolveRun = async (
   { runId, reason }: { runId: string; reason: string | null },
-  deps: Pick<ActionDeps, 'readRecord' | 'writeRecord' | 'now'>,
+  deps: Pick<ActionDeps, 'readRecord' | 'writeRecord' | 'endComment' | 'now'>,
 ): Promise<ActionResult> => {
   const loaded = await loadRun({ runId, readRecord: deps.readRecord });
   if (!loaded.ok) {
@@ -38,7 +38,9 @@ export const resolveRun = async (
   if (refusal !== null) {
     return { ok: false, reason: refusal };
   }
-  await deps.writeRecord(resolvedRecord({ record, reason, now: deps.now() }));
+  const resolved = resolvedRecord({ record, reason, now: deps.now() });
+  await deps.writeRecord(resolved);
+  await deps.endComment({ record: resolved });
   return {
     ok: true,
     message: `Resolved ${runId}: it no longer needs attention, and keeps its branch ${record.branch}.`,

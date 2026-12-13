@@ -2,6 +2,7 @@ import { appendFileSync } from 'node:fs';
 import { appendFile } from 'node:fs/promises';
 import type { Preflight } from '#/shared';
 import type { Sandbox } from '#/runners';
+import { BUILT_IN_STACKS, serialRerun } from '#/stacks';
 import { abortable } from './abortable.ts';
 import { firstFailure } from './first-failure.ts';
 
@@ -19,6 +20,7 @@ export const createPreflight =
     try {
       return await firstFailure({
         checks: job.checks,
+        rerun: (output) => serialRerun({ stacks: job.stacks ?? BUILT_IN_STACKS, output }),
         shell: {
           exec: (command, options) => abortable({ signal, work: session.exec(command, options) }),
           log: (text) => appendFile(job.logPath, text),

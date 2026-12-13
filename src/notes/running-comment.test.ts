@@ -83,4 +83,29 @@ describe('runningComment', () => {
 
     expect(body).toContain('Finished: its pull request waits for review.');
   });
+
+  it('says an interrupted run ended', () => {
+    const body = runningComment({ record: { ...running, status: 'interrupted' }, merged: false });
+
+    expect(body.trimEnd().split('\n').at(-1)).toBe('Ended: interrupted.');
+  });
+
+  it('says a resolved run was resolved', () => {
+    const body = runningComment({
+      record: { ...running, status: 'interrupted', resolvedAt: '2026-12-06T12:00:00.000Z' },
+      merged: false,
+    });
+
+    expect(body.trimEnd().split('\n').at(-1)).toBe('Ended: interrupted. Resolved.');
+  });
+
+  it('says a discarded run is gone', () => {
+    const body = runningComment({
+      record: { ...running, status: 'failed', error: 'boom' },
+      merged: false,
+      discarded: true,
+    });
+
+    expect(body.trimEnd().split('\n').at(-1)).toBe('Discarded: its branch and record are deleted.');
+  });
 });
