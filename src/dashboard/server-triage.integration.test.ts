@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { writeRunRecord } from '#/run-state';
 import { it, runRecord } from '#/test-support';
 import { startDashboard } from './server.ts';
+import type { DashboardOptions } from './types.ts';
 
 const getJson = ({ port, path }: { port: number; path: string }) =>
   new Promise<unknown>((resolve, reject) => {
@@ -14,7 +15,7 @@ const getJson = ({ port, path }: { port: number; path: string }) =>
     }).on('error', reject);
   });
 
-const setup = async (tempDir: string) => {
+const setup = async (tempDir: string, extra: Partial<DashboardOptions> = {}) => {
   const dirs = {
     runsDir: join(tempDir, 'runs'),
     logsDir: join(tempDir, 'logs'),
@@ -22,7 +23,7 @@ const setup = async (tempDir: string) => {
     distDir: join(tempDir, 'dist'),
   };
   await mkdir(dirs.logsDir, { recursive: true });
-  const dashboard = await startDashboard({ port: 0, version: '9.9.9', ...dirs });
+  const dashboard = await startDashboard({ port: 0, version: '9.9.9', ...dirs, ...extra });
   onTestFinished(() => dashboard.close());
   return { ...dirs, dashboard };
 };
@@ -57,6 +58,50 @@ describe('dashboard server triage', () => {
         },
         { id: 'a', triage: { attention: false } },
       ],
+    });
+  });
+
+  it('leaves a run whose issue closed out of Needs attention, and says what replaced it', async ({
+    tempDir,
+  }) => {
+    const issueUrl = 'https://github.com/me/app/issues/12';
+    const { dashboard, runsDir, logsDir } = await setup(tempDir, {
+      readClosedIssues: async () => [issueUrl],
+    });
+    const run = runRecord({
+      id: 'a',
+      status: 'blocked',
+      issue: { number: 12, title: 'Sort' },
+      issueUrl,
+      logPath: join(logsDir, 'run.log'),
+    });
+    await writeRunRecord({ dir: runsDir, record: run });
+
+    const body = await getJson({ port: dashboard.port, path: '/api/runs' });
+
+    expect(body).toMatchObject({
+      runs: [
+        {
+          id: 'a',
+          triage: {
+            attention: false,
+            needsYou: null,
+            supersededBy: { runId: null, url: issueUrl },
+          },
+        },
+      ],
+    });
+  });
+
+  it('gives a run in Needs attention its one reason and action', async ({ tempDir }) => {
+    const { dashboard, runsDir, logsDir } = await setup(tempDir);
+    const run = runRecord({ id: 'a', status: 'failed', logPath: join(logsDir, 'run.log') });
+    await writeRunRecord({ dir: runsDir, record: run });
+
+    const body = await getJson({ port: dashboard.port, path: '/api/runs' });
+
+    expect(body).toMatchObject({
+      runs: [{ triage: { needsYou: { action: 'Retry', reason: 'Run failed' } } }],
     });
   });
 });
