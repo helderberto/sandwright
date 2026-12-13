@@ -44,6 +44,22 @@ describe('streamFacts', () => {
     expect(facts.report.contextWindow).toEqual({ tokens: 40 });
   });
 
+  it('reads the text of an OpenCode text event, and none from its tool and step events', () => {
+    const facts = streamFacts([
+      line({ type: 'step_start', part: { type: 'step-start' } }),
+      line({ type: 'tool_use', part: { type: 'tool', tool: 'shell', state: { output: 'noise' } } }),
+      line({
+        type: 'text',
+        timestamp: 1,
+        sessionID: 'ses_1',
+        part: { type: 'text', text: 'done' },
+      }),
+      line({ type: 'step_finish', part: { type: 'step-finish', cost: 0.1 } }),
+    ]);
+
+    expect(facts.text).toBe('done');
+  });
+
   it('reads the text of a Codex agent message and its usage', () => {
     const facts = streamFacts([
       line({ type: 'item.completed', item: { type: 'agent_message', text: 'done' } }),
