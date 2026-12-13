@@ -57,6 +57,37 @@ describe('pickReady', () => {
   });
 });
 
+describe('pickReady, machine stops', () => {
+  const stop = (at: number) => ({ issue: 1, ok: false, machine: true, at });
+  const pick = (input: { attempts: Parameters<typeof pickReady>[0]['attempts']; now: number }) =>
+    pickReady({ ready: [issue(1)], running: [], holders: [], ...input });
+
+  it('retries after the backoff, not before', () => {
+    expect(pick({ attempts: [stop(0)], now: 59_999 })).toEqual([]);
+    expect(pick({ attempts: [stop(0)], now: 60_000 })).toEqual([
+      { issue: issue(1), retry: true, afterMachineStop: true },
+    ]);
+  });
+
+  it('doubles the backoff with each machine stop', () => {
+    expect(pick({ attempts: [stop(0), stop(60_000)], now: 179_999 })).toEqual([]);
+    expect(pick({ attempts: [stop(0), stop(60_000)], now: 180_000 })).toHaveLength(1);
+  });
+
+  it('does not spend the issue its two attempts', () => {
+    const attempts = [stop(0), stop(60_000), { issue: 1, ok: false }];
+
+    expect(pick({ attempts, now: 1_000_000 })).toEqual([{ issue: issue(1), retry: true }]);
+  });
+
+  it('gives up after 5 machine stops in one watch', () => {
+    const stops = (count: number) => Array.from({ length: count }, (_, n) => stop(n));
+
+    expect(pick({ attempts: stops(4), now: 10 ** 9 })).toHaveLength(1);
+    expect(pick({ attempts: stops(5), now: 10 ** 9 })).toEqual([]);
+  });
+});
+
 describe('pickReady areas', () => {
   it('picks one issue per area, and issues from another area or none beside it', () => {
     const ready = [issue(1, ['dashboard']), issue(2, ['dashboard']), issue(3, ['hooks']), issue(4)];

@@ -1,4 +1,4 @@
-import { shortRunId } from '#/shared';
+import { ENDED_SHORT, shortRunId } from '#/shared';
 
 import { reviewState } from './reviews.ts';
 import type { RunRecord, RunStatus } from './types.ts';
@@ -23,13 +23,6 @@ export interface Batch {
   readonly runs: readonly RunRecord[];
 }
 
-const ATTENTION: readonly RunStatus[] = [
-  'failed',
-  'incomplete',
-  'blocked',
-  'interrupted',
-  'stopped',
-];
 const ACTIVE: readonly RunStatus[] = ['queued', 'running', 'paused'];
 
 // The server decides it with the shared rule: the latest run of a task, ended short, unresolved.
@@ -88,7 +81,7 @@ export const groupByBatch = (runs: readonly RunRecord[]): readonly Batch[] =>
     .toSorted((a, b) => b.queuedAt.localeCompare(a.queuedAt));
 
 export const attentionBreakdown = (runs: readonly RunRecord[]): string =>
-  ATTENTION.map((status) => ({
+  ENDED_SHORT.map((status) => ({
     status,
     count: runs.filter((run) => run.status === status && needsAttention(run)).length,
   }))

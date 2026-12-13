@@ -52,6 +52,38 @@ describe('checkVmSandbox', () => {
     });
   });
 
+  it('reports the VM as running when it is', async () => {
+    const exec = execOf(listed([{ location: BOX_DIR, mountPoint: BOX_DIR, writable: true }]));
+
+    await expect(checkVmSandbox({ exec })).resolves.toMatchObject({
+      detail: expect.stringContaining('running'),
+    });
+  });
+
+  it('reports a stopped VM as not running, without starting it', async () => {
+    const calls: string[] = [];
+    const exec: DoctorExec = async ({ args }) => {
+      calls.push(args[0] ?? '');
+      return passed(JSON.stringify({ name: 'sandwright', status: 'Stopped' }));
+    };
+
+    await expect(checkVmSandbox({ exec })).resolves.toMatchObject({
+      status: 'fail',
+      detail: expect.stringContaining('is not running (Stopped)'),
+    });
+    expect(calls).not.toContain('start');
+  });
+
+  it('fails when the VM does not exist, with the setup doc', async () => {
+    const exec = execOf(passed(''));
+
+    await expect(checkVmSandbox({ exec })).resolves.toMatchObject({
+      status: 'fail',
+      detail: expect.stringContaining('does not exist'),
+      fix: expect.stringContaining('create it'),
+    });
+  });
+
   it('warns when the VM has no systemd scope, so run limits cannot hold', async () => {
     const exec = execOf(
       listed([{ location: BOX_DIR, mountPoint: BOX_DIR, writable: true }]),

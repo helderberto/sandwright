@@ -4,7 +4,7 @@ import { filterRuns, formatRun, runSummary } from './run-view.ts';
 
 const record = fakeRun();
 
-const ALONE: RunTriage = { attention: false, earlier: [], supersededBy: null };
+const ALONE: RunTriage = { attention: false, needsYou: null, earlier: [], supersededBy: null };
 
 describe('filterRuns', () => {
   const runs: readonly RunRecord[] = [
@@ -84,6 +84,7 @@ describe('runSummary', () => {
       origin: null,
       earlierTries: 0,
       supersededBy: null,
+      needsYou: null,
       estimatedCostUsd: null,
     });
   });
@@ -194,6 +195,7 @@ describe('formatRun', () => {
   it('counts earlier tries, and says what superseded a run', () => {
     const triage: RunTriage = {
       attention: false,
+      needsYou: null,
       earlier: [{ id: 'old', status: 'failed', queuedAt: '2026-12-05T00:00:00.000Z' }],
       supersededBy: { runId: 'new', url: 'https://github.com/me/app/pull/9' },
     };

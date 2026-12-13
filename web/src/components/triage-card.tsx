@@ -18,12 +18,14 @@ import { SecondaryActions } from './secondary-actions';
 import { RunErrorCause } from './run-error-cause';
 import { StatusBadge } from './status-badge';
 
-type Step = 'continue' | 'retry' | 'resolve';
+type Step = 'continue' | 'retry' | 'resolve' | 'ready' | 'close';
 
 const HELD: Readonly<Record<Step, string>> = {
   continue: 'Continuing',
   retry: 'Retrying',
   resolve: 'Resolving',
+  ready: 'Marking ready',
+  close: 'Closing',
 };
 
 export type HoldStep = (request: QuickRequest, text: string) => void;
@@ -115,6 +117,16 @@ export const TriageCard = ({ run, position, canAct, onStep, onSkip, onOpen }: Tr
                     label: 'Add a note',
                     onClick: () => {
                       setNote('');
+                    },
+                  },
+                ]
+              : []),
+            ...(canAct && run.allowedActions.includes('close')
+              ? [
+                  {
+                    label: 'Close',
+                    onClick: () => {
+                      send('close');
                     },
                   },
                 ]

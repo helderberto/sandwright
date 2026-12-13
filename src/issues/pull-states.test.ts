@@ -1,12 +1,14 @@
 import { fetchPullStates } from './pull-states.ts';
 
+const OPEN = { url: 'https://github.com/me/app/pull/1', state: 'OPEN' };
+
 describe('fetchPullStates', () => {
   it("maps each pull request's url to whether it is open, merged or closed", async () => {
     const gh = vi.fn(async () =>
       JSON.stringify([
-        { url: 'https://github.com/me/app/pull/1', state: 'OPEN' },
-        { url: 'https://github.com/me/app/pull/2', state: 'MERGED' },
-        { url: 'https://github.com/me/app/pull/3', state: 'CLOSED' },
+        OPEN,
+        { ...OPEN, url: 'https://github.com/me/app/pull/2', state: 'MERGED' },
+        { ...OPEN, url: 'https://github.com/me/app/pull/3', state: 'CLOSED' },
       ]),
     );
 

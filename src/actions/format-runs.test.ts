@@ -54,10 +54,22 @@ describe('formatRuns', () => {
     });
 
     expect(lines).toEqual([
-      'ID      STATUS      ORIGIN  TASK       BRANCH                              AGE',
-      `${shortRunId('sandwright-42-sort-20261205-1130')}  running     watch   #42        sandwright/42-sort-20261205-1130    30m`,
-      `${shortRunId('sandwright-fix-login-20261205-0930')}  incomplete  -       fix-login  sandwright/fix-login-20261205-0930  2d`,
+      'ID      STATUS      ORIGIN  TASK       BRANCH                              AGE  NEEDS YOU',
+      `${shortRunId('sandwright-42-sort-20261205-1130')}  running     watch   #42        sandwright/42-sort-20261205-1130    30m  -`,
+      `${shortRunId('sandwright-fix-login-20261205-0930')}  incomplete  -       fix-login  sandwright/fix-login-20261205-0930  2d   Continue: Run incomplete`,
     ]);
+  });
+
+  it('leaves a run whose issue closed out of Needs you', () => {
+    const issueUrl = 'https://github.com/me/app/issues/12';
+    const records = [
+      runRecord({ id: 'a', status: 'failed', issue: { number: 12, title: 'a' }, issueUrl }),
+    ];
+
+    const [, line] = formatRuns({ records, now, states: { pulls: {}, closedIssues: [issueUrl] } });
+
+    expect(line).toContain('superseded');
+    expect(line?.endsWith('  -')).toBe(true);
   });
 
   it.each([
@@ -66,7 +78,7 @@ describe('formatRuns', () => {
   ])('shows a run queued at %s as %s old', (queuedAt, age) => {
     const [, line] = formatRuns({ records: [runRecord({ queuedAt })], now });
 
-    expect(line?.endsWith(`  ${age}`)).toBe(true);
+    expect(line).toContain(`  ${age}  `);
   });
 
   it('shows the phase of a running run', () => {
@@ -151,7 +163,9 @@ describe('runsJson', () => {
 
     const [run] = runsJson({ records: [held], isAlive: () => false });
 
-    expect(run).toMatchObject({ triage: { attention: true } });
+    expect(run).toMatchObject({
+      triage: { attention: true, needsYou: { action: 'Review', reason: 'Held for your review' } },
+    });
     expect(run?.actions).toContain('resolve');
   });
 });

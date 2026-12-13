@@ -1,4 +1,5 @@
 import { runRecord } from '#/test-support';
+import { MACHINE_EXHAUSTED } from './stop-kind.ts';
 import { triageRuns } from './triage-runs.ts';
 
 const issueRun = (id: string, overrides: Parameters<typeof runRecord>[0] = {}) =>
@@ -50,6 +51,7 @@ describe('triageRuns', () => {
 
     expect(triage.get('c')).toEqual({
       attention: true,
+      needsYou: { action: 'Retry', reason: 'Run failed' },
       earlier: [
         { id: 'b', status: 'stopped', queuedAt: '2026-12-07T19:00:00.000Z' },
         { id: 'a', status: 'incomplete', queuedAt: '2026-12-07T14:55:00.000Z' },
@@ -87,6 +89,7 @@ describe('triageRuns', () => {
 
     expect(triage.get('a')).toEqual({
       attention: false,
+      needsYou: null,
       earlier: [],
       supersededBy: { runId: 'b', url: 'https://github.com/me/app/pull/7' },
     });
@@ -104,13 +107,53 @@ describe('triageRuns', () => {
 
   it('supersedes a run whose issue is closed, when that is known', () => {
     const runs = [issueRun('a', { status: 'failed' })];
+    const states = { pulls: {}, closedIssues: ['https://github.com/me/app/issues/650'] };
 
-    const triage = triageRuns({ runs, isIssueClosed: (run) => run.issue?.number === 650 });
+    const triage = triageRuns({ runs, states });
 
     expect(triage.get('a')).toEqual({
       attention: false,
+      needsYou: null,
       earlier: [],
       supersededBy: { runId: null, url: 'https://github.com/me/app/issues/650' },
+    });
+  });
+
+  it('supersedes a held run whose issue is closed', () => {
+    const held = issueRun('h', { status: 'done', error: 'Not published: it changes .github/' });
+    const states = { pulls: {}, closedIssues: ['https://github.com/me/app/issues/650'] };
+
+    expect(triageRuns({ runs: [held], states }).get('h')).toMatchObject({
+      attention: false,
+      supersededBy: { runId: null },
+    });
+  });
+
+  it('changes nothing for a run whose issue GitHub does not list as closed', () => {
+    const runs = [issueRun('a', { status: 'failed' })];
+    const states = { pulls: {}, closedIssues: ['https://github.com/me/other/issues/650'] };
+
+    expect(triageRuns({ runs, states }).get('a')).toMatchObject({
+      attention: true,
+      supersededBy: null,
+    });
+  });
+
+  it('leaves Needs attention when its pull request is no longer open', () => {
+    const prUrl = 'https://github.com/me/app/pull/9';
+    const runs = [issueRun('a', { status: 'failed', prUrl })];
+
+    const triage = triageRuns({ runs, states: { pulls: { [prUrl]: 'closed' }, closedIssues: [] } });
+
+    expect(triage.get('a')).toMatchObject({ attention: false, needsYou: null });
+  });
+
+  it('gives a run needing attention its one reason and action', () => {
+    const runs = [issueRun('a', { status: 'failed', error: 'Agent was idle for 600 seconds' })];
+
+    expect(triageRuns({ runs }).get('a')).toMatchObject({
+      attention: true,
+      needsYou: { action: 'Retry', reason: 'The agent went quiet for 10 minutes' },
     });
   });
 
@@ -146,5 +189,40 @@ describe('triageRuns', () => {
 
     expect(triage.get('b')?.attention).toBe(false);
     expect(triage.get('a')?.attention).toBe(true);
+  });
+});
+
+describe('triageRuns, machine stops', () => {
+  it('leaves a run stopped by the machine out of Needs attention', () => {
+    const down = issueRun('m', {
+      status: 'failed',
+      error: 'Setup failed (exit 255) without output.',
+    });
+
+    expect(triageRuns({ runs: [down] }).get('m')?.attention).toBe(false);
+  });
+
+  it('keeps a machine stop in Needs attention once its retries are used up', () => {
+    const exhausted = issueRun('m', {
+      status: 'failed',
+      error: `${MACHINE_EXHAUSTED}Setup failed (exit 255) without output.`,
+    });
+
+    expect(triageRuns({ runs: [exhausted] }).get('m')?.attention).toBe(true);
+  });
+
+  it('keeps an agent question and a policy stop in Needs attention', () => {
+    const asked = issueRun('a', { status: 'blocked', error: 'Needs the staging key' });
+    const refused = issueRun('p', {
+      status: 'failed',
+      error: 'The agent exited 255: refused',
+      blockedHosts: ['evil.test'],
+    });
+    const triage = triageRuns({
+      runs: [asked, refused].map((run, i) => ({ ...run, issue: { number: i, title: 't' } })),
+    });
+
+    expect(triage.get('a')?.attention).toBe(true);
+    expect(triage.get('p')?.attention).toBe(true);
   });
 });

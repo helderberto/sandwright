@@ -7,6 +7,7 @@ const retried = makeRun({
   status: 'failed',
   triage: {
     attention: true,
+    needsYou: null,
     earlier: [
       { id: 'run-b', status: 'stopped', queuedAt: '2026-01-10T10:00:00.000Z' },
       { id: 'run-a', status: 'incomplete', queuedAt: '2026-01-10T09:00:00.000Z' },
@@ -16,7 +17,10 @@ const retried = makeRun({
 });
 
 const superseded = (supersededBy: { runId: string | null; url: string | null }) =>
-  makeRun({ status: 'stopped', triage: { attention: false, earlier: [], supersededBy } });
+  makeRun({
+    status: 'stopped',
+    triage: { attention: false, needsYou: null, earlier: [], supersededBy },
+  });
 
 describe('SupersededBadge', () => {
   describe('Rendering', () => {

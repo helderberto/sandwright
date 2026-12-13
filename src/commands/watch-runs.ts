@@ -1,81 +1,20 @@
-import { lineageFromEnv, resumeFromEnv } from '#/actions';
 import { catchingUp, findStalePulls } from '#/catch-up';
-import { batchStamp } from '#/job';
 import { readDefaultHead } from '#/merge';
-import type { Issue, ReadyQueue } from '#/issues';
-import type { Earlier, Job, RunBudget, RunPlan, SetupPaths } from '#/shared';
+import type { Issue } from '#/issues';
+import type { Earlier } from '#/shared';
 import type { RunReport } from '#/summary';
-import { watchIssues, type PickedPull, type Sleep } from '#/watch';
-import { batchRecords, readBase } from './batch-records.ts';
+import { watchIssues, type PickedPull } from '#/watch';
+import { runOne } from './run-one.ts';
 import { liveIssues } from './live-issues.ts';
+import { machineStall } from './machine-stall.ts';
+import { machineStop } from './machine-stop.ts';
 import { planJobs } from './plan-jobs.ts';
 import { succeeded } from './report-reason.ts';
 import { restartAfterCatchUp } from './restart-after-catch-up.ts';
-import { runItems, type RunContext } from './run-items.ts';
-
-interface WatchInput {
-  readonly plan: RunPlan;
-  readonly paths: SetupPaths;
-  readonly batchId: string;
-  readonly pollMs: number;
-  readonly dailyBudgetMs: number | null;
-  readonly budget: RunBudget | null;
-  readonly log: (message: string) => void;
-  readonly warn: (message: string) => void;
-  readonly sleep?: Sleep;
-  readonly onNextCheck?: (at: string) => void;
-  readonly onQueue?: (queue: ReadyQueue) => void;
-  readonly onCheck?: () => Promise<readonly number[]>;
-  readonly paused?: () => Promise<boolean>;
-}
+import type { RunContext } from './run-items.ts';
+import type { WatchInput } from './types.ts';
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
-
-// Plans one job, records it in the watch batch, and runs it.
-const runOne = async ({
-  label,
-  plan,
-  watched,
-  watch,
-  context,
-}: {
-  label: string;
-  plan: (stamp: string) => Promise<readonly Job[]>;
-  // Started for a ready issue, not to catch a pull request up.
-  watched: boolean;
-  watch: WatchInput;
-  context: RunContext;
-}): Promise<RunReport> => {
-  const now = new Date();
-  const [job] = await plan(batchStamp(now));
-  if (job === undefined) {
-    throw new Error(`No job for ${label}`);
-  }
-  const run = { batchId: watch.batchId, pid: process.pid, now: now.toISOString() };
-  const [item] = batchRecords({
-    jobs: [job],
-    run: {
-      ...run,
-      base: await readBase(context.landing.tools.git),
-      merge: context.landing.merge,
-      budget: watch.budget,
-      watch: watched,
-      lineage: lineageFromEnv(process.env),
-      resume: resumeFromEnv(process.env),
-    },
-  });
-  if (item === undefined) {
-    throw new Error(`No record for ${label}`);
-  }
-  const { record } = item;
-  await context.save(record);
-  watch.log(`start  ${job.branch}  id: ${record.id}  log: ${job.logPath}`);
-  const [report] = await runItems({ items: [{ job, record }], limit: 1, since: run.now, context });
-  if (report === undefined) {
-    throw new Error(`No report for ${label}`);
-  }
-  return report;
-};
 
 const planFor = ({ watch, context }: { watch: WatchInput; context: RunContext }) => ({
   plan: watch.plan,
@@ -153,6 +92,7 @@ export const watchRuns = async ({
         throw error;
       }),
     succeeded,
+    machineStop,
     catchUp: {
       head: () => readDefaultHead(context.landing.tools.git),
       stale: () =>
@@ -199,6 +139,15 @@ export const watchRuns = async ({
     ...(watch.onQueue === undefined ? {} : { onQueue: watch.onQueue }),
     ...(watch.onCheck === undefined ? {} : { onCheck: watch.onCheck }),
     ...(watch.paused === undefined ? {} : { paused: watch.paused }),
+    ...(watch.machineReady === undefined ? {} : { machineReady: watch.machineReady }),
+    onMachineStall: machineStall({
+      raise: watch.onMachineStall,
+      mark: {
+        records: context.landing.tools.records ?? (async () => []),
+        save: context.save,
+        repo: watch.plan.repo,
+      },
+    }),
     liveElsewhere: () =>
       liveIssues({
         records: context.landing.tools.records ?? (async () => []),

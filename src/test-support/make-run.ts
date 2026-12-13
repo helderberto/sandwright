@@ -55,7 +55,7 @@ const baseRun = (overrides: Partial<RunRecord>): Omit<RunRecord, 'triage'> => ({
   ...overrides,
 });
 
-const ALONE = { attention: false, earlier: [], supersededBy: null };
+const ALONE = { attention: false, needsYou: null, earlier: [], supersededBy: null };
 
 // Triaged as the server does, with the shared rule.
 export const triaged = (runs: readonly RunRecord[]): readonly RunRecord[] => {

@@ -23,10 +23,10 @@ A secret in the diff counts as a failed check. The agent's next pass gets the fi
 Parallel runs overload a machine fast, and checks that time out on a busy machine fail for reasons the branch didn't cause. Three machine settings in `~/.config/sandwright/config.json` prevent that:
 
 - **Check slots.** `maxChecks` (default `1`) caps how many runs execute their full checks at once, across every batch. The others wait in a "Waiting for a check slot" phase, shown in the dashboard as `running (waiting)`. A slot lives in `~/.local/state/sandwright/check-slots/`, and a crashed batch's slot is reclaimed.
-- **Load gate.** A run doesn't start its agent, or its checks, while the 1-minute load average is above `maxLoad` (default: the number of cores). It waits, says "Waiting for the load to drop", and goes on once the load falls.
-- **Workers per check.** sandwright sets `VITEST_MAX_WORKERS` and `JEST_WORKERS` in the sandbox to `checkWorkers` (default: cores ÷ `maxChecks`), so a check can't start more workers than its share. A key in the project's `env` wins.
+- **Load gate.** A run doesn't start its agent, or its checks, while the 1-minute load average is above `maxLoad` (default: the host's CPUs, which its load average counts). It waits, says "Waiting for the load to drop", and goes on once the load falls.
+- **Workers per check.** sandwright sets `VITEST_MAX_WORKERS` and `JEST_WORKERS` in the sandbox to `checkWorkers` (default: the sandbox's CPUs ÷ `maxChecks`), so a check can't start more workers than its share. A key in the project's `env` wins.
 
-`sandwright doctor` warns when `maxChecks` × `checkWorkers` exceeds the cores.
+`sandwright doctor` warns when `maxChecks` × `checkWorkers` exceeds the sandbox's CPUs. See [Configuration](./configuration.md#what-each-setting-does) for how the sandbox's size sets the defaults.
 
 ```json
 { "maxAgents": 4, "maxChecks": 2, "maxLoad": 8, "checkWorkers": 4 }
@@ -122,6 +122,12 @@ While it works, the [guard](./sandbox-and-safety.md#guards) refuses an agent's e
 
 Tests aren't guarded: writing and fixing them is the agent's job.
 
+A change that only tightens a check isn't held. For now that means `eslint-suppressions.json`: `pnpm lint` fails while an unused suppression is left in it, so an agent that fixes the code must delete the entry. A change to it passes when, parsed as JSON, the new file is a strict subset of the old one: entries removed or counts lowered, nothing added, no count raised, no rule renamed, and the file still valid. Anything else stays guarded.
+
+- **While it works,** the guard lets an `Edit`, `Write` or `MultiEdit` through when the file it would leave only tightens the one on disk. It applies the edit to the file's text to find out, and refuses an edit it can't apply exactly once. A shell write, such as `sed -i` or a redirect, is refused as before: no command filter can read what the shell leaves.
+- **At publish,** the branch is held unless its `eslint-suppressions.json` only tightens the base's. A deleted file, one that isn't valid JSON, or a new one is held. The hold reads "it changes eslint-suppressions.json, which defines the checks".
+- **The reviewer** is told a tightening-only change to it is allowed, not a finding. Adding an entry, raising a count or renaming a rule is still one.
+
 ### Lint on each edit
 
 When one of the checks runs lint, such as `npm run lint`, sandwright gives Claude Code a `PostToolUse` hook on `Edit`, `Write` and `MultiEdit`, passed with `--settings`. After each edit, it runs your project's ESLint, from `node_modules/.bin/eslint`, with `--fix` on that file alone. If errors remain, the hook shows them to the agent, which fixes them right away instead of at the checks. It skips files ESLint ignores, and projects without ESLint installed. It runs no typecheck or tests, so each edit stays fast.
@@ -207,7 +213,7 @@ These runs keep the review in the sandbox, as before, and their findings go in t
 
 ### Proposals for guarded paths
 
-Agents may not change `.github/`, `CHANGELOG.md` or `eslint-suppressions.json`: the [guard](./sandbox-and-safety.md#guards) refuses the edit. When a task needs a change there, the agent ends its final message with the exact change in a `<proposal>` block. The reviewer's prompt lists the guarded paths and the proposal, and the reviewer accepts a correct proposal in place of the edit, so the run can still pass review.
+Agents may not change `.github/`, `CHANGELOG.md` or `eslint-suppressions.json`, except to [only tighten](#guarded-checks) the last: the [guard](./sandbox-and-safety.md#guards) refuses the edit. When a task needs a change there, the agent ends its final message with the exact change in a `<proposal>` block. The reviewer's prompt lists the guarded paths and the proposal, and the reviewer accepts a correct proposal in place of the edit, so the run can still pass review.
 
 A run whose diff and proposal the reviewer approves ends as `done`, but sandwright doesn't publish or merge it. Its error reads "Not published: it proposes a change to a guarded path", and its record keeps the proposal. The run's drawer and `sandwright runs <run-id>` show it. Apply it to the branch, then push or merge it yourself, as with a branch that changes `.github/`. A proposal is agent text: it's masked like the log, and the dashboard shows it as untrusted text.
 
@@ -282,7 +288,7 @@ With `--no-merge`, nothing changes: no update, no merge.
 
 Each branch passed its checks against the `main` it saw. Two merges can still interact in a way neither covers, and every run after them inherits the failure.
 
-Before a batch's first merge, sandwright runs the same checks on `main` to learn whether it is green. After each pull request merges, it fetches `main` and runs the project's checks on it, in a check slot like any other run's checks.
+Before a batch's first merge, sandwright learns whether `main` is green. The batch's [preflight](./commands-and-runs.md#preflight) reads the CI result of the base commit with `gh` on the host, and runs the checks locally only when the repo has no CI. A failing test file is rerun serially once before it counts. After each pull request merges, it fetches `main` and runs the project's checks on it, in a check slot like any other run's checks. There is no serial rerun here: a failure that only shows when tests run in parallel still triggers a revert.
 
 - **Passed:** the next merge goes ahead.
 - **Failed, and `main` was green before the merge:** sandwright opens a pull request that reverts the merge's commit (a merge commit against its first parent), with the same code as `sandwright revert <run-id>`, and merges it with the project's `merge.method` and `merge.deleteBranch`. It reopens the run's issue with the failing command, the end of its output and the revert's link, as the note for the next run.

@@ -1,7 +1,10 @@
 export { PRIORITY, PULL_PROMPT } from './constants.ts';
+export { fetchBaseChecks, type BaseChecks } from './base-checks.ts';
 export { fetchFailedCheckNames } from './failed-check-names.ts';
 export { fetchOpenPulls, fetchPull } from './open-pulls.ts';
 export { fetchPullContext } from './pull-context.ts';
+export { fetchClosedIssues } from './closed-issues.ts';
+export { fetchGreenDrafts } from './fetch-green-drafts.ts';
 export { fetchPullStates, type PullState } from './pull-states.ts';
 export { pullPromptArgs } from './pull-prompt-args.ts';
 export { fetchIssues, fetchOpenBlockers, fetchQueue, fetchSpec } from './github-issues.ts';
@@ -13,6 +16,7 @@ export { postFindings } from './post-review.ts';
 export { postReplies } from './post-replies.ts';
 export { postReport } from './post-report.ts';
 export { reopenIssue } from './reopen-issue.ts';
+export { closePull, readyPull } from './change-pull.ts';
 export { holdPull } from './hold-pull.ts';
 export { publishFollowUp } from './publish-follow-up.ts';
 export { publishRun } from './publish-run.ts';

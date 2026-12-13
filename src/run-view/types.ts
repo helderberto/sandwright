@@ -23,6 +23,8 @@ export type RunAction =
   | 'resolve'
   | 'unresolve'
   | 'approve'
+  | 'ready'
+  | 'close'
   | 'fail';
 
 export interface RunIssue {

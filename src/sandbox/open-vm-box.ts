@@ -4,6 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 import { assertMounts } from './assert-mounts.ts';
+import { nestedGit } from './nested-git.ts';
 import { buildArgs } from './build-args.ts';
 import { openHub, type ObservedHost } from './network-hub.ts';
 import { makePrivateDirs } from './private-dirs.ts';
@@ -48,7 +49,7 @@ const assertWritable = ({
 export const openVmBox = async ({
   onHost,
 }: { onHost?: (event: ObservedHost) => void } = {}): Promise<Box> => {
-  const probe = await probeVm({ exec: hostExec });
+  const probe = await probeVm({ exec: hostExec, start: true });
   if (!probe.ok) {
     throw new Error(`${probe.detail}. Fix: ${probe.fix}`);
   }
@@ -85,11 +86,10 @@ export const openVmBox = async ({
       const beatFile = join(dirs.root, `beat-${runId}`);
       const heartbeat = startHeartbeat(beatFile);
       try {
+        const readOnly = splitMounted({ paths: spec.readOnly, mounts: probe.mounts }).kept;
         const args = buildArgs({
-          spec: {
-            ...spec,
-            readOnly: splitMounted({ paths: spec.readOnly, mounts: probe.mounts }).kept,
-          },
+          spec: { ...spec, readOnly },
+          masked: nestedGit({ roots: readOnly }),
           layout: probe.facts.layout,
           box: dirs,
           socket: guest.proxy,

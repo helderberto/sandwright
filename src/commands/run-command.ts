@@ -9,11 +9,14 @@ import { parseRunArgs } from '#/plan';
 import { queueSaver } from '#/queue';
 import { readRunRecord } from '#/run-state';
 import { createJobAsker, createJobUpdater } from '#/runners';
+import { announceWatch } from './announce-watch.ts';
 import { awakeSetup } from './awake-setup.ts';
 import { agentPause, enterSandboxEnv, prepareAgents } from './agent-setup.ts';
 import { batchRecords, readBase } from './batch-records.ts';
 import { batchSummary } from './batch-summary.ts';
+import { agentSlots } from './check-gates.ts';
 import { carriedJobs } from './earlier-for.ts';
+import { machineDoctor } from './doctor-command.ts';
 import { failedCount } from './failed-count.ts';
 import { hostTools, landingFor, mainGreenContext } from './host-tools.ts';
 import { makeRunner } from './make-runner.ts';
@@ -26,7 +29,7 @@ import { planJobs } from './plan-jobs.ts';
 import { machinePreflight } from './machine-preflight.ts';
 import { budgetClock } from './preflight-batch.ts';
 import { queueThenPreflight } from './queue-then-preflight.ts';
-import { projectHealth } from './project-health.ts';
+import { planHealth } from './project-health.ts';
 import { checkIssues } from './check-follow-ups.ts';
 import { runItems } from './run-items.ts';
 import { checkRunBranch } from './check-run-branch.ts';
@@ -48,7 +51,7 @@ export const runBatch = async ({
     cli.issues !== null || cli.pulls !== null || cli.briefs.length > 0
       ? cli.briefs
       : await findBriefs(cli.repo);
-  const { plan, budget } = planRun({ cli: { ...cli, briefs }, config, log: console.log });
+  const { plan, budget, size } = await planRun({ cli: { ...cli, briefs }, config });
   await checkCopyPaths({ repo: plan.repo, paths: plan.copyToWorktree });
   const { secrets, paths } = await prepareAgents({ plan, machine: config.machine });
   const tools = hostTools(plan.repo);
@@ -58,7 +61,7 @@ export const runBatch = async ({
     current: settings.branchPrefix,
     records: tools.records,
   });
-  const runner = makeRunner({ secrets, machine: config.machine, tools, plan });
+  const runner = makeRunner({ secrets, machine: config.machine, size, tools, plan });
   const stamp = await claimBatchId({ dir: MACHINE_PATHS.batchesDir, date: new Date() });
   enterSandboxEnv();
   const controller = new AbortController();
@@ -126,8 +129,10 @@ export const runBatch = async ({
       signal: controller.signal,
       preflight: machinePreflight({
         batch: checked,
-        run: { secrets, git: tools.git, signal },
+        run: { secrets, git: tools.git, gh: tools.gh, signal },
         machine: config.machine,
+        size,
+        ignoreChecks: plan.settings.preflight.ignoreChecks,
       }),
     },
   });
@@ -146,23 +151,24 @@ export const runBatch = async ({
     save,
     controlDir: MACHINE_PATHS.controlDir,
     landing: landingFor({ tools, secrets, plan, project: config.project }),
-    ...mainGreenContext({ plan, tools, secrets, config, signal: controller.signal }),
-    slots: { dir: MACHINE_PATHS.slotsDir, max: config.machine.maxAgents ?? null },
+    ...mainGreenContext({ plan, tools, secrets, config, size, signal: controller.signal }),
+    slots: agentSlots({ machine: config.machine, size }),
     landed: batch.landed,
     notes: createNotes({
       mode: config.project.notes,
       labels,
       tools,
       secrets: Object.values(secrets),
+      records: tools.records,
       warn: console.warn,
     }),
     pause: agentPause({ agent: agentNamed(plan.agent), secrets }),
   };
   const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
+  const doctor = () => machineDoctor({ repo: plan.repo, cwd: plan.repo });
+  const health = planHealth({ plan, tools, doctor });
   if (cli.watch) {
-    console.log(
-      `watch  batch: ${stamp}  checks every ${pollMs / 60_000}m for ready issues, until Ctrl-C or sandwright stop --batch ${stamp}`,
-    );
+    announceWatch({ stamp, pollMs, log: console.log });
   }
   const reports = await keepingAwake(awake, () =>
     (cli.watch
@@ -179,7 +185,7 @@ export const runBatch = async ({
             onNextCheck: batch.nextCheck,
             onQueue: queueSaver({ dir: MACHINE_PATHS.queuesDir, repo: plan.repo }),
             onCheck: checkIssues({ gh: tools.gh, labels }),
-            paused: projectHealth({ repo: plan.repo, gh: tools.gh, labels }),
+            ...health,
           },
           context,
         })

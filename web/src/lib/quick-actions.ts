@@ -1,13 +1,15 @@
-import { explainError, type CauseStep } from '#/shared';
+import { GREEN_DRAFT_REASON, recommendedStep, type CauseStep } from '#/shared';
 
 import type { RunTab } from '#/run-view';
 import type { RunRecord } from './types';
 
-export type QuickAction = CauseStep | 'discard';
+export { recommendedStep };
+
+export type QuickAction = CauseStep | 'discard' | 'ready' | 'close';
 
 export interface QuickActions {
   // The one-click button, or null when the run allows none of the steps.
-  readonly primary: CauseStep | null;
+  readonly primary: CauseStep | 'ready' | null;
   readonly more: readonly QuickAction[];
 }
 
@@ -16,21 +18,11 @@ export const QUICK_LABELS: Readonly<Record<QuickAction, string>> = {
   retry: 'Retry',
   resolve: 'Resolve',
   discard: 'Discard',
+  ready: 'Ready',
+  close: 'Close',
 };
 
 const STEPS: readonly CauseStep[] = ['continue', 'retry', 'resolve'];
-
-// What the error explanation says to do. Without an error, a failure retries and the rest continue.
-// A blocked run's error is its question: answering it continues the run.
-export const recommendedStep = (run: RunRecord): CauseStep => {
-  if (run.status === 'blocked') {
-    return 'continue';
-  }
-  if (run.error !== null) {
-    return explainError({ error: run.error }).step;
-  }
-  return run.status === 'failed' ? 'retry' : 'continue';
-};
 
 // A run leaves Needs attention as soon as its one-click action starts.
 export const shownOnTab = ({
@@ -46,9 +38,11 @@ export const shownOnTab = ({
 
 export const quickActions = (run: RunRecord): QuickActions => {
   const allowed = (action: QuickAction) => run.allowedActions.includes(action);
+  // A green draft waits for a person to mark it ready, or close it.
+  const green = run.triage.needsYou?.reason === GREEN_DRAFT_REASON;
   const step = recommendedStep(run);
-  const primary = [step, ...STEPS].find(allowed) ?? null;
-  const more = [...STEPS, 'discard' as const].filter(
+  const primary = [...(green ? (['ready'] as const) : []), step, ...STEPS].find(allowed) ?? null;
+  const more = [...(green ? (['close'] as const) : []), ...STEPS, 'discard' as const].filter(
     (action) => action !== primary && allowed(action),
   );
   return { primary, more };

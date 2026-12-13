@@ -1,6 +1,8 @@
 import { join } from 'node:path';
 import { PROJECT_ENV_FILE } from '#/config';
+import { machineSize } from '#/sandbox';
 import { AGENT } from '#/shared';
+import { checkAgents } from './check-agents.ts';
 import { checkClaude } from './check-claude.ts';
 import { checkCodex } from './check-codex.ts';
 import { checkDashboard } from './check-dashboard.ts';
@@ -44,6 +46,13 @@ const specsFor = async ({
   const machine = await loadMachine({ path: paths.configFile, ...deps });
   const { agent, defaults } = await agentOf({ deps, repo, machine });
   const home = paths.home;
+  const sizeOf = () =>
+    machineSize({
+      vm: machine.config?.vm,
+      platform: facts.platform,
+      host: { cpus: facts.cores, memoryMb: facts.memoryMb },
+      exec: deps.exec,
+    });
   return [
     {
       id: 'node',
@@ -97,7 +106,15 @@ const specsFor = async ({
       id: 'load',
       label: 'Machine load',
       optional: true,
-      run: async () => checkLoad({ config: machine.config, cores: facts.cores }),
+      run: async () =>
+        checkLoad({ config: machine.config, size: await sizeOf(), hostCpus: facts.cores }),
+    },
+    {
+      id: 'agents',
+      label: 'Agent capacity',
+      optional: true,
+      run: async () =>
+        checkAgents({ config: machine.config, size: await sizeOf(), hostCpus: facts.cores }),
     },
     {
       id: 'skills',

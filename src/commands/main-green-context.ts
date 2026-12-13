@@ -5,9 +5,9 @@ import { revertRun } from '#/actions';
 import type { MachineConfig, ProjectConfig } from '#/config';
 import { createExec, type Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
-import type { Job, Settings } from '#/shared';
+import type { Job, MachineSize, Settings } from '#/shared';
 import { fetchQueue } from '#/issues';
-import { createJobPreflight } from '#/runners';
+import { createMainPreflight } from '#/runners';
 import { actionDeps } from './action-deps.ts';
 import { checkGates } from './check-gates.ts';
 import { checkMain } from './check-main.ts';
@@ -51,18 +51,20 @@ export const mainGreenContext = ({
   tools,
   secrets,
   config,
+  size,
   signal,
 }: {
   plan: { repo: string; merge: boolean; settings: Settings };
   tools: { gh: Exec; git: Exec };
   secrets: Readonly<Record<string, string>>;
   config: { machine: MachineConfig; project: Pick<ProjectConfig, 'labels'> };
+  size?: MachineSize;
   signal: AbortSignal;
 }) => {
   const check = checkMain({
-    preflight: createJobPreflight(secrets),
+    preflight: createMainPreflight(secrets),
     git: tools.git,
-    slots: checkGates({ machine: config.machine }).checkSlots,
+    slots: checkGates({ machine: config.machine, size }).checkSlots,
     signal,
   });
   return merge

@@ -1,9 +1,12 @@
 import { setTimeout } from 'node:timers/promises';
 import { fetchQueue, type Issue } from '#/issues';
+import { MACHINE_RETRIES } from './constants.ts';
 import { busyIssues } from './busy-issues.ts';
 import { dayKey, msUntilNextDay, usedOn } from './daily-budget.ts';
 import { pickPulls } from './pick-pulls.ts';
+import { liftedPause } from './lifted-pause.ts';
 import { pickReady } from './pick-ready.ts';
+import { trackMachine } from './track-machine.ts';
 import type { PickedIssue, Running, Sleep, Task, WatchOptions, WatchState } from './types.ts';
 
 const toError = (error: unknown) => (error instanceof Error ? error : new Error(String(error)));
@@ -99,15 +102,26 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
             );
     const running = [...current.running, ...pulls];
     const live = new Set((await options.liveElsewhere?.()) ?? []);
-    const issues = pickReady({
+    const picked = pickReady({
       ready: (await poll()).filter(({ number }) => !live.has(number)),
       running: busyIssues(running.map(({ task }) => task)),
       holders: running.flatMap(({ task }) => (task.kind === 'issue' ? [task] : [])),
       attempts: current.attempts,
-    })
+    });
+    // The machine is checked once, and only when a retry after a machine stop waits for it.
+    const waiting = picked.some((pick) => pick.afterMachineStop === true);
+    const machineOk = !waiting || ((await options.machineReady?.()) ?? true);
+    const machineDownSince = await trackMachine({
+      since: current.machineDownSince,
+      checked: waiting,
+      ok: machineOk,
+      onStall: options.onMachineStall,
+    });
+    const issues = picked
+      .filter((pick) => machineOk || pick.afterMachineStop !== true)
       .slice(0, Math.max(0, limit - running.length))
       .map(launchIssue);
-    return { ...current, running: [...running, ...issues] };
+    return { ...current, machineDownSince, running: [...running, ...issues] };
   };
 
   const step = async (state: WatchState<R>): Promise<readonly (R | Error)[]> => {
@@ -119,8 +133,10 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     const spent =
       dailyBudgetMs !== null && usedOn({ usage: state.usage, day: dayKey(now) }) >= dailyBudgetMs;
     // Paused, the running ones go on: only new starts wait.
-    const paused = spent || ((await options.paused?.()) ?? false);
-    const launched = paused ? state : await launchAll(state);
+    const held = (await options.paused?.()) ?? false;
+    const paused = spent || held;
+    const resumed = liftedPause({ state, held });
+    const launched = paused ? resumed : await launchAll(resumed);
     const ms = spent ? msUntilNextDay(now) : pollMs;
     options.onNextCheck?.(new Date(now.getTime() + ms).toISOString());
     const event = await nextEvent({ ms, running: launched.running });
@@ -130,12 +146,27 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     const { task, startedAt, result } = event;
     const ok = !(result instanceof Error) && succeeded(result);
     const finishedAt = Date.now();
+    const machine = !ok && options.machineStop?.(result) === true;
+    const stops =
+      launched.attempts.filter(
+        (attempt) => attempt.issue === task.number && attempt.machine === true,
+      ).length + 1;
+    if (task.kind === 'issue' && machine && stops === MACHINE_RETRIES) {
+      await options.onMachineStall?.({ issue: task.number });
+    }
     return step({
       ...launched,
       running: launched.running.filter((run) => run.task !== task),
       attempts:
         task.kind === 'issue'
-          ? [...launched.attempts, { issue: task.number, ok }]
+          ? [
+              ...launched.attempts,
+              {
+                issue: task.number,
+                ok,
+                ...(machine ? { machine: true, at: finishedAt } : {}),
+              },
+            ]
           : launched.attempts,
       pullAttempts:
         task.kind === 'pull'
@@ -154,5 +185,7 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     head: null,
     stale: [],
     pullAttempts: [],
+    machineDownSince: null,
+    held: false,
   });
 };

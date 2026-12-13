@@ -187,6 +187,14 @@ export const SETTINGS: readonly SettingDef[] = [
     parse: parseNetworkMode,
   },
   {
+    key: 'preflight.ignoreChecks',
+    kind: 'list',
+    default: DEFAULT_SETTINGS.preflight.ignoreChecks,
+    description:
+      "Names of CI checks, such as a deploy or coverage, that a red base branch's preflight ignores. A trailing `*` matches a prefix, as in `deploy *`",
+    parse: parseNames,
+  },
+  {
     key: 'stacks',
     kind: 'stacks',
     default: [],

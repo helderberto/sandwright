@@ -1,49 +1,65 @@
-import { basename } from 'node:path';
 import type { Exec } from '#/exec';
 import { ensureLabel, type LabelNames } from '#/labels';
-import { STREAK } from './constants.ts';
-import type { Streak } from './types.ts';
+import type { HealthReport } from './types.ts';
 
-const body = ({ streak, repo }: { streak: Streak; repo: string }) =>
-  [
-    `The last ${STREAK} runs in ${basename(repo)} ended the same way, so sandwright paused its watch.`,
-    '',
-    `Cause: \`${streak.cause}\``,
-    '',
-    'Runs:',
-    ...streak.runs.map(({ id, branch, status }) => `- \`${id}\` (${status}) on \`${branch}\``),
-    '',
-    'Fix the cause, then close this issue or resume the project in the dashboard. The watch restarts and counts again from there.',
-  ].join('\n');
-
-// The one issue for the streak, labelled as the health label. Returns its number.
-export const openHealthIssue = async ({
+// The project's one open health issue gets the report as a comment; with none open, the report
+// opens one, labelled as the health label. Returns the issue's number.
+export const raiseHealthIssue = async ({
   gh,
-  streak,
-  repo,
+  report,
   labels,
 }: {
   gh: Exec;
-  streak: Streak;
-  repo: string;
+  report: HealthReport;
   labels: LabelNames;
 }): Promise<number> => {
   const label = await ensureLabel({ gh, names: labels, role: 'health' });
+  const open: readonly { number: number }[] = JSON.parse(
+    await gh([
+      'issue',
+      'list',
+      '--label',
+      label,
+      '--state',
+      'open',
+      '--json',
+      'number',
+      '--limit',
+      '1',
+    ]),
+  );
+  const [existing] = open;
+  if (existing !== undefined) {
+    await gh(['issue', 'comment', String(existing.number), '--body', report.body]);
+    return existing.number;
+  }
   const output = await gh([
     'issue',
     'create',
     '--title',
-    `Factory health: ${STREAK} runs in ${basename(repo)} failed the same way`,
+    report.title,
     '--label',
     label,
     '--body',
-    body({ streak, repo }),
+    report.body,
   ]);
   const number = /\/issues\/(\d+)/.exec(output)?.[1];
   if (number === undefined) {
     throw new Error(`gh issue create gave no issue number: ${output.trim()}`);
   }
   return Number(number);
+};
+
+export const closeHealthIssue = async ({
+  gh,
+  number,
+  reason,
+}: {
+  gh: Exec;
+  number: number;
+  reason: string;
+}) => {
+  await gh(['issue', 'close', String(number), '--comment', reason]);
 };
 
 export const isIssueClosed = async ({ gh, number }: { gh: Exec; number: number }) => {

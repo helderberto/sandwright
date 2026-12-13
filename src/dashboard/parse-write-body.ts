@@ -14,6 +14,8 @@ const SCHEMAS = {
   }),
   unresolve: z.strictObject({}),
   approve: z.strictObject({}),
+  ready: z.strictObject({}),
+  close: z.strictObject({}),
   stop: z.strictObject({}),
   stopBatch: z.strictObject({}),
   retry: z.strictObject({}),
