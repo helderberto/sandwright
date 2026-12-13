@@ -54,6 +54,14 @@ describe('reviewerPrompt', () => {
     expect(prompt).toContain('- The files that define the checks');
   });
 
+  it('treats a change that only tightens eslint-suppressions.json as allowed', () => {
+    expect(prompt).toContain(
+      'A change to `eslint-suppressions.json` that only tightens it is allowed, not a finding',
+    );
+    expect(prompt).toContain('removes entries or lowers counts, and adds nothing');
+    expect(prompt).toContain('Adding an entry, raising a count or renaming a rule stays guarded');
+  });
+
   it("accepts a proposal for a guarded path, framed as the agent's data", () => {
     const text = reviewerPrompt({
       task: TASK,
