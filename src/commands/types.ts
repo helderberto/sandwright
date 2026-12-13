@@ -17,4 +17,5 @@ export interface WatchInput {
   readonly onCheck?: () => Promise<readonly number[]>;
   readonly paused?: () => Promise<boolean>;
   readonly machineReady?: () => Promise<boolean>;
+  readonly onMachineStall?: () => Promise<void>;
 }

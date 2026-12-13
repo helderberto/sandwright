@@ -187,6 +187,7 @@ export const watchRuns = async ({
     ...(watch.onCheck === undefined ? {} : { onCheck: watch.onCheck }),
     ...(watch.paused === undefined ? {} : { paused: watch.paused }),
     ...(watch.machineReady === undefined ? {} : { machineReady: watch.machineReady }),
+    ...(watch.onMachineStall === undefined ? {} : { onMachineStall: watch.onMachineStall }),
     liveElsewhere: () =>
       liveIssues({
         records: context.landing.tools.records ?? (async () => []),

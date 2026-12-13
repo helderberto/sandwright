@@ -126,7 +126,7 @@ sandwright reads and writes a fixed set of GitHub labels. `sandwright labels` cr
 | `area` | `area:<name>` | Code area: issues with the same area never run at the same time |
 | `refactor` | `refactor` | Refactor: behaviour must not change, so tests stay as they are |
 | `flaky` | `flaky` | A test that fails sometimes without a code change; fix or quarantine it |
-| `health` | `factory-health` | sandwright paused this project after repeated failures; close to resume |
+| `health` | `factory-health` | sandwright paused this project after repeated failures; lifts itself when the cause clears, or close to resume |
 
 `sandwright init` and `sandwright watch add <path>` offer to create them. The area label is a prefix: sandwright makes no `area:*` label, you add one per code area.
 

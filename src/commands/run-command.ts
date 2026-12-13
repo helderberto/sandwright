@@ -162,6 +162,8 @@ export const runBatch = async ({
     pause: agentPause({ agent: agentNamed(plan.agent), secrets }),
   };
   const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
+  const doctor = () => machineDoctor({ repo: plan.repo, cwd: plan.repo });
+  const health = projectHealth({ repo: plan.repo, gh: tools.gh, git: tools.git, labels, doctor });
   if (cli.watch) {
     console.log(
       `watch  batch: ${stamp}  checks every ${pollMs / 60_000}m for ready issues, until Ctrl-C or sandwright stop --batch ${stamp}`,
@@ -182,8 +184,8 @@ export const runBatch = async ({
             onNextCheck: batch.nextCheck,
             onQueue: queueSaver({ dir: MACHINE_PATHS.queuesDir, repo: plan.repo }),
             onCheck: checkIssues({ gh: tools.gh, labels }),
-            paused: projectHealth({ repo: plan.repo, gh: tools.gh, labels }),
-            machineReady: machineReady(() => machineDoctor({ repo: plan.repo, cwd: plan.repo })),
+            ...health,
+            machineReady: machineReady(doctor),
           },
           context,
         })
