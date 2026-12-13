@@ -70,7 +70,13 @@ export { isHeld } from './held-run.ts';
 export { isMachineError, stopKind, type StopFacts, type StopKind } from './stop-kind.ts';
 export { firstTry, type FirstTry } from './first-try.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
-export { needsYou, recommendation, recommendedStep, type NeedsYouFacts } from './needs-you.ts';
+export {
+  ENDED_SHORT,
+  needsYou,
+  recommendation,
+  recommendedStep,
+  type NeedsYouFacts,
+} from './needs-you.ts';
 export type {
   IssueRef,
   Job,
