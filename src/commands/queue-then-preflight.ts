@@ -1,6 +1,6 @@
 import { failedRecord, type SaveRecord } from '#/run-state';
 import { WAIT_REASON, type RunRecord } from '#/shared';
-import type { PreflightResult } from './preflight.ts';
+import type { PreflightFailed, PreflightResult } from './preflight.ts';
 
 interface QueueDeps {
   readonly save: SaveRecord;
@@ -13,13 +13,7 @@ interface QueueDeps {
   readonly now?: () => string;
 }
 
-const failureText = ({
-  result,
-  record,
-}: {
-  result: Extract<PreflightResult, { passed: false }>;
-  record: RunRecord;
-}) => {
+const failureText = ({ result, record }: { result: PreflightFailed; record: RunRecord }) => {
   const branch = record.base === null ? '' : ` ${record.base.branch}`;
   return `\`${result.failure.command}\` fails on the base branch${branch}, so the run didn't start. Fix it on the base branch, or continue with --skip-preflight. Preflight log: ${result.logPath}`;
 };
@@ -44,7 +38,7 @@ export const queueThenPreflight = async ({
     await Promise.all(items.map(({ record }) => deps.save({ ...record, waitingFor: null })));
     return true;
   }
-  if (!deps.signal.aborted) {
+  if (!('aborted' in result) && !deps.signal.aborted) {
     await Promise.all(
       items.map(({ record }) =>
         deps.save(

@@ -102,6 +102,15 @@ describe('queueThenPreflight', () => {
     expect(deps.end).toHaveBeenCalledOnce();
   });
 
+  it('ends the batch as stopped, saving nothing more, when the preflight was aborted', async () => {
+    const { deps, saved } = setup({ result: { passed: false, aborted: true } });
+
+    await expect(queueThenPreflight({ items, deps })).resolves.toBe(false);
+
+    expect(saved.map((each) => each.status)).toEqual([RUN_STATUS.queued, RUN_STATUS.queued]);
+    expect(deps.end).toHaveBeenCalledOnce();
+  });
+
   it('queues the runs without a wait or a check when there is no preflight', async () => {
     const { deps, calls, saved } = setup({ result: { passed: true }, active: false });
 
