@@ -2,32 +2,18 @@ import { lineageFromEnv, resumeFromEnv } from '#/actions';
 import { catchingUp, findStalePulls } from '#/catch-up';
 import { batchStamp } from '#/job';
 import { readDefaultHead } from '#/merge';
-import type { Issue, ReadyQueue } from '#/issues';
-import type { Earlier, Job, RunBudget, RunPlan, SetupPaths } from '#/shared';
+import type { Issue } from '#/issues';
+import type { Earlier, Job } from '#/shared';
 import type { RunReport } from '#/summary';
-import { watchIssues, type PickedPull, type Sleep } from '#/watch';
+import { watchIssues, type PickedPull } from '#/watch';
 import { batchRecords, readBase } from './batch-records.ts';
 import { liveIssues } from './live-issues.ts';
+import { machineStop } from './machine-stop.ts';
 import { planJobs } from './plan-jobs.ts';
 import { succeeded } from './report-reason.ts';
 import { restartAfterCatchUp } from './restart-after-catch-up.ts';
 import { runItems, type RunContext } from './run-items.ts';
-
-interface WatchInput {
-  readonly plan: RunPlan;
-  readonly paths: SetupPaths;
-  readonly batchId: string;
-  readonly pollMs: number;
-  readonly dailyBudgetMs: number | null;
-  readonly budget: RunBudget | null;
-  readonly log: (message: string) => void;
-  readonly warn: (message: string) => void;
-  readonly sleep?: Sleep;
-  readonly onNextCheck?: (at: string) => void;
-  readonly onQueue?: (queue: ReadyQueue) => void;
-  readonly onCheck?: () => Promise<readonly number[]>;
-  readonly paused?: () => Promise<boolean>;
-}
+import type { WatchInput } from './types.ts';
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -153,6 +139,7 @@ export const watchRuns = async ({
         throw error;
       }),
     succeeded,
+    machineStop,
     catchUp: {
       head: () => readDefaultHead(context.landing.tools.git),
       stale: () =>
@@ -199,6 +186,7 @@ export const watchRuns = async ({
     ...(watch.onQueue === undefined ? {} : { onQueue: watch.onQueue }),
     ...(watch.onCheck === undefined ? {} : { onCheck: watch.onCheck }),
     ...(watch.paused === undefined ? {} : { paused: watch.paused }),
+    ...(watch.machineReady === undefined ? {} : { machineReady: watch.machineReady }),
     liveElsewhere: () =>
       liveIssues({
         records: context.landing.tools.records ?? (async () => []),

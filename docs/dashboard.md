@@ -312,6 +312,7 @@ Needs attention shows each task once, so it lists only what needs you. A task is
 
 - **Only the latest try.** A task's latest run needs attention when it failed, was incomplete or blocked, stopped or was interrupted, and isn't resolved. Its row says how many tries came before, as in "3 earlier tries". Its drawer lists them with the run itself under **Attempts**, each with its outcome, time, commits and pull request, and opens one on click.
 - **Superseded runs leave on their own.** A run is superseded once a later run of its task is done, or once its issue is known to be closed. It no longer needs attention, and shows in All and Finished with a **Superseded** badge. Its drawer links what replaced it: that run, and its pull request when it has one.
+- **A machine stop** has nothing in Needs attention. A run that ended on a stopped VM, a memory kill or a timeout retries on its own once `sandwright doctor` passes, as [Stops the machine fixes itself](./human-in-the-loop.md#stops-the-machine-fixes-itself) explains.
 - **A task with a run still going** has nothing in Needs attention. Its earlier tries wait for that run to end.
 
 ```mermaid

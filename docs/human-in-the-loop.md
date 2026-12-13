@@ -62,6 +62,28 @@ These are the runs that stop and wait. Everything else either landed or is still
 | Already handled | You fixed it another way, or a later run did | `sandwright resolve <id>` clears it from Needs attention, keeping its branch and log |
 | Work you don't want | Any of the above | `sandwright discard <id>` removes its branch and worktree |
 
+## Stops the machine fixes itself
+
+Each stop has a kind. Only an agent's question or a policy stop waits for you.
+
+| Kind | Examples | What happens |
+|---|---|---|
+| Machine | The VM or ssh is down (`exit 255`, "the VM is not running"), the run was killed for memory (`exit 137`), a test or the agent timed out | A watch retries it on its own. It never shows in Needs attention and never counts toward the project's health |
+| Agent | The agent is blocked and asks for something, or a review doesn't converge | Waits for you, as above |
+| Policy | A guarded path or a secret holds the branch, or a host the network allowlist refuses | Waits for you. A network refusal is never retried or worked around: only you change the allowlist, so the sandbox stays closed |
+
+```mermaid
+flowchart TD
+    s[a run stops short] --> k{kind?}
+    k -- machine --> d{sandwright doctor<br/>passes?}
+    d -- no --> w[wait, check again at the next poll]
+    d -- yes --> b[retry after a backoff of 1, 2, 4, 8 minutes]
+    k -- agent --> n[Needs attention]
+    k -- policy --> n
+```
+
+A watch retries a machine stop once `sandwright doctor` has no failing check, after at least 1 minute, then 2, 4 and 8. An issue that stops on the machine 5 times in one watch is left for the next watch, still outside Needs attention. A machine stop doesn't use up the issue's two tries for a run that failed on its task.
+
 A run "not published" shows as done, and counts as needing attention. Its row says why, such as "held: .github change", and `sandwright resolve <id>` clears it once you've pushed the branch.
 
 ## A review that doesn't converge
@@ -193,7 +215,7 @@ sandwright groups a project's runs that ended failed, incomplete or blocked by t
 - Without a failing check, the first line of the run's error, lowercased, with every number replaced by `#`, such as `error: sandbox # died`. Ids, ports and times don't tell causes apart.
 - A failure that names neither has no cause and never counts.
 
-The project's 3 newest finished runs decide. Only done, failed, incomplete and blocked runs count. A run that got through (done), a different cause, or an unknown cause ends the streak. Stopped, interrupted and not-started runs are skipped, since you or the budget ended them.
+The project's 3 newest finished runs decide. Only done, failed, incomplete and blocked runs count. A run that got through (done), a different cause, or an unknown cause ends the streak. Stopped, interrupted and not-started runs are skipped, since you or the budget ended them. [Machine stops](#stops-the-machine-fixes-itself) are skipped too: a VM that was down for an hour doesn't pause the project, and doesn't break a streak either.
 
 ```mermaid
 flowchart LR

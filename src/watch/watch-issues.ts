@@ -99,12 +99,18 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
             );
     const running = [...current.running, ...pulls];
     const live = new Set((await options.liveElsewhere?.()) ?? []);
-    const issues = pickReady({
+    const picked = pickReady({
       ready: (await poll()).filter(({ number }) => !live.has(number)),
       running: busyIssues(running.map(({ task }) => task)),
       holders: running.flatMap(({ task }) => (task.kind === 'issue' ? [task] : [])),
       attempts: current.attempts,
-    })
+    });
+    // The machine is checked once, and only when a retry after a machine stop waits for it.
+    const machineOk =
+      !picked.some((pick) => pick.afterMachineStop === true) ||
+      ((await options.machineReady?.()) ?? true);
+    const issues = picked
+      .filter((pick) => machineOk || pick.afterMachineStop !== true)
       .slice(0, Math.max(0, limit - running.length))
       .map(launchIssue);
     return { ...current, running: [...running, ...issues] };
@@ -135,7 +141,16 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
       running: launched.running.filter((run) => run.task !== task),
       attempts:
         task.kind === 'issue'
-          ? [...launched.attempts, { issue: task.number, ok }]
+          ? [
+              ...launched.attempts,
+              {
+                issue: task.number,
+                ok,
+                ...(!ok && options.machineStop?.(result) === true
+                  ? { machine: true, at: finishedAt }
+                  : {}),
+              },
+            ]
           : launched.attempts,
       pullAttempts:
         task.kind === 'pull'
