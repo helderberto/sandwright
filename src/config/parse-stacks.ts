@@ -1,6 +1,13 @@
 import type { Stack } from '#/shared';
 import { boxRelativeRefusal, toolchainPathRefusal } from '#/stacks';
-import { asRecord, isRecord, parseString, rejectUnknownKeys } from './parse-fields.ts';
+import {
+  asRecord,
+  isRecord,
+  parseList,
+  parseString,
+  rejectUnknownKeys,
+  requireList,
+} from './parse-fields.ts';
 
 interface Field {
   readonly file: string;
@@ -23,15 +30,7 @@ const KEYS = [
 
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
-const parseList = ({ file, path, value }: Field) => {
-  if (value === undefined) {
-    return [];
-  }
-  if (!Array.isArray(value)) {
-    throw new Error(`${file}: ${path} must be a list`);
-  }
-  return value.map((item, i) => parseString({ file, path: `${path}[${i}]`, value: item }));
-};
+const parseOptionalList = (field: Field) => (field.value === undefined ? [] : parseList(field));
 
 const parseMarkers = ({ file, path, value }: Field) => {
   if (!Array.isArray(value) || value.length === 0) {
@@ -76,7 +75,7 @@ const parseCache = ({ file, path, value }: Field) =>
   });
 
 const parseToolchainPaths = ({ file, path, value }: Field) =>
-  parseList({ file, path, value }).map((item, i) => {
+  parseOptionalList({ file, path, value }).map((item, i) => {
     const refusal = toolchainPathRefusal(item);
     if (refusal !== null) {
       throw new Error(`${file}: ${path}[${i}]: ${refusal}`);
@@ -97,8 +96,8 @@ const parseStack = ({ file, path, value }: Field): Stack => {
   return {
     name: parseString({ file, path: `${path}.name`, value: value.name }),
     markers: parseMarkers({ file, path: `${path}.markers`, value: value.markers }),
-    setup: parseList({ file, path: `${path}.setup`, value: value.setup }),
-    checks: parseList({ file, path: `${path}.checks`, value: value.checks }),
+    setup: parseOptionalList({ file, path: `${path}.setup`, value: value.setup }),
+    checks: parseOptionalList({ file, path: `${path}.checks`, value: value.checks }),
     cache: parseCache({ file, path: `${path}.cache`, value: value.cache }),
     env: parseMap({ file, path: `${path}.env`, value: value.env, check: () => {} }),
     toolchainPaths,
@@ -114,7 +113,7 @@ const parseStack = ({ file, path, value }: Field): Stack => {
         }
       },
     }),
-    requires: parseList({ file, path: `${path}.requires`, value: value.requires }),
+    requires: parseOptionalList({ file, path: `${path}.requires`, value: value.requires }),
     installHint:
       value.installHint === undefined
         ? ''
@@ -125,10 +124,7 @@ const parseStack = ({ file, path, value }: Field): Stack => {
 // Reads a config's stacks: each in the shape of a built-in one, caches inside the box home and
 // toolchain paths off the home's secrets.
 export const parseStacks = ({ file, path, value }: Field): readonly Stack[] => {
-  if (!Array.isArray(value)) {
-    throw new Error(`${file}: ${path} must be a list`);
-  }
-  return value.reduce<readonly Stack[]>((stacks, item, i) => {
+  return requireList({ file, path, value }).reduce<readonly Stack[]>((stacks, item, i) => {
     const stack = parseStack({ file, path: `${path}[${i}]`, value: item });
     if (stacks.some(({ name }) => name === stack.name)) {
       throw new Error(`${file}: ${path}[${i}].name "${stack.name}" is already used`);
