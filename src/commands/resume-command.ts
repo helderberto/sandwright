@@ -43,7 +43,7 @@ export const resumeCommand = async (argv: string[]) =>
         git: createHostGit(input.record.repo),
         secrets: machineSecrets([input.record.repo]),
         labels: project.labels,
-        settings: resolveSettings([machine.settings, project.settings]),
+        settings: resolveSettings({ machine: machine.settings, project: project.settings }),
         save: createSaveRecord({ dir: MACHINE_PATHS.runsDir, warn: console.warn }),
         holdPaths: project.holdPaths,
         merged: (merged) =>

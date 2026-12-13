@@ -34,6 +34,23 @@ export const droppedPortsLine = ({ droppedHostPorts }: Pick<Job, 'droppedHostPor
     ? null
     : `sandwright: host ports ${droppedHostPorts.join(', ')} in sandbox.hostPorts are not open. To allow them, add them to sandbox.hostPorts in ~/.config/sandwright/config.json.\n`;
 
+// The log lines for what a project's config asked of the network beyond the machine file's ceiling.
+export const droppedNetworkLines = ({
+  droppedNetworkHosts = [],
+  droppedNetworkMode = false,
+}: Pick<Job, 'droppedNetworkHosts' | 'droppedNetworkMode'>) => [
+  ...(droppedNetworkHosts.length === 0
+    ? []
+    : [
+        `sandwright: hosts ${droppedNetworkHosts.join(', ')} in the project's network.allow are not allowed. To allow them, add them to network.allow in ~/.config/sandwright/config.json.\n`,
+      ]),
+  ...(droppedNetworkMode
+    ? [
+        "sandwright: the project's network.mode observe is ignored, so hosts off the list stay refused. Only ~/.config/sandwright/config.json sets network.mode.\n",
+      ]
+    : []),
+];
+
 // The log line for a project that asked for the VM mode on macOS when the machine file doesn't allow it.
 export const droppedVmLine = ({
   job,

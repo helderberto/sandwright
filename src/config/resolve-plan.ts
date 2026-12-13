@@ -6,6 +6,7 @@ import { capLimits } from './cap-limits.ts';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
 import { resolveCheckLimits, workerEnv } from './resolve-check-limits.ts';
 import { splitHostPorts } from './split-host-ports.ts';
+import { resolveNetwork } from './resolve-network.ts';
 import { resolveVm } from './resolve-vm.ts';
 import { resolveSettings } from './resolve-settings.ts';
 import type { SettingsLayer } from './settings-types.ts';
@@ -47,6 +48,7 @@ export const resolvePlan = ({
     project: project.hostPorts,
     machine: machine.hostPorts,
   });
+  const network = resolveNetwork({ machine: machine.settings, project: project.settings });
   const vm = resolveVm({ project: project.vm, machine: machine.vm });
   return {
     ...BUILT_IN_DEFAULTS,
@@ -76,9 +78,11 @@ export const resolvePlan = ({
       ...project.env,
     },
     labels: project.labels,
-    settings: resolveSettings([machine.settings, project.settings]),
+    settings: resolveSettings({ machine: machine.settings, project: project.settings }),
     ...(open.length === 0 ? {} : { hostPorts: open }),
     ...(dropped.length === 0 ? {} : { droppedHostPorts: dropped }),
+    ...(network.droppedHosts.length === 0 ? {} : { droppedNetworkHosts: network.droppedHosts }),
+    ...(network.droppedMode ? { droppedNetworkMode: true } : {}),
     ...(vm.on ? { vm: true } : {}),
     ...(vm.dropped ? { droppedVm: true } : {}),
     failFirst:

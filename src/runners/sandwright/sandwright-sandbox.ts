@@ -13,6 +13,7 @@ import { keepSessions } from './keep-sessions.ts';
 import { hostTools } from './host-tools.ts';
 import {
   droppedPortsLine,
+  droppedNetworkLines,
   droppedVmLine,
   hostLogLine,
   networkOf,
@@ -138,13 +139,13 @@ export const sandwrightSandbox: Sandbox = {
     try {
       const logged = new Set<string>();
       const network = networkOf({ job, agent });
-      const dropped = droppedPortsLine(job);
-      if (dropped !== null) {
-        await appendFile(job.logPath, `\n${dropped}`).catch(() => {});
-      }
-      const vmLine = droppedVmLine({ job, platform: process.platform });
-      if (vmLine !== null) {
-        await appendFile(job.logPath, `\n${vmLine}`).catch(() => {});
+      const dropped = [
+        droppedPortsLine(job),
+        ...droppedNetworkLines(job),
+        droppedVmLine({ job, platform: process.platform }),
+      ];
+      for (const line of dropped.filter((text) => text !== null)) {
+        await appendFile(job.logPath, `\n${line}`).catch(() => {});
       }
       const box = await openBox({
         vm: job.vm === true,
