@@ -6,14 +6,17 @@ import { HANDOFF_NOTE } from '#/shared';
 
 // Commits the removal on the branch from a throwaway worktree: the repo's checkout and index stay
 // as they are. The hooks are skipped, as the project's hooks are not sandwright's to run.
+// The ref moves only from the tip the drop started on, so a branch that moved meanwhile fails.
 const dropInWorktree = async ({ git, branch }: { git: Exec; branch: string }) => {
+  const ref = `refs/heads/${branch}`;
+  const tip = (await git(['rev-parse', '--verify', `${ref}^{commit}`])).trim();
   const dir = join(tmpdir(), `sandwright-drop-${randomUUID()}`);
   try {
-    await git(['worktree', 'add', '--detach', dir, branch]);
+    await git(['worktree', 'add', '--detach', dir, tip]);
     await git(['-C', dir, 'rm', '-q', '-f', '--', HANDOFF_NOTE]);
     await git(['-C', dir, 'commit', '-q', '--no-verify', '-m', 'chore: drop the handoff note']);
     const commit = (await git(['-C', dir, 'rev-parse', 'HEAD'])).trim();
-    await git(['update-ref', `refs/heads/${branch}`, commit]);
+    await git(['update-ref', ref, commit, tip]);
   } finally {
     await git(['worktree', 'remove', '--force', dir]).catch(() => '');
   }

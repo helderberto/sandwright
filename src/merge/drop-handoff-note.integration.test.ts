@@ -67,4 +67,25 @@ describe('dropHandoffNote', () => {
 
     expect(git(repo, ['rev-parse', BRANCH])).toBe(tip);
   });
+
+  it('holds a branch that moved while the note was dropped, leaving it where it moved to', async ({
+    tempDir,
+  }) => {
+    const repo = repoWithNote(tempDir);
+    const host = createHostGit(repo);
+    const moved = git(repo, ['rev-parse', 'main']).trim();
+    const racing: typeof host = async (args) => {
+      const output = await host(args);
+      if (args.includes('commit')) {
+        git(repo, ['update-ref', `refs/heads/${BRANCH}`, moved]);
+      }
+      return output;
+    };
+
+    await expect(
+      dropHandoffNote({ git: racing, branch: BRANCH, then: 'push it yourself' }),
+    ).rejects.toThrow(`it carries ${NOTE} and dropping it failed`);
+    expect(git(repo, ['rev-parse', BRANCH]).trim()).toBe(moved);
+    expect(git(repo, ['worktree', 'list'])).not.toContain('sandwright-drop');
+  });
 });

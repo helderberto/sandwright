@@ -20,21 +20,25 @@ describe('dropHandoffNote', () => {
       if (args[0] === 'ls-tree') {
         return `${NOTE}\n`;
       }
-      return args.includes('rev-parse') ? 'abc123\n' : '';
+      if (args.includes('--verify')) {
+        return 'old111\n';
+      }
+      return args.includes('rev-parse') ? 'new222\n' : '';
     });
 
     await dropHandoffNote({ git, branch: BRANCH, then: 'push it yourself' });
 
     const [probe, ...steps] = calls(git);
     expect(probe).toBe(`ls-tree -r --name-only ${BRANCH} -- ${NOTE}`);
-    const dir = /^worktree add --detach (\S+) /.exec(steps[0] ?? '')?.[1] ?? '';
+    const dir = /^worktree add --detach (\S+) /.exec(steps[1] ?? '')?.[1] ?? '';
     expect(dir).not.toBe('');
     expect(steps).toEqual([
-      `worktree add --detach ${dir} ${BRANCH}`,
+      `rev-parse --verify refs/heads/${BRANCH}^{commit}`,
+      `worktree add --detach ${dir} old111`,
       `-C ${dir} rm -q -f -- ${NOTE}`,
       `-C ${dir} commit -q --no-verify -m chore: drop the handoff note`,
       `-C ${dir} rev-parse HEAD`,
-      `update-ref refs/heads/${BRANCH} abc123`,
+      `update-ref refs/heads/${BRANCH} new222 old111`,
       `worktree remove --force ${dir}`,
     ]);
   });
