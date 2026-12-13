@@ -2,7 +2,7 @@ import { homedir, release } from 'node:os';
 import { openHub, type ObservedHost } from './network-hub.ts';
 import { basename } from 'node:path';
 import { assertMounts } from './assert-mounts.ts';
-import { nestedGit, type NestedGit } from './nested-git.ts';
+import { nestedGit } from './nested-git.ts';
 import { makePrivateDirs } from './private-dirs.ts';
 import { sandboxEnv } from './sandbox-env.ts';
 import { hasLimits } from './scope-args.ts';
@@ -35,7 +35,6 @@ export const openSeatbeltBox = async ({
   writeShims(dirs.bin);
   const hub = openHub({ dirs, onHost, loopback: true });
   const running = new Set<() => void>();
-  const nestedGitCache = new Map<string, readonly NestedGit[]>();
   const id = basename(dirs.root).replace('sandwright-box-', '');
   return {
     id,
@@ -54,9 +53,7 @@ export const openSeatbeltBox = async ({
           developerDir,
           real: realPath,
           proxyPort,
-          masked: nestedGit({ roots: spec.readOnly.map(realPath), cache: nestedGitCache }).map(
-            ({ path }) => path,
-          ),
+          masked: nestedGit({ roots: spec.readOnly.map(realPath) }).map(({ path }) => path),
         }),
       );
       const env = sandboxEnv({
