@@ -296,9 +296,9 @@ The agent works from a built-in prompt. To write your own, add `.sandwright/issu
 
 ### Continue a kept branch
 
-A run stopped by the budget, by going idle, or by running out of passes keeps its branch and commits. The next `sandwright run --issues` that picks the issue, with no open pull request, continues that branch instead of starting over: it works on the earlier commits, and its prompt says how the earlier run ended.
+A run stopped by the budget, by going idle, by running out of passes, or interrupted because its process died keeps its branch and commits. The next `sandwright run --issues` that picks the issue, with no open pull request, continues that branch instead of starting over: it works on the earlier commits, and its prompt says how the earlier run ended.
 
-- The most recent run of the issue in this repo that kept a branch with commits wins.
+- The most recent run of the issue in this repo that kept a branch with commits wins. sandwright counts the commits from git, the ones the branch has beyond the default branch, so a run that never recorded its count still counts.
 - A run doesn't count when it is done, resolved, still running, or discarded, or when its branch is gone or checked out in a folder of yours.
 - `--fresh` starts each issue on a new branch instead.
 

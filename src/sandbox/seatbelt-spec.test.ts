@@ -20,20 +20,34 @@ const box = { home: '/var/b/home', tmp: '/var/b/tmp', bin: '/var/b/bin' };
 const real = (path: string) => (path.startsWith('/var') ? `/private${path}` : path);
 
 describe('profileSpecOf', () => {
+  it('masks the nested .git paths it is given, by real path', () => {
+    expect(
+      profileSpecOf({
+        run,
+        box,
+        developerDir: null,
+        real,
+        proxyPort: 4123,
+        masked: ['/var/t/plugins/x/.git'],
+      }).masked,
+    ).toEqual(['/private/var/t/plugins/x/.git']);
+  });
+
   it('writes the private home and tmp, the worktree and the extra roots, by real path', () => {
-    expect(profileSpecOf({ run, box, developerDir: null, real, proxyPort: 4123 }).writable).toEqual(
-      [
-        '/private/var/b/home',
-        '/private/var/b/tmp',
-        '/private/var/w',
-        '/private/var/r/.git/objects',
-      ],
-    );
+    expect(
+      profileSpecOf({ run, box, developerDir: null, real, proxyPort: 4123, masked: [] }).writable,
+    ).toEqual([
+      '/private/var/b/home',
+      '/private/var/b/tmp',
+      '/private/var/w',
+      '/private/var/r/.git/objects',
+    ]);
   });
 
   it('writes the single files by real path', () => {
     expect(
-      profileSpecOf({ run, box, developerDir: null, real, proxyPort: 4123 }).writableFiles,
+      profileSpecOf({ run, box, developerDir: null, real, proxyPort: 4123, masked: [] })
+        .writableFiles,
     ).toEqual(['/private/var/r/.git/refs/heads/b']);
   });
 
@@ -68,7 +82,9 @@ describe('profileSpecOf', () => {
   });
 
   it('keeps protected paths by real path and opens no Mach service', () => {
-    expect(profileSpecOf({ run, box, developerDir: null, real, proxyPort: 4123 })).toMatchObject({
+    expect(
+      profileSpecOf({ run, box, developerDir: null, real, proxyPort: 4123, masked: [] }),
+    ).toMatchObject({
       protectedPaths: ['/private/var/w/.git'],
       machServices: [],
       network: { kind: 'loopback', port: 4123 },

@@ -14,6 +14,8 @@ export interface ProfileSpec {
   readonly readOnly: readonly string[];
   // Paths inside a writable root that stay read-only.
   readonly protectedPaths: readonly string[];
+  // .git folders and files inside the read-only folders. Reading them is denied.
+  readonly masked: readonly string[];
   // Named Mach services the command may look up. Off by default.
   readonly machServices: readonly string[];
   readonly network: NetworkRule;

@@ -61,21 +61,27 @@ const kept = (suffix: string, overrides: Parameters<typeof runRecord>[0] = {}) =
     ...overrides,
   });
 
-const gitWith = (branches: readonly string[]) =>
+const gitWith = ({ branches, ahead }: { branches: readonly string[]; ahead: number }) =>
   fakeExec({
     'worktree list --porcelain': '',
+    'symbolic-ref -q refs/remotes/origin/HEAD': 'refs/remotes/origin/main',
     ...Object.fromEntries(
-      branches.map((branch) => [`rev-parse --verify -q refs/heads/${branch}`, 'abc']),
+      branches.flatMap((branch) => [
+        [`rev-parse --verify -q refs/heads/${branch}`, 'abc'],
+        [`rev-list --count refs/remotes/origin/main..refs/heads/${branch}`, `${ahead}\n`],
+      ]),
     ),
   });
 
 const planWith = ({
   records,
   branches,
+  ahead = 3,
   fresh = false,
 }: {
   records: ReturnType<typeof kept>[];
   branches: readonly string[];
+  ahead?: number;
   fresh?: boolean;
 }) =>
   planJobs({
@@ -85,7 +91,7 @@ const planWith = ({
     stamp: 's9',
     paths,
     gh,
-    git: gitWith(branches),
+    git: gitWith({ branches, ahead }),
     records: async () => records,
   });
 
@@ -115,7 +121,6 @@ describe('planJobs continuing a kept branch', () => {
 
   it.each([
     ['resolved', { resolvedAt: '2026-12-07T00:00:00.000Z', resolvedReason: 'handled' }],
-    ['without commits', { commits: 0 }],
     ['done', { status: 'done' as const }],
     ['live', { status: 'running' as const }],
     ['of another repo', { repo: '/home/me/other' }],
@@ -123,6 +128,23 @@ describe('planJobs continuing a kept branch', () => {
     const earlier = kept('1', overrides);
 
     const [job] = await planWith({ records: [earlier], branches: [earlier.branch] });
+
+    expect(job?.branch).toBe('sandwright/650-issue-650-s9');
+    expect(job?.earlier).toBeUndefined();
+  });
+
+  it('continues the branch of an interrupted run whose record counted no commits', async () => {
+    const earlier = kept('1', { status: 'interrupted', error: null, commits: null });
+
+    const [job] = await planWith({ records: [earlier], branches: [earlier.branch] });
+
+    expect(job?.branch).toBe(earlier.branch);
+  });
+
+  it('counts the commits from git, not from the record', async () => {
+    const earlier = kept('1', { commits: 7 });
+
+    const [job] = await planWith({ records: [earlier], branches: [earlier.branch], ahead: 0 });
 
     expect(job?.branch).toBe('sandwright/650-issue-650-s9');
     expect(job?.earlier).toBeUndefined();

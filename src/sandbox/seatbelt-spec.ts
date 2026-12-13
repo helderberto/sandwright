@@ -35,6 +35,7 @@ export const profileSpecOf = ({
   developerDir,
   real,
   proxyPort,
+  masked = [],
 }: {
   run: RunSpec;
   box: PrivateDirs;
@@ -42,11 +43,14 @@ export const profileSpecOf = ({
   real: (path: string) => string;
   // The loopback port of the run's proxy.
   proxyPort: number | null;
+  // The .git folders and files inside the read-only folders, by real path.
+  masked?: readonly string[];
 }): ProfileSpec => ({
   writable: [box.home, box.tmp, run.worktree, ...run.writable].map(real),
   writableFiles: (run.writableFiles ?? []).map(real),
   readOnly: [...run.readOnly, box.bin, ...developerReads(developerDir)].map(real),
   protectedPaths: run.protectedPaths.map(real),
+  masked: masked.map(real),
   machServices: [],
   network: networkRuleOf(proxyPort),
   hostPorts: run.network.hostPorts ?? [],

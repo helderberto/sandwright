@@ -6,6 +6,7 @@ const spec = (over: Partial<ProfileSpec> = {}): ProfileSpec => ({
   writableFiles: [],
   readOnly: ['/opt/tools'],
   protectedPaths: ['/r/.git/worktrees/a/HEAD', '/w/a/.git'],
+  masked: [],
   machServices: [],
   network: { kind: 'loopback', port: 4123 },
   hostPorts: [],
@@ -15,6 +16,18 @@ const spec = (over: Partial<ProfileSpec> = {}): ProfileSpec => ({
 const lines = (text: string) => text.split('\n');
 
 describe('buildProfile', () => {
+  it('denies reading a nested .git, by parameter, after every allow', () => {
+    const { text, params } = buildProfile(spec({ masked: ['/opt/tools/plugins/x/.git'] }));
+    const rules = lines(text);
+
+    expect(params.G0).toBe('/opt/tools/plugins/x/.git');
+    expect(text).not.toContain('/opt/tools/plugins');
+    expect(rules).toContain('(deny file-read* (subpath (param "G0")))');
+    expect(rules.indexOf('(deny file-read* (subpath (param "G0")))')).toBeGreaterThan(
+      rules.lastIndexOf('(allow file-read* (subpath (param "R0")))'),
+    );
+  });
+
   it('denies by default', () => {
     expect(lines(buildProfile(spec()).text)[1]).toBe('(deny default)');
   });

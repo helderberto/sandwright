@@ -1,0 +1,1 @@
+A `.git` folder or file inside a read-only toolchain mount, such as a plugin clone under `~/.pyenv/plugins`, is now hidden from the sandbox on Seatbelt and Bubblewrap. The scan goes five folders deep.

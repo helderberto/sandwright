@@ -51,9 +51,9 @@ limactl shell sandwright sudo apt-get install -y --no-install-recommends bubblew
 
 Replace `$HOME/workspace` with the folder that holds your repos. Use Debian. Ubuntu 24.04 and later block the unprivileged user namespaces Bubblewrap needs, unless you add an AppArmor profile.
 
-Then run `sandwright doctor`. Its "VM sandbox" check fails with the fix for each gap: `limactl` missing, the VM not created or stopped, `bwrap` or `node` missing in it, or a missing mount.
+Then run `sandwright doctor`. Its "VM sandbox" check fails with the fix for each gap: `limactl` missing, the VM not created or stopped (the check says which), `bwrap` or `node` missing in it, or a missing mount.
 
-The VM keeps running between runs. Start it again after a reboot with `limactl start sandwright`.
+The VM keeps running between runs. When it's stopped, such as after a reboot, a run starts it with `limactl start sandwright` before setup and goes on. If the start fails, the run stops with the error "the VM \"sandwright\" is not running", the reason, and the fix `limactl start sandwright`. Starting changes no VM settings, so the network and mounts stay as you created them. `sandwright doctor` only reports the state: running, stopped or missing. It never starts the VM.
 
 ## What is mounted
 

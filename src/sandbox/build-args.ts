@@ -1,3 +1,4 @@
+import type { NestedGit } from './nested-git.ts';
 import { BRIDGE_FILE, BRIDGE_PORT } from './proxy/index.ts';
 import type { StagedFolder } from './stage-files.ts';
 import { systemArgs } from './system-args.ts';
@@ -12,6 +13,10 @@ const BRIDGE_READY = '/tmp/.sandwright-net-ready';
 const READY_TRIES = 50;
 
 const bind = (flag: string, path: string) => [flag, path, path];
+
+// Hides a .git inside a read-only mount: a folder under an empty tmpfs, a file under an empty file.
+const mask = ({ path, directory }: NestedGit) =>
+  directory ? ['--tmpfs', path] : ['--ro-bind', '/dev/null', path];
 
 // A host port and the unix socket that forwards to it.
 export interface HostSocket {
@@ -58,6 +63,7 @@ export const buildArgs = ({
   socket,
   staged = [],
   hostSockets = [],
+  masked = [],
 }: {
   spec: RunSpec;
   layout: SystemLayout;
@@ -65,6 +71,8 @@ export const buildArgs = ({
   socket: string | null;
   staged?: readonly StagedFolder[];
   hostSockets?: readonly HostSocket[];
+  // The .git folders and files inside the read-only mounts, kept out of sight.
+  masked?: readonly NestedGit[];
 }): readonly string[] => [
   '--unshare-all',
   ...(socket === null ? ['--share-net'] : []),
@@ -78,6 +86,7 @@ export const buildArgs = ({
   '--tmpfs',
   '/tmp',
   ...spec.readOnly.flatMap((path) => bind('--ro-bind', path)),
+  ...masked.flatMap(mask),
   ...bind('--bind', box.home),
   ...bind('--bind', box.tmp),
   ...bind('--ro-bind', box.bin),
