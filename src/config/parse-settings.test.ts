@@ -5,7 +5,7 @@ import { resolveSettings } from './resolve-settings.ts';
 const FILE = 'config.json';
 
 const resolved = (raw: Record<string, unknown>) =>
-  resolveSettings([parseSettings({ file: FILE, raw })]);
+  resolveSettings({ machine: parseSettings({ file: FILE, raw }), project: undefined });
 
 const refuses = (raw: Record<string, unknown>, reason: RegExp) => {
   expect(() => parseSettings({ file: FILE, raw })).toThrow(reason);
@@ -160,8 +160,24 @@ describe('layers', () => {
       raw: { branchPrefix: 'ai/', merge: { method: 'merge' } },
     });
     const project = parseSettings({ file: FILE, raw: { merge: { deleteBranch: false } } });
-    const settings = resolveSettings([machine, project]);
+    const settings = resolveSettings({ machine, project });
     expect(settings.branchPrefix).toBe('ai/');
     expect(settings.merge).toEqual({ method: 'merge', deleteBranch: false });
+  });
+
+  it('keeps the network under the machine file: a project only narrows it', () => {
+    const machine = parseSettings({
+      file: FILE,
+      raw: { network: { allow: ['a.example.com', 'b.example.com'] } },
+    });
+    const project = parseSettings({
+      file: FILE,
+      raw: { network: { allow: ['a.example.com', 'evil.com'], mode: 'observe' } },
+    });
+
+    expect(resolveSettings({ machine, project }).network).toEqual({
+      allow: ['a.example.com'],
+      mode: 'enforce',
+    });
   });
 });

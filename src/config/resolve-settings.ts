@@ -1,4 +1,5 @@
 import type { Settings } from '#/shared';
+import { resolveNetwork } from './resolve-network.ts';
 import { SETTINGS } from './settings-schema.ts';
 import type { SettingsLayer } from './settings-types.ts';
 
@@ -9,8 +10,15 @@ export const flattenSettings = (layers: readonly (SettingsLayer | undefined)[]):
 // Every value was checked by its schema entry's parse, or is the entry's default, so the cast holds.
 const at = <T>(flat: SettingsLayer, key: string) => flat[key] as T;
 
-export const resolveSettings = (layers: readonly (SettingsLayer | undefined)[]): Settings => {
-  const flat = flattenSettings(layers);
+// The project layer wins key by key, except for the network, which the machine file owns.
+export const resolveSettings = ({
+  machine,
+  project,
+}: {
+  machine: SettingsLayer | undefined;
+  project: SettingsLayer | undefined;
+}): Settings => {
+  const flat = flattenSettings([machine, project]);
   return {
     branchPrefix: at(flat, 'branchPrefix'),
     pullRequest: {
@@ -23,7 +31,7 @@ export const resolveSettings = (layers: readonly (SettingsLayer | undefined)[]):
       deleteBranch: at(flat, 'merge.deleteBranch'),
     },
     labels: { extra: at(flat, 'labels.extra') },
-    network: { allow: at(flat, 'network.allow'), mode: at(flat, 'network.mode') },
+    network: resolveNetwork({ machine, project }).network,
     preflight: { ignoreChecks: at(flat, 'preflight.ignoreChecks') },
   };
 };

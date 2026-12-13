@@ -11,7 +11,7 @@ const syncRepoLabels = async ({ repo, dryRun }: { repo: string; dryRun: boolean 
   return syncLabels({
     gh: createExec({ bin: 'gh', cwd: repo }),
     names: project.labels,
-    extra: resolveSettings([machine.settings, project.settings]).labels.extra,
+    extra: resolveSettings({ machine: machine.settings, project: project.settings }).labels.extra,
     dryRun,
   });
 };

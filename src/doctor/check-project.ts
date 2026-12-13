@@ -6,6 +6,7 @@ import {
   type MachineConfig,
   type ProjectConfig,
 } from '#/config';
+import { checkNetwork } from './check-network.ts';
 import { checkProjectVm } from './check-vm.ts';
 import { displayPath } from './display-path.ts';
 import { fail, ok, warn } from './result.ts';
@@ -19,8 +20,8 @@ type ProjectDeps = Pick<
 
 interface ProjectInput extends ProjectDeps {
   readonly repo: string;
-  // What the machine file lets a project open: host ports, and the VM mode. Absent means none.
-  readonly machine?: Pick<MachineConfig, 'hostPorts' | 'vm'>;
+  // What the machine file lets a project open: host ports, the network, and the VM mode. Absent means none.
+  readonly machine?: Pick<MachineConfig, 'hostPorts' | 'settings' | 'vm'>;
   readonly platform?: NodeJS.Platform;
   readonly home: string;
 }
@@ -175,6 +176,10 @@ export const checkProject = async (input: ProjectInput): Promise<readonly CheckR
       exec: input.exec,
     }),
   ]);
+  const network =
+    project.config === null
+      ? null
+      : checkNetwork({ machine: input.machine?.settings, project: project.config.settings });
   return [
     ok({ id: 'project', label: 'Project', detail: `${shown} is a git repo` }),
     project.result,
@@ -183,6 +188,7 @@ export const checkProject = async (input: ProjectInput): Promise<readonly CheckR
     ...(project.config?.hostPorts === undefined || project.config.hostPorts.length === 0
       ? []
       : [checkHostPorts({ ports: project.config.hostPorts, machine: input.machine?.hostPorts })]),
+    ...(network === null ? [] : [network]),
     ...(vm === null ? [] : [vm]),
     briefs,
   ];

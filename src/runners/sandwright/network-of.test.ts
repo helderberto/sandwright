@@ -1,5 +1,6 @@
 import type { Job } from '#/shared';
 import {
+  droppedNetworkLines,
   droppedPortsLine,
   droppedVmLine,
   hostLogLine,
@@ -90,5 +91,26 @@ describe('droppedVmLine', () => {
   it('says nothing on Linux or when nothing was dropped', () => {
     expect(droppedVmLine({ job: { droppedVm: true }, platform: 'linux' })).toBeNull();
     expect(droppedVmLine({ job: {}, platform: 'darwin' })).toBeNull();
+  });
+});
+
+describe('droppedNetworkLines', () => {
+  it('names the hosts a project listed that the machine file does not allow', () => {
+    const [line] = droppedNetworkLines({ droppedNetworkHosts: ['evil.com', '*.bad.io'] });
+
+    expect(line).toContain('evil.com, *.bad.io');
+    expect(line).toContain('network.allow in ~/.config/sandwright/config.json');
+  });
+
+  it('says a project observe mode is ignored', () => {
+    const [line] = droppedNetworkLines({ droppedNetworkMode: true });
+
+    expect(line).toContain('network.mode');
+    expect(line).toContain('~/.config/sandwright/config.json');
+  });
+
+  it('says nothing when nothing was dropped', () => {
+    expect(droppedNetworkLines({})).toEqual([]);
+    expect(droppedNetworkLines({ droppedNetworkHosts: [] })).toEqual([]);
   });
 });
