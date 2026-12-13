@@ -1,8 +1,9 @@
 import type { Exec } from '#/exec';
 import * as health from '#/health';
 import { DEFAULT_LABEL_NAMES } from '#/labels';
+import { DEFAULT_SETTINGS } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
-import { projectHealth } from './project-health.ts';
+import { planHealth, projectHealth } from './project-health.ts';
 
 vi.mock('#/health', () => ({
   healthGate: vi.fn(() => ({ paused: async () => false, machineStalled: async () => {} })),
@@ -19,6 +20,27 @@ const gateInput = () => vi.mocked(health.healthGate).mock.calls[0]?.[0];
 const green = JSON.stringify({
   data: { repository: { object: { url: 'u', statusCheckRollup: { state: 'SUCCESS' } } } },
 });
+
+const red = JSON.stringify({
+  data: {
+    repository: {
+      object: {
+        url: 'u',
+        statusCheckRollup: {
+          state: 'FAILURE',
+          contexts: {
+            nodes: [
+              { __typename: 'CheckRun', name: 'deploy', conclusion: 'FAILURE' },
+              { __typename: 'CheckRun', name: 'test', conclusion: 'SUCCESS' },
+            ],
+          },
+        },
+      },
+    },
+  },
+});
+
+const SETTINGS = { ...DEFAULT_SETTINGS, preflight: { ignoreChecks: ['deploy'] } };
 
 describe('projectHealth', () => {
   it('hands the watch its health hooks', () => {
@@ -82,5 +104,34 @@ describe('projectHealth', () => {
 
     expect(await gateInput()?.baseCleared?.()).toBe(true);
     expect(gh.mock.calls[0]?.[0]).toContain('sha=abc123');
+  });
+
+  it('reads the base as cleared when only an ignored check is red', async () => {
+    const git = vi.fn<Exec>(async (args) => (args[0] === 'rev-parse' ? 'abc123\n' : 'refs/x\n'));
+
+    projectHealth({
+      repo: '/me/app',
+      gh: vi.fn<Exec>(async () => red),
+      git,
+      labels: DEFAULT_LABEL_NAMES,
+      doctor: async () => [],
+      ignoreChecks: ['deploy'],
+    });
+
+    expect(await gateInput()?.baseCleared?.()).toBe(true);
+  });
+
+  it("reads the base through the plan's ignored checks, and starts the VM in its VM mode", async () => {
+    const gh = vi.fn<Exec>(async () => red);
+
+    const hooks = planHealth({
+      plan: { repo: '/me/app', labels: DEFAULT_LABEL_NAMES, vm: true, settings: SETTINGS },
+      tools: { gh, git: vi.fn<Exec>(async () => 'abc123\n') },
+      doctor: async () => [],
+    });
+
+    expect(await gateInput()?.baseCleared?.()).toBe(true);
+    expect(await hooks.machineReady()).toBe(true);
+    expect(startVm).toHaveBeenCalledTimes(1);
   });
 });

@@ -3,6 +3,7 @@ import type { Exec } from '#/exec';
 import { healthGate } from '#/health';
 import { fetchBaseChecks } from '#/issues';
 import type { LabelNames } from '#/labels';
+import type { RunPlan } from '#/shared';
 import { readDefaultHead } from '#/merge';
 import { MACHINE_PATHS } from './constants.ts';
 import { machineReady } from './machine-stop.ts';
@@ -19,6 +20,7 @@ export const projectHealth = ({
   labels,
   doctor,
   vm,
+  ignoreChecks,
 }: {
   repo: string;
   gh: Exec;
@@ -27,6 +29,8 @@ export const projectHealth = ({
   doctor: () => Promise<readonly CheckResult[]>;
   // Whether the runs are in the VM mode, so a retry after a machine stop starts a stopped VM.
   vm?: boolean;
+  // CI checks on the default branch that count for nothing, from preflight.ignoreChecks.
+  ignoreChecks?: readonly string[];
 }) => {
   const { paused, machineStalled } = healthGate({
     repo,
@@ -34,7 +38,8 @@ export const projectHealth = ({
     labels,
     doctor,
     baseCleared: async () =>
-      (await fetchBaseChecks({ gh, sha: await readDefaultHead(git) })).state === 'green',
+      (await fetchBaseChecks({ gh, sha: await readDefaultHead(git), ignore: ignoreChecks }))
+        .state === 'green',
     controlDir: MACHINE_PATHS.controlDir,
     runsDir: MACHINE_PATHS.runsDir,
     notify,
@@ -46,3 +51,23 @@ export const projectHealth = ({
     machineReady: machineReady({ doctor, ...vmStarter({ vm }) }),
   };
 };
+
+// The hooks for a run's plan: its repo, labels and VM mode, and the checks its preflight ignores.
+export const planHealth = ({
+  plan,
+  tools,
+  doctor,
+}: {
+  plan: Pick<RunPlan, 'repo' | 'labels' | 'vm' | 'settings'>;
+  tools: { readonly gh: Exec; readonly git: Exec };
+  doctor: () => Promise<readonly CheckResult[]>;
+}) =>
+  projectHealth({
+    repo: plan.repo,
+    gh: tools.gh,
+    git: tools.git,
+    labels: plan.labels,
+    doctor,
+    ignoreChecks: plan.settings.preflight.ignoreChecks,
+    ...(plan.vm === true ? { vm: true } : {}),
+  });
