@@ -82,7 +82,16 @@ flowchart TD
     k -- policy --> n
 ```
 
-A watch retries a machine stop once `sandwright doctor` has no failing check, after at least 1 minute, then 2, 4 and 8. When the VM is stopped, the watch starts it first, so a VM that died mid-run comes back without you. Doctor itself never starts it. A machine that keeps failing pauses the project with a [factory-health issue](#when-a-project-keeps-failing-the-same-way) that names the failing doctor check and its fix: the 5th stop of one issue while doctor fails, or `sandwright doctor` failing for 30 minutes with a retry waiting. An issue that stops on the machine 5 times in one watch always goes to Needs attention, with a retry. Its reason is "Keeps failing on the machine though doctor passes" when every doctor check passes, so the machine label is probably wrong, such as a project command that exits 137, and no pause is raised. It is "Stopped on the machine too often, and the project is paused" when doctor fails. When a pause lifts, the machine stops each issue counted start from zero, so retries resume. A machine stop doesn't use up the issue's two tries for a run that failed on its task.
+A watch retries a machine stop once `sandwright doctor` has no failing check, after at least 1 minute, then 2, 4 and 8. A machine stop doesn't use up the issue's two tries for a run that failed on its task.
+
+When the VM is stopped, the watch starts it before the check, so a VM that died mid-run comes back without you. Doctor itself never starts it.
+
+A machine that keeps failing pauses the project with a [factory-health issue](#when-a-project-keeps-failing-the-same-way) that names the failing doctor check and its fix. It pauses on the 5th stop of one issue while doctor fails, or when `sandwright doctor` fails for 30 minutes with a retry waiting. When a pause lifts, each issue's machine stops count from zero, so retries resume.
+
+An issue that stops on the machine 5 times in one watch always goes to Needs attention, with a retry. The reason depends on doctor:
+
+- Doctor passes: "Keeps failing on the machine though doctor passes". The machine label is probably wrong, such as a project command that exits 137, and no pause is raised.
+- Doctor fails: "Stopped on the machine too often, and the project is paused".
 
 A run "not published" shows as done, and counts as needing attention. Its row says why, such as "held: .github change", and `sandwright resolve <id>` clears it once you've pushed the branch.
 
