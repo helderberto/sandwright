@@ -28,6 +28,31 @@ const has = (list: readonly string[], ...run: string[]) =>
   list.some((_, index) => run.every((part, offset) => list[index + offset] === part));
 
 describe('buildArgs', () => {
+  it('masks a nested .git folder with an empty tmpfs, after the read-only mount that holds it', () => {
+    const list = buildArgs({
+      spec,
+      layout,
+      box,
+      socket: null,
+      masked: [{ path: '/opt/tool/plugins/x/.git', directory: true }],
+    });
+
+    expect(has(list, '--tmpfs', '/opt/tool/plugins/x/.git')).toBe(true);
+    expect(list.indexOf('/opt/tool/plugins/x/.git')).toBeGreaterThan(list.indexOf('/opt/tool'));
+  });
+
+  it('masks a nested .git file with an empty file', () => {
+    const list = buildArgs({
+      spec,
+      layout,
+      box,
+      socket: null,
+      masked: [{ path: '/opt/tool/x/.git', directory: false }],
+    });
+
+    expect(has(list, '--ro-bind', '/dev/null', '/opt/tool/x/.git')).toBe(true);
+  });
+
   it('binds a staged folder over its parent, after the read-only git folder', () => {
     const list = args({ readOnly: ['/r/.git'] }, [
       { dir: '/p/stage/0', parent: '/r/.git/refs/heads/sandwright' },
