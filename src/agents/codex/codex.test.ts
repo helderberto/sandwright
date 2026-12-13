@@ -95,7 +95,11 @@ describe('codex', () => {
   });
 
   it('reaches OpenAI and the ChatGPT plan login', () => {
-    expect(codex.networkHosts).toEqual(['api.openai.com', 'auth.openai.com', 'chatgpt.com']);
+    expect(codex.networkHosts('gpt-5.1-codex-max')).toEqual([
+      'api.openai.com',
+      'auth.openai.com',
+      'chatgpt.com',
+    ]);
   });
 
   it('needs no env of its own in a sandbox', () => {

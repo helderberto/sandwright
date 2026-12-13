@@ -33,7 +33,7 @@ export const codex: Agent = {
   }),
   // sandwright reads no Codex session id yet, so a pass has none to keep.
   keepSession: async () => {},
-  networkHosts: ['api.openai.com', 'auth.openai.com', 'chatgpt.com'],
+  networkHosts: () => ['api.openai.com', 'auth.openai.com', 'chatgpt.com'],
   sandboxEnv: () => ({}),
   loginKeys: LOGIN_KEYS,
   loginFiles: [

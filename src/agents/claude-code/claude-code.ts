@@ -34,7 +34,7 @@ export const claudeCode: Agent = {
     costUsd: costOf(line),
     failure: null,
   }),
-  networkHosts: ['api.anthropic.com', 'console.anthropic.com'],
+  networkHosts: () => ['api.anthropic.com', 'console.anthropic.com'],
   sandboxEnv: (tmp) => ({ CLAUDE_CODE_TMPDIR: tmp }),
   loginKeys: LOGIN_KEYS,
   loginFiles: [],

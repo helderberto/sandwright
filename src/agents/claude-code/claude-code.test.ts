@@ -16,7 +16,10 @@ describe('claudeCode', () => {
   });
 
   it('reaches the Anthropic API and its login', () => {
-    expect(claudeCode.networkHosts).toEqual(['api.anthropic.com', 'console.anthropic.com']);
+    expect(claudeCode.networkHosts('claude-opus-5-5')).toEqual([
+      'api.anthropic.com',
+      'console.anthropic.com',
+    ]);
   });
 
   it('keeps its scratch folder in the sandbox private tmp, not the shared /tmp', () => {
