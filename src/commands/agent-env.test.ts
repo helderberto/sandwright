@@ -1,4 +1,4 @@
-import { claudeCode, codex } from '#/agents';
+import { claudeCode, codex, opencode } from '#/agents';
 import { agentEnv, agentLogin } from './agent-env.ts';
 
 describe('agentEnv', () => {
@@ -88,6 +88,43 @@ describe('agentEnv, for codex', () => {
         loginFiles: codex.loginFiles,
       }),
     ).toEqual({});
+  });
+});
+
+describe('agentEnv, for opencode', () => {
+  const keys = { DEEPSEEK_API_KEY: 'd', MOONSHOT_API_KEY: 'm', ZHIPU_API_KEY: 'z', GH_TOKEN: 'g' };
+
+  it('stages the key of the model provider and never another provider key', () => {
+    expect(
+      agentEnv({
+        agent: opencode,
+        model: 'deepseek/deepseek-v4-pro',
+        project: {},
+        machine: keys,
+        host: {},
+      }),
+    ).toEqual({ DEEPSEEK_API_KEY: 'd', GH_TOKEN: 'g' });
+    expect(
+      agentEnv({
+        agent: opencode,
+        model: 'moonshotai/kimi-k3',
+        project: {},
+        machine: keys,
+        host: {},
+      }),
+    ).toEqual({ MOONSHOT_API_KEY: 'm', GH_TOKEN: 'g' });
+  });
+
+  it('refuses a run without its provider key, even with other keys around', () => {
+    expect(() =>
+      agentEnv({
+        agent: opencode,
+        model: 'alibaba/qwen3.7-plus',
+        project: {},
+        machine: keys,
+        host: {},
+      }),
+    ).toThrow(/No opencode login. Put DASHSCOPE_API_KEY in/);
   });
 });
 

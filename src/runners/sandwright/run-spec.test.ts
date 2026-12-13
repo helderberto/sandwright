@@ -99,6 +99,15 @@ describe('baseSpec', () => {
     ]);
   });
 
+  it('mounts no skills folder or Claude home for an OpenCode run', () => {
+    const { readOnly } = spec({ agent: 'opencode' });
+
+    expect(readOnly).not.toContain('/skills');
+    expect(readOnly).not.toContain('/state/claude-home');
+    expect(readOnly).toContain('/state/claude-home-login-b');
+    expect(readOnly).toContain('/home/me/.asdf');
+  });
+
   it('adds the stop hook folder only when the job has checks', () => {
     expect(spec({ checks: ['npm test'] }).readOnly).toContainEqual(
       expect.stringContaining('stop-hook'),
