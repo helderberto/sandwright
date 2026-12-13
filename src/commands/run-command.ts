@@ -154,6 +154,7 @@ export const runBatch = async ({
       labels,
       tools,
       secrets: Object.values(secrets),
+      records: tools.records,
       warn: console.warn,
     }),
     pause: agentPause({ agent: agentNamed(plan.agent), secrets }),

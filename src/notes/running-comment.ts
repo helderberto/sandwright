@@ -13,7 +13,7 @@ const progress = (record: RunRecord) => {
     : `Pass ${record.passes.length} of ${record.maxIterations}: ${phase}${detail}.`;
 };
 
-const statusLine = ({ record, merged }: { record: RunRecord; merged: boolean }) => {
+const baseStatus = ({ record, merged }: { record: RunRecord; merged: boolean }) => {
   if (merged) {
     const commits = plural({ count: record.commits ?? 0, one: 'commit', many: 'commits' });
     const passes = plural({ count: record.passes.length, one: 'pass', many: 'passes' });
@@ -31,12 +31,36 @@ const statusLine = ({ record, merged }: { record: RunRecord; merged: boolean }) 
   return record.status === RUN_STATUS.running ? progress(record) : `Ended: ${record.status}.`;
 };
 
+const statusLine = ({
+  record,
+  merged,
+  discarded,
+}: {
+  record: RunRecord;
+  merged: boolean;
+  discarded: boolean;
+}) => {
+  if (discarded) {
+    return 'Discarded: its branch and record are deleted.';
+  }
+  const status = baseStatus({ record, merged });
+  return record.resolvedAt === null ? status : `${status} Resolved.`;
+};
+
 // The one comment a run keeps on its issue, edited in place as the run moves.
-export const runningComment = ({ record, merged }: { record: RunRecord; merged: boolean }) =>
+export const runningComment = ({
+  record,
+  merged,
+  discarded = false,
+}: {
+  record: RunRecord;
+  merged: boolean;
+  discarded?: boolean;
+}) =>
   [
     runMarker(record.id),
     `Working on this: run \`${shortRunId(record.id)}\`, branch \`${record.branch}\`.`,
     '',
     ...(record.prUrl === null ? [] : [`Pull request: ${record.prUrl}`, '']),
-    statusLine({ record, merged }),
+    statusLine({ record, merged, discarded }),
   ].join('\n');

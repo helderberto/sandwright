@@ -20,7 +20,7 @@ const nothingMatched = (selection: ResolveSelection) =>
 // Resolves every run of a batch that needs attention, or every failed run older than a time.
 export const resolveRuns = async (
   { selection, reason }: { selection: ResolveSelection; reason: string | null },
-  deps: Pick<ActionDeps, 'readRecords' | 'writeRecord' | 'now'>,
+  deps: Pick<ActionDeps, 'readRecords' | 'writeRecord' | 'endComment' | 'now'>,
 ): Promise<ActionResult> => {
   if ('batchId' in selection && !RUN_ID_PATTERN.test(selection.batchId)) {
     return {
@@ -36,7 +36,11 @@ export const resolveRuns = async (
   }
   const now = deps.now();
   await Promise.all(
-    picked.map((record) => deps.writeRecord(resolvedRecord({ record, reason, now }))),
+    picked.map(async (record) => {
+      const resolved = resolvedRecord({ record, reason, now });
+      await deps.writeRecord(resolved);
+      await deps.endComment({ record: resolved });
+    }),
   );
   const ids = picked.map(({ id }) => id).join(', ');
   return {
