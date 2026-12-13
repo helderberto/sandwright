@@ -1,12 +1,6 @@
 import { agentNamed, type Agent } from '#/agents';
-import {
-  AGENT,
-  hostSize,
-  type CliArgs,
-  type MachineSize,
-  type RunPlan,
-  type Stack,
-} from '#/shared';
+import { hostSize } from '#/sandbox';
+import { AGENT, type CliArgs, type MachineSize, type RunPlan, type Stack } from '#/shared';
 import { BUILT_IN_STACKS, mergeStacks } from '#/stacks';
 import { capLimits } from './cap-limits.ts';
 import { BUILT_IN_DEFAULTS } from './constants.ts';

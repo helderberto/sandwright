@@ -75,7 +75,7 @@ describe('batchOutcome', () => {
       makeRun({
         id: 'd',
         status: 'failed',
-        triage: { attention: true, earlier: [], supersededBy: null },
+        triage: { attention: true, needsYou: null, earlier: [], supersededBy: null },
       }),
     ];
 

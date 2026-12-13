@@ -362,11 +362,6 @@
       "count": 9
     }
   },
-  "web/src/lib/show-notification.test.ts": {
-    "no-restricted-properties": {
-      "count": 1
-    }
-  },
   "web/src/phone-page.test.tsx": {
     "no-restricted-syntax": {
       "count": 1

@@ -22,10 +22,20 @@ const GROUPS: readonly { readonly heading: string; readonly pages: readonly stri
     ],
   },
   { heading: 'Set up', pages: ['configuration', 'project-setup', 'with-sandcastle'] },
+  {
+    heading: 'How it works',
+    pages: [
+      'architecture',
+      'architecture-runs',
+      'architecture-safety',
+      'architecture-people',
+      'architecture-extending',
+    ],
+  },
   { heading: 'Safety and servers', pages: ['sandbox-and-safety', 'sandbox-vm', 'server'] },
 ];
 
-const REFERENCE_FIRST = ['faq', 'architecture', 'run-file'];
+const REFERENCE_FIRST = ['faq', 'run-file'];
 
 export const buildNav = (pages: readonly NavLink[]): readonly NavGroup[] => {
   const guides = pages.filter(({ page }) => page !== 'index' && !page.startsWith('adr/'));

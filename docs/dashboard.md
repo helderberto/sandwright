@@ -311,7 +311,9 @@ An error the table doesn't know shows as written, with Retry as its action.
 Needs attention shows each task once, so it lists only what needs you. A task is an issue, or a brief, in one repo. A retry, a continue or a resume is another try at the same task.
 
 - **Only the latest try.** A task's latest run needs attention when it failed, was incomplete or blocked, stopped or was interrupted, and isn't resolved. Its row says how many tries came before, as in "3 earlier tries". Its drawer lists them with the run itself under **Attempts**, each with its outcome, time, commits and pull request, and opens one on click.
-- **Superseded runs leave on their own.** A run is superseded once a later run of its task is done, or once its issue is known to be closed. It no longer needs attention, and shows in All and Finished with a **Superseded** badge. Its drawer links what replaced it: that run, and its pull request when it has one.
+- **Superseded runs leave on their own.** A run is superseded once a later run of its task is done, or once its issue is closed on GitHub. It no longer needs attention, and shows in All and Finished with a **Superseded** badge. Its drawer links what replaced it: that run and its pull request, or the closed issue. Its open branch reads "Discard it: Issue #12 is closed".
+- **A closed pull request leaves too.** A run whose pull request is merged or closed no longer needs you.
+- **One reason and one action.** Each run that needs you has one reason, such as "The agent went quiet for 10 minutes", and one recommended action: **Continue**, **Retry**, **Review** or **Discard**. The row's one-click button, the phone inbox, `sandwright runs`, `--json` and MCP's `list_runs` all give the same pair, as `needsYou`. A stop only a person can lift, such as a guarded path or a host the network allowlist refuses, is always **Review**. A blocked run's question is its reason, and answering it is **Continue**. **Review** is the Resolve button on the row. Labels on GitHub, such as `sandwright-blocked`, `hitl` and `factory-health`, stay as they are and don't decide it.
 - **A machine stop** has nothing in Needs attention. A run that ended on a stopped VM, a memory kill or a timeout retries on its own once `sandwright doctor` passes, as [Stops the machine fixes itself](./human-in-the-loop.md#stops-the-machine-fixes-itself) explains.
 - **A task with a run still going** has nothing in Needs attention. Its earlier tries wait for that run to end.
 
@@ -326,7 +328,9 @@ flowchart TD
     latest -- no --> earlier["An earlier try of the latest"]
 ```
 
-One function decides it: `triageRuns`, in `src/shared/`. The summary, the tab counts, the projects rail, notifications, the tab's title, `sandwright runs` and `sandwright mcp` all use it, so they agree. It reads only what the run records hold, and the dashboard server never asks GitHub about an issue. A run whose fix landed outside sandwright still needs you to resolve it.
+One function decides it: `triageRuns`, in `src/shared/`, with `needsYou` choosing each run's reason and action. The summary, the tab counts, the projects rail, notifications, the tab's title, `sandwright runs` and `sandwright mcp` all use it, so they agree.
+
+The dashboard, `sandwright runs` and `sandwright mcp` read issue and pull request state with `gh` on the host: `gh issue list --state closed` and `gh pr list --state all`, per repo, kept for two minutes. A repo whose `gh` fails changes nothing: its runs are triaged from their records alone. The status screen and the morning report don't read GitHub yet, so a run whose issue closed can still count there until it is resolved.
 
 ### Settings
 
@@ -364,6 +368,19 @@ Turn alerts on from the switch at the top of that list, from the prompt above th
 - You get a notification when a run needs attention, with the error's start, and when a run finishes, with the commit count. When several runs of a batch land together, you get one summary instead. Settings turns the first kind and the other two on or off separately.
 - With `--lan`, the page is plain HTTP, and most browsers allow notifications only on HTTPS or `localhost`, so they may stay off on your phone.
 - Clicking a notification brings the tab forward and opens that run.
+- When several runs need you at once, you get one notification, such as "3 runs need you", instead of one each. It opens triage mode.
+- Where the browser shows action buttons, a run that needs you carries its recommended step, **Continue** or **Retry**, and **Open**. The step goes through the service worker to the open dashboard, which takes it as a tap on the run's card: with your device's session, through the write guard, with the same toast. A page that can't write, as with `--lan`, opens the run instead. The grouped notification carries **Triage**.
+- Elsewhere, the notification is plain, and a click opens the run, or triage mode for the grouped one.
+
+| Browser | Action buttons |
+| --- | --- |
+| Chrome and Edge, desktop | yes, up to 2 |
+| Chrome and Edge, Android | yes, up to 2 |
+| Safari, macOS | no: plain notification |
+| Safari, iOS and iPadOS | no: plain notification |
+| Firefox | no: plain notification |
+
+The dashboard asks the browser: action buttons show where `Notification.maxActions` is above 0, and a service worker runs. The buttons need the dashboard open, in a tab or the installed app. Notifications while it's closed come with Web Push, in their own issue.
 - A short chime plays for runs that need attention, at most once every five seconds. The switch under it in the notification list turns sound off.
 - The tab's title counts runs that need attention, as in `(2) sandwright`, and the icon gets a dot.
 

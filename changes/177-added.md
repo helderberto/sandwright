@@ -1,0 +1,1 @@
+Dashboard notifications for a run that needs you carry its recommended step, **Continue** or **Retry**, and **Open**, in Chrome and Edge. The step goes through the write guard, as a tap in the app does. Several runs needing you at once give one notification, "3 runs need you", that opens triage mode. Safari and Firefox show a plain notification.

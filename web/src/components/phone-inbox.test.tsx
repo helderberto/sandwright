@@ -27,6 +27,14 @@ describe('PhoneInbox', () => {
     ).toHaveLength(2);
   });
 
+  it('says why a run with no error needs you', () => {
+    setup();
+
+    expect(
+      within(screen.getByRole('region', { name: 'Retry' })).getAllByText('Run failed'),
+    ).toHaveLength(2);
+  });
+
   it('opens the run tapped', async () => {
     const { user, onPick } = setup();
 

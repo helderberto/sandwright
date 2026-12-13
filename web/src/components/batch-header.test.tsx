@@ -92,7 +92,7 @@ describe('BatchHeader', () => {
           id: 'b',
           status: 'failed',
           batch: runBatch,
-          triage: { attention: true, earlier: [], supersededBy: null },
+          triage: { attention: true, needsYou: null, earlier: [], supersededBy: null },
         }),
       ];
       render(header({ batch: { batchId: 'batch-1', queuedAt: '2026-01-10T10:00:00.000Z', runs } }));

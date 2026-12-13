@@ -11,7 +11,8 @@ import {
   resolveRepo,
   runDoctor,
 } from '#/doctor';
-import { hostSize, isHeadless } from '#/shared';
+import { hostSize } from '#/sandbox';
+import { isHeadless } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
 import { useColor } from './use-color.ts';
 
