@@ -129,9 +129,10 @@ flowchart LR
   Hold -->|"clean"| Out["pushed or merged"]
 ```
 
-- **The edit guard** is a hook that runs before each Claude Code tool call. It refuses edits to guarded paths and says what to do instead: write `changes/<issue>-<section>.md` for a changelog entry, or end the final message with the exact change in a `<proposal>` block. It also refuses `--no-verify`, `git push`, `gh`, `rm -rf` outside the worktree, an added `eslint-disable` and a token-shaped string. Codex runs have no such hook, so for them the publish hold is the only guard.
+- **The edit guard** is a hook that runs before each Claude Code tool call. It refuses edits to guarded paths and says what to do instead: write `changes/<issue>-<section>.md` for a changelog entry, or end the final message with the exact change in a `<proposal>` block. It also refuses `--no-verify`, `git push`, `gh`, `rm -rf` outside the worktree, an added `eslint-disable` and a token-shaped string.
+- **The pass guard** works for every agent. When a pass prints the completion signal, sandwright checks the branch's diff against the guarded set, before any check runs. A change to one is a failed check: the next pass gets the hook's own message and reverts it or proposes it. Codex and OpenCode have no hook, so this is how they learn of a refusal before publish. Source: `src/runners/pipeline/find-failure.ts`.
 - **Tightening is allowed.** An edit to `eslint-suppressions.json` passes when the new file is a strict subset of the old one: entries removed or counts lowered, nothing added or raised. Anything else stays guarded. Source: `src/shared/tightens-suppressions.ts`.
-- **The publish hold** runs on the host, in `src/merge/check-branch.ts`, before every push and merge. It reads the guarded set from your checkout, never from the agent's branch, so a branch can't loosen what guards it. It holds a branch that changes a guarded path, loosens the suppressions, changes a script a check runs, or adds a secret.
+- **The publish hold** runs on the host, in `src/merge/check-branch.ts`, before every push and merge. It reads the guarded set from your checkout, never from the agent's branch, so a branch can't loosen what guards it. It holds a branch that changes a guarded path, loosens the suppressions, changes a script a check runs, or adds a secret. The pass guard and the hold share one rule, `guardedChange` in `src/merge/guarded-change.ts`.
 - **A proposal is held too.** A run whose reviewer approved a proposal ends as done, but sandwright doesn't publish it. You apply the change by hand. See [Proposals for guarded paths](./check-and-merge.md#proposals-for-guarded-paths).
 - **The reviewer** is a separate agent with no tools. It reads the diff against the default branch and flags what the checks can't. It is told a tightening-only suppressions change is fine.
 
@@ -149,7 +150,7 @@ The scan is a net, not a wall: a secret in another shape gets through, so review
 
 ## GitHub
 
-Nothing in the sandbox talks to GitHub. The default allowlist has no GitHub host, and the Claude Code guard refuses `gh` and `git push` inside. The host does everything on GitHub with `gh` and `git`: it reads issues, pushes the branch, opens the pull request, posts the review and merges. The code lives in `src/issues/`.
+Nothing in the sandbox talks to GitHub. The default allowlist has no GitHub host, and the Claude Code hook refuses `gh` and `git push` inside. The host does everything on GitHub with `gh` and `git`: it reads issues, pushes the branch, opens the pull request, posts the review and merges. The code lives in `src/issues/`.
 
 ```mermaid
 sequenceDiagram

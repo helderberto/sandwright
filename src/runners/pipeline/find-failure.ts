@@ -1,11 +1,25 @@
+import { refusalOf } from '#/guards';
 import { findSecretInDiff, type FailFirstResult, type FlakyTest } from '#/shared';
 import {
+  GUARD_CHECK,
   SECRET_CHECK,
   FAIL_FIRST_CHECK,
   type CheckFailure,
   type Failure,
 } from './checks-prompt.ts';
+import type { GuardedChange } from '#/merge';
 import type { CheckSession, TestOnBase } from './types.ts';
+
+const subjectOf = ({ kind, file }: GuardedChange) =>
+  kind === 'script' ? `the \`${file}\` script` : `\`${file}\``;
+
+// A pass that changes a guarded path is refused, as the edit hook refuses the same edit.
+export const guardedFound = async (session: CheckSession): Promise<Failure | null> => {
+  const change = await session.guarded();
+  return change === null
+    ? null
+    : { command: GUARD_CHECK, subject: subjectOf(change), refusal: refusalOf(change) };
+};
 
 export const secretFound = async ({
   session,

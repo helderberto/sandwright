@@ -16,7 +16,7 @@ The brief lists them for the agent, and says sandwright runs them, so the agent 
 
 When the agent prints the completion signal, sandwright first scans the branch's diff for what looks like a secret: token shapes such as `sk-ant-` or `ghp_`, and the values of the secrets the run was given. Then it runs every check itself, in the run's sandbox, in order. If one fails, the run doesn't stop: the agent's next pass gets the task, the command that failed and the end of its output. It fixes the cause, reruns that one check, and signals again, and sandwright runs them all again. That repeats within `--iterations`. A run that still fails when its passes run out ends as `incomplete`, keeps its branch, and the rest of the batch carries on. The summary names the check that failed.
 
-A secret in the diff counts as a failed check. The agent's next pass gets the file and line, never the matched text, and is told to build a fake secret in tests from parts, such as `['sk', 'live', 'f'.repeat(24)].join('_')`. The same scan still guards publishing, as the last check.
+A change to a [guarded path](#guarded-checks) counts as a failed check, whichever agent made it: the next pass gets the guard's message and reverts the change or proposes it. A secret in the diff counts as a failed check too. The agent's next pass gets the file and line, never the matched text, and is told to build a fake secret in tests from parts, such as `['sk', 'live', 'f'.repeat(24)].join('_')`. The same scan still guards publishing, as the last check.
 
 ### Take turns for checks
 
@@ -118,7 +118,7 @@ A run must not pass by weakening what checks it. So the files that define the ch
 - Any other path, or glob, you list in `checkGuard`: `{ "checkGuard": ["scripts/check/**", "pytest.ini"] }`.
 - In `package.json`, the scripts a check runs, directly, through another script, or as its `pre` or `post` script. The rest of the file, such as dependencies, stays open.
 
-While it works, the [guard](./sandbox-and-safety.md#guards) refuses an agent's edit to a guarded file, and tells it to propose the change instead. At publish, sandwright holds a branch whose diff changes a guarded file or a check's script, as with `.github/`. It works out the guarded set from the branch your checkout has, never the agent's, so a branch can't loosen what guards it. The run's error reads "Not published: it changes vitest.config.ts, which defines the checks" or "it changes the test script, which a check runs". Read the branch, then push or merge it yourself.
+While it works, the [guard](./sandbox-and-safety.md#guards) refuses an agent's edit to a guarded file, and tells it to propose the change instead. Claude Code's hook refuses the edit itself. For every agent, sandwright also checks the branch's diff after each pass and fails the pass with the same message. At publish, sandwright holds a branch whose diff changes a guarded file or a check's script, as with `.github/`. It works out the guarded set from the branch your checkout has, never the agent's, so a branch can't loosen what guards it. The run's error reads "Not published: it changes vitest.config.ts, which defines the checks" or "it changes the test script, which a check runs". Read the branch, then push or merge it yourself.
 
 Tests aren't guarded: writing and fixing them is the agent's job.
 

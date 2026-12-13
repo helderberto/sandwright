@@ -1,3 +1,4 @@
+import type { GuardedChange } from '#/merge';
 import type {
   Decision,
   Earlier,
@@ -52,6 +53,8 @@ export interface CheckSession {
   readonly turn: <T>(work: () => Promise<T>) => Promise<T>;
   // The diff of what the agent committed on its branch.
   readonly diff: () => Promise<string>;
+  // A guarded path the branch changed since the run began, as the publish hold reads it. Null when none.
+  readonly guarded: () => Promise<GuardedChange | null>;
   // What a read-only reviewer printed about the branch.
   readonly review: (proposal: string | null) => Promise<string>;
   // The run's new and changed test files, each run on the default branch's code.

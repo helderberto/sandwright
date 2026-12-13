@@ -1,0 +1,1 @@
+A change to a guarded path, such as `.github/`, `CHANGELOG.md` or a check config, now fails the pass for every agent, not only Claude Code. The next pass gets the same message the edit hook gives, so a Codex or OpenCode run learns of it before publish. A change that only tightens `eslint-suppressions.json` passes. A branch that edits `CHANGELOG.md` is now held at publish too.

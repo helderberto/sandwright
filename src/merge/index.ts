@@ -1,6 +1,7 @@
 export { changedFiles } from './changed-files.ts';
 export { checkBranch } from './check-branch.ts';
 export { dropHandoffNote } from './drop-handoff-note.ts';
+export { guardedChange } from './guarded-change.ts';
 export { mergeIntoHead } from './merge-into-head.ts';
 export { fetchDefault } from './fetch-default.ts';
 export { compareWithBase, readBaseState } from './read-base-state.ts';
@@ -9,4 +10,4 @@ export { keepMainGreen } from './keep-main-green.ts';
 export { orderBySize } from './order-by-size.ts';
 export { catchUpWithMain } from './catch-up-with-main.ts';
 export { updateWithMain } from './update-with-main.ts';
-export type { BaseState, FailedCommand, MainMoved, UpdateSession } from './types.ts';
+export type { BaseState, GuardedChange, FailedCommand, MainMoved, UpdateSession } from './types.ts';

@@ -43,6 +43,10 @@ describe('checksPrompt', () => {
     expect(text).toContain('sandwright runs these');
   });
 
+  it('says it checks the diff for guarded paths and secrets', () => {
+    expect(text).toContain('checks it for guarded paths');
+  });
+
   it('asks for targeted checks, not the full set', () => {
     expect(text).toContain("don't run the full set yourself");
     expect(text).toContain('the tests next to the files you touched');
@@ -91,7 +95,27 @@ describe('failedCheckLines, for a secret', () => {
   });
 });
 
+describe('failedCheckLines, for a guarded path', () => {
+  const text = failedCheckLines({
+    command: 'guarded paths',
+    subject: '`.github/ci.yml`',
+    refusal: 'Leave CI as it is.',
+  }).join('\n');
+
+  it('names what changed, gives the refusal, and asks for a revert', () => {
+    expect(text).toContain('`.github/ci.yml` changed. Leave CI as it is.');
+    expect(text).toContain('Revert that change');
+    expect(text).not.toContain('exited with');
+  });
+});
+
 describe('failureOutput', () => {
+  it('names what changed and why it is refused', () => {
+    expect(failureOutput({ command: 'guarded paths', subject: '`a`', refusal: 'Leave it.' })).toBe(
+      '`a`: Leave it.',
+    );
+  });
+
   it("keeps the end of a command's output", () => {
     const output = Array.from({ length: 300 }, (_, i) => `line ${i}`).join('\n');
 

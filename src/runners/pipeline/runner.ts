@@ -28,6 +28,7 @@ import { stdout } from './stdout.ts';
 import { limitTokens } from './context-watch.ts';
 import { watchedPass } from './watched-pass.ts';
 import { failFirstSteps } from './fail-first-steps.ts';
+import { guardedInSandbox } from './guarded-in-sandbox.ts';
 
 // Run in the sandbox, so the diff never leaves it except as a file and line.
 const BRANCH_DIFF = 'git diff --no-ext-diff --no-textconv --no-color --unified=0';
@@ -128,6 +129,11 @@ const runChecked = async ({
         },
         diff: () =>
           abortable({ signal, work: stdout(session.exec(`${BRANCH_DIFF} ${base} HEAD`)) }),
+        guarded: () =>
+          abortable({
+            signal,
+            work: guardedInSandbox({ exec: (command) => session.exec(command), base }),
+          }),
         review: (proposal) =>
           abortable({
             signal,

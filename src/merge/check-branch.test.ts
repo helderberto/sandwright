@@ -40,6 +40,12 @@ describe('checkBranch', () => {
     );
   });
 
+  it('holds a branch that changes the changelog', async () => {
+    await expect(check(fakeGit({ changed: ['CHANGELOG.md'] }))).rejects.toThrow(
+      `it changes CHANGELOG.md: review the branch, then ${THEN}`,
+    );
+  });
+
   it.each(['.sandwright/config.json', 'vitest.config.ts', 'scripts/check/run.sh'])(
     'holds a branch that changes the check file %s',
     async (file) => {

@@ -25,3 +25,9 @@ export interface UpdateSession {
   readonly exec: (command: string) => Promise<{ exitCode: number; output: string }>;
   readonly fix: (failure: MainMoved) => Promise<void>;
 }
+
+// What a branch changed that the agent must not. For `script`, file is the script's name.
+export interface GuardedChange {
+  readonly kind: 'ci' | 'changelog' | 'checks' | 'suppressions' | 'script';
+  readonly file: string;
+}
