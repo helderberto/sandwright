@@ -1,13 +1,14 @@
 import { useState } from 'react';
 
+import type { ProjectState } from '#/projects';
 import { useBusy } from '@/hooks/use-busy';
 import { setProjectWatch } from '@/lib/project-watch';
-import type { MachineProject, WatchState } from '@/lib/machine-types';
+import type { MachineProject } from '@/lib/machine-types';
 import { cn } from '@/lib/utils';
 import { ActionButton } from './action-button';
 import { SECTION_LABEL } from './section-label';
 
-const LABELS: Readonly<Record<WatchState, string>> = {
+const LABELS: Readonly<Record<ProjectState, string>> = {
   watching: 'watching',
   paused: 'paused',
   'budget spent': 'budget spent for today',
@@ -25,7 +26,7 @@ const Row = ({ project, token }: RowProps) => {
   // Shown at once after a click, until the next machine check brings the real state.
   const [paused, setPaused] = useState<boolean | null>(null);
   const { track, busy } = useBusy();
-  const state: WatchState = paused === null ? project.state : paused ? 'paused' : 'watching';
+  const state: ProjectState = paused === null ? project.state : paused ? 'paused' : 'watching';
   const isPaused = state === 'paused';
   const name = nameOf(project.repo);
   const toggle = async (writeToken: string) => {
