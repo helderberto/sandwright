@@ -38,7 +38,9 @@ describe('resolvePlan precedence', () => {
     };
     const machine = { defaults: {} };
 
-    expect(resolvePlan({ cli, machine, project, cores: 8 })).toMatchObject({
+    expect(
+      resolvePlan({ cli, machine, project, size: { cpus: 8, memoryMb: 16_384 } }),
+    ).toMatchObject({
       review: true,
       reviewModel: null,
     });
@@ -47,12 +49,16 @@ describe('resolvePlan precedence', () => {
         cli,
         machine,
         project: { ...project, defaults: { review: false, reviewModel: 'claude-sonnet-5-5' } },
-        cores: 8,
+        size: { cpus: 8, memoryMb: 16_384 },
       }),
     ).toMatchObject({ review: false, reviewModel: 'claude-sonnet-5-5' });
     expect(
-      resolvePlan({ cli: { ...cli, overrides: { review: false } }, machine, project, cores: 8 })
-        .review,
+      resolvePlan({
+        cli: { ...cli, overrides: { review: false } },
+        machine,
+        project,
+        size: { cpus: 8, memoryMb: 16_384 },
+      }).review,
     ).toBe(false);
   });
 
@@ -76,7 +82,7 @@ describe('resolvePlan precedence', () => {
         cli,
         machine: { defaults: {} },
         project: { ...project, defaults: { agent: 'codex', review: true } },
-        cores: 8,
+        size: { cpus: 8, memoryMb: 16_384 },
       });
 
       expect(plan).toMatchObject({ reviewAgent: 'codex', reviewModel: null });
@@ -87,7 +93,7 @@ describe('resolvePlan precedence', () => {
         cli: { ...cli, overrides: { reviewAgent: 'codex' } },
         machine: { defaults: {} },
         project,
-        cores: 8,
+        size: { cpus: 8, memoryMb: 16_384 },
       });
 
       expect(plan).toMatchObject({ review: true, reviewAgent: 'codex', reviewModel: '' });
@@ -98,7 +104,7 @@ describe('resolvePlan precedence', () => {
         cli,
         machine: { defaults: { reviewAgent: 'codex', reviewModel: 'gpt-5.1' } },
         project,
-        cores: 8,
+        size: { cpus: 8, memoryMb: 16_384 },
       });
 
       expect(plan).toMatchObject({ reviewAgent: 'codex', reviewModel: 'gpt-5.1' });
@@ -124,7 +130,7 @@ describe('resolvePlan precedence', () => {
         notes: 'issue-and-pr' as const,
         labels: DEFAULT_LABEL_NAMES,
       },
-      cores: 8,
+      size: { cpus: 8, memoryMb: 16_384 },
     });
 
     expect(plan).toMatchObject({

@@ -1,56 +1,6 @@
-import { projectConfig } from '#/test-support';
 import { runDoctor } from './run-doctor.ts';
-import type { DoctorDeps, DoctorExec, DoctorFacts, ExecResult } from './types.ts';
-
-const passed: ExecResult = { ok: true, stdout: 'v1\n', error: '', missing: false };
-
-const deps = (overrides: Partial<DoctorDeps> = {}): DoctorDeps => ({
-  exec: async () => passed,
-  exists: async () => true,
-  isDirectory: async () => true,
-  fileMode: async (path) => (path.includes('.codex') ? null : 0o100600),
-  readText: async () => null,
-  ensureWritableDir: async () => {},
-  readEnvFile: () => ({ CLAUDE_CODE_OAUTH_TOKEN: 'token' }),
-  readEngines: async () => '>=24.14',
-  loadMachineConfig: async () => ({ defaults: {} }),
-  loadProjectConfig: async () => projectConfig({ checks: ['npm run test'] }),
-  checkCopyPaths: async () => {},
-  findBriefs: async () => ['/home/me/app/.sandwright/briefs/a.md'],
-  findServerTests: async () => [],
-  listFiles: async () => [],
-  countLeftoverWorktrees: async () => 0,
-  readUsage: async () => ({
-    recordedAt: '2026-12-07T14:50:00.000Z',
-    fiveHour: { usedPercentage: 62, resetsAt: '2026-12-07T18:00:00.000Z' },
-    sevenDay: null,
-  }),
-  ...overrides,
-});
-
-const facts = (overrides: Partial<DoctorFacts> = {}): DoctorFacts => ({
-  platform: 'linux',
-  uid: 1000,
-  user: 'me',
-  headless: false,
-  nodeVersion: '24.22.3',
-  cores: 8,
-  hostEnv: {},
-  paths: {
-    home: '/home/me',
-    configFile: '/home/me/.config/sandwright/config.json',
-    envFile: '/home/me/.config/sandwright/env',
-    logsDir: '/home/me/.local/state/sandwright/logs',
-    runsDir: '/home/me/.local/state/sandwright/runs',
-    controlDir: '/home/me/.local/state/sandwright/control',
-    distDir: '/opt/sandwright/web/dist',
-    usageFile: '/home/me/.local/state/sandwright/usage.json',
-  },
-  repo: '/home/me/app',
-  timeoutMs: 15_000,
-  now: new Date('2026-12-07T15:00:00.000Z'),
-  ...overrides,
-});
+import { deps, facts, passed } from './run-doctor-fixtures.ts';
+import type { DoctorDeps, DoctorExec } from './types.ts';
 
 describe('runDoctor', () => {
   it('runs every check, in order, with the project checks inside a repo', async () => {
@@ -65,6 +15,7 @@ describe('runDoctor', () => {
       'login:ok',
       'machine-config:ok',
       'load:ok',
+      'agents:ok',
       'skills:ok',
       'project:ok',
       'project-config:ok',
@@ -159,7 +110,7 @@ describe('runDoctor', () => {
       facts: facts(),
     });
 
-    expect(results.map(({ id }) => id).slice(10, 16)).toEqual([
+    expect(results.map(({ id }) => id).slice(11, 17)).toEqual([
       'project-config',
       'copy-paths',
       'checks',
