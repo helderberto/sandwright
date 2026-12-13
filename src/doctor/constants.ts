@@ -30,7 +30,6 @@ export const SHARED_MODE_BITS = 0o077;
 export const LOGIN_STALE_DAYS = 30;
 
 export const LINKS = {
-  claude: 'https://docs.claude.com/en/docs/claude-code',
   gh: 'https://cli.github.com',
   bwrap: 'https://github.com/containers/bubblewrap',
 } as const;

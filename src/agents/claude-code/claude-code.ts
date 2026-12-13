@@ -12,6 +12,11 @@ const withSpace = (args: readonly string[]) => args.map((arg) => ` ${quoted(arg)
 
 export const claudeCode: Agent = {
   name: 'claude-code',
+  cli: {
+    bin: 'claude',
+    label: 'Claude Code',
+    installFix: 'install Claude Code: https://docs.claude.com/en/docs/claude-code',
+  },
   defaultModel: 'claude-opus-5-5',
   headless: ({ prompt, model, settings }) => {
     const json = JSON.stringify(settings.config);
