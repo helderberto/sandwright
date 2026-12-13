@@ -8,7 +8,10 @@ export const cleanCommand = async (argv: string[]) => {
     machinePath: MACHINE_PATHS.configFile,
     repo: args.repo,
   });
-  const { branchPrefix } = resolveSettings([machine.settings, project.settings]);
+  const { branchPrefix } = resolveSettings({
+    machine: machine.settings,
+    project: project.settings,
+  });
   const result = await cleanRepo({ ...args, runsDir: MACHINE_PATHS.runsDir, prefix: branchPrefix });
   console.log(formatClean(result));
   return result.errors.length > 0 ? 1 : 0;

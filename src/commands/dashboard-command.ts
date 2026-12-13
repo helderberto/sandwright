@@ -196,7 +196,7 @@ export const dashboardCommand = async (argv: string[]) => {
         git: createHostGit(record.repo),
         secrets: machineSecrets([record.repo]),
         labels: project.labels,
-        settings: resolveSettings([machine.settings, project.settings]),
+        settings: resolveSettings({ machine: machine.settings, project: project.settings }),
       });
     },
   });
