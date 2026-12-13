@@ -1,5 +1,5 @@
 import { ensureLabel } from '#/labels';
-import { RUN_STATUS, type RunRecord } from '#/shared';
+import { errorMessage, RUN_STATUS, type RunRecord } from '#/shared';
 import { cantGoOn } from './cant-go-on.ts';
 import { blockedComment } from './blocked-comment.ts';
 import { blockedMarker, evidenceMarker, NOTES_MODE, runMarker } from './constants.ts';
@@ -26,7 +26,7 @@ export const createNotes = (setup: NotesSetup) => {
 
   const quietly = (work: () => Promise<void>) =>
     work().catch((error: unknown) => {
-      setup.warn(`notes: ${error instanceof Error ? error.message : String(error)}`);
+      setup.warn(`notes: ${errorMessage(error)}`);
     });
 
   const once = async ({

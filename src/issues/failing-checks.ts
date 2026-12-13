@@ -14,6 +14,11 @@ export interface RawCheck {
   readonly targetUrl?: string;
 }
 
+export const isFailed = (check: RawCheck) =>
+  FAILED_CONCLUSIONS.includes(check.conclusion ?? check.state ?? '');
+
+export const checkName = (check: RawCheck) => check.name ?? check.context ?? 'check';
+
 const tailOf = (text: string) => text.trimEnd().split('\n').slice(-LOG_TAIL_LINES).join('\n');
 
 const logTail = async ({ gh, url }: { gh: Exec; url: string }) => {
@@ -26,9 +31,7 @@ const logTail = async ({ gh, url }: { gh: Exec; url: string }) => {
 };
 
 const stillFailing = async ({ gh, rollup }: { gh: Exec; rollup: readonly RawCheck[] }) => {
-  const failed = rollup.filter((check) =>
-    FAILED_CONCLUSIONS.includes(check.conclusion ?? check.state ?? ''),
-  );
+  const failed = rollup.filter(isFailed);
   const rerun = await Promise.all(failed.map((check) => rerunUnstarted({ gh, check })));
   return failed.filter((_, i) => !rerun[i]);
 };
@@ -42,7 +45,7 @@ export const fetchFailingChecks = async ({
 }): Promise<readonly FailingCheck[]> =>
   Promise.all(
     (await stillFailing({ gh, rollup })).map(async (check) => ({
-      name: check.name ?? check.context ?? 'check',
+      name: checkName(check),
       tail: await logTail({ gh, url: check.detailsUrl ?? check.targetUrl ?? '' }),
     })),
   );

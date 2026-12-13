@@ -1,10 +1,8 @@
 import { useId } from 'react';
 
+import { NOTE_CAP } from '@/lib/note-cap';
 import { TAP } from '@/lib/phone';
 import { cn } from '@/lib/utils';
-
-// sandwright continue takes no longer note.
-const NOTE_CAP = 2000;
 
 // Focused as the tap that opened it commits, so the keyboard opens and dictation is one tap away.
 const focusOnMount = (element: HTMLTextAreaElement | null) => {

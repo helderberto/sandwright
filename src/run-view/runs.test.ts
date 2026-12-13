@@ -13,7 +13,6 @@ import {
   runTitle,
   summarize,
   tabCounts,
-  totalCommits,
 } from './runs.ts';
 
 describe('needsAttention', () => {
@@ -202,14 +201,6 @@ describe('attentionBreakdown', () => {
 
   it('is empty when nothing needs attention', () => {
     expect(attentionBreakdown([makeRun({ status: 'done' })])).toBe('');
-  });
-});
-
-describe('totalCommits', () => {
-  it('adds up the commits of the runs it is given', () => {
-    const runs = [makeRun({ commits: 2 }), makeRun({ commits: null }), makeRun({ commits: 5 })];
-
-    expect(totalCommits(runs)).toBe(7);
   });
 });
 

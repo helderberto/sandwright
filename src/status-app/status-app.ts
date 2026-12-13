@@ -1,6 +1,7 @@
 import { useInput, useWindowSize } from 'ink';
 import { createElement as h, useEffect, useReducer } from 'react';
 
+import { errorMessage } from '#/shared';
 import { keyName } from './key-name.ts';
 import { reduce } from './reducer.ts';
 import { selectedRun } from './select.ts';
@@ -62,7 +63,7 @@ export const StatusApp = ({
     act(state.pending)
       .catch((error: unknown) => ({
         ok: false as const,
-        reason: error instanceof Error ? error.message : String(error),
+        reason: errorMessage(error),
       }))
       .then((result) => {
         dispatch({ type: 'acted', result });

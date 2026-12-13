@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { errorMessage } from '#/shared';
 import { PROJECT_FILE } from './constants.ts';
 import { defaultChecks, defaultTestCommand, LOCKFILES } from './default-checks.ts';
 import { asRecord } from './parse-config.ts';
@@ -27,12 +28,9 @@ export const readJson = async ({
   try {
     return JSON.parse(text) as unknown;
   } catch (error) {
-    throw new Error(
-      `${label}: invalid JSON (${error instanceof Error ? error.message : String(error)})`,
-      {
-        cause: error,
-      },
-    );
+    throw new Error(`${label}: invalid JSON (${errorMessage(error)})`, {
+      cause: error,
+    });
   }
 };
 

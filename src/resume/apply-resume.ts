@@ -1,7 +1,5 @@
-import type { RunResume } from '#/shared';
+import { errorMessage, type RunResume } from '#/shared';
 import type { ResumeDeps, ResumePlan } from './types.ts';
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 // One step: its line says what it did or why it didn't. Returns 1 when it failed.
 const step = async ({
@@ -15,7 +13,7 @@ const step = async ({
 }) => {
   const result = await work().catch((error: unknown) => ({
     ok: false as const,
-    reason: message(error),
+    reason: errorMessage(error),
   }));
   log(`${label}: ${result.ok ? result.message : result.reason}`);
   return result.ok ? 0 : 1;

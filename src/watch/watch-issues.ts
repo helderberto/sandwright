@@ -1,5 +1,6 @@
 import { setTimeout } from 'node:timers/promises';
 import { fetchQueue, type Issue } from '#/issues';
+import { toError } from '#/shared';
 import { MACHINE_RETRIES } from './constants.ts';
 import { busyIssues } from './busy-issues.ts';
 import { dayKey, msUntilNextDay, usedOn } from './daily-budget.ts';
@@ -8,8 +9,6 @@ import { liftedPause } from './lifted-pause.ts';
 import { pickReady } from './pick-ready.ts';
 import { trackMachine } from './track-machine.ts';
 import type { PickedIssue, Running, Sleep, Task, WatchOptions, WatchState } from './types.ts';
-
-const toError = (error: unknown) => (error instanceof Error ? error : new Error(String(error)));
 
 const realSleep: Sleep = ({ ms, signal }) =>
   setTimeout(ms, undefined, { signal }).catch(() => undefined);

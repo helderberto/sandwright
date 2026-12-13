@@ -1,4 +1,4 @@
-import { fetchFailingChecks } from './failing-checks.ts';
+import { checkName, fetchFailingChecks, isFailed } from './failing-checks.ts';
 
 const JOB_URL = 'https://github.com/me/app/actions/runs/11/job/22';
 
@@ -65,5 +65,22 @@ describe('fetchFailingChecks', () => {
       { name: 'deploy', tail: 'No log: see https://ci.example/1' },
     ]);
     expect(gh).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('isFailed', () => {
+  it('reads a check run by its conclusion and a commit status by its state', () => {
+    expect(isFailed({ __typename: 'CheckRun', conclusion: 'FAILURE' })).toBe(true);
+    expect(isFailed({ __typename: 'StatusContext', state: 'ERROR' })).toBe(true);
+    expect(isFailed({ __typename: 'CheckRun', conclusion: 'SUCCESS' })).toBe(false);
+    expect(isFailed({ __typename: 'CheckRun' })).toBe(false);
+  });
+});
+
+describe('checkName', () => {
+  it('names a check run, a commit status, or a bare check', () => {
+    expect(checkName({ __typename: 'CheckRun', name: 'build' })).toBe('build');
+    expect(checkName({ __typename: 'StatusContext', context: 'ci/deploy' })).toBe('ci/deploy');
+    expect(checkName({ __typename: 'CheckRun' })).toBe('check');
   });
 });

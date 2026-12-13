@@ -1,5 +1,5 @@
 import type { Exec } from '#/exec';
-import { isSandwrightBranch } from '#/shared';
+import { errorMessage, isSandwrightBranch } from '#/shared';
 import { checkBranch } from './check-branch.ts';
 
 const THEN = 'merge it yourself';
@@ -38,7 +38,7 @@ export const mergeIntoHead = async ({
     ]);
   } catch (error) {
     await git(['merge', '--abort']).catch(() => '');
-    const reason = error instanceof Error ? error.message : String(error);
+    const reason = errorMessage(error);
     throw new Error(`it doesn't merge cleanly into ${target}: ${reason}`, { cause: error });
   }
   return `merged into ${target}`;

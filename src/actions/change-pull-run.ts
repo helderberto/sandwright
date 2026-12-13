@@ -1,3 +1,4 @@
+import { errorMessage } from '#/shared';
 import { loadRun } from './load-run.ts';
 import type { ActionDeps, ActionResult } from './types.ts';
 
@@ -27,7 +28,7 @@ const changeRun =
     }
     const failed = await deps.changePull({ record, change }).then(
       () => null,
-      (error: unknown) => (error instanceof Error ? error.message : String(error)),
+      (error: unknown) => errorMessage(error),
     );
     if (failed !== null) {
       return { ok: false, reason: `Couldn't ${change} ${record.prUrl}: ${failed}` };

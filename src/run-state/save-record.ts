@@ -1,4 +1,4 @@
-import type { RunRecord } from '#/shared';
+import { errorMessage, type RunRecord } from '#/shared';
 import { writeRunRecord } from './run-store.ts';
 import type { SaveRecord } from './track-run.ts';
 
@@ -9,8 +9,6 @@ export const createSaveRecord =
     try {
       await writeRunRecord({ dir, record });
     } catch (error) {
-      warn(
-        `warning: could not record ${record.id} for the dashboard: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      warn(`warning: could not record ${record.id} for the dashboard: ${errorMessage(error)}`);
     }
   };

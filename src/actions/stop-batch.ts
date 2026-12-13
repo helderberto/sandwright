@@ -1,6 +1,5 @@
 import { RUN_ID_PATTERN } from '#/run-state';
-import type { RunRecord } from '#/shared';
-import { LIVE_STATUSES } from './constants.ts';
+import { LIVE_STATUSES, type RunRecord } from '#/shared';
 import { isSandwrightRun } from './is-sandwright-run.ts';
 import type { ActionDeps, ActionResult, ProcessInfo } from './types.ts';
 

@@ -14,7 +14,7 @@ import {
 import { readRepoFacts } from '#/init';
 import { pausePath } from '#/pause';
 import { BUILT_IN_STACKS } from '#/stacks';
-import type { RunPlan } from '#/shared';
+import { errorMessage, type RunPlan } from '#/shared';
 import { agentNamed, type Agent } from '#/agents';
 import { agentEnv, agentLogin } from './agent-env.ts';
 import { MACHINE_PATHS } from './constants.ts';
@@ -24,7 +24,7 @@ const hinted = <T>(make: () => T): T => {
   try {
     return make();
   } catch (error) {
-    throw new Error(withDoctorHint(error instanceof Error ? error.message : String(error)), {
+    throw new Error(withDoctorHint(errorMessage(error)), {
       cause: error,
     });
   }

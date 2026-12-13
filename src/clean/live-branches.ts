@@ -1,7 +1,5 @@
 import { resolve } from 'node:path';
-import { RUN_STATUS, type RunRecord } from '#/shared';
-
-const ACTIVE: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running, RUN_STATUS.paused];
+import { LIVE_STATUSES, type RunRecord } from '#/shared';
 
 // Records come from readRunRecords, which already reads a run whose process died as interrupted.
 export const liveBranches = ({
@@ -12,5 +10,7 @@ export const liveBranches = ({
   repo: string;
 }): readonly string[] =>
   records
-    .filter((record) => ACTIVE.includes(record.status) && resolve(record.repo) === resolve(repo))
+    .filter(
+      (record) => LIVE_STATUSES.includes(record.status) && resolve(record.repo) === resolve(repo),
+    )
     .map(({ branch }) => branch);

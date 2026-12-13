@@ -1,9 +1,7 @@
 import { branchState, LIVE_STATUSES } from '#/actions';
 import type { Exec } from '#/exec';
 import type { OpenPull } from '#/issues';
-import type { RunRecord } from '#/shared';
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+import { errorMessage, type RunRecord } from '#/shared';
 
 const count = ({ n, noun }: { n: number; noun: string }) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 
@@ -20,7 +18,7 @@ const fetchInto = async ({
     await git(['fetch', 'origin', refspec]);
   } catch (error) {
     throw new Error(
-      `Can't adopt PR #${pull.number}: fetching ${pull.branch} failed: ${message(error)}`,
+      `Can't adopt PR #${pull.number}: fetching ${pull.branch} failed: ${errorMessage(error)}`,
       { cause: error },
     );
   }

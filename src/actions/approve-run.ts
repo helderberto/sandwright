@@ -1,4 +1,5 @@
 import { isReviewNotPassed } from '#/run-state';
+import { toError } from '#/shared';
 import { loadRun } from './load-run.ts';
 import type { ActionDeps, ActionResult } from './types.ts';
 
@@ -23,9 +24,7 @@ export const approveRun = async (
       reason: `${runId} has no issue to open a pull request for. Merge its branch ${record.branch} yourself.`,
     };
   }
-  const prUrl = await deps
-    .publishRun(record)
-    .catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))));
+  const prUrl = await deps.publishRun(record).catch(toError);
   if (prUrl instanceof Error) {
     return { ok: false, reason: `Not published: ${prUrl.message}` };
   }

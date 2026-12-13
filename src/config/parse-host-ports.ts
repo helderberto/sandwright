@@ -1,14 +1,10 @@
 import { BRIDGE_PORT } from '#/sandbox';
 import { MACHINE_FILE, PROJECT_FILE } from './constants.ts';
-import { asRecord, rejectUnknownKeys } from './parse-fields.ts';
+import { asRecord, rejectUnknownKeys, requireList } from './parse-fields.ts';
 
 const parsePortList = ({ file, value }: { file: string; value: unknown }): readonly number[] => {
-  const list = value ?? [];
-  if (!Array.isArray(list)) {
-    throw new Error(`${file}: sandbox.hostPorts must be a list`);
-  }
-  return list.map((port, i) => {
-    if (!Number.isInteger(port) || port < 1 || port > 65_535) {
+  return requireList({ file, path: 'sandbox.hostPorts', value: value ?? [] }).map((port, i) => {
+    if (typeof port !== 'number' || !Number.isInteger(port) || port < 1 || port > 65_535) {
       throw new Error(
         `${file}: sandbox.hostPorts[${i}] must be a port from 1 to 65535, got ${JSON.stringify(port)}`,
       );

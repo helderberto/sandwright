@@ -1,4 +1,5 @@
 import { spawn as spawnProcess } from 'node:child_process';
+import { errorMessage } from '#/shared';
 import { inhibitorCommand } from './inhibitor-command.ts';
 import type { InhibitorCommand, KeepAwake, SpawnInhibitor } from './types.ts';
 
@@ -44,7 +45,7 @@ export const startKeepAwake = ({
       },
     };
   } catch (error) {
-    fail(error instanceof Error ? error.message : String(error));
+    fail(errorMessage(error));
     return { stop: () => {} };
   }
 };

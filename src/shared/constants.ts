@@ -56,6 +56,13 @@ export const RUN_STATUS = {
   notStarted: 'not-started',
 } as const;
 
+// Statuses whose sandwright run process still has the job: it may yet start, or is working.
+export const LIVE_STATUSES: readonly string[] = [
+  RUN_STATUS.queued,
+  RUN_STATUS.running,
+  RUN_STATUS.paused,
+];
+
 // What started a run. Records written before origins have none.
 export const RUN_ORIGIN = {
   issue: 'issue',

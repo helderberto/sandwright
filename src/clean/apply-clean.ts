@@ -1,4 +1,5 @@
 import type { Exec } from '#/exec';
+import { errorMessage } from '#/shared';
 import type { CleanPlan, CleanResult } from './types.ts';
 
 interface Step<T> {
@@ -6,12 +7,10 @@ interface Step<T> {
   readonly error: string | null;
 }
 
-const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
-
 const attempt = async ({ git, args }: { git: Exec; args: readonly string[] }) =>
   git(args).then(
     () => null,
-    (error: unknown) => messageOf(error),
+    (error: unknown) => errorMessage(error),
   );
 
 // One at a time: git locks its worktree list while it changes it.

@@ -42,6 +42,18 @@ export const parseString = ({ file, path, value }: Field) => {
   return value;
 };
 
+export const requireList = ({ file, path, value }: Field): readonly unknown[] => {
+  if (!Array.isArray(value)) {
+    throw new Error(`${file}: ${path} must be a list`);
+  }
+  return value;
+};
+
+export const parseList = ({ file, path, value }: Field): readonly string[] =>
+  requireList({ file, path, value }).map((item, i) =>
+    parseString({ file, path: `${path}[${i}]`, value: item }),
+  );
+
 export const parseBoolean = ({ file, path, value }: Field) => {
   if (typeof value !== 'boolean') {
     throw new Error(`${file}: ${path} must be true or false`);

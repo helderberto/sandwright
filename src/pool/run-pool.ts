@@ -1,3 +1,5 @@
+import { toError } from '#/shared';
+
 interface Settled<R> {
   readonly index: number;
   readonly result: R | Error;
@@ -25,8 +27,6 @@ interface PoolOptions<T, H> {
   // Told each time an item, with a free slot, waits on a new holder. Awaited before the pool waits.
   readonly onHold?: (item: T, holder: H) => Promise<void>;
 }
-
-const toError = (error: unknown) => (error instanceof Error ? error : new Error(String(error)));
 
 const sameHolder = <H>(a: H | undefined, b: H) => JSON.stringify(a) === JSON.stringify(b);
 

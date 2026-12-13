@@ -1,4 +1,5 @@
 import type { Exec } from '#/exec';
+import { errorMessage } from '#/shared';
 import { loadRun } from './load-run.ts';
 import type { ActionDeps, ActionResult } from './types.ts';
 
@@ -7,8 +8,6 @@ interface MergedPull {
   readonly baseRefName: string;
   readonly mergeCommit: { readonly oid: string } | null;
 }
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const readPull = async ({ gh, url }: { gh: Exec; url: string }) =>
   JSON.parse(
@@ -92,6 +91,6 @@ export const revertRun = async (
     });
     return { ok: true, message: `Opened ${url} to revert ${record.prUrl}`, url };
   } catch (error) {
-    return { ok: false, reason: `Not reverted: ${message(error)}` };
+    return { ok: false, reason: `Not reverted: ${errorMessage(error)}` };
   }
 };

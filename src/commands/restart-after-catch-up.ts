@@ -1,5 +1,5 @@
 import { restartStuck } from '#/restart';
-import type { Earlier } from '#/shared';
+import { type Earlier, errorMessage } from '#/shared';
 import type { RunReport } from '#/summary';
 import type { PickedPull } from '#/watch';
 import { reportReason, succeeded } from './report-reason.ts';
@@ -32,8 +32,6 @@ export const restartAfterCatchUp = async ({
       deps: { gh, labels: context.landing.labels, records, runFresh },
     });
   } catch (error) {
-    warn(
-      `Couldn't restart PR #${pick.stale.pull}: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    warn(`Couldn't restart PR #${pick.stale.pull}: ${errorMessage(error)}`);
   }
 };

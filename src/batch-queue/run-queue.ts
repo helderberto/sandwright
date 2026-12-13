@@ -1,8 +1,7 @@
+import { errorMessage } from '#/shared';
 import { CONTINUE, DETACHED_POLL_MS } from './constants.ts';
 import type { QueueRunnerDeps } from './types.ts';
 import { batchCommand } from './format-batches.ts';
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const waitForExit = async ({ pid, deps }: { pid: number; deps: QueueRunnerDeps }) => {
   if (!deps.isAlive(pid)) {
@@ -34,11 +33,11 @@ export const runQueue = async (deps: QueueRunnerDeps): Promise<void> => {
   await deps.remove(batch.id);
   const command = batchCommand(batch);
   await deps.updateDefault().catch((error: unknown) => {
-    deps.log(`Couldn't update the default branch, running on what's there: ${message(error)}`);
+    deps.log(`Couldn't update the default branch, running on what's there: ${errorMessage(error)}`);
   });
   deps.log(`Starting ${batch.id}: ${command}`);
   await runBatch({ argv: batch.argv, deps }).catch((error: unknown) => {
-    deps.log(`${batch.id} failed: ${message(error)}`);
+    deps.log(`${batch.id} failed: ${errorMessage(error)}`);
   });
   await runQueue(deps);
 };
