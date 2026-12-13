@@ -1,4 +1,5 @@
 import { runRecord } from '#/test-support';
+import { MACHINE_EXHAUSTED } from './stop-kind.ts';
 import { triageRuns } from './triage-runs.ts';
 
 const issueRun = (id: string, overrides: Parameters<typeof runRecord>[0] = {}) =>
@@ -157,6 +158,15 @@ describe('triageRuns, machine stops', () => {
     });
 
     expect(triageRuns({ runs: [down] }).get('m')?.attention).toBe(false);
+  });
+
+  it('keeps a machine stop in Needs attention once its retries are used up', () => {
+    const exhausted = issueRun('m', {
+      status: 'failed',
+      error: `${MACHINE_EXHAUSTED}Setup failed (exit 255) without output.`,
+    });
+
+    expect(triageRuns({ runs: [exhausted] }).get('m')?.attention).toBe(true);
   });
 
   it('keeps an agent question and a policy stop in Needs attention', () => {

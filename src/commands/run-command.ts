@@ -27,7 +27,6 @@ import { planRun } from './plan-run.ts';
 import { planBatch } from './plan-batch.ts';
 import { planJobs } from './plan-jobs.ts';
 import { machinePreflight } from './machine-preflight.ts';
-import { machineReady } from './machine-stop.ts';
 import { budgetClock } from './preflight-batch.ts';
 import { queueThenPreflight } from './queue-then-preflight.ts';
 import { projectHealth } from './project-health.ts';
@@ -165,6 +164,8 @@ export const runBatch = async ({
     pause: agentPause({ agent: agentNamed(plan.agent), secrets }),
   };
   const pollMs = cli.pollMs ?? DEFAULT_POLL_MS;
+  const doctor = () => machineDoctor({ repo: plan.repo, cwd: plan.repo });
+  const health = projectHealth({ repo: plan.repo, gh: tools.gh, git: tools.git, labels, doctor });
   if (cli.watch) {
     announceWatch({ stamp, pollMs, log: console.log });
   }
@@ -183,8 +184,7 @@ export const runBatch = async ({
             onNextCheck: batch.nextCheck,
             onQueue: queueSaver({ dir: MACHINE_PATHS.queuesDir, repo: plan.repo }),
             onCheck: checkIssues({ gh: tools.gh, labels }),
-            paused: projectHealth({ repo: plan.repo, gh: tools.gh, labels }),
-            machineReady: machineReady(() => machineDoctor({ repo: plan.repo, cwd: plan.repo })),
+            ...health,
           },
           context,
         })

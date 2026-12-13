@@ -17,4 +17,6 @@ export interface WatchInput {
   readonly onCheck?: () => Promise<readonly number[]>;
   readonly paused?: () => Promise<boolean>;
   readonly machineReady?: () => Promise<boolean>;
+  // Whether it paused the project for the machine. False when every doctor check passes.
+  readonly onMachineStall?: () => Promise<boolean>;
 }
