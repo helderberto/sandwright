@@ -1,0 +1,1 @@
+- `sandwright service install --lan` makes the service start `sandwright dashboard --lan`, so your phone reaches the dashboard without a second one started by hand. `sandwright service status` shows whether the service is installed and whether LAN is on.
