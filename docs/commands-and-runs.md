@@ -102,7 +102,7 @@ It reads the CI result of the base commit first, with `gh` on the host, as publi
 
 - **Green:** the runs start, and the checks are not run again.
 - **Red:** no run starts. The message names the failing check and links the commit's checks.
-- **Pending:** the runs wait, as "checking the base branch first", and poll until CI settles.
+- **Pending:** the runs wait, as "checking the base branch first", and poll every 15 seconds. The wait logs every five minutes and ends after 30 minutes, as a check that never reports would hold it forever. Then the log says why, and the project's checks run locally.
 - **No checks, a commit GitHub doesn't know, or `gh` unavailable:** the project's checks run locally, once on the base branch, in the same sandbox and setup the runs get, with no agent.
 
 A local check that fails is not the end yet. Under load, tests time out that pass alone, so sandwright reruns the failing test files serially, once, and only blocks if they fail again. It knows the failing files for Node projects, which it reruns with `vitest`. Other stacks fail at once.

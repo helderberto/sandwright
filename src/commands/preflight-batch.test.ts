@@ -150,6 +150,19 @@ describe('preflightBatch with CI', () => {
     expect(withSlot).not.toHaveBeenCalled();
   });
 
+  it('checks locally, saying why, when CI is still pending after the wait cap', async () => {
+    preflight.mockResolvedValueOnce(null);
+    const { run, ci } = setup();
+    ci.mockResolvedValue({ state: 'pending' });
+
+    await expect(
+      preflightBatch({ batch, run: { ...run, pollMs: 1, maxWaitMs: 2 } }),
+    ).resolves.toEqual({ passed: true });
+
+    expect(preflight).toHaveBeenCalledOnce();
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('still pending'));
+  });
+
   it('checks locally when the repo has no checks', async () => {
     preflight.mockResolvedValueOnce(null);
     const { run } = setup({ state: 'none' });
