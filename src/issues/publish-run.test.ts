@@ -30,6 +30,7 @@ describe('publishRun', () => {
 
     expect(url).toBe('https://github.com/me/app/pull/9');
     expect(calls).toEqual([
+      'git ls-tree -r --name-only sandwright/670-sort-s1 -- .sandwright/handoff.md',
       'git diff --no-ext-diff --no-textconv --name-only --no-renames HEAD...sandwright/670-sort-s1',
       'git show HEAD:package.json',
       'git show HEAD:.sandwright/config.json',
@@ -116,7 +117,7 @@ describe('publishRun', () => {
           },
         }),
       ).rejects.toThrow(`it changes ${file}: review the branch, then push it yourself`);
-      expect(git).toHaveBeenCalledTimes(1);
+      expect(git).toHaveBeenCalledTimes(2);
       expect(gh).not.toHaveBeenCalled();
     },
   );

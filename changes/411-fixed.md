@@ -1,0 +1,1 @@
+A published branch no longer carries the run's handoff note, `.sandwright/handoff.md`: sandwright drops it in its own commit before the push, for a new pull request and for a push to an existing one. If dropping fails, the publish is held, naming the file.
