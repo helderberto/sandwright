@@ -229,7 +229,7 @@ An agent can finish an issue alone when all of these hold:
 
 An issue that fails only because a person must do part of it is `hitl` (human in the loop).
 
-Agents may not change `.github/`, `CHANGELOG.md` or `eslint-suppressions.json`. Label an issue whose acceptance criteria need a change there `hitl`, or split that part into its own issue for a person. Otherwise its run can only [propose the change](./check-and-merge.md#proposals-for-guarded-paths), for a person to apply.
+Agents may not change `.github/`, `CHANGELOG.md` or `eslint-suppressions.json`, except to [only tighten](./check-and-merge.md#guarded-checks) the last, such as deleting an unused entry. Label an issue whose acceptance criteria need a change there `hitl`, or split that part into its own issue for a person. Otherwise its run can only [propose the change](./check-and-merge.md#proposals-for-guarded-paths), for a person to apply.
 
 ### Criteria only a person can check
 
