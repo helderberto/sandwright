@@ -26,9 +26,19 @@ export interface PreflightBatch {
   readonly skip: boolean;
 }
 
-export type PreflightResult =
-  | { readonly passed: true }
-  | { readonly passed: false; readonly failure: PreflightFailure; readonly logPath: string };
+export interface PreflightFailed {
+  readonly passed: false;
+  readonly failure: PreflightFailure;
+  readonly logPath: string;
+}
+
+// The run was stopped before the checks ended: no checks started, or none were left running.
+export interface PreflightAborted {
+  readonly passed: false;
+  readonly aborted: true;
+}
+
+export type PreflightResult = { readonly passed: true } | PreflightFailed | PreflightAborted;
 
 // A check that already fails on the base branch would fail every run: none starts.
 export const passesPreflight = async ({

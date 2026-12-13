@@ -132,6 +132,24 @@ describe('preflightBatch with CI', () => {
     expect(preflight).not.toHaveBeenCalled();
   });
 
+  it('ends aborted, without running the checks, when stopped while CI is pending', async () => {
+    const controller = new AbortController();
+    const { run, ci } = setup();
+    ci.mockImplementation(async () => {
+      controller.abort(new Error('Stopped'));
+      return { state: 'pending' };
+    });
+
+    const result = await preflightBatch({
+      batch,
+      run: { ...run, signal: controller.signal, pollMs: 60_000 },
+    });
+
+    expect(result).toEqual({ passed: false, aborted: true });
+    expect(preflight).not.toHaveBeenCalled();
+    expect(withSlot).not.toHaveBeenCalled();
+  });
+
   it('checks locally when the repo has no checks', async () => {
     preflight.mockResolvedValueOnce(null);
     const { run } = setup({ state: 'none' });
