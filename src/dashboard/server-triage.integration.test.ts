@@ -104,4 +104,24 @@ describe('dashboard server triage', () => {
       runs: [{ triage: { needsYou: { action: 'Retry', reason: 'Run failed' } } }],
     });
   });
+
+  it('asks for a review of a run whose pull request is a green draft', async ({ tempDir }) => {
+    const prUrl = 'https://github.com/me/app/pull/9';
+    const { dashboard, runsDir, logsDir } = await setup(tempDir, {
+      readGreenDrafts: async () => [prUrl],
+    });
+    const run = runRecord({
+      id: 'a',
+      status: 'incomplete',
+      prUrl,
+      logPath: join(logsDir, 'run.log'),
+    });
+    await writeRunRecord({ dir: runsDir, record: run });
+
+    const body = await getJson({ port: dashboard.port, path: '/api/runs' });
+
+    expect(body).toMatchObject({
+      runs: [{ triage: { needsYou: { action: 'Review', reason: 'Green draft: review it' } } }],
+    });
+  });
 });

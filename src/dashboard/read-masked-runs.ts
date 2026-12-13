@@ -47,6 +47,7 @@ export const readMaskedRuns = async ({
   const states = {
     pulls: (await options.readPulls?.()) ?? {},
     closedIssues: (await options.readClosedIssues?.()) ?? [],
+    greenDrafts: (await options.readGreenDrafts?.()) ?? [],
   };
   const triage = triageRuns({ runs: records, states });
   const queues = (await options.readMachine?.())?.queues ?? [];

@@ -30,6 +30,8 @@ export interface LinkStates {
   readonly pulls: Readonly<Record<string, PullState>>;
   // The urls of the issues that are closed.
   readonly closedIssues: readonly string[];
+  // The urls of the pull requests that are drafts with passing checks and no conflicts.
+  readonly greenDrafts?: readonly string[];
 }
 
 // Where a run stands among the runs of its task: the same issue, or the same brief, in a repo.
