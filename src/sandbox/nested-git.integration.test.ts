@@ -46,7 +46,7 @@ describe('nestedGit', () => {
     await mkdir(join(within, '.git'), { recursive: true });
     await mkdir(join(beyond, '.git'), { recursive: true });
 
-    expect(nestedGit({ roots: [tempDir] })).toEqual([
+    expect(nestedGit({ roots: [tempDir], warn: () => undefined })).toEqual([
       { path: join(within, '.git'), directory: true },
     ]);
   });
