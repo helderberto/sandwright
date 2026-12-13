@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { useDrag } from '@/hooks/use-drag';
 import { useFollowUps } from '@/hooks/use-follow-ups';
 import { useHeldActs } from '@/hooks/use-held-acts';
+import { useTriageLink } from '@/hooks/use-notification-actions';
 import { useNow } from '@/hooks/use-now';
 import { usePageWriters } from '@/hooks/use-page-writers';
 import type { Connection } from '@/hooks/use-runs';
@@ -53,6 +54,10 @@ export const PhonePage = ({ runs, connection, onRefresh = reload }: PhonePagePro
   // Null shows the list; otherwise the one-by-one review, from its start run.
   const [review, setReview] = useState<{ readonly start: string | null } | null>(null);
   const [follow, setFollow] = useState(true);
+  useTriageLink(() => {
+    setTab('attention');
+    setReview({ start: null });
+  });
   const now = useNow(runs.some((run) => run.status === 'running'));
   const pull = useDrag((delta) => {
     if (isPull({ delta, atTop: atTop() })) {
