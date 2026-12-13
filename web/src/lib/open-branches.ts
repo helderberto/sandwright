@@ -46,9 +46,10 @@ const nextStepOf = (
   const replaced =
     run.triage.supersededBy?.url ?? (key === null ? null : (landed.get(key) ?? null));
   if (replaced !== null) {
+    const spent = run.triage.supersededBy?.runId === null ? 'is closed' : 'landed the work';
     return {
       state: 'replaced',
-      next: `Discard it: ${githubRef(replaced)} landed the work`,
+      next: `Discard it: ${githubRef(replaced)} ${spent}`,
       link: { label: githubRef(replaced), href: replaced },
     };
   }
