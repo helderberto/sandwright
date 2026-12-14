@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import type { Exec } from '#/exec';
+import { createRedact, findSecret } from '#/shared';
 import { lessonBranch } from './constants.ts';
 import { isDuplicate } from './is-duplicate.ts';
 import { lessonPrompt } from './lesson-prompt.ts';
@@ -8,7 +9,7 @@ import type { LessonEvent } from './types.ts';
 
 export type Proposed =
   | { readonly kind: 'opened'; readonly url: string }
-  | { readonly kind: 'skipped'; readonly reason: 'no rule' | 'duplicate' };
+  | { readonly kind: 'skipped'; readonly reason: 'no rule' | 'duplicate' | 'secret' };
 
 interface Tools {
   readonly git: Exec;
@@ -16,16 +17,26 @@ interface Tools {
   // One agent pass on a prompt: what it printed.
   readonly ask: (prompt: string) => Promise<string>;
   readonly write: (path: string, text: string) => Promise<void>;
+  // The agent's own secret values, never shown in a rule or in the pull request.
+  readonly secrets: readonly string[];
   readonly workDir: string;
   readonly base: string;
 }
 
-const body = ({ event, rule }: { event: LessonEvent; rule: string }) =>
+const body = ({
+  event,
+  rule,
+  secrets,
+}: {
+  event: LessonEvent;
+  rule: string;
+  secrets: readonly string[];
+}) =>
   [
     `Proposed by sandwright after run ${event.runId} (${event.kind}).`,
     `Rule: ${rule}`,
     `Pull request: ${event.pr}`,
-    `Evidence:\n\`\`\`diff\n${event.excerpt.replaceAll('```', "'''")}\n\`\`\``,
+    `Evidence:\n\`\`\`diff\n${createRedact(secrets)(event.excerpt).replaceAll('```', "'''")}\n\`\`\``,
   ].join('\n\n');
 
 // Opens the pull request in a throwaway worktree, so the repo's own checkout is never touched.
@@ -61,7 +72,7 @@ const openPull = async ({
       '--title',
       `docs: ${file} lesson from ${event.kind} of ${event.runId}`,
       '--body',
-      body({ event, rule }),
+      body({ event, rule, secrets: tools.secrets }),
     ]).catch(async (error: unknown) => {
       await git(['push', 'origin', '--delete', branch]).catch(() => '');
       throw error;
@@ -90,6 +101,9 @@ export const proposeLesson = async ({
   const rule = parseLesson(await tools.ask(lessonPrompt({ event, instructions: text, file })));
   if (rule === null) {
     return { kind: 'skipped', reason: 'no rule' };
+  }
+  if (findSecret({ text: rule, secrets: tools.secrets })) {
+    return { kind: 'skipped', reason: 'secret' };
   }
   if (isDuplicate({ rule, text })) {
     return { kind: 'skipped', reason: 'duplicate' };

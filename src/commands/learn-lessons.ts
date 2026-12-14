@@ -1,9 +1,9 @@
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import type { Exec } from '#/exec';
 import { buildJob } from '#/job';
-import { findEvents, learnFromRuns, lessonLedger, proposeLesson } from '#/lessons';
+import { findEvents, learnFromRuns, lessonLedger, proposeLesson, writeInside } from '#/lessons';
 import { createJobAsker } from '#/runners';
 import { errorMessage, type RunPlan, type SetupPaths } from '#/shared';
 import { actionDeps } from './action-deps.ts';
@@ -81,7 +81,16 @@ const learnPass =
           return proposeLesson({
             event,
             file: plan.settings.lessons.file,
-            tools: { git, gh, ask, write: (path, text) => writeFile(path, text), workDir, base },
+            tools: {
+              git,
+              gh,
+              ask,
+              write: (path, text) =>
+                writeInside({ root: workDir, file: relative(workDir, path), text }),
+              secrets: Object.values(secrets),
+              workDir,
+              base,
+            },
           });
         },
         ...ledger,
