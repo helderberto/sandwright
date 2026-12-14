@@ -13,8 +13,7 @@ export interface EvidenceImage {
   readonly path: string;
 }
 
-// An image on the run's pull request.
-export interface EvidenceLink {
+// An image kept in the run's state on this machine. The dashboard serves it by name.
+export interface EvidenceFile {
   readonly name: string;
-  readonly url: string;
 }

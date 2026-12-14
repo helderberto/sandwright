@@ -1,11 +1,12 @@
 import { appendFile } from 'node:fs/promises';
+import { keepEvidence } from '#/run-state';
 import type { SandboxSession } from '#/runners';
 import { errorMessage, worktreeOf, type Job, type Outcome } from '#/shared';
 import { abortable } from './abortable.ts';
 import { captureEvidence } from './capture-evidence.ts';
 import type { Shell } from './tests-on-base.ts';
 
-// After the checks pass, adds the project's evidence images to the outcome. Evidence never fails a run.
+// After the checks pass, keeps the project's evidence images in the run's state and adds them to the outcome. Evidence never fails a run.
 export const withEvidence = async ({
   job,
   outcome,
@@ -32,7 +33,8 @@ export const withEvidence = async ({
       exec,
       log,
     });
-    return images.length === 0 ? outcome : { ...outcome, evidence: images };
+    const kept = await keepEvidence({ logPath: job.logPath, images });
+    return kept.length === 0 ? outcome : { ...outcome, evidence: kept };
   } catch (error) {
     await log(`sandwright: evidence failed: ${errorMessage(error)}\n`);
     return outcome;

@@ -176,6 +176,9 @@ export const finishedRecord = ({
   needsYou: outcome instanceof Error ? [] : (outcome.needsYou ?? []).map(redact),
   blockedHosts: outcome instanceof Error ? [] : (outcome.blockedHosts ?? []).map(redact),
   failFirst: outcome instanceof Error ? null : (outcome.failFirst ?? null),
+  ...(outcome instanceof Error || outcome.evidence === undefined
+    ? {}
+    : { evidence: outcome.evidence }),
   waitingFor: null,
   resumesAt: null,
   passes: endOpenPasses({ passes: record.passes, now }),

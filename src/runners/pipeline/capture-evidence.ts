@@ -53,7 +53,7 @@ const imagesOf = async ({
         const name = `${combo.theme}-${combo.width}-${file}`;
         const text = `${file}\n${readableText(await readFile(path))}`;
         if (findSecret({ text, secrets })) {
-          await log(`sandwright: evidence ${name} looks like a secret: not uploaded\n`);
+          await log(`sandwright: evidence ${name} looks like a secret: not kept\n`);
           return null;
         }
         return { name, path };

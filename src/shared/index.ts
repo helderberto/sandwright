@@ -116,7 +116,7 @@ export type { Outcome } from './outcome-types.ts';
 export type {
   EvidenceConfig,
   EvidenceImage,
-  EvidenceLink,
+  EvidenceFile,
   EvidenceTheme,
 } from './evidence-types.ts';
 export type { FlakyHow, FlakyTest } from './flaky-types.ts';

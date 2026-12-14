@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { worktreeOf, type Job, type Outcome } from '#/shared';
+import { evidenceDirOf } from '#/run-state';
 import { it } from '#/test-support';
 import { withEvidence } from './with-evidence.ts';
 
@@ -50,7 +51,10 @@ describe('withEvidence', () => {
   it('adds the images to an outcome whose checks passed', async ({ tempDir }) => {
     const { result } = await run({ tempDir });
 
-    expect(result.evidence?.map(({ name }) => name)).toEqual(['light-360-home.png']);
+    expect(result.evidence).toEqual([{ name: 'light-360-home.png' }]);
+    expect(
+      await readFile(join(evidenceDirOf(join(tempDir, 'run.log')), 'light-360-home.png'), 'utf8'),
+    ).toBe('png');
   });
 
   it('does nothing for a project with no evidence command', async ({ tempDir }) => {
