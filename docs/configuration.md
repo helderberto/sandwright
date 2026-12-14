@@ -118,6 +118,8 @@ These settings go in either file. The machine file sets them for every repo, and
 | `network.allow` | `[]` | Hosts an agent in sandwright's own sandbox may reach besides its API, such as `registry.npmjs.org` or `*.example.com` |
 | `network.mode` | `"enforce"` | Refuse hosts off the list, or only record them to build it: `enforce`, `observe` |
 | `preflight.ignoreChecks` | `[]` | Names of CI checks, such as a deploy or coverage, that a red base branch's preflight ignores. A trailing `*` matches a prefix, as in `deploy *` |
+| `lessons.enabled` | `false` | After a revert, a review rework or an owner commit on a run, propose one rule for the instructions file as a pull request |
+| `lessons.file` | `"AGENTS.md"` | The instructions file lessons are proposed to, such as `AGENTS.md` or `CLAUDE.md` |
 | `stacks` | `[]` | Stacks to add or override, each with `name`, `markers`, `setup`, `checks`, `cache` and `toolchainPaths`. See [Add your own stack](./project-setup.md#add-your-own-stack) |
 <!-- settings:end -->
 
@@ -144,6 +146,24 @@ These settings go in either file. The machine file sets them for every repo, and
 ```json
 { "preflight": { "ignoreChecks": ["coverage", "deploy *"] } }
 ```
+
+### Lessons
+
+The same mistakes repeat across runs. With `lessons.enabled` on, a watch learns from the repo's runs that finished in the last 14 days, each time it checks for replies. Three events count:
+
+- A person reverted the run's merged pull request with `sandwright revert`, or a `revert:` reply on its follow-up.
+- A review round found problems and the run needed another pass.
+- A commit landed on the run's pull request after the run finished. The agent commits under your identity, so a later commit counts as yours.
+
+For each event, one cheap agent pass drafts at most one general rule from the evidence: the run, its pull request, and a diff or the reviewer's findings. A rule that an existing line of the file already holds is dropped, and so is a pass that finds no general rule. Otherwise sandwright opens a pull request on a `lessons/<run-id>-<event>` branch that appends the rule to `lessons.file` (`AGENTS.md` by default). It never commits to the default branch: you review the rule like any change. Each event is handled once, whatever the pass decided.
+
+It is off by default, and each project turns it on in its own `.sandwright/config.json`:
+
+```json
+{ "lessons": { "enabled": true, "file": "CLAUDE.md" } }
+```
+
+The evidence is untrusted text: the pass is told to treat it as data, and a person reads the proposed line before it merges.
 
 ### Network
 
