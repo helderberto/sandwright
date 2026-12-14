@@ -10,6 +10,7 @@ import { loadProjectConfig } from '#/config';
 import { createExec } from '#/exec';
 import { readQueues, writeQueue } from '#/queue';
 import { stuckChains } from '#/run-view';
+import { formatScoreboard, scoreboard } from '#/scoreboard';
 import { isProcessAlive, readRunRecords } from '#/run-state';
 import { overlapText, overlapsOf, type LinkStates, type RunRecord } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
@@ -70,12 +71,19 @@ const showRun = async ({
 };
 
 export const runsCommand = async (argv: string[]) => {
-  const { json, next, runId } = parseRunsArgs(argv);
+  const { json, next, stats, window, runId } = parseRunsArgs(argv);
   if (next) {
     console.log(await nextIssues({ json, repo: process.cwd() }));
     return 0;
   }
   const records = await readRunRecords({ dir: MACHINE_PATHS.runsDir });
+  if (stats) {
+    const rows = scoreboard({ runs: records, window, now: Date.now() });
+    console.log(
+      json ? JSON.stringify(rows, null, 2) : formatScoreboard({ rows, window }).join('\n'),
+    );
+    return 0;
+  }
   const states = await runsLinkStates(async () => records)();
   if (runId !== null) {
     return showRun({ runId, records, states, json });
