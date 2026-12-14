@@ -6,6 +6,8 @@ const RECENT_MS = 14 * 24 * 60 * 60 * 1000;
 
 interface Tools {
   readonly events: (record: RunRecord) => Promise<readonly LessonEvent[]>;
+  // Whether the run's pull request is merged or closed, so nothing new can happen to it.
+  readonly closed: (record: RunRecord) => Promise<boolean>;
   readonly propose: (event: LessonEvent) => Promise<Proposed>;
   // The ledger: an event handled once is never drafted again, whatever the pass decided.
   readonly seen: (key: string) => Promise<boolean>;
@@ -57,10 +59,25 @@ export const learnFromRuns = async ({
   );
   for (const record of mine) {
     try {
-      for (const event of await tools.events(record)) {
-        await learnOne({ event, tools }).catch((error: unknown) => {
-          tools.warn(`Couldn't learn from ${record.id}: ${errorMessage(error)}`);
-        });
+      const scanned = `${record.id}-scanned`;
+      if (await tools.seen(scanned)) {
+        continue;
+      }
+      const outcomes = await (
+        await tools.events(record)
+      ).reduce<Promise<readonly boolean[]>>(async (done, event) => {
+        const before = await done;
+        const ok = await learnOne({ event, tools }).then(
+          () => true,
+          (error: unknown) => {
+            tools.warn(`Couldn't learn from ${record.id}: ${errorMessage(error)}`);
+            return false;
+          },
+        );
+        return [...before, ok];
+      }, Promise.resolve([]));
+      if (outcomes.every(Boolean) && (await tools.closed(record))) {
+        await tools.mark(scanned);
       }
     } catch (error) {
       tools.warn(`Couldn't learn from ${record.id}: ${errorMessage(error)}`);

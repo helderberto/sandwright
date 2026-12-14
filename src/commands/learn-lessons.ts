@@ -63,6 +63,9 @@ const learnPass =
       now: new Date(),
       tools: {
         events: (record) => findEvents({ record, gh }),
+        closed: async ({ prUrl }) =>
+          prUrl !== null &&
+          (await gh(['pr', 'view', prUrl, '--json', 'state', '--jq', '.state'])).trim() !== 'OPEN',
         propose: async (event) => {
           const base = (
             await gh([
