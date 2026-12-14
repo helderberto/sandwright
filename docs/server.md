@@ -57,11 +57,13 @@ The readiness body lists each check with its name, `ok` and a short reason:
 | `watches` | a project in the machine config has no live watch. A paused project, or one whose daily budget is spent, passes |
 | `sandbox`, `vm-sandbox` | the sandbox can't start, or the Lima VM is stopped when `sandbox.vm` is on |
 | `gh` | `gh` is missing or signed out |
-| `login:<agent>` | an agent a listed project uses has no login |
+| `login:<agent>` | an agent a listed project uses has no login: its own, each agent in its `routes` and `escalate`, and a reviewer on another agent |
 | `disk` | the state or cache folder has less than 1 GB free |
 | `stale` | a batch or slot belongs to a process that is gone. `sandwright resume` picks up those batches |
 
 Each check reads the machine on every request, so a killed watch fails the next poll. The endpoint needs no paired device. It holds no repo paths, issue titles or tokens. Poll it on the machine itself, at `http://localhost:4477/api/health/ready`. With `--remote`, a request from another host still needs a verified identity.
+
+The dashboard also watches for you. While it runs, it polls these checks every minute. A failing check shows in a notice on the [dashboard](./dashboard.md), and a push reaches every paired phone once, when the check goes from passing to failing. The push names the checks only, such as "Failing: gh". It repeats only after the check recovered and failed again, and a restart doesn't repeat it: the last poll's failing checks live in `~/.local/state/sandwright/readiness.json`. It reaches the phones that get the morning push. The poll runs in the dashboard because the watch may be one of the things that died, so a stopped dashboard sends nothing: monitor `/api/health` too.
 
 `sandwright health` runs the same checks without the dashboard. It prints each one and exits 1 when any fails, so cron or a systemd `ExecStartPre` can use it. `--json` prints the endpoint's body.
 
