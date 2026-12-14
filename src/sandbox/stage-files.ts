@@ -7,8 +7,8 @@ export interface StagedFolder {
 }
 
 const isPlain = async (path: string) => {
-  const info = await lstat(path);
-  return info.isFile() || info.isDirectory();
+  const info = await lstat(path).catch(() => undefined);
+  return info !== undefined && (info.isFile() || info.isDirectory());
 };
 
 const copyBack = async ({ staged, file }: { staged: string; file: string }) => {
@@ -31,6 +31,8 @@ export const stageFiles = async ({ files, root }: { files: readonly string[]; ro
     files.map(async (file, index) => {
       const dir = join(root, String(index));
       await mkdir(dir, { recursive: true });
+      // Git prunes the folder when another run's branch -D or clean --branches removes its last ref.
+      await mkdir(dirname(file), { recursive: true });
       await cp(dirname(file), dir, { recursive: true, filter: isPlain });
       return { file, bind: { dir, parent: dirname(file) } };
     }),
