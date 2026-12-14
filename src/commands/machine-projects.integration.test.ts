@@ -101,7 +101,7 @@ describe('projectStatusesNow when a watch process is killed', () => {
         options: { parallel: 1, merge: false, budgetMs: null, watch: true },
         runIds: [],
         resume: null,
-        now: new Date('2026-12-08T10:00:00Z'),
+        now: '2026-12-08T10:00:00Z',
       }),
     });
 
