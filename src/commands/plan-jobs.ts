@@ -64,6 +64,7 @@ const issueJob = async ({
       stamp,
       paths,
       issue: ref,
+      labels: issue.labels,
       promptArgs,
     });
     const kept = fresh
@@ -86,6 +87,7 @@ const issueJob = async ({
     stamp,
     paths,
     issue: ref,
+    labels: issue.labels,
     pull: { number: pull.number, url: pull.url, branch: pull.branch },
     promptArgs: pullPromptArgs({ issue, spec, context: pullContext }),
   });

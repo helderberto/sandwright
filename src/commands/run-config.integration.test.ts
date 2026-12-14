@@ -38,6 +38,8 @@ describe('sandwright config', () => {
       'agent.maxBudgetUsd      null                  default',
       'lessons.enabled         false                 default',
       'lessons.file            "AGENTS.md"           default',
+      'routes                  []                    default',
+      'escalate                []                    default',
       'stacks                  []                    default',
     ]);
   });

@@ -21,6 +21,15 @@ describe('startedPass', () => {
     });
   });
 
+  it('records the agent and model the runner started the pass on', () => {
+    const pass = startedPass({
+      start: { reason: 'first', prompt: 'Fix.', agent: 'codex', model: 'gpt-x' },
+      run: { number: 1, lineage: null, now },
+    });
+
+    expect(pass).toMatchObject({ agent: 'codex', model: 'gpt-x' });
+  });
+
   it("records a continued run's first pass as a continue", () => {
     const pass = startedPass({
       start: { reason: 'first', prompt: 'Fix the login.' },

@@ -20,6 +20,7 @@ sandwright dashboard devices [--json]             # list paired devices
 sandwright dashboard devices revoke <name|id>     # end one device's session
 sandwright runs [<run-id>] [--json]               # list recent runs and their ids, or show one
 sandwright runs --next [--json]                   # ready issues in the order they'll run, and blocked ones
+sandwright runs --stats [--window 7d] [--json]    # merged rate, cost per merged PR and rework passes per agent and model
 sandwright status [--once | --json | --watch]     # what runs, what needs you, queue, limits, dashboard
 sandwright stop <run-id>                          # stop one run, keep its branch
 sandwright stop --batch <batch-id>                # stop a whole batch
@@ -392,7 +393,7 @@ The same flag means the same thing in every command. This table is the result of
 | Flag | Commands | Meaning |
 |---|---|---|
 | `--repo <path>` | `run`, `triage`, `doctor`, `clean` | The repo to work on. Default: the current folder |
-| `--json` | `runs`, `runs <run-id>`, `runs --next`, `status`, `doctor`, `triage` | Print JSON instead of text, as [JSON for scripts](#json-for-scripts) lists |
+| `--json` | `runs`, `runs <run-id>`, `runs --next`, `runs --stats`, `status`, `doctor`, `triage` | Print JSON instead of text, as [JSON for scripts](#json-for-scripts) lists |
 | `--yes` | `clean`, `discard`, `resume` | Do it. Without it, print what it would do and change nothing |
 | `--dry-run` | `triage` | Print each decision, changing nothing on GitHub. `triage` acts by default, so it takes `--dry-run` rather than `--yes` |
 | `--watch` | `run`, `status`, `dashboard` | Keep going until stopped: `run` keeps checking for ready issues, `status` redraws, `dashboard` restarts on an upgrade |

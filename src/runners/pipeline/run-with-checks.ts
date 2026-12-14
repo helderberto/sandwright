@@ -12,18 +12,13 @@ import {
 } from '#/shared';
 import { failedCheckLines, failureOutput, type Failure } from './checks-prompt.ts';
 import { firstPrompt } from './first-prompt.ts';
-import { flakyOf, noCommands, withFlaky } from './flaky-found.ts';
+import { flakyOf, withFlaky } from './flaky-found.ts';
 import { carryOnPrompt, contextLines, HANDOFF_CAP, withNoteAsk } from './handoff-prompt.ts';
 import { REVIEW_ROUNDS } from './constants.ts';
-import {
-  commandFailed,
-  failFirstResult,
-  guardedFound,
-  notFailingFirst,
-  secretFound,
-} from './find-failure.ts';
+import { failFirstResult, findFailure, notFailingFirst } from './find-failure.ts';
 import { needsYouOf, passFacts, stoppedPass } from './pass-facts.ts';
 import { parseReview } from './parse-review.ts';
+import { stepOf } from './step-of.ts';
 import { withPersonNote } from './person-note.ts';
 import { promptNotes } from './prompt-notes.ts';
 import { findingsLines } from './review-prompt.ts';
@@ -53,6 +48,7 @@ export const runWithChecks = ({
     prompt: unasked,
     left,
     handoffs,
+    failed = 0,
     commits,
     usage,
     reviews,
@@ -63,8 +59,9 @@ export const runWithChecks = ({
     needsYou: earlier = [],
   }: PassInput): Promise<Outcome> => {
     const prompt = withNoteAsk({ prompt: unasked, limit: run.handoff === true });
-    const result = await trackPass({ reason, prompt }, () =>
-      session.run({ prompt, maxIterations: left }),
+    const chosen = stepOf({ run, failed });
+    const result = await trackPass({ reason, prompt, ...chosen }, () =>
+      session.run({ prompt, maxIterations: left, ...chosen }),
     );
     const state = await session.handoff();
     const asked = await promptNotes(run);
@@ -105,6 +102,7 @@ export const runWithChecks = ({
         prompt: carryOn({ note: state.note, from: contextLines(state) }),
         left: remaining,
         handoffs: handoffs + 1,
+        failed,
         ...counted,
         reviews,
         proposal: latest,
@@ -116,18 +114,7 @@ export const runWithChecks = ({
       await end({ ended: PASS_END.outOfPasses });
       return { ...counted, completed: false };
     }
-    const { checkFailure, tests, flaky } = await session.turn(async () => {
-      const early =
-        (await guardedFound(session)) ?? (await secretFound({ session, secrets: run.secrets }));
-      const commands =
-        early === null ? await commandFailed({ session, checks: run.checks }) : noCommands;
-      const found = early ?? commands.failure;
-      return {
-        checkFailure: found,
-        tests: found === null && run.failFirst === true ? await session.failFirst() : [],
-        flaky: commands.flaky,
-      };
-    });
+    const { checkFailure, tests, flaky } = await session.turn(() => findFailure({ session, run }));
     const tested = failFirstResult(tests);
     const carried = { ...counted, ...flakyOf(withFlaky({ seen, found: flaky })) };
     const total = { ...carried, ...(tested === null ? {} : { failFirst: tested }) };
@@ -142,6 +129,7 @@ export const runWithChecks = ({
         prompt: carryOn({ note: state.note, from: failedCheckLines(failure) }),
         left: remaining,
         handoffs,
+        failed: failed + 1,
         ...carried,
         reviews,
         proposal: latest,
@@ -180,6 +168,7 @@ export const runWithChecks = ({
       }),
       left: remaining,
       handoffs,
+      failed,
       ...carried,
       reviews: rounds,
       proposal: latest,

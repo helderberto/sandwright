@@ -128,4 +128,20 @@ describe('resolvePlan, the agent', () => {
       }).review,
     ).toBe(false);
   });
+
+  it('refuses a route or an escalation step whose model its agent cannot run', () => {
+    const bad = (settings: Record<string, unknown>) => () =>
+      resolvePlan({
+        cli,
+        machine: { defaults: {}, settings },
+        project,
+      });
+
+    expect(bad({ routes: [{ label: 'docs', agent: 'opencode', model: 'openai/gpt-5' }] })).toThrow(
+      /routes\[0\].*openai\/gpt-5/,
+    );
+    expect(bad({ escalate: [{ model: 'fine' }, { agent: 'opencode', model: 'gpt-5' }] })).toThrow(
+      /escalate\[1\]/,
+    );
+  });
 });

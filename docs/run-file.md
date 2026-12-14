@@ -25,6 +25,8 @@ flowchart LR
 | `status` | `queued`, `running`, `paused`, `done`, `incomplete`, `blocked`, `failed`, `stopped`, `interrupted` or `not-started`. |
 | `updatedAt` | When sandwright last wrote the file, as an ISO 8601 time. |
 
+Each entry of `passes` holds the `agent` and `model` the pass ran on, which differ from the run's when a [route or an escalation step](./configuration.md#choose-the-agent-and-model-per-run) moved it. A file from before this version has neither on its passes.
+
 The file holds more, such as passes, reviews and usage. Those fields can change without a new `version`: read only the ones you need. A new `version` means a field changed its meaning or went away.
 
 A file that sandwright wrote before `version` existed reads as version 1. Its missing fields are `sessionId` `null`, and a `worktree` worked out from `repo` and `branch`.

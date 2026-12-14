@@ -18,8 +18,9 @@ export const MORE_SPECS: readonly CommandSpec[] = [
   },
   {
     name: 'runs',
-    usage: 'sandwright runs [<run-id>] [--json] | --next [--json]',
-    flags: ['--json', '--next'],
+    usage:
+      'sandwright runs [<run-id>] [--json] | --next [--json] | --stats [--window 1h|24h|7d|all] [--json]',
+    flags: ['--json', '--next', '--stats', '--window'],
     runIds: true,
     example: 'sandwright runs hpc5m0 --json',
   },

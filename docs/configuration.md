@@ -124,6 +124,8 @@ These settings go in either file. The machine file sets them for every repo, and
 | `agent.maxBudgetUsd` | `null` | Most US dollars an agent spends in one pass, passed to agents that cap it, such as Claude Code's `--max-budget-usd`. A run that hits it stops |
 | `lessons.enabled` | `false` | After a revert, a review rework or an owner commit on a run, propose one rule for the instructions file as a pull request |
 | `lessons.file` | `"AGENTS.md"` | The instructions file lessons are proposed to, such as `AGENTS.md` or `CLAUDE.md` |
+| `routes` | `[]` | Which agent and model an issue runs on: each route has a `label` or a `size` (the label `size:<size>`), and an `agent`, a `model` or both. The first route an issue matches wins. Unset keeps the default. See [Choose the agent and model](./configuration.md#choose-the-agent-and-model-per-run) |
+| `escalate` | `[]` | After a failed pass, the next pass takes the next `{ agent, model }` in the list |
 | `stacks` | `[]` | Stacks to add or override, each with `name`, `markers`, `setup`, `checks`, `cache` and `toolchainPaths`. See [Add your own stack](./project-setup.md#add-your-own-stack) |
 <!-- settings:end -->
 
@@ -297,6 +299,43 @@ The reviewer is the run's own agent by default, often on the same model, so it t
 With `reviewAgent` set, `reviewModel` names a model of that agent. Left out, the reviewer uses its agent's default model, not the run's. Setting `reviewAgent` also turns the review on for a Codex run, which skips it by default. The reviewer reads the same prompt and gives the same typed verdict, whichever agent it is.
 
 The reviewer's agent needs its own login. A run stages both logins into its sandbox, and `sandwright doctor` checks the reviewer's CLI and login as well, as "Reviewer login", when it differs from the run's agent. The run record, the Reviews tab and the pull request's findings name the reviewer's agent and model.
+
+## Choose the agent and model per run
+
+Every run uses the default agent and model unless a route or an escalation step says otherwise. Both are settings, in either config.
+
+`routes` gives an issue its own agent and model. Each route names a `label` or a `size`, and an `agent`, a `model` or both. A `size` matches the issue label `size:<size>`. The first route an issue matches wins, and an issue that matches none keeps the default.
+
+```json
+{
+  "routes": [
+    { "label": "docs", "model": "claude-haiku-5" },
+    { "size": "large", "agent": "codex" }
+  ]
+}
+```
+
+A route with a model and no agent keeps the run's agent. A route with an agent and no model runs that agent's default model, unless it is the agent already running. A model its agent can't run is refused before any run starts, like `defaults.model`.
+
+`escalate` hands a failing run to a stronger agent or model. After a pass whose checks fail, the next pass runs on the next step in the list, and the run stays on the last step. Each step is an `agent`, a `model` or both, and builds on the step before it, starting from the run's own agent and model.
+
+```json
+{ "escalate": [{ "model": "claude-opus-5-5" }, { "agent": "codex" }] }
+```
+
+The run keeps its branch and its handoff note, so the stronger pass sees what the first one did. A run needs the login of every agent a route or a step names, and its network reaches each one's API, so `sandwright doctor` and the run's staging cover them. The reviewer keeps its own agent and model.
+
+Every run file records the agent and model of each pass, in `passes`, and the dashboard's pass list shows them.
+
+### The scoreboard
+
+`sandwright runs --stats` and the dashboard's Scoreboard show which agent and model land work. Per agent and model they give:
+
+- **Merged:** the runs that merged, of the runs that finished.
+- **Cost per merged PR:** the estimated cost of every pass of those runs, failed ones included, over the merged runs.
+- **Rework passes:** passes that redid work, after a failed check or to answer a review.
+
+A run counts for the agent and model of its last pass, the one that landed it, so an escalated run credits the stronger model and charges it for the cheaper passes before. The window is the last 7 days by default. `--window 1h|24h|7d|all` changes it, and the dashboard uses the summary window. `--json` prints the rows.
 
 ## Show your Claude plan usage
 

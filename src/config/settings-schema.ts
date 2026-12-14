@@ -9,6 +9,7 @@ import {
 import { isRecord, parseBoolean, parseList, parseString, requireList } from './parse-fields.ts';
 import { AGENT_SETTINGS } from './agent-settings-schema.ts';
 import { LESSONS_SETTINGS } from './lessons-settings-schema.ts';
+import { ROUTES_SETTINGS } from './routes-settings-schema.ts';
 import { parseStacks } from './parse-stacks.ts';
 
 export const SETTING_KINDS = [
@@ -19,6 +20,7 @@ export const SETTING_KINDS = [
   'choice',
   'labels',
   'stacks',
+  'routes',
 ] as const;
 
 export type SettingKind = (typeof SETTING_KINDS)[number];
@@ -193,6 +195,7 @@ export const SETTINGS: readonly SettingDef[] = [
   },
   ...AGENT_SETTINGS,
   ...LESSONS_SETTINGS,
+  ...ROUTES_SETTINGS,
   {
     key: 'stacks',
     kind: 'stacks',

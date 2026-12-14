@@ -63,9 +63,12 @@ export {
   MERGE_METHODS,
   NETWORK_MODES,
   TITLE_PLACEHOLDERS,
+  type AgentChoice,
+  type AgentModel,
   type ExtraLabel,
   type MergeMethod,
   type NetworkMode,
+  type Route,
   type Settings,
 } from './settings.ts';
 export { isHeld } from './held-run.ts';

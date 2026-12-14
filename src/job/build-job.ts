@@ -1,4 +1,5 @@
 import { basename, extname, join } from 'node:path';
+import { choose, escalationOf, routeFor } from '#/routes';
 import { type IssueRef, type Job, type PullRef, type RunPlan, type SetupPaths } from '#/shared';
 import { NO_PUSH_GIT_ENV } from './constants.ts';
 
@@ -33,6 +34,8 @@ export const buildJob = (input: {
   stamp: string;
   paths: SetupPaths;
   issue?: IssueRef;
+  // The issue's label names, which the plan's routes match.
+  labels?: readonly string[];
   pull?: PullRef;
   // A scheduled brief: its run opens a labelled pull request, and adds no tests to fail first.
   chore?: boolean;
@@ -40,6 +43,10 @@ export const buildJob = (input: {
 }): Job => {
   const issue = input.issue ?? null;
   const name = nameFor({ brief: input.brief, issue });
+  const { routes, escalate } = input.plan.settings;
+  const route = routeFor({ routes, labels: input.labels ?? [] });
+  const chosen = choose({ choice: route ?? {}, from: input.plan });
+  const steps = escalationOf({ escalate, from: chosen });
   return {
     name,
     repo: input.plan.repo,
@@ -48,8 +55,9 @@ export const buildJob = (input: {
       input.pull?.branch ??
       branchFor({ prefix: input.plan.settings.branchPrefix, name, stamp: input.stamp }),
     branchPrefix: input.plan.settings.branchPrefix,
-    agent: input.plan.agent,
-    model: input.plan.model,
+    agent: chosen.agent,
+    model: chosen.model,
+    ...(steps.length === 0 ? {} : { escalate: steps }),
     maxIterations: input.plan.maxIterations,
     logPath: join(input.paths.logsDir, `${name}-${input.stamp}.log`),
     skillsDir: input.paths.skillsDir,

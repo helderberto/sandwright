@@ -5,6 +5,7 @@ import type { RunRecord } from '@/lib/types';
 import { LimitsLine } from './limits-line';
 import { ProjectOverview } from './project-overview';
 import { ErrorState } from './states';
+import { Scoreboard } from './scoreboard';
 import { SinceYesterday } from './since-yesterday';
 import { SummaryStrip } from './summary-strip';
 import { UpNext } from './up-next';
@@ -41,6 +42,7 @@ export const RunsOverview = ({
         <SinceYesterday runs={projectRuns} sightings={machine.flaky ?? []} now={now} />
       )}
       <SummaryStrip runs={projectRuns} now={now} choice={choice} />
+      <Scoreboard runs={projectRuns} now={now} window={choice.value} />
       <LimitsLine runs={runs} watches={machine.watches} now={now} onOpen={onOpen} />
       <UpNext queues={machine.queues} project={project} now={now} />
       <ProjectOverview project={project} runs={projectRuns ?? []} onOpen={onOpen} />

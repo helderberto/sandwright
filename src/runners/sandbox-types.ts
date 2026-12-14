@@ -28,6 +28,8 @@ export interface AgentRun {
 
 export interface PassRequest {
   readonly agent: Agent;
+  // The model the pass runs on. Absent: the job's.
+  readonly model?: string;
   readonly settings: AgentSettings;
   readonly prompt: string;
   readonly maxIterations: number;

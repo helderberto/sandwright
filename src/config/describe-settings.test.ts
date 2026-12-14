@@ -23,6 +23,8 @@ describe('describeSettings', () => {
       'agent.maxBudgetUsd',
       'lessons.enabled',
       'lessons.file',
+      'routes',
+      'escalate',
       'stacks',
     ]);
   });

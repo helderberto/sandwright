@@ -65,3 +65,15 @@ describe('fetchIssues with plan labels', () => {
     expect((await read(['ai']))?.planning).toBeUndefined();
   });
 });
+
+describe('fetchIssues, label names', () => {
+  it('keeps every label name, for the routes to match', async () => {
+    const gh = vi.fn(async () =>
+      JSON.stringify([raw({ labels: [{ name: 'agent-ready' }, { name: 'size:large' }] })]),
+    );
+
+    const [issue] = await fetchIssues({ gh, numbers: [], labels: DEFAULT_LABEL_NAMES });
+
+    expect(issue?.labels).toEqual(['agent-ready', 'size:large']);
+  });
+});
