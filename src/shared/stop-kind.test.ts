@@ -111,3 +111,14 @@ describe('stopKind, machine retries exhausted', () => {
     expect(stopped({ error })).toBe('agent');
   });
 });
+
+describe('stopKind, risk tiers', () => {
+  it('classes a pull request left open for a person as policy', () => {
+    expect(
+      stopped({
+        status: 'incomplete',
+        error: 'Not merged: Waiting for a human: src/auth/a.ts matches the review path src/auth/**',
+      }),
+    ).toBe('policy');
+  });
+});

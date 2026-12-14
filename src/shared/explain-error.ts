@@ -1,4 +1,4 @@
-import { SETUP_ERROR_PATTERN } from './constants.ts';
+import { SETUP_ERROR_PATTERN, WAITING_FOR_HUMAN } from './constants.ts';
 import { PLAN_WAIT, PLAN_WAIT_REASON } from './plan-wait.ts';
 import type { BudgetSource, ErrorCause, RunBudget } from './cause-types.ts';
 
@@ -40,6 +40,15 @@ const pullNumber = (prUrl: string | null | undefined) =>
   /\/pull\/(\d+)/.exec(prUrl ?? '')?.[1] ?? '<number>';
 
 const CAUSES: readonly Cause[] = [
+  {
+    pattern: new RegExp(`${WAITING_FOR_HUMAN}(.+)$`),
+    explain: (match) => ({
+      title: 'Waiting for a human',
+      explanation: `${match[1] ?? 'The risk tiers'}. Its pull request is open and ready, and sandwright does not merge it.`,
+      action: 'Review the pull request, then approve and merge it',
+      step: 'resolve',
+    }),
+  },
   {
     pattern: new RegExp(`^${PLAN_WAIT}`),
     explain: () => ({
