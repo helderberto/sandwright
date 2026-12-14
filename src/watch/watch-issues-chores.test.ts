@@ -141,3 +141,29 @@ describe('watchIssues, chores', () => {
     expect(base.warn).toHaveBeenCalledWith(expect.stringContaining('gh down'));
   });
 });
+
+describe('watchIssues, chores that fail early', () => {
+  it('tells the due check which chores it tried, so a failing one is not started each poll', async () => {
+    const { base, stop } = setup({ ready: [], limit: 2 });
+    const sleep = vi.fn(async () => {
+      await new Promise((resolve) => setImmediate(resolve));
+      if (sleep.mock.calls.length === 3) {
+        stop();
+      }
+    });
+    const due = vi.fn(async (attempts: readonly { brief: string }[]) =>
+      attempts.some(({ brief }) => brief === deps.brief) ? [] : [deps],
+    );
+    const chores = {
+      due,
+      start: vi.fn(async () => {
+        throw new Error('missing brief');
+      }),
+    };
+
+    await watchIssues({ ...base, sleep, chores });
+
+    expect(chores.start).toHaveBeenCalledTimes(1);
+    expect(due).toHaveBeenLastCalledWith([expect.objectContaining({ brief: deps.brief })]);
+  });
+});

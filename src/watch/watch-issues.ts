@@ -7,6 +7,7 @@ import { dayKey, msUntilNextDay, usedOn } from './daily-budget.ts';
 import { lessonDue } from './lesson-due.ts';
 import { nextEvent } from './next-event.ts';
 import { numbersOf } from './numbers-of.ts';
+import { withAttempt } from './with-attempt.ts';
 import { pickPulls } from './pick-pulls.ts';
 import { liftedPause } from './lifted-pause.ts';
 import { pickReady } from './pick-ready.ts';
@@ -115,12 +116,14 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     const choreRuns =
       chores === undefined || free === 0
         ? []
-        : (await dueChores({ chores, running: started, warn })).slice(0, free).map((chore) =>
-            launch({
-              task: { kind: 'chore', brief: chore.brief },
-              work: () => chores.start(chore),
-            }),
-          );
+        : (await dueChores({ chores, running: started, attempts: current.choreAttempts, warn }))
+            .slice(0, free)
+            .map((chore) =>
+              launch({
+                task: { kind: 'chore', brief: chore.brief },
+                work: () => chores.start(chore),
+              }),
+            );
     const going = [...started, ...choreRuns];
     // A lesson pass has no result: the Error stands in and is never read.
     const lessonRuns =
@@ -176,21 +179,7 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     return step({
       ...launched,
       running: launched.running.filter((run) => run.task !== task),
-      attempts:
-        task.kind === 'issue'
-          ? [
-              ...launched.attempts,
-              {
-                issue: task.number,
-                ok,
-                ...(machine ? { machine: true, at: finishedAt } : {}),
-              },
-            ]
-          : launched.attempts,
-      pullAttempts:
-        task.kind === 'pull'
-          ? [...launched.pullAttempts, { pull: task.number, head: task.head, ok }]
-          : launched.pullAttempts,
+      ...withAttempt({ state: launched, task, ok, machine, finishedAt, startedAt }),
       usage: [...launched.usage, { day: dayKey(new Date(finishedAt)), ms: finishedAt - startedAt }],
       results: task.kind === 'lesson' ? launched.results : [...launched.results, result],
     });
@@ -207,5 +196,6 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     machineDownSince: null,
     held: false,
     lessonAt: null,
+    choreAttempts: [],
   });
 };

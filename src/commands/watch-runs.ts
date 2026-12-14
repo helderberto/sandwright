@@ -122,8 +122,10 @@ export const watchRuns = async ({
     succeeded,
     machineStop,
     chores: {
-      due: () =>
+      due: (attempts) =>
         dueChoresFor({
+          attempts,
+          branchPrefix: watch.plan.settings.branchPrefix,
           chores: watch.chores ?? [],
           repo: watch.plan.repo,
           label: watch.plan.labels.chore,

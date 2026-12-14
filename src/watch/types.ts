@@ -50,10 +50,17 @@ export interface Usage {
 // Resolves when the time is up or the signal aborts, never rejecting.
 export type Sleep = (input: { ms: number; signal: AbortSignal }) => Promise<void>;
 
+// A chore the watch tried, and when.
+export interface ChoreAttempt {
+  readonly brief: string;
+  readonly at: Date;
+}
+
 // Briefs that run on a schedule, once their period begins.
 export interface Chores<R> {
-  // The chores due now: not started this period, no pull request open. Rejects when GitHub fails.
-  readonly due: () => Promise<readonly Chore[]>;
+  // The chores due now: not started this period, no pull request open. A chore this watch tried
+  // counts as started, whether or not a run came of it. Rejects when GitHub fails.
+  readonly due: (attempts: readonly ChoreAttempt[]) => Promise<readonly Chore[]>;
   readonly start: (chore: Chore) => Promise<R>;
 }
 
@@ -131,6 +138,7 @@ export interface WatchState<R> {
   readonly machineDownSince: number | null;
   // Whether the project was paused at the last check, so a lifted pause is seen once.
   readonly held: boolean;
+  readonly choreAttempts: readonly ChoreAttempt[];
   // When the last lesson pass started, in ms since the epoch: one starts per poll at most.
   readonly lessonAt: number | null;
 }

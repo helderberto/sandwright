@@ -33,6 +33,15 @@ describe('parseProjectConfig schedules', () => {
     );
   });
 
+  it('refuses two chores whose briefs share a name, since their branches would', () => {
+    const schedules = [
+      { every: 'daily', brief: 'a/lint.md' },
+      { every: 'weekly', brief: 'b/lint.md' },
+    ];
+
+    expect(() => parseProjectConfig({ schedules })).toThrow('schedules[1].brief');
+  });
+
   it('refuses a schedule that is not a list', () => {
     expect(() => parseProjectConfig({ schedules: 'daily' })).toThrow('schedules');
   });
