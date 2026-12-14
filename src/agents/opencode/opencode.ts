@@ -34,6 +34,7 @@ export const opencode: Agent = {
     contextSize: contextSizeOf(line),
     costUsd: costOf(line),
     failure: failureOf(line),
+    capped: null,
   }),
   // OpenCode keeps every session in one SQLite database, not a file per session, and
   // sandwright reads no OpenCode session id, so a pass has none to keep.

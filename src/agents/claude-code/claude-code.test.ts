@@ -50,13 +50,24 @@ describe('claudeCode', () => {
       contextSize: 10,
       costUsd: null,
       failure: null,
+      capped: null,
     });
     expect(claudeCode.parseLine(result)).toEqual({
       activity: null,
       contextSize: null,
       costUsd: 0.5,
       failure: null,
+      capped: null,
     });
+  });
+
+  it.each([
+    ['error_max_turns', 'agent.maxTurns'],
+    ['error_max_budget_usd', 'agent.maxBudgetUsd'],
+  ])('names the cap a %s result hit', (subtype, cap) => {
+    const line = JSON.stringify({ type: 'result', subtype, is_error: true });
+
+    expect(claudeCode.parseLine(line).capped).toBe(cap);
   });
 
   it('logs in with an OAuth token or an API key', () => {

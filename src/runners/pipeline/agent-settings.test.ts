@@ -28,6 +28,32 @@ describe('agentSettings', () => {
     expect(settings.config).toMatchObject({ autoCompactEnabled: false });
   });
 
+  it('passes the turn and budget caps to Claude Code', () => {
+    const settings = agentSettings({
+      ...job,
+      agentLimits: { maxTurns: 30, maxBudgetUsd: 2.5 },
+    });
+
+    expect(settings.extraArgs).toEqual([
+      '--plugin-dir',
+      '/skills',
+      '--max-turns',
+      '30',
+      '--max-budget-usd',
+      '2.5',
+    ]);
+  });
+
+  it('passes only the cap that is set', () => {
+    const settings = agentSettings({
+      ...job,
+      skillsDir: null,
+      agentLimits: { maxTurns: null, maxBudgetUsd: 1 },
+    });
+
+    expect(settings.extraArgs).toEqual(['--max-budget-usd', '1']);
+  });
+
   it('gives OpenCode no Claude settings, skills or hooks', () => {
     expect(agentSettings({ ...job, agent: 'opencode', checks: ['npm test'] })).toEqual({
       extraArgs: [],
