@@ -1,4 +1,5 @@
 import type { Agent, AgentEvent } from '#/agents';
+import { capWatch } from './cap-watch.ts';
 import { contextWatch } from './context-watch.ts';
 import { costWatch } from './cost-of.ts';
 import { failureWatch } from './failure-watch.ts';
@@ -26,10 +27,12 @@ export const watchedPass = async ({
   const watch = contextWatch(limit, agent.parseLine);
   const cost = costWatch(agent.parseLine);
   const failure = failureWatch(agent.parseLine);
+  const caps = capWatch(agent.parseLine);
   const read = (event: AgentEvent) => {
     watch.read(event);
     cost.read(event);
     failure.read(event);
+    caps.read(event);
   };
   const costUsd = () => {
     const total = cost.total();
@@ -37,12 +40,27 @@ export const watchedPass = async ({
   };
   try {
     const pass = await run({ signal: AbortSignal.any([signal, watch.signal]), read });
+    const hit = caps.hit();
+    if (hit !== null) {
+      return { ...pass, completed: false, capped: hit.cap, ...costUsd() };
+    }
     const failed = failure.message();
     if (failed !== null) {
       throw new Error(failed);
     }
     return { ...pass, contextSize: pass.contextSize ?? watch.size(), ...costUsd() };
   } catch (error) {
+    const hit = caps.hit();
+    if (hit !== null && !signal.aborted) {
+      return {
+        iterations: hit.iteration,
+        commits: await commits(),
+        completed: false,
+        capped: hit.cap,
+        contextSize: watch.size(),
+        ...costUsd(),
+      };
+    }
     const crossed = watch.crossed();
     if (crossed === null || signal.aborted) {
       throw error;
