@@ -1,4 +1,5 @@
 import { SETUP_ERROR_PATTERN } from './constants.ts';
+import { PLAN_WAIT, PLAN_WAIT_REASON } from './plan-wait.ts';
 import type { BudgetSource, ErrorCause, RunBudget } from './cause-types.ts';
 
 interface ErrorContext {
@@ -39,6 +40,16 @@ const pullNumber = (prUrl: string | null | undefined) =>
   /\/pull\/(\d+)/.exec(prUrl ?? '')?.[1] ?? '<number>';
 
 const CAUSES: readonly Cause[] = [
+  {
+    pattern: new RegExp(`^${PLAN_WAIT}`),
+    explain: () => ({
+      title: PLAN_WAIT_REASON,
+      explanation:
+        'Approve it with a +1, heart, hooray or rocket reaction on the plan comment, or the plan-ok label, from anyone with write access. Reply on the issue with changes to get a revised plan.',
+      action: 'Approve it on its issue',
+      step: 'resolve',
+    }),
+  },
   {
     pattern: /^(`[^`]+` fails on the base branch \S+), so the run didn't start/,
     explain: (match) => ({

@@ -1,6 +1,6 @@
 import { ArrowRightIcon } from 'lucide-react';
 
-import { explainError } from '#/shared';
+import { explainError, isPlanWait } from '#/shared';
 
 import type { RunRecord } from '@/lib/types';
 
@@ -15,7 +15,8 @@ export const RunErrorCause = ({ run }: RunErrorCauseProps) => {
   }
   const cause = explainError({ error: run.error, budget: run.batch?.budget, prUrl: run.prUrl });
   // A blocked run's error is the agent's question, whatever it looks like.
-  const next = run.status === 'blocked' ? 'Answer it, then continue' : cause.action;
+  const next =
+    run.status === 'blocked' && !isPlanWait(run) ? 'Answer it, then continue' : cause.action;
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
       <p className="font-semibold break-words whitespace-pre-wrap">{cause.title}</p>

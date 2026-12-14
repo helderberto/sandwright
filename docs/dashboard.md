@@ -316,6 +316,7 @@ The dashboard reads a known error as a plain title, a one-line explanation and o
 | Not published: it changes `.github/`, or adds what looks like a secret | Held for your review | Read the branch, then push it yourself |
 | It doesn't merge cleanly | Its pull request conflicts with main | `sandwright run --pr <n>` |
 | A sandbox or mount error `sandwright doctor` checks | Setup problem | Run `sandwright doctor` |
+| Plan for approval: … | Plan waiting for your approval | Approve it on its issue: a +1, heart, hooray or rocket reaction on the plan comment, or the `plan-ok` label, from anyone with write access. A reply with changes gets a revised plan |
 
 The budget is sandwright's own time limit for the batch, not your Claude plan. Its title says how long it was and where it was set: `--budget`, `defaults.budget` in the project config, or in the machine config. A run started before this version says neither.
 

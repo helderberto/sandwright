@@ -1,4 +1,4 @@
-import { explainError, isHeld, recommendedStep, shortRunId } from '#/shared';
+import { explainError, isHeld, isPlanWait, recommendedStep, shortRunId } from '#/shared';
 
 import { attentionLabel } from './attention-label.ts';
 import type { RunAction, RunRecord, RunStatus } from './types.ts';
@@ -49,6 +49,9 @@ const conflictStep = (run: RunRecord): NextStep | null => {
 export const nextStep = (run: RunRecord): NextStep | null => {
   if (isHeld(run)) {
     return { hint: 'held: read the branch, then push it yourself', commands: discardCommand(run) };
+  }
+  if (isPlanWait(run)) {
+    return { hint: 'plan: approve it on its issue', commands: discardCommand(run) };
   }
   const conflict = conflictStep(run);
   if (conflict !== null) {
