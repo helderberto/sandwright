@@ -43,4 +43,13 @@ describe('buildJob, the fail-first step', () => {
   it('is skipped for an issue labelled refactor, which should not change behaviour', () => {
     expect(job({ number: 1, title: 'Split', refactor: true }).failFirst).toBeNull();
   });
+
+  it("carries the plan's evidence config, and none when it has none", () => {
+    const evidence = { command: 'pnpm evidence', widths: [360], themes: ['light' as const] };
+
+    expect(
+      buildJob({ plan: { ...plan, evidence }, brief: '/w/a.md', stamp: 's', paths }).evidence,
+    ).toEqual(evidence);
+    expect(job()).not.toHaveProperty('evidence');
+  });
 });

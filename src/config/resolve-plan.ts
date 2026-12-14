@@ -85,6 +85,7 @@ export const resolvePlan = ({
     ...(network.droppedMode ? { droppedNetworkMode: true } : {}),
     ...(vm.on ? { vm: true } : {}),
     ...(vm.dropped ? { droppedVm: true } : {}),
+    ...(project.evidence === undefined ? {} : { evidence: project.evidence }),
     failFirst:
       project.failFirst && project.testCommand !== null
         ? { testFiles: project.testFiles, testCommand: project.testCommand }

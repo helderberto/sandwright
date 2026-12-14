@@ -11,6 +11,14 @@ describe('publishedRecord', () => {
     });
   });
 
+  it('keeps the evidence links on the record', () => {
+    const evidence = [{ name: 'a.png', url: 'https://github.com/me/app/blob/e/a.png' }];
+
+    expect(
+      publishedRecord({ record: done, pr: 'https://github.com/me/app/pull/9', evidence }),
+    ).toMatchObject({ evidence });
+  });
+
   it('records why publishing failed, masked', () => {
     const token = ['ghp', 'abc123'].join('_');
     expect(publishedRecord({ record: done, pr: new Error(`denied ${token}`) })).toEqual({

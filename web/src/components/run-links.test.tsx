@@ -27,6 +27,19 @@ describe('RunLinks', () => {
     );
   });
 
+  it('links each screenshot on the pull request', () => {
+    const evidence = [
+      { name: 'light-360-home.png', url: 'https://github.com/me/my-app/blob/e/1.png?raw=true' },
+    ];
+
+    render(<RunLinks run={{ ...issueRun, evidence }} />);
+
+    expect(screen.getByRole('link', { name: /light-360-home\.png/ })).toHaveProperty(
+      'href',
+      'https://github.com/me/my-app/blob/e/1.png?raw=true',
+    );
+  });
+
   it('shows no pull request link before one exists', () => {
     render(<RunLinks run={issueRun} />);
 

@@ -138,6 +138,8 @@ export interface RunRecord {
     readonly revert: string | null;
     readonly held: 'person' | 'red' | null;
   } | null;
+  // Screenshots on the run's pull request. Absent without any, and in records written before.
+  readonly evidence?: readonly { readonly name: string; readonly url: string }[];
   // How many of its new tests failed on the default branch. Null when that step was skipped.
   readonly failFirst: { readonly failed: number; readonly total: number } | null;
   // The note a continue gave, for the next pass. Null without one.

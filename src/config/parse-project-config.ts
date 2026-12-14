@@ -20,6 +20,7 @@ import type { ProjectConfig } from './types.ts';
 import { NOTES_MODE, NOTES_MODES, type NotesMode } from '#/notes';
 import { DEFAULT_LABEL_NAMES, LABEL_ROLES, type LabelNames } from '#/labels';
 import { SECRET_PATTERN } from '#/shared';
+import { parseEvidence } from './parse-evidence.ts';
 import { parseHostPorts, parseProjectVm } from './parse-host-ports.ts';
 import { parseSettings, SETTINGS_TOP_KEYS, settingsField } from './parse-settings.ts';
 
@@ -162,6 +163,7 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
       'notes',
       'labels',
       'holdPaths',
+      'evidence',
       'sandbox',
       ...SETTINGS_TOP_KEYS,
     ],
@@ -191,6 +193,7 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
     notes: parseNotes(raw.notes),
     labels: parseLabels(raw.labels),
     holdPaths: parseHoldPaths(raw.holdPaths),
+    ...(raw.evidence === undefined ? {} : { evidence: parseEvidence(raw.evidence) }),
     ...(raw.sandbox === undefined ? {} : { hostPorts: parseHostPorts(raw.sandbox) }),
     ...(raw.sandbox === undefined || parseProjectVm(raw.sandbox) === undefined
       ? {}

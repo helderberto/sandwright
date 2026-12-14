@@ -78,6 +78,7 @@ export const buildJob = (input: {
     reviewAgent: input.plan.reviewAgent ?? input.plan.agent,
     reviewModel: input.plan.reviewModel ?? input.plan.model,
     failFirst: issue?.refactor === true ? null : input.plan.failFirst,
+    ...(input.plan.evidence === undefined ? {} : { evidence: input.plan.evidence }),
     ...(input.plan.contextLimit === undefined ? {} : { contextLimit: input.plan.contextLimit }),
     ...(input.plan.cpuQuota === undefined ? {} : { cpuQuota: input.plan.cpuQuota }),
     ...(input.plan.memoryMb === undefined ? {} : { memoryMb: input.plan.memoryMb }),

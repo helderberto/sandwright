@@ -1,6 +1,7 @@
 import { basename } from 'node:path';
 import {
   explainError,
+  type EvidenceLink,
   failFirstLine,
   NotStartedError,
   type Job,
@@ -20,6 +21,8 @@ export interface RunReport {
   readonly mainCheck?: MainCheck;
   // The follow-up issue for criteria only a person can check, or why it wasn't opened.
   readonly followUp?: string | Error;
+  // The screenshots on its pull request.
+  readonly evidence?: readonly EvidenceLink[];
 }
 
 const status = (outcome: Outcome | Error) => {

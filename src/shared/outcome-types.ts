@@ -1,3 +1,4 @@
+import type { EvidenceImage } from './evidence-types.ts';
 import type { FailFirstResult } from './fail-first-types.ts';
 import type { FlakyTest } from './flaky-types.ts';
 import type { PullRef } from './pull-types.ts';
@@ -23,6 +24,8 @@ export interface Outcome {
   readonly failFirst?: FailFirstResult;
   // Test files the branch didn't touch that failed a check and then passed alone or failed on base.
   readonly flaky?: readonly FlakyTest[];
+  // Screenshots of the changed pages, scanned for secrets. Absent when the project has no evidence command or it wrote none.
+  readonly evidence?: readonly EvidenceImage[];
   // What the agent said it needs to finish, when it stopped as blocked. Agent text: untrusted.
   readonly blocked?: string;
   // Hosts the agent's network lock refused, each a suggestion for network.allow. Hosts the agent named: untrusted.

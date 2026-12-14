@@ -17,6 +17,7 @@ import { mergeClean } from './merge-clean.ts';
 import { greenAfter } from './green-after.ts';
 import { holdForPerson } from './hold-for-person.ts';
 import { heldProposal } from './held-proposal.ts';
+import { withEvidence } from './with-evidence.ts';
 
 type LandingJob = RunReport['job'] & Pick<Job, 'pull'>;
 
@@ -205,10 +206,13 @@ export const publishReports = <J extends LandingJob>({
     const done = await previous;
     return [
       ...done,
-      await landOne({
-        report,
-        landing,
-        wasGreen: (job) => greenAfter({ reports: done, landing, job }),
+      await withEvidence({
+        report: await landOne({
+          report,
+          landing,
+          wasGreen: (job) => greenAfter({ reports: done, landing, job }),
+        }),
+        gh: landing.tools.gh,
       }),
     ];
   }, Promise.resolve([]));

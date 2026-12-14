@@ -183,6 +183,7 @@ export const runItems = async ({
           pr,
           merge: report?.merge,
           mainCheck: report?.mainCheck,
+          evidence: report?.evidence,
         }),
         check: report?.mainCheck,
         at: new Date().toISOString(),

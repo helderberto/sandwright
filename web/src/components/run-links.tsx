@@ -62,6 +62,17 @@ export const RunLinks = ({ run }: RunLinksProps) => (
         <External href={run.prUrl}>Pull request</External>
       </Row>
     )}
+    {run.evidence === undefined || run.evidence.length === 0 ? null : (
+      <Row term="Screenshots">
+        <ul className="flex flex-col gap-1">
+          {run.evidence.map(({ name, url }) => (
+            <li key={name}>
+              <External href={url}>{name}</External>
+            </li>
+          ))}
+        </ul>
+      </Row>
+    )}
     <Row term="Worktree">
       <Path value={worktreePath(run)} copy="Copy worktree path" />
     </Row>

@@ -29,6 +29,7 @@ import { limitTokens } from './context-watch.ts';
 import { watchedPass } from './watched-pass.ts';
 import { failFirstSteps } from './fail-first-steps.ts';
 import { guardedInSandbox } from './guarded-in-sandbox.ts';
+import { withEvidence } from './with-evidence.ts';
 
 // Run in the sandbox, so the diff never leaves it except as a file and line.
 const BRANCH_DIFF = 'git diff --no-ext-diff --no-textconv --no-color --unified=0';
@@ -178,8 +179,9 @@ const runChecked = async ({
       trackReview: context.trackReview,
       postReview: context.postReview,
     });
+    const shown = await withEvidence({ job, outcome, session, signal, secrets });
     const blockedHosts = session.network?.().blocked ?? [];
-    return blockedHosts.length === 0 ? outcome : { ...outcome, blockedHosts };
+    return blockedHosts.length === 0 ? shown : { ...shown, blockedHosts };
   } finally {
     await writeBackRunLogin({ job, agent, session, log: (text) => log({ job, text }) });
     await session.close();
