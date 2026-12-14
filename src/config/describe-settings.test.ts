@@ -19,6 +19,8 @@ describe('describeSettings', () => {
       'network.allow',
       'network.mode',
       'preflight.ignoreChecks',
+      'agent.maxTurns',
+      'agent.maxBudgetUsd',
       'lessons.enabled',
       'lessons.file',
       'stacks',

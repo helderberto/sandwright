@@ -110,4 +110,22 @@ describe('runsNext', () => {
     const json = JSON.parse(await next({ json: true, records }));
     expect(json.stuck).toEqual([expect.objectContaining({ issue: 6, blocker: 4 })]);
   });
+
+  it('names the next due chore in the text and the JSON, and saves it', async () => {
+    const writeQueue = vi.fn(async () => undefined);
+    const chores = [{ every: 'daily', brief: 'chores/deps.md' }];
+    const choreGh = vi.fn<Exec>(async (args) => (args[0] === 'pr' ? '[]' : gh(args)));
+    const run = (json: boolean) =>
+      runsNext({
+        tools: { gh: choreGh, writeQueue, records: async () => [] },
+        options: { repo: '/code/app', labels: DEFAULT_LABEL_NAMES, json, now: NOW, chores },
+      });
+
+    await expect(run(false)).resolves.toMatch(/\nNext chore: chores\/deps\.md, due \d{4}-/);
+    expect(JSON.parse(await run(true)).chore).toEqual({
+      brief: 'chores/deps.md',
+      at: expect.any(String),
+    });
+    expect(writeQueue).toHaveBeenCalledWith(expect.objectContaining({ chore: expect.anything() }));
+  });
 });

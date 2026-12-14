@@ -1,6 +1,7 @@
 import type { AccessEvent as AccessRefusal } from '#/access-log';
 import type { BatchQueue } from '#/batch-queue';
 import type { MachineProject } from '#/dashboard';
+import type { FlakySighting } from '#/run-view';
 import type { IssueQueue, MachineWatch, PlanUsage, RunDefaults } from './types';
 
 export type { AccessRefusal };
@@ -14,8 +15,6 @@ export interface MachinePayload {
   readonly machineName?: string;
   // The palette devices that haven't chosen one start with, from dashboard.theme.
   readonly theme?: string;
-  // When the morning report is written, such as "08:00". Absent when none is scheduled.
-  readonly reportAt?: string;
   readonly maxAgents: number | null;
   readonly defaults: Partial<RunDefaults>;
   readonly watches: readonly MachineWatch[];
@@ -25,4 +24,6 @@ export interface MachinePayload {
   readonly batchQueues: readonly BatchQueue[];
   // The latest refused remote requests. Absent from a server before the access log.
   readonly refusals?: readonly AccessRefusal[];
+  // Each test file a run saw flake, for the Since yesterday strip. Absent from an older server.
+  readonly flaky?: readonly FlakySighting[];
 }

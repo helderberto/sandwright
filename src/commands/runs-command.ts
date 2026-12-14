@@ -16,8 +16,9 @@ import { MACHINE_PATHS } from './constants.ts';
 import { runsLinkStates } from './link-states.ts';
 import { runsNext } from './runs-next.ts';
 
-export const nextIssues = async ({ json, repo }: { json: boolean; repo: string }) =>
-  runsNext({
+export const nextIssues = async ({ json, repo }: { json: boolean; repo: string }) => {
+  const project = await loadProjectConfig(repo);
+  return runsNext({
     tools: {
       gh: createExec({ bin: 'gh', cwd: repo }),
       writeQueue: (queue) => writeQueue({ dir: MACHINE_PATHS.queuesDir, queue }),
@@ -25,11 +26,13 @@ export const nextIssues = async ({ json, repo }: { json: boolean; repo: string }
     },
     options: {
       repo,
-      labels: (await loadProjectConfig(repo)).labels,
+      labels: project.labels,
       json,
       now: new Date(),
+      chores: project.schedules ?? [],
     },
   });
+};
 
 const showRun = async ({
   runId,

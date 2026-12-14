@@ -89,7 +89,6 @@ const handle = async ({
         body: await (options.readMachine?.() ?? NO_MACHINE_STATE),
       });
     case 'projects':
-    case 'reports':
     case 'followUps':
     case 'pulls':
       return serveFeed({ res, options, kind: route.kind });

@@ -10,7 +10,7 @@ const empty = {
 };
 
 describe('pushMessage', () => {
-  it('opens the Report view and says what needs you first', () => {
+  it('opens the dashboard and says what needs you first', () => {
     const message = pushMessage({
       ...empty,
       needsYou: ['#1 a', '#2 b'],
@@ -21,7 +21,7 @@ describe('pushMessage', () => {
     expect(message).toEqual({
       title: 'Morning report',
       body: '2 need you, 1 merged, 1 reverted',
-      url: '/report',
+      url: '/',
     });
   });
 

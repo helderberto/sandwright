@@ -11,18 +11,12 @@ const report: Report = {
 };
 
 describe('deliverReport', () => {
-  it('keeps the report first, then sends it to every channel', async () => {
-    const order: string[] = [];
-    const keep = vi.fn(async () => {
-      order.push('keep');
-    });
-    const channel = vi.fn(async () => {
-      order.push('channel');
-    });
+  it('sends the report to every channel', async () => {
+    const channel = vi.fn(async () => {});
 
-    await deliverReport({ report, keep, channels: [channel, channel] });
+    await deliverReport({ report, channels: [channel, channel] });
 
-    expect(order).toEqual(['keep', 'channel', 'channel']);
+    expect(channel).toHaveBeenCalledTimes(2);
     expect(channel).toHaveBeenCalledWith(report);
   });
 
@@ -32,22 +26,8 @@ describe('deliverReport', () => {
     });
     const working = vi.fn(async () => {});
 
-    await deliverReport({ report, keep: async () => {}, channels: [failing, working] });
+    await deliverReport({ report, channels: [failing, working] });
 
     expect(working).toHaveBeenCalledOnce();
-  });
-
-  it('still sends when keeping fails', async () => {
-    const channel = vi.fn(async () => {});
-
-    await deliverReport({
-      report,
-      keep: async () => {
-        throw new Error('disk full');
-      },
-      channels: [channel],
-    });
-
-    expect(channel).toHaveBeenCalledOnce();
   });
 });

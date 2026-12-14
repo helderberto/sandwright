@@ -153,6 +153,31 @@ describe('preflight', () => {
   });
 });
 
+describe('agent', () => {
+  it('caps nothing by default', () => {
+    expect(resolved({}).agent).toEqual({ maxTurns: null, maxBudgetUsd: null });
+  });
+
+  it('takes a turn cap and a budget cap', () => {
+    expect(resolved({ agent: { maxTurns: 30, maxBudgetUsd: 2.5 } }).agent).toEqual({
+      maxTurns: 30,
+      maxBudgetUsd: 2.5,
+    });
+  });
+
+  it.each([0, 1.5, '30', -1])('refuses maxTurns %j', (maxTurns) => {
+    expect(() => parseSettings({ file: FILE, raw: { agent: { maxTurns } } })).toThrow(
+      /agent.maxTurns must be a whole number of 1 or more/,
+    );
+  });
+
+  it.each([0, -1, '2'])('refuses maxBudgetUsd %j', (maxBudgetUsd) => {
+    expect(() => parseSettings({ file: FILE, raw: { agent: { maxBudgetUsd } } })).toThrow(
+      /agent.maxBudgetUsd must be a number above 0/,
+    );
+  });
+});
+
 describe('lessons', () => {
   it('is off by default, proposing to AGENTS.md', () => {
     expect(resolved({}).lessons).toEqual({ enabled: false, file: 'AGENTS.md' });

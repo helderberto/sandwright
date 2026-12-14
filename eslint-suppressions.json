@@ -127,11 +127,6 @@
       "count": 1
     }
   },
-  "web/src/app-report.test.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "web/src/app-resolve.test.tsx": {
     "no-restricted-syntax": {
       "count": 1
@@ -170,6 +165,11 @@
   "web/src/app-settings.test.tsx": {
     "no-restricted-syntax": {
       "count": 1
+    }
+  },
+  "web/src/app-since-yesterday.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
     }
   },
   "web/src/app-summary-window.test.tsx": {
@@ -232,11 +232,6 @@
   },
   "web/src/components/project-sidebar.test.tsx": {
     "testing-library/render-result-naming-convention": {
-      "count": 1
-    }
-  },
-  "web/src/components/report-page.test.tsx": {
-    "no-restricted-syntax": {
       "count": 1
     }
   },

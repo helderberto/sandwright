@@ -12,7 +12,6 @@ export type Route =
   | { readonly kind: 'followUps' }
   | { readonly kind: 'pulls' }
   | { readonly kind: 'runs' }
-  | { readonly kind: 'reports' }
   | { readonly kind: 'events' }
   | { readonly kind: 'log'; readonly id: string; readonly lines: number }
   | { readonly kind: 'work'; readonly id: string }
@@ -89,9 +88,6 @@ const apiRoute = (url: URL): Route => {
   }
   if (url.pathname === '/api/projects') {
     return { kind: 'projects' };
-  }
-  if (url.pathname === '/api/reports') {
-    return { kind: 'reports' };
   }
   if (url.pathname === '/api/follow-ups') {
     return { kind: 'followUps' };

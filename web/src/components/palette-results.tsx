@@ -15,7 +15,6 @@ const ICONS: Readonly<Record<PaletteCommand['kind'], IconName>> = {
   act: 'agent',
   theme: 'agent',
   pair: 'phone',
-  report: 'report',
   projects: 'worktree',
 };
 

@@ -1,10 +1,11 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 
-export type Page = 'runs' | 'settings' | 'run' | 'report' | 'projects';
+export type Page = 'runs' | 'settings' | 'run' | 'projects';
 
 export const SETTINGS_PATH = '/settings';
 
-export const REPORT_PATH = '/report';
+// The morning report page is gone: its old links land on the runs page.
+const RETIRED_REPORT_PATH = '/report';
 
 export const PROJECTS_PATH = '/projects';
 
@@ -23,8 +24,8 @@ const readPage = (): Page => {
   if (window.location.pathname === SETTINGS_PATH) {
     return 'settings';
   }
-  if (window.location.pathname === REPORT_PATH) {
-    return 'report';
+  if (window.location.pathname === RETIRED_REPORT_PATH) {
+    window.history.replaceState(null, '', '/');
   }
   if (window.location.pathname === PROJECTS_PATH) {
     return 'projects';

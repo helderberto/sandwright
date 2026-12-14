@@ -33,6 +33,7 @@ export const resolveSettings = ({
     labels: { extra: at(flat, 'labels.extra') },
     network: resolveNetwork({ machine, project }).network,
     preflight: { ignoreChecks: at(flat, 'preflight.ignoreChecks') },
+    agent: { maxTurns: at(flat, 'agent.maxTurns'), maxBudgetUsd: at(flat, 'agent.maxBudgetUsd') },
     lessons: { enabled: at(flat, 'lessons.enabled'), file: at(flat, 'lessons.file') },
   };
 };

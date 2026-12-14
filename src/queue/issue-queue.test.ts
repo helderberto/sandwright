@@ -54,3 +54,26 @@ describe('parseIssueQueue', () => {
     );
   });
 });
+
+describe('the next chore', () => {
+  const chore = { brief: 'chores/deps.md', at: '2026-12-08T00:00:00.000Z' };
+
+  it('rides along in the queue and reads back', () => {
+    const made = toIssueQueue({
+      repo: '/code/app',
+      checkedAt: '2026-12-07T10:00:00.000Z',
+      queue: { ready: [], blocked: [] },
+      chore,
+    });
+
+    expect(made.chore).toEqual(chore);
+    expect(parseIssueQueue(JSON.parse(JSON.stringify(made)))?.chore).toEqual(chore);
+  });
+
+  it('is left out when the project has none, and a malformed one is dropped', () => {
+    expect(
+      toIssueQueue({ repo: '/r', checkedAt: 'x', queue: { ready: [], blocked: [] } }),
+    ).not.toHaveProperty('chore');
+    expect(parseIssueQueue({ ...queue, chore: { brief: 1 } })).toEqual(queue);
+  });
+});

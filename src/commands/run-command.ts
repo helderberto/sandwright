@@ -6,7 +6,6 @@ import { claimBatchId } from '#/batches';
 import { createNotes } from '#/notes';
 import { keepingAwake } from '#/keep-awake';
 import { parseRunArgs } from '#/plan';
-import { queueSaver } from '#/queue';
 import { readRunRecord } from '#/run-state';
 import { createJobAsker, createJobUpdater } from '#/runners';
 import { announceWatch } from './announce-watch.ts';
@@ -18,7 +17,7 @@ import { agentSlots } from './check-gates.ts';
 import { carriedJobs } from './earlier-for.ts';
 import { machineDoctor } from './doctor-command.ts';
 import { failedCount } from './failed-count.ts';
-import { hostTools, landingFor, mainGreenContext } from './host-tools.ts';
+import { hostTools, landingFor, mainGreenContext, watchQueue } from './host-tools.ts';
 import { makeRunner } from './make-runner.ts';
 import { DEFAULT_POLL_MS, MACHINE_PATHS } from './constants.ts';
 import { notify } from './notify.ts';
@@ -183,7 +182,8 @@ export const runBatch = async ({
             log: console.log,
             warn: console.warn,
             onNextCheck: batch.nextCheck,
-            onQueue: queueSaver({ dir: MACHINE_PATHS.queuesDir, repo: plan.repo }),
+            chores: config.project.schedules ?? [],
+            onQueue: watchQueue({ plan, tools, chores: config.project.schedules ?? [] }),
             onCheck: watchCheck({ plan, paths, secrets, labels, tools, stamp, signal }),
             ...health,
           },

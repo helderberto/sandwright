@@ -45,6 +45,7 @@ describe('codex', () => {
       contextSize: null,
       costUsd: null,
       failure: null,
+      capped: null,
     });
   });
 
@@ -60,12 +61,14 @@ describe('codex', () => {
       contextSize: null,
       costUsd: null,
       failure: null,
+      capped: null,
     });
     expect(codex.parseLine(turn)).toEqual({
       activity: null,
       contextSize: 900,
       costUsd: null,
       failure: null,
+      capped: null,
     });
   });
 

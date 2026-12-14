@@ -191,7 +191,7 @@ Every module has a line below, grouped the same way.
 | `mcp` | `sandwright mcp`, an MCP server for the coding agent you already use ([ADR 0011](./adr/0011-read-only-mcp-server.md)). |
 | `status`, `status-app` | The terminal views of `sandwright status`. |
 | `run-view` | What the dashboard, status and MCP all show of a run: its next step, its attention label. |
-| `report` | The morning report. |
+| `report` | The morning push and the optional GitHub comment. |
 | `usage` | Your Claude plan usage, recorded by `sandwright statusline`. |
 
 ### Shared

@@ -30,6 +30,7 @@ export const codex: Agent = {
     contextSize: contextSizeOf(line),
     costUsd: null,
     failure: failureOf(line),
+    capped: null,
   }),
   // sandwright reads no Codex session id yet, so a pass has none to keep.
   keepSession: async () => {},

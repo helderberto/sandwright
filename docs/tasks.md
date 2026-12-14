@@ -146,6 +146,7 @@ sandwright reads and writes a fixed set of GitHub labels. `sandwright labels` cr
 | `flaky` | `flaky` | A test that fails sometimes without a code change; fix or quarantine it |
 | `plan` | `plan` | Plan first: the agent posts its plan here and waits for the owner to approve it |
 | `planOk` | `plan-ok` | The owner approved the agent's plan: the run builds it |
+| `chore` | `chore` | A scheduled chore's pull request: filter these in or out |
 | `health` | `factory-health` | sandwright paused this project after repeated failures; lifts itself when the cause clears, or close to resume |
 
 `sandwright init` and `sandwright watch add <path>` offer to create them. The area label is a prefix: sandwright makes no `area:*` label, you add one per code area.
@@ -217,6 +218,28 @@ flowchart LR
     e -- no --> c
     e -- yes --> m["print the summary"]
 ```
+
+### Recurring chores
+
+Dependency bumps, flaky tests, lint sweeps and docs drift pile up while the backlog is empty. List them under `schedules` in `.sandwright/config.json`, each a brief to run on a schedule:
+
+```json
+{
+  "schedules": [
+    { "every": "daily", "brief": ".sandwright/chores/deps.md" },
+    { "every": "weekly", "brief": ".sandwright/chores/lint-sweep.md" },
+    { "every": "0 6 1 * *", "brief": ".sandwright/chores/docs-drift.md" }
+  ]
+}
+```
+
+Example `deps.md`: "Update patch and minor dependencies, run the checks, and leave majors alone."
+
+`every` is `daily`, `weekly` or a cron expression. While `sandwright watch` runs, a chore starts once its period begins, and only once per period, even if its run fails. It skips a period while a pull request from the same chore is still open.
+
+A chore is a normal run: it takes a free slot after the ready issues, and obeys `dailyBudget`, `maxAgents` and the health pause. It ends as a pull request labelled `chore`, so you can filter them. The pull request merges like an issue's does. No fail-first step runs, as a chore adds no behaviour.
+
+`sandwright runs --next` and the dashboard's Up next show the next due chore for each project.
 
 ### Keep issues in the same area apart
 
