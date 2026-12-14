@@ -2,7 +2,6 @@ import type { AccessEvent } from '#/access-log';
 import type { ActionDeps } from '#/actions';
 import type { DeviceFiles } from '#/devices';
 import type { PushSubscription } from '#/push';
-import type { StoredReport } from '#/report';
 import type { FollowUp } from '#/follow-ups';
 import type { PullState } from '#/issues';
 import type { HostStats } from './health.ts';
@@ -45,8 +44,6 @@ export interface DashboardOptions {
   readonly readSecrets?: (repos: readonly string[]) => readonly string[];
   // The agent cap and live watches, for the control rail.
   readonly readMachine?: () => Promise<MachineState>;
-  // The morning reports kept on this machine, newest first.
-  readonly readReports?: () => Promise<readonly StoredReport[]>;
   // Set when the machine can push the morning report to paired phones.
   readonly push?: PushControl;
   // Opens the pull request of a run you approve over its reviewer.

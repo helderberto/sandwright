@@ -85,7 +85,7 @@ An open port is reachable at the same number on `127.0.0.1` inside the sandbox, 
 
 A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push rights.
 
-`report.at` sets the local time of day, such as `"08:00"`, when `sandwright watch` sends the [morning report](./human-in-the-loop.md#the-morning-report). `report.github: true` also comments each project's report on one pinned issue in its repo. Left out, none is sent. Only the machine file may set it.
+`report.at` sets the local time of day, such as `"08:00"`, when `sandwright watch` sends the [morning push](./human-in-the-loop.md#the-morning-push) to paired phones. `report.github: true` also comments each project's report on one pinned issue in its repo. Left out, none is sent. Only the machine file may set it.
 
 ## Reach the dashboard from anywhere
 

@@ -12,10 +12,10 @@ export const pushMessage = (report: Report): PushMessage => ({
     `${report.merged.length} merged`,
     ...(report.reverted.length === 0 ? [] : [`${report.reverted.length} reverted`]),
   ].join(', '),
-  url: '/report',
+  url: '/',
 });
 
-// Tapping the push opens the Report view. Only devices still paired get it.
+// Tapping the push opens Needs you, with its Since yesterday strip. Only devices still paired get it.
 export const reportToPhones = async (report: Report) => {
   const active = new Set(
     listDevices({
