@@ -10,6 +10,8 @@ export interface ScoredRun {
   readonly queuedAt: string;
   readonly startedAt: string | null;
   readonly batch: { readonly merge: boolean } | null;
+  // Set once a revert pull request undid the run.
+  readonly revert?: object | null;
   readonly passes: readonly {
     readonly reason: string;
     readonly agent?: string;

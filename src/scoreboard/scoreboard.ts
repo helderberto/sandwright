@@ -2,7 +2,13 @@ import { REWORK_REASONS, RUN_STATUS, totalCost } from '#/shared';
 import type { ScoreboardWindow, ScoredRun, ScoreRow } from './types.ts';
 import { WINDOW_MS } from './window.ts';
 
-const IN_FLIGHT: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running, RUN_STATUS.paused];
+// Runs still going or waiting on a person, such as a plan: they have no outcome yet.
+const UNSETTLED: readonly string[] = [
+  RUN_STATUS.queued,
+  RUN_STATUS.running,
+  RUN_STATUS.paused,
+  RUN_STATUS.blocked,
+];
 
 // The agent and model that ended the run, which landed the work if anything did.
 const finalChoice = (run: ScoredRun) => {
@@ -12,7 +18,8 @@ const finalChoice = (run: ScoredRun) => {
   return { agent: last?.agent ?? run.agent, model: last?.model ?? run.model };
 };
 
-const merged = (run: ScoredRun) => run.status === RUN_STATUS.done && run.batch?.merge === true;
+const merged = (run: ScoredRun) =>
+  run.status === RUN_STATUS.done && run.batch?.merge === true && (run.revert ?? null) === null;
 
 const rowOf = (runs: readonly ScoredRun[]): ScoreRow => {
   const { agent, model } = finalChoice(runs[0] as ScoredRun);
@@ -44,7 +51,7 @@ export const scoreboard = ({
   const groups = Map.groupBy(
     runs.filter(
       (run) =>
-        !IN_FLIGHT.includes(run.status) &&
+        !UNSETTLED.includes(run.status) &&
         Date.parse(run.startedAt ?? run.queuedAt) >= now - WINDOW_MS[window],
     ),
     (run) => {
