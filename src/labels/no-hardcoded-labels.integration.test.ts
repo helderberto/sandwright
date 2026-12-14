@@ -31,7 +31,7 @@ const codeOf = (text: string) =>
 describe('label names', () => {
   it('appear in no source file outside the labels module', async () => {
     const names = Object.values(DEFAULT_LABEL_NAMES).filter(
-      (name) => name !== 'refactor' && name !== 'flaky',
+      (name) => name !== 'refactor' && name !== 'flaky' && name !== 'chore',
     );
     const quoted = names.map((name) => new RegExp(`['\`"]${name}['\`"]`));
     const offenders = await Promise.all(

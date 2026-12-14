@@ -1,1 +1,1 @@
-export { batchStamp, branchFor, buildJob } from './build-job.ts';
+export { batchStamp, branchFor, briefName, buildJob } from './build-job.ts';

@@ -47,7 +47,7 @@ describe('planLabels', () => {
 
     expect(plan.map(({ name }) => name)).not.toContain('area:');
     expect(plan.every(({ args }) => args[1] === 'create' || args[1] === 'edit')).toBe(true);
-    expect(plan).toHaveLength(10);
+    expect(plan).toHaveLength(11);
   });
 
   it('adds each extra label, creating or editing it like the rest', () => {
@@ -58,7 +58,7 @@ describe('planLabels', () => {
 
     const plan = planLabels({ names: DEFAULT_LABEL_NAMES, existing: ['ai'], extra });
 
-    expect(plan).toHaveLength(12);
+    expect(plan).toHaveLength(13);
     expect(plan).toContainEqual({
       kind: 'create',
       name: 'needs-docs',
