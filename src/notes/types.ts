@@ -6,6 +6,7 @@ import type { NOTES_MODE } from './constants.ts';
 export type NotesMode = (typeof NOTES_MODE)[keyof typeof NOTES_MODE];
 
 export interface IssueComment {
+  readonly id?: number;
   readonly login: string;
   readonly body: string;
 }
@@ -14,6 +15,17 @@ export interface IssueComment {
 export interface BlockedReply {
   readonly runId: string;
   readonly reply: { readonly author: string; readonly body: string };
+  // The plan the comment asked about, when it was a plan for approval.
+  readonly plan?: string;
+}
+
+// The repo owner's approval of a plan a run posted on its issue.
+export interface PlanApproval {
+  readonly runId: string;
+  readonly plan: string;
+  readonly approver: string;
+  // Approved with the label, so the issue already carries it.
+  readonly byLabel: boolean;
 }
 
 export interface NotesSetup {

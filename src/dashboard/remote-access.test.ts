@@ -31,7 +31,6 @@ describe('remoteRule', () => {
     ['badRequest', 'open'],
     ['methodNotAllowed', 'open'],
     ['runs', 'session'],
-    ['reports', 'session'],
     ['pushKey', 'session'],
     ['pushSubscribe', 'session'],
     ['pushUnsubscribe', 'session'],

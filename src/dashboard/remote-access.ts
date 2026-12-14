@@ -31,7 +31,6 @@ const RULES: Readonly<Record<Route['kind'], RemoteRule>> = {
   followUps: 'session',
   pulls: 'session',
   runs: 'session',
-  reports: 'session',
   pushKey: 'session',
   pushSubscribe: 'session',
   pushUnsubscribe: 'session',

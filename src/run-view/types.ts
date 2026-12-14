@@ -131,6 +131,8 @@ export interface RunRecord {
   readonly reviewAgent: string | null;
   readonly reviewModel: string | null;
   readonly proposal: string | null;
+  // Set when keeping main green reverted the run's merge. Null or absent otherwise.
+  readonly revert?: { readonly url: string; readonly reason: string; readonly at: string } | null;
   // What checking main found after the run's pull request merged. Null or absent when it wasn't.
   readonly mainCheck?: {
     readonly passed: boolean;

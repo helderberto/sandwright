@@ -1,9 +1,11 @@
 import { readBatches } from '#/batches';
 import { expandHome, loadMachineConfig, type MachineConfig } from '#/config';
 import { machineState } from '#/dashboard';
+import { readFlaky } from '#/flaky';
 import { readHealth } from '#/health';
 import { isProjectPaused, projectStatuses } from '#/projects';
 import { isProcessAlive } from '#/run-state';
+import { redact } from '#/shared';
 import { MACHINE_PATHS } from './constants.ts';
 
 // The projects the machine file lists, each repo an absolute path.
@@ -48,4 +50,17 @@ export const projectStatusesNow = async () => {
     paused: heldRepos,
     issues: issues.flatMap(({ repo, issue }) => (issue === null ? [] : [{ repo, issue }])),
   });
+};
+
+// Each test file a project's run saw flake, for the dashboard's Since yesterday strip.
+export const flakySightingsNow = async () => {
+  const projects = listedProjects(await loadMachineConfig(MACHINE_PATHS.configFile));
+  const lists = await Promise.all(
+    projects.map(({ repo }) => readFlaky({ dir: MACHINE_PATHS.controlDir, repo })),
+  );
+  return lists.flatMap((list) =>
+    Object.entries(list).flatMap(([file, entry]) =>
+      entry.sightings.map(({ runId }) => ({ file: redact(file), runId })),
+    ),
+  );
 };

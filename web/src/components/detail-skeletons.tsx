@@ -1,13 +1,10 @@
 import { Skeleton } from '@/components/ui/skeleton';
 
-const NARROW_PAGE = 'mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16';
 // Settings' own width and tab row, so the page doesn't move when it loads.
 const SETTINGS_PAGE =
   'mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 md:pb-16';
 
 const SETTINGS_CARDS = [0, 1, 2, 3, 4, 5, 6];
-const REPORT_SECTIONS = [0, 1, 2];
-const LINES = [0, 1, 2];
 
 interface StatusProps {
   readonly label: string;
@@ -40,28 +37,6 @@ export const SettingsSkeleton = () => (
         <Skeleton className="h-9 w-full" />
       </div>
     ))}
-  </main>
-);
-
-// The report page before its reports load: the latest day with its sections.
-export const ReportSkeleton = () => (
-  <main aria-busy="true" className={NARROW_PAGE}>
-    <Status label="Loading the report" />
-    <BackLink />
-    <Skeleton data-skeleton="title" className="h-7 w-40" />
-    <div aria-hidden="true" className="flex flex-col gap-3">
-      <Skeleton className="h-6 w-64" />
-      <div className="flex flex-col gap-4">
-        {REPORT_SECTIONS.map((key) => (
-          <div key={key} data-skeleton="section" className="flex flex-col gap-1.5">
-            <Skeleton className="h-5 w-24" />
-            {LINES.map((line) => (
-              <Skeleton key={line} className="h-5 w-full max-w-lg" />
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
   </main>
 );
 

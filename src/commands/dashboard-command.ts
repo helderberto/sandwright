@@ -18,12 +18,11 @@ import {
 import { createExec, createHostGit } from '#/exec';
 import { isProcessAlive, readRunRecords } from '#/run-state';
 import { readQueues } from '#/queue';
-import { readReports } from '#/report';
 import { identityCheckFor } from '#/remote';
 import { readUsage } from '#/usage';
 import { machineSecrets } from './agent-secrets.ts';
 import { bonjourName } from './bonjour-name.ts';
-import { projectStatusesNow } from './machine-projects.ts';
+import { flakySightingsNow, projectStatusesNow } from './machine-projects.ts';
 import { accessLogCommand, allowFromConfig, journalAndFile } from './dashboard-access.ts';
 import { devicesCommand, pairCommand } from './dashboard-devices.ts';
 import { followUpsOf, openFixFor } from './dashboard-follow-ups.ts';
@@ -31,7 +30,6 @@ import { dashboardReaders, issueUrlsOfRuns } from './link-states.ts';
 import { watchDashboard } from './dashboard-watch.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { pushControl } from './push-control.ts';
-import { REPORTS_FILE } from './report-files.ts';
 import { hostStats } from './host-stats.ts';
 import { dashboardSetup } from './dashboard-setup.ts';
 import { installStamp } from './install-stamp.ts';
@@ -44,7 +42,6 @@ const readMachine = async () => {
   return machineState({
     machineName: config?.machineName ?? hostname(),
     theme: config?.dashboard?.theme,
-    reportAt: config?.report?.at,
     maxAgents: config?.maxAgents ?? null,
     defaults: config?.defaults ?? {},
     batches: await readBatches(MACHINE_PATHS.batchesDir),
@@ -55,6 +52,7 @@ const readMachine = async () => {
       (event) => event.kind === 'refused',
     ),
     projects: await projectStatusesNow().catch(() => []),
+    flaky: await flakySightingsNow().catch(() => []),
     batchQueues: await readBatchQueues({
       dir: MACHINE_PATHS.batchQueueDir,
       isAlive: isProcessAlive,
@@ -180,7 +178,6 @@ export const dashboardCommand = async (argv: string[]) => {
     hostStats,
     readSecrets: machineSecrets,
     readMachine,
-    readReports: () => readReports(REPORTS_FILE),
     push: pushControl,
     setup: dashboardSetup,
     readFollowUps: () => followUpsOf(followUpProjects),

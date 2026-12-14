@@ -12,7 +12,7 @@ import type { RunBudget } from './cause-types.ts';
 import type { IssueRef } from './issue-ref.ts';
 import type { RunWait } from './wait-types.ts';
 import type { PlanParts } from './plan-parts.ts';
-import type { Settings } from './settings.ts';
+import type { JobAgentLimits, Settings } from './settings.ts';
 import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 import type { ContextLimit, RunPass } from './pass-types.ts';
 import type { Decision } from './disagreement.ts';
@@ -68,7 +68,7 @@ export interface RunPlan extends RunDefaults, PlanParts {
   readonly hostPorts?: readonly number[];
 }
 
-export interface Job extends PlanParts {
+export interface Job extends PlanParts, JobAgentLimits {
   readonly name: string;
   readonly repo: string;
   readonly brief: string;

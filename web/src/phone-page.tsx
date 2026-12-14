@@ -9,6 +9,7 @@ import { PhoneRunList } from '@/components/phone-run-list';
 import { PhoneTabBar } from '@/components/phone-tab-bar';
 import { PhoneTriage } from '@/components/phone-triage';
 import { ProjectSwitcher } from '@/components/project-switcher';
+import { SinceYesterday } from '@/components/since-yesterday';
 import { RunSheet } from '@/components/run-sheet';
 import { PendingContext } from '@/components/pending-context';
 import { Toasts } from '@/components/toasts';
@@ -27,7 +28,7 @@ import { QUICK_LABELS } from '@/lib/quick-actions';
 import { readCsrfToken } from '@/lib/run-actions';
 import { readStored, store } from '@/lib/storage';
 import { cn } from '@/lib/utils';
-import { filterRuns } from '#/run-view';
+import { filterRuns, type FlakySighting } from '#/run-view';
 import type { RunRecord } from '@/lib/types';
 
 const reload = () => {
@@ -36,16 +37,24 @@ const reload = () => {
 
 const atTop = () => window.scrollY <= 0;
 
+const NO_SIGHTINGS: readonly FlakySighting[] = [];
+
 const PROJECT_KEY = 'sandwright:phone-project';
 
 interface PhonePageProps {
   readonly runs: readonly RunRecord[];
   readonly connection: Connection;
+  readonly sightings?: readonly FlakySighting[];
   readonly onRefresh?: () => void;
 }
 
 // The dashboard for one thumb: Needs you first, a tab bar at the bottom, pull to refresh.
-export const PhonePage = ({ runs, connection, onRefresh = reload }: PhonePageProps) => {
+export const PhonePage = ({
+  runs,
+  connection,
+  sightings = NO_SIGHTINGS,
+  onRefresh = reload,
+}: PhonePageProps) => {
   const { toaster, pending, onResolve, onAct, quick } = usePageWriters(runs);
   const { followUps } = useFollowUps();
   const held = useHeldActs({ quick, show: toaster.show });
@@ -120,6 +129,7 @@ export const PhonePage = ({ runs, connection, onRefresh = reload }: PhonePagePro
           </div>
           {tab === 'attention' ? (
             <>
+              <SinceYesterday runs={runs} sightings={sightings} now={now} />
               <FollowUps followUps={followUps} onFail={null} />
               {review === null ? (
                 <PhoneInbox

@@ -8,6 +8,8 @@ export type LabelRole =
   | 'refactor'
   | 'flaky'
   | 'health'
+  | 'plan'
+  | 'planOk'
   | 'chore';
 
 // The name each role has in a repo. For area, the prefix before an area's name.

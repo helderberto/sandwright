@@ -7,9 +7,18 @@ import {
   type ExtraLabel,
 } from '#/shared';
 import { isRecord, parseBoolean, parseList, parseString, requireList } from './parse-fields.ts';
+import { AGENT_SETTINGS } from './agent-settings-schema.ts';
 import { parseStacks } from './parse-stacks.ts';
 
-export const SETTING_KINDS = ['text', 'flag', 'list', 'choice', 'labels', 'stacks'] as const;
+export const SETTING_KINDS = [
+  'text',
+  'flag',
+  'number',
+  'list',
+  'choice',
+  'labels',
+  'stacks',
+] as const;
 
 export type SettingKind = (typeof SETTING_KINDS)[number];
 
@@ -181,6 +190,7 @@ export const SETTINGS: readonly SettingDef[] = [
       "Names of CI checks, such as a deploy or coverage, that a red base branch's preflight ignores. A trailing `*` matches a prefix, as in `deploy *`",
     parse: parseList,
   },
+  ...AGENT_SETTINGS,
   {
     key: 'stacks',
     kind: 'stacks',

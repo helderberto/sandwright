@@ -84,6 +84,24 @@ flowchart LR
 - Only the machine that has the run's record continues it.
 - With `notes` set to `off`, nothing is posted and the run waits for `sandwright continue`.
 
+### Plan first
+
+Label an issue `plan` and its first run only plans. The agent reads the issue and the code, writes no code, and posts a short plan on the issue: the approach, the files likely touched, the risks and the open questions. The run ends as blocked, the issue gets the `sandwright-blocked` label, and the run shows in Needs you as "Plan waiting for your approval".
+
+```mermaid
+flowchart LR
+    p["issue labelled plan"] --> r["run plans only,<br/>posts the plan"]
+    r --> w{"the owner"}
+    w -- "reaction on the plan,<br/>or the plan-ok label" --> b["run builds,<br/>approved plan in its prompt"]
+    w -- "reply with changes" --> r
+```
+
+- Approve with a reaction on the plan comment (+1, heart, hooray or rocket) or the `plan-ok` label. Only the repo owner's approval counts: a reaction or label from anyone else is ignored.
+- Reply on the issue to ask for changes. Someone with write access can reply, and the run posts a revised plan as a new comment.
+- On approval, sandwright adds `plan-ok` if you reacted instead, and continues the run on its branch with the approved plan as its note. The plan label stays on the issue.
+- An issue labelled `plan` and `plan-ok` before any run skips the plan and builds.
+- A watch checks the plan comments at each poll, like blocked questions. Both label names are roles, so a repo can rename them with `labels.plan` and `labels.planOk`.
+
 ### How a batch works through your issues
 
 Once a project is set up, one command keeps agents busy on its backlog:
@@ -126,6 +144,8 @@ sandwright reads and writes a fixed set of GitHub labels. `sandwright labels` cr
 | `area` | `area:<name>` | Code area: issues with the same area never run at the same time |
 | `refactor` | `refactor` | Refactor: behaviour must not change, so tests stay as they are |
 | `flaky` | `flaky` | A test that fails sometimes without a code change; fix or quarantine it |
+| `plan` | `plan` | Plan first: the agent posts its plan here and waits for the owner to approve it |
+| `planOk` | `plan-ok` | The owner approved the agent's plan: the run builds it |
 | `chore` | `chore` | A scheduled chore's pull request: filter these in or out |
 | `health` | `factory-health` | sandwright paused this project after repeated failures; lifts itself when the cause clears, or close to resume |
 

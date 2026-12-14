@@ -1,13 +1,6 @@
 import { render, screen } from '@/test-support/render';
 
-import {
-  PhoneSkeleton,
-  ReportSkeleton,
-  RunPageSkeleton,
-  SettingsSkeleton,
-} from './detail-skeletons';
-
-const NARROW = 'max-w-3xl';
+import { PhoneSkeleton, RunPageSkeleton, SettingsSkeleton } from './detail-skeletons';
 
 describe('SettingsSkeleton', () => {
   it('holds the settings page: back link, title, tab row, then its cards', () => {
@@ -20,19 +13,6 @@ describe('SettingsSkeleton', () => {
     expect(page.querySelector('[data-skeleton="title"]')).not.toBeNull();
     expect(page.querySelector('[data-skeleton="tabs"]')).not.toBeNull();
     expect(page.querySelectorAll('[data-skeleton="card"]').length).toBeGreaterThanOrEqual(6);
-  });
-});
-
-describe('ReportSkeleton', () => {
-  it('holds the report page: narrow, title, a day and its sections', () => {
-    render(<ReportSkeleton />);
-
-    expect(screen.getByRole('status', { name: 'Loading the report' })).toBeInTheDocument();
-    const page = screen.getByRole('main');
-    expect(page).toHaveAttribute('aria-busy', 'true');
-    expect(page.className).toContain(NARROW);
-    expect(page.querySelector('[data-skeleton="title"]')).not.toBeNull();
-    expect(page.querySelectorAll('[data-skeleton="section"]').length).toBeGreaterThanOrEqual(3);
   });
 });
 
