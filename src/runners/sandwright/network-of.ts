@@ -41,11 +41,24 @@ export const droppedPortsLine = ({ droppedHostPorts }: Pick<Job, 'droppedHostPor
     ? null
     : `sandwright: host ports ${droppedHostPorts.join(', ')} in sandbox.hostPorts are not open. To allow them, add them to sandbox.hostPorts in ~/.config/sandwright/config.json.\n`;
 
+// The log line for Mach names the project listed and the machine file doesn't allow.
+export const droppedMachLine = ({ droppedMach }: Pick<Job, 'droppedMach'>) => {
+  const names = [
+    ...(droppedMach?.register ?? []).map((name) => `${name} (register)`),
+    ...(droppedMach?.lookup ?? []).map((name) => `${name} (lookup)`),
+  ];
+  return names.length === 0
+    ? null
+    : `sandwright: Mach names ${names.join(', ')} in the project's sandbox.mach are not allowed. To allow them, add them to sandbox.mach in ~/.config/sandwright/config.json.\n`;
+};
+
 // The log lines for what a project's config asked of the network beyond the machine file's ceiling.
 export const droppedNetworkLines = ({
   droppedNetworkHosts = [],
   droppedNetworkMode = false,
-}: Pick<Job, 'droppedNetworkHosts' | 'droppedNetworkMode'>) => [
+  droppedMach,
+}: Pick<Job, 'droppedNetworkHosts' | 'droppedNetworkMode' | 'droppedMach'>) => [
+  ...[droppedMachLine({ droppedMach })].filter((line) => line !== null),
   ...(droppedNetworkHosts.length === 0
     ? []
     : [

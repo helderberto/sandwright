@@ -19,6 +19,11 @@ export interface DroppedNetwork {
   readonly droppedNetworkMode?: boolean;
 }
 
+// Mach names a project listed in sandbox.mach that the machine file doesn't allow, left shut and logged once.
+export interface DroppedMach {
+  readonly droppedMach?: Settings['sandbox']['mach'];
+}
+
 // The Mach services a run's commands may register or look up on macOS, from sandbox.mach. Absent means none.
 export interface MachNames {
   readonly mach?: Settings['sandbox']['mach'];

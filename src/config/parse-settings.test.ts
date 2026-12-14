@@ -182,6 +182,11 @@ describe('layers', () => {
   });
 });
 
+const resolvedWithBoth = (raw: Record<string, unknown>) => {
+  const layer = parseSettings({ file: FILE, raw });
+  return resolveSettings({ machine: layer, project: layer });
+};
+
 describe('sandbox.mach', () => {
   it('registers and looks up nothing by default', () => {
     expect(resolved({}).sandbox).toEqual({ mach: { register: [], lookup: [] } });
@@ -189,7 +194,7 @@ describe('sandbox.mach', () => {
 
   it('takes the Mach names to register and look up', () => {
     expect(
-      resolved({
+      resolvedWithBoth({
         sandbox: {
           mach: {
             register: ['org.chromium.Chromium.rendezvous.*'],
@@ -200,6 +205,12 @@ describe('sandbox.mach', () => {
     ).toEqual({
       mach: { register: ['org.chromium.Chromium.rendezvous.*'], lookup: ['com.apple.FSEvents'] },
     });
+  });
+
+  it('opens nothing from the machine file alone', () => {
+    expect(
+      resolved({ sandbox: { mach: { lookup: ['com.apple.FSEvents'] } } }).sandbox.mach.lookup,
+    ).toEqual([]);
   });
 
   it.each(['*', 'a"b', 'a(b', 'a)b', 'a b', 'a*b', ''])('refuses the name %j', (name) => {

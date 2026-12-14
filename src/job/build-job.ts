@@ -71,6 +71,7 @@ export const buildJob = (input: {
     ...(input.plan.droppedHostPorts === undefined
       ? {}
       : { droppedHostPorts: input.plan.droppedHostPorts }),
+    ...(input.plan.droppedMach === undefined ? {} : { droppedMach: input.plan.droppedMach }),
     ...(input.plan.droppedNetworkHosts === undefined
       ? {}
       : { droppedNetworkHosts: input.plan.droppedNetworkHosts }),

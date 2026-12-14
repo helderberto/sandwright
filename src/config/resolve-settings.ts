@@ -1,4 +1,5 @@
 import type { Settings } from '#/shared';
+import { resolveMach } from './resolve-mach.ts';
 import { resolveNetwork } from './resolve-network.ts';
 import { SETTINGS } from './settings-schema.ts';
 import type { SettingsLayer } from './settings-types.ts';
@@ -33,10 +34,7 @@ export const resolveSettings = ({
     labels: { extra: at(flat, 'labels.extra') },
     network: resolveNetwork({ machine, project }).network,
     sandbox: {
-      mach: {
-        register: at(flat, 'sandbox.mach.register'),
-        lookup: at(flat, 'sandbox.mach.lookup'),
-      },
+      mach: resolveMach({ machine, project }).mach,
     },
     preflight: { ignoreChecks: at(flat, 'preflight.ignoreChecks') },
   };

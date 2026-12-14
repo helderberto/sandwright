@@ -1,5 +1,6 @@
 import type { Job } from '#/shared';
 import {
+  droppedMachLine,
   droppedNetworkLines,
   droppedPortsLine,
   droppedVmLine,
@@ -102,6 +103,23 @@ describe('droppedPortsLine', () => {
   it('has no line when nothing was dropped', () => {
     expect(droppedPortsLine({})).toBeNull();
     expect(droppedPortsLine({ droppedHostPorts: [] })).toBeNull();
+  });
+});
+
+describe('droppedMachLine', () => {
+  it('names the Mach names and the fix', () => {
+    expect(
+      droppedMachLine({
+        droppedMach: { register: ['com.evil.B'], lookup: ['com.apple.FSEvents'] },
+      }),
+    ).toBe(
+      "sandwright: Mach names com.evil.B (register), com.apple.FSEvents (lookup) in the project's sandbox.mach are not allowed. To allow them, add them to sandbox.mach in ~/.config/sandwright/config.json.\n",
+    );
+  });
+
+  it('has no line when nothing was dropped', () => {
+    expect(droppedMachLine({})).toBeNull();
+    expect(droppedMachLine({ droppedMach: { register: [], lookup: [] } })).toBeNull();
   });
 });
 

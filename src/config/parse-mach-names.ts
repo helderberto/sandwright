@@ -26,7 +26,7 @@ export const MACH_SETTINGS: readonly SettingDef[] = [
     kind: 'list',
     default: DEFAULT_SETTINGS.sandbox.mach.register,
     description:
-      'Mach services a command in the macOS sandbox may register, such as `org.chromium.Chromium.MachPortRendezvousServer.*` for a headless Chromium. A trailing `*` matches a prefix',
+      'Mach services a command in the macOS sandbox may register, such as `org.chromium.Chromium.MachPortRendezvousServer.*` for a headless Chromium. A trailing `*` matches a prefix. A project opens only the names the machine file lists',
     parse: parseMachNames,
   },
   {
@@ -34,7 +34,7 @@ export const MACH_SETTINGS: readonly SettingDef[] = [
     kind: 'list',
     default: DEFAULT_SETTINGS.sandbox.mach.lookup,
     description:
-      'Mach services a command in the macOS sandbox may look up besides the built-in list. `com.apple.FSEvents` is off by default: it lets file watchers see file names outside the sandbox. A trailing `*` matches a prefix',
+      'Mach services a command in the macOS sandbox may look up besides the built-in list. `com.apple.FSEvents` is off by default: it lets file watchers see file names outside the sandbox. A trailing `*` matches a prefix. A project opens only the names the machine file lists',
     parse: parseMachNames,
   },
 ];

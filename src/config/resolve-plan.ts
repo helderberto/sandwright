@@ -5,6 +5,7 @@ import { BUILT_IN_STACKS, mergeStacks } from '#/stacks';
 import { capLimits } from './cap-limits.ts';
 import { BUILT_IN_DEFAULTS } from './constants.ts';
 import { resolveCheckLimits, workerEnv } from './resolve-check-limits.ts';
+import { resolveMach } from './resolve-mach.ts';
 import { splitHostPorts } from './split-host-ports.ts';
 import { resolveNetwork } from './resolve-network.ts';
 import { resolveVm } from './resolve-vm.ts';
@@ -48,6 +49,10 @@ export const resolvePlan = ({
     project: project.hostPorts,
     machine: machine.hostPorts,
   });
+  const { dropped: droppedMach } = resolveMach({
+    machine: machine.settings,
+    project: project.settings,
+  });
   const network = resolveNetwork({ machine: machine.settings, project: project.settings });
   const vm = resolveVm({ project: project.vm, machine: machine.vm });
   return {
@@ -81,6 +86,9 @@ export const resolvePlan = ({
     settings: resolveSettings({ machine: machine.settings, project: project.settings }),
     ...(open.length === 0 ? {} : { hostPorts: open }),
     ...(dropped.length === 0 ? {} : { droppedHostPorts: dropped }),
+    ...(droppedMach.register.length === 0 && droppedMach.lookup.length === 0
+      ? {}
+      : { droppedMach }),
     ...(network.droppedHosts.length === 0 ? {} : { droppedNetworkHosts: network.droppedHosts }),
     ...(network.droppedMode ? { droppedNetworkMode: true } : {}),
     ...(vm.on ? { vm: true } : {}),

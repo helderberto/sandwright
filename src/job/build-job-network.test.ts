@@ -96,6 +96,13 @@ describe('buildJob, host ports', () => {
     expect(buildJob({ ...input, plan })).not.toHaveProperty('droppedHostPorts');
   });
 
+  it('carries the dropped Mach names, to be logged', () => {
+    const droppedMach = { register: ['com.evil.B'], lookup: [] };
+
+    expect(buildJob({ ...input, plan: { ...plan, droppedMach } }).droppedMach).toEqual(droppedMach);
+    expect(buildJob({ ...input, plan })).not.toHaveProperty('droppedMach');
+  });
+
   it('carries what the network ceiling dropped, to be logged', () => {
     const job = buildJob({
       ...input,
