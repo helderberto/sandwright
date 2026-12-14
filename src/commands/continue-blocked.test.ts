@@ -27,10 +27,12 @@ const fakeGitHub = (comments: readonly Comment[]) =>
 const setup = ({
   comments,
   issueOf = 7,
+  hasBlockedRun = true,
   labels = DEFAULT_LABEL_NAMES,
 }: {
   comments: readonly Comment[];
   issueOf?: number | null;
+  hasBlockedRun?: boolean;
   labels?: LabelNames;
 }) => {
   const gh = fakeGitHub(comments);
@@ -45,7 +47,7 @@ const setup = ({
     continueBlocked({
       gh,
       labels,
-      runs: { issueOf: async () => issueOf, resume },
+      runs: { issueOf: async () => issueOf, hasBlockedRun: async () => hasBlockedRun, resume },
       log: vi.fn(),
       warn,
     });
@@ -53,6 +55,14 @@ const setup = ({
 };
 
 describe('continueBlocked', () => {
+  it('clears the label from an issue with no blocked run, and continues nothing', async () => {
+    const { gh, resume, run } = setup({ comments: [], hasBlockedRun: false });
+
+    expect(await run()).toEqual([]);
+    expect(gh).toHaveBeenCalledWith(LABEL_REMOVED);
+    expect(resume).not.toHaveBeenCalled();
+  });
+
   it("continues the run with a writer's reply as its note, and removes the label", async () => {
     const { gh, resume, run } = setup({ comments: [ASKED, { login: 'ana', body: 'Use blue.' }] });
 

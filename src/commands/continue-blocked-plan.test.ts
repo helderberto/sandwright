@@ -56,7 +56,7 @@ const setup = ({
     continueBlocked({
       gh,
       labels: DEFAULT_LABEL_NAMES,
-      runs: { issueOf: async () => 7, resume },
+      runs: { issueOf: async () => 7, hasBlockedRun: async () => true, resume },
       log: vi.fn(),
       warn: vi.fn(),
     });
