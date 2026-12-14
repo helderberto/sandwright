@@ -13,7 +13,7 @@ const resolvedWithBoth = (raw: Record<string, unknown>) => {
 
 describe('sandbox.mach', () => {
   it('registers and looks up nothing by default', () => {
-    expect(resolved({}).sandbox).toEqual({ mach: { register: [], lookup: [] } });
+    expect(resolved({}).sandbox.mach).toEqual({ register: [], lookup: [] });
   });
 
   it('takes the Mach names to register and look up', () => {
@@ -25,10 +25,8 @@ describe('sandbox.mach', () => {
             lookup: ['com.apple.FSEvents'],
           },
         },
-      }).sandbox,
-    ).toEqual({
-      mach: { register: ['org.chromium.Chromium.rendezvous.*'], lookup: ['com.apple.FSEvents'] },
-    });
+      }).sandbox.mach,
+    ).toEqual({ register: ['org.chromium.Chromium.rendezvous.*'], lookup: ['com.apple.FSEvents'] });
   });
 
   it('opens nothing from the machine file alone', () => {

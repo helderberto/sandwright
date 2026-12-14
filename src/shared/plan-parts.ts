@@ -1,7 +1,9 @@
 import type {
   DroppedHostPorts,
+  DroppedIokit,
   DroppedMach,
   DroppedNetwork,
+  IokitClasses,
   MachNames,
   VmChoice,
 } from './host-ports-types.ts';
@@ -9,4 +11,12 @@ import type { PlannedStacks } from './stack.ts';
 
 // What a plan and the job built from it both carry.
 export interface PlanParts
-  extends DroppedHostPorts, DroppedMach, DroppedNetwork, MachNames, PlannedStacks, VmChoice {}
+  extends
+    DroppedHostPorts,
+    DroppedIokit,
+    DroppedMach,
+    DroppedNetwork,
+    IokitClasses,
+    MachNames,
+    PlannedStacks,
+    VmChoice {}

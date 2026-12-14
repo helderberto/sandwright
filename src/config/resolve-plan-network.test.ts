@@ -70,11 +70,26 @@ describe('resolvePlan, network ceiling', () => {
     expect(plan.droppedMach).toEqual({ register: ['com.evil.B'], lookup: [] });
   });
 
+  it('opens only the IOKit names the machine allows, and names the rest', () => {
+    const plan = resolvePlan({
+      cli,
+      machine: { defaults: {}, settings: { 'sandbox.iokit': ['RootDomainUserClient'] } },
+      project: {
+        ...project,
+        settings: { 'sandbox.iokit': ['RootDomainUserClient', 'EvilUserClient'] },
+      },
+    });
+
+    expect(plan.settings.sandbox.iokit).toEqual(['RootDomainUserClient']);
+    expect(plan.droppedIokit).toEqual(['EvilUserClient']);
+  });
+
   it('says nothing when the project widens nothing', () => {
     const plan = resolvePlan({ cli, machine, project });
 
     expect(plan).not.toHaveProperty('droppedNetworkHosts');
     expect(plan).not.toHaveProperty('droppedNetworkMode');
     expect(plan).not.toHaveProperty('droppedMach');
+    expect(plan).not.toHaveProperty('droppedIokit');
   });
 });

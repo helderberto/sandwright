@@ -35,6 +35,19 @@ describe('sandbox.hostPorts', () => {
   });
 });
 
+describe('sandbox.iokit beside the other sandbox keys', () => {
+  it('reads the project and machine class names', () => {
+    expect(
+      parseProjectConfig({ sandbox: { hostPorts: [5432], iokit: ['RootDomainUserClient'] } })
+        .settings,
+    ).toEqual({ 'sandbox.iokit': ['RootDomainUserClient'] });
+    expect(
+      parseMachineConfig({ sandbox: { kind: 'sandwright', iokit: ['RootDomainUserClient'] } })
+        .settings,
+    ).toEqual({ 'sandbox.iokit': ['RootDomainUserClient'] });
+  });
+});
+
 describe('sandbox.mach beside the other sandbox keys', () => {
   it('reads the project settings and host ports together', () => {
     const config = parseProjectConfig({

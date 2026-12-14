@@ -35,6 +35,7 @@ describe('sandwright config', () => {
       'network.mode            "enforce"             default',
       'sandbox.mach.register   []                    default',
       'sandbox.mach.lookup     []                    default',
+      'sandbox.iokit           []                    default',
       'preflight.ignoreChecks  []                    default',
       'agent.maxTurns          null                  default',
       'agent.maxBudgetUsd      null                  default',

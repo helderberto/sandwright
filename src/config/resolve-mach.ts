@@ -9,7 +9,7 @@ const covers = ({ pattern, name }: { pattern: string; name: string }) =>
 const namesOf = ({ layer, key }: { layer: SettingsLayer | undefined; key: keyof Mach }) =>
   (layer?.[`sandbox.mach.${key}`] ?? DEFAULT_SETTINGS.sandbox.mach[key]) as readonly string[];
 
-const split = ({
+export const splitByAllowance = ({
   project,
   machine,
 }: {
@@ -29,11 +29,11 @@ export const resolveMach = ({
   machine: SettingsLayer | undefined;
   project: SettingsLayer | undefined;
 }): { readonly mach: Mach; readonly dropped: Mach } => {
-  const register = split({
+  const register = splitByAllowance({
     project: namesOf({ layer: project, key: 'register' }),
     machine: namesOf({ layer: machine, key: 'register' }),
   });
-  const lookup = split({
+  const lookup = splitByAllowance({
     project: namesOf({ layer: project, key: 'lookup' }),
     machine: namesOf({ layer: machine, key: 'lookup' }),
   });

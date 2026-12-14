@@ -20,6 +20,7 @@ describe('describeSettings', () => {
       'network.mode',
       'sandbox.mach.register',
       'sandbox.mach.lookup',
+      'sandbox.iokit',
       'preflight.ignoreChecks',
       'agent.maxTurns',
       'agent.maxBudgetUsd',

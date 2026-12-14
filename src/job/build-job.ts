@@ -79,6 +79,10 @@ export const buildJob = (input: {
     input.plan.settings.sandbox.mach.lookup.length === 0
       ? {}
       : { mach: input.plan.settings.sandbox.mach }),
+    ...(input.plan.settings.sandbox.iokit.length === 0
+      ? {}
+      : { iokit: input.plan.settings.sandbox.iokit }),
+    ...(input.plan.droppedIokit === undefined ? {} : { droppedIokit: input.plan.droppedIokit }),
     ...(input.plan.vm === true ? { vm: true } : {}),
     ...(input.plan.droppedVm === true ? { droppedVm: true } : {}),
     ...(input.plan.droppedHostPorts === undefined

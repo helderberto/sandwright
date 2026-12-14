@@ -2,6 +2,9 @@ import { agentNamed, type Agent } from '#/agents';
 import type { Network, ObservedHost } from '#/sandbox';
 import type { Job } from '#/shared';
 
+const iokitOf = (job: Pick<Job, 'iokit'>) =>
+  job.iokit === undefined || job.iokit.length === 0 ? {} : { iokit: job.iokit };
+
 // Setup reaches any public host through the proxy, which still refuses loopback and private
 // addresses. Each host it reaches is logged, as in observe mode.
 export const SETUP_NETWORK: Network = { mode: 'observe', allow: [] };
@@ -15,10 +18,11 @@ const machOf = (job: Pick<Job, 'mach'>) =>
     : { mach: job.mach };
 
 // Setup reaches the job's host ports and Mach names too.
-export const setupNetworkOf = (job: Pick<Job, 'hostPorts' | 'mach'>): Network => ({
+export const setupNetworkOf = (job: Pick<Job, 'hostPorts' | 'mach' | 'iokit'>): Network => ({
   ...SETUP_NETWORK,
   ...hostPortsOf(job),
   ...machOf(job),
+  ...iokitOf(job),
 });
 
 // What the agent's phase reaches: its own API and that of each escalation step, plus the hosts the config adds.
@@ -26,7 +30,7 @@ export const networkOf = ({
   job,
   agent,
 }: {
-  job: Pick<Job, 'network' | 'hostPorts' | 'mach' | 'model' | 'escalate'>;
+  job: Pick<Job, 'network' | 'hostPorts' | 'mach' | 'iokit' | 'model' | 'escalate'>;
   agent: Pick<Agent, 'networkHosts'>;
 }): Network => ({
   mode: job.network?.mode ?? 'enforce',
@@ -39,6 +43,7 @@ export const networkOf = ({
   ],
   ...hostPortsOf(job),
   ...machOf(job),
+  ...iokitOf(job),
 });
 
 // The log line for host ports the project listed and the machine file doesn't allow.
@@ -58,13 +63,22 @@ export const droppedMachLine = ({ droppedMach }: Pick<Job, 'droppedMach'>) => {
     : `sandwright: Mach names ${names.join(', ')} in the project's sandbox.mach are not allowed. To allow them, add them to sandbox.mach in ~/.config/sandwright/config.json.\n`;
 };
 
+// The log line for IOKit classes the project listed and the machine file doesn't allow.
+export const droppedIokitLine = ({ droppedIokit }: Pick<Job, 'droppedIokit'>) =>
+  droppedIokit === undefined || droppedIokit.length === 0
+    ? null
+    : `sandwright: IOKit classes ${droppedIokit.join(', ')} in the project's sandbox.iokit are not allowed. To allow them, add them to sandbox.iokit in ~/.config/sandwright/config.json.\n`;
+
 // The log lines for what a project's config asked of the network beyond the machine file's ceiling.
 export const droppedNetworkLines = ({
   droppedNetworkHosts = [],
   droppedNetworkMode = false,
   droppedMach,
-}: Pick<Job, 'droppedNetworkHosts' | 'droppedNetworkMode' | 'droppedMach'>) => [
-  ...[droppedMachLine({ droppedMach })].filter((line) => line !== null),
+  droppedIokit,
+}: Pick<Job, 'droppedNetworkHosts' | 'droppedNetworkMode' | 'droppedMach' | 'droppedIokit'>) => [
+  ...[droppedMachLine({ droppedMach }), droppedIokitLine({ droppedIokit })].filter(
+    (line) => line !== null,
+  ),
   ...(droppedNetworkHosts.length === 0
     ? []
     : [

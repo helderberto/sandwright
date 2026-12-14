@@ -7,6 +7,7 @@ import {
   type ExtraLabel,
 } from '#/shared';
 import { isRecord, parseBoolean, parseList, parseString, requireList } from './parse-fields.ts';
+import { IOKIT_SETTINGS } from './parse-iokit-names.ts';
 import { MACH_SETTINGS } from './parse-mach-names.ts';
 import { AGENT_SETTINGS } from './agent-settings-schema.ts';
 import { LESSONS_SETTINGS } from './lessons-settings-schema.ts';
@@ -187,6 +188,7 @@ export const SETTINGS: readonly SettingDef[] = [
     parse: parseNetworkMode,
   },
   ...MACH_SETTINGS,
+  ...IOKIT_SETTINGS,
   {
     key: 'preflight.ignoreChecks',
     kind: 'list',

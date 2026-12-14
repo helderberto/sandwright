@@ -83,10 +83,29 @@ describe('buildJob, host ports', () => {
 
   it('carries the Mach names of the settings into the job, and none when empty', () => {
     const mach = { register: ['org.a.*'], lookup: ['com.apple.FSEvents'] };
-    const settings = { ...DEFAULT_SETTINGS, sandbox: { mach } };
+    const settings = { ...DEFAULT_SETTINGS, sandbox: { ...DEFAULT_SETTINGS.sandbox, mach } };
 
     expect(buildJob({ ...input, plan: { ...plan, settings } }).mach).toEqual(mach);
     expect(buildJob({ ...input, plan })).not.toHaveProperty('mach');
+  });
+
+  it('carries the IOKit names of the settings into the job, and none when empty', () => {
+    const settings = {
+      ...DEFAULT_SETTINGS,
+      sandbox: { ...DEFAULT_SETTINGS.sandbox, iokit: ['RootDomainUserClient'] },
+    };
+
+    expect(buildJob({ ...input, plan: { ...plan, settings } }).iokit).toEqual([
+      'RootDomainUserClient',
+    ]);
+    expect(buildJob({ ...input, plan })).not.toHaveProperty('iokit');
+  });
+
+  it('carries the dropped IOKit names, to be logged', () => {
+    expect(
+      buildJob({ ...input, plan: { ...plan, droppedIokit: ['EvilUserClient'] } }).droppedIokit,
+    ).toEqual(['EvilUserClient']);
+    expect(buildJob({ ...input, plan })).not.toHaveProperty('droppedIokit');
   });
 
   it('carries the dropped host ports, to be logged', () => {
