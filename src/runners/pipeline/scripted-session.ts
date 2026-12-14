@@ -22,6 +22,7 @@ export const scriptedSession = ({
   handoffs = [],
   flakies = [],
   guarded = [],
+  onBase = [],
 }: {
   passes: readonly Pass[];
   checks: readonly { exitCode: number; output: string }[];
@@ -33,6 +34,8 @@ export const scriptedSession = ({
   flakies?: readonly (readonly FlakyTest[] | null)[];
   // What each pass's guard check finds, in order. Null, or none left, means the pass is clean.
   guarded?: readonly (GuardedChange | null)[];
+  // What each failed check's run on the base commit finds, in order. True means it fails there too.
+  onBase?: readonly boolean[];
 }) => {
   const run = passes.reduce(
     (fn, pass) => fn.mockResolvedValueOnce(pass),
@@ -66,7 +69,23 @@ export const scriptedSession = ({
     (fn, change) => fn.mockResolvedValueOnce(change),
     vi.fn<CheckSession['guarded']>().mockResolvedValue(null),
   );
+  const failsOnBase = onBase.reduce(
+    (fn, fails) => fn.mockResolvedValueOnce(fails),
+    vi.fn<CheckSession['failsOnBase']>().mockResolvedValue(false),
+  );
   const dropNote = vi.fn<CheckSession['dropNote']>().mockResolvedValue();
   const turn = async <T>(work: () => Promise<T>) => work();
-  return { run, exec, turn, diff, review, failFirst, handoff, dropNote, flaky, guarded: guard };
+  return {
+    run,
+    exec,
+    turn,
+    diff,
+    review,
+    failFirst,
+    handoff,
+    dropNote,
+    flaky,
+    guarded: guard,
+    failsOnBase,
+  };
 };

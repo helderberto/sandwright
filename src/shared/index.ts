@@ -79,6 +79,7 @@ export { isHeld } from './held-run.ts';
 export { isPlanWait, PLAN_WAIT, PLAN_WAIT_REASON } from './plan-wait.ts';
 export {
   MACHINE_EXHAUSTED,
+  MAIN_RED,
   MACHINE_PAUSED,
   stopKind,
   type StopFacts,

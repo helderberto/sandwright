@@ -105,6 +105,15 @@ Only the check that runs the tests gets this: a typecheck error in a test file i
 
 The run records the flaky tests, and its pull request says so under "Checks".
 
+### A check that fails on the base commit too
+
+A check that still fails after the flaky step is run on the run's base commit, in a throwaway worktree that shares the run's `node_modules`. A stored [preflight](./commands-and-runs.md#preflight) result for that base sha answers instead, when it has one. Each command runs once per run.
+
+- It fails there too: `main` is red, not the branch. The run ends as a machine stop with "Main is red: <check>" and gets no rework pass. The watch retries it with the usual backoff, at most 5 times, and then it goes to Needs attention. The [fix-main issue](#main-stays-green) handles `main`.
+- It passes there: the failure is the branch's, and the agent gets another pass as usual.
+
+The same check runs when the agent prints `<blocked>`: sandwright reruns the checks, and a failing one that also fails on the base commit makes the stop a machine stop instead of a question for you.
+
 Each project keeps a list of its flaky test files in `~/.local/state/sandwright/control/flaky/`, with the runs that saw each one. On a file's third sighting, sandwright opens one issue labelled `flaky` with that evidence, on the host with `gh`. Later sightings comment on it.
 
 A branch that adds or changes the failing test file never gets the benefit of the doubt.

@@ -71,6 +71,8 @@ export interface CheckSession {
   readonly failFirst: () => Promise<readonly TestOnBase[]>;
   // Reruns the test files a failed check named. The flaky tests when none is the branch's, else null.
   readonly flaky: (failure: CheckFailure) => Promise<readonly FlakyTest[] | null>;
+  // Whether the failed check fails on the run's base commit too, so the branch isn't the cause.
+  readonly failsOnBase: (failure: CheckFailure) => Promise<boolean>;
   readonly handoff: () => Promise<HandoffState>;
   // Removes the handoff note from the branch, so it never merges.
   readonly dropNote: () => Promise<void>;

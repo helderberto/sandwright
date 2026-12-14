@@ -69,7 +69,7 @@ Each stop has a kind. Only an agent's question or a policy stop waits for you. T
 
 | Kind | Examples | What happens |
 |---|---|---|
-| Machine | The VM or ssh is down (`exit 255`, "the VM is not running"), the run was killed for memory (`exit 137`), the agent went silent past its idle timeout | A watch retries it on its own. It never shows in Needs attention and never counts toward the project's health |
+| Machine | The VM or ssh is down (`exit 255`, "the VM is not running"), the run was killed for memory (`exit 137`), the agent went silent past its idle timeout, a check that fails on the base commit too ("Main is red: <check>") | A watch retries it on its own. It never shows in Needs attention and never counts toward the project's health |
 | Agent | The agent is blocked and asks for something, or a review doesn't converge | Waits for you, as above |
 | Policy | A guarded path or a secret holds the branch, or a host the network allowlist refuses | Waits for you. A network refusal is never retried or worked around: only you change the allowlist, so the sandbox stays closed |
 
@@ -82,6 +82,8 @@ flowchart TD
     k -- agent --> n[Needs attention]
     k -- policy --> n
 ```
+
+A check that fails on the base commit too isn't the branch's fault, and nothing the agent does fixes it. So a failed check, or an agent that says it's blocked while a check fails, is run again on the base commit. If it fails there too, the run ends as "Main is red: <check>", a machine stop, and the [fix-main issue](./check-and-merge.md) handles `main`. A check that passes on the base commit goes back to the agent, or stays blocked, as before.
 
 A watch retries a machine stop once `sandwright doctor` has no failing check, after at least 1 minute, then 2, 4 and 8. A machine stop doesn't use up the issue's two tries for a run that failed on its task.
 

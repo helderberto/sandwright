@@ -158,11 +158,11 @@ describe('runWithChecks', () => {
     expect(session.run).toHaveBeenCalledTimes(2);
   });
 
-  it('ends blocked with the reason, without checks or more passes', async () => {
-    const reason = 'npm test fails the same way on main.';
+  it('ends blocked with the reason, without more passes, when the checks pass', async () => {
+    const reason = 'Needs the staging API key.';
     const session = scriptedSession({
       passes: [{ iterations: 1, commits: 1, completed: false, blocked: reason }],
-      checks: [],
+      checks: [{ exitCode: 0, output: 'ok' }],
     });
     const trackEnd = vi.fn<typeof trackPassEnd>().mockResolvedValue();
 
@@ -176,7 +176,6 @@ describe('runWithChecks', () => {
 
     expect(outcome).toEqual({ commits: 1, completed: false, blocked: reason });
     expect(session.run).toHaveBeenCalledTimes(1);
-    expect(session.exec).not.toHaveBeenCalled();
     expect(trackEnd).toHaveBeenCalledWith(expect.objectContaining({ ended: 'blocked' }));
   });
 

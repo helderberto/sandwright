@@ -27,12 +27,22 @@ const changedTests = async ({ exec, run }: { exec: Shell; run: Run }) => {
   return stdout.split('\0').filter((file) => file !== '');
 };
 
-// The base commit's code, with the run's test files over it. It shares the run's node_modules.
-const baseWorktree = async ({ exec, run, files }: { exec: Shell; run: Run; files: string[] }) => {
+// The base commit's code, with the given files from HEAD over it. It shares the run's node_modules.
+export const baseWorktree = async ({
+  exec,
+  run,
+  files,
+}: {
+  exec: Shell;
+  run: Pick<Run, 'base'>;
+  files: string[];
+}) => {
   const dir = (await exec('mktemp -d')).stdout.trim();
   const at = quote(dir);
   await exec(`git worktree add -q --detach ${at} ${run.base}`);
-  await exec(`git archive HEAD -- ${files.map(quote).join(' ')} | tar -x -C ${at}`);
+  if (files.length > 0) {
+    await exec(`git archive HEAD -- ${files.map(quote).join(' ')} | tar -x -C ${at}`);
+  }
   await exec(`if [ -d node_modules ]; then ln -s "$PWD/node_modules" ${at}/node_modules; fi`);
   return dir;
 };
