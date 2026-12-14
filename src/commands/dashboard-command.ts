@@ -30,6 +30,7 @@ import { dashboardSetup } from './dashboard-setup.ts';
 import { installStamp } from './install-stamp.ts';
 import { packageVersion } from './package-version.ts';
 import { publishApproved } from './publish-approved.ts';
+import { startReadinessMonitor } from './readiness-monitor.ts';
 
 const DEVICE_FILES = {
   devicesFile: MACHINE_PATHS.devicesFile,
@@ -178,7 +179,9 @@ export const dashboardCommand = async (argv: string[]) => {
   } else {
     printLan({ access, port: dashboard.port });
   }
+  const stopMonitor = startReadinessMonitor();
   await once(untilStopped(), 'abort');
+  stopMonitor();
   await dashboard.close();
   return 0;
 };

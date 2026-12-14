@@ -9,6 +9,7 @@ export { countStale } from './ready-checks.ts';
 export { runDoctor } from './run-doctor.ts';
 export { runReadiness } from './run-readiness.ts';
 export type { ReadinessLive } from './run-readiness.ts';
+export { readFailingChecks, settleReadiness } from './settle-readiness.ts';
 export { createSystemDeps } from './system-deps.ts';
 export type {
   CheckResult,
