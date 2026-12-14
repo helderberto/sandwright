@@ -25,7 +25,7 @@ flowchart LR
 | `status` | `queued`, `running`, `paused`, `done`, `incomplete`, `blocked`, `failed`, `stopped`, `interrupted` or `not-started`. |
 | `updatedAt` | When sandwright last wrote the file, as an ISO 8601 time. |
 
-The file holds more, such as passes, reviews and usage. Those fields can change without a new `version`: read only the ones you need. A new `version` means a field changed its meaning or went away.
+The file holds more, such as passes, reviews, usage and `evidence`, the `name` and `url` of each [screenshot](./check-and-merge.md#screenshots-of-ui-changes) on the run's pull request. Those fields can change without a new `version`: read only the ones you need. A new `version` means a field changed its meaning or went away.
 
 A file that sandwright wrote before `version` existed reads as version 1. Its missing fields are `sessionId` `null`, and a `worktree` worked out from `repo` and `branch`.
 

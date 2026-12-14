@@ -109,6 +109,47 @@ Each project keeps a list of its flaky test files in `~/.local/state/sandwright/
 
 A branch that adds or changes the failing test file never gets the benefit of the doubt.
 
+### Screenshots of UI changes
+
+Reviewing a UI change from a phone means seeing it, not checking out the branch. A project that sets `evidence` gets screenshots on each pull request. After the checks pass, sandwright runs the `evidence` command in the sandbox, once for each theme and width the project lists. The command writes its images to a folder it is given, such as a Playwright script that opens the changed pages.
+
+```json
+{
+  "evidence": {
+    "command": "pnpm exec playwright test e2e/evidence.spec.ts",
+    "widths": [360, 768, 1280],
+    "themes": ["light", "dark"]
+  }
+}
+```
+
+`widths` are in pixels, by default `[1280]`. `themes` is `light`, `dark` or both, by default `["light"]`: list both only when the project supports both. The command's env holds:
+
+| Variable | Meaning |
+|---|---|
+| `SANDWRIGHT_EVIDENCE_DIR` | The folder to write images to. Created for you, inside the worktree. |
+| `SANDWRIGHT_EVIDENCE_WIDTH` | The width in pixels, such as `360`. |
+| `SANDWRIGHT_EVIDENCE_THEME` | `light` or `dark`. |
+
+A Playwright spec reads them like this:
+
+```ts
+const width = Number(process.env.SANDWRIGHT_EVIDENCE_WIDTH);
+const colorScheme = process.env.SANDWRIGHT_EVIDENCE_THEME === 'dark' ? 'dark' : 'light';
+const dir = process.env.SANDWRIGHT_EVIDENCE_DIR ?? '.';
+
+test.use({ viewport: { width, height: 900 }, colorScheme });
+
+test('home', async ({ page }) => {
+  await page.goto('/');
+  await page.screenshot({ path: `${dir}/home.png`, fullPage: true });
+});
+```
+
+Only `.png`, `.jpg`, `.jpeg`, `.webp` and `.gif` files count. Before anything leaves the sandbox, each image is scanned like the rest of a run's output: one whose name or bytes look like a secret, or hold one of the run's secret values, is not uploaded, and the log says so. The scan reads the bytes, so it can't see text drawn into the pixels: keep secrets out of the pages the command opens.
+
+The images go on a `sandwright-evidence` branch, so none lands in the pull request's diff, and the pull request gets a comment that shows them. The run file lists them in `evidence`, and the dashboard's run drawer links each one. Evidence never fails a run: a command that fails, or an upload GitHub refuses, only prints a warning, and the run lands as before.
+
 ### Guarded checks
 
 A run must not pass by weakening what checks it. So the files that define the checks are guarded:
