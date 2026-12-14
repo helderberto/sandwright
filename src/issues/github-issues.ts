@@ -29,6 +29,9 @@ const toIssue = ({ raw, labels }: { raw: RawIssue; labels: LabelNames }): Issue 
     name.startsWith(labels.area) ? [name.slice(labels.area.length)] : [],
   ),
   ...(raw.labels.some(({ name }) => name === labels.refactor) ? { refactor: true } : {}),
+  ...(hasLabel({ raw, label: labels.plan }) && !hasLabel({ raw, label: labels.planOk })
+    ? { planning: true }
+    : {}),
 });
 
 const hasLabel = ({ raw, label }: { raw: RawIssue; label: string }) =>
@@ -97,6 +100,7 @@ const withoutQueue = ({
   parent,
   areas,
   refactor,
+  planning,
 }: QueuedIssue): Issue => ({
   number,
   title,
@@ -105,6 +109,7 @@ const withoutQueue = ({
   parent,
   areas,
   ...(refactor === true ? { refactor } : {}),
+  ...(planning === true ? { planning } : {}),
 });
 
 const viewIssue = async ({ gh, number }: { gh: Exec; number: number }): Promise<RawIssue> =>

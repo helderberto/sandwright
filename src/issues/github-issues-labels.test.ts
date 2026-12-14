@@ -1,5 +1,5 @@
 import { DEFAULT_LABEL_NAMES } from '#/labels';
-import { fetchQueue } from './github-issues.ts';
+import { fetchIssues, fetchQueue } from './github-issues.ts';
 
 const raw = (overrides: Record<string, unknown>) => ({
   number: 1,
@@ -43,5 +43,25 @@ describe('fetchQueue with mapped label names', () => {
       [1, 'low'],
     ]);
     expect(ready[0]).toMatchObject({ areas: ['web'], refactor: true });
+  });
+});
+
+describe('fetchIssues with plan labels', () => {
+  const labels = { ...DEFAULT_LABEL_NAMES, plan: 'plan-first', planOk: 'plan-approved' };
+  const read = async (names: readonly string[]) => {
+    const gh = vi.fn(async () => JSON.stringify(raw({ labels: names.map((name) => ({ name })) })));
+    return (await fetchIssues({ gh, numbers: [1], labels }))[0];
+  };
+
+  it('plans first an issue with the plan label', async () => {
+    expect(await read(['plan-first'])).toMatchObject({ planning: true });
+  });
+
+  it('builds an issue whose plan the owner approved', async () => {
+    expect((await read(['plan-first', 'plan-approved']))?.planning).toBeUndefined();
+  });
+
+  it('builds an issue without the plan label', async () => {
+    expect((await read(['ai']))?.planning).toBeUndefined();
   });
 });

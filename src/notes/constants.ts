@@ -16,5 +16,9 @@ export const NOTES_START = '<!-- sandwright:notes -->';
 export const NOTES_END = '<!-- /sandwright:notes -->';
 export const blockedMarker = (runId: string) => `<!-- sandwright:blocked:${runId} -->`;
 export const BLOCKED_MARKER_PATTERN = /<!-- sandwright:blocked:(\S+) -->/;
+// Wraps the plan inside a blocked comment, so the approved text is read back from it.
+export const PLAN_START = '<!-- sandwright:plan -->';
+export const PLAN_END = '<!-- /sandwright:plan -->';
+export const PLAN_PATTERN = /<!-- sandwright:plan -->\n([\s\S]*?)\n<!-- \/sandwright:plan -->/;
 // Each comment sandwright posts holds one of its markers: none of them is a reply.
 export const OWN_MARKER = '<!-- sandwright:';

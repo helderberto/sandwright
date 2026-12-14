@@ -17,6 +17,7 @@ import { asPlanLimit } from './claude-plan-limit.ts';
 import { checkTurn, loadTurn, type Gates } from './gates.ts';
 import { fillPrompt } from './fill-prompt.ts';
 import { BLOCKED_SIGNAL, COMPLETE_SIGNAL } from './parse-blocked.ts';
+import { PLAN_SIGNAL } from './parse-plan.ts';
 import { passFrom } from './pass-from.ts';
 import { withRunLogin, writeBackRunLogin } from './run-login.ts';
 import { fetchMainOf, reviewOnMain } from './review-on-main.ts';
@@ -92,7 +93,7 @@ const runChecked = async ({
                 settings,
                 prompt,
                 maxIterations,
-                completionSignal: [COMPLETE_SIGNAL, BLOCKED_SIGNAL],
+                completionSignal: [COMPLETE_SIGNAL, BLOCKED_SIGNAL, PLAN_SIGNAL],
                 signal: watched.signal,
                 trackActivity: context.trackActivity,
                 read: watched.read,
