@@ -1,3 +1,4 @@
+import { globSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { nodeApp } from '@helderberto/vitest-config/node-app';
@@ -7,6 +8,15 @@ import { defineConfig, mergeConfig } from 'vitest/config';
 // On a shared CI runner, tests that touch the filesystem, git or a browser DOM can time out under load.
 // They get two retries there. Escape tests never do: an escape that succeeds even once is real.
 const RETRY_ON_CI = process.env.CI ? 2 : 0;
+
+// With isolate: false a file shares its worker's module cache, so a module mock leaks across files.
+// Files that mock or reset modules keep one worker each, in their own project.
+const UNIT_FILES = ['src/**/*.test.ts', 'scripts/**/*.test.ts'];
+const INTEGRATION_FILES = ['**/*.integration.test.ts'];
+const MODULE_MOCK = /vi\.(mock|doMock|resetModules)\(/u;
+const mocking = globSync(UNIT_FILES, { exclude: INTEGRATION_FILES }).filter((file) =>
+  MODULE_MOCK.test(readFileSync(file, 'utf8')),
+);
 
 export default mergeConfig(
   nodeApp,
@@ -18,9 +28,14 @@ export default mergeConfig(
           extends: true,
           test: {
             name: 'unit',
-            include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
-            exclude: ['**/*.integration.test.ts'],
+            include: UNIT_FILES,
+            exclude: [...INTEGRATION_FILES, ...mocking],
+            isolate: false,
           },
+        },
+        {
+          extends: true,
+          test: { name: 'unit-mocked', include: mocking },
         },
         {
           extends: true,
@@ -49,7 +64,7 @@ export default mergeConfig(
         {
           extends: true,
           resolve: { alias: { '@': fileURLToPath(new URL('./web/src', import.meta.url)) } },
-          test: { name: 'web', include: ['web/src/**/*.test.ts'] },
+          test: { name: 'web', include: ['web/src/**/*.test.ts'], isolate: false },
         },
         {
           extends: true,

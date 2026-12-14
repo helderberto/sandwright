@@ -35,21 +35,15 @@ const shape = {
 };
 
 describe('sandwright runs --json', () => {
-  it('prints every run as a JSON array', async ({ tempDir }) => {
+  it('prints every run as a JSON array, with the run file fields', async ({ tempDir }) => {
     await seed(tempDir);
 
     const result = runs({ home: tempDir, args: ['--json'] });
 
     expect(result.status).toBe(0);
-    expect(JSON.parse(result.stdout)).toEqual([expect.objectContaining(shape)]);
-  });
-
-  it('carries the run file fields', async ({ tempDir }) => {
-    await seed(tempDir);
-
-    const [run] = JSON.parse(runs({ home: tempDir, args: ['--json'] }).stdout);
-
-    expect(run).toMatchObject({
+    const runsJson = JSON.parse(result.stdout);
+    expect(runsJson).toEqual([expect.objectContaining(shape)]);
+    expect(runsJson[0]).toMatchObject({
       version: 1,
       agent: 'claude-code',
       sessionId: null,

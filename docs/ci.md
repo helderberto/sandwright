@@ -8,11 +8,13 @@ Every pull request is checked. A release is cut on demand ([ADR 0022](./adr/0022
 
 The `test` job runs every test once, on `ubuntu-latest` with the Node version `.tool-versions` pins, the same as on your machine. The suite doesn't depend on the platform: tests that mention Bubblewrap or Seatbelt only pass the name around, and `pnpm test` skips the escape tests, which start a real sandbox.
 
-The `test-platforms` jobs run the suite again on `ubuntu-latest` with Node `24.14`, the floor in `engines`, and on `macos-15`. They run in the release run's CI, and on a pull request that changes platform code (`src/sandbox/`, `src/runners/`, `src/host-setup/`, `src/service/`) or the toolchain (`package.json`, `pnpm-lock.yaml`, `.tool-versions`, `.github/`). The account has few macOS runners, and a job that never gets one fails the pull request for nothing.
+The `test-floor` job runs the suite again on `ubuntu-latest` with Node `24.14`, the floor in `engines`. It runs on a pull request that changes the toolchain (`package.json`, `pnpm-lock.yaml`, `.tool-versions`), and in the release run's CI.
+
+The `test-macos` job runs the suite on `macos-15`, in the release run's CI only, never on a pull request. `pnpm test` holds no macOS-only test: the tests that need macOS start a real Seatbelt sandbox, so they live in `test:escape`, which the `escape` job runs on `macos-15` when the sandbox changes. The account has few macOS runners, and a job that never gets one fails the pull request for nothing.
 
 On CI, integration and dashboard DOM tests get two retries, since a shared runner can push a test past its timeout. Unit tests and escape tests never retry: an escape that succeeds even once is real. A test that passes only on retry still shows in the log, so fix it.
 
-A pull request that changes only `docs/**`, `changes/**` or Markdown files at the repo root skips `static`, `test-platforms` and `escape`, but still runs `test`: tests read the README and the docs, so a docs change can break them. A first `changes` job diffs the pull request against its base. The last job, `ci`, passes when `test` passed and the others passed or were skipped, so require `ci` in branch protection, not the matrix jobs: a skipped job reports no check, and a required check that never reports leaves the pull request waiting.
+A pull request that changes only `docs/**`, `changes/**` or Markdown files at the repo root skips `static`, `test-floor` and `escape`, but still runs `test`: tests read the README and the docs, so a docs change can break them. A first `changes` job diffs the pull request against its base. The last job, `ci`, passes when `test` passed and the others passed or were skipped, so require `ci` in branch protection, not the matrix jobs: a skipped job reports no check, and a required check that never reports leaves the pull request waiting.
 
 A job cancelled before it ran a step waited for a runner and never got one, often on macOS. When `sandwright run --pr` picks up the pull request, it reruns such a job once instead of handing it to the agent as a failure. See [Pick up an open pull request](./tasks.md#pick-up-an-open-pull-request).
 

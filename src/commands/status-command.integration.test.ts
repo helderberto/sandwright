@@ -60,8 +60,10 @@ describe('sandwright status', () => {
     const piped = sandwright({ home: tempDir, args: ['status'] });
     const once = sandwright({ home: tempDir, args: ['status', '--once'] });
 
+    // The Dashboard line probes the host's real port, so a live dashboard can flip it between calls.
+    const withoutDashboard = (stdout: string) => stdout.replace(/^Dashboard: .*$/mu, '');
     expect(once.status).toBe(0);
-    expect(once.stdout).toBe(piped.stdout);
+    expect(withoutDashboard(once.stdout)).toBe(withoutDashboard(piped.stdout));
   });
 
   it('prints the same as JSON with --json', async ({ tempDir }) => {
