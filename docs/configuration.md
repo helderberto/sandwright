@@ -121,6 +121,7 @@ These settings go in either file. The machine file sets them for every repo, and
 | `network.mode` | `"enforce"` | Refuse hosts off the list, or only record them to build it: `enforce`, `observe` |
 | `sandbox.mach.register` | `[]` | Mach services a command in the macOS sandbox may register, such as `org.chromium.Chromium.MachPortRendezvousServer.*` for a headless Chromium. A trailing `*` matches a prefix. A project opens only the names the machine file lists |
 | `sandbox.mach.lookup` | `[]` | Mach services a command in the macOS sandbox may look up besides the built-in list. `com.apple.FSEvents` is off by default: it lets file watchers see file names outside the sandbox. A trailing `*` matches a prefix. A project opens only the names the machine file lists |
+| `sandbox.iokit` | `[]` | IOKit user-client classes a command in the macOS sandbox may open, such as `RootDomainUserClient` for a headless Chromium. Names match exactly, with no wildcard. A project opens only the names the machine file lists |
 | `preflight.ignoreChecks` | `[]` | Names of CI checks, such as a deploy or coverage, that a red base branch's preflight ignores. A trailing `*` matches a prefix, as in `deploy *` |
 | `agent.maxTurns` | `null` | Most turns an agent takes in one pass, passed to agents that cap them, such as Claude Code's `--max-turns`. A run that hits it stops |
 | `agent.maxBudgetUsd` | `null` | Most US dollars an agent spends in one pass, passed to agents that cap it, such as Claude Code's `--max-budget-usd`. A run that hits it stops |
@@ -217,9 +218,45 @@ In `.sandwright/config.json`, what this project uses:
 
 `com.apple.FSEvents` is off by default: a command that looks it up can watch file names outside the sandbox. Allow it in the machine file and list it in the project only for a watch mode that needs it. See [Seatbelt](./sandbox-and-safety.md#on-macos-seatbelt).
 
+### IOKit classes on macOS
+
+`sandbox.iokit` lists IOKit user-client classes a command in the macOS Seatbelt profile may open, such as `RootDomainUserClient`. Each name holds letters, digits, `_` and `.`, and matches exactly: no wildcard, quotes, parentheses or whitespace. It is empty by default, and the VM mode and Linux ignore it.
+
+It has the same ceiling as the Mach names. The machine file's list is the allowance, and a project opens only the classes the machine file lists. A class the machine file doesn't list is dropped, and the run's log says which.
+
+In `~/.config/sandwright/config.json`, what projects may use:
+
+```json
+{ "sandbox": { "iokit": ["RootDomainUserClient"] } }
+```
+
+In `.sandwright/config.json`, what this project uses:
+
+```json
+{ "sandbox": { "iokit": ["RootDomainUserClient"] } }
+```
+
+See [Seatbelt](./sandbox-and-safety.md#on-macos-seatbelt) for what an IOKit class opens.
+
 #### Worked example: headless Chromium
 
-Chromium's browser process registers `org.chromium.Chromium.MachPortRendezvousServer.<pid>` and its child processes look it up, so the name goes in both lists. With no names, `chromium.launch()` dies with `SIGSEGV`. With both lists set, the launch gets past the rendezvous and the denials that remain are harmless. Chromium's power monitor also opens the IOKit `RootDomainUserClient`, which the profile doesn't allow and these settings don't cover. Until it does, the browser still crashes at startup under Seatbelt.
+Chromium's browser process registers `org.chromium.Chromium.MachPortRendezvousServer.<pid>` and its child processes look it up, so the name goes in both Mach lists. Its power monitor also opens the IOKit `RootDomainUserClient`. With neither, `chromium.launch()` dies with `SIGSEGV`. With the Mach names alone it still crashes, so it needs `sandbox.iokit` too. The denials that remain after both are harmless.
+
+Put this in both `~/.config/sandwright/config.json` (what projects may use) and `.sandwright/config.json` (what this project uses). The machine file's `sandbox` may also carry `kind`:
+
+```json
+{
+  "sandbox": {
+    "mach": {
+      "register": ["org.chromium.Chromium.MachPortRendezvousServer.*"],
+      "lookup": ["org.chromium.Chromium.MachPortRendezvousServer.*"]
+    },
+    "iokit": ["RootDomainUserClient"]
+  }
+}
+```
+
+With that, Playwright's `chromium.launch()` runs headless under Seatbelt.
 
 ### Network
 
