@@ -1,0 +1,1 @@
+`sandbox.mach.register` and `sandbox.mach.lookup` add Mach service names to the macOS sandbox, so headless browsers and watch-mode runners work. `com.apple.FSEvents` is no longer allowed by default: list it in `sandbox.mach.lookup` to opt in.
