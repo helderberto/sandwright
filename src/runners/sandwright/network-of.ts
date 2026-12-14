@@ -9,10 +9,16 @@ export const SETUP_NETWORK: Network = { mode: 'observe', allow: [] };
 const hostPortsOf = (job: Pick<Job, 'hostPorts'>) =>
   job.hostPorts === undefined || job.hostPorts.length === 0 ? {} : { hostPorts: job.hostPorts };
 
-// Setup reaches the job's host ports too.
-export const setupNetworkOf = (job: Pick<Job, 'hostPorts'>): Network => ({
+const machOf = (job: Pick<Job, 'mach'>) =>
+  job.mach === undefined || (job.mach.register.length === 0 && job.mach.lookup.length === 0)
+    ? {}
+    : { mach: job.mach };
+
+// Setup reaches the job's host ports and Mach names too.
+export const setupNetworkOf = (job: Pick<Job, 'hostPorts' | 'mach'>): Network => ({
   ...SETUP_NETWORK,
   ...hostPortsOf(job),
+  ...machOf(job),
 });
 
 // What the agent's phase reaches: its own API, plus the hosts the config adds.
@@ -20,12 +26,13 @@ export const networkOf = ({
   job,
   agent,
 }: {
-  job: Pick<Job, 'network' | 'hostPorts' | 'model'>;
+  job: Pick<Job, 'network' | 'hostPorts' | 'mach' | 'model'>;
   agent: Pick<Agent, 'networkHosts'>;
 }): Network => ({
   mode: job.network?.mode ?? 'enforce',
   allow: [...new Set([...agent.networkHosts(job.model), ...(job.network?.allow ?? [])])],
   ...hostPortsOf(job),
+  ...machOf(job),
 });
 
 // The log line for host ports the project listed and the machine file doesn't allow.

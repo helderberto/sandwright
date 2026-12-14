@@ -81,6 +81,14 @@ describe('buildJob, host ports', () => {
     expect(buildJob({ ...input, plan })).not.toHaveProperty('hostPorts');
   });
 
+  it('carries the Mach names of the settings into the job, and none when empty', () => {
+    const mach = { register: ['org.a.*'], lookup: ['com.apple.FSEvents'] };
+    const settings = { ...DEFAULT_SETTINGS, sandbox: { mach } };
+
+    expect(buildJob({ ...input, plan: { ...plan, settings } }).mach).toEqual(mach);
+    expect(buildJob({ ...input, plan })).not.toHaveProperty('mach');
+  });
+
   it('carries the dropped host ports, to be logged', () => {
     expect(
       buildJob({ ...input, plan: { ...plan, droppedHostPorts: [6379] } }).droppedHostPorts,

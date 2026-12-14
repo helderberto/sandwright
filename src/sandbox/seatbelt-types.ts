@@ -18,6 +18,8 @@ export interface ProfileSpec {
   readonly masked: readonly string[];
   // Named Mach services the command may look up. Off by default.
   readonly machServices: readonly string[];
+  // Named Mach services the command may register. Off by default.
+  readonly machRegister: readonly string[];
   readonly network: NetworkRule;
   // Further host loopback ports the command may reach.
   readonly hostPorts: readonly number[];

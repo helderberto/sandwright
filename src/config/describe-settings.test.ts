@@ -18,6 +18,8 @@ describe('describeSettings', () => {
       'labels.extra',
       'network.allow',
       'network.mode',
+      'sandbox.mach.register',
+      'sandbox.mach.lookup',
       'preflight.ignoreChecks',
       'stacks',
     ]);

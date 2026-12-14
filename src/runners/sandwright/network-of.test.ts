@@ -30,6 +30,19 @@ describe('networkOf', () => {
   });
 });
 
+describe('networkOf, Mach names', () => {
+  it('carries the Mach names to the run, and nothing when none are set', () => {
+    const mach = { register: ['org.a.*'], lookup: ['com.apple.FSEvents'] };
+
+    expect(networkOf({ job: { model: 'm', mach }, agent }).mach).toEqual(mach);
+    expect(networkOf({ job: { model: 'm' }, agent })).not.toHaveProperty('mach');
+    expect(
+      networkOf({ job: { model: 'm', mach: { register: [], lookup: [] } }, agent }),
+    ).not.toHaveProperty('mach');
+    expect(setupNetworkOf({ mach }).mach).toEqual(mach);
+  });
+});
+
 describe('networkOf, by model', () => {
   it('asks the agent for the hosts of the run model alone', () => {
     const byModel = { networkHosts: (model: string) => [`${model}.example.com`] };

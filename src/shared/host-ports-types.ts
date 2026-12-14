@@ -1,3 +1,5 @@
+import type { Settings } from './settings.ts';
+
 // Ports a project listed in sandbox.hostPorts that the machine file doesn't allow, left shut and logged once.
 export interface DroppedHostPorts {
   readonly droppedHostPorts?: readonly number[];
@@ -15,4 +17,9 @@ export interface VmChoice {
 export interface DroppedNetwork {
   readonly droppedNetworkHosts?: readonly string[];
   readonly droppedNetworkMode?: boolean;
+}
+
+// The Mach services a run's commands may register or look up on macOS, from sandbox.mach. Absent means none.
+export interface MachNames {
+  readonly mach?: Settings['sandbox']['mach'];
 }

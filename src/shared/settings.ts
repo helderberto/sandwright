@@ -36,6 +36,11 @@ export interface Settings {
   readonly labels: { readonly extra: readonly ExtraLabel[] };
   // What an agent in sandwright's own sandbox reaches, besides its own API.
   readonly network: { readonly allow: readonly string[]; readonly mode: NetworkMode };
+  // Mach services a sandboxed command on macOS may register or look up, besides the fixed list.
+  // A trailing `*` matches a prefix.
+  readonly sandbox: {
+    readonly mach: { readonly register: readonly string[]; readonly lookup: readonly string[] };
+  };
   // Names of checks, such as a deploy, that the base CI result leaves out. A trailing * matches a prefix.
   readonly preflight: { readonly ignoreChecks: readonly string[] };
 }
@@ -46,5 +51,6 @@ export const DEFAULT_SETTINGS: Settings = {
   merge: { method: 'squash', deleteBranch: true },
   labels: { extra: [] },
   network: { allow: [], mode: 'enforce' },
+  sandbox: { mach: { register: [], lookup: [] } },
   preflight: { ignoreChecks: [] },
 };

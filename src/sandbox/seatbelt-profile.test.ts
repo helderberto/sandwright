@@ -8,6 +8,7 @@ const spec = (over: Partial<ProfileSpec> = {}): ProfileSpec => ({
   protectedPaths: ['/r/.git/worktrees/a/HEAD', '/w/a/.git'],
   masked: [],
   machServices: [],
+  machRegister: [],
   network: { kind: 'loopback', port: 4123 },
   hostPorts: [],
   ...over,
@@ -132,6 +133,36 @@ describe('buildProfile', () => {
     expect(() => buildProfile(spec({ machServices: ['x") (allow default'] }))).toThrow(
       /Mach service name/,
     );
+  });
+
+  it('does not look up FSEvents unless opted in', () => {
+    expect(buildProfile(spec()).text).not.toContain('com.apple.FSEvents');
+    expect(buildProfile(spec({ machServices: ['com.apple.FSEvents'] })).params.M0).toBe(
+      'com.apple.FSEvents',
+    );
+  });
+
+  it('registers no Mach service unless opted in, and names each one by parameter', () => {
+    expect(buildProfile(spec()).text).not.toContain('mach-register');
+
+    const { text, params } = buildProfile(spec({ machRegister: ['org.chromium.rendezvous'] }));
+
+    expect(text).toContain('(allow mach-register (global-name (param "N0")))');
+    expect(params.N0).toBe('org.chromium.rendezvous');
+  });
+
+  it('matches a name ending in * as a prefix, without the star in the parameter', () => {
+    const { text, params } = buildProfile(
+      spec({ machRegister: ['org.chromium.Chromium.rendezvous.*'], machServices: ['org.x.*'] }),
+    );
+
+    expect(text).toContain('(allow mach-register (global-name-prefix (param "N0")))');
+    expect(text).toContain('(allow mach-lookup (global-name-prefix (param "M0")))');
+    expect(params.N0).toBe('org.chromium.Chromium.rendezvous.');
+  });
+
+  it.each(['*', 'a"b', 'a(b', 'a b', 'a*b', ''])('refuses the registered name %j', (name) => {
+    expect(() => buildProfile(spec({ machRegister: [name] }))).toThrow(/Mach service name/);
   });
 
   it('allows only one loopback port, a UDP bind on loopback, and no TCP bind or inbound', () => {

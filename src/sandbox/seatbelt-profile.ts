@@ -57,6 +57,15 @@ const checkedMach = (name: string) => {
   return name;
 };
 
+const machMatcher = (name: string) => (name.endsWith('*') ? 'global-name-prefix' : 'global-name');
+
+const machRule = ({ operation, item, name }: { operation: string; item: Named; name: string }) =>
+  `(allow ${operation} (${machMatcher(name)} ${param(item)}))`;
+
+// A name ending in `*` matches a prefix: the star stays out of the parameter.
+const machNamed = ({ prefix, values }: { prefix: string; values: readonly string[] }) =>
+  named({ prefix, values: values.map(checkedMach).map((name) => name.replace(/\*$/, '')) });
+
 // The profile as a pure function of plain data. Paths ride in as parameters, so no folder name
 // can add a rule. Denies come last: a later allow can't reopen them.
 export const buildProfile = (spec: ProfileSpec): Profile => {
@@ -70,7 +79,8 @@ export const buildProfile = (spec: ProfileSpec): Profile => {
     values: anchorsOf({ roots: spec.writable, protectedPaths: spec.protectedPaths }),
   });
   const masks = named({ prefix: 'G', values: spec.masked.map(checkedPath) });
-  const mach = named({ prefix: 'M', values: spec.machServices.map(checkedMach) });
+  const mach = machNamed({ prefix: 'M', values: spec.machServices });
+  const registered = machNamed({ prefix: 'N', values: spec.machRegister });
   const text = [
     '(version 1)',
     '(deny default)',
@@ -84,7 +94,12 @@ export const buildProfile = (spec: ProfileSpec): Profile => {
     ),
     `(allow sysctl-read ${each({ values: SYSCTLS, wrap: (name) => `(sysctl-name "${name}")` })} ${each({ values: SYSCTL_PREFIXES, wrap: (prefix) => `(sysctl-name-prefix "${prefix}")` })})`,
     `(allow mach-lookup ${each({ values: MACH_SERVICES, wrap: (name) => `(global-name "${name}")` })})`,
-    ...mach.map((item) => `(allow mach-lookup (global-name ${param(item)}))`),
+    ...mach.map((item, index) =>
+      machRule({ operation: 'mach-lookup', item, name: spec.machServices[index] ?? '' }),
+    ),
+    ...registered.map((item, index) =>
+      machRule({ operation: 'mach-register', item, name: spec.machRegister[index] ?? '' }),
+    ),
     ...networkRules(spec),
     '(allow network-bind (local udp "localhost:*"))',
     ...protectedPaths.map((item) => `(deny file-write* (subpath ${param(item)}))`),
@@ -106,6 +121,7 @@ export const buildProfile = (spec: ProfileSpec): Profile => {
         ...masks,
         ...anchors,
         ...mach,
+        ...registered,
       ].map((item) => [item.key, item.value]),
     ),
   };

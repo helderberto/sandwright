@@ -62,6 +62,10 @@ export const buildJob = (input: {
     sandbox: input.plan.sandbox,
     network: input.plan.settings.network,
     ...(input.plan.hostPorts === undefined ? {} : { hostPorts: input.plan.hostPorts }),
+    ...(input.plan.settings.sandbox.mach.register.length === 0 &&
+    input.plan.settings.sandbox.mach.lookup.length === 0
+      ? {}
+      : { mach: input.plan.settings.sandbox.mach }),
     ...(input.plan.vm === true ? { vm: true } : {}),
     ...(input.plan.droppedVm === true ? { droppedVm: true } : {}),
     ...(input.plan.droppedHostPorts === undefined

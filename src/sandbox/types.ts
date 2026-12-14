@@ -16,6 +16,8 @@ export interface Network {
   // Host loopback ports the command may also reach, at the same number on its own loopback.
   // Each is a door out of the walls: the service behind it is reachable. Nothing else on loopback is.
   readonly hostPorts?: readonly number[];
+  // Mach services the command may register or look up on macOS, besides the fixed list.
+  readonly mach?: { readonly register: readonly string[]; readonly lookup: readonly string[] };
 }
 
 // Everything one command needs to run jailed, as plain data.

@@ -7,6 +7,7 @@ import {
   type ExtraLabel,
 } from '#/shared';
 import { isRecord, parseBoolean, parseList, parseString, requireList } from './parse-fields.ts';
+import { MACH_SETTINGS } from './parse-mach-names.ts';
 import { parseStacks } from './parse-stacks.ts';
 
 export const SETTING_KINDS = ['text', 'flag', 'list', 'choice', 'labels', 'stacks'] as const;
@@ -173,6 +174,7 @@ export const SETTINGS: readonly SettingDef[] = [
     description: `Refuse hosts off the list, or only record them to build it: ${NETWORK_MODES.map((name) => `\`${name}\``).join(', ')}`,
     parse: parseNetworkMode,
   },
+  ...MACH_SETTINGS,
   {
     key: 'preflight.ignoreChecks',
     kind: 'list',

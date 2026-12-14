@@ -32,6 +32,12 @@ export const resolveSettings = ({
     },
     labels: { extra: at(flat, 'labels.extra') },
     network: resolveNetwork({ machine, project }).network,
+    sandbox: {
+      mach: {
+        register: at(flat, 'sandbox.mach.register'),
+        lookup: at(flat, 'sandbox.mach.lookup'),
+      },
+    },
     preflight: { ignoreChecks: at(flat, 'preflight.ignoreChecks') },
   };
 };

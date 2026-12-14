@@ -33,6 +33,8 @@ describe('sandwright config', () => {
       'labels.extra            []                    default',
       'network.allow           []                    default',
       'network.mode            "enforce"             default',
+      'sandbox.mach.register   []                    default',
+      'sandbox.mach.lookup     []                    default',
       'preflight.ignoreChecks  []                    default',
       'stacks                  []                    default',
     ]);

@@ -93,13 +93,13 @@ export const MACH_SERVICES = [
   'com.apple.trustd.agent',
   'com.apple.trustd',
   'com.apple.TrustEvaluationAgent',
-  'com.apple.FSEvents',
   'com.apple.cfprefsd.daemon',
   'com.apple.cfprefsd.agent',
   'com.apple.analyticsd',
 ] as const;
 
-export const MACH_NAME = /^[A-Za-z0-9._-]+$/;
+// A trailing `*` makes the name a prefix. No other `*`, so a bare one is refused.
+export const MACH_NAME = /^[A-Za-z0-9._-]+\*?$/;
 
 // Container engines hand out the host's root to whoever reaches their socket.
 export const ENGINE_SOCKETS = [
