@@ -2,6 +2,7 @@ import type { CauseStep } from './cause-types.ts';
 import { RUN_STATUS } from './constants.ts';
 import { explainError } from './explain-error.ts';
 import { isHeld } from './held-run.ts';
+import { isPlanWait, PLAN_WAIT_REASON } from './plan-wait.ts';
 import { stopKind, type StopFacts } from './stop-kind.ts';
 import type { LinkStates, NeedsYou, NeedsYouAction, PullState } from './task-types.ts';
 import type { RunRecord, RunStatus } from './types.ts';
@@ -71,6 +72,9 @@ export const needsYou = ({
   const endedShort = ENDED_SHORT.includes(run.status) || isHeld(run);
   if (!endedShort || run.resolvedAt !== null || stopKind(run) === 'machine' || isSpent(links)) {
     return null;
+  }
+  if (isPlanWait(run)) {
+    return { reason: PLAN_WAIT_REASON, action: 'Review' };
   }
   // Only a person lifts a policy stop: it keeps its own reason.
   if (links.greenDraft === true && stopKind(run) !== 'policy') {
