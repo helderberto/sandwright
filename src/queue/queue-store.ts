@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { QUEUE_EXTENSION } from './constants.ts';
+import type { NextChore } from '#/chores';
 import type { ReadyQueue } from '#/issues';
 import { parseIssueQueue, toIssueQueue } from './issue-queue.ts';
 import type { IssueQueue } from './types.ts';
@@ -20,10 +21,22 @@ export const writeQueue = async ({ dir, queue }: { dir: string; queue: IssueQueu
 
 // A watch's poll saves what it found. A queue that fails to save costs Up next, never the watch.
 export const queueSaver =
-  ({ dir, repo }: { dir: string; repo: string }) =>
+  ({
+    dir,
+    repo,
+    chore,
+  }: {
+    dir: string;
+    repo: string;
+    // The chore due next. Without it, or when it fails, the queue has none.
+    chore?: () => Promise<NextChore | undefined>;
+  }) =>
   (queue: ReadyQueue) => {
     const checkedAt = new Date().toISOString();
-    writeQueue({ dir, queue: toIssueQueue({ repo, checkedAt, queue }) }).catch(() => undefined);
+    (async () => {
+      const next = await chore?.().catch(() => undefined);
+      await writeQueue({ dir, queue: toIssueQueue({ repo, checkedAt, queue, chore: next }) });
+    })().catch(() => undefined);
   };
 
 const readOne = async (path: string) => {
