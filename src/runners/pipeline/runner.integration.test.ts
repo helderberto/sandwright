@@ -101,4 +101,35 @@ describe('createRunner', () => {
     ).rejects.toThrow('agent crashed');
     expect(session.close).toHaveBeenCalledOnce();
   });
+
+  it('runs the pass after a failed check on the next agent and model', async ({ tempDir }) => {
+    const done = { iterations: [{}], commits: [{}], completionSignal: COMPLETE_SIGNAL, stdout: '' };
+    const { sandbox, session } = fakeSandbox({
+      commands: { 'git rev-parse HEAD': { stdout: 'abc\n' } },
+      passes: [done, done],
+    });
+    const failing = vi.fn(async () => ({ exitCode: 1, stdout: 'FAIL', stderr: '' }));
+    const passing = vi.fn(async () => ({ exitCode: 0, stdout: 'ok', stderr: '' }));
+    const exec = session.exec.getMockImplementation();
+    session.exec.mockImplementation(async (command, options) => {
+      if (command === 'npm test') {
+        return session.run.mock.calls.length < 2 ? failing() : passing();
+      }
+      return exec?.(command, options) ?? { exitCode: 0, stdout: '', stderr: '' };
+    });
+    const job = {
+      ...(await jobIn(tempDir)),
+      agent: 'claude-code',
+      model: 'small',
+      checks: ['npm test'],
+      escalate: [{ agent: 'claude-code', model: 'big' }],
+    } as Job;
+
+    await createRunner({ sandbox, agent: claudeCode, secrets: {}, gates: noGates(tempDir) })(
+      job,
+      context(),
+    );
+
+    expect(session.run.mock.calls.map(([request]) => request.model)).toEqual(['small', 'big']);
+  });
 });

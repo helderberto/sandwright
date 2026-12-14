@@ -1,5 +1,5 @@
 import type { ServerResponse } from 'node:http';
-import { serveFollowUps, servePulls, serveReports } from './serve-feeds.ts';
+import { serveFollowUps, servePulls } from './serve-feeds.ts';
 import type { DashboardOptions } from './types.ts';
 
 const reply = () => {
@@ -15,14 +15,6 @@ describe('serveFollowUps', () => {
     const { res, end } = reply();
     await serveFollowUps({ res, options });
     expect(end).toHaveBeenCalledWith(JSON.stringify({ followUps: [] }));
-  });
-});
-
-describe('serveReports', () => {
-  it('answers an empty list when nothing reads them', async () => {
-    const { res, end } = reply();
-    await serveReports({ res, options });
-    expect(end).toHaveBeenCalledWith(JSON.stringify({ reports: [] }));
   });
 });
 

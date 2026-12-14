@@ -7,6 +7,7 @@ import {
   fetchSpec,
   issuePromptArgs,
   issuePromptFile,
+  PLAN_PROMPT,
   PULL_PROMPT,
   pullPromptArgs,
   type Issue,
@@ -59,10 +60,11 @@ const issueJob = async ({
     const promptArgs = issuePromptArgs({ issue, spec });
     const job = buildJob({
       plan,
-      brief: issuePromptFile(plan.repo),
+      brief: issue.planning === true ? PLAN_PROMPT : issuePromptFile(plan.repo),
       stamp,
       paths,
       issue: ref,
+      labels: issue.labels,
       promptArgs,
     });
     const kept = fresh
@@ -85,6 +87,7 @@ const issueJob = async ({
     stamp,
     paths,
     issue: ref,
+    labels: issue.labels,
     pull: { number: pull.number, url: pull.url, branch: pull.branch },
     promptArgs: pullPromptArgs({ issue, spec, context: pullContext }),
   });

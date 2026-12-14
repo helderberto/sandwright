@@ -20,7 +20,7 @@ describe('hostTools: the agent binary', () => {
     await mkdir(bin, { recursive: true });
     await symlink(join(versions, '1.0.0'), join(bin, 'claude'));
 
-    const tools = hostTools({ path: bin, agentBin: 'claude' });
+    const tools = hostTools({ path: bin, agentBins: ['claude'] });
 
     expect(tools.links).toEqual([{ name: 'claude', target: join(versions, '1.0.0') }]);
     expect(tools.readOnly).toContain(versions);
@@ -31,7 +31,7 @@ describe('hostTools: the agent binary', () => {
     vi.stubEnv('HOME', home);
     await execable({ path: join(home, 'claude'), text: '#!/bin/sh\n' });
 
-    const tools = hostTools({ path: home, agentBin: 'claude' });
+    const tools = hostTools({ path: home, agentBins: ['claude'] });
 
     expect(tools.readOnly).toEqual([]);
     expect(tools.links).toEqual([]);
@@ -49,7 +49,7 @@ describe('hostTools: the agent binary', () => {
     await mkdir(bin, { recursive: true });
     await symlink(join(pkg, 'dist', 'cli.js'), join(bin, 'agent'));
 
-    const tools = hostTools({ path: bin, agentBin: 'agent' });
+    const tools = hostTools({ path: bin, agentBins: ['agent'] });
 
     expect(tools.readOnly).toContain(modules);
   });
@@ -61,7 +61,7 @@ describe('hostTools: the agent binary', () => {
     const bin = join(tempDir, 'home', 'agent-bin');
     await execable({ path: join(bin, 'agent'), text: '#!/usr/bin/env node\n' });
 
-    const tools = hostTools({ path: `${bin}:${nodeBin}`, agentBin: 'agent' });
+    const tools = hostTools({ path: `${bin}:${nodeBin}`, agentBins: ['agent'] });
 
     expect(tools.links).toContainEqual({ name: 'node', target: join(nodeBin, 'node') });
   });
@@ -69,6 +69,19 @@ describe('hostTools: the agent binary', () => {
   it('finds nothing to link when the agent is not on the PATH', async ({ tempDir }) => {
     vi.stubEnv('HOME', join(tempDir, 'home'));
 
-    expect(hostTools({ path: tempDir, agentBin: 'claude' }).links).toEqual([]);
+    expect(hostTools({ path: tempDir, agentBins: ['claude'] }).links).toEqual([]);
+  });
+
+  it('links every agent the run may escalate to, and the shared node once', async ({ tempDir }) => {
+    vi.stubEnv('HOME', join(tempDir, 'home'));
+    const nodeBin = join(tempDir, 'home', '.nvm', 'v1', 'bin');
+    await execable({ path: join(nodeBin, 'node'), text: '' });
+    const bin = join(tempDir, 'home', 'agent-bin');
+    await execable({ path: join(bin, 'one'), text: '#!/usr/bin/env node\n' });
+    await execable({ path: join(bin, 'two'), text: '#!/usr/bin/env node\n' });
+
+    const tools = hostTools({ path: `${bin}:${nodeBin}`, agentBins: ['one', 'two'] });
+
+    expect(tools.links.map(({ name }) => name).sort()).toEqual(['node', 'one', 'two']);
   });
 });

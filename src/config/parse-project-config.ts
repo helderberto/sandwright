@@ -1,4 +1,3 @@
-import { isAbsolute } from 'node:path';
 import {
   ACCESS_KEY_PATTERN,
   DEFAULT_TEST_FILES,
@@ -15,7 +14,8 @@ import {
   parseString,
   rejectUnknownKeys,
 } from './parse-config.ts';
-import { parseList } from './parse-fields.ts';
+import { isInsideRepo, parseList } from './parse-fields.ts';
+import { parseSchedules } from './parse-schedules.ts';
 import type { ProjectConfig } from './types.ts';
 import { NOTES_MODE, NOTES_MODES, type NotesMode } from '#/notes';
 import { DEFAULT_LABEL_NAMES, LABEL_ROLES, type LabelNames } from '#/labels';
@@ -46,9 +46,6 @@ const rejectAccessWidening = (value: unknown) => {
 
 const parseProjectList = ({ path, value }: { path: string; value: unknown }) =>
   parseList({ file: PROJECT_FILE, path, value: value ?? [] });
-
-const isInsideRepo = (path: string) =>
-  !isAbsolute(path) && !path.startsWith('~') && !path.split(/[\\/]/).includes('..');
 
 export const isEnvFile = (path: string) => {
   const name = path.split(/[\\/]/).at(-1) ?? '';
@@ -162,6 +159,7 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
       'notes',
       'labels',
       'holdPaths',
+      'schedules',
       'sandbox',
       ...SETTINGS_TOP_KEYS,
     ],
@@ -191,6 +189,7 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
     notes: parseNotes(raw.notes),
     labels: parseLabels(raw.labels),
     holdPaths: parseHoldPaths(raw.holdPaths),
+    ...(raw.schedules === undefined ? {} : { schedules: parseSchedules(raw.schedules) }),
     ...(raw.sandbox === undefined ? {} : { hostPorts: parseHostPorts(raw.sandbox) }),
     ...(raw.sandbox === undefined || parseProjectVm(raw.sandbox) === undefined
       ? {}

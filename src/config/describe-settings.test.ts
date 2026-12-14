@@ -21,6 +21,12 @@ describe('describeSettings', () => {
       'sandbox.mach.register',
       'sandbox.mach.lookup',
       'preflight.ignoreChecks',
+      'agent.maxTurns',
+      'agent.maxBudgetUsd',
+      'lessons.enabled',
+      'lessons.file',
+      'routes',
+      'escalate',
       'stacks',
     ]);
   });

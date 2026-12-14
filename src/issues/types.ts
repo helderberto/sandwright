@@ -7,10 +7,14 @@ export interface Issue {
   readonly body: string;
   readonly url: string;
   readonly parent: number | null;
+  // Every label name. Absent in issues built without GitHub.
+  readonly labels?: readonly string[];
   // From its area:<name> labels. Issues sharing an area never run at the same time.
   readonly areas: readonly string[];
   // Labelled refactor. Absent otherwise.
   readonly refactor?: boolean;
+  // Labelled plan and not yet approved: the run posts a plan and waits. Absent otherwise.
+  readonly planning?: boolean;
 }
 
 export type Priority = (typeof PRIORITY)[keyof typeof PRIORITY];

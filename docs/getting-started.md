@@ -121,7 +121,7 @@ sandwright service install   # keep the watch running, and resume after a restar
 sandwright dashboard         # see every run; --lan to reach it from your phone
 ```
 
-From then on, open an issue, add `agent-ready`, and the factory builds it. Runs that need you show up under Needs attention, and with `report.at` set, a daily [morning report](./human-in-the-loop.md#the-morning-report) sums up the night.
+From then on, open an issue, add `agent-ready`, and the factory builds it. Runs that need you show up under Needs attention, and the [Since yesterday](./human-in-the-loop.md#since-yesterday) strip sums up the last 24 hours. Set `report.at` for a daily push.
 
 Set machine-wide limits in `~/.config/sandwright/config.json`, such as `"maxAgents": 3` and `"maxChecks": 1`, so parallel test suites don't starve each other. To run it on a server instead, see [Run it on a server](./server.md).
 

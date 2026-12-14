@@ -4,12 +4,13 @@ import { LoginRefusedError, loginHomeOf, stageLoginFiles, writeBackLoginFiles } 
 import type { SandboxSession } from '#/runners';
 import type { Job } from '#/shared';
 
-// The run's agent and, when another agent reviews, the reviewer's: both log in inside the sandbox.
+// The run's agent, the reviewer's and each escalation step's: every one logs in inside the sandbox.
 const loginFilesOf = ({ job, agent }: { job: Job; agent: Agent }) => {
-  const reviewer =
-    job.review && job.reviewAgent !== undefined ? agentNamed(job.reviewAgent) : agent;
-  const others = reviewer.name === agent.name ? [] : reviewer.loginFiles;
-  return [...agent.loginFiles, ...others];
+  const reviewer = job.review && job.reviewAgent !== undefined ? [agentNamed(job.reviewAgent)] : [];
+  const escalated = (job.escalate ?? []).map((step) => agentNamed(step.agent));
+  return [agent, ...reviewer, ...escalated]
+    .filter((one, i, all) => all.findIndex(({ name }) => name === one.name) === i)
+    .flatMap((one) => one.loginFiles);
 };
 
 // Copies the agent's login files for this run alone. Without a host home, a run has none.

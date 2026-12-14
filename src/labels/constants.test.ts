@@ -13,4 +13,9 @@ describe('LABEL_SPECS', () => {
     expect(new Set(LABEL_ROLES).size).toBe(LABEL_ROLES.length);
     expect(Object.keys(DEFAULT_LABEL_NAMES).toSorted()).toEqual([...LABEL_ROLES].toSorted());
   });
+
+  it('names the chore label, which marks the pull requests of scheduled briefs', () => {
+    expect(DEFAULT_LABEL_NAMES.chore).toBe('chore');
+    expect(LABEL_SPECS.some(({ role }) => role === 'chore')).toBe(true);
+  });
 });

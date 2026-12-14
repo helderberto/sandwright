@@ -44,6 +44,24 @@ describe('networkOf, Mach names', () => {
   });
 });
 
+describe('networkOf, escalating', () => {
+  it("adds the API hosts of each escalation step's agent and model", () => {
+    const job: Pick<Job, 'model' | 'escalate'> = {
+      model: 'a',
+      escalate: [
+        { agent: 'claude-code', model: 'claude-opus-5-5' },
+        { agent: 'codex', model: 'gpt-x' },
+      ],
+    };
+
+    const { allow } = networkOf({ job, agent: { networkHosts: () => ['first.example.com'] } });
+
+    expect(allow[0]).toBe('first.example.com');
+    expect(allow).toContain('api.anthropic.com');
+    expect(allow).toContain('api.openai.com');
+  });
+});
+
 describe('networkOf, by model', () => {
   it('asks the agent for the hosts of the run model alone', () => {
     const byModel = { networkHosts: (model: string) => [`${model}.example.com`] };

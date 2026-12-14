@@ -153,6 +153,59 @@ describe('preflight', () => {
   });
 });
 
+describe('agent', () => {
+  it('caps nothing by default', () => {
+    expect(resolved({}).agent).toEqual({ maxTurns: null, maxBudgetUsd: null });
+  });
+
+  it('takes a turn cap and a budget cap', () => {
+    expect(resolved({ agent: { maxTurns: 30, maxBudgetUsd: 2.5 } }).agent).toEqual({
+      maxTurns: 30,
+      maxBudgetUsd: 2.5,
+    });
+  });
+
+  it.each([0, 1.5, '30', -1])('refuses maxTurns %j', (maxTurns) => {
+    expect(() => parseSettings({ file: FILE, raw: { agent: { maxTurns } } })).toThrow(
+      /agent.maxTurns must be a whole number of 1 or more/,
+    );
+  });
+
+  it.each([0, -1, '2'])('refuses maxBudgetUsd %j', (maxBudgetUsd) => {
+    expect(() => parseSettings({ file: FILE, raw: { agent: { maxBudgetUsd } } })).toThrow(
+      /agent.maxBudgetUsd must be a number above 0/,
+    );
+  });
+});
+
+describe('lessons', () => {
+  it('is off by default, proposing to AGENTS.md', () => {
+    expect(resolved({}).lessons).toEqual({ enabled: false, file: 'AGENTS.md' });
+  });
+
+  it('takes enabled and the instructions file', () => {
+    expect(resolved({ lessons: { enabled: true, file: 'CLAUDE.md' } }).lessons).toEqual({
+      enabled: true,
+      file: 'CLAUDE.md',
+    });
+  });
+
+  it('refuses an enabled that is not a boolean', () => {
+    expect(() => parseSettings({ file: FILE, raw: { lessons: { enabled: 'yes' } } })).toThrow(
+      /lessons.enabled must be true or false/,
+    );
+  });
+});
+
+describe('lessons file', () => {
+  it('refuses a path that leaves the repo', () => {
+    const parse = (file: string) => () => parseSettings({ file: FILE, raw: { lessons: { file } } });
+
+    expect(parse('../AGENTS.md')).toThrow(/lessons.file must be a path inside the repo/);
+    expect(parse('/etc/AGENTS.md')).toThrow(/lessons.file must be a path inside the repo/);
+  });
+});
+
 describe('layers', () => {
   it('lets a later layer override an earlier one, key by key', () => {
     const machine = parseSettings({
@@ -179,51 +232,5 @@ describe('layers', () => {
       allow: ['a.example.com'],
       mode: 'enforce',
     });
-  });
-});
-
-const resolvedWithBoth = (raw: Record<string, unknown>) => {
-  const layer = parseSettings({ file: FILE, raw });
-  return resolveSettings({ machine: layer, project: layer });
-};
-
-describe('sandbox.mach', () => {
-  it('registers and looks up nothing by default', () => {
-    expect(resolved({}).sandbox).toEqual({ mach: { register: [], lookup: [] } });
-  });
-
-  it('takes the Mach names to register and look up', () => {
-    expect(
-      resolvedWithBoth({
-        sandbox: {
-          mach: {
-            register: ['org.chromium.Chromium.rendezvous.*'],
-            lookup: ['com.apple.FSEvents'],
-          },
-        },
-      }).sandbox,
-    ).toEqual({
-      mach: { register: ['org.chromium.Chromium.rendezvous.*'], lookup: ['com.apple.FSEvents'] },
-    });
-  });
-
-  it('opens nothing from the machine file alone', () => {
-    expect(
-      resolved({ sandbox: { mach: { lookup: ['com.apple.FSEvents'] } } }).sandbox.mach.lookup,
-    ).toEqual([]);
-  });
-
-  it.each(['*', 'a"b', 'a(b', 'a)b', 'a b', 'a*b', ''])('refuses the name %j', (name) => {
-    const parse = (key: 'register' | 'lookup') => () =>
-      parseSettings({ file: FILE, raw: { sandbox: { mach: { [key]: [name] } } } });
-
-    expect(parse('register')).toThrow(/sandbox.mach.register\[0\] must be/);
-    expect(parse('lookup')).toThrow(/sandbox.mach.lookup\[0\] must be/);
-  });
-
-  it('refuses a name that is not text', () => {
-    expect(() =>
-      parseSettings({ file: FILE, raw: { sandbox: { mach: { lookup: [5] } } } }),
-    ).toThrow(/sandbox.mach.lookup\[0\] must be/);
   });
 });

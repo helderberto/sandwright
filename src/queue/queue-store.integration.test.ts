@@ -43,6 +43,33 @@ describe('queue store', () => {
     });
   });
 
+  it('saves the next chore with the poll', async ({ tempDir }) => {
+    const chore = { brief: 'chores/deps.md', at: '2026-12-08T00:00:00.000Z' };
+
+    queueSaver({ dir: tempDir, repo: '/code/app', chore: async () => chore })({
+      ready: [],
+      blocked: [],
+    });
+
+    await vi.waitFor(async () => {
+      expect((await readQueues(tempDir))[0]?.chore).toEqual(chore);
+    });
+  });
+
+  it('saves the poll without a chore when reading it fails', async ({ tempDir }) => {
+    queueSaver({
+      dir: tempDir,
+      repo: '/code/app',
+      chore: async () => {
+        throw new Error('gh down');
+      },
+    })({ ready: [], blocked: [] });
+
+    await vi.waitFor(async () => {
+      expect(await readQueues(tempDir)).toEqual([expect.objectContaining({ repo: '/code/app' })]);
+    });
+  });
+
   it('skips files it cannot read, and reads nothing from a missing folder', async ({ tempDir }) => {
     await writeFile(join(tempDir, 'broken.json'), '{');
 

@@ -14,6 +14,11 @@ describe('readSettingInput', () => {
     expect(read('merge.deleteBranch', 'false')).toBe(false);
   });
 
+  it('reads a number for a cap', () => {
+    expect(read('agent.maxTurns', '30')).toBe(30);
+    expect(read('agent.maxBudgetUsd', '2.5')).toBe(2.5);
+  });
+
   it('reads a list as JSON, or as names split on commas', () => {
     expect(read('pullRequest.labels', '["bot","ai"]')).toEqual(['bot', 'ai']);
     expect(read('pullRequest.labels', 'bot, ai')).toEqual(['bot', 'ai']);
@@ -34,6 +39,7 @@ describe('readSettingInput', () => {
     ['merge.method', 'fast', 'config.json: merge.method must be one of squash, merge, rebase'],
     ['pullRequest.draft', 'yes', 'config.json: pullRequest.draft must be true or false'],
     ['branchPrefix', 'ai', 'config.json: branchPrefix must be a folder-like prefix'],
+    ['agent.maxTurns', 'many', 'config.json: agent.maxTurns must be a whole number of 1 or more'],
     ['labels.extra', 'docs', 'config.json: labels.extra must be a list'],
   ])('refuses %s %s with the reason', (key, text, reason) => {
     expect(() => read(key, text)).toThrow(reason);

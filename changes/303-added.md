@@ -1,0 +1,1 @@
+Lessons memory: with `lessons.enabled` on in a project, a watch drafts at most one rule after a revert, a review rework or an owner commit on a run's pull request, and proposes it as a pull request to `AGENTS.md` (or `lessons.file`). A rule an existing line already holds is dropped. Off by default. See [Lessons](./docs/configuration.md#lessons).

@@ -179,4 +179,25 @@ describe('runWithChecks', () => {
     expect(session.exec).not.toHaveBeenCalled();
     expect(trackEnd).toHaveBeenCalledWith(expect.objectContaining({ ended: 'blocked' }));
   });
+
+  it('ends capped with the cap, without checks or more passes', async () => {
+    const session = scriptedSession({
+      passes: [{ iterations: 1, commits: 1, completed: false, capped: 'agent.maxTurns' }],
+      checks: [],
+    });
+    const trackEnd = vi.fn<typeof trackPassEnd>().mockResolvedValue();
+
+    const outcome = await runWithChecks({
+      session,
+      trackPass,
+      trackReview,
+      trackPassEnd: trackEnd,
+      run: { task: TASK, checks: ['npm test'], maxIterations: 5, secrets: [], review: false },
+    });
+
+    expect(outcome).toEqual({ commits: 1, completed: false, capped: 'agent.maxTurns' });
+    expect(session.run).toHaveBeenCalledTimes(1);
+    expect(session.exec).not.toHaveBeenCalled();
+    expect(trackEnd).toHaveBeenCalledWith(expect.objectContaining({ ended: 'capped' }));
+  });
 });

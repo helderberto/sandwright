@@ -1,4 +1,4 @@
-import type { PASS_END } from './constants.ts';
+import type { AgentName, PASS_END } from './constants.ts';
 import type { PassReason } from './runner-types.ts';
 import type { RunHandoff } from './handoff-types.ts';
 
@@ -24,6 +24,9 @@ export interface RunPass {
   readonly number: number;
   readonly reason: PassReason;
   readonly prompt: string;
+  // The agent and model the pass ran on. Absent in records written before.
+  readonly agent?: AgentName;
+  readonly model?: string;
   readonly startedAt: string;
   readonly endedAt: string | null;
   // Why it ended, and the agent's last context size in tokens. Null while it runs, when it was

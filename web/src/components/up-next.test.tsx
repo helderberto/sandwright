@@ -57,6 +57,30 @@ describe('UpNext', () => {
     });
   });
 
+  describe('Chores', () => {
+    it('shows a chore that is due now', () => {
+      const chore = { brief: 'chores/deps.md', at: '2026-12-07T00:00:00.000Z' };
+      render(<UpNext queues={[queue({ chore })]} project={null} now={NOW} />);
+
+      expect(within(upNext()).getByText('Next chore: chores/deps.md, due now')).toBeInTheDocument();
+    });
+
+    it('shows when a coming chore is due, even with no issue ready', () => {
+      const chore = { brief: 'chores/deps.md', at: '2026-12-08T00:00:00.000Z' };
+      render(
+        <UpNext queues={[queue({ ready: [], blocked: [], chore })]} project={null} now={NOW} />,
+      );
+
+      const due = new Date(chore.at).toLocaleString([], {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      });
+      expect(
+        within(upNext()).getByText(`Next chore: chores/deps.md, due ${due}`),
+      ).toBeInTheDocument();
+    });
+  });
+
   describe('Edge Cases', () => {
     it("shows only the selected project's queue", () => {
       render(

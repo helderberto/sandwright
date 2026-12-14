@@ -32,6 +32,7 @@ describe('fetchIssues', () => {
         body: 'Body',
         url: 'https://github.com/me/app/issues/1',
         parent: null,
+        labels: ['agent-ready'],
         areas: [],
       },
       {
@@ -40,6 +41,7 @@ describe('fetchIssues', () => {
         body: 'Body',
         url: 'https://github.com/me/app/issues/1',
         parent: 669,
+        labels: ['agent-ready'],
         areas: [],
       },
     ]);

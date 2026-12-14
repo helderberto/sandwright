@@ -17,7 +17,7 @@ const subscription = (name: string) => {
   };
 };
 
-const message = { title: 'Morning report', body: '2 need you', url: '/report' };
+const message = { title: 'Morning report', body: '2 need you', url: '/' };
 
 describe('pushToDevices', () => {
   it('sends nothing, and makes no keys, when no phone subscribed', async ({ tempDir }) => {

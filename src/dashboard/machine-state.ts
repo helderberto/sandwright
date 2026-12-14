@@ -3,7 +3,7 @@ import type { BatchQueue } from '#/batch-queue';
 import type { BatchFile } from '#/batches';
 import { projectId, type ProjectStatus } from '#/projects';
 import { parseRunArgs } from '#/plan';
-import type { MachineWatch } from '#/run-view';
+import type { FlakySighting, MachineWatch } from '#/run-view';
 import type { RunDefaults } from '#/shared';
 import type { IssueQueue } from '#/queue';
 import type { PlanUsage } from '#/usage';
@@ -14,8 +14,6 @@ export interface MachineState {
   readonly machineName?: string;
   // The palette devices that haven't chosen one start with.
   readonly theme?: string;
-  // When sandwright watch writes the morning report, such as "08:00". Unset means no report.
-  readonly reportAt?: string;
   readonly maxAgents: number | null;
   readonly defaults: Partial<RunDefaults>;
   readonly watches: readonly MachineWatch[];
@@ -29,6 +27,8 @@ export interface MachineState {
   readonly batchQueues: readonly BatchQueue[];
   // The latest refused remote requests, for the machine view.
   readonly refusals?: readonly AccessEvent[];
+  // Each test file a run saw flake, for the Since yesterday strip.
+  readonly flaky?: readonly FlakySighting[];
 }
 
 export interface MachineProject extends ProjectStatus {
@@ -62,7 +62,6 @@ const watchArgs = (batch: BatchFile) => {
 export const machineState = ({
   machineName,
   theme,
-  reportAt,
   maxAgents,
   defaults,
   batches,
@@ -72,10 +71,10 @@ export const machineState = ({
   projects = [],
   batchQueues,
   refusals = [],
+  flaky = [],
 }: {
   machineName?: string;
   theme?: string;
-  reportAt?: string;
   maxAgents: number | null;
   defaults: Partial<RunDefaults>;
   batches: readonly BatchFile[];
@@ -85,10 +84,10 @@ export const machineState = ({
   projects?: readonly ProjectStatus[];
   batchQueues: readonly BatchQueue[];
   refusals?: readonly AccessEvent[];
+  flaky?: readonly FlakySighting[];
 }): MachineState => ({
   ...(machineName === undefined ? {} : { machineName }),
   ...(theme === undefined ? {} : { theme }),
-  ...(reportAt === undefined ? {} : { reportAt }),
   maxAgents,
   defaults,
   watches: batches
@@ -102,4 +101,5 @@ export const machineState = ({
   projects: projects.map((project) => ({ ...project, id: projectId(project.repo) })),
   batchQueues,
   refusals,
+  flaky,
 });
