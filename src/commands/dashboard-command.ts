@@ -16,7 +16,6 @@ import { readRunRecords } from '#/run-state';
 import { identityCheckFor } from '#/remote';
 import { machineSecrets } from './agent-secrets.ts';
 import { bonjourName } from './bonjour-name.ts';
-import { machineReadiness } from './machine-readiness.ts';
 import { readMachine } from './read-machine.ts';
 import { accessLogCommand, allowFromConfig, journalAndFile } from './dashboard-access.ts';
 import { devicesCommand, pairCommand } from './dashboard-devices.ts';
@@ -132,6 +131,7 @@ export const dashboardCommand = async (argv: string[]) => {
   if (watch) {
     return watchDashboard({ port, lan, remote });
   }
+  const monitor = startReadinessMonitor();
   const remoteSetup = remote ? await remoteAccess() : null;
   const access = lan ? lanAccess() : null;
   const dashboard = await startDashboard({
@@ -150,7 +150,7 @@ export const dashboardCommand = async (argv: string[]) => {
     hostStats,
     readSecrets: machineSecrets,
     readMachine,
-    readReadiness: machineReadiness,
+    readReadiness: async () => monitor.latest(),
     push: pushControl,
     setup: dashboardSetup,
     readFollowUps: () => followUpsOf(followUpProjects),
@@ -179,9 +179,8 @@ export const dashboardCommand = async (argv: string[]) => {
   } else {
     printLan({ access, port: dashboard.port });
   }
-  const stopMonitor = startReadinessMonitor();
   await once(untilStopped(), 'abort');
-  stopMonitor();
+  monitor.stop();
   await dashboard.close();
   return 0;
 };

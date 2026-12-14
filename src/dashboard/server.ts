@@ -82,7 +82,7 @@ const handle = async ({
   switch (route.kind) {
     case 'health':
     case 'ready':
-      return serveHealth({ res, options, port, kind: route.kind });
+      return serveHealth({ res, options, port, kind: route.kind, detailed: local || session() });
     case 'machine': {
       const { readMachine = async () => NO_MACHINE_STATE } = options;
       return sendJson({ res, status: 200, body: await readMachine() });
