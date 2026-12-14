@@ -9,6 +9,7 @@
 - `changes/353-fixed.md`.
 
 ## Next
+- Retry run: verified committed work (typecheck, lint, 64 touched tests pass). Prior failure was host-side git ref ENOENT, not code.
 - Nothing for #353. Stop hook's `vitest related` (no --project) pulls in the escape project, which fails here: `listen EINVAL` on the box proxy socket, SIGKILLed workers. Same failure on base a8b30555. unit/integration/web related: 1109 files pass.
 
 ## Decisions
