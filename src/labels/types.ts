@@ -7,7 +7,9 @@ export type LabelRole =
   | 'area'
   | 'refactor'
   | 'flaky'
-  | 'health';
+  | 'health'
+  | 'plan'
+  | 'planOk';
 
 // The name each role has in a repo. For area, the prefix before an area's name.
 export type LabelNames = Readonly<Record<LabelRole, string>>;
