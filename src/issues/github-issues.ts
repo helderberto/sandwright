@@ -25,6 +25,7 @@ const toIssue = ({ raw, labels }: { raw: RawIssue; labels: LabelNames }): Issue 
   body: raw.body,
   url: raw.url,
   parent: raw.parent?.number ?? null,
+  labels: raw.labels.map(({ name }) => name),
   areas: raw.labels.flatMap(({ name }) =>
     name.startsWith(labels.area) ? [name.slice(labels.area.length)] : [],
   ),
@@ -98,6 +99,7 @@ const withoutQueue = ({
   body,
   url,
   parent,
+  labels,
   areas,
   refactor,
   planning,
@@ -107,6 +109,7 @@ const withoutQueue = ({
   body,
   url,
   parent,
+  labels,
   areas,
   ...(refactor === true ? { refactor } : {}),
   ...(planning === true ? { planning } : {}),

@@ -33,5 +33,7 @@ export const resolveSettings = ({
     labels: { extra: at(flat, 'labels.extra') },
     network: resolveNetwork({ machine, project }).network,
     preflight: { ignoreChecks: at(flat, 'preflight.ignoreChecks') },
+    routes: at(flat, 'routes'),
+    escalate: at(flat, 'escalate'),
   };
 };

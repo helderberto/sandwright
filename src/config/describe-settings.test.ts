@@ -19,6 +19,8 @@ describe('describeSettings', () => {
       'network.allow',
       'network.mode',
       'preflight.ignoreChecks',
+      'routes',
+      'escalate',
       'stacks',
     ]);
   });

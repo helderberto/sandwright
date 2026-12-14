@@ -1,4 +1,4 @@
-import { DEFAULT_BRANCH_PREFIX } from './constants.ts';
+import { DEFAULT_BRANCH_PREFIX, type AgentName } from './constants.ts';
 
 export const MERGE_METHODS = ['squash', 'merge', 'rebase'] as const;
 
@@ -21,6 +21,32 @@ export const TITLE_PLACEHOLDERS = ['type', 'title', 'issue'] as const;
 
 export const DEFAULT_PULL_TITLE = '{title} (#{issue})';
 
+// An agent, a model, or both. A missing agent keeps the current one; a missing model is the agent's default,
+// unless the agent stays the same.
+export interface AgentChoice {
+  readonly agent?: AgentName;
+  readonly model?: string;
+}
+
+// What a job carries to move on after a failed pass: the next of these. Absent: no escalation.
+export interface Escalation {
+  readonly escalate?: readonly AgentModel[];
+}
+
+// An agent with the model it runs, both known.
+export interface AgentModel {
+  readonly agent: AgentName;
+  readonly model: string;
+}
+
+// The first route whose label or size an issue has picks the agent and model of its run.
+export interface Route extends AgentChoice {
+  // An issue label, such as `docs`.
+  readonly label?: string;
+  // An issue size: the issue carries the label `size:<size>`.
+  readonly size?: string;
+}
+
 // What the config files set, each key falling back to the machine file, then to these.
 export interface Settings {
   readonly branchPrefix: string;
@@ -38,6 +64,9 @@ export interface Settings {
   readonly network: { readonly allow: readonly string[]; readonly mode: NetworkMode };
   // Names of checks, such as a deploy, that the base CI result leaves out. A trailing * matches a prefix.
   readonly preflight: { readonly ignoreChecks: readonly string[] };
+  readonly routes: readonly Route[];
+  // After a failed pass, the next pass takes the next choice in this list.
+  readonly escalate: readonly AgentChoice[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -47,4 +76,6 @@ export const DEFAULT_SETTINGS: Settings = {
   labels: { extra: [] },
   network: { allow: [], mode: 'enforce' },
   preflight: { ignoreChecks: [] },
+  routes: [],
+  escalate: [],
 };
