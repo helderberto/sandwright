@@ -10,12 +10,12 @@ const fakeGitHub = ({
   comments = [PLAN],
   reactors = [],
   labeledBy = [],
-  owner = 'me',
+  writers = ['me'],
 }: {
   comments?: readonly { id: number; login: string; body: string }[];
   reactors?: readonly string[];
   labeledBy?: readonly string[];
-  owner?: string;
+  writers?: readonly string[];
 }) =>
   vi.fn<Exec>(async (args) => {
     const path = args[1] ?? '';
@@ -23,7 +23,8 @@ const fakeGitHub = ({
       return comments.map((comment) => JSON.stringify(comment)).join('\n');
     }
     if (path.includes('/collaborators/')) {
-      return 'write\n';
+      const login = decodeURIComponent(path.split('/collaborators/')[1]?.split('/')[0] ?? '');
+      return writers.includes(login) ? 'write\n' : 'read\n';
     }
     if (path.endsWith('/reactions')) {
       return reactors.join('\n');
@@ -31,16 +32,13 @@ const fakeGitHub = ({
     if (path.endsWith('/events')) {
       return labeledBy.join('\n');
     }
-    if (path === 'repos/{owner}/{repo}') {
-      return `${owner}\n`;
-    }
     throw new Error(`unexpected ${args.join(' ')}`);
   });
 
 const find = (gh: Exec) => findPlanApproval({ gh, issue: 7, label: 'plan-ok' });
 
 describe('findPlanApproval', () => {
-  it("finds the owner's reaction on the plan comment, with the plan and its run", async () => {
+  it("finds a writer's reaction on the plan comment, with the plan and its run", async () => {
     const gh = fakeGitHub({ reactors: ['bob', 'me'] });
 
     expect(await find(gh)).toEqual({
@@ -54,14 +52,32 @@ describe('findPlanApproval', () => {
     );
   });
 
-  it("finds the owner's plan-ok label", async () => {
-    const gh = fakeGitHub({ labeledBy: ['me'] });
+  it("finds a writer's plan-ok label", async () => {
+    const gh = fakeGitHub({ labeledBy: ['labeled me'] });
 
     expect(await find(gh)).toMatchObject({ runId: RUN, approver: 'me', byLabel: true });
   });
 
-  it('ignores a reaction or a label from anyone but the owner', async () => {
-    const gh = fakeGitHub({ reactors: ['ana', 'bob'], labeledBy: ['ana'] });
+  it('ignores a label taken off since, even on a later page of events', async () => {
+    const gh = fakeGitHub({ labeledBy: ['labeled me', 'unlabeled me'] });
+
+    expect(await find(gh)).toBeNull();
+  });
+
+  it('counts a reaction from a writer who is not the repo owner, as on an org-owned repo', async () => {
+    const gh = fakeGitHub({ reactors: ['bob', 'ana'], writers: ['me', 'ana'] });
+
+    expect(await find(gh)).toMatchObject({ approver: 'ana', byLabel: false });
+  });
+
+  it("counts a writer's label, whoever owns the repo", async () => {
+    const gh = fakeGitHub({ labeledBy: ['labeled ana'], writers: ['me', 'ana'] });
+
+    expect(await find(gh)).toMatchObject({ approver: 'ana', byLabel: true });
+  });
+
+  it('ignores a reaction or a label from anyone without write access', async () => {
+    const gh = fakeGitHub({ reactors: ['ana', 'bob'], labeledBy: ['labeled ana'], writers: [] });
 
     expect(await find(gh)).toBeNull();
   });

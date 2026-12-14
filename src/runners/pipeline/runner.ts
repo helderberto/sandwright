@@ -31,6 +31,7 @@ import { jobLimit } from './context-watch.ts';
 import { watchedPass } from './watched-pass.ts';
 import { failFirstSteps } from './fail-first-steps.ts';
 import { guardedInSandbox } from './guarded-in-sandbox.ts';
+import { finishedOutcome } from './finished-outcome.ts';
 
 // Run in the sandbox, so the diff never leaves it except as a file and line.
 const BRANCH_DIFF = 'git diff --no-ext-diff --no-textconv --no-color --unified=0';
@@ -180,8 +181,7 @@ const runChecked = async ({
       trackReview: context.trackReview,
       postReview: context.postReview,
     });
-    const blockedHosts = session.network?.().blocked ?? [];
-    return blockedHosts.length === 0 ? outcome : { ...outcome, blockedHosts };
+    return await finishedOutcome({ job, outcome, session, signal, secrets });
   } finally {
     await writeBackRunLogin({ job, agent, session, log: (text) => log({ job, text }) });
     await session.close();

@@ -6,7 +6,7 @@ import type { hostTools } from './host-tools.ts';
 
 export { checkIssues };
 
-// What a watch does on each check: issue replies and follow-ups, then the lessons memory.
+// What a watch does: issue replies and follow-ups on each check, and the lessons memory beside the runs.
 export const watchCheck = ({
   labels,
   tools,
@@ -19,4 +19,7 @@ export const watchCheck = ({
   secrets: Readonly<Record<string, string>>;
   stamp: string;
   signal: AbortSignal;
-}) => checkIssues({ gh: tools.gh, labels, learn: learnLessons({ ...lessons, tools }) });
+}) => ({
+  onCheck: checkIssues({ gh: tools.gh, labels }),
+  learn: learnLessons({ ...lessons, tools }),
+});

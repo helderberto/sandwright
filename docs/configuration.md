@@ -8,7 +8,7 @@ Each setting lives in one place, chosen by whose it is:
 
 | File | Committed | Holds |
 |---|---|---|
-| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `schedules`, `sandbox.hostPorts`, `sandbox.vm`, `copyToWorktree`, `env`, run `defaults`, `triage`, `labels` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
+| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `evidence`, `schedules`, `sandbox.hostPorts`, `sandbox.vm`, `copyToWorktree`, `env`, run `defaults`, `triage`, `labels` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `~/.config/sandwright/config.json` | no | your `skillsDir`, `keepAwake`, `machineName`, `dashboard`, `report`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch, your run `defaults` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex (or its plan login, below), the model provider's key for OpenCode (see [Choose the agent](#choose-the-agent)), and `GH_TOKEN` only for briefs that call `gh` themselves |
@@ -64,6 +64,8 @@ An open port is reachable at the same number on `127.0.0.1` inside the sandbox, 
 `holdPaths` lists paths where a run with [criteria only a person can check](./tasks.md#criteria-only-a-person-can-check) opens its pull request as a draft, such as `["src/auth", "migrations"]`. Left out, none.
 
 `schedules` turns chores into briefs that `sandwright watch` runs for you: `[{ "every": "weekly", "brief": ".sandwright/chores/deps.md" }]`. `every` is `daily` (each midnight), `weekly` (each Monday midnight) or a five-field cron expression in local time, such as `"0 9 * * 1-5"`. `brief` is a path inside the repo. See [Recurring chores](./tasks.md#recurring-chores).
+
+`evidence` sets a command that takes screenshots of the changed pages once the checks pass, with the `widths` and `themes` to take them at: see [Screenshots of UI changes](./check-and-merge.md#screenshots-of-ui-changes). Left out, none.
 
 `checkGuard` lists more paths or globs that define the checks, such as `["scripts/check/**"]`. Agents may not change them, like the check config and the tool configs sandwright finds itself: see [Guarded checks](./check-and-merge.md#guarded-checks).
 

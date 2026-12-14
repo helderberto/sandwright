@@ -14,6 +14,7 @@ describe('dueChoresFor', () => {
         chores: [],
         repo: '/r',
         label: 'chore',
+        branchPrefix: 'sandwright/',
         tools: { gh, records: async () => [] },
         now,
       }),
@@ -29,6 +30,7 @@ describe('dueChoresFor', () => {
         chores,
         repo: '/r',
         label: 'chore',
+        branchPrefix: 'sandwright/',
         tools: { gh, records: async () => [] },
         now,
       }),
@@ -49,6 +51,7 @@ describe('dueChoresFor', () => {
         chores,
         repo: '/r',
         label: 'chore',
+        branchPrefix: 'sandwright/',
         tools: { gh: async () => '[]', records },
         now,
       }),
@@ -63,6 +66,7 @@ describe('dueChoresFor', () => {
         chores,
         repo: '/r',
         label: 'chore',
+        branchPrefix: 'sandwright/',
         tools: { gh, records: async () => [] },
         now,
       }),
@@ -74,12 +78,28 @@ describe('nextChoreFor', () => {
   it('is the chore due now, and nothing without chores', async () => {
     const tools = { gh: async () => '[]', records: async () => [] };
 
-    expect(await nextChoreFor({ chores, repo: '/r', label: 'chore', tools, now })).toEqual({
+    expect(
+      await nextChoreFor({
+        chores,
+        repo: '/r',
+        label: 'chore',
+        branchPrefix: 'sandwright/',
+        tools,
+        now,
+      }),
+    ).toEqual({
       brief: 'chores/deps.md',
       at: new Date('2026-03-11T00:00:00').toISOString(),
     });
     expect(
-      await nextChoreFor({ chores: [], repo: '/r', label: 'chore', tools, now }),
+      await nextChoreFor({
+        chores: [],
+        repo: '/r',
+        label: 'chore',
+        branchPrefix: 'sandwright/',
+        tools,
+        now,
+      }),
     ).toBeUndefined();
   });
 });

@@ -1,5 +1,7 @@
 export { RUN_ID_PATTERN } from './constants.ts';
 export { isProcessAlive } from './is-process-alive.ts';
+export { evidenceDirOf, evidencePath, isEvidenceName } from './evidence-paths.ts';
+export { keepEvidence } from './keep-evidence.ts';
 export { earlierFrom } from './earlier-from.ts';
 export { pendingNote } from './pending-note.ts';
 export { isReviewNotPassed, notPassedFindings } from './review-not-passed.ts';

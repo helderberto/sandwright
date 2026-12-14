@@ -1,26 +1,18 @@
-import { setTimeout } from 'node:timers/promises';
 import { fetchQueue, type Issue } from '#/issues';
 import { toError } from '#/shared';
 import { MACHINE_RETRIES } from './constants.ts';
 import { busyIssues } from './busy-issues.ts';
 import { dueChores } from './due-chores.ts';
 import { dayKey, msUntilNextDay, usedOn } from './daily-budget.ts';
+import { lessonDue } from './lesson-due.ts';
+import { nextEvent } from './next-event.ts';
+import { numbersOf } from './numbers-of.ts';
+import { withAttempt } from './with-attempt.ts';
 import { pickPulls } from './pick-pulls.ts';
 import { liftedPause } from './lifted-pause.ts';
 import { pickReady } from './pick-ready.ts';
 import { trackMachine } from './track-machine.ts';
-import type { PickedIssue, Running, Sleep, Task, WatchOptions, WatchState } from './types.ts';
-
-const realSleep: Sleep = ({ ms, signal }) =>
-  setTimeout(ms, undefined, { signal }).catch(() => undefined);
-
-const numbersOf = <R>({
-  running,
-  kind,
-}: {
-  running: readonly Running<R>[];
-  kind: 'issue' | 'pull';
-}) => running.flatMap(({ task }) => (task.kind === kind ? [task.number] : []));
+import type { PickedIssue, Running, Task, WatchOptions, WatchState } from './types.ts';
 
 // Checks GitHub for ready issues every pollMs, and after each run, until the signal aborts.
 // With catchUp, it also keeps open pull requests current each time the default branch moves.
@@ -28,9 +20,10 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
   const { gh, labels, start, succeeded, limit, pollMs, dailyBudgetMs, signal, warn, catchUp } =
     options;
   const { chores } = options;
-  const sleep = options.sleep ?? realSleep;
+  const lessons = options.lessons ?? (async () => undefined);
+  const sleep = options.sleep;
 
-  const launch = ({ task, work }: { task: Task; work: () => Promise<R> }): Running<R> => {
+  const launch = ({ task, work }: { task: Task; work: () => Promise<R | Error> }): Running<R> => {
     const startedAt = Date.now();
     const settled = work().then(
       (result) => ({ task, startedAt, result }),
@@ -71,15 +64,6 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
       warn(`Couldn't check open pull requests: ${toError(error).message}. Trying again later.`);
       return state;
     }
-  };
-
-  // A wait ends early when a run finishes. Its timer stops then, so it never holds the process.
-  const nextEvent = async ({ ms, running }: { ms: number; running: readonly Running<R>[] }) => {
-    const woken = new AbortController();
-    const timer = sleep({ ms, signal: AbortSignal.any([signal, woken.signal]) }).then(() => null);
-    const event = await Promise.race([timer, ...running.map(({ settled }) => settled)]);
-    woken.abort();
-    return event;
   };
 
   const launchAll = async (state: WatchState<R>): Promise<WatchState<R>> => {
@@ -132,13 +116,32 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     const choreRuns =
       chores === undefined || free === 0
         ? []
-        : (await dueChores({ chores, running: started, warn })).slice(0, free).map((chore) =>
+        : (await dueChores({ chores, running: started, attempts: current.choreAttempts, warn }))
+            .slice(0, free)
+            .map((chore) =>
+              launch({
+                task: { kind: 'chore', brief: chore.brief },
+                work: () => chores.start(chore),
+              }),
+            );
+    const going = [...started, ...choreRuns];
+    // A lesson pass has no result: the Error stands in and is never read.
+    const lessonRuns =
+      options.lessons !== undefined &&
+      lessonDue({ running: going, limit, lessonAt: current.lessonAt, pollMs })
+        ? [
             launch({
-              task: { kind: 'chore', brief: chore.brief },
-              work: () => chores.start(chore),
+              task: { kind: 'lesson' },
+              work: () => lessons().then(() => new Error('lessons')),
             }),
-          );
-    return { ...current, machineDownSince, running: [...started, ...choreRuns] };
+          ]
+        : [];
+    return {
+      ...current,
+      machineDownSince,
+      running: [...going, ...lessonRuns],
+      lessonAt: lessonRuns.length === 0 ? current.lessonAt : Date.now(),
+    };
   };
 
   const step = async (state: WatchState<R>): Promise<readonly (R | Error)[]> => {
@@ -156,14 +159,14 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     const launched = paused ? resumed : await launchAll(resumed);
     const ms = spent ? msUntilNextDay(now) : pollMs;
     options.onNextCheck?.(new Date(now.getTime() + ms).toISOString());
-    const event = await nextEvent({ ms, running: launched.running });
+    const event = await nextEvent({ ms, running: launched.running, signal, sleep });
     if (event === null) {
       return step(launched);
     }
     const { task, startedAt, result } = event;
     const ok = !(result instanceof Error) && succeeded(result);
     const finishedAt = Date.now();
-    const machine = !ok && options.machineStop?.(result) === true;
+    const machine = task.kind === 'issue' && !ok && options.machineStop?.(result) === true;
     if (task.kind === 'issue' && machine) {
       const stops =
         launched.attempts.filter(
@@ -176,23 +179,9 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     return step({
       ...launched,
       running: launched.running.filter((run) => run.task !== task),
-      attempts:
-        task.kind === 'issue'
-          ? [
-              ...launched.attempts,
-              {
-                issue: task.number,
-                ok,
-                ...(machine ? { machine: true, at: finishedAt } : {}),
-              },
-            ]
-          : launched.attempts,
-      pullAttempts:
-        task.kind === 'pull'
-          ? [...launched.pullAttempts, { pull: task.number, head: task.head, ok }]
-          : launched.pullAttempts,
+      ...withAttempt({ state: launched, task, ok, machine, finishedAt, startedAt }),
       usage: [...launched.usage, { day: dayKey(new Date(finishedAt)), ms: finishedAt - startedAt }],
-      results: [...launched.results, result],
+      results: task.kind === 'lesson' ? launched.results : [...launched.results, result],
     });
   };
 
@@ -206,5 +195,7 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     pullAttempts: [],
     machineDownSince: null,
     held: false,
+    lessonAt: null,
+    choreAttempts: [],
   });
 };

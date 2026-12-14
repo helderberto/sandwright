@@ -23,6 +23,7 @@ export const watchQueue = ({
         chores,
         repo: plan.repo,
         label: plan.labels.chore,
+        branchPrefix: plan.settings.branchPrefix,
         tools,
         now: new Date(),
       }),

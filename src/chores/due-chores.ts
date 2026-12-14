@@ -8,16 +8,30 @@ interface Input {
   readonly chores: readonly Chore[];
   readonly repo: string;
   readonly records: readonly RunRecord[];
+  // The branch prefix of the project's runs, which a chore's branch starts with.
+  readonly branchPrefix: string;
   // Branch names of the open pull requests with the chore label.
   readonly open: readonly string[];
+  // Chores a watch tried, even when no run record came of it.
+  readonly attempts?: readonly { readonly brief: string; readonly at: Date }[];
   readonly now: Date;
 }
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// A chore's branch ends in its name and the minute it started, after the branch prefix.
-export const choreOpen = ({ brief, open }: { brief: string; open: readonly string[] }) => {
-  const pattern = new RegExp(`(^|[/_-])${escape(briefName(brief))}-\\d{8}-\\d{4}(-retry)?$`);
+// A chore's branch is the branch prefix, its name and the minute it started.
+export const choreOpen = ({
+  brief,
+  prefix,
+  open,
+}: {
+  brief: string;
+  prefix: string;
+  open: readonly string[];
+}) => {
+  const pattern = new RegExp(
+    `^${escape(prefix)}${escape(briefName(brief))}-\\d{8}-\\d{4}(-retry)?$`,
+  );
   return open.some((branch) => pattern.test(branch));
 };
 
@@ -25,11 +39,13 @@ const startedSince = ({
   chore,
   repo,
   records,
+  attempts,
   since,
 }: {
   chore: Chore;
   repo: string;
   records: readonly RunRecord[];
+  attempts: NonNullable<Input['attempts']>;
   since: Date;
 }) =>
   records.some(
@@ -37,14 +53,15 @@ const startedSince = ({
       record.repo === repo &&
       record.brief === join(repo, chore.brief) &&
       new Date(record.queuedAt) >= since,
-  );
+  ) || attempts.some(({ brief, at }) => brief === chore.brief && at >= since);
 
 const isDue = ({ chore, input }: { chore: Chore; input: Input }) =>
-  !choreOpen({ brief: chore.brief, open: input.open }) &&
+  !choreOpen({ brief: chore.brief, prefix: input.branchPrefix, open: input.open }) &&
   !startedSince({
     chore,
     repo: input.repo,
     records: input.records,
+    attempts: input.attempts ?? [],
     since: previousOccurrence({ every: chore.every, now: input.now }),
   });
 

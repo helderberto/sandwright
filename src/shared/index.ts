@@ -12,6 +12,7 @@ export {
   PASS_REASON,
   PROJECT_FILE,
   REVIEW_VERDICT,
+  REWORK_REASONS,
   RUN_ORIGIN,
   RUN_FILE_VERSION,
   RUN_ORIGINS,
@@ -116,6 +117,12 @@ export type { CliArgs } from './cli-types.ts';
 export type { CloudflareRemote, RemoteConfig, TailscaleRemote } from './remote-config.ts';
 export type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 export type { Outcome } from './outcome-types.ts';
+export type {
+  EvidenceConfig,
+  EvidenceImage,
+  EvidenceFile,
+  EvidenceTheme,
+} from './evidence-types.ts';
 export type { FlakyHow, FlakyTest } from './flaky-types.ts';
 export type {
   Earlier,

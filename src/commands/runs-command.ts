@@ -6,7 +6,7 @@ import {
   parseRunsArgs,
   runsJson,
 } from '#/actions';
-import { loadProjectConfig } from '#/config';
+import { loadConfig, resolveSettings } from '#/config';
 import { createExec } from '#/exec';
 import { readQueues, writeQueue } from '#/queue';
 import { stuckChains } from '#/run-view';
@@ -18,7 +18,7 @@ import { runsLinkStates } from './link-states.ts';
 import { runsNext } from './runs-next.ts';
 
 export const nextIssues = async ({ json, repo }: { json: boolean; repo: string }) => {
-  const project = await loadProjectConfig(repo);
+  const { machine, project } = await loadConfig({ machinePath: MACHINE_PATHS.configFile, repo });
   return runsNext({
     tools: {
       gh: createExec({ bin: 'gh', cwd: repo }),
@@ -31,6 +31,8 @@ export const nextIssues = async ({ json, repo }: { json: boolean; repo: string }
       json,
       now: new Date(),
       chores: project.schedules ?? [],
+      branchPrefix: resolveSettings({ machine: machine.settings, project: project.settings })
+        .branchPrefix,
     },
   });
 };

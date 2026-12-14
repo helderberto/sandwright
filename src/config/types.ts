@@ -1,7 +1,7 @@
 import type { Chore } from '#/chores';
 import type { LabelNames } from '#/labels';
 import type { NotesMode } from '#/notes';
-import type { RemoteConfig, RunDefaults } from '#/shared';
+import type { EvidenceConfig, RemoteConfig, RunDefaults } from '#/shared';
 import type { DASHBOARD_THEMES } from './constants.ts';
 import type { SettingsLayer } from './settings-types.ts';
 
@@ -80,6 +80,8 @@ export interface ProjectConfig {
   readonly schedules?: readonly Chore[];
   // Host loopback ports a run's commands may reach, such as a local Postgres. Absent means none.
   readonly hostPorts?: readonly number[];
+  // A command that photographs the changed pages, run in the sandbox after the checks pass.
+  readonly evidence?: EvidenceConfig;
   // The project asks to run in the VM mode on macOS. The machine file decides.
   readonly vm?: boolean;
   // The settings this file sets, by dotted key. See settings-schema.ts.
