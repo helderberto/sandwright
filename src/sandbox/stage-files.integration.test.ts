@@ -12,6 +12,17 @@ const setup = async (tempDir: string) => {
 };
 
 describe('stageFiles', () => {
+  it('stages a ref folder that git pruned after the worktree opened', async ({ tempDir }) => {
+    const { heads, mine, root } = await setup(tempDir);
+    await rm(heads, { recursive: true });
+
+    const { binds, finish } = await stageFiles({ files: [mine], root });
+
+    expect(await readdir(binds[0]?.dir ?? '')).toEqual([]);
+    await finish();
+    expect(await readdir(heads)).toEqual([]);
+  });
+
   it('shows a copy of the folder, so siblings stay readable', async ({ tempDir }) => {
     const { mine, root } = await setup(tempDir);
 
