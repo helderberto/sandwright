@@ -24,7 +24,7 @@ const MACHINE =
   /^(?:Setup failed \(exit (?:255|137)\)|The agent exited (?:255|137):|the VM ".*" is not running \(|can't reach the VM ".*" over ssh|The agent printed nothing for \d+s)|killed for passing its memory limit/;
 
 const POLICY_HOLD =
-  /it proposes a change to a guarded path|it changes \.github\/|defines the checks|which a check runs|looks like a secret|not on the network allowlist/;
+  /Waiting for a human: |it proposes a change to a guarded path|it changes \.github\/|defines the checks|which a check runs|looks like a secret|not on the network allowlist/;
 
 const isPolicy = (facts: StopFacts) =>
   (facts.blockedHosts?.length ?? 0) > 0 ||

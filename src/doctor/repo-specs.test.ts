@@ -14,6 +14,7 @@ describe('repoSpecs', () => {
       'stacks:true',
       'leftover-worktrees:true',
       'labels:true',
+      'policy:false',
     ]);
   });
 });

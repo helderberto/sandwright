@@ -10,6 +10,8 @@ export {
   LIVE_STATUSES,
   PASS_END,
   PASS_REASON,
+  POLICY_FILE,
+  WAITING_FOR_HUMAN,
   PROJECT_FILE,
   REVIEW_VERDICT,
   REWORK_REASONS,
@@ -27,6 +29,7 @@ export {
   WAIT_REASON,
 } from './constants.ts';
 export { changedCheckScript, checkGuard, isGuardedPath } from './check-guard.ts';
+export { matchGlob } from './match-glob.ts';
 export type { PlannedStacks, Stack } from './stack.ts';
 export { tightensSuppressions } from './tightens-suppressions.ts';
 export { createRedact } from './create-redact.ts';

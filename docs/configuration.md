@@ -63,6 +63,8 @@ An open port is reachable at the same number on `127.0.0.1` inside the sandbox, 
 
 `holdPaths` lists paths where a run with [criteria only a person can check](./tasks.md#criteria-only-a-person-can-check) opens its pull request as a draft, such as `["src/auth", "migrations"]`. Left out, none.
 
+`.sandwright/policy.json` is its own file, not a config key: it sets [risk tiers by path](./check-and-merge.md#risk-tiers-by-path), so only the paths you name wait for a person.
+
 `schedules` turns chores into briefs that `sandwright watch` runs for you: `[{ "every": "weekly", "brief": ".sandwright/chores/deps.md" }]`. `every` is `daily` (each midnight), `weekly` (each Monday midnight) or a five-field cron expression in local time, such as `"0 9 * * 1-5"`. `brief` is a path inside the repo. See [Recurring chores](./tasks.md#recurring-chores).
 
 `evidence` sets a command that takes screenshots of the changed pages once the checks pass, with the `widths` and `themes` to take them at: see [Screenshots of UI changes](./check-and-merge.md#screenshots-of-ui-changes). Left out, none.

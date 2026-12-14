@@ -154,7 +154,7 @@ The images never leave your machine: nothing goes to GitHub, and the pull reques
 
 A run must not pass by weakening what checks it. So the files that define the checks are guarded:
 
-- `.sandwright/config.json`.
+- `.sandwright/config.json`, and `.sandwright/policy.json`, the [risk tiers](#risk-tiers-by-path).
 - The configs of the tools the checks run, such as `vitest.config.*`, `jest.config.*`, `eslint.config.*`, `.eslintrc*`, `tsconfig*.json` and `.prettierrc*`. sandwright finds the tools in the checks and in the `package.json` scripts they run.
 - Any other path, or glob, you list in `checkGuard`: `{ "checkGuard": ["scripts/check/**", "pytest.ini"] }`.
 - In `package.json`, the scripts a check runs, directly, through another script, or as its `pre` or `post` script. The rest of the file, such as dependencies, stays open.
@@ -168,6 +168,31 @@ A change that only tightens a check isn't held. For now that means `eslint-suppr
 - **While it works,** the guard lets an `Edit`, `Write` or `MultiEdit` through when the file it would leave only tightens the one on disk. It applies the edit to the file's text to find out, and refuses an edit it can't apply exactly once. A shell write, such as `sed -i` or a redirect, is refused as before: no command filter can read what the shell leaves.
 - **At publish,** the branch is held unless its `eslint-suppressions.json` only tightens the base's. A deleted file, one that isn't valid JSON, or a new one is held. The hold reads "it changes eslint-suppressions.json, which defines the checks".
 - **The reviewer** is told a tightening-only change to it is allowed, not a finding. Adding an entry, raising a count or renaming a rule is still one.
+
+### Risk tiers by path
+
+Auto-merge is on or off for the project. A policy file in the repo, `.sandwright/policy.json`, decides per path which pull requests wait for a person even when merging is on:
+
+```json
+{
+  "default": "auto",
+  "paths": {
+    "src/auth/**": "review",
+    "src/payments/**": "review",
+    "migrations/**": "review",
+    "docs/**": "auto"
+  }
+}
+```
+
+- `paths` maps a glob to a tier. `review` opens a ready pull request and leaves it for a human to approve and merge. `auto` merges on green checks and an approving reviewer, as today.
+- A diff is `review` when any changed file matches a `review` glob. Review beats auto, so a broad `auto` glob never loosens a narrower `review` one. A file no glob matches gets `default`, which is `auto` when left out. Wildcards match names that start with a dot.
+- The policy file itself and `.github/` are always `review`, whatever the file says. Agents can't edit the file: it is guarded like the config, so a run whose diff changes it is held at publish, as in [Guarded checks](#guarded-checks).
+- sandwright reads the file from the default branch, never from the run's branch, so a run can't loosen the policy it is judged by.
+- No file: nothing changes. An invalid file, or one sandwright can't read, fails safe: every pull request waits for a human. `sandwright doctor` parses the file and names the problem, such as an unknown tier.
+- Tiers only apply when runs merge. With merging off, or `pullRequest.draft` on, pull requests wait for you as before.
+
+A held pull request shows in Needs you as "Waiting for a human", with the path that held it. Merge it yourself once you've approved it. `holdPaths` still turn a run with person-only criteria into a draft, and the two work side by side.
 
 ### Lint on each edit
 

@@ -44,4 +44,36 @@ describe('publishReports, a chore run', () => {
     expect(gh.mock.calls.some(([args]) => args[1] === 'merge')).toBe(true);
     expect(landed).toMatchObject({ merge: 'merged' });
   });
+
+  it('opens a ready pull request and does not merge it when the risk tiers hold it', async () => {
+    const gh = vi.fn(async (args: readonly string[]) =>
+      args[1] === 'create' ? 'https://github.com/me/app/pull/9\n' : '',
+    );
+    const git = vi.fn(async (args: readonly string[]) => {
+      if (args[0] === 'symbolic-ref') {
+        return 'refs/remotes/origin/main\n';
+      }
+      if (args[0] === 'ls-tree') {
+        return '100644 blob abc\t.sandwright/policy.json\n';
+      }
+      if (args[0] === 'show') {
+        return '{"paths":{"package.json":"review"}}';
+      }
+      return args[0] === 'diff' ? 'package.json\n' : '';
+    });
+
+    const [landed] = await publishReports({
+      reports: [report],
+      tools: { gh, git },
+      secrets: [],
+      labels: DEFAULT_LABEL_NAMES,
+      settings: DEFAULT_SETTINGS,
+      merge: true,
+    });
+
+    const create = gh.mock.calls.find(([args]) => args[1] === 'create')?.[0] ?? [];
+    expect(create).not.toContain('--draft');
+    expect(gh.mock.calls.some(([args]) => args[1] === 'merge')).toBe(false);
+    expect(landed?.merge).toBeInstanceOf(Error);
+  });
 });

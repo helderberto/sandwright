@@ -41,6 +41,13 @@ describe('guardedChange', () => {
     expect(git).toHaveBeenCalledWith(['show', `${BASE}:package.json`]);
   });
 
+  it('finds a change to the policy file, which an agent may never edit', async () => {
+    await expect(change(fakeGit({ changed: ['.sandwright/policy.json'] }))).resolves.toEqual({
+      kind: 'checks',
+      file: '.sandwright/policy.json',
+    });
+  });
+
   it('finds a change to CI', async () => {
     await expect(change(fakeGit({ changed: ['.github/workflows/ci.yml'] }))).resolves.toEqual({
       kind: 'ci',

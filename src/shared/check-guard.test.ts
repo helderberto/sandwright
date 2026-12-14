@@ -13,9 +13,10 @@ const manifest = {
 };
 
 describe('checkGuard', () => {
-  it('guards the project config, whatever the checks', () => {
+  it('guards the project config and the policy file, whatever the checks', () => {
     expect(checkGuard({ config: { checks: [] }, manifest: undefined }).paths).toEqual([
       '.sandwright/config.json',
+      '.sandwright/policy.json',
     ]);
   });
 
