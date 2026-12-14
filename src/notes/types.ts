@@ -19,7 +19,7 @@ export interface BlockedReply {
   readonly plan?: string;
 }
 
-// The repo owner's approval of a plan a run posted on its issue.
+// A writer's approval of a plan a run posted on its issue.
 export interface PlanApproval {
   readonly runId: string;
   readonly plan: string;

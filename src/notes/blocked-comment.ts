@@ -34,7 +34,7 @@ const planComment = ({
     plan,
     PLAN_END,
     '',
-    `Approve it with a reaction on this comment or the \`${labels.planOk}\` label: only the repo owner's approval counts. Reply on this issue to ask for changes, and sandwright posts a revised plan.`,
+    `Approve it with a reaction on this comment or the \`${labels.planOk}\` label: only someone with write access can approve. Reply on this issue to ask for changes, and sandwright posts a revised plan.`,
     `Once approved, sandwright builds the plan on \`${record.branch}\`.`,
   ].join('\n');
 };

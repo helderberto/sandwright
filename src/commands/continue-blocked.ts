@@ -22,7 +22,7 @@ const TRIMMED = '… (trimmed)';
 const PLAN_IN_REVISION = 1000;
 
 const approvedNote = (plan: string) =>
-  `The owner approved your plan. Build it as written.\n\n${plan}`;
+  `A writer approved your plan. Build it as written.\n\n${plan}`;
 
 const revisionNote = ({ plan, reply }: { plan: string | undefined; reply: string }) =>
   plan === undefined
