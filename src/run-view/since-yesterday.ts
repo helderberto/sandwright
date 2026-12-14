@@ -1,4 +1,4 @@
-import { totalCost } from '#/shared';
+import { isMerged, totalCost } from '#/shared';
 
 const WINDOW_MS = 24 * 3_600_000;
 
@@ -61,12 +61,7 @@ export const sinceYesterday = ({
   const recent = runs.filter((run) => lastActivity(run) >= now - WINDOW_MS);
   const recentIds = new Set(recent.map((run) => run.id));
   return {
-    merged: recent
-      .filter(
-        (run) =>
-          run.status === 'done' && run.batch?.merge === true && (run.revert ?? null) === null,
-      )
-      .map((run) => ({ title: runTitle(run), url: run.prUrl })),
+    merged: recent.filter(isMerged).map((run) => ({ title: runTitle(run), url: run.prUrl })),
     reverted: runs.flatMap((run) =>
       run.revert != null && Date.parse(run.revert.at) >= now - WINDOW_MS
         ? [{ title: runTitle(run), url: run.revert.url, reason: run.revert.reason }]

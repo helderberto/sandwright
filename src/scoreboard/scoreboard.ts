@@ -1,4 +1,4 @@
-import { REWORK_REASONS, RUN_STATUS, totalCost } from '#/shared';
+import { isMerged, REWORK_REASONS, RUN_STATUS, totalCost } from '#/shared';
 import type { ScoreboardWindow, ScoredRun, ScoreRow } from './types.ts';
 import { WINDOW_MS } from './window.ts';
 
@@ -18,12 +18,9 @@ const finalChoice = (run: ScoredRun) => {
   return { agent: last?.agent ?? run.agent, model: last?.model ?? run.model };
 };
 
-const merged = (run: ScoredRun) =>
-  run.status === RUN_STATUS.done && run.batch?.merge === true && (run.revert ?? null) === null;
-
 const rowOf = (runs: readonly ScoredRun[]): ScoreRow => {
   const { agent, model } = finalChoice(runs[0] as ScoredRun);
-  const wins = runs.filter(merged);
+  const wins = runs.filter(isMerged);
   const cost = totalCost(runs);
   return {
     agent,

@@ -1,4 +1,5 @@
 import { isActive, summarize, type RunSummary } from '#/run-view';
+import { isMerged } from '#/shared';
 import type { RunRecord } from './types';
 
 export type SummaryWindow = '1h' | '24h' | '7d' | 'all';
@@ -43,7 +44,7 @@ export const runsInWindow = (options: WindowOptions): readonly RunRecord[] =>
 export const landedRate = (runs: readonly RunRecord[]): Landed => {
   const finished = runs.filter((run) => !isActive(run.status));
   return {
-    merged: finished.filter((run) => run.status === 'done' && run.batch?.merge === true).length,
+    merged: finished.filter(isMerged).length,
     finished: finished.length,
   };
 };

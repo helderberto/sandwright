@@ -104,7 +104,7 @@ The picker over the summary sets the time it covers: **1h**, **24h**, **7d** or 
 
 - **Needs attention**, **First try** and **Runs started** count only runs started in the window. A run that never started counts from when it was queued.
 - **Running** and **Queued** always show the current number, whatever the window.
-- **Landed** is the share of those runs that merged, out of those that finished. Merged means done in a batch run with [`--merge`](./check-and-merge.md), as the project cards count them. It shows the two counts beside it, as "3 merged of 4 finished", and "–" when nothing finished.
+- **Landed** is the share of those runs that merged, out of those that finished. Merged means done in a batch run with [`--merge`](./check-and-merge.md), and not reverted afterwards, as the project cards, Since yesterday, the Scoreboard and First try count it. It shows the two counts beside it, as "3 merged of 4 finished", and "–" when nothing finished.
 
 Under the counts, **Cost** sums the [estimated cost](#estimated-cost) of the runs started in the window.
 

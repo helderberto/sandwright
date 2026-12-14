@@ -56,6 +56,6 @@ export const buildReport = ({ runs, flaky, pausedRepos, now }: ReportInput): Rep
   return {
     needsYou: needsYou({ all: runs, recent, pausedRepos }),
     ...digest,
-    firstTry: firstTry(recent.filter((run) => run.revert === null)),
+    firstTry: firstTry(recent),
   };
 };

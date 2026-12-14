@@ -82,6 +82,7 @@ export {
   type StopKind,
 } from './stop-kind.ts';
 export { firstTry, type FirstTry } from './first-try.ts';
+export { isMerged } from './is-merged.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
 export {
   ENDED_SHORT,
