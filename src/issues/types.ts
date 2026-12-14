@@ -11,6 +11,8 @@ export interface Issue {
   readonly areas: readonly string[];
   // Labelled refactor. Absent otherwise.
   readonly refactor?: boolean;
+  // Labelled plan and not yet approved: the run posts a plan and waits. Absent otherwise.
+  readonly planning?: boolean;
 }
 
 export type Priority = (typeof PRIORITY)[keyof typeof PRIORITY];

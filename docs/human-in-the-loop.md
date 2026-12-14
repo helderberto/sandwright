@@ -34,7 +34,7 @@ flowchart LR
 
 | When | You | sandwright | How |
 |---|---|---|---|
-| Plan | Turn an idea into issues, each with acceptance criteria an agent can check | Nothing yet | Any way you like. Specs that split into issues work well, with blockers between them |
+| Plan | Turn an idea into issues, each with acceptance criteria an agent can check. Label one `plan` to approve the agent's plan before it builds | Posts a plan on a `plan` issue and waits for your approval | Any way you like. Specs that split into issues work well, with blockers between them. See [Plan first](./tasks.md#plan-first) |
 | Pick the scope | Read each issue, then label it `agent-ready`, or `hitl` when a person must act first | Suggests labels. Labels only your issues and trusted authors' | `gh issue edit <n> --add-label agent-ready`, or `sandwright triage` |
 | Set the gates | Choose what work must pass before it lands | Runs the checks in the sandbox after the agent says it's done | `checks` in `.sandwright/config.json`. Required CI on your default branch. `--no-merge` to review everything |
 | Set the limits | Choose how much runs at once, and, if you want, for how long | Queues runs, and stops them when a budget you set runs out | `--parallel`, `--budget`, `--daily-budget`, and `maxAgents` for the whole machine |
@@ -51,6 +51,7 @@ These are the runs that stop and wait. Everything else either landed or is still
 
 | What you see | Usual cause | Your move |
 |---|---|---|
+| Review, "Plan waiting for your approval" | The issue has the `plan` label and the agent posted its plan | React to the plan or add `plan-ok` to build it, or reply with changes. See [Plan first](./tasks.md#plan-first) |
 | Blocked, "Reviewer and author disagree" | The review rounds ran out with the reviewer still asking for changes | Answer the one question. See [A review that doesn't converge](#a-review-that-doesnt-converge) |
 | Incomplete | It used every pass, often on a check that kept failing | Read the end of the log. Fix the issue's text, then `sandwright retry <id>`. Or `sandwright continue <id>` for more passes on the same branch |
 | Failed | The sandbox, setup or the agent errored | `sandwright doctor`, fix the cause, then `sandwright retry <id>` |

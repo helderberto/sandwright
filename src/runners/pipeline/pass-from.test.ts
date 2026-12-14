@@ -1,4 +1,6 @@
+import { PLAN_WAIT } from '#/shared';
 import { BLOCKED_SIGNAL, COMPLETE_SIGNAL } from './parse-blocked.ts';
+import { PLAN_SIGNAL } from './parse-plan.ts';
 import { passFrom } from './pass-from.ts';
 
 const result = (completionSignal: string | undefined, stdout: string) => ({
@@ -32,6 +34,13 @@ describe('passFrom', () => {
     expect(passFrom(result(BLOCKED_SIGNAL, '<blocked> Needs a token.'))).toMatchObject({
       completed: false,
       blocked: 'Needs a token.',
+    });
+  });
+
+  it('is blocked on its plan when the agent printed <plan>', () => {
+    expect(passFrom(result(PLAN_SIGNAL, '<plan>\n1. Add it\n</plan>'))).toMatchObject({
+      completed: false,
+      blocked: `${PLAN_WAIT}1. Add it`,
     });
   });
 

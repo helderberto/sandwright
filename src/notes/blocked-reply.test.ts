@@ -104,4 +104,18 @@ describe('findBlockedReply', () => {
 
     expect(await find(gh)).toBeNull();
   });
+
+  it('hands back the plan a reply answers, when the comment was a plan', async () => {
+    const plan: Comment = {
+      login: 'me',
+      body: `${blockedMarker(RUN)}\n<!-- sandwright:plan -->\n## Approach\n- add it\n<!-- /sandwright:plan -->`,
+    };
+    const gh = fakeGitHub({ comments: [plan, { login: 'ana', body: 'Also add tests.' }] });
+
+    expect(await find(gh)).toEqual({
+      runId: RUN,
+      reply: { author: 'ana', body: 'Also add tests.' },
+      plan: '## Approach\n- add it',
+    });
+  });
 });
