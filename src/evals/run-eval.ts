@@ -16,10 +16,15 @@ interface Tally {
   readonly scores: readonly CaseScore[];
   readonly spent: number;
   readonly failures: number;
+  // A trial reported no cost, so the budget can't be told from what was spent.
+  readonly unpriced: boolean;
   readonly stopped: string | null;
 }
 
 const stopReason = ({ tally, options }: { tally: Tally; options: EvalOptions }) => {
+  if (tally.unpriced) {
+    return `The agent reported no cost, so the budget of ${formatCost(options.budgetUsd)} cannot be kept.`;
+  }
   if (tally.spent >= options.budgetUsd) {
     return `Budget of ${formatCost(options.budgetUsd)} spent.`;
   }
@@ -55,6 +60,7 @@ const replayTrials = async ({
     tally: {
       ...tally,
       spent: tally.spent + (outcome.costUsd ?? 0),
+      unpriced: tally.unpriced || outcome.costUsd === null,
       failures: tally.failures + (outcome.checksPassed ? 0 : 1),
     },
   });
@@ -104,7 +110,7 @@ export const runEval = async ({
     cases: chosen,
     options,
     replay,
-    tally: { scores: [], spent: 0, failures: 0, stopped: null },
+    tally: { scores: [], spent: 0, failures: 0, unpriced: false, stopped: null },
   });
   return { version, at: now().toISOString(), stopped: tally.stopped, cases: tally.scores };
 };

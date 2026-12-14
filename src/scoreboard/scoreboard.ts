@@ -1,10 +1,8 @@
-import { PASS_REASON, RUN_STATUS, totalCost } from '#/shared';
+import { REWORK_REASONS, RUN_STATUS, totalCost } from '#/shared';
 import type { ScoreboardWindow, ScoredRun, ScoreRow } from './types.ts';
 import { WINDOW_MS } from './window.ts';
 
 const IN_FLIGHT: readonly string[] = [RUN_STATUS.queued, RUN_STATUS.running, RUN_STATUS.paused];
-
-const REWORK: readonly string[] = [PASS_REASON.checkFailed, PASS_REASON.reviewChanges];
 
 // The agent and model that ended the run, which landed the work if anything did.
 const finalChoice = (run: ScoredRun) => {
@@ -29,7 +27,7 @@ const rowOf = (runs: readonly ScoredRun[]): ScoreRow => {
     costPerMerged: cost === null || wins.length === 0 ? null : cost / wins.length,
     reworkPasses: runs
       .flatMap(({ passes }) => passes)
-      .filter(({ reason }) => REWORK.includes(reason)).length,
+      .filter(({ reason }) => REWORK_REASONS.includes(reason)).length,
   };
 };
 
