@@ -18,7 +18,7 @@ import type { ContextLimit, RunPass } from './pass-types.ts';
 import type { Decision } from './disagreement.ts';
 import type { Earlier, RunHandoff, RunNote } from './handoff-types.ts';
 import type { RunDiff } from './diff-types.ts';
-import type { PullRef } from './pull-types.ts';
+import type { PullRef, RunEvidence } from './pull-types.ts';
 import type { RunRevert } from './revert-types.ts';
 import type { RunMainCheck } from './main-check-types.ts';
 
@@ -186,7 +186,7 @@ export interface RunPhaseEntry {
 }
 
 // The dashboard reads these from disk. Its UI mirrors the fields, so rename none of them.
-export interface RunRecord {
+export interface RunRecord extends RunEvidence {
   // The run file's format. A reader skips a version it doesn't know.
   readonly version: typeof RUN_FILE_VERSION;
   readonly id: string;

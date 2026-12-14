@@ -27,6 +27,27 @@ describe('RunLinks', () => {
     );
   });
 
+  it('shows each screenshot as an image served by the dashboard, linked to open it', () => {
+    const evidence = [{ name: 'light-360-home.png' }, { name: 'dark 1280.png' }];
+
+    render(<RunLinks run={{ ...issueRun, id: 'fix-1', evidence }} />);
+
+    expect(screen.getByRole('img', { name: 'light-360-home.png' })).toHaveProperty(
+      'src',
+      expect.stringContaining('/api/runs/fix-1/evidence/light-360-home.png'),
+    );
+    expect(screen.getByRole('link', { name: 'dark 1280.png' })).toHaveProperty(
+      'href',
+      expect.stringContaining('/api/runs/fix-1/evidence/dark%201280.png'),
+    );
+  });
+
+  it('shows no screenshots row without any', () => {
+    render(<RunLinks run={issueRun} />);
+
+    expect(screen.queryByText('Screenshots')).toBeNull();
+  });
+
   it('shows no pull request link before one exists', () => {
     render(<RunLinks run={issueRun} />);
 
