@@ -113,12 +113,6 @@ export const ICON_SHAPES = {
       <path d="M10.5 11V9.5a1.5 1.5 0 0 1 3 0V11" />
     </>
   ),
-  report: (
-    <>
-      <rect x="4" y="5" width="16" height="15" rx="4" />
-      <path d="M8 3v4M16 3v4M8 12h8M8 16h5" />
-    </>
-  ),
   limits: (
     <>
       <rect x="4" y="4" width="16" height="16" rx="4" />

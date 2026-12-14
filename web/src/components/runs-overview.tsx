@@ -6,6 +6,7 @@ import { LimitsLine } from './limits-line';
 import { ProjectOverview } from './project-overview';
 import { ErrorState } from './states';
 import { Scoreboard } from './scoreboard';
+import { SinceYesterday } from './since-yesterday';
 import { SummaryStrip } from './summary-strip';
 import { UpNext } from './up-next';
 
@@ -16,13 +17,13 @@ interface RunsOverviewProps {
   // The runs the project, origin and search leave.
   readonly projectRuns: readonly RunRecord[] | null;
   readonly project: string | null;
-  readonly machine: Pick<MachinePayload, 'watches' | 'queues'>;
+  readonly machine: Pick<MachinePayload, 'watches' | 'queues' | 'flaky'>;
   readonly now: number;
   readonly choice: SummaryWindowChoice;
   readonly onOpen: (id: string) => void;
 }
 
-// What heads the run list: the summary, the limits, what runs next and the chosen project.
+// What heads the run list: since yesterday, the summary, the limits, what runs next and the chosen project.
 export const RunsOverview = ({
   blocked,
   runs,
@@ -37,6 +38,9 @@ export const RunsOverview = ({
     <ErrorState />
   ) : (
     <>
+      {projectRuns === null ? null : (
+        <SinceYesterday runs={projectRuns} sightings={machine.flaky ?? []} now={now} />
+      )}
       <SummaryStrip runs={projectRuns} now={now} choice={choice} />
       <Scoreboard runs={projectRuns} now={now} window={choice.value} />
       <LimitsLine runs={runs} watches={machine.watches} now={now} onOpen={onOpen} />

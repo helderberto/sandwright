@@ -64,9 +64,19 @@ export interface Settings {
   readonly network: { readonly allow: readonly string[]; readonly mode: NetworkMode };
   // Names of checks, such as a deploy, that the base CI result leaves out. A trailing * matches a prefix.
   readonly preflight: { readonly ignoreChecks: readonly string[] };
+  // The agent's own caps on one pass. Null means no cap.
+  readonly agent: { readonly maxTurns: number | null; readonly maxBudgetUsd: number | null };
+  // Lessons memory: proposes a rule to this instructions file, as a pull request, after a revert.
+  readonly lessons: { readonly enabled: boolean; readonly file: string };
   readonly routes: readonly Route[];
   // After a failed pass, the next pass takes the next choice in this list.
   readonly escalate: readonly AgentChoice[];
+}
+
+// What a job carries of the settings.
+export interface JobAgentLimits {
+  // The agent's own caps on a pass. Absent counts as none.
+  readonly agentLimits?: Settings['agent'];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -76,6 +86,8 @@ export const DEFAULT_SETTINGS: Settings = {
   labels: { extra: [] },
   network: { allow: [], mode: 'enforce' },
   preflight: { ignoreChecks: [] },
+  agent: { maxTurns: null, maxBudgetUsd: null },
+  lessons: { enabled: false, file: 'AGENTS.md' },
   routes: [],
   escalate: [],
 };

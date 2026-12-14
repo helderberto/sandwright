@@ -11,6 +11,3 @@ export const PUSH_FILES = {
   keysFile: join(STATE_DIR, 'push-keys.json'),
   subscriptionsFile: join(STATE_DIR, 'push.json'),
 };
-
-// The last few reports, for the dashboard's Report view.
-export const REPORTS_FILE = join(STATE_DIR, 'reports.json');

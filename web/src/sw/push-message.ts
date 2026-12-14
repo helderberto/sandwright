@@ -7,10 +7,10 @@ export interface PushNotice {
 const FALLBACK: PushNotice = {
   title: 'sandwright',
   body: 'The morning report is ready.',
-  url: '/report',
+  url: '/',
 };
 
-// A push carries JSON from this machine. Anything else still shows a notice that opens the report.
+// A push carries JSON from this machine. Anything else still shows a notice that opens the dashboard.
 export const parsePushMessage = (text: string | null): PushNotice => {
   try {
     const value = JSON.parse(text ?? '') as Partial<Record<keyof PushNotice, unknown>> | null;

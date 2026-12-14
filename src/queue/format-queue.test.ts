@@ -48,4 +48,15 @@ describe('formatQueue', () => {
       }).slice(-3),
     ).toEqual(['', 'Stuck:', '  #12 waits on #9, stuck: conflicts with main']);
   });
+
+  it('names the next chore, even with no issue ready', () => {
+    const chore = { brief: 'chores/deps.md', at: '2026-12-08T00:00:00.000Z' };
+
+    expect(
+      formatQueue({ ready: [entry({ number: 7, title: 'Fix' })], blocked: [], chore }).slice(-2),
+    ).toEqual(['', 'Next chore: chores/deps.md, due 2026-12-08T00:00:00.000Z']);
+    expect(formatQueue({ ready: [], blocked: [], chore })).toContain(
+      'Next chore: chores/deps.md, due 2026-12-08T00:00:00.000Z',
+    );
+  });
 });

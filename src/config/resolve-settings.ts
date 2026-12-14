@@ -35,5 +35,7 @@ export const resolveSettings = ({
     preflight: { ignoreChecks: at(flat, 'preflight.ignoreChecks') },
     routes: at(flat, 'routes'),
     escalate: at(flat, 'escalate'),
+    agent: { maxTurns: at(flat, 'agent.maxTurns'), maxBudgetUsd: at(flat, 'agent.maxBudgetUsd') },
+    lessons: { enabled: at(flat, 'lessons.enabled'), file: at(flat, 'lessons.file') },
   };
 };

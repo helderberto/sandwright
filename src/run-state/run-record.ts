@@ -130,6 +130,9 @@ const outcomeError = (outcome: Outcome | Error) => {
   if (outcome.blocked !== undefined) {
     return redact(outcome.blocked);
   }
+  if (outcome.capped !== undefined) {
+    return `The agent hit its cap: ${outcome.capped}`;
+  }
   return outcome.reviewNotPassed === true ? REVIEW_NOT_PASSED : null;
 };
 
@@ -145,6 +148,9 @@ const finishedStatus = ({ outcome, aborted }: { outcome: Outcome | Error; aborte
   }
   if (outcome instanceof Error) {
     return RUN_STATUS.failed;
+  }
+  if (outcome.capped !== undefined) {
+    return RUN_STATUS.stopped;
   }
   return outcome.blocked === undefined ? RUN_STATUS.incomplete : RUN_STATUS.blocked;
 };

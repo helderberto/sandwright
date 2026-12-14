@@ -9,6 +9,8 @@ const slug = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+export const briefName = (brief: string) => slug(basename(brief, extname(brief)));
+
 const nameFor = ({ brief, issue }: { brief: string; issue: IssueRef | null }) =>
   issue === null ? slug(basename(brief, extname(brief))) : slug(`${issue.number} ${issue.title}`);
 
@@ -35,6 +37,8 @@ export const buildJob = (input: {
   // The issue's label names, which the plan's routes match.
   labels?: readonly string[];
   pull?: PullRef;
+  // A scheduled brief: its run opens a labelled pull request, and adds no tests to fail first.
+  chore?: boolean;
   promptArgs?: Readonly<Record<string, string>>;
 }): Job => {
   const issue = input.issue ?? null;
@@ -69,6 +73,7 @@ export const buildJob = (input: {
     env: { ...input.plan.env, ...input.paths.toolchain.env, ...NO_PUSH_GIT_ENV },
     sandbox: input.plan.sandbox,
     network: input.plan.settings.network,
+    agentLimits: input.plan.settings.agent,
     ...(input.plan.hostPorts === undefined ? {} : { hostPorts: input.plan.hostPorts }),
     ...(input.plan.vm === true ? { vm: true } : {}),
     ...(input.plan.droppedVm === true ? { droppedVm: true } : {}),
@@ -81,11 +86,12 @@ export const buildJob = (input: {
     ...(input.plan.droppedNetworkMode === true ? { droppedNetworkMode: true } : {}),
     promptArgs: input.promptArgs ?? {},
     issue,
+    ...(input.chore === true ? { chore: name } : {}),
     pull: input.pull ?? null,
     review: input.plan.review,
     reviewAgent: input.plan.reviewAgent ?? input.plan.agent,
     reviewModel: input.plan.reviewModel ?? input.plan.model,
-    failFirst: issue?.refactor === true ? null : input.plan.failFirst,
+    failFirst: issue?.refactor === true || input.chore === true ? null : input.plan.failFirst,
     ...(input.plan.contextLimit === undefined ? {} : { contextLimit: input.plan.contextLimit }),
     ...(input.plan.cpuQuota === undefined ? {} : { cpuQuota: input.plan.cpuQuota }),
     ...(input.plan.memoryMb === undefined ? {} : { memoryMb: input.plan.memoryMb }),

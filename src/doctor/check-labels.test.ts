@@ -25,6 +25,7 @@ const ALL = [
   'factory-health',
   'plan',
   'plan-ok',
+  'chore',
 ];
 
 describe('checkLabels', () => {

@@ -36,6 +36,8 @@ export interface Pass {
   readonly contextSize?: number | null;
   // What the pass cost in US dollars at list price. Absent when the agent reports none.
   readonly costUsd?: number;
+  // The setting whose cap the agent hit, such as agent.maxTurns. Absent when it hit none.
+  readonly capped?: string;
   // The agent's session in the pass's last iteration. Absent when the agent reports none.
   readonly sessionId?: string;
 }

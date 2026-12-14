@@ -11,7 +11,7 @@ describe('settingsTable', () => {
   it('has a header, then a row per setting', () => {
     expect(lines[0]).toBe('| Setting | Default | What it changes |');
     expect(lines[1]).toBe('|---|---|---|');
-    expect(lines).toHaveLength(2 + 13);
+    expect(lines).toHaveLength(2 + 17);
   });
 
   it('shows each default as JSON, with its description', () => {

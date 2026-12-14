@@ -16,7 +16,7 @@ import { flakyOf, withFlaky } from './flaky-found.ts';
 import { carryOnPrompt, contextLines, HANDOFF_CAP, withNoteAsk } from './handoff-prompt.ts';
 import { REVIEW_ROUNDS } from './constants.ts';
 import { failFirstResult, findFailure, notFailingFirst } from './find-failure.ts';
-import { needsYouOf, passFacts } from './pass-facts.ts';
+import { needsYouOf, passFacts, stoppedPass } from './pass-facts.ts';
 import { parseReview } from './parse-review.ts';
 import { stepOf } from './step-of.ts';
 import { withPersonNote } from './person-note.ts';
@@ -87,9 +87,10 @@ export const runWithChecks = ({
     const latest = result.proposal ?? proposal;
     const answers = result.replies ?? replies;
     const remaining = left - result.iterations;
-    if (typeof result.blocked === 'string') {
-      await end({ ended: PASS_END.blocked });
-      return { ...counted, completed: false, blocked: result.blocked };
+    const stop = stoppedPass(result);
+    if (stop !== null) {
+      await end({ ended: stop.ended });
+      return { ...counted, completed: false, ...stop.outcome };
     }
     if (result.handoff === true) {
       await end({ ended: PASS_END.handoff });

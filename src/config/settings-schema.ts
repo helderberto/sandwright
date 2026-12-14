@@ -7,12 +7,15 @@ import {
   type ExtraLabel,
 } from '#/shared';
 import { isRecord, parseBoolean, parseList, parseString, requireList } from './parse-fields.ts';
-import { parseEscalate, parseRoutes } from './parse-routes.ts';
+import { AGENT_SETTINGS } from './agent-settings-schema.ts';
+import { LESSONS_SETTINGS } from './lessons-settings-schema.ts';
+import { ROUTES_SETTINGS } from './routes-settings-schema.ts';
 import { parseStacks } from './parse-stacks.ts';
 
 export const SETTING_KINDS = [
   'text',
   'flag',
+  'number',
   'list',
   'choice',
   'labels',
@@ -190,21 +193,9 @@ export const SETTINGS: readonly SettingDef[] = [
       "Names of CI checks, such as a deploy or coverage, that a red base branch's preflight ignores. A trailing `*` matches a prefix, as in `deploy *`",
     parse: parseList,
   },
-  {
-    key: 'routes',
-    kind: 'routes',
-    default: DEFAULT_SETTINGS.routes,
-    description:
-      'Which agent and model an issue runs on: each route has a `label` or a `size` (the label `size:<size>`), and an `agent`, a `model` or both. The first route an issue matches wins. Unset keeps the default. See [Choose the agent and model](./configuration.md#choose-the-agent-and-model-per-run)',
-    parse: parseRoutes,
-  },
-  {
-    key: 'escalate',
-    kind: 'routes',
-    default: DEFAULT_SETTINGS.escalate,
-    description: 'After a failed pass, the next pass takes the next `{ agent, model }` in the list',
-    parse: parseEscalate,
-  },
+  ...AGENT_SETTINGS,
+  ...LESSONS_SETTINGS,
+  ...ROUTES_SETTINGS,
   {
     key: 'stacks',
     kind: 'stacks',

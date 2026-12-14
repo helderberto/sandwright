@@ -15,6 +15,9 @@ const rawValue = ({ kind, text }: { kind: SettingKind; text: string }): unknown 
   if (kind === 'flag') {
     return text === 'true' || text === 'false' ? text === 'true' : text;
   }
+  if (kind === 'number') {
+    return text.trim() !== '' && Number.isFinite(Number(text)) ? Number(text) : text;
+  }
   if (kind === 'list') {
     const json = asJson(text);
     return Array.isArray(json)

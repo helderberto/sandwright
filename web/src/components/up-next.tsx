@@ -28,6 +28,11 @@ const IssueLine = ({ issue }: IssueLineProps) => (
   </>
 );
 
+const choreDue = ({ at, now }: { at: string; now: number }) =>
+  Date.parse(at) <= now
+    ? 'now'
+    : new Date(at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+
 interface RepoQueueProps {
   readonly queue: IssueQueue;
   readonly now: number;
@@ -43,7 +48,7 @@ const RepoQueue = ({ queue, now }: RepoQueueProps) => {
           checked {formatRelative(queue.checkedAt, now)}
         </span>
       </div>
-      {queue.ready.length === 0 ? (
+      {queue.ready.length === 0 && queue.blocked.length === 0 ? null : queue.ready.length === 0 ? (
         <p className="text-muted-foreground">Nothing ready to run.</p>
       ) : (
         <ol aria-label={`${name} ready issues`} className="flex list-decimal flex-col gap-1 pl-5">
@@ -68,6 +73,11 @@ const RepoQueue = ({ queue, now }: RepoQueueProps) => {
           ))}
         </ul>
       )}
+      {queue.chore === undefined ? null : (
+        <p className="text-muted-foreground">
+          Next chore: {queue.chore.brief}, due {choreDue({ at: queue.chore.at, now })}
+        </p>
+      )}
     </div>
   );
 };
@@ -82,7 +92,8 @@ interface UpNextProps {
 export const UpNext = ({ queues, project, now }: UpNextProps) => {
   const shown = queues.filter(
     (queue) =>
-      (project === null || queue.repo === project) && queue.ready.length + queue.blocked.length > 0,
+      (project === null || queue.repo === project) &&
+      (queue.ready.length + queue.blocked.length > 0 || queue.chore !== undefined),
   );
   if (shown.length === 0) {
     return null;

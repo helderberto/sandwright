@@ -31,6 +31,8 @@ export interface AgentLine {
   readonly costUsd: number | null;
   // Why the agent says its turn failed, whatever its exit code.
   readonly failure: string | null;
+  // The setting whose cap the agent says it hit, such as agent.maxTurns. Null for any other line.
+  readonly capped: string | null;
 }
 
 // A file the agent's own login writes under the home, such as a plan login.
