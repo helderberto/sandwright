@@ -37,6 +37,8 @@ sandwright queue add --issues <n...>              # queue a batch for this repo 
 sandwright queue [--repo <path>]                  # list the queued batches, next first
 sandwright queue rm <batch-id>                    # drop a queued batch
 sandwright queue run                              # run the queued batches one at a time
+sandwright eval add <run-id>                      # freeze a finished run into the eval set
+sandwright eval run [--only <issue...>] [--trials <n>] [--budget <usd>] [--stop-after <n>]  # replay the set and score it
 sandwright service install [--lan]                # at each login: resume, then the dashboard (and sandwright watch)
 sandwright service status                         # whether it's installed, and whether LAN is on
 sandwright service uninstall                      # remove the login service

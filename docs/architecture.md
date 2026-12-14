@@ -67,6 +67,7 @@ flowchart TB
         clean
         service
         completion
+        evals
     end
     subgraph life["Run lifecycle"]
         job
@@ -132,6 +133,7 @@ Every module has a line below, grouped the same way.
 | `clean` | `sandwright clean`. A pure function plans what to remove: never a live run's worktree, never uncommitted changes without `--force`, never an unmerged branch. |
 | `service` | Installs the login service, a launchd agent on macOS or a systemd user unit on Linux, so the watch starts at login. |
 | `completion` | Shell completion scripts. |
+| `evals` | `sandwright eval`. Freezes finished runs into an eval set, replays it through an injected replay, scores and compares results. See [Evals](./evals.md). |
 
 ### Run lifecycle
 
