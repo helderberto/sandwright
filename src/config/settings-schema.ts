@@ -54,6 +54,14 @@ const parseTitle = ({ file, path, value }: Field) => {
   return title;
 };
 
+const parseRepoPath = ({ file, path, value }: Field) => {
+  const text = parseString({ file, path, value });
+  if (text.startsWith('/') || text.split('/').includes('..')) {
+    throw new Error(`${file}: ${path} must be a path inside the repo, such as AGENTS.md`);
+  }
+  return text;
+};
+
 const parseMethod = ({ file, path, value }: Field) => {
   const method = MERGE_METHODS.find((name) => name === value);
   if (method === undefined) {
@@ -180,6 +188,22 @@ export const SETTINGS: readonly SettingDef[] = [
     description:
       "Names of CI checks, such as a deploy or coverage, that a red base branch's preflight ignores. A trailing `*` matches a prefix, as in `deploy *`",
     parse: parseList,
+  },
+  {
+    key: 'lessons.enabled',
+    kind: 'flag',
+    default: DEFAULT_SETTINGS.lessons.enabled,
+    description:
+      'After a revert, a review rework or an owner commit on a run, propose one rule for the instructions file as a pull request',
+    parse: ({ file, path, value }) => parseBoolean({ file, path, value }),
+  },
+  {
+    key: 'lessons.file',
+    kind: 'text',
+    default: DEFAULT_SETTINGS.lessons.file,
+    description:
+      'The instructions file lessons are proposed to, such as `AGENTS.md` or `CLAUDE.md`',
+    parse: parseRepoPath,
   },
   {
     key: 'stacks',

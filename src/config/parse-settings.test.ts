@@ -153,6 +153,34 @@ describe('preflight', () => {
   });
 });
 
+describe('lessons', () => {
+  it('is off by default, proposing to AGENTS.md', () => {
+    expect(resolved({}).lessons).toEqual({ enabled: false, file: 'AGENTS.md' });
+  });
+
+  it('takes enabled and the instructions file', () => {
+    expect(resolved({ lessons: { enabled: true, file: 'CLAUDE.md' } }).lessons).toEqual({
+      enabled: true,
+      file: 'CLAUDE.md',
+    });
+  });
+
+  it('refuses an enabled that is not a boolean', () => {
+    expect(() => parseSettings({ file: FILE, raw: { lessons: { enabled: 'yes' } } })).toThrow(
+      /lessons.enabled must be true or false/,
+    );
+  });
+});
+
+describe('lessons file', () => {
+  it('refuses a path that leaves the repo', () => {
+    const parse = (file: string) => () => parseSettings({ file: FILE, raw: { lessons: { file } } });
+
+    expect(parse('../AGENTS.md')).toThrow(/lessons.file must be a path inside the repo/);
+    expect(parse('/etc/AGENTS.md')).toThrow(/lessons.file must be a path inside the repo/);
+  });
+});
+
 describe('layers', () => {
   it('lets a later layer override an earlier one, key by key', () => {
     const machine = parseSettings({

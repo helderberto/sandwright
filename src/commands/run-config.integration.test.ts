@@ -34,6 +34,8 @@ describe('sandwright config', () => {
       'network.allow           []                    default',
       'network.mode            "enforce"             default',
       'preflight.ignoreChecks  []                    default',
+      'lessons.enabled         false                 default',
+      'lessons.file            "AGENTS.md"           default',
       'stacks                  []                    default',
     ]);
   });

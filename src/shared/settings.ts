@@ -38,6 +38,8 @@ export interface Settings {
   readonly network: { readonly allow: readonly string[]; readonly mode: NetworkMode };
   // Names of checks, such as a deploy, that the base CI result leaves out. A trailing * matches a prefix.
   readonly preflight: { readonly ignoreChecks: readonly string[] };
+  // Lessons memory: proposes a rule to this instructions file, as a pull request, after a revert.
+  readonly lessons: { readonly enabled: boolean; readonly file: string };
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -47,4 +49,5 @@ export const DEFAULT_SETTINGS: Settings = {
   labels: { extra: [] },
   network: { allow: [], mode: 'enforce' },
   preflight: { ignoreChecks: [] },
+  lessons: { enabled: false, file: 'AGENTS.md' },
 };
