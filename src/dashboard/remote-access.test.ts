@@ -36,6 +36,7 @@ describe('remoteRule', () => {
     ['pushUnsubscribe', 'session'],
     ['events', 'session'],
     ['log', 'session'],
+    ['evidence', 'session'],
     ['health', 'session'],
     ['action', 'session'],
     ['projectAction', 'forbidden'],

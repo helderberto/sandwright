@@ -27,7 +27,7 @@ flowchart LR
 
 Each entry of `passes` holds the `agent` and `model` the pass ran on, which differ from the run's when a [route or an escalation step](./configuration.md#choose-the-agent-and-model-per-run) moved it. A file from before this version has neither on its passes.
 
-The file holds more, such as passes, reviews and usage. Those fields can change without a new `version`: read only the ones you need. A new `version` means a field changed its meaning or went away.
+The file holds more, such as passes, reviews, usage and `evidence`, the `name` of each [screenshot](./check-and-merge.md#screenshots-of-ui-changes) kept on this machine. The dashboard serves one at `/api/runs/<id>/evidence/<name>`; the file sits in the folder next to `logPath`, named like the log with `.evidence` in place of `.log`. Those fields can change without a new `version`: read only the ones you need. A new `version` means a field changed its meaning or went away.
 
 A file that sandwright wrote before `version` existed reads as version 1. Its missing fields are `sessionId` `null`, and a `worktree` worked out from `repo` and `branch`.
 
