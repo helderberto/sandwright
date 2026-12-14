@@ -87,7 +87,6 @@ export {
   type NeedsYouFacts,
 } from './needs-you.ts';
 export type {
-  IssueRef,
   Job,
   LineageKind,
   PlanLimit,
@@ -108,6 +107,7 @@ export type {
   ToolchainAccess,
 } from './types.ts';
 export { FAIL_FIRST_LABEL, failFirstAnswer, failFirstLine } from './fail-first-line.ts';
+export type { IssueRef } from './issue-ref.ts';
 export type { CliArgs } from './cli-types.ts';
 export type { CloudflareRemote, RemoteConfig, TailscaleRemote } from './remote-config.ts';
 export type { FailFirst, FailFirstResult } from './fail-first-types.ts';

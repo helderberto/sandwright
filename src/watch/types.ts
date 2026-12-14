@@ -1,4 +1,5 @@
 import type { StalePull } from '#/catch-up';
+import type { Chore } from '#/chores';
 import type { Exec } from '#/exec';
 import type { Issue, ReadyQueue } from '#/issues';
 import type { LabelNames } from '#/labels';
@@ -49,6 +50,13 @@ export interface Usage {
 // Resolves when the time is up or the signal aborts, never rejecting.
 export type Sleep = (input: { ms: number; signal: AbortSignal }) => Promise<void>;
 
+// Briefs that run on a schedule, once their period begins.
+export interface Chores<R> {
+  // The chores due now: not started this period, no pull request open. Rejects when GitHub fails.
+  readonly due: () => Promise<readonly Chore[]>;
+  readonly start: (chore: Chore) => Promise<R>;
+}
+
 export interface WatchOptions<R> {
   readonly gh: Exec;
   readonly labels: LabelNames;
@@ -69,6 +77,8 @@ export interface WatchOptions<R> {
   readonly warn: (message: string) => void;
   readonly sleep?: Sleep;
   readonly catchUp?: CatchUp<R>;
+  // Due chores take the slots issues leave free.
+  readonly chores?: Chores<R>;
   // Told the time of the next check before each wait, so the dashboard can show it.
   readonly onNextCheck?: (at: string) => void;
   // Runs at each check, before the ready issues are read. It warns of its own failures.
@@ -84,6 +94,7 @@ export interface WatchOptions<R> {
 
 export type Task =
   | { readonly kind: 'issue'; readonly number: number; readonly areas: readonly string[] }
+  | { readonly kind: 'chore'; readonly brief: string }
   | {
       readonly kind: 'pull';
       readonly number: number;
