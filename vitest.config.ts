@@ -9,12 +9,13 @@ import { defineConfig, mergeConfig } from 'vitest/config';
 // They get two retries there. Escape tests never do: an escape that succeeds even once is real.
 const RETRY_ON_CI = process.env.CI ? 2 : 0;
 
-// With isolate: false a file shares its worker's module cache, so a vi.mock leaks across files.
-// Files that call it keep one worker each, in their own project.
+// With isolate: false a file shares its worker's module cache, so a module mock leaks across files.
+// Files that mock or reset modules keep one worker each, in their own project.
 const UNIT_FILES = ['src/**/*.test.ts', 'scripts/**/*.test.ts'];
 const INTEGRATION_FILES = ['**/*.integration.test.ts'];
+const MODULE_MOCK = /vi\.(mock|doMock|resetModules)\(/u;
 const mocking = globSync(UNIT_FILES, { exclude: INTEGRATION_FILES }).filter((file) =>
-  readFileSync(file, 'utf8').includes('vi.mock('),
+  MODULE_MOCK.test(readFileSync(file, 'utf8')),
 );
 
 export default mergeConfig(
