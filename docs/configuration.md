@@ -117,8 +117,8 @@ These settings go in either file. The machine file sets them for every repo, and
 | `labels.extra` | `[]` | More labels `sandwright labels` creates, each with a name, color and description |
 | `network.allow` | `[]` | Hosts an agent in sandwright's own sandbox may reach besides its API, such as `registry.npmjs.org` or `*.example.com` |
 | `network.mode` | `"enforce"` | Refuse hosts off the list, or only record them to build it: `enforce`, `observe` |
-| `sandbox.mach.register` | `[]` | Mach services a command in the macOS sandbox may register, such as `org.chromium.Chromium.MachPortRendezvousServer.*` for a headless Chromium. A trailing `*` matches a prefix |
-| `sandbox.mach.lookup` | `[]` | Mach services a command in the macOS sandbox may look up besides the built-in list. `com.apple.FSEvents` is off by default: it lets file watchers see file names outside the sandbox. A trailing `*` matches a prefix |
+| `sandbox.mach.register` | `[]` | Mach services a command in the macOS sandbox may register, such as `org.chromium.Chromium.MachPortRendezvousServer.*` for a headless Chromium. A trailing `*` matches a prefix. A project opens only the names the machine file lists |
+| `sandbox.mach.lookup` | `[]` | Mach services a command in the macOS sandbox may look up besides the built-in list. `com.apple.FSEvents` is off by default: it lets file watchers see file names outside the sandbox. A trailing `*` matches a prefix. A project opens only the names the machine file lists |
 | `preflight.ignoreChecks` | `[]` | Names of CI checks, such as a deploy or coverage, that a red base branch's preflight ignores. A trailing `*` matches a prefix, as in `deploy *` |
 | `stacks` | `[]` | Stacks to add or override, each with `name`, `markers`, `setup`, `checks`, `cache` and `toolchainPaths`. See [Add your own stack](./project-setup.md#add-your-own-stack) |
 <!-- settings:end -->
@@ -151,18 +151,39 @@ These settings go in either file. The machine file sets them for every repo, and
 
 `sandbox.mach.register` and `sandbox.mach.lookup` add Mach service names to the macOS Seatbelt profile, for tools it would otherwise refuse with `EPERM`, such as a headless Chromium under Playwright or Puppeteer, or a watch-mode test runner. Each name holds letters, digits, `.`, `_` and `-`, and may end in one `*` to match a prefix. A bare `*`, quotes, parentheses and whitespace are refused. Both are empty by default, and the VM mode and Linux ignore them.
 
+The machine file lists what projects may use, as with `sandbox.hostPorts`. A project opens only the names the machine file covers: an exact name covers itself, and a prefix such as `org.chromium.*` covers every name that starts with it. The machine file's own list opens nothing for a project that doesn't ask. A name the machine file doesn't cover is dropped, and the run's log says which, so a cloned repo can't widen Mach access by itself.
+
+In `~/.config/sandwright/config.json`, what projects may use:
+
 ```json
 {
   "sandbox": {
     "mach": {
       "register": ["org.chromium.Chromium.MachPortRendezvousServer.*"],
-      "lookup": ["com.apple.FSEvents"]
+      "lookup": ["org.chromium.Chromium.MachPortRendezvousServer.*"]
     }
   }
 }
 ```
 
-`com.apple.FSEvents` is off by default: a command that looks it up can watch file names outside the sandbox. Add it only for a watch mode that needs it. See [Seatbelt](./sandbox-and-safety.md#on-macos-seatbelt). The project file may set these names, so read a repo's `.sandwright/config.json` before you run it.
+In `.sandwright/config.json`, what this project uses:
+
+```json
+{
+  "sandbox": {
+    "mach": {
+      "register": ["org.chromium.Chromium.MachPortRendezvousServer.*"],
+      "lookup": ["org.chromium.Chromium.MachPortRendezvousServer.*"]
+    }
+  }
+}
+```
+
+`com.apple.FSEvents` is off by default: a command that looks it up can watch file names outside the sandbox. Allow it in the machine file and list it in the project only for a watch mode that needs it. See [Seatbelt](./sandbox-and-safety.md#on-macos-seatbelt).
+
+#### Worked example: headless Chromium
+
+Chromium's browser process registers `org.chromium.Chromium.MachPortRendezvousServer.<pid>` and its child processes look it up, so the name goes in both lists. With no names, `chromium.launch()` dies with `SIGSEGV`. With both lists set, the launch gets past the rendezvous and the denials that remain are harmless. Chromium's power monitor also opens the IOKit `RootDomainUserClient`, which the profile doesn't allow and these settings don't cover. Until it does, the browser still crashes at startup under Seatbelt.
 
 ### Network
 
