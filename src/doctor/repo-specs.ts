@@ -1,6 +1,7 @@
 import type { MachineConfig } from '#/config';
 import { checkLabels } from './check-labels.ts';
 import { checkLeftoverWorktrees } from './check-leftover-worktrees.ts';
+import { checkPolicy } from './check-policy.ts';
 import { checkStacks } from './check-stacks.ts';
 import type { CheckResult, DoctorDeps } from './types.ts';
 
@@ -11,7 +12,7 @@ interface RepoSpec {
   readonly run: () => Promise<CheckResult | readonly CheckResult[]>;
 }
 
-// The optional checks of the repo doctor runs in: its stacks, leftover worktrees and labels.
+// The optional checks of the repo doctor runs in: its stacks, leftover worktrees, labels and risk tiers.
 export const repoSpecs = ({
   deps,
   repo,
@@ -36,4 +37,5 @@ export const repoSpecs = ({
     run: () => checkLeftoverWorktrees({ ...deps, repo, runsDir }),
   },
   { id: 'labels', label: 'Labels', optional: true, run: () => checkLabels({ ...deps, repo }) },
+  { id: 'policy', label: 'Risk tiers', optional: false, run: () => checkPolicy({ ...deps, repo }) },
 ];
