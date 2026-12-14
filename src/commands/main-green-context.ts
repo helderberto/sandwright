@@ -7,8 +7,10 @@ import { createExec, type Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
 import type { Job, MachineSize, Settings } from '#/shared';
 import { fetchQueue } from '#/issues';
+import { fetchDefault } from '#/merge';
 import { createMainPreflight } from '#/runners';
 import { actionDeps } from './action-deps.ts';
+import { fixMainTracker } from './fix-main-tracker.ts';
 import { checkGates } from './check-gates.ts';
 import { checkMain } from './check-main.ts';
 import { mainGreenFor } from './main-green.ts';
@@ -67,6 +69,18 @@ export const mainGreenContext = ({
     slots: checkGates({ machine: config.machine, size }).checkSlots,
     signal,
   });
+  const tracker = fixMainTracker({
+    gh: tools.gh,
+    labels: config.project.labels,
+    secrets: Object.values(secrets),
+  });
+  const fixMain = {
+    red: async (failure: { command: string; output: string }) => {
+      const { ref } = await fetchDefault(tools.git);
+      return tracker.red({ failure, sha: (await tools.git(['rev-parse', ref])).trim() });
+    },
+    green: tracker.green,
+  };
   return merge
     ? {
         blocking: () => blockingIssues({ gh: tools.gh, labels: config.project.labels }),
@@ -76,6 +90,7 @@ export const mainGreenContext = ({
           revert: (runId) => revertWith({ runId, repo, settings: settings.merge }),
           gh: tools.gh,
           secrets: Object.values(secrets),
+          fixMain,
         }),
       }
     : {};

@@ -66,6 +66,10 @@ const setup = async (tempDir: string) => {
     distDir: join(tempDir, 'dist'),
     lan: { hostnames: ['localhost', '127.0.0.1', 'my-mac.local', '192.168.1.20'], devices: files },
     now: () => clock.now,
+    readReadiness: async () => ({
+      ok: false,
+      checks: [{ name: 'login:claude', ok: false, reason: 'not logged in' }],
+    }),
   });
   onTestFinished(() => dashboard.close());
   const { port } = dashboard;
@@ -88,6 +92,32 @@ describe('dashboard server in LAN mode', () => {
     expect(api.status).toBe(401);
     expect(JSON.parse(api.body)).toEqual({ error: 'Unauthorized' });
     expect((await send({ port, path: '/' })).status).toBe(200);
+  });
+
+  it('answers readiness to another device with no session', async ({ tempDir }) => {
+    const { port } = await setup(tempDir);
+
+    expect((await send({ port, path: '/api/health/ready' })).status).toBe(503);
+  });
+
+  it('gives another device with no session the status only, not the check names', async ({
+    tempDir,
+  }) => {
+    const { port } = await setup(tempDir);
+
+    const reply = await send({ port, path: '/api/health/ready' });
+
+    expect(JSON.parse(reply.body)).toEqual({ ok: false });
+    expect(reply.body).not.toContain('login:claude');
+  });
+
+  it('gives a paired device the checks', async ({ tempDir }) => {
+    const { port, files, clock, pair } = await setup(tempDir);
+    const cookie = cookieOf(await pair(openPairing({ files, now: clock.now })));
+
+    const reply = await send({ port, path: '/api/health/ready', cookie });
+
+    expect(JSON.parse(reply.body).checks).toHaveLength(1);
   });
 
   it('lets this machine in with no session', async ({ tempDir }) => {

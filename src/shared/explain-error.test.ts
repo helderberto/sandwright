@@ -86,6 +86,19 @@ describe('explainError', () => {
     });
   });
 
+  it('says a pull request on a review path waits for a person, with the path', () => {
+    expect(
+      explainError({
+        error:
+          'Not merged: Waiting for a human: src/auth/a.ts matches the review path src/auth/** in .sandwright/policy.json',
+      }),
+    ).toMatchObject({
+      title: 'Waiting for a human',
+      explanation: expect.stringContaining('src/auth/a.ts'),
+      step: 'resolve',
+    });
+  });
+
   it('holds a run whose reviewer approved a proposal for a guarded path', () => {
     expect(
       explainError({

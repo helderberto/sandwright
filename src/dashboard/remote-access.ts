@@ -19,12 +19,14 @@ export const isLocal = ({
 export type RemoteRule = 'open' | 'session' | 'forbidden';
 
 // Another device reads with a session, pairs without one, and never writes or manages devices.
+// Readiness is open so a monitor can poll it: its body names no repo, issue or token.
 const RULES: Readonly<Record<Route['kind'], RemoteRule>> = {
   pair: 'open',
   static: 'open',
   notFound: 'open',
   badRequest: 'open',
   methodNotAllowed: 'open',
+  ready: 'open',
   health: 'session',
   machine: 'session',
   projects: 'session',

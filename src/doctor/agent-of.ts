@@ -1,4 +1,5 @@
 import { agentNamed } from '#/agents';
+import { resolveSettings } from '#/config';
 import { AGENT } from '#/shared';
 import type { DoctorDeps, MachineLoad } from './types.ts';
 
@@ -15,5 +16,9 @@ export const agentOf = async ({
   const project = repo === null ? null : await deps.loadProjectConfig(repo).catch(() => null);
   const defaults = { ...machine.config?.defaults, ...project?.defaults };
   const agent = agentNamed(defaults.agent ?? AGENT.claudeCode);
-  return { agent, model: defaults.model ?? agent.defaultModel, defaults };
+  const settings = resolveSettings({
+    machine: machine.config?.settings,
+    project: project?.settings,
+  });
+  return { agent, model: defaults.model ?? agent.defaultModel, defaults, settings };
 };

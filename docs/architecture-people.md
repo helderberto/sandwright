@@ -195,6 +195,7 @@ You can answer from any of these. They read the same run records and the same ru
 | MCP server | `sandwright mcp`, plus `--allow-actions` | Ask your coding agent what needs you. With the flag, it can stop, retry, continue and discard too |
 | Notifications | Turn them on in the dashboard's Settings | A nudge when a run needs you or finishes. In browsers that allow it, a run that needs you carries its next step as a button. A macOS notification also tells you a project paused |
 | GitHub | Comments and labels | Answer a blocked run, tick a follow-up, close a health issue |
+| Readiness alert | The dashboard running | One push to paired phones when a [readiness check](./server.md#monitor-it) starts failing, and a notice on the dashboard while it fails |
 | Morning push | `report.at` in the machine config | One push a day to paired phones: what needs you, merged, reverted. The Since yesterday strip needs no setup |
 
 ```mermaid

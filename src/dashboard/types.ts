@@ -1,6 +1,7 @@
 import type { AccessEvent } from '#/access-log';
 import type { ActionDeps } from '#/actions';
 import type { DeviceFiles } from '#/devices';
+import type { Readiness } from '#/doctor';
 import type { PushSubscription } from '#/push';
 import type { FollowUp } from '#/follow-ups';
 import type { PullState } from '#/issues';
@@ -42,6 +43,7 @@ export interface DashboardOptions {
   readonly now?: () => number;
   // The agent's secret values sandwright knows for these repos, only ever to mask them.
   readonly readSecrets?: (repos: readonly string[]) => readonly string[];
+  readonly readReadiness?: () => Promise<Readiness>;
   // The agent cap and live watches, for the control rail.
   readonly readMachine?: () => Promise<MachineState>;
   // Set when the machine can push the morning report to paired phones.

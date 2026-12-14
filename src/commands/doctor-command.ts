@@ -4,6 +4,7 @@ import { DIST_DIR } from '#/dashboard';
 import {
   CHECK_TIMEOUT_MS,
   createSystemDeps,
+  type DoctorFacts,
   exitCode,
   formatJson,
   formatReport,
@@ -18,26 +19,32 @@ import { useColor } from './use-color.ts';
 
 const PACKAGE_JSON = fileURLToPath(new URL('../../package.json', import.meta.url));
 
+export const systemDeps = () => createSystemDeps({ packageJson: PACKAGE_JSON });
+
+export const machineFacts = (repo: string | null): DoctorFacts => {
+  const host = hostSize();
+  return {
+    platform: process.platform,
+    uid: process.getuid?.() ?? null,
+    user: userInfo().username,
+    headless: isHeadless({ platform: process.platform, env: process.env }),
+    nodeVersion: process.versions.node,
+    cores: host.cpus,
+    memoryMb: host.memoryMb,
+    hostEnv: process.env,
+    paths: { ...MACHINE_PATHS, distDir: DIST_DIR },
+    repo,
+    timeoutMs: CHECK_TIMEOUT_MS,
+    now: new Date(),
+  };
+};
+
 // The doctor checks on this machine, and on repo or else cwd when it's a git repo.
 export const machineDoctor = async ({ repo, cwd }: { repo: string | null; cwd: string }) => {
-  const host = hostSize();
-  const deps = createSystemDeps({ packageJson: PACKAGE_JSON });
+  const deps = systemDeps();
   return runDoctor({
     deps,
-    facts: {
-      platform: process.platform,
-      uid: process.getuid?.() ?? null,
-      user: userInfo().username,
-      headless: isHeadless({ platform: process.platform, env: process.env }),
-      nodeVersion: process.versions.node,
-      cores: host.cpus,
-      memoryMb: host.memoryMb,
-      hostEnv: process.env,
-      paths: { ...MACHINE_PATHS, distDir: DIST_DIR },
-      repo: await resolveRepo({ repo, cwd, exec: deps.exec }),
-      timeoutMs: CHECK_TIMEOUT_MS,
-      now: new Date(),
-    },
+    facts: machineFacts(await resolveRepo({ repo, cwd, exec: deps.exec })),
   });
 };
 

@@ -10,6 +10,7 @@ import {
   discardCommand,
   revertCommand,
   doctorCommand,
+  healthCommand,
   evalCommand,
   HELP_ARGS,
   initCommand,
@@ -59,6 +60,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.doctor) {
     return doctorCommand(rest);
+  }
+  if (command === COMMAND.health) {
+    return healthCommand(rest);
   }
   if (command === COMMAND.update) {
     return updateCommand();

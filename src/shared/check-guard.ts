@@ -1,5 +1,5 @@
 import { matchGlob } from './match-glob.ts';
-import { CHECK_SCRIPTS, CHECK_TOOL_CONFIGS, PROJECT_FILE } from './constants.ts';
+import { CHECK_SCRIPTS, CHECK_TOOL_CONFIGS, POLICY_FILE, PROJECT_FILE } from './constants.ts';
 
 type Scripts = Readonly<Record<string, string>>;
 
@@ -59,7 +59,7 @@ export const checkGuard = ({ config, manifest }: { config: unknown; manifest: un
     .filter(([tool]) => new RegExp(String.raw`\b${tool}\b`).test(commands))
     .flatMap(([, paths]) => paths);
   const extra = strings(field({ value: config, key: 'checkGuard' })) ?? [];
-  return { paths: [PROJECT_FILE, ...tools, ...extra], scripts: reached };
+  return { paths: [PROJECT_FILE, POLICY_FILE, ...tools, ...extra], scripts: reached };
 };
 
 // path: relative to the repo, with forward slashes.

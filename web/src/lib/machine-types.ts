@@ -1,6 +1,7 @@
 import type { AccessEvent as AccessRefusal } from '#/access-log';
 import type { BatchQueue } from '#/batch-queue';
 import type { MachineProject } from '#/dashboard';
+import type { ReadyCheck } from '#/doctor';
 import type { FlakySighting } from '#/run-view';
 import type { IssueQueue, MachineWatch, PlanUsage, RunDefaults } from './types';
 
@@ -26,4 +27,6 @@ export interface MachinePayload {
   readonly refusals?: readonly AccessRefusal[];
   // Each test file a run saw flake, for the Since yesterday strip. Absent from an older server.
   readonly flaky?: readonly FlakySighting[];
+  // The readiness checks failing at the last poll. Absent from an older server.
+  readonly failing?: readonly ReadyCheck[];
 }

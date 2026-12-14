@@ -5,7 +5,7 @@ import { isProcessAlive } from '#/run-state';
 import type { SlotHolder } from './types.ts';
 
 // Undefined when the file is gone or isn't a slot.
-const holderPid = async (path: string) => {
+export const holderPid = async (path: string) => {
   try {
     const { pid } = JSON.parse(await readFile(path, 'utf8')) as { pid?: unknown };
     return typeof pid === 'number' ? pid : undefined;

@@ -2,6 +2,7 @@ import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
 import { holdPull, publishFollowUp, publishRun, publishToPull } from '#/issues';
 import { mergeIntoHead } from '#/merge';
+import { reviewHold } from '#/policy';
 import { runId } from '#/run-state';
 import {
   type Job,
@@ -74,11 +75,14 @@ const landOne = async <J extends LandingJob>({
 }) => {
   const { tools, secrets, labels, settings } = landing;
   // GitHub refuses to merge a draft, so a draft pull request waits for a person.
-  const mergePull = landing.merge && !settings.pullRequest.draft;
+  const canMerge = landing.merge && !settings.pullRequest.draft;
   const { branch, issue, pull, chore } = report.job;
   if (!isFinished(report)) {
     return report;
   }
+  // The repo's risk tiers: a diff on a review path waits for a person, not for the merge.
+  const hold = landing.merge ? await reviewHold({ git: tools.git, branch }) : null;
+  const mergePull = canMerge && hold === null;
   const reviews = report.outcome instanceof Error ? [] : (report.outcome.reviews ?? []);
   const proposed = report.outcome instanceof Error ? undefined : report.outcome.proposal;
   const failFirst = report.outcome instanceof Error ? undefined : report.outcome.failFirst;
@@ -91,6 +95,7 @@ const landOne = async <J extends LandingJob>({
       report,
       chore,
       landing,
+      hold,
       wasGreen: () => wasGreen(report.job),
       settle,
     });
@@ -109,6 +114,9 @@ const landOne = async <J extends LandingJob>({
     return { ...report, pr: forPerson };
   }
   if (issue === null) {
+    if (hold !== null) {
+      return { ...report, merge: new Error(hold) };
+    }
     return landing.merge
       ? {
           ...report,
@@ -137,7 +145,7 @@ const landOne = async <J extends LandingJob>({
                   secrets,
                   labels,
                   pullRequest: settings.pullRequest,
-                  draft: !mergePull,
+                  draft: !canMerge,
                   reviews,
                   ...(failFirst && { failFirst }),
                   ...(flaky && { flaky }),
@@ -165,6 +173,9 @@ const landOne = async <J extends LandingJob>({
             run: { issue, pr, runId: runId(branch), criteria: needsYou, secrets, labels },
           }),
         ).then((made) => ({ followUp: made }));
+  if (hold !== null && canMerge) {
+    return { ...report, pr, merge: new Error(hold), ...(await followUp()) };
+  }
   if (!mergePull) {
     return { ...report, pr, ...(await followUp()) };
   }

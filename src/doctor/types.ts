@@ -88,3 +88,15 @@ export interface DoctorArgs {
 export type MachineLoad =
   | { readonly found: boolean; readonly config: MachineConfig; readonly error: null }
   | { readonly found: boolean; readonly config: null; readonly error: string };
+
+// What a monitor reads, so names and reasons never carry a repo path or an issue title.
+export interface ReadyCheck {
+  readonly name: string;
+  readonly ok: boolean;
+  readonly reason: string;
+}
+
+export interface Readiness {
+  readonly ok: boolean;
+  readonly checks: readonly ReadyCheck[];
+}

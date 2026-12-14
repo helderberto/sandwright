@@ -21,3 +21,5 @@ export const LINKS = {
 export const DOCTOR_HINT = 'Run `sandwright doctor` to check your setup.';
 
 export const DASHBOARD_INDEX = 'index.html';
+
+export const READY_MIN_FREE_BYTES = 1024 ** 3;

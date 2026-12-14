@@ -38,6 +38,18 @@ const source = (glob: string) =>
     })
     .join('');
 
-// path: relative, with forward slashes.
-export const matchGlob = ({ path, glob }: { path: string; glob: string }) =>
-  new RegExp(`^${source(glob)}$`).test(path);
+const NO_DOT_LOOKAHEAD = '(?!\\.)';
+
+// path: relative, with forward slashes. dot: wildcards match names that start with a dot too.
+export const matchGlob = ({
+  path,
+  glob,
+  dot = false,
+}: {
+  path: string;
+  glob: string;
+  dot?: boolean;
+}) => {
+  const body = source(glob);
+  return new RegExp(`^${dot ? body.replaceAll(NO_DOT_LOOKAHEAD, '') : body}$`).test(path);
+};
