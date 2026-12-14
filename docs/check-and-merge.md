@@ -111,7 +111,7 @@ A branch that adds or changes the failing test file never gets the benefit of th
 
 ### Screenshots of UI changes
 
-Reviewing a UI change from a phone means seeing it, not checking out the branch. A project that sets `evidence` gets screenshots on each pull request. After the checks pass, sandwright runs the `evidence` command in the sandbox, once for each theme and width the project lists. The command writes its images to a folder it is given, such as a Playwright script that opens the changed pages.
+Reviewing a UI change from a phone means seeing it, not checking out the branch. A project that sets `evidence` gets screenshots on each run's drawer in the dashboard. After the checks pass, sandwright runs the `evidence` command in the sandbox, once for each theme and width the project lists. The command writes its images to a folder it is given, such as a Playwright script that opens the changed pages.
 
 ```json
 {
@@ -146,9 +146,9 @@ test('home', async ({ page }) => {
 });
 ```
 
-Only `.png`, `.jpg`, `.jpeg`, `.webp` and `.gif` files count. Before anything leaves the sandbox, each image is scanned like the rest of a run's output: one whose name or bytes look like a secret, or hold one of the run's secret values, is not uploaded, and the log says so. The scan reads the bytes, so it can't see text drawn into the pixels: keep secrets out of the pages the command opens.
+Only `.png`, `.jpg`, `.jpeg`, `.webp` and `.gif` files count. Each image is scanned like the rest of a run's output: one whose name or bytes look like a secret, or hold one of the run's secret values, is not kept, and the log says so. The scan reads the bytes, so it can't see text drawn into the pixels: keep secrets out of the pages the command opens.
 
-The images go on a `sandwright-evidence` branch, so none lands in the pull request's diff, and the pull request gets a comment that shows them. The run file lists them in `evidence`, and the dashboard's run drawer links each one. Evidence never fails a run: a command that fails, or an upload GitHub refuses, only prints a warning, and the run lands as before.
+The images never leave your machine: nothing goes to GitHub, and the pull request gets no image and no comment. sandwright copies them into `~/.local/state/sandwright/logs/<run log name>.evidence/`, next to the run's log, so they outlive the worktree. The run file lists them in `evidence`, and the dashboard serves each one, behind the same sign-in as the rest of the dashboard, a paired phone included. It serves only a file the run's record names, and refuses any name that could leave the run's folder. The run drawer's Screenshots row shows each image, and a tap opens it full size. Evidence never fails a run: a command that fails only prints a warning, and the run lands as before.
 
 ### Guarded checks
 
