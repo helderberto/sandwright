@@ -34,6 +34,8 @@ describe('sandwright config', () => {
       'network.allow           []                    default',
       'network.mode            "enforce"             default',
       'preflight.ignoreChecks  []                    default',
+      'routes                  []                    default',
+      'escalate                []                    default',
       'stacks                  []                    default',
     ]);
   });
