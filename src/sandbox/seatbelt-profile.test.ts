@@ -9,6 +9,7 @@ const spec = (over: Partial<ProfileSpec> = {}): ProfileSpec => ({
   masked: [],
   machServices: [],
   machRegister: [],
+  iokitClasses: [],
   network: { kind: 'loopback', port: 4123 },
   hostPorts: [],
   ...over,
@@ -163,6 +164,19 @@ describe('buildProfile', () => {
 
   it.each(['*', 'a"b', 'a(b', 'a b', 'a*b', ''])('refuses the registered name %j', (name) => {
     expect(() => buildProfile(spec({ machRegister: [name] }))).toThrow(/Mach service name/);
+  });
+
+  it('opens no IOKit user client unless opted in, and names each class by parameter', () => {
+    expect(buildProfile(spec()).text).not.toContain('iokit-open');
+
+    const { text, params } = buildProfile(spec({ iokitClasses: ['RootDomainUserClient'] }));
+
+    expect(text).toContain('(allow iokit-open (iokit-user-client-class (param "K0")))');
+    expect(params.K0).toBe('RootDomainUserClient');
+  });
+
+  it.each(['*', 'Root*', 'a"b', 'a(b', 'a)b', 'a b', ''])('refuses the IOKit class %j', (name) => {
+    expect(() => buildProfile(spec({ iokitClasses: [name] }))).toThrow(/IOKit class name/);
   });
 
   it('allows only one loopback port, a UDP bind on loopback, and no TCP bind or inbound', () => {

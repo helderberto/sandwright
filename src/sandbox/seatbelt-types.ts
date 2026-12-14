@@ -20,6 +20,8 @@ export interface ProfileSpec {
   readonly machServices: readonly string[];
   // Named Mach services the command may register. Off by default.
   readonly machRegister: readonly string[];
+  // IOKit user-client classes the command may open. Off by default.
+  readonly iokitClasses: readonly string[];
   readonly network: NetworkRule;
   // Further host loopback ports the command may reach.
   readonly hostPorts: readonly number[];

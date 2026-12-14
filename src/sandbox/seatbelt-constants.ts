@@ -101,6 +101,9 @@ export const MACH_SERVICES = [
 // A trailing `*` makes the name a prefix. No other `*`, so a bare one is refused.
 export const MACH_NAME = /^[A-Za-z0-9._-]+\*?$/;
 
+// An IOKit user-client class name: no wildcard, so each class is named.
+export const IOKIT_CLASS = /^[A-Za-z0-9_.]+$/;
+
 // Container engines hand out the host's root to whoever reaches their socket.
 export const ENGINE_SOCKETS = [
   '/docker(\\.sock)?$',

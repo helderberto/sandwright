@@ -53,6 +53,7 @@ export const profileSpecOf = ({
   masked: masked.map(real),
   machServices: run.network.mach?.lookup ?? [],
   machRegister: run.network.mach?.register ?? [],
+  iokitClasses: run.network.iokit ?? [],
   network: networkRuleOf(proxyPort),
   hostPorts: run.network.hostPorts ?? [],
 });

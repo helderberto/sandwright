@@ -17,6 +17,8 @@ export interface Network {
   // Each is a door out of the walls: the service behind it is reachable. Nothing else on loopback is.
   readonly hostPorts?: readonly number[];
   // Mach services the command may register or look up on macOS, besides the fixed list.
+  // IOKit user-client classes the command may open on macOS.
+  readonly iokit?: readonly string[];
   readonly mach?: { readonly register: readonly string[]; readonly lookup: readonly string[] };
 }
 

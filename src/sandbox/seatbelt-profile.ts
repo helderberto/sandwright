@@ -3,6 +3,7 @@ import { anchorsOf } from './anchors.ts';
 import {
   BASE_RULES,
   ENGINE_SOCKETS,
+  IOKIT_CLASS,
   MACH_NAME,
   MACH_SERVICES,
   SYSCTLS,
@@ -57,6 +58,13 @@ const checkedMach = (name: string) => {
   return name;
 };
 
+const checkedIokit = (name: string) => {
+  if (!IOKIT_CLASS.test(name)) {
+    throw new Error(`"${name}" is not an IOKit class name`);
+  }
+  return name;
+};
+
 const machMatcher = (name: string) => (name.endsWith('*') ? 'global-name-prefix' : 'global-name');
 
 const machRule = ({ operation, item, name }: { operation: string; item: Named; name: string }) =>
@@ -81,6 +89,7 @@ export const buildProfile = (spec: ProfileSpec): Profile => {
   const masks = named({ prefix: 'G', values: spec.masked.map(checkedPath) });
   const mach = machNamed({ prefix: 'M', values: spec.machServices });
   const registered = machNamed({ prefix: 'N', values: spec.machRegister });
+  const iokit = named({ prefix: 'K', values: spec.iokitClasses.map(checkedIokit) });
   const text = [
     '(version 1)',
     '(deny default)',
@@ -100,6 +109,7 @@ export const buildProfile = (spec: ProfileSpec): Profile => {
     ...registered.map((item, index) =>
       machRule({ operation: 'mach-register', item, name: spec.machRegister[index] ?? '' }),
     ),
+    ...iokit.map((item) => `(allow iokit-open (iokit-user-client-class ${param(item)}))`),
     ...networkRules(spec),
     '(allow network-bind (local udp "localhost:*"))',
     ...protectedPaths.map((item) => `(deny file-write* (subpath ${param(item)}))`),
@@ -122,6 +132,7 @@ export const buildProfile = (spec: ProfileSpec): Profile => {
         ...anchors,
         ...mach,
         ...registered,
+        ...iokit,
       ].map((item) => [item.key, item.value]),
     ),
   };

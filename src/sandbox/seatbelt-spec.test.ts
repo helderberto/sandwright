@@ -106,6 +106,16 @@ describe('profileSpecOf', () => {
     });
   });
 
+  it('takes the IOKit classes from the run, none by default', () => {
+    const of = (network: RunSpec['network']) =>
+      profileSpecOf({ run: { ...run, network }, box, developerDir: null, real, proxyPort: 4123 });
+
+    expect(of({ mode: 'observe', allow: [], iokit: ['RootDomainUserClient'] })).toMatchObject({
+      iokitClasses: ['RootDomainUserClient'],
+    });
+    expect(of({ mode: 'observe', allow: [] })).toMatchObject({ iokitClasses: [] });
+  });
+
   it('takes the host ports from the run, none by default', () => {
     const open = (hostPorts?: readonly number[]) =>
       profileSpecOf({
