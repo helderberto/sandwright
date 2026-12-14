@@ -67,6 +67,7 @@ flowchart TB
         clean
         service
         completion
+        evals
     end
     subgraph life["Run lifecycle"]
         job
@@ -132,6 +133,7 @@ Every module has a line below, grouped the same way.
 | `clean` | `sandwright clean`. A pure function plans what to remove: never a live run's worktree, never uncommitted changes without `--force`, never an unmerged branch. |
 | `service` | Installs the login service, a launchd agent on macOS or a systemd user unit on Linux, so the watch starts at login. |
 | `completion` | Shell completion scripts. |
+| `evals` | `sandwright eval`. Freezes finished runs into an eval set, replays it through an injected replay, scores and compares results. See [Evals](./evals.md). |
 
 ### Run lifecycle
 
@@ -191,7 +193,7 @@ Every module has a line below, grouped the same way.
 | `mcp` | `sandwright mcp`, an MCP server for the coding agent you already use ([ADR 0011](./adr/0011-read-only-mcp-server.md)). |
 | `status`, `status-app` | The terminal views of `sandwright status`. |
 | `run-view` | What the dashboard, status and MCP all show of a run: its next step, its attention label. |
-| `report` | The morning report. |
+| `report` | The morning push and the optional GitHub comment. |
 | `usage` | Your Claude plan usage, recorded by `sandwright statusline`. |
 
 ### Shared

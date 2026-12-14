@@ -1,4 +1,16 @@
 import { explainError } from './explain-error.ts';
+import { PLAN_WAIT_REASON } from './plan-wait.ts';
+
+describe('a plan waiting for approval', () => {
+  it('reads as the Needs you reason, with how to approve', () => {
+    const cause = explainError({ error: 'Plan for approval: 1. Do x' });
+
+    expect(cause.title).toBe(PLAN_WAIT_REASON);
+    expect(cause.explanation).toContain('+1, heart, hooray or rocket reaction');
+    expect(cause.explanation).toContain('plan-ok label');
+    expect(cause.step).toBe('resolve');
+  });
+});
 
 describe('explainError', () => {
   it('reads an idle agent in minutes, and says what to try', () => {

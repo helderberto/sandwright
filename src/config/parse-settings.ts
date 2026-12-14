@@ -11,6 +11,38 @@ export const SETTINGS_TOP_KEYS: readonly string[] = [
   ...new Set(SETTINGS.map(({ key }) => groupOf(key))),
 ];
 
+// A field may sit one record deeper, as in sandbox.mach.lookup. That record allows only its siblings.
+const valueAt = ({
+  file,
+  group,
+  inner,
+  field,
+  fields,
+}: {
+  file: string;
+  group: string;
+  inner: Readonly<Record<string, unknown>>;
+  field: string;
+  fields: readonly string[];
+}): unknown => {
+  const [head = '', ...rest] = field.split('.');
+  if (rest.length === 0) {
+    return inner[head];
+  }
+  if (inner[head] === undefined) {
+    return undefined;
+  }
+  const nested = asRecord({ file, path: `${group}.${head}`, value: inner[head] });
+  rejectUnknownKeys({
+    file,
+    raw: nested,
+    allowed: fields
+      .filter((name) => name.startsWith(`${head}.`))
+      .map((name) => name.slice(head.length + 1)),
+  });
+  return nested[rest.join('.')];
+};
+
 // A config object gets a settings field only when its file sets one.
 export const settingsField = (layer: SettingsLayer) =>
   Object.keys(layer).length === 0 ? {} : { settings: layer };
@@ -24,7 +56,7 @@ export const parseSettings = ({
 }: {
   file: string;
   raw: Readonly<Record<string, unknown>>;
-  // Keys another parser reads in a group the settings also use, such as the label roles.
+  // Keys another parser reads in a group the settings also use, such as the label roles or sandbox.hostPorts.
   shared?: readonly string[];
 }): SettingsLayer =>
   Object.fromEntries(
@@ -37,16 +69,17 @@ export const parseSettings = ({
           : [[setting.key, setting.parse({ file, path: group, value: raw[group] })]];
       }
       const inner = asRecord({ file, path: group, value: raw[group] });
+      const fields = SETTINGS.filter(({ key }) => groupOf(key) === group).map(({ key }) =>
+        fieldOf(key),
+      );
       rejectUnknownKeys({
         file,
         raw: inner,
-        allowed: [
-          ...SETTINGS.filter(({ key }) => groupOf(key) === group).map(({ key }) => fieldOf(key)),
-          ...(group === 'labels' ? shared : []),
-        ],
+        allowed: [...new Set(fields.map((name) => name.split('.')[0] ?? name)), ...shared],
       });
-      return inner[field] === undefined
+      const value = valueAt({ file, group, inner, field, fields });
+      return value === undefined
         ? []
-        : [[setting.key, setting.parse({ file, path: setting.key, value: inner[field] })]];
+        : [[setting.key, setting.parse({ file, path: setting.key, value })]];
     }),
   );

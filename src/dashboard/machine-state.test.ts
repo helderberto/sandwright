@@ -65,9 +65,10 @@ describe('machineState', () => {
     batchQueues: [],
   };
 
-  it('says when the morning report is due, and nothing when none is set', () => {
-    expect(machineState({ ...base, reportAt: '08:00' }).reportAt).toBe('08:00');
-    expect(machineState(base)).not.toHaveProperty('reportAt');
+  it('carries the flaky sightings, none by default', () => {
+    const flaky = [{ file: 'a.test.ts', runId: 'r1' }];
+    expect(machineState({ ...base, flaky }).flaky).toEqual(flaky);
+    expect(machineState(base).flaky).toEqual([]);
   });
 
   it('gives the agent cap, the run defaults, each live watch with its next check, the plan usage and the queues', () => {
@@ -103,6 +104,7 @@ describe('machineState', () => {
       projects: [],
       batchQueues: [batchQueue],
       refusals: [refusal],
+      flaky: [],
     });
   });
 

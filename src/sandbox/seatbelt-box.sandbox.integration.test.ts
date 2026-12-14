@@ -49,6 +49,24 @@ describe.runIf(process.platform === 'darwin')('the Seatbelt box', () => {
     expect(result.stdout, `exit ${result.exitCode}: ${result.stderr}`).toMatch(/^git version/);
   });
 
+  it('loads a profile that opens an IOKit user-client class and Mach names', async ({
+    tempDir,
+  }) => {
+    const { box, worktree } = await open(tempDir);
+
+    const result = await box.run({
+      ...sh(worktree, 'echo ok'),
+      network: {
+        mode: 'observe',
+        allow: [],
+        iokit: ['RootDomainUserClient'],
+        mach: { register: ['org.a.*'], lookup: ['org.a.*'] },
+      },
+    });
+
+    expect(result.stdout.trim(), `exit ${result.exitCode}: ${result.stderr}`).toBe('ok');
+  });
+
   it('cannot start a sandbox of its own, so nesting is refused', async ({ tempDir }) => {
     const { box, worktree } = await open(tempDir);
 

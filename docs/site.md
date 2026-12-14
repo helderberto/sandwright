@@ -37,9 +37,9 @@ Every UI string sits in `site/src/strings.ts`, so a second language can be added
 | `pnpm site:check` | Typecheck, lint, format check and the site's tests |
 | `pnpm site:lighthouse` | Runs Lighthouse CI on the built site, mobile and desktop |
 
-## The Lighthouse gate
+## Lighthouse
 
-CI builds the site and runs Lighthouse on `/` and `/docs/getting-started/`, once on mobile and once on desktop. Any category under 100, whether performance, accessibility, best practices or SEO, fails the build. Run `pnpm site:build` and then `pnpm site:lighthouse` to see the same result locally.
+Lighthouse runs locally, not in CI. Run `pnpm site:build` and then `pnpm site:lighthouse` before merging a site change. It checks `/` and `/docs/getting-started/`, once on mobile and once on desktop, and fails when any category scores under 100: performance, accessibility, best practices or SEO.
 
 ## Deploy it
 
@@ -58,8 +58,6 @@ Vercel rate-limits deployments, so these `vercel.json` rules keep builds to the 
 
 - `git.deploymentEnabled` turns off `sandwright/**`, `build/**` and `worktree-*`. Agent and work branches get no deployment. `main` and human branches deploy.
 - `ignoreCommand` skips the build unless `site`, `docs` or `vercel.json` changed. It diffs against `VERCEL_GIT_PREVIOUS_SHA`, the last successful deploy of that branch, and falls back to `HEAD^` on a branch's first deploy. If the clone lacks that commit, `git` fails and the build runs.
-
-CI still builds the site and runs Lighthouse on every pull request, with or without a preview.
 
 ### The site URL
 

@@ -1,4 +1,5 @@
 import type { StalePull } from '#/catch-up';
+import type { Chore } from '#/chores';
 import type { Exec } from '#/exec';
 import type { Issue, ReadyQueue } from '#/issues';
 import type { LabelNames } from '#/labels';
@@ -49,6 +50,20 @@ export interface Usage {
 // Resolves when the time is up or the signal aborts, never rejecting.
 export type Sleep = (input: { ms: number; signal: AbortSignal }) => Promise<void>;
 
+// A chore the watch tried, and when.
+export interface ChoreAttempt {
+  readonly brief: string;
+  readonly at: Date;
+}
+
+// Briefs that run on a schedule, once their period begins.
+export interface Chores<R> {
+  // The chores due now: not started this period, no pull request open. A chore this watch tried
+  // counts as started, whether or not a run came of it. Rejects when GitHub fails.
+  readonly due: (attempts: readonly ChoreAttempt[]) => Promise<readonly Chore[]>;
+  readonly start: (chore: Chore) => Promise<R>;
+}
+
 export interface WatchOptions<R> {
   readonly gh: Exec;
   readonly labels: LabelNames;
@@ -69,6 +84,11 @@ export interface WatchOptions<R> {
   readonly warn: (message: string) => void;
   readonly sleep?: Sleep;
   readonly catchUp?: CatchUp<R>;
+  // Due chores take the slots issues leave free.
+  readonly chores?: Chores<R>;
+  // A pass that learns from finished runs. It takes a free slot, one at a time, and counts toward
+  // the daily budget. It never rejects.
+  readonly lessons?: (() => Promise<void>) | undefined;
   // Told the time of the next check before each wait, so the dashboard can show it.
   readonly onNextCheck?: (at: string) => void;
   // Runs at each check, before the ready issues are read. It warns of its own failures.
@@ -84,6 +104,8 @@ export interface WatchOptions<R> {
 
 export type Task =
   | { readonly kind: 'issue'; readonly number: number; readonly areas: readonly string[] }
+  | { readonly kind: 'chore'; readonly brief: string }
+  | { readonly kind: 'lesson' }
   | {
       readonly kind: 'pull';
       readonly number: number;
@@ -116,4 +138,7 @@ export interface WatchState<R> {
   readonly machineDownSince: number | null;
   // Whether the project was paused at the last check, so a lifted pause is seen once.
   readonly held: boolean;
+  readonly choreAttempts: readonly ChoreAttempt[];
+  // When the last lesson pass started, in ms since the epoch: one starts per poll at most.
+  readonly lessonAt: number | null;
 }

@@ -25,10 +25,14 @@ const toIssue = ({ raw, labels }: { raw: RawIssue; labels: LabelNames }): Issue 
   body: raw.body,
   url: raw.url,
   parent: raw.parent?.number ?? null,
+  labels: raw.labels.map(({ name }) => name),
   areas: raw.labels.flatMap(({ name }) =>
     name.startsWith(labels.area) ? [name.slice(labels.area.length)] : [],
   ),
   ...(raw.labels.some(({ name }) => name === labels.refactor) ? { refactor: true } : {}),
+  ...(hasLabel({ raw, label: labels.plan }) && !hasLabel({ raw, label: labels.planOk })
+    ? { planning: true }
+    : {}),
 });
 
 const hasLabel = ({ raw, label }: { raw: RawIssue; label: string }) =>
@@ -95,16 +99,20 @@ const withoutQueue = ({
   body,
   url,
   parent,
+  labels,
   areas,
   refactor,
+  planning,
 }: QueuedIssue): Issue => ({
   number,
   title,
   body,
   url,
   parent,
+  labels,
   areas,
   ...(refactor === true ? { refactor } : {}),
+  ...(planning === true ? { planning } : {}),
 });
 
 const viewIssue = async ({ gh, number }: { gh: Exec; number: number }): Promise<RawIssue> =>

@@ -1,3 +1,5 @@
+import { isAbsolute } from 'node:path';
+
 type Raw = Record<string, unknown>;
 
 interface Field {
@@ -74,3 +76,6 @@ export const parseCount = ({ file, path, value }: Field) => {
   }
   return value;
 };
+
+export const isInsideRepo = (path: string) =>
+  !isAbsolute(path) && !path.startsWith('~') && !path.split(/[\\/]/).includes('..');

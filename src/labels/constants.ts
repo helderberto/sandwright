@@ -14,6 +14,9 @@ export const DEFAULT_LABEL_NAMES: LabelNames = {
   refactor: 'refactor',
   flaky: 'flaky',
   health: 'factory-health',
+  plan: 'plan',
+  planOk: 'plan-ok',
+  chore: 'chore',
 };
 
 // The one list of labels. The area role is a prefix, so no label is made from it.
@@ -54,6 +57,21 @@ export const LABEL_SPECS: readonly LabelSpec[] = [
     role: 'health',
     color: '000000',
     description: 'sandwright paused this project after repeated failures; close to resume',
+  },
+  {
+    role: 'plan',
+    color: 'c2e0c6',
+    description: 'Plan first: the agent posts its plan here and waits for the owner to approve it',
+  },
+  {
+    role: 'planOk',
+    color: '0e8a16',
+    description: "A writer approved the agent's plan: the run builds it",
+  },
+  {
+    role: 'chore',
+    color: 'bfd4f2',
+    description: 'A scheduled chore from sandwright: filter these pull requests out or in',
   },
 ];
 

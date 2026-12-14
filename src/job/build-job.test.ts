@@ -69,6 +69,7 @@ describe('buildJob', () => {
       toolchainMounts: [],
       sandbox: 'sandwright',
       network: { allow: [], mode: 'enforce' },
+      agentLimits: { maxTurns: null, maxBudgetUsd: null },
       promptArgs: {},
       issue: null,
       pull: null,

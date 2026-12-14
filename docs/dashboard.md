@@ -22,6 +22,7 @@ It publishes a run only when you approve it over its reviewer. On this machine o
 
 ### What's on the page
 
+- **Since yesterday** heads the page, and the phone's Needs you: what merged in the last 24 hours, each linked to its pull request, what was reverted with the check that failed, the flaky tests a run saw and the estimated cost. It reads the runs the page already has, so it needs no `report.at` and no watch. [Human in the loop](./human-in-the-loop.md#since-yesterday) describes it, and the morning push that opens it.
 - **The summary** is one row of counts: **Running**, **Queued**, **Needs attention**, **Landed**, **First try** (the runs that merged without a second pass, which says whether the fresh-context design works) and **Runs started**. Under each count is one line: the longest running time, whether anything waits for a slot, what the runs needing attention are, how many merged of how many finished, and what the count covers. [The summary window](#the-summary-window) says which runs it counts.
 - **The Started and Duration columns** show when a run started, as how long ago with the exact time under it, and how long it ran, live while it runs.
 - **The machine badge**, in the header, names the host serving the dashboard, from `machineName` in the [machine config](./configuration.md), else its hostname.
@@ -33,7 +34,7 @@ It publishes a run only when you approve it over its reviewer. On this machine o
 - **Add a project**, from the **+** beside All projects at the top of the rail, or Add a project… in the phone's project list, on this machine only: a folder path (`~` works) or a GitHub URL, which clones beside your watched repos. Preview shows what `sandwright add` would write; Add runs it, then lists the doctor checks, problems first, and the first tasks. Ready issues start with the watch; an open issue's **Ready** labels it `agent-ready`, and **Sort them with triage** runs `sandwright triage` on the repo.
 - **On a phone**, the top bar names the project in view. A tap lists every project with how many runs need you, remembered on the device. On other pages, the sandwright logo leads back to the runs.
 - **A new version** shows a notice with Reload once the server serves a new build of the page, after `pnpm dashboard:build` or `sandwright update`. The page checks every minute, and a phone app checks as soon as it comes back to the screen.
-- **While it loads**, every page shows its own layout in grey blocks: runs, a run, settings, the report and the phone view. The header controls, the machine badge and the connection pill hold their room, and the content swaps in at once, so nothing jumps. The projects rail's room is kept from your last visit.
+- **While it loads**, every page shows its own layout in grey blocks: runs, a run, settings and the phone view. The header controls, the machine badge and the connection pill hold their room, and the content swaps in at once, so nothing jumps. The projects rail's room is kept from your last visit.
 - **Empty tabs say why and what to do.** No runs yet names the `agent-ready` label and the commands that start a batch. An empty Running, Finished or Needs attention tab says so, and the last says all is clear.
 - **The tabs** filter by All, Running, Finished and Needs attention. **Reviews** lists the runs a reviewer read, as [the Reviews tab](#the-reviews-tab) explains. **The search** matches names, branches, repos and issues, and the start of a run's short id. Each row shows its short id with a copy button, and the copy-command buttons use it.
 - **Long histories come in pages.** The list shows the newest 50 finished runs, and **Show more** adds 50 more. Running, queued and needs-attention runs always show. The tabs and search apply first, so a search finds a run beyond the first page. The tab counts and the summary ignore the page limit. The header's display menu, or the Display group in [Settings](#settings), sets the page size: 50, 100, 200 or 500 runs, kept in the browser.
@@ -103,9 +104,11 @@ The picker over the summary sets the time it covers: **1h**, **24h**, **7d** or 
 
 - **Needs attention**, **First try** and **Runs started** count only runs started in the window. A run that never started counts from when it was queued.
 - **Running** and **Queued** always show the current number, whatever the window.
-- **Landed** is the share of those runs that merged, out of those that finished. Merged means done in a batch run with [`--merge`](./check-and-merge.md), as the project cards count them. It shows the two counts beside it, as "3 merged of 4 finished", and "–" when nothing finished.
+- **Landed** is the share of those runs that merged, out of those that finished. Merged means done in a batch run with [`--merge`](./check-and-merge.md), and not reverted afterwards, as the project cards, Since yesterday, the Scoreboard and First try count it. It shows the two counts beside it, as "3 merged of 4 finished", and "–" when nothing finished.
 
 Under the counts, **Cost** sums the [estimated cost](#estimated-cost) of the runs started in the window.
+
+Under the summary, the **Scoreboard** lists the runs that finished in the window per agent and model: merged of finished, [cost per merged PR](./configuration.md#the-scoreboard) and rework passes. It hides when nothing finished in the window. `sandwright runs --stats` prints the same table.
 
 The summary follows the project filter. The choice is kept in the link, as `?window=`, and in this browser, for links without one.
 
@@ -313,6 +316,7 @@ The dashboard reads a known error as a plain title, a one-line explanation and o
 | Not published: it changes `.github/`, or adds what looks like a secret | Held for your review | Read the branch, then push it yourself |
 | It doesn't merge cleanly | Its pull request conflicts with main | `sandwright run --pr <n>` |
 | A sandbox or mount error `sandwright doctor` checks | Setup problem | Run `sandwright doctor` |
+| Plan for approval: … | Plan waiting for your approval | Approve it on its issue: a +1, heart, hooray or rocket reaction on the plan comment, or the `plan-ok` label, from anyone with write access. A reply with changes gets a revised plan |
 
 The budget is sandwright's own time limit for the batch, not your Claude plan. Its title says how long it was and where it was set: `--budget`, `defaults.budget` in the project config, or in the machine config. A run started before this version says neither.
 
@@ -326,7 +330,7 @@ Needs attention shows each task once, so it lists only what needs you. A task is
 - **Superseded runs leave on their own.** A run is superseded once a later run of its task is done, or once its issue is closed on GitHub. It no longer needs attention, and shows in All and Finished with a **Superseded** badge. Its drawer links what replaced it: that run and its pull request, or the closed issue. Its open branch reads "Discard it: Issue #12 is closed".
 - **A closed pull request leaves too.** A run whose pull request is merged or closed no longer needs you.
 - **A green draft is worth a look.** A run that ended short whose pull request is a draft, with every check passing and no conflicts, reads "Green draft: review it", with **Review** as its action, and links the pull request. Its row offers **Ready**, which marks the pull request ready with `gh` on your machine, and **Close**, which closes it and keeps its branch. Either one resolves the run. A red, conflicting, pending or ready pull request is not a green draft, and a stop only a person can lift keeps its own reason.
-- **One reason and one action.** Each run that needs you has one reason, such as "The agent went quiet for 10 minutes", and one recommended action: **Continue**, **Retry**, **Review** or **Discard**. The row's one-click button, the phone inbox, `sandwright runs`, `--json` and MCP's `list_runs` all give the same pair, as `needsYou`. A stop only a person can lift, such as a guarded path or a host the network allowlist refuses, is always **Review**. A blocked run's question is its reason, and answering it is **Continue**. **Review** is the Resolve button on the row. Labels on GitHub, such as `sandwright-blocked`, `hitl` and `factory-health`, stay as they are and don't decide it.
+- **One reason and one action.** Each run that needs you has one reason, such as "The agent went quiet for 10 minutes", and one recommended action: **Continue**, **Retry**, **Review** or **Discard**. The row's one-click button, the phone inbox, `sandwright runs`, `--json` and MCP's `list_runs` all give the same pair, as `needsYou`. A stop only a person can lift, such as a guarded path or a host the network allowlist refuses, is always **Review**. A blocked run's question is its reason, and answering it is **Continue**. A run waiting on its [plan](./tasks.md#plan-first) is **Review**, "Plan waiting for your approval": approve it on the issue. **Review** is the Resolve button on the row. Labels on GitHub, such as `sandwright-blocked`, `hitl` and `factory-health`, stay as they are and don't decide it.
 - **A machine stop** has nothing in Needs attention. A run that ended on a stopped VM, a memory kill or a timeout retries on its own once `sandwright doctor` passes, as [Stops the machine fixes itself](./human-in-the-loop.md#stops-the-machine-fixes-itself) explains.
 - **A task with a run still going** has nothing in Needs attention. Its earlier tries wait for that run to end.
 
@@ -343,7 +347,7 @@ flowchart TD
 
 One function decides it: `triageRuns`, in `src/shared/`, with `needsYou` choosing each run's reason and action. The summary, the tab counts, the projects rail, notifications, the tab's title, `sandwright runs` and `sandwright mcp` all use it, so they agree.
 
-The dashboard, `sandwright runs` and `sandwright mcp` read issue and pull request state with `gh` on the host: `gh issue list --state closed` and `gh pr list --state all`, per repo, kept for two minutes. The one pull request read also carries each draft's checks and mergeability, so a green draft needs no second call. A repo whose `gh` fails changes nothing: its runs are triaged from their records alone. The status screen and the morning report don't read GitHub yet, so a run whose issue closed can still count there until it is resolved.
+The dashboard, `sandwright runs` and `sandwright mcp` read issue and pull request state with `gh` on the host: `gh issue list --state closed` and `gh pr list --state all`, per repo, kept for two minutes. The one pull request read also carries each draft's checks and mergeability, so a green draft needs no second call. A repo whose `gh` fails changes nothing: its runs are triaged from their records alone. The status screen and the morning push don't read GitHub yet, so a run whose issue closed can still count there until it is resolved.
 
 ### Settings
 
@@ -438,7 +442,7 @@ In triage mode, the keys are its own: `c` continue, `r` retry, `e` resolve, `x` 
 
 - **Runs:** the newest first, found by run id, issue number, branch or title. Enter opens the run's drawer.
 - **Projects:** Enter shows that project.
-- **Actions:** **Stop**, **Retry**, **Continue** and **Resolve** the selected run, **Switch theme**, **Pair a phone** and **Open the morning report**. The selected run is the one the list's cursor or the drawer is on.
+- **Actions:** **Stop**, **Retry**, **Continue** and **Resolve** the selected run, **Switch theme** and **Pair a phone**. The selected run is the one the list's cursor or the drawer is on.
 - **The keys:** `↑` and `↓` move, `Enter` runs, `Esc` closes. Typing filters, and every word must match.
 - **Safety:** the actions go through the same write guard as the drawer's buttons. Where the buttons don't show, as on another device or in LAN mode, they show disabled, with the reason beside them. So do actions the selected run doesn't allow.
 - **Go-to keys:** `g` then `r`, `p` or `a` shows All runs, focuses the projects rail, or shows Needs attention. They're ignored while you type in a field, and the second key must come within a second.
@@ -704,7 +708,7 @@ flowchart LR
 | Request | Answer |
 |---|---|
 | `GET /api/health` | `{ "ok": true, "version": "…", "installed": "…", "outdated": false }`: the running version, the installed one, and whether they differ |
-| `GET /api/machine` | `{ "maxAgents": 4, "defaults": { … }, "watches": [{ "batchId", "nextCheckAt" }], "usage": { "recordedAt", "fiveHour", "sevenDay" }, "queues": [{ "repo", "checkedAt", "ready", "blocked" }] }`: the machine's agent cap, or `null`, the run `defaults` its config sets, each live watch with its next check for ready issues, and the Claude plan usage `sandwright statusline` last recorded, or `null`. Each window is `{ "usedPercentage", "resetsAt" }`, or `null`. `queues` holds each repo's agent-ready issues as last saved, for [Up next](#up-next). `refusals` holds the latest refused remote requests, from the [access log](#the-access-log) |
+| `GET /api/machine` | `{ "maxAgents": 4, "defaults": { … }, "watches": [{ "batchId", "nextCheckAt" }], "usage": { "recordedAt", "fiveHour", "sevenDay" }, "queues": [{ "repo", "checkedAt", "ready", "blocked" }] }`: the machine's agent cap, or `null`, the run `defaults` its config sets, each live watch with its next check for ready issues, and the Claude plan usage `sandwright statusline` last recorded, or `null`. Each window is `{ "usedPercentage", "resetsAt" }`, or `null`. `queues` holds each repo's agent-ready issues as last saved, for [Up next](#up-next). `refusals` holds the latest refused remote requests, from the [access log](#the-access-log). `flaky` lists each test file a run saw flake, as `{ "file", "runId" }`, for Since yesterday |
 | `GET /api/projects` | `{ "projects": [{ "repo", "readyIssuesUrl", "defaults" }] }`: each repo with runs, the link to its open `agent-ready` issues from its `origin` remote, or `null` when `origin` isn't on GitHub, and the run `defaults` its config sets, or `null` when its config can't be read |
 | `GET /api/runs` | `{ "runs": [...] }`, newest first, each with the `allowedActions` it allows now, and its `triage`: whether it needs `attention`, its `earlier` tries, and what it's `supersededBy` |
 | `GET /api/runs/<id>/log?lines=200` | `{ "lines": [...] }`, the last lines of the log, up to 2000, masked |

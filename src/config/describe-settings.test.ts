@@ -18,7 +18,16 @@ describe('describeSettings', () => {
       'labels.extra',
       'network.allow',
       'network.mode',
+      'sandbox.mach.register',
+      'sandbox.mach.lookup',
+      'sandbox.iokit',
       'preflight.ignoreChecks',
+      'agent.maxTurns',
+      'agent.maxBudgetUsd',
+      'lessons.enabled',
+      'lessons.file',
+      'routes',
+      'escalate',
       'stacks',
     ]);
   });

@@ -1,5 +1,6 @@
 import type { Agent } from '#/agents';
 import { activityOf } from './agent-activity.ts';
+import { capOf } from './cap-of.ts';
 import { contextSizeOf } from './context-size.ts';
 import { costOf } from './cost-of.ts';
 import { keepSession } from './keep-session.ts';
@@ -33,6 +34,7 @@ export const claudeCode: Agent = {
     contextSize: contextSizeOf(line),
     costUsd: costOf(line),
     failure: null,
+    capped: capOf(line),
   }),
   networkHosts: () => ['api.anthropic.com', 'console.anthropic.com'],
   sandboxEnv: (tmp) => ({ CLAUDE_CODE_TMPDIR: tmp }),

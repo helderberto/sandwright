@@ -1,3 +1,4 @@
+import type { NextChore } from '#/chores';
 import type { Priority } from '#/issues';
 
 export interface QueueEntry {
@@ -15,4 +16,6 @@ export interface IssueQueue {
   readonly checkedAt: string;
   readonly ready: readonly QueueEntry[];
   readonly blocked: readonly QueueEntry[];
+  // The scheduled chore due next. Absent when the project has none.
+  readonly chore?: NextChore;
 }

@@ -13,7 +13,6 @@ import {
 } from '#/dashboard';
 import { createExec, createHostGit } from '#/exec';
 import { readRunRecords } from '#/run-state';
-import { readReports } from '#/report';
 import { identityCheckFor } from '#/remote';
 import { machineSecrets } from './agent-secrets.ts';
 import { bonjourName } from './bonjour-name.ts';
@@ -26,7 +25,6 @@ import { dashboardReaders, issueUrlsOfRuns } from './link-states.ts';
 import { watchDashboard } from './dashboard-watch.ts';
 import { MACHINE_PATHS } from './constants.ts';
 import { pushControl } from './push-control.ts';
-import { REPORTS_FILE } from './report-files.ts';
 import { hostStats } from './host-stats.ts';
 import { dashboardSetup } from './dashboard-setup.ts';
 import { installStamp } from './install-stamp.ts';
@@ -152,7 +150,6 @@ export const dashboardCommand = async (argv: string[]) => {
     readSecrets: machineSecrets,
     readMachine,
     readReadiness: machineReadiness,
-    readReports: () => readReports(REPORTS_FILE),
     push: pushControl,
     setup: dashboardSetup,
     readFollowUps: () => followUpsOf(followUpProjects),

@@ -1,4 +1,4 @@
-export { PRIORITY, PULL_PROMPT } from './constants.ts';
+export { PLAN_PROMPT, PRIORITY, PULL_PROMPT } from './constants.ts';
 export { fetchBaseChecks, type BaseChecks } from './base-checks.ts';
 export { fetchFailedCheckNames } from './failed-check-names.ts';
 export { fetchOpenPulls, fetchPull } from './open-pulls.ts';
@@ -20,6 +20,8 @@ export { reopenIssue } from './reopen-issue.ts';
 export { closePull, readyPull } from './change-pull.ts';
 export { holdPull } from './hold-pull.ts';
 export { publishFollowUp } from './publish-follow-up.ts';
+export { fetchChoreBranches } from './chore-pulls.ts';
+export { publishChore } from './publish-chore.ts';
 export { publishRun } from './publish-run.ts';
 export { publishToPull } from './publish-to-pull.ts';
 export type { Issue, OpenPull, Priority, QueuedIssue, ReadyQueue, Spec } from './types.ts';

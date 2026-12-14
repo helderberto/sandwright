@@ -54,7 +54,7 @@ describe('Icon', () => {
     expect(container.querySelectorAll('svg > *').length).toBeGreaterThan(0);
   });
 
-  it('has the twenty icons of the set', () => {
-    expect(ICON_NAMES).toHaveLength(20);
+  it('has the nineteen icons of the set', () => {
+    expect(ICON_NAMES).toHaveLength(19);
   });
 });

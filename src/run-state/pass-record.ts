@@ -23,6 +23,8 @@ export const startedPass = ({
   number: run.number,
   reason: reasonFor({ start, lineage: run.lineage }),
   prompt: start.prompt,
+  ...(start.agent === undefined ? {} : { agent: start.agent }),
+  ...(start.model === undefined ? {} : { model: start.model }),
   startedAt: run.now,
   endedAt: null,
   ended: null,

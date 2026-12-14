@@ -34,7 +34,7 @@ flowchart LR
 
 | When | You | sandwright | How |
 |---|---|---|---|
-| Plan | Turn an idea into issues, each with acceptance criteria an agent can check | Nothing yet | Any way you like. Specs that split into issues work well, with blockers between them |
+| Plan | Turn an idea into issues, each with acceptance criteria an agent can check. Label one `plan` to approve the agent's plan before it builds | Posts a plan on a `plan` issue and waits for your approval | Any way you like. Specs that split into issues work well, with blockers between them. See [Plan first](./tasks.md#plan-first) |
 | Pick the scope | Read each issue, then label it `agent-ready`, or `hitl` when a person must act first | Suggests labels. Labels only your issues and trusted authors' | `gh issue edit <n> --add-label agent-ready`, or `sandwright triage` |
 | Set the gates | Choose what work must pass before it lands | Runs the checks in the sandbox after the agent says it's done | `checks` in `.sandwright/config.json`. Required CI on your default branch. `--no-merge` to review everything |
 | Set the limits | Choose how much runs at once, and, if you want, for how long | Queues runs, and stops them when a budget you set runs out | `--parallel`, `--budget`, `--daily-budget`, and `maxAgents` for the whole machine |
@@ -51,6 +51,7 @@ These are the runs that stop and wait. Everything else either landed or is still
 
 | What you see | Usual cause | Your move |
 |---|---|---|
+| Review, "Plan waiting for your approval" | The issue has the `plan` label and the agent posted its plan | React to the plan or add `plan-ok` to build it, or reply with changes. See [Plan first](./tasks.md#plan-first) |
 | Blocked, "Reviewer and author disagree" | The review rounds ran out with the reviewer still asking for changes | Answer the one question. See [A review that doesn't converge](#a-review-that-doesnt-converge) |
 | Incomplete | It used every pass, often on a check that kept failing | Read the end of the log. Fix the issue's text, then `sandwright retry <id>`. Or `sandwright continue <id>` for more passes on the same branch |
 | Failed | The sandbox, setup or the agent errored | `sandwright doctor`, fix the cause, then `sandwright retry <id>` |
@@ -121,40 +122,38 @@ flowchart LR
     n --> j
 ```
 
-## The morning report
+## Since yesterday
 
-Set `report.at` in the machine file, such as `"report": { "at": "08:00" }`, and `sandwright watch` builds one short report a day from that local time. It covers the last 24 hours across your projects, in this order:
+A **Since yesterday** strip heads the runs page and the phone's Needs you. It covers the last 24 hours, read from the runs the dashboard already has, so it needs no setup and no watch:
 
-1. Needs you: runs that ended short, follow-ups with criteria to check by hand, and paused projects.
-2. Merged, with each pull request's link.
-3. Reverted: merges that turned main red and were [reverted](./check-and-merge.md#main-stays-green), each with the revert pull request and the check that failed. A reverted run is not counted as merged, nor in the first-try rate.
-4. Flaky tests a run saw.
-5. Estimated cost, at list price.
-6. The first-try rate: the share of merges that needed one pass.
+1. Merged, each linked to its pull request.
+2. Reverted: merges that turned main red and were [reverted](./check-and-merge.md#main-stays-green), each linked to the revert pull request, with the check that failed. A reverted run is not counted as merged.
+3. Flaky tests a run saw.
+4. Estimated cost, at list price.
 
-The last send is kept in `~/.local/state/sandwright/report.json`, so a restart doesn't repeat it, and a report missed while the machine was off goes out when the watch is back. Left out, no report is sent.
+Where a project is picked, the strip covers that project.
+
+## The morning push
+
+Set `report.at` in the machine file, such as `"report": { "at": "08:00" }`, and `sandwright watch` sends a push to your paired phones once a day from that local time. It says how many runs need you, merged and reverted, and a tap opens Needs you with the strip. Left out, no push is sent.
+
+The last send is kept in `~/.local/state/sandwright/report.json`, so a restart doesn't repeat it, and a push missed while the machine was off goes out when the watch is back.
 
 ### Where it goes
 
-The report reaches you in up to four places. Each stands alone: one failing never stops the others.
+The push and the optional comment each stand alone: one failing never stops the other.
 
 ```mermaid
 flowchart LR
-    w[sandwright watch<br/>at report.at] --> k[keep the report<br/>on the machine]
-    k --> d[Report view<br/>in the dashboard]
-    w --> n[notification<br/>on the machine]
-    w --> p[web push to<br/>paired phones]
+    w[sandwright watch<br/>at report.at] --> p[web push to<br/>paired phones]
+    p --> n[Needs you<br/>with the strip]
     w --> g[comment on a pinned<br/>issue per project]
 ```
 
 | Where | How | Needs |
 |---|---|---|
-| The dashboard's Report view | The last 7 reports, newest first, kept in `~/.local/state/sandwright/reports.json`. Open it from the newspaper icon in the header, there once `report.at` is set, or at `/report`. Read-only, so it also opens [from anywhere](./dashboard.md#from-anywhere) | Nothing |
-| A push to your phone | Turn on "Morning report on this device" in Settings, Notifications (`/settings?section=notifications`). The push says how many need you, merged and reverted, and a tap opens the Report view | A paired device, and the dashboard over HTTPS: `--remote`, or `localhost` on the machine |
-| A notification on the machine | The macOS notification centre | macOS |
-| A comment on a GitHub issue | `"report": { "at": "08:00", "github": true }` comments each project's own report on one issue titled "Sandwright morning report", opens and pins it on first use, and edits the same comment each day instead of opening new issues | `gh` signed in to the project's repo |
-
-The Report view is the one that always works. A headless Linux server has no desktop to notify, yet the report is kept before any other delivery is tried, so it is never lost: open the dashboard to read it.
+| A push to your phone | Turn on "Morning report on this device" in Settings, Notifications (`/settings?section=notifications`). A tap opens Needs you with the strip | A paired device, and the dashboard over HTTPS: `--remote`, or `localhost` on the machine |
+| A comment on a GitHub issue | Off unless `"report": { "at": "08:00", "github": true }`. It comments each project's own report on one issue titled "Sandwright morning report", opens and pins it on first use, and edits the same comment each day instead of opening new issues | `gh` signed in to the project's repo |
 
 Web push keys live in `~/.local/state/sandwright/push-keys.json`, made on first use with mode 600 and never printed. `push.json` beside it holds each phone's subscription, also mode 600. A device you revoke stops getting pushes. sandwright posts only to a browser's own push service, such as Google, Mozilla, Apple or Microsoft, whatever a page sends.
 

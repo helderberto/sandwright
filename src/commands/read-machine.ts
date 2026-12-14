@@ -8,7 +8,7 @@ import { readQueues } from '#/queue';
 import { isProcessAlive } from '#/run-state';
 import { readUsage } from '#/usage';
 import { MACHINE_PATHS } from './constants.ts';
-import { projectStatusesNow } from './machine-projects.ts';
+import { flakySightingsNow, projectStatusesNow } from './machine-projects.ts';
 
 // Read on each request, so a changed cap or new usage shows without a restart. A broken config shows no cap.
 export const readMachine = async () => {
@@ -16,7 +16,6 @@ export const readMachine = async () => {
   return machineState({
     machineName: config?.machineName ?? hostname(),
     theme: config?.dashboard?.theme,
-    reportAt: config?.report?.at,
     maxAgents: config?.maxAgents ?? null,
     defaults: config?.defaults ?? {},
     batches: await readBatches(MACHINE_PATHS.batchesDir),
@@ -27,6 +26,7 @@ export const readMachine = async () => {
       (event) => event.kind === 'refused',
     ),
     projects: await projectStatusesNow().catch(() => []),
+    flaky: await flakySightingsNow().catch(() => []),
     batchQueues: await readBatchQueues({
       dir: MACHINE_PATHS.batchQueueDir,
       isAlive: isProcessAlive,

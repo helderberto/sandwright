@@ -6,6 +6,7 @@ import { openBox, type Box, type RunSpec } from '#/sandbox';
 import { redact, type Job } from '#/shared';
 import { BUILT_IN_STACKS, markerFiles } from '#/stacks';
 import type { AskRequest, Sandbox, SandboxSession, SandboxSpec } from '#/runners';
+import { agentBinOf } from './agent-bin.ts';
 import { linkInto } from './agent-install.ts';
 import { runAgentPass } from './agent-pass.ts';
 import { SETUP_TIMEOUT_MS } from './constants.ts';
@@ -161,10 +162,9 @@ export const sandwrightSandbox: Sandbox = {
         await stageHome({ job, home: box.home });
         const tools = hostTools({
           path: process.env.PATH ?? '',
-          agentBin:
-            agent
-              .headless({ prompt: '', model: job.model, settings: { extraArgs: [], config: {} } })
-              .command.split(' ')[0] ?? '',
+          agentBins: [{ agent: job.agent, model: job.model }, ...(job.escalate ?? [])].map(
+            agentBinOf,
+          ),
         });
         linkInto({ bin: box.bin, links: tools.links });
         const identity = await identityOf(job.repo);

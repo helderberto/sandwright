@@ -18,6 +18,7 @@ New here? Install sandwright and run your first task with [Getting started](./ge
 | 10 | [Moving from Sandcastle](./with-sandcastle.md) | move a `.sandcastle/main.ts` over to sandwright |
 | 11 | [Sandbox and safety](./sandbox-and-safety.md) | know what an agent can reach, and where the walls stop |
 | 12 | [Run it on a server](./server.md) | keep every project running on a headless Linux host, with nobody logged in |
+| 13 | [Evals](./evals.md) | replay past issues when a prompt, agent or model changes, and compare the scores |
 
 Stuck, or wondering about cost, servers or Windows? Start with the [FAQ](./faq.md), then `sandwright doctor`.
 

@@ -26,6 +26,7 @@ Usage:
   sandwright mcp                   Let your coding agent read runs, logs and diffs (MCP, read-only)
   sandwright runs                  List recent runs with their ids, newest first (--json for scripts)
   sandwright runs --next           Ready issues in run order, high priority first, and blocked ones (--json)
+  sandwright runs --stats          Merged rate, cost per merged PR and rework passes per agent and model (--window 1h|24h|7d|all, --json)
   sandwright runs <run-id>         Show one run, with any proposal it holds for you to apply (--json)
   sandwright status                What runs, what needs you, the queue, limits and the dashboard
                                    (--json for scripts, --watch: a live table of runs by batch)
@@ -41,6 +42,10 @@ Usage:
                                    Queue a batch for this repo (--pr <n...>, --continue <run-id>).
                                    sandwright queue lists them, queue rm <batch-id> drops one
   sandwright queue run             Run the queued batches one at a time, each when the last ends
+  sandwright eval add <run-id>     Freeze a finished run's issue, base commit and outcome into the eval set
+  sandwright eval run              Replay the set in throwaway worktrees (--no-merge, --trials 3), score it
+                                   and compare with the last result (--only <issue...>, --budget <usd>,
+                                   --stop-after <n> failed trials)
   sandwright resume                Pick up batches a restart or crash cut short (--yes: don't ask)
   sandwright service install       At each login, resume batches and start the dashboard, and
                                    sandwright watch when projects are set

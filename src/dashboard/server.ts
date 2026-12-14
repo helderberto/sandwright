@@ -17,7 +17,7 @@ import { serveLog } from './serve-log.ts';
 import { serveStatic } from './serve-static.ts';
 import { serveFeed } from './serve-feeds.ts';
 import { servePush } from './serve-push.ts';
-import { serveWork } from './serve-work.ts';
+import { serveEvidence, serveWork } from './serve-work.ts';
 import { serveProjectRoute } from './serve-project-setup.ts';
 import { serveWrite } from './serve-write.ts';
 import { routeRequest } from './route.ts';
@@ -83,14 +83,11 @@ const handle = async ({
     case 'health':
     case 'ready':
       return serveHealth({ res, options, port, kind: route.kind });
-    case 'machine':
-      return sendJson({
-        res,
-        status: 200,
-        body: await (options.readMachine?.() ?? NO_MACHINE_STATE),
-      });
+    case 'machine': {
+      const { readMachine = async () => NO_MACHINE_STATE } = options;
+      return sendJson({ res, status: 200, body: await readMachine() });
+    }
     case 'projects':
-    case 'reports':
     case 'followUps':
     case 'pulls':
       return serveFeed({ res, options, kind: route.kind });
@@ -100,6 +97,8 @@ const handle = async ({
       return serveLog({ res, options, route });
     case 'work':
       return serveWork({ res, options, id: route.id });
+    case 'evidence':
+      return serveEvidence({ res, options, route });
     case 'events':
       return serveEvents({
         req,

@@ -23,6 +23,9 @@ const ALL = [
   'refactor',
   'flaky',
   'factory-health',
+  'plan',
+  'plan-ok',
+  'chore',
 ];
 
 describe('checkLabels', () => {

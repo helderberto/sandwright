@@ -15,6 +15,9 @@ const rawValue = ({ kind, text }: { kind: SettingKind; text: string }): unknown 
   if (kind === 'flag') {
     return text === 'true' || text === 'false' ? text === 'true' : text;
   }
+  if (kind === 'number') {
+    return text.trim() !== '' && Number.isFinite(Number(text)) ? Number(text) : text;
+  }
   if (kind === 'list') {
     const json = asJson(text);
     return Array.isArray(json)
@@ -24,7 +27,7 @@ const rawValue = ({ kind, text }: { kind: SettingKind; text: string }): unknown 
           .map((name) => name.trim())
           .filter((name) => name !== '');
   }
-  return kind === 'labels' || kind === 'stacks' ? asJson(text) : text;
+  return kind === 'labels' || kind === 'stacks' || kind === 'routes' ? asJson(text) : text;
 };
 
 // The value config set stores, or the reason the schema refuses it.

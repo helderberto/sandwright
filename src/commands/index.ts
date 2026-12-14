@@ -8,6 +8,7 @@ export { dashboardCommand } from './dashboard-command.ts';
 export { discardCommand } from './discard-command.ts';
 export { revertCommand } from './revert-command.ts';
 export { addCommand } from './add-command.ts';
+export { evalCommand } from './eval-command.ts';
 export { doctorCommand } from './doctor-command.ts';
 export { healthCommand } from './health-command.ts';
 export { updateCommand } from './update-command.ts';

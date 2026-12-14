@@ -13,6 +13,17 @@ describe('RunErrorCause', () => {
     expect(screen.getByText('Answer it, then continue')).toBeVisible();
   });
 
+  it('says a plan waits for approval and how to approve it', () => {
+    render(
+      <RunErrorCause run={makeRun({ status: 'blocked', error: 'Plan for approval: 1. Do x' })} />,
+    );
+
+    expect(screen.getByText('Plan waiting for your approval')).toBeVisible();
+    expect(screen.getByText(/\+1, heart, hooray or rocket reaction/)).toBeVisible();
+    expect(screen.getByText(/plan-ok/)).toBeVisible();
+    expect(screen.queryByText('Answer it, then continue')).toBeNull();
+  });
+
   it('shows the cause and its action, not the raw error', () => {
     render(<RunErrorCause run={makeRun({ status: 'failed', error: idle })} />);
 

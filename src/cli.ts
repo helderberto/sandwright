@@ -11,6 +11,7 @@ import {
   revertCommand,
   doctorCommand,
   healthCommand,
+  evalCommand,
   HELP_ARGS,
   initCommand,
   labelsCommand,
@@ -116,6 +117,9 @@ const main = async ([command, ...rest]: string[]) => {
   }
   if (command === COMMAND.queue) {
     return queueCommand(rest);
+  }
+  if (command === COMMAND.eval) {
+    return evalCommand(rest);
   }
   if (command === COMMAND.unresolve) {
     return unresolveCommand(rest);

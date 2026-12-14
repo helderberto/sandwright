@@ -62,6 +62,27 @@ export const RunLinks = ({ run }: RunLinksProps) => (
         <External href={run.prUrl}>Pull request</External>
       </Row>
     )}
+    {run.evidence === undefined || run.evidence.length === 0 ? null : (
+      <Row term="Screenshots">
+        <ul className="flex flex-col gap-1">
+          {run.evidence.map(({ name }) => {
+            const src = `/api/runs/${encodeURIComponent(run.id)}/evidence/${encodeURIComponent(name)}`;
+            return (
+              <li key={name}>
+                <a href={src} target="_blank" rel="noreferrer" aria-label={name}>
+                  <img
+                    src={src}
+                    alt={name}
+                    loading="lazy"
+                    className="max-h-64 max-w-full rounded-md border"
+                  />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </Row>
+    )}
     <Row term="Worktree">
       <Path value={worktreePath(run)} copy="Copy worktree path" />
     </Row>

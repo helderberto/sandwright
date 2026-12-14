@@ -8,7 +8,7 @@ Each setting lives in one place, chosen by whose it is:
 
 | File | Committed | Holds |
 |---|---|---|
-| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `sandbox.hostPorts`, `sandbox.vm`, `copyToWorktree`, `env`, run `defaults`, `triage`, `labels` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
+| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `evidence`, `schedules`, `sandbox.hostPorts`, `sandbox.vm`, `copyToWorktree`, `env`, run `defaults`, `triage`, `labels` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `~/.config/sandwright/config.json` | no | your `skillsDir`, `keepAwake`, `machineName`, `dashboard`, `report`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch, your run `defaults` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex (or its plan login, below), the model provider's key for OpenCode (see [Choose the agent](#choose-the-agent)), and `GH_TOKEN` only for briefs that call `gh` themselves |
@@ -63,6 +63,10 @@ An open port is reachable at the same number on `127.0.0.1` inside the sandbox, 
 
 `holdPaths` lists paths where a run with [criteria only a person can check](./tasks.md#criteria-only-a-person-can-check) opens its pull request as a draft, such as `["src/auth", "migrations"]`. Left out, none.
 
+`schedules` turns chores into briefs that `sandwright watch` runs for you: `[{ "every": "weekly", "brief": ".sandwright/chores/deps.md" }]`. `every` is `daily` (each midnight), `weekly` (each Monday midnight) or a five-field cron expression in local time, such as `"0 9 * * 1-5"`. `brief` is a path inside the repo. See [Recurring chores](./tasks.md#recurring-chores).
+
+`evidence` sets a command that takes screenshots of the changed pages once the checks pass, with the `widths` and `themes` to take them at: see [Screenshots of UI changes](./check-and-merge.md#screenshots-of-ui-changes). Left out, none.
+
 `checkGuard` lists more paths or globs that define the checks, such as `["scripts/check/**"]`. Agents may not change them, like the check config and the tool configs sandwright finds itself: see [Guarded checks](./check-and-merge.md#guarded-checks).
 
 `labels` maps a label role to the name your repo already uses, such as `{ "ready": "ai" }`. The roles, their default names and what each label means are in [Labels](./tasks.md#labels). `sandwright labels` creates them under your names.
@@ -85,7 +89,7 @@ An open port is reachable at the same number on `127.0.0.1` inside the sandbox, 
 
 A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push rights.
 
-`report.at` sets the local time of day, such as `"08:00"`, when `sandwright watch` sends the [morning report](./human-in-the-loop.md#the-morning-report). `report.github: true` also comments each project's report on one pinned issue in its repo. Left out, none is sent. Only the machine file may set it.
+`report.at` sets the local time of day, such as `"08:00"`, when `sandwright watch` sends the [morning push](./human-in-the-loop.md#the-morning-push) to paired phones. `report.github: true` also comments each project's report on one pinned issue in its repo. Left out, none is sent. Only the machine file may set it.
 
 ## Reach the dashboard from anywhere
 
@@ -117,7 +121,16 @@ These settings go in either file. The machine file sets them for every repo, and
 | `labels.extra` | `[]` | More labels `sandwright labels` creates, each with a name, color and description |
 | `network.allow` | `[]` | Hosts an agent in sandwright's own sandbox may reach besides its API, such as `registry.npmjs.org` or `*.example.com` |
 | `network.mode` | `"enforce"` | Refuse hosts off the list, or only record them to build it: `enforce`, `observe` |
+| `sandbox.mach.register` | `[]` | Mach services a command in the macOS sandbox may register, such as `org.chromium.Chromium.MachPortRendezvousServer.*` for a headless Chromium. A trailing `*` matches a prefix. A project opens only the names the machine file lists |
+| `sandbox.mach.lookup` | `[]` | Mach services a command in the macOS sandbox may look up besides the built-in list. `com.apple.FSEvents` is off by default: it lets file watchers see file names outside the sandbox. A trailing `*` matches a prefix. A project opens only the names the machine file lists |
+| `sandbox.iokit` | `[]` | IOKit user-client classes a command in the macOS sandbox may open, such as `RootDomainUserClient` for a headless Chromium. Names match exactly, with no wildcard. A project opens only the names the machine file lists |
 | `preflight.ignoreChecks` | `[]` | Names of CI checks, such as a deploy or coverage, that a red base branch's preflight ignores. A trailing `*` matches a prefix, as in `deploy *` |
+| `agent.maxTurns` | `null` | Most turns an agent takes in one pass, passed to agents that cap them, such as Claude Code's `--max-turns`. A run that hits it stops |
+| `agent.maxBudgetUsd` | `null` | Most US dollars an agent spends in one pass, passed to agents that cap it, such as Claude Code's `--max-budget-usd`. A run that hits it stops |
+| `lessons.enabled` | `false` | After a revert, a review rework or an owner commit on a run, propose one rule for the instructions file as a pull request |
+| `lessons.file` | `"AGENTS.md"` | The instructions file lessons are proposed to, such as `AGENTS.md` or `CLAUDE.md` |
+| `routes` | `[]` | Which agent and model an issue runs on: each route has a `label` or a `size` (the label `size:<size>`), and an `agent`, a `model` or both. The first route an issue matches wins. Unset keeps the default. See [Choose the agent and model](./configuration.md#choose-the-agent-and-model-per-run) |
+| `escalate` | `[]` | After a failed pass, the next pass takes the next `{ agent, model }` in the list |
 | `stacks` | `[]` | Stacks to add or override, each with `name`, `markers`, `setup`, `checks`, `cache` and `toolchainPaths`. See [Add your own stack](./project-setup.md#add-your-own-stack) |
 <!-- settings:end -->
 
@@ -144,6 +157,108 @@ These settings go in either file. The machine file sets them for every repo, and
 ```json
 { "preflight": { "ignoreChecks": ["coverage", "deploy *"] } }
 ```
+
+### Cap an agent's pass
+
+`agent.maxTurns` and `agent.maxBudgetUsd` cap one pass with the agent's own limits. Claude Code gets them as `--max-turns` and `--max-budget-usd`. Codex and OpenCode have no such flags, so they ignore both. Both are unset by default. `maxTurns` is a whole number of 1 or more, and `maxBudgetUsd` a number above 0.
+
+```json
+{ "agent": { "maxTurns": 40, "maxBudgetUsd": 5 } }
+```
+
+A pass that hits a cap ends there, with no checks or further passes. The run is `stopped`, not `failed`, keeps its commits and branch, and says which cap in its error: `The agent hit its cap: agent.maxTurns` or `agent.maxBudgetUsd`. Raise the cap, then [`sandwright continue`](./commands-and-runs.md#manage-runs) it.
+
+### Lessons
+
+The same mistakes repeat across runs. With `lessons.enabled` on, a watch learns from the repo's runs that finished in the last 14 days, each time it checks for replies. Three events count:
+
+- A person reverted the run's merged pull request with `sandwright revert`, or a `revert:` reply on its follow-up.
+- A review round found problems and the run needed another pass.
+- A commit landed on the run's pull request after the run finished. The agent commits under your identity, so a later commit counts as yours.
+
+For each event, one cheap agent pass drafts at most one general rule from the evidence: the run, its pull request, and a diff or the reviewer's findings. A rule that an existing line of the file already holds is dropped, and so is a pass that finds no general rule. Otherwise sandwright opens a pull request on a `lessons/<run-id>-<event>` branch that appends the rule to `lessons.file` (`AGENTS.md` by default). It never commits to the default branch: you review the rule like any change. Each event is handled once, whatever the pass decided.
+
+It is off by default, and each project turns it on in its own `.sandwright/config.json`:
+
+```json
+{ "lessons": { "enabled": true, "file": "CLAUDE.md" } }
+```
+
+The evidence is untrusted text: the pass is told to treat it as data, and a person reads the proposed line before it merges.
+
+### Mach services on macOS
+
+`sandbox.mach.register` and `sandbox.mach.lookup` add Mach service names to the macOS Seatbelt profile, for tools it would otherwise refuse with `EPERM`, such as a headless Chromium under Playwright or Puppeteer, or a watch-mode test runner. Each name holds letters, digits, `.`, `_` and `-`, and may end in one `*` to match a prefix. A bare `*`, quotes, parentheses and whitespace are refused. Both are empty by default, and the VM mode and Linux ignore them.
+
+The machine file lists what projects may use, as with `sandbox.hostPorts`. A project opens only the names the machine file covers: an exact name covers itself, and a prefix such as `org.chromium.*` covers every name that starts with it. The machine file's own list opens nothing for a project that doesn't ask. A name the machine file doesn't cover is dropped, and the run's log says which, so a cloned repo can't widen Mach access by itself.
+
+In `~/.config/sandwright/config.json`, what projects may use:
+
+```json
+{
+  "sandbox": {
+    "mach": {
+      "register": ["org.chromium.Chromium.MachPortRendezvousServer.*"],
+      "lookup": ["org.chromium.Chromium.MachPortRendezvousServer.*"]
+    }
+  }
+}
+```
+
+In `.sandwright/config.json`, what this project uses:
+
+```json
+{
+  "sandbox": {
+    "mach": {
+      "register": ["org.chromium.Chromium.MachPortRendezvousServer.*"],
+      "lookup": ["org.chromium.Chromium.MachPortRendezvousServer.*"]
+    }
+  }
+}
+```
+
+`com.apple.FSEvents` is off by default: a command that looks it up can watch file names outside the sandbox. Allow it in the machine file and list it in the project only for a watch mode that needs it. See [Seatbelt](./sandbox-and-safety.md#on-macos-seatbelt).
+
+### IOKit classes on macOS
+
+`sandbox.iokit` lists IOKit user-client classes a command in the macOS Seatbelt profile may open, such as `RootDomainUserClient`. Each name holds letters, digits, `_` and `.`, and matches exactly: no wildcard, quotes, parentheses or whitespace. It is empty by default, and the VM mode and Linux ignore it.
+
+It has the same ceiling as the Mach names. The machine file's list is the allowance, and a project opens only the classes the machine file lists. A class the machine file doesn't list is dropped, and the run's log says which.
+
+In `~/.config/sandwright/config.json`, what projects may use:
+
+```json
+{ "sandbox": { "iokit": ["RootDomainUserClient"] } }
+```
+
+In `.sandwright/config.json`, what this project uses:
+
+```json
+{ "sandbox": { "iokit": ["RootDomainUserClient"] } }
+```
+
+See [Seatbelt](./sandbox-and-safety.md#on-macos-seatbelt) for what an IOKit class opens.
+
+#### Worked example: headless Chromium
+
+Chromium's browser process registers `org.chromium.Chromium.MachPortRendezvousServer.<pid>` and its child processes look it up, so the name goes in both Mach lists. Its power monitor also opens the IOKit `RootDomainUserClient`. With neither, `chromium.launch()` dies with `SIGSEGV`. With the Mach names alone it still crashes, so it needs `sandbox.iokit` too. The denials that remain after both are harmless.
+
+Put this in both `~/.config/sandwright/config.json` (what projects may use) and `.sandwright/config.json` (what this project uses). The machine file's `sandbox` may also carry `kind`:
+
+```json
+{
+  "sandbox": {
+    "mach": {
+      "register": ["org.chromium.Chromium.MachPortRendezvousServer.*"],
+      "lookup": ["org.chromium.Chromium.MachPortRendezvousServer.*"]
+    },
+    "iokit": ["RootDomainUserClient"]
+  }
+}
+```
+
+With that, Playwright's `chromium.launch()` runs headless under Seatbelt.
 
 ### Network
 
@@ -263,6 +378,43 @@ The reviewer is the run's own agent by default, often on the same model, so it t
 With `reviewAgent` set, `reviewModel` names a model of that agent. Left out, the reviewer uses its agent's default model, not the run's. Setting `reviewAgent` also turns the review on for a Codex run, which skips it by default. The reviewer reads the same prompt and gives the same typed verdict, whichever agent it is.
 
 The reviewer's agent needs its own login. A run stages both logins into its sandbox, and `sandwright doctor` checks the reviewer's CLI and login as well, as "Reviewer login", when it differs from the run's agent. The run record, the Reviews tab and the pull request's findings name the reviewer's agent and model.
+
+## Choose the agent and model per run
+
+Every run uses the default agent and model unless a route or an escalation step says otherwise. Both are settings, in either config.
+
+`routes` gives an issue its own agent and model. Each route names a `label` or a `size`, and an `agent`, a `model` or both. A `size` matches the issue label `size:<size>`. The first route an issue matches wins, and an issue that matches none keeps the default.
+
+```json
+{
+  "routes": [
+    { "label": "docs", "model": "claude-haiku-5" },
+    { "size": "large", "agent": "codex" }
+  ]
+}
+```
+
+A route with a model and no agent keeps the run's agent. A route with an agent and no model runs that agent's default model, unless it is the agent already running. A model its agent can't run is refused before any run starts, like `defaults.model`.
+
+`escalate` hands a failing run to a stronger agent or model. After a pass whose checks fail, the next pass runs on the next step in the list, and the run stays on the last step. Each step is an `agent`, a `model` or both, and builds on the step before it, starting from the run's own agent and model.
+
+```json
+{ "escalate": [{ "model": "claude-opus-5-5" }, { "agent": "codex" }] }
+```
+
+The run keeps its branch and its handoff note, so the stronger pass sees what the first one did. A run needs the login of every agent a route or a step names, and its network reaches each one's API, so `sandwright doctor` and the run's staging cover them. The reviewer keeps its own agent and model.
+
+Every run file records the agent and model of each pass, in `passes`, and the dashboard's pass list shows them.
+
+### The scoreboard
+
+`sandwright runs --stats` and the dashboard's Scoreboard show which agent and model land work. Per agent and model they give:
+
+- **Merged:** the runs that merged, of the runs that finished.
+- **Cost per merged PR:** the estimated cost of every pass of those runs, failed ones included, over the merged runs.
+- **Rework passes:** passes that redid work, after a failed check or to answer a review.
+
+A run counts for the agent and model of its last pass, the one that landed it, so an escalated run credits the stronger model and charges it for the cheaper passes before. The window is the last 7 days by default. `--window 1h|24h|7d|all` changes it, and the dashboard uses the summary window. `--json` prints the rows.
 
 ## Show your Claude plan usage
 

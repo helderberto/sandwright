@@ -70,3 +70,38 @@ describe('sandwright runs --json', () => {
     expect(JSON.parse(result.stdout)).toEqual(expect.objectContaining(shape));
   });
 });
+
+describe('sandwright runs --stats', () => {
+  const seedMerged = (home: string) =>
+    writeRunRecord({
+      dir: join(home, '.local', 'state', 'sandwright', 'runs'),
+      record: runRecord({
+        id: 'sandwright-7-merged-20261205-1130',
+        status: 'done',
+        model: 'big',
+        batch: { position: 1, size: 1, merge: true, budgetEndsAt: null, budget: null },
+        queuedAt: new Date().toISOString(),
+        startedAt: new Date().toISOString(),
+      }),
+    });
+
+  it('prints the scoreboard per agent and model', async ({ tempDir }) => {
+    await seedMerged(tempDir);
+
+    const result = runs({ home: tempDir, args: ['--stats'] });
+
+    expect(result.status).toBe(0);
+    expect(result.stdout).toMatch(/MERGED/);
+    expect(result.stdout).toMatch(/claude-code\s+big\s+1 of 1 \(100%\)/);
+  });
+
+  it('prints the rows as JSON', async ({ tempDir }) => {
+    await seedMerged(tempDir);
+
+    const result = runs({ home: tempDir, args: ['--stats', '--json', '--window', 'all'] });
+
+    expect(JSON.parse(result.stdout)).toEqual([
+      expect.objectContaining({ agent: 'claude-code', model: 'big', merged: 1, finished: 1 }),
+    ]);
+  });
+});

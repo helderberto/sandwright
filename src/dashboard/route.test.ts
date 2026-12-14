@@ -10,13 +10,20 @@ describe('routeRequest', () => {
     ['/api/follow-ups', { kind: 'followUps' }],
     ['/api/pulls', { kind: 'pulls' }],
     ['/api/projects', { kind: 'projects' }],
-    ['/api/reports', { kind: 'reports' }],
     ['/api/runs', { kind: 'runs' }],
     ['/api/runs?x=1', { kind: 'runs' }],
     ['/api/events', { kind: 'events' }],
     ['/api/runs/sandwright-fix-1/log', { kind: 'log', id: 'sandwright-fix-1', lines: 200 }],
     ['/api/runs/sandwright-fix-1/log?lines=50', { kind: 'log', id: 'sandwright-fix-1', lines: 50 }],
     ['/api/runs/sandwright-fix-1/work', { kind: 'work', id: 'sandwright-fix-1' }],
+    [
+      '/api/runs/sandwright-fix-1/evidence/light-360-home.png',
+      { kind: 'evidence', id: 'sandwright-fix-1', name: 'light-360-home.png' },
+    ],
+    [
+      '/api/runs/sandwright-fix-1/evidence/a%20b.png',
+      { kind: 'evidence', id: 'sandwright-fix-1', name: 'a b.png' },
+    ],
     ['/', { kind: 'static', pathname: '/' }],
     ['/assets/app.js', { kind: 'static', pathname: '/assets/app.js' }],
     ['/runs/abc', { kind: 'static', pathname: '/runs/abc' }],
@@ -33,6 +40,11 @@ describe('routeRequest', () => {
     '/api/runs/a%20b/log',
     '/api/runs/..%2Fetc/work',
     '/api/runs/sandwright-fix-1/diff',
+    '/api/runs/sandwright-fix-1/evidence/',
+    '/api/runs/sandwright-fix-1/evidence/a/b.png',
+    '/api/runs/sandwright-fix-1/evidence/..%2Fa.png',
+    '/api/runs/..%2Fa/evidence/a.png',
+    '/api/runs/sandwright-fix-1/evidence/%2e%2e',
   ])('finds nothing at %s', (url) => {
     expect(get(url)).toEqual({ kind: 'notFound' });
   });

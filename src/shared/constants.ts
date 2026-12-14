@@ -86,14 +86,21 @@ export const PASS_REASON = {
   handoff: 'handoff',
 } as const;
 
+// The passes that redo work: a failed check or the reviewer's findings sent the agent back.
+export const REWORK_REASONS: readonly string[] = [
+  PASS_REASON.checkFailed,
+  PASS_REASON.reviewChanges,
+];
+
 // Why a pass ended: the agent said done, a check failed, its context filled, its passes ran out,
-// or the agent said it was blocked.
+// the agent said it was blocked, or it hit its own cap.
 export const PASS_END = {
   done: 'done',
   checkFailed: 'check-failed',
   handoff: 'handoff',
   outOfPasses: 'out-of-passes',
   blocked: 'blocked',
+  capped: 'capped',
 } as const;
 
 // The format of a run file, which is the run record. Bumped when a field changes meaning.

@@ -88,7 +88,7 @@ GitHub labels never decide it. `sandwright-blocked`, `hitl` and `factory-health`
 
 ### Who shows it
 
-The dashboard, the phone, `sandwright runs`, `sandwright status` and the MCP tool `list_runs` all read this one rule, so they agree. The dashboard, `runs` and MCP also read issue and pull request state from GitHub with `gh`, kept for two minutes. `status` and the morning report don't, so a run whose issue closed can still count there until you resolve it.
+The dashboard, the phone, `sandwright runs`, `sandwright status` and the MCP tool `list_runs` all read this one rule, so they agree. The dashboard, `runs` and MCP also read issue and pull request state from GitHub with `gh`, kept for two minutes. `status` and the morning push don't, so a run whose issue closed can still count there until you resolve it.
 
 See [Needs attention](./dashboard.md#needs-attention) for the rule in the dashboard's words.
 
@@ -105,6 +105,8 @@ Each label has a role. A repo can rename any of them with `labels` in `.sandwrig
 | `agent-ready` | ready | You, or `sandwright triage` | An agent can pick this up alone |
 | `hitl` | human | You, or sandwright on a follow-up issue | A person must decide or check first |
 | `sandwright-blocked` | waiting | sandwright | A run waits for your reply in the comments |
+| `plan` | plan | You | The run plans first and waits for your approval. See [Plan first](./tasks.md#plan-first) |
+| `plan-ok` | planOk | You, or sandwright after your reaction | You approved the plan: the run builds it |
 | `factory-health` | health | sandwright | The project is paused after repeated failures. Close it to resume |
 
 Other labels set the order and the guard rails: `priority:high`, `priority:low`, `area:<name>`, `refactor` and `flaky`. See [Labels](./tasks.md#labels).
@@ -193,7 +195,7 @@ You can answer from any of these. They read the same run records and the same ru
 | MCP server | `sandwright mcp`, plus `--allow-actions` | Ask your coding agent what needs you. With the flag, it can stop, retry, continue and discard too |
 | Notifications | Turn them on in the dashboard's Settings | A nudge when a run needs you or finishes. In browsers that allow it, a run that needs you carries its next step as a button. A macOS notification also tells you a project paused |
 | GitHub | Comments and labels | Answer a blocked run, tick a follow-up, close a health issue |
-| Morning report | `report.at` in the machine config | One summary a day: what needs you, merged, reverted, flaky, cost |
+| Morning push | `report.at` in the machine config | One push a day to paired phones: what needs you, merged, reverted. The Since yesterday strip needs no setup |
 
 ```mermaid
 flowchart LR

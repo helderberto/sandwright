@@ -30,7 +30,7 @@ const iterate = async ({
   const { request, job } = input;
   const { command, stdin } = request.agent.headless({
     prompt: request.prompt,
-    model: job.model,
+    model: request.model ?? job.model,
     settings: request.settings,
   });
   // The stream arrives one line at a time: a local map holds them in order.
