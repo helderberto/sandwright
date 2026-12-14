@@ -82,6 +82,7 @@ describe('fetchMachine', () => {
           parallel: 2,
         },
       ],
+      failing: [{ name: 'gh', ok: false, reason: 'not signed in' }],
       batchQueues: [
         {
           repo: '/code/app',

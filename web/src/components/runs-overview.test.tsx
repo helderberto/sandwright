@@ -20,6 +20,13 @@ describe('RunsOverview', () => {
     expect(screen.getByRole('region', { name: 'Project overview' })).toBeInTheDocument();
   });
 
+  it('names the readiness checks that fail', () => {
+    const failing = [{ name: 'gh', ok: false as const, reason: 'not signed in' }];
+    render(<RunsOverview blocked={false} {...props} machine={{ ...props.machine, failing }} />);
+
+    expect(screen.getByRole('status')).toHaveTextContent('gh: not signed in');
+  });
+
   it('says the server is out of reach in its place when the runs cannot load', () => {
     render(<RunsOverview blocked {...props} />);
 

@@ -5,7 +5,6 @@ import { recordDeviceAction, type DeviceAction } from '#/devices';
 import { generateToken } from './auth.ts';
 import { peerOf } from './client-address.ts';
 import { BIND_HOST, LAN_BIND_HOST, SECURITY_HEADERS } from './constants.ts';
-import { health } from './health.ts';
 import { NO_MACHINE_STATE } from './machine-state.ts';
 import { readMaskedRuns } from './read-masked-runs.ts';
 import { accessLogger } from './log-access.ts';
@@ -13,6 +12,7 @@ import { remoteRule } from './remote-access.ts';
 import { stillIn } from './remote-gate.ts';
 import { serveDeviceRoute } from './serve-device-route.ts';
 import { serveEvents } from './serve-events.ts';
+import { serveHealth } from './serve-health.ts';
 import { serveLog } from './serve-log.ts';
 import { serveStatic } from './serve-static.ts';
 import { serveFeed } from './serve-feeds.ts';
@@ -81,13 +81,12 @@ const handle = async ({
   const readRuns = () => readMaskedRuns({ options, device: !local });
   switch (route.kind) {
     case 'health':
-      return sendJson({ res, status: 200, body: await health({ ...options, port }) });
-    case 'machine':
-      return sendJson({
-        res,
-        status: 200,
-        body: await (options.readMachine?.() ?? NO_MACHINE_STATE),
-      });
+    case 'ready':
+      return serveHealth({ res, options, port, kind: route.kind, detailed: local || session() });
+    case 'machine': {
+      const { readMachine = async () => NO_MACHINE_STATE } = options;
+      return sendJson({ res, status: 200, body: await readMachine() });
+    }
     case 'projects':
     case 'followUps':
     case 'pulls':

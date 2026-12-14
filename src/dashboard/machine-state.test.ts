@@ -71,6 +71,12 @@ describe('machineState', () => {
     expect(machineState(base).flaky).toEqual([]);
   });
 
+  it('carries the failing readiness checks, none by default', () => {
+    const failing = [{ name: 'gh', ok: false as const, reason: 'not signed in' }];
+    expect(machineState({ ...base, failing }).failing).toEqual(failing);
+    expect(machineState(base).failing).toEqual([]);
+  });
+
   it('gives the agent cap, the run defaults, each live watch with its next check, the plan usage and the queues', () => {
     const defaults = { parallel: 3, model: 'claude-opus-5-5' };
     expect(
@@ -105,6 +111,7 @@ describe('machineState', () => {
       batchQueues: [batchQueue],
       refusals: [refusal],
       flaky: [],
+      failing: [],
     });
   });
 

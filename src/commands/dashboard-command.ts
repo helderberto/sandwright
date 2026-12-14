@@ -1,9 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { hostname, networkInterfaces } from 'node:os';
-import { ACCESS_LOG_SHOWN, readAccessLog } from '#/access-log';
-import { readBatchQueues } from '#/batch-queue';
-import { readBatches } from '#/batches';
 import { loadConfig, loadMachineConfig, resolveSettings } from '#/config';
 import {
   dashboardUrls,
@@ -11,18 +8,15 @@ import {
   lanAddresses,
   lanHostname,
   lanHostnames,
-  machineState,
   parseDashboardArgs,
   startDashboard,
 } from '#/dashboard';
 import { createExec, createHostGit } from '#/exec';
-import { isProcessAlive, readRunRecords } from '#/run-state';
-import { readQueues } from '#/queue';
+import { readRunRecords } from '#/run-state';
 import { identityCheckFor } from '#/remote';
-import { readUsage } from '#/usage';
 import { machineSecrets } from './agent-secrets.ts';
 import { bonjourName } from './bonjour-name.ts';
-import { flakySightingsNow, projectStatusesNow } from './machine-projects.ts';
+import { readMachine } from './read-machine.ts';
 import { accessLogCommand, allowFromConfig, journalAndFile } from './dashboard-access.ts';
 import { devicesCommand, pairCommand } from './dashboard-devices.ts';
 import { followUpsOf, openFixFor } from './dashboard-follow-ups.ts';
@@ -35,30 +29,7 @@ import { dashboardSetup } from './dashboard-setup.ts';
 import { installStamp } from './install-stamp.ts';
 import { packageVersion } from './package-version.ts';
 import { publishApproved } from './publish-approved.ts';
-
-// Read on each request, so a changed cap or new usage shows without a restart. A broken config shows no cap.
-const readMachine = async () => {
-  const config = await loadMachineConfig(MACHINE_PATHS.configFile).catch(() => null);
-  return machineState({
-    machineName: config?.machineName ?? hostname(),
-    theme: config?.dashboard?.theme,
-    maxAgents: config?.maxAgents ?? null,
-    defaults: config?.defaults ?? {},
-    batches: await readBatches(MACHINE_PATHS.batchesDir),
-    isAlive: isProcessAlive,
-    usage: await readUsage(MACHINE_PATHS.usageFile),
-    queues: await readQueues(MACHINE_PATHS.queuesDir),
-    refusals: readAccessLog({ file: MACHINE_PATHS.accessLogFile, limit: ACCESS_LOG_SHOWN }).filter(
-      (event) => event.kind === 'refused',
-    ),
-    projects: await projectStatusesNow().catch(() => []),
-    flaky: await flakySightingsNow().catch(() => []),
-    batchQueues: await readBatchQueues({
-      dir: MACHINE_PATHS.batchQueueDir,
-      isAlive: isProcessAlive,
-    }),
-  });
-};
+import { startReadinessMonitor } from './readiness-monitor.ts';
 
 const DEVICE_FILES = {
   devicesFile: MACHINE_PATHS.devicesFile,
@@ -160,6 +131,7 @@ export const dashboardCommand = async (argv: string[]) => {
   if (watch) {
     return watchDashboard({ port, lan, remote });
   }
+  const monitor = startReadinessMonitor();
   const remoteSetup = remote ? await remoteAccess() : null;
   const access = lan ? lanAccess() : null;
   const dashboard = await startDashboard({
@@ -178,6 +150,7 @@ export const dashboardCommand = async (argv: string[]) => {
     hostStats,
     readSecrets: machineSecrets,
     readMachine,
+    readReadiness: async () => monitor.latest(),
     push: pushControl,
     setup: dashboardSetup,
     readFollowUps: () => followUpsOf(followUpProjects),
@@ -207,6 +180,7 @@ export const dashboardCommand = async (argv: string[]) => {
     printLan({ access, port: dashboard.port });
   }
   await once(untilStopped(), 'abort');
+  monitor.stop();
   await dashboard.close();
   return 0;
 };

@@ -1,6 +1,7 @@
 import type { AccessEvent } from '#/access-log';
 import type { BatchQueue } from '#/batch-queue';
 import type { BatchFile } from '#/batches';
+import type { ReadyCheck } from '#/doctor';
 import { projectId, type ProjectStatus } from '#/projects';
 import { parseRunArgs } from '#/plan';
 import type { FlakySighting, MachineWatch } from '#/run-view';
@@ -29,6 +30,8 @@ export interface MachineState {
   readonly refusals?: readonly AccessEvent[];
   // Each test file a run saw flake, for the Since yesterday strip.
   readonly flaky?: readonly FlakySighting[];
+  // The readiness checks failing at the last poll, each with a fixed reason: no paths or titles.
+  readonly failing?: readonly ReadyCheck[];
 }
 
 export interface MachineProject extends ProjectStatus {
@@ -72,6 +75,7 @@ export const machineState = ({
   batchQueues,
   refusals = [],
   flaky = [],
+  failing = [],
 }: {
   machineName?: string;
   theme?: string;
@@ -85,6 +89,7 @@ export const machineState = ({
   batchQueues: readonly BatchQueue[];
   refusals?: readonly AccessEvent[];
   flaky?: readonly FlakySighting[];
+  failing?: readonly ReadyCheck[];
 }): MachineState => ({
   ...(machineName === undefined ? {} : { machineName }),
   ...(theme === undefined ? {} : { theme }),
@@ -102,4 +107,5 @@ export const machineState = ({
   batchQueues,
   refusals,
   flaky,
+  failing,
 });
