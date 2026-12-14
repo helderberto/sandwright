@@ -1,7 +1,7 @@
 import { NOTE_CAP, type ActionResult, type StartedRun } from '#/actions';
 import type { Exec } from '#/exec';
-import type { LabelNames } from '#/labels';
-import { findBlockedReply } from '#/notes';
+import { ensureLabel, type LabelNames } from '#/labels';
+import { findBlockedReply, findPlanApproval } from '#/notes';
 import { errorMessage } from '#/shared';
 
 export interface ReplyNote {
@@ -18,6 +18,16 @@ interface BlockedRuns {
 
 const LIST_LIMIT = '300';
 const TRIMMED = '… (trimmed)';
+
+const PLAN_IN_REVISION = 1000;
+
+const approvedNote = (plan: string) =>
+  `The owner approved your plan. Build it as written.\n\n${plan}`;
+
+const revisionNote = ({ plan, reply }: { plan: string | undefined; reply: string }) =>
+  plan === undefined
+    ? reply
+    : `Your plan:\n${plan.slice(0, PLAN_IN_REVISION)}\n\nThe changes asked:\n${reply}`;
 
 const capped = (text: string) =>
   text.length <= NOTE_CAP ? text : `${text.slice(0, NOTE_CAP - TRIMMED.length)}${TRIMMED}`;
@@ -38,23 +48,63 @@ export const continueBlocked = async ({
   log: (message: string) => void;
   warn: (message: string) => void;
 }): Promise<readonly number[]> => {
+  const resume = async ({
+    issue,
+    runId,
+    note,
+    from,
+    what,
+  }: {
+    issue: number;
+    runId: string;
+    note: string;
+    from: string;
+    what: string;
+  }): Promise<readonly number[]> => {
+    await gh(['issue', 'edit', String(issue), '--remove-label', labels.waiting]);
+    const result = await runs.resume({ runId, note: capped(note), from });
+    if (result.ok) {
+      log(`#${issue}: @${from} ${what}. ${result.message}`);
+      return [issue];
+    }
+    warn(`Couldn't continue #${issue} after @${from}'s ${what}: ${result.reason}`);
+    return [];
+  };
+
+  const approveIssue = async (issue: number): Promise<readonly number[] | null> => {
+    const approval = await findPlanApproval({ gh, issue, label: labels.planOk });
+    if (approval === null || (await runs.issueOf(approval.runId)) !== issue) {
+      return null;
+    }
+    if (!approval.byLabel) {
+      const label = await ensureLabel({ gh, names: labels, role: 'planOk' });
+      await gh(['issue', 'edit', String(issue), '--add-label', label]);
+    }
+    return resume({
+      issue,
+      runId: approval.runId,
+      note: approvedNote(approval.plan),
+      from: approval.approver,
+      what: 'approved the plan',
+    });
+  };
+
   const continueIssue = async (issue: number): Promise<readonly number[]> => {
+    const approved = await approveIssue(issue);
+    if (approved !== null) {
+      return approved;
+    }
     const found = await findBlockedReply({ gh, issue });
     if (found === null || (await runs.issueOf(found.runId)) !== issue) {
       return [];
     }
-    await gh(['issue', 'edit', String(issue), '--remove-label', labels.waiting]);
-    const result = await runs.resume({
+    return resume({
+      issue,
       runId: found.runId,
-      note: capped(found.reply.body),
+      note: revisionNote({ plan: found.plan, reply: found.reply.body }),
       from: found.reply.author,
+      what: 'replied',
     });
-    if (result.ok) {
-      log(`#${issue}: @${found.reply.author} replied. ${result.message}`);
-      return [issue];
-    }
-    warn(`Couldn't continue #${issue} after @${found.reply.author}'s reply: ${result.reason}`);
-    return [];
   };
 
   try {

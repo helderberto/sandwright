@@ -1,4 +1,6 @@
+import { PLAN_WAIT } from '#/shared';
 import { BLOCKED_SIGNAL, COMPLETE_SIGNAL, parseBlocked } from './parse-blocked.ts';
+import { parsePlan, PLAN_SIGNAL } from './parse-plan.ts';
 import { parseReplies } from './parse-replies.ts';
 import { parseNeedsYou } from './parse-needs-you.ts';
 import { parseProposal } from './parse-proposal.ts';
@@ -27,6 +29,13 @@ export const passFrom = (result: PassResult): Pass => {
   };
 };
 
+const blockedOf = (result: PassResult): string | null => {
+  if (result.completionSignal === PLAN_SIGNAL) {
+    return `${PLAN_WAIT}${parsePlan(result.stdout)}`;
+  }
+  return result.completionSignal === BLOCKED_SIGNAL ? parseBlocked(result.stdout) : null;
+};
+
 const passOf = (result: PassResult): Pass => {
   const sessionId = lastSession(result.iterations);
   return {
@@ -35,7 +44,7 @@ const passOf = (result: PassResult): Pass => {
     completed: result.completionSignal === COMPLETE_SIGNAL,
     usage: sumUsage(result.iterations),
     proposal: parseProposal(result.stdout),
-    blocked: result.completionSignal === BLOCKED_SIGNAL ? parseBlocked(result.stdout) : null,
+    blocked: blockedOf(result),
     needsYou: parseNeedsYou(result.stdout),
     contextSize: lastContextSize(result.iterations),
     ...(sessionId === undefined ? {} : { sessionId }),

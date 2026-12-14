@@ -105,6 +105,8 @@ Each label has a role. A repo can rename any of them with `labels` in `.sandwrig
 | `agent-ready` | ready | You, or `sandwright triage` | An agent can pick this up alone |
 | `hitl` | human | You, or sandwright on a follow-up issue | A person must decide or check first |
 | `sandwright-blocked` | waiting | sandwright | A run waits for your reply in the comments |
+| `plan` | plan | You | The run plans first and waits for your approval. See [Plan first](./tasks.md#plan-first) |
+| `plan-ok` | planOk | You, or sandwright after your reaction | You approved the plan: the run builds it |
 | `factory-health` | health | sandwright | The project is paused after repeated failures. Close it to resume |
 
 Other labels set the order and the guard rails: `priority:high`, `priority:low`, `area:<name>`, `refactor` and `flaky`. See [Labels](./tasks.md#labels).
