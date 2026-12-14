@@ -87,7 +87,7 @@ An open port is reachable at the same number on `127.0.0.1` inside the sandbox, 
 
 A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push rights.
 
-`report.at` sets the local time of day, such as `"08:00"`, when `sandwright watch` sends the [morning report](./human-in-the-loop.md#the-morning-report). `report.github: true` also comments each project's report on one pinned issue in its repo. Left out, none is sent. Only the machine file may set it.
+`report.at` sets the local time of day, such as `"08:00"`, when `sandwright watch` sends the [morning push](./human-in-the-loop.md#the-morning-push) to paired phones. `report.github: true` also comments each project's report on one pinned issue in its repo. Left out, none is sent. Only the machine file may set it.
 
 ## Reach the dashboard from anywhere
 
@@ -120,6 +120,8 @@ These settings go in either file. The machine file sets them for every repo, and
 | `network.allow` | `[]` | Hosts an agent in sandwright's own sandbox may reach besides its API, such as `registry.npmjs.org` or `*.example.com` |
 | `network.mode` | `"enforce"` | Refuse hosts off the list, or only record them to build it: `enforce`, `observe` |
 | `preflight.ignoreChecks` | `[]` | Names of CI checks, such as a deploy or coverage, that a red base branch's preflight ignores. A trailing `*` matches a prefix, as in `deploy *` |
+| `agent.maxTurns` | `null` | Most turns an agent takes in one pass, passed to agents that cap them, such as Claude Code's `--max-turns`. A run that hits it stops |
+| `agent.maxBudgetUsd` | `null` | Most US dollars an agent spends in one pass, passed to agents that cap it, such as Claude Code's `--max-budget-usd`. A run that hits it stops |
 | `stacks` | `[]` | Stacks to add or override, each with `name`, `markers`, `setup`, `checks`, `cache` and `toolchainPaths`. See [Add your own stack](./project-setup.md#add-your-own-stack) |
 <!-- settings:end -->
 
@@ -146,6 +148,16 @@ These settings go in either file. The machine file sets them for every repo, and
 ```json
 { "preflight": { "ignoreChecks": ["coverage", "deploy *"] } }
 ```
+
+### Cap an agent's pass
+
+`agent.maxTurns` and `agent.maxBudgetUsd` cap one pass with the agent's own limits. Claude Code gets them as `--max-turns` and `--max-budget-usd`. Codex and OpenCode have no such flags, so they ignore both. Both are unset by default. `maxTurns` is a whole number of 1 or more, and `maxBudgetUsd` a number above 0.
+
+```json
+{ "agent": { "maxTurns": 40, "maxBudgetUsd": 5 } }
+```
+
+A pass that hits a cap ends there, with no checks or further passes. The run is `stopped`, not `failed`, keeps its commits and branch, and says which cap in its error: `The agent hit its cap: agent.maxTurns` or `agent.maxBudgetUsd`. Raise the cap, then [`sandwright continue`](./commands-and-runs.md#manage-runs) it.
 
 ### Network
 

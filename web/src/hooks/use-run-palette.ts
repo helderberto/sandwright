@@ -1,4 +1,4 @@
-import { navigate, PROJECTS_PATH, REPORT_PATH, SETTINGS_PATH } from '@/hooks/use-page';
+import { navigate, PROJECTS_PATH, SETTINGS_PATH } from '@/hooks/use-page';
 import { buildItems, type PaletteCommand } from '@/lib/palette-items';
 import type { ActOnRun, ResolveRuns } from '@/lib/run-actions';
 import { nextPreference, type ThemePreference } from '@/lib/theme';
@@ -45,8 +45,6 @@ export const useRunPalette = (controls: PaletteControls) => {
       navigate(SETTINGS_PATH);
     } else if (command.kind === 'projects') {
       navigate(PROJECTS_PATH);
-    } else if (command.kind === 'report') {
-      navigate(REPORT_PATH);
     } else if (cursor !== null && command.action === 'resolve') {
       void onResolve?.([cursor.id], null);
     } else if (cursor !== null) {

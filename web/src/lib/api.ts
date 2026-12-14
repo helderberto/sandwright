@@ -1,5 +1,3 @@
-import type { StoredReport } from '#/report';
-
 import type { MachinePayload } from './machine-types';
 import type { PullStates } from './open-branches';
 import type {
@@ -21,7 +19,6 @@ export const EVENTS_URL = '/api/events';
 export const HEALTH_URL = '/api/health';
 export const MACHINE_URL = '/api/machine';
 export const PROJECTS_URL = '/api/projects';
-export const REPORTS_URL = '/api/reports';
 export const FOLLOW_UPS_URL = '/api/follow-ups';
 export const PULLS_URL = '/api/pulls';
 export const LOG_LINES = 400;
@@ -75,9 +72,6 @@ export const fetchWork = async (options: {
 export const fetchHealth = (signal: AbortSignal): Promise<HealthPayload> =>
   getJson<HealthPayload>(HEALTH_URL, signal);
 
-export const fetchReports = async (signal: AbortSignal): Promise<readonly StoredReport[]> =>
-  (await getJson<{ readonly reports: readonly StoredReport[] }>(REPORTS_URL, signal)).reports;
-
 export const NO_MACHINE: MachinePayload = {
   maxAgents: null,
   defaults: {},
@@ -94,7 +88,7 @@ export const fetchMachine = async (signal: AbortSignal): Promise<MachinePayload>
   return {
     ...(typeof body.machineName === 'string' ? { machineName: body.machineName } : {}),
     ...(typeof body.theme === 'string' ? { theme: body.theme } : {}),
-    ...(typeof body.reportAt === 'string' ? { reportAt: body.reportAt } : {}),
+    ...(Array.isArray(body.flaky) ? { flaky: body.flaky } : {}),
     maxAgents: typeof body.maxAgents === 'number' ? body.maxAgents : NO_MACHINE.maxAgents,
     defaults:
       typeof body.defaults === 'object' && body.defaults !== null

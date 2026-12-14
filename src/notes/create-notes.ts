@@ -129,7 +129,10 @@ export const createNotes = (setup: NotesSetup) => {
     }
     const marker = blockedMarker(record.id);
     if ((await findComment({ gh: tools.gh, at: { issue, marker } })) === null) {
-      await postComment({ gh: tools.gh, at: { issue, body: blockedComment({ record, secrets }) } });
+      await postComment({
+        gh: tools.gh,
+        at: { issue, body: blockedComment({ record, secrets, labels }) },
+      });
     }
     const label = await ensureLabel({ gh: tools.gh, names: labels, role: 'waiting' });
     await tools.gh(['issue', 'edit', String(issue), '--add-label', label]);

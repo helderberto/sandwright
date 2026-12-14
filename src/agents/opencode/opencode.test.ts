@@ -72,18 +72,21 @@ describe('opencode', () => {
       contextSize: 100,
       costUsd: 0.02,
       failure: null,
+      capped: null,
     });
     expect(opencode.parseLine(failed)).toEqual({
       activity: null,
       contextSize: null,
       costUsd: null,
       failure: 'boom',
+      capped: null,
     });
     expect(opencode.parseLine('plain text')).toEqual({
       activity: null,
       contextSize: null,
       costUsd: null,
       failure: null,
+      capped: null,
     });
   });
 

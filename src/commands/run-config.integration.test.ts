@@ -34,6 +34,8 @@ describe('sandwright config', () => {
       'network.allow           []                    default',
       'network.mode            "enforce"             default',
       'preflight.ignoreChecks  []                    default',
+      'agent.maxTurns          null                  default',
+      'agent.maxBudgetUsd      null                  default',
       'stacks                  []                    default',
     ]);
   });

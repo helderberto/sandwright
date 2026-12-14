@@ -336,7 +336,7 @@ Before a batch's first merge, sandwright learns whether `main` is green. The bat
 - **Failed, but it was a person's merge, or `main` was already red:** nothing is reverted. The failure is only reported. A person's merge is never reverted.
 - **The revert fails:** the summary says why, and the issue stays closed.
 
-A revert that merged stays on the run's record, with its pull request and the failing check. The [morning report](./human-in-the-loop.md#the-morning-report) lists it.
+A revert that merged stays on the run's record, with its pull request and the failing check. The [Since yesterday](./human-in-the-loop.md#since-yesterday) strip lists it.
 
 `main` counts as green again once a revert merged. A merge that only turned on auto-merge isn't checked, since it hasn't landed yet.
 

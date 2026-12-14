@@ -61,6 +61,7 @@ export const buildJob = (input: {
     env: { ...input.plan.env, ...input.paths.toolchain.env, ...NO_PUSH_GIT_ENV },
     sandbox: input.plan.sandbox,
     network: input.plan.settings.network,
+    agentLimits: input.plan.settings.agent,
     ...(input.plan.hostPorts === undefined ? {} : { hostPorts: input.plan.hostPorts }),
     ...(input.plan.vm === true ? { vm: true } : {}),
     ...(input.plan.droppedVm === true ? { droppedVm: true } : {}),
