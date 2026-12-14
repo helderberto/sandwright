@@ -336,6 +336,8 @@ Before a batch's first merge, sandwright learns whether `main` is green. The bat
 - **Failed, but it was a person's merge, or `main` was already red:** nothing is reverted. The failure is only reported. A person's merge is never reverted.
 - **The revert fails:** the summary says why, and the issue stays closed.
 
+A red `main` that nobody reverts, from the preflight or from a held merge, opens one issue, "Main is red: <check> fails at <sha>". It carries the end of the failing output with secrets masked, and the `priority:high` and `agent-ready` labels, so the watch picks it before other issues. Its body holds a `sandwright:fix-main` marker, and no second issue opens while one is open. It closes with a comment once a preflight or a merge check finds `main` green.
+
 A revert that merged stays on the run's record, with its pull request and the failing check. The [Since yesterday](./human-in-the-loop.md#since-yesterday) strip lists it.
 
 `main` counts as green again once a revert merged. A merge that only turned on auto-merge isn't checked, since it hasn't landed yet.

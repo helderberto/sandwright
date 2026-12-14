@@ -11,15 +11,21 @@ export const mainGreenFor =
     revert,
     gh,
     secrets,
+    fixMain,
   }: {
     checkMain: (job: Job) => Promise<PreflightFailure | null>;
     // Opens a pull request that reverts the run's merge, merges it, and resolves to its url.
     revert: (runId: string) => Promise<string>;
     gh: Exec;
     secrets: readonly string[];
+    // Opens the fix-main issue when main stays red unreverted, and closes it when main is green.
+    fixMain?: {
+      readonly red: (failure: { command: string; output: string }) => Promise<void>;
+      readonly green: () => Promise<void>;
+    };
   }): MainGreen =>
-  ({ runId, job, wasGreen }) =>
-    keepMainGreen(
+  async ({ runId, job, wasGreen }) => {
+    const result = await keepMainGreen(
       { by: 'sandwright', wasGreen },
       {
         check: () => checkMain(job),
@@ -31,3 +37,10 @@ export const mainGreenFor =
         },
       },
     );
+    if (result.passed) {
+      await fixMain?.green();
+    } else if (result.held !== undefined && result.failed !== undefined) {
+      await fixMain?.red(result.failed);
+    }
+    return result;
+  };

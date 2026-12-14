@@ -1,0 +1,1 @@
+A red `main` that sandwright didn't cause now opens one issue, "Main is red: <check> fails at <sha>", with the failing output, the `priority:high` and `agent-ready` labels, so the watch works it before other issues. No second one opens while it is open, and it closes with a comment once `main` is green again.

@@ -4,6 +4,7 @@ export { fetchFailedCheckNames } from './failed-check-names.ts';
 export { fetchOpenPulls, fetchPull } from './open-pulls.ts';
 export { fetchPullContext } from './pull-context.ts';
 export { createIssue } from './create-issue.ts';
+export { closeFixMain, openFixMain } from './fix-main.ts';
 export { fetchClosedIssues } from './closed-issues.ts';
 export { fetchGreenDrafts } from './fetch-green-drafts.ts';
 export { fetchPullStates, type PullState } from './pull-states.ts';

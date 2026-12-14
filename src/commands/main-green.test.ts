@@ -38,3 +38,45 @@ describe('mainGreenFor', () => {
     expect(gh).not.toHaveBeenCalled();
   });
 });
+
+describe('mainGreenFor fix-main issue', () => {
+  const tools = { revert: async () => '', gh: vi.fn(async () => ''), secrets: [] };
+
+  it('opens it when main was red already', async () => {
+    const fixMain = { red: vi.fn(async () => {}), green: vi.fn(async () => {}) };
+
+    await mainGreenFor({ ...tools, checkMain: async () => FAILURE, fixMain })({
+      runId: 'r1',
+      job,
+      wasGreen: false,
+    });
+
+    expect(fixMain.red).toHaveBeenCalledWith(FAILURE);
+    expect(fixMain.green).not.toHaveBeenCalled();
+  });
+
+  it('closes it when main passes', async () => {
+    const fixMain = { red: vi.fn(async () => {}), green: vi.fn(async () => {}) };
+
+    await mainGreenFor({ ...tools, checkMain: async () => null, fixMain })({
+      runId: 'r1',
+      job,
+      wasGreen: true,
+    });
+
+    expect(fixMain.green).toHaveBeenCalled();
+    expect(fixMain.red).not.toHaveBeenCalled();
+  });
+
+  it('opens none for a merge it reverted', async () => {
+    const fixMain = { red: vi.fn(async () => {}), green: vi.fn(async () => {}) };
+
+    await mainGreenFor({ ...tools, checkMain: async () => FAILURE, fixMain })({
+      runId: 'r1',
+      job,
+      wasGreen: true,
+    });
+
+    expect(fixMain.red).not.toHaveBeenCalled();
+  });
+});
