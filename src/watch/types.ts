@@ -79,6 +79,9 @@ export interface WatchOptions<R> {
   readonly catchUp?: CatchUp<R>;
   // Due chores take the slots issues leave free.
   readonly chores?: Chores<R>;
+  // A pass that learns from finished runs. It takes a free slot, one at a time, and counts toward
+  // the daily budget. It never rejects.
+  readonly lessons?: (() => Promise<void>) | undefined;
   // Told the time of the next check before each wait, so the dashboard can show it.
   readonly onNextCheck?: (at: string) => void;
   // Runs at each check, before the ready issues are read. It warns of its own failures.
@@ -95,6 +98,7 @@ export interface WatchOptions<R> {
 export type Task =
   | { readonly kind: 'issue'; readonly number: number; readonly areas: readonly string[] }
   | { readonly kind: 'chore'; readonly brief: string }
+  | { readonly kind: 'lesson' }
   | {
       readonly kind: 'pull';
       readonly number: number;
@@ -127,4 +131,6 @@ export interface WatchState<R> {
   readonly machineDownSince: number | null;
   // Whether the project was paused at the last check, so a lifted pause is seen once.
   readonly held: boolean;
+  // When the last lesson pass started, in ms since the epoch: one starts per poll at most.
+  readonly lessonAt: number | null;
 }

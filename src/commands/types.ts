@@ -18,6 +18,8 @@ export interface WatchInput {
   readonly onNextCheck?: (at: string) => void;
   readonly onQueue?: (queue: ReadyQueue) => void;
   readonly onCheck?: () => Promise<readonly number[]>;
+  // A pass that learns from finished runs, run beside the issues. Off when absent.
+  readonly learn?: (() => Promise<void>) | undefined;
   readonly paused?: () => Promise<boolean>;
   readonly machineReady?: () => Promise<boolean>;
   // Whether it paused the project for the machine. False when every doctor check passes.

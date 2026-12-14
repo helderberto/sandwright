@@ -14,6 +14,7 @@ const state = (held: boolean): WatchState<string> => ({
   pullAttempts: [],
   machineDownSince: null,
   held,
+  lessonAt: null,
 });
 
 describe('liftedPause', () => {

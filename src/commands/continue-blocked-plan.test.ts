@@ -85,7 +85,7 @@ describe('continueBlocked on a plan', () => {
   });
 
   it("builds the plan after the owner's label, which is already on the issue", async () => {
-    const { gh, resume, run } = setup({ labeledBy: ['me'] });
+    const { gh, resume, run } = setup({ labeledBy: ['labeled me'] });
 
     expect(await run()).toEqual([7]);
     expect(gh).not.toHaveBeenCalledWith(OK_ADDED);
@@ -93,7 +93,7 @@ describe('continueBlocked on a plan', () => {
   });
 
   it('keeps waiting when only someone else approved', async () => {
-    const { gh, resume, run } = setup({ reactors: ['ana'], labeledBy: ['ana'] });
+    const { gh, resume, run } = setup({ reactors: ['ana'], labeledBy: ['labeled ana'] });
 
     expect(await run()).toEqual([]);
     expect(resume).not.toHaveBeenCalled();

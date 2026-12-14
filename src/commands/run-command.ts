@@ -184,7 +184,7 @@ export const runBatch = async ({
             onNextCheck: batch.nextCheck,
             chores: config.project.schedules ?? [],
             onQueue: watchQueue({ plan, tools, chores: config.project.schedules ?? [] }),
-            onCheck: watchCheck({ plan, paths, secrets, labels, tools, stamp, signal }),
+            ...watchCheck({ plan, paths, secrets, labels, tools, stamp, signal }),
             ...health,
           },
           context,

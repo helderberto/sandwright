@@ -5,7 +5,7 @@ import type { Exec } from '#/exec';
 import { buildJob } from '#/job';
 import { findEvents, learnFromRuns, lessonLedger, proposeLesson } from '#/lessons';
 import { createJobAsker } from '#/runners';
-import type { RunPlan, SetupPaths } from '#/shared';
+import { errorMessage, type RunPlan, type SetupPaths } from '#/shared';
 import { actionDeps } from './action-deps.ts';
 import { MACHINE_PATHS } from './constants.ts';
 
@@ -18,8 +18,17 @@ const lessonsJob = ({ plan, paths, stamp }: { plan: RunPlan; paths: SetupPaths; 
     paths,
   });
 
-// Each check of a watch, learns from the repo's finished runs when the project turned it on.
-export const learnLessons =
+// One pass that learns from the repo's finished runs. Absent when the project left it off.
+// It warns of its own failures, never rejecting.
+export const learnLessons = (input: Parameters<typeof learnPass>[0]) =>
+  input.plan.settings.lessons.enabled
+    ? () =>
+        learnPass(input)().catch((error: unknown) => {
+          console.warn(`Couldn't learn from runs: ${errorMessage(error)}`);
+        })
+    : undefined;
+
+const learnPass =
   ({
     plan,
     paths,
