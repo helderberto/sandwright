@@ -55,13 +55,19 @@ describe('findPlanApproval', () => {
   });
 
   it("finds the owner's plan-ok label", async () => {
-    const gh = fakeGitHub({ labeledBy: ['me'] });
+    const gh = fakeGitHub({ labeledBy: ['labeled me'] });
 
     expect(await find(gh)).toMatchObject({ runId: RUN, approver: 'me', byLabel: true });
   });
 
+  it('ignores a label taken off since, even on a later page of events', async () => {
+    const gh = fakeGitHub({ labeledBy: ['labeled me', 'unlabeled me'] });
+
+    expect(await find(gh)).toBeNull();
+  });
+
   it('ignores a reaction or a label from anyone but the owner', async () => {
-    const gh = fakeGitHub({ reactors: ['ana', 'bob'], labeledBy: ['ana'] });
+    const gh = fakeGitHub({ reactors: ['ana', 'bob'], labeledBy: ['labeled ana'] });
 
     expect(await find(gh)).toBeNull();
   });

@@ -22,17 +22,20 @@ const reactedBy = async ({ gh, comment }: { gh: Exec; comment: number }) =>
     ]),
   );
 
-// Who last put the label on, unless it has been taken off since.
-const labeledBy = async ({ gh, issue, label }: { gh: Exec; issue: number; label: string }) =>
-  lines(
+// Who last put the label on, unless it has been taken off since. The last event is picked here,
+// over every page, because jq runs once per page.
+const labeledBy = async ({ gh, issue, label }: { gh: Exec; issue: number; label: string }) => {
+  const last = lines(
     await gh([
       'api',
       `repos/{owner}/{repo}/issues/${issue}/events`,
       '--paginate',
       '--jq',
-      `[.[] | select((.event == "labeled" or .event == "unlabeled") and .label.name == ${JSON.stringify(label)})] | last | select(.event == "labeled") | .actor.login`,
+      `.[] | select((.event == "labeled" or .event == "unlabeled") and .label.name == ${JSON.stringify(label)}) | "\\(.event) \\(.actor.login)"`,
     ]),
-  );
+  ).at(-1);
+  return last?.startsWith('labeled ') === true ? [last.slice('labeled '.length)] : [];
+};
 
 // The owner's approval of the latest plan comment: a reaction on it, or the approval label.
 // Only the repo owner counts. Null when the latest blocked comment is no plan, or none approved it.
