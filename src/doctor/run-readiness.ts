@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { PROJECT_ENV_FILE } from '#/config';
 import type { ProjectState } from '#/projects';
-import { agentOf } from './agent-of.ts';
+import { agentsOf } from './agents-of.ts';
 import { loadMachine } from './check-machine-config.ts';
 import { checkLogin } from './check-login.ts';
 import { sandboxSpecs } from './check-vm.ts';
@@ -37,12 +37,13 @@ const loginSpecs = async ({
   repos: readonly string[];
 }): Promise<readonly ReadySpec[]> => {
   const machine = await loadMachine({ path: facts.paths.configFile, ...deps });
-  const targets = await Promise.all(
-    (repos.length === 0 ? [null] : repos).map(async (repo) => ({
-      repo,
-      ...(await agentOf({ deps, repo, machine })),
-    })),
-  );
+  const targets = (
+    await Promise.all(
+      (repos.length === 0 ? [null] : repos).map(async (repo) =>
+        (await agentsOf({ deps, repo, machine })).map((one) => ({ repo, ...one })),
+      ),
+    )
+  ).flat();
   const bins = [...new Set(targets.map(({ agent }) => agent.cli.bin))];
   return bins.map((bin) => ({
     name: `login:${bin}`,

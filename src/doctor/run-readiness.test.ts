@@ -84,6 +84,62 @@ describe('runReadiness', () => {
     expect(named(result.checks, 'login:codex')?.ok).toBe(false);
   });
 
+  it('checks the login of a routed agent', async () => {
+    const result = await ready({
+      readEnvFile: () => ({ CLAUDE_CODE_OAUTH_TOKEN: 'token' }),
+      fileMode: async () => null,
+      loadProjectConfig: async () =>
+        projectConfig({ settings: { routes: [{ label: 'docs', agent: 'codex' }] } }),
+    });
+
+    expect(named(result.checks, 'login:claude')?.ok).toBe(true);
+    expect(named(result.checks, 'login:codex')).toEqual({
+      name: 'login:codex',
+      ok: false,
+      reason: 'not logged in',
+    });
+  });
+
+  it('checks the login of an escalation agent from the machine file', async () => {
+    const result = await ready({
+      fileMode: async () => null,
+      loadMachineConfig: async () => ({
+        defaults: {},
+        settings: { escalate: [{ agent: 'codex' }] },
+      }),
+    });
+
+    expect(named(result.checks, 'login:codex')?.ok).toBe(false);
+  });
+
+  it('checks the login of a reviewer on another agent', async () => {
+    const result = await ready({
+      fileMode: async () => null,
+      loadProjectConfig: async () => projectConfig({ defaults: { reviewAgent: 'codex' } }),
+    });
+
+    expect(named(result.checks, 'login:codex')?.ok).toBe(false);
+  });
+
+  it('names no repo path or error text in any check', async () => {
+    const result = await ready(
+      {
+        exec: async () => ({
+          ok: false,
+          stdout: '',
+          error: '/home/me/app/secret-title failed: ghp_token',
+          missing: false,
+        }),
+        readEnvFile: () => ({}),
+        fileMode: async () => null,
+      },
+      { states: ['not watching'] },
+    );
+
+    expect(result.ok).toBe(false);
+    expect(JSON.stringify(result)).not.toMatch(/\/home\/me|secret-title|ghp_/);
+  });
+
   it('fails a project with no live watch', async () => {
     const result = await ready({}, { states: ['watching', 'not watching'] });
 
