@@ -8,6 +8,7 @@ import {
 } from '#/shared';
 import { isRecord, parseBoolean, parseList, parseString, requireList } from './parse-fields.ts';
 import { AGENT_SETTINGS } from './agent-settings-schema.ts';
+import { LESSONS_SETTINGS } from './lessons-settings-schema.ts';
 import { parseStacks } from './parse-stacks.ts';
 
 export const SETTING_KINDS = [
@@ -191,6 +192,7 @@ export const SETTINGS: readonly SettingDef[] = [
     parse: parseList,
   },
   ...AGENT_SETTINGS,
+  ...LESSONS_SETTINGS,
   {
     key: 'stacks',
     kind: 'stacks',

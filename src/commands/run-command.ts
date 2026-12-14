@@ -29,7 +29,7 @@ import { machinePreflight } from './machine-preflight.ts';
 import { budgetClock } from './preflight-batch.ts';
 import { queueThenPreflight } from './queue-then-preflight.ts';
 import { planHealth } from './project-health.ts';
-import { checkIssues } from './check-follow-ups.ts';
+import { checkIssues, watchCheck } from './watch-check.ts';
 import { runItems } from './run-items.ts';
 import { checkRunBranch } from './check-run-branch.ts';
 import { trackQueued } from './track-queued.ts';
@@ -184,7 +184,7 @@ export const runBatch = async ({
             onNextCheck: batch.nextCheck,
             chores: config.project.schedules ?? [],
             onQueue: watchQueue({ plan, tools, chores: config.project.schedules ?? [] }),
-            onCheck: checkIssues({ gh: tools.gh, labels }),
+            onCheck: watchCheck({ plan, paths, secrets, labels, tools, stamp, signal }),
             ...health,
           },
           context,

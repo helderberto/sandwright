@@ -21,6 +21,8 @@ describe('describeSettings', () => {
       'preflight.ignoreChecks',
       'agent.maxTurns',
       'agent.maxBudgetUsd',
+      'lessons.enabled',
+      'lessons.file',
       'stacks',
     ]);
   });

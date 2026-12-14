@@ -40,6 +40,8 @@ export interface Settings {
   readonly preflight: { readonly ignoreChecks: readonly string[] };
   // The agent's own caps on one pass. Null means no cap.
   readonly agent: { readonly maxTurns: number | null; readonly maxBudgetUsd: number | null };
+  // Lessons memory: proposes a rule to this instructions file, as a pull request, after a revert.
+  readonly lessons: { readonly enabled: boolean; readonly file: string };
 }
 
 // What a job carries of the settings.
@@ -56,4 +58,5 @@ export const DEFAULT_SETTINGS: Settings = {
   network: { allow: [], mode: 'enforce' },
   preflight: { ignoreChecks: [] },
   agent: { maxTurns: null, maxBudgetUsd: null },
+  lessons: { enabled: false, file: 'AGENTS.md' },
 };

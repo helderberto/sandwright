@@ -36,6 +36,8 @@ describe('sandwright config', () => {
       'preflight.ignoreChecks  []                    default',
       'agent.maxTurns          null                  default',
       'agent.maxBudgetUsd      null                  default',
+      'lessons.enabled         false                 default',
+      'lessons.file            "AGENTS.md"           default',
       'stacks                  []                    default',
     ]);
   });

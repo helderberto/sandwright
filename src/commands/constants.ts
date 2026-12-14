@@ -62,6 +62,8 @@ export const MACHINE_PATHS = {
   queuesDir: join(home, '.local', 'state', 'sandwright', 'queues'),
   // Each repo's batches waiting their turn, one file per batch, and the lock its runner holds.
   batchQueueDir: join(home, '.local', 'state', 'sandwright', 'batch-queue'),
+  // One empty file per run event the lessons memory has handled.
+  lessonsDir: join(home, '.local', 'state', 'sandwright', 'lessons'),
   // Refused remote requests, pairings and revocations, one JSON line each. Rotates at a size cap.
   accessLogFile: join(home, '.local', 'state', 'sandwright', 'access.log'),
   // Each paired device, with only a hash of its session token. Mode 600.
