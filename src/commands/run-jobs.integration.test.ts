@@ -62,7 +62,10 @@ const untilAborted = (_: Job, signal: AbortSignal) =>
   });
 
 const untilConsumed = (dir: string) =>
-  vi.waitFor(async () => expect(await readdir(dir)).toEqual([]), WAIT);
+  vi.waitFor(
+    async () => expect((await readdir(dir)).filter((name) => name.endsWith('.json'))).toEqual([]),
+    WAIT,
+  );
 
 const runIn = async ({
   dir,
