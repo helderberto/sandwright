@@ -64,7 +64,6 @@ describe('buildItems', () => {
 
   it('keeps navigation enabled where the page cannot write', () => {
     expect(find('theme', { canWrite: false })?.disabled).toBeNull();
-    expect(find('report', { canWrite: false })?.disabled).toBeNull();
     expect(find('projects', { canWrite: false })?.disabled).toBeNull();
   });
 });

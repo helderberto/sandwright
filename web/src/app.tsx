@@ -8,17 +8,11 @@ import {
   LazyPairDevice,
   LazyPhonePage,
   LazyProjectsScreen,
-  LazyReportPage,
   LazyRunPage,
   LazyRunsPage,
   LazySettingsView,
 } from '@/lazy-pages';
-import {
-  PhoneSkeleton,
-  ReportSkeleton,
-  RunPageSkeleton,
-  SettingsSkeleton,
-} from '@/components/detail-skeletons';
+import { PhoneSkeleton, RunPageSkeleton, SettingsSkeleton } from '@/components/detail-skeletons';
 import { HeaderShell } from '@/components/header-frame';
 import { NewVersionNotice } from '@/components/new-version-notice';
 import { RunsSkeleton } from '@/components/page-skeletons';
@@ -122,7 +116,6 @@ export const App = () => {
                     pageSize={pageSize}
                     install={install}
                     machineName={rail.machine.machineName}
-                    reportAt={rail.machine.reportAt}
                   />
                 </Suspense>
               )}
@@ -151,10 +144,6 @@ export const App = () => {
                     install={install}
                   />
                 </Suspense>
-              ) : page === 'report' ? (
-                <Suspense fallback={<ReportSkeleton />}>
-                  <LazyReportPage />
-                </Suspense>
               ) : page === 'projects' ? (
                 <Suspense fallback={<ScreenSkeleton label="Loading projects" />}>
                   <LazyProjectsScreen loading={loadingRuns} machine={rail.machine} runs={runs} />
@@ -171,7 +160,11 @@ export const App = () => {
                 </Suspense>
               ) : phone ? (
                 <Suspense fallback={<PhoneSkeleton />}>
-                  <LazyPhonePage runs={live.runs ?? []} connection={connection} />
+                  <LazyPhonePage
+                    runs={live.runs ?? []}
+                    connection={connection}
+                    sightings={rail.machine.flaky}
+                  />
                 </Suspense>
               ) : (
                 <Suspense fallback={<RunsSkeleton />}>
