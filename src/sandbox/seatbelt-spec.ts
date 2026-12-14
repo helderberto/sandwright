@@ -51,7 +51,9 @@ export const profileSpecOf = ({
   readOnly: [...run.readOnly, box.bin, ...developerReads(developerDir)].map(real),
   protectedPaths: run.protectedPaths.map(real),
   masked: masked.map(real),
-  machServices: [],
+  machServices: run.network.mach?.lookup ?? [],
+  machRegister: run.network.mach?.register ?? [],
+  iokitClasses: run.network.iokit ?? [],
   network: networkRuleOf(proxyPort),
   hostPorts: run.network.hostPorts ?? [],
 });

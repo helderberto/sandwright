@@ -20,7 +20,7 @@ const parsePortList = ({ file, value }: { file: string; value: unknown }): reado
 
 export const parseHostPorts = (value: unknown): readonly number[] => {
   const raw = asRecord({ file: PROJECT_FILE, path: 'sandbox', value });
-  rejectUnknownKeys({ file: PROJECT_FILE, raw, allowed: ['hostPorts', 'vm'] });
+  rejectUnknownKeys({ file: PROJECT_FILE, raw, allowed: ['hostPorts', 'vm', 'mach', 'iokit'] });
   return parsePortList({ file: PROJECT_FILE, value: raw.hostPorts });
 };
 
@@ -57,7 +57,11 @@ export const parseProjectVm = (value: unknown): boolean | undefined => {
 // The machine file's sandbox is a name, or an object with the name and the ports projects may open.
 export const parseMachineSandbox = (value: unknown) => {
   const raw = asRecord({ file: MACHINE_FILE, path: 'sandbox', value });
-  rejectUnknownKeys({ file: MACHINE_FILE, raw, allowed: ['kind', 'hostPorts', 'vm'] });
+  rejectUnknownKeys({
+    file: MACHINE_FILE,
+    raw,
+    allowed: ['kind', 'hostPorts', 'vm', 'mach', 'iokit'],
+  });
   return {
     kind: raw.kind,
     hostPorts:

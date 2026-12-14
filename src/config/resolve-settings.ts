@@ -1,4 +1,6 @@
 import type { Settings } from '#/shared';
+import { resolveIokit } from './resolve-iokit.ts';
+import { resolveMach } from './resolve-mach.ts';
 import { resolveNetwork } from './resolve-network.ts';
 import { SETTINGS } from './settings-schema.ts';
 import type { SettingsLayer } from './settings-types.ts';
@@ -32,6 +34,10 @@ export const resolveSettings = ({
     },
     labels: { extra: at(flat, 'labels.extra') },
     network: resolveNetwork({ machine, project }).network,
+    sandbox: {
+      mach: resolveMach({ machine, project }).mach,
+      iokit: resolveIokit({ machine, project }).iokit,
+    },
     preflight: { ignoreChecks: at(flat, 'preflight.ignoreChecks') },
     routes: at(flat, 'routes'),
     escalate: at(flat, 'escalate'),

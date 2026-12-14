@@ -1,5 +1,7 @@
 import type { Job } from '#/shared';
 import {
+  droppedIokitLine,
+  droppedMachLine,
   droppedNetworkLines,
   droppedPortsLine,
   droppedVmLine,
@@ -27,6 +29,30 @@ describe('networkOf', () => {
       mode: 'observe',
       allow: ['api.anthropic.com', 'registry.npmjs.org'],
     });
+  });
+});
+
+describe('networkOf, IOKit names', () => {
+  it('carries the IOKit names to the run, and nothing when none are set', () => {
+    const iokit = ['RootDomainUserClient'];
+
+    expect(networkOf({ job: { model: 'm', iokit }, agent }).iokit).toEqual(iokit);
+    expect(networkOf({ job: { model: 'm' }, agent })).not.toHaveProperty('iokit');
+    expect(networkOf({ job: { model: 'm', iokit: [] }, agent })).not.toHaveProperty('iokit');
+    expect(setupNetworkOf({ iokit }).iokit).toEqual(iokit);
+  });
+});
+
+describe('networkOf, Mach names', () => {
+  it('carries the Mach names to the run, and nothing when none are set', () => {
+    const mach = { register: ['org.a.*'], lookup: ['com.apple.FSEvents'] };
+
+    expect(networkOf({ job: { model: 'm', mach }, agent }).mach).toEqual(mach);
+    expect(networkOf({ job: { model: 'm' }, agent })).not.toHaveProperty('mach');
+    expect(
+      networkOf({ job: { model: 'm', mach: { register: [], lookup: [] } }, agent }),
+    ).not.toHaveProperty('mach');
+    expect(setupNetworkOf({ mach }).mach).toEqual(mach);
   });
 });
 
@@ -107,6 +133,36 @@ describe('droppedPortsLine', () => {
   it('has no line when nothing was dropped', () => {
     expect(droppedPortsLine({})).toBeNull();
     expect(droppedPortsLine({ droppedHostPorts: [] })).toBeNull();
+  });
+});
+
+describe('droppedMachLine', () => {
+  it('names the Mach names and the fix', () => {
+    expect(
+      droppedMachLine({
+        droppedMach: { register: ['com.evil.B'], lookup: ['com.apple.FSEvents'] },
+      }),
+    ).toBe(
+      "sandwright: Mach names com.evil.B (register), com.apple.FSEvents (lookup) in the project's sandbox.mach are not allowed. To allow them, add them to sandbox.mach in ~/.config/sandwright/config.json.\n",
+    );
+  });
+
+  it('has no line when nothing was dropped', () => {
+    expect(droppedMachLine({})).toBeNull();
+    expect(droppedMachLine({ droppedMach: { register: [], lookup: [] } })).toBeNull();
+  });
+});
+
+describe('droppedIokitLine', () => {
+  it('names the IOKit classes and the fix', () => {
+    expect(droppedIokitLine({ droppedIokit: ['EvilUserClient', 'OtherClient'] })).toBe(
+      "sandwright: IOKit classes EvilUserClient, OtherClient in the project's sandbox.iokit are not allowed. To allow them, add them to sandbox.iokit in ~/.config/sandwright/config.json.\n",
+    );
+  });
+
+  it('has no line when nothing was dropped', () => {
+    expect(droppedIokitLine({})).toBeNull();
+    expect(droppedIokitLine({ droppedIokit: [] })).toBeNull();
   });
 });
 

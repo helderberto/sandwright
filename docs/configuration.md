@@ -121,6 +121,9 @@ These settings go in either file. The machine file sets them for every repo, and
 | `labels.extra` | `[]` | More labels `sandwright labels` creates, each with a name, color and description |
 | `network.allow` | `[]` | Hosts an agent in sandwright's own sandbox may reach besides its API, such as `registry.npmjs.org` or `*.example.com` |
 | `network.mode` | `"enforce"` | Refuse hosts off the list, or only record them to build it: `enforce`, `observe` |
+| `sandbox.mach.register` | `[]` | Mach services a command in the macOS sandbox may register, such as `org.chromium.Chromium.MachPortRendezvousServer.*` for a headless Chromium. A trailing `*` matches a prefix. A project opens only the names the machine file lists |
+| `sandbox.mach.lookup` | `[]` | Mach services a command in the macOS sandbox may look up besides the built-in list. `com.apple.FSEvents` is off by default: it lets file watchers see file names outside the sandbox. A trailing `*` matches a prefix. A project opens only the names the machine file lists |
+| `sandbox.iokit` | `[]` | IOKit user-client classes a command in the macOS sandbox may open, such as `RootDomainUserClient` for a headless Chromium. Names match exactly, with no wildcard. A project opens only the names the machine file lists |
 | `preflight.ignoreChecks` | `[]` | Names of CI checks, such as a deploy or coverage, that a red base branch's preflight ignores. A trailing `*` matches a prefix, as in `deploy *` |
 | `agent.maxTurns` | `null` | Most turns an agent takes in one pass, passed to agents that cap them, such as Claude Code's `--max-turns`. A run that hits it stops |
 | `agent.maxBudgetUsd` | `null` | Most US dollars an agent spends in one pass, passed to agents that cap it, such as Claude Code's `--max-budget-usd`. A run that hits it stops |
@@ -182,6 +185,80 @@ It is off by default, and each project turns it on in its own `.sandwright/confi
 ```
 
 The evidence is untrusted text: the pass is told to treat it as data, and a person reads the proposed line before it merges.
+
+### Mach services on macOS
+
+`sandbox.mach.register` and `sandbox.mach.lookup` add Mach service names to the macOS Seatbelt profile, for tools it would otherwise refuse with `EPERM`, such as a headless Chromium under Playwright or Puppeteer, or a watch-mode test runner. Each name holds letters, digits, `.`, `_` and `-`, and may end in one `*` to match a prefix. A bare `*`, quotes, parentheses and whitespace are refused. Both are empty by default, and the VM mode and Linux ignore them.
+
+The machine file lists what projects may use, as with `sandbox.hostPorts`. A project opens only the names the machine file covers: an exact name covers itself, and a prefix such as `org.chromium.*` covers every name that starts with it. The machine file's own list opens nothing for a project that doesn't ask. A name the machine file doesn't cover is dropped, and the run's log says which, so a cloned repo can't widen Mach access by itself.
+
+In `~/.config/sandwright/config.json`, what projects may use:
+
+```json
+{
+  "sandbox": {
+    "mach": {
+      "register": ["org.chromium.Chromium.MachPortRendezvousServer.*"],
+      "lookup": ["org.chromium.Chromium.MachPortRendezvousServer.*"]
+    }
+  }
+}
+```
+
+In `.sandwright/config.json`, what this project uses:
+
+```json
+{
+  "sandbox": {
+    "mach": {
+      "register": ["org.chromium.Chromium.MachPortRendezvousServer.*"],
+      "lookup": ["org.chromium.Chromium.MachPortRendezvousServer.*"]
+    }
+  }
+}
+```
+
+`com.apple.FSEvents` is off by default: a command that looks it up can watch file names outside the sandbox. Allow it in the machine file and list it in the project only for a watch mode that needs it. See [Seatbelt](./sandbox-and-safety.md#on-macos-seatbelt).
+
+### IOKit classes on macOS
+
+`sandbox.iokit` lists IOKit user-client classes a command in the macOS Seatbelt profile may open, such as `RootDomainUserClient`. Each name holds letters, digits, `_` and `.`, and matches exactly: no wildcard, quotes, parentheses or whitespace. It is empty by default, and the VM mode and Linux ignore it.
+
+It has the same ceiling as the Mach names. The machine file's list is the allowance, and a project opens only the classes the machine file lists. A class the machine file doesn't list is dropped, and the run's log says which.
+
+In `~/.config/sandwright/config.json`, what projects may use:
+
+```json
+{ "sandbox": { "iokit": ["RootDomainUserClient"] } }
+```
+
+In `.sandwright/config.json`, what this project uses:
+
+```json
+{ "sandbox": { "iokit": ["RootDomainUserClient"] } }
+```
+
+See [Seatbelt](./sandbox-and-safety.md#on-macos-seatbelt) for what an IOKit class opens.
+
+#### Worked example: headless Chromium
+
+Chromium's browser process registers `org.chromium.Chromium.MachPortRendezvousServer.<pid>` and its child processes look it up, so the name goes in both Mach lists. Its power monitor also opens the IOKit `RootDomainUserClient`. With neither, `chromium.launch()` dies with `SIGSEGV`. With the Mach names alone it still crashes, so it needs `sandbox.iokit` too. The denials that remain after both are harmless.
+
+Put this in both `~/.config/sandwright/config.json` (what projects may use) and `.sandwright/config.json` (what this project uses). The machine file's `sandbox` may also carry `kind`:
+
+```json
+{
+  "sandbox": {
+    "mach": {
+      "register": ["org.chromium.Chromium.MachPortRendezvousServer.*"],
+      "lookup": ["org.chromium.Chromium.MachPortRendezvousServer.*"]
+    },
+    "iokit": ["RootDomainUserClient"]
+  }
+}
+```
+
+With that, Playwright's `chromium.launch()` runs headless under Seatbelt.
 
 ### Network
 

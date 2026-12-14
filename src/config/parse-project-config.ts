@@ -197,6 +197,8 @@ export const parseProjectConfig = (value: unknown): ProjectConfig => {
     ...(raw.sandbox === undefined || parseProjectVm(raw.sandbox) === undefined
       ? {}
       : { vm: parseProjectVm(raw.sandbox) }),
-    ...settingsField(parseSettings({ file: PROJECT_FILE, raw, shared: LABEL_ROLES })),
+    ...settingsField(
+      parseSettings({ file: PROJECT_FILE, raw, shared: [...LABEL_ROLES, 'hostPorts', 'vm'] }),
+    ),
   };
 };

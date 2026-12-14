@@ -75,11 +75,20 @@ export const buildJob = (input: {
     network: input.plan.settings.network,
     agentLimits: input.plan.settings.agent,
     ...(input.plan.hostPorts === undefined ? {} : { hostPorts: input.plan.hostPorts }),
+    ...(input.plan.settings.sandbox.mach.register.length === 0 &&
+    input.plan.settings.sandbox.mach.lookup.length === 0
+      ? {}
+      : { mach: input.plan.settings.sandbox.mach }),
+    ...(input.plan.settings.sandbox.iokit.length === 0
+      ? {}
+      : { iokit: input.plan.settings.sandbox.iokit }),
+    ...(input.plan.droppedIokit === undefined ? {} : { droppedIokit: input.plan.droppedIokit }),
     ...(input.plan.vm === true ? { vm: true } : {}),
     ...(input.plan.droppedVm === true ? { droppedVm: true } : {}),
     ...(input.plan.droppedHostPorts === undefined
       ? {}
       : { droppedHostPorts: input.plan.droppedHostPorts }),
+    ...(input.plan.droppedMach === undefined ? {} : { droppedMach: input.plan.droppedMach }),
     ...(input.plan.droppedNetworkHosts === undefined
       ? {}
       : { droppedNetworkHosts: input.plan.droppedNetworkHosts }),
