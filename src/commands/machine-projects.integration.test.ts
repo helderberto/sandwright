@@ -1,5 +1,8 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { newBatch, writeBatchSync } from '#/batches';
 import { writeHealth } from '#/health';
 import { pauseProject } from '#/projects';
 import { MACHINE_PATHS } from './constants.ts';
@@ -80,5 +83,33 @@ describe('projectStatusesNow', () => {
       { repo: join(home, 'one'), state: 'paused' },
       { repo: join(home, 'two'), state: 'not watching' },
     ]);
+  });
+});
+
+describe('projectStatusesNow when a watch process is killed', () => {
+  it('turns from watching to not watching on the next read', async () => {
+    writeConfig({ projects: [{ repo: '~/app' }] });
+    const repo = join(home, 'app');
+    const watch = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)']);
+    writeBatchSync({
+      dir: MACHINE_PATHS.batchesDir,
+      batch: newBatch({
+        id: '2026-12-08T10-00-00-000Z-ab12',
+        pid: watch.pid ?? 0,
+        cwd: repo,
+        argv: ['--watch'],
+        options: { parallel: 1, merge: false, budgetMs: null, watch: true },
+        runIds: [],
+        resume: null,
+        now: new Date('2026-12-08T10:00:00Z'),
+      }),
+    });
+
+    const [before] = await projectStatusesNow();
+    watch.kill('SIGKILL');
+    await once(watch, 'exit');
+    const [after] = await projectStatusesNow();
+
+    expect([before?.state, after?.state]).toEqual(['watching', 'not watching']);
   });
 });
