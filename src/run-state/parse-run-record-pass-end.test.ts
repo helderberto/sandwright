@@ -44,4 +44,16 @@ describe('parseRunRecord, a pass end', () => {
       { ...pass, ended: null },
     ]);
   });
+
+  it('keeps the agent and model a pass ran on', () => {
+    const chosen = { ...pass, agent: 'codex', model: 'gpt-x' };
+
+    expect(parseRunRecord({ ...record, passes: [chosen] })?.passes).toEqual([chosen]);
+  });
+
+  it('drops an agent that is unknown and a model that is not text', () => {
+    const odd = { ...pass, agent: 'nope', model: 4 };
+
+    expect(parseRunRecord({ ...record, passes: [odd] })?.passes).toEqual([pass]);
+  });
 });

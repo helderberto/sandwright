@@ -1,4 +1,4 @@
-import type { PASS_REASON } from './constants.ts';
+import type { AgentName, PASS_REASON } from './constants.ts';
 import type { PassEnd } from './pass-types.ts';
 import type { PostReview, TrackReview } from './review-types.ts';
 import type { MainChange } from './main-change.ts';
@@ -12,6 +12,9 @@ export type PassReason = (typeof PASS_REASON)[keyof typeof PASS_REASON];
 export interface PassStart {
   readonly reason: PassReason;
   readonly prompt: string;
+  // The agent and model the pass runs on. Absent when the run doesn't say.
+  readonly agent?: AgentName;
+  readonly model?: string;
 }
 
 // Records the pass while the work runs it.

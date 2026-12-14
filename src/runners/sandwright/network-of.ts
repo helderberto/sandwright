@@ -1,4 +1,4 @@
-import type { Agent } from '#/agents';
+import { agentNamed, type Agent } from '#/agents';
 import type { Network, ObservedHost } from '#/sandbox';
 import type { Job } from '#/shared';
 
@@ -15,16 +15,22 @@ export const setupNetworkOf = (job: Pick<Job, 'hostPorts'>): Network => ({
   ...hostPortsOf(job),
 });
 
-// What the agent's phase reaches: its own API, plus the hosts the config adds.
+// What the agent's phase reaches: its own API and that of each escalation step, plus the hosts the config adds.
 export const networkOf = ({
   job,
   agent,
 }: {
-  job: Pick<Job, 'network' | 'hostPorts' | 'model'>;
+  job: Pick<Job, 'network' | 'hostPorts' | 'model' | 'escalate'>;
   agent: Pick<Agent, 'networkHosts'>;
 }): Network => ({
   mode: job.network?.mode ?? 'enforce',
-  allow: [...new Set([...agent.networkHosts(job.model), ...(job.network?.allow ?? [])])],
+  allow: [
+    ...new Set([
+      ...agent.networkHosts(job.model),
+      ...(job.escalate ?? []).flatMap((step) => agentNamed(step.agent).networkHosts(step.model)),
+      ...(job.network?.allow ?? []),
+    ]),
+  ],
   ...hostPortsOf(job),
 });
 

@@ -1,5 +1,7 @@
 import type { GuardedChange } from '#/merge';
 import type {
+  AgentModel,
+  AgentName,
   Decision,
   Earlier,
   FlakyTest,
@@ -47,7 +49,13 @@ export interface HandoffState {
 
 // The part of a sandbox the loop needs: an agent pass, and a command run in the same sandbox.
 export interface CheckSession {
-  readonly run: (input: { prompt: string; maxIterations: number }) => Promise<Pass>;
+  readonly run: (input: {
+    prompt: string;
+    maxIterations: number;
+    // The pass's agent and model. Absent: the run's own.
+    agent?: AgentName;
+    model?: string;
+  }) => Promise<Pass>;
   readonly exec: (command: string) => Promise<{ exitCode: number; output: string }>;
   // Runs the work when the machine has room for another run's checks.
   readonly turn: <T>(work: () => Promise<T>) => Promise<T>;
@@ -77,6 +85,10 @@ export interface TestOnBase {
 // What runWithChecks runs: the task, its checks, and what the run before it left.
 export interface ChecksRun {
   readonly task: string;
+  // The run's agent and model, and the steps a failed pass moves it on to. Absent: the sandbox's own.
+  readonly agent?: AgentName;
+  readonly model?: string;
+  readonly escalate?: readonly AgentModel[];
   readonly checks: readonly string[];
   readonly maxIterations: number;
   readonly secrets: readonly string[];
@@ -104,6 +116,8 @@ export interface PassInput {
   readonly prompt: string;
   readonly left: number;
   readonly handoffs: number;
+  // How many passes have failed their checks so far: it picks the escalation step.
+  readonly failed?: number;
   readonly commits: number;
   readonly usage: Usage | undefined;
   readonly reviews: readonly Review[];

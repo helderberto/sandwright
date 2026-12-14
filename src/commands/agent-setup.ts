@@ -15,8 +15,9 @@ import { readRepoFacts } from '#/init';
 import { pausePath } from '#/pause';
 import { BUILT_IN_STACKS } from '#/stacks';
 import { errorMessage, type RunPlan } from '#/shared';
-import { agentNamed, type Agent } from '#/agents';
+import type { Agent } from '#/agents';
 import { agentEnv, agentLogin } from './agent-env.ts';
+import { planAgents } from './plan-agents.ts';
 import { MACHINE_PATHS } from './constants.ts';
 
 // Setup problems doctor checks end with a pointer to it.
@@ -48,14 +49,7 @@ export const prepareAgents = async ({
   plan: RunPlan;
   machine: MachineConfig;
 }) => {
-  const reviewer = agentNamed(plan.reviewAgent ?? plan.agent);
-  const agents =
-    plan.review && reviewer.name !== plan.agent
-      ? [
-          { agent: agentNamed(plan.agent), model: plan.model },
-          { agent: reviewer, model: plan.reviewModel ?? plan.model },
-        ]
-      : [{ agent: agentNamed(plan.agent), model: plan.model }];
+  const agents = planAgents(plan);
   const project = readEnvFile(join(plan.repo, PROJECT_ENV_FILE));
   const machineEnv = readEnvFile(MACHINE_PATHS.envFile);
   const secretsOf = await Promise.all(
