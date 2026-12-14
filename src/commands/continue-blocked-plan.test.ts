@@ -44,10 +44,7 @@ const setup = ({
     if (path.endsWith('/events')) {
       return labeledBy.join('\n');
     }
-    if (path === 'repos/{owner}/{repo}') {
-      return 'me\n';
-    }
-    return 'write\n';
+    return path.includes('/collaborators/eve/') ? 'read\n' : 'write\n';
   });
   const resume = vi.fn<(reply: ReplyNote) => Promise<ActionResult<StartedRun>>>(async () => ({
     ok: true,
@@ -67,7 +64,7 @@ const setup = ({
 };
 
 describe('continueBlocked on a plan', () => {
-  it("builds the plan after the owner's reaction: labels it approved, and notes the plan", async () => {
+  it("builds the plan after a writer's reaction: labels it approved, and notes the plan", async () => {
     const { gh, resume, run } = setup({ reactors: ['me'] });
 
     expect(await run()).toEqual([7]);
@@ -75,7 +72,7 @@ describe('continueBlocked on a plan', () => {
     expect(gh).toHaveBeenCalledWith(WAITING_REMOVED);
     expect(resume).toHaveBeenCalledWith({
       runId: RUN,
-      note: 'The owner approved your plan. Build it as written.\n\n## Approach\n- add it',
+      note: 'A writer approved your plan. Build it as written.\n\n## Approach\n- add it',
       from: 'me',
     });
     const labelled = gh.mock.calls.findIndex(([args]) => args.join(' ') === OK_ADDED.join(' '));
@@ -84,16 +81,16 @@ describe('continueBlocked on a plan', () => {
     );
   });
 
-  it("builds the plan after the owner's label, which is already on the issue", async () => {
-    const { gh, resume, run } = setup({ labeledBy: ['me'] });
+  it("builds the plan after a writer's label, which is already on the issue", async () => {
+    const { gh, resume, run } = setup({ labeledBy: ['labeled me'] });
 
     expect(await run()).toEqual([7]);
     expect(gh).not.toHaveBeenCalledWith(OK_ADDED);
     expect(resume).toHaveBeenCalledWith(expect.objectContaining({ runId: RUN, from: 'me' }));
   });
 
-  it('keeps waiting when only someone else approved', async () => {
-    const { gh, resume, run } = setup({ reactors: ['ana'], labeledBy: ['ana'] });
+  it('keeps waiting when only someone without write access approved', async () => {
+    const { gh, resume, run } = setup({ reactors: ['eve'], labeledBy: ['labeled eve'] });
 
     expect(await run()).toEqual([]);
     expect(resume).not.toHaveBeenCalled();

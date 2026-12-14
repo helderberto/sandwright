@@ -52,6 +52,20 @@ describe('runEval', () => {
     expect(result.stopped).toBe('Budget of $5.00 spent.');
   });
 
+  it('stops when a trial reports no cost, since the budget cannot be enforced', async () => {
+    const replay = vi.fn().mockResolvedValue(outcome({ costUsd: null }));
+    const result = await runEval({
+      cases: [caseFor(1), caseFor(2)],
+      options: { ...options, budgetUsd: 5 },
+      replay,
+    });
+    expect(replay).toHaveBeenCalledTimes(1);
+    expect(result.stopped).toBe(
+      'The agent reported no cost, so the budget of $5.00 cannot be kept.',
+    );
+    expect(result.cases.map(({ trials }) => trials.length)).toEqual([1]);
+  });
+
   it('stops after the allowed number of failed trials', async () => {
     const replay = vi.fn().mockResolvedValue(outcome({ checksPassed: false }));
     const result = await runEval({

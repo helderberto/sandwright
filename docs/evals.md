@@ -18,7 +18,7 @@ flowchart LR
 sandwright eval add hpc5m0
 ```
 
-The run must be `done` and come from an issue. sandwright saves the issue's title and text, the commit the run started from, and its outcome to `.sandwright/evals/cases/<issue>.json`. Freezing the same issue again replaces its case. Commit the folder to share the set.
+The run must be `done` and come from an issue. sandwright saves the issue's title and text, the commit the run started from, and its outcome to `.sandwright/evals/cases/<issue>.json`. Freezing the same issue again replaces its case. Secrets in the text are masked before it is saved. Commit the folder to share the set.
 
 ## Replay the set
 

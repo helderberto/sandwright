@@ -72,4 +72,14 @@ describe('freezeCase', () => {
       reason: 'Run run-1 is failed: only a done run has a good outcome to freeze.',
     });
   });
+
+  it('redacts secrets from the issue text, since the case is meant to be committed', () => {
+    const token = ['sk', 'live', 'f'.repeat(24)].join('_');
+
+    const frozen = freezeCase({ record: finished, body: `Log in with ${token} please` });
+
+    expect(frozen).toMatchObject({ ok: true });
+    expect(JSON.stringify(frozen)).not.toContain(token);
+    expect(frozen.ok && frozen.case.issue.body).toBe('Log in with *** please');
+  });
 });

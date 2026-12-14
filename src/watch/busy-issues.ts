@@ -9,6 +9,7 @@ export const busyIssues = (tasks: readonly Task[]): readonly number[] =>
       case 'pull':
         return task.issues;
       case 'chore':
+      case 'lesson':
         return [];
     }
   });

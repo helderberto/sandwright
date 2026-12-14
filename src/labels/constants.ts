@@ -66,7 +66,7 @@ export const LABEL_SPECS: readonly LabelSpec[] = [
   {
     role: 'planOk',
     color: '0e8a16',
-    description: "The owner approved the agent's plan: the run builds it",
+    description: "A writer approved the agent's plan: the run builds it",
   },
   {
     role: 'chore',

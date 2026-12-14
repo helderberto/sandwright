@@ -141,4 +141,28 @@ describe('scoreboard', () => {
       'one',
     ]);
   });
+
+  it('does not count a reverted run as merged', () => {
+    const revert = {
+      url: 'https://github.com/me/app/pull/9',
+      reason: 'broke login',
+      at: hoursAgo(1),
+    };
+    const runs = [landed({ id: 'a' }), landed({ id: 'b', revert })];
+
+    const [row] = scoreboard({ runs, window: 'all', now: NOW });
+
+    expect(row).toMatchObject({ finished: 2, merged: 1, mergedRate: 0.5 });
+  });
+
+  it('leaves a run that waits on a person, such as a plan, out of the finished ones', () => {
+    const runs = [
+      landed({ id: 'a' }),
+      makeRun({ id: 'b', status: 'blocked', startedAt: hoursAgo(2) }),
+    ];
+
+    const [row] = scoreboard({ runs, window: 'all', now: NOW });
+
+    expect(row).toMatchObject({ finished: 1, merged: 1, mergedRate: 1 });
+  });
 });

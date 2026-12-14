@@ -13,7 +13,7 @@ const record = runRecord({
   finishedAt: '2026-12-09T00:00:00Z',
 });
 
-const setup = ({ enabled = true, seen = new Set<string>() } = {}) => {
+const setup = ({ enabled = true, seen = new Set<string>(), closed = true } = {}) => {
   const propose = vi.fn<(event: LessonEvent) => Promise<Proposed>>(async () => ({
     kind: 'opened',
     url: 'u',
@@ -27,7 +27,15 @@ const setup = ({ enabled = true, seen = new Set<string>() } = {}) => {
       repo: '/home/me/app',
       enabled,
       now: NOW,
-      tools: { events, propose, seen: async (key) => seen.has(key), mark, log: vi.fn(), warn },
+      tools: {
+        events,
+        propose,
+        closed: async () => closed,
+        seen: async (key) => seen.has(key),
+        mark,
+        log: vi.fn(),
+        warn,
+      },
     });
   return { propose, events, mark, warn, run };
 };
@@ -43,6 +51,28 @@ describe('learnFromRuns', () => {
 
     expect(propose).toHaveBeenCalledTimes(1);
     expect(mark).toHaveBeenCalledWith('run-a-revert');
+  });
+
+  it('stops reading a run once its pull request is closed and its events were checked', async () => {
+    const seen = new Set<string>();
+    const { events, mark, run } = setup({ seen });
+    mark.mockImplementation(async (key: string) => void seen.add(key));
+
+    await run();
+    await run();
+
+    expect(events).toHaveBeenCalledTimes(1);
+    expect(mark).toHaveBeenCalledWith('run-a-scanned');
+  });
+
+  it('reads a run again while its pull request is open', async () => {
+    const { events, mark, run } = setup({ closed: false });
+
+    await run();
+    await run();
+
+    expect(events).toHaveBeenCalledTimes(2);
+    expect(mark).not.toHaveBeenCalledWith('run-a-scanned');
   });
 
   it('does nothing while off', async () => {

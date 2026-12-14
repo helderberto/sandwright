@@ -122,8 +122,10 @@ export const watchRuns = async ({
     succeeded,
     machineStop,
     chores: {
-      due: () =>
+      due: (attempts) =>
         dueChoresFor({
+          attempts,
+          branchPrefix: watch.plan.settings.branchPrefix,
           chores: watch.chores ?? [],
           repo: watch.plan.repo,
           label: watch.plan.labels.chore,
@@ -184,6 +186,7 @@ export const watchRuns = async ({
     ...(watch.onNextCheck === undefined ? {} : { onNextCheck: watch.onNextCheck }),
     ...(watch.onQueue === undefined ? {} : { onQueue: watch.onQueue }),
     ...(watch.onCheck === undefined ? {} : { onCheck: watch.onCheck }),
+    lessons: watch.learn,
     ...(watch.paused === undefined ? {} : { paused: watch.paused }),
     ...(watch.machineReady === undefined ? {} : { machineReady: watch.machineReady }),
     onMachineStall: machineStall({
