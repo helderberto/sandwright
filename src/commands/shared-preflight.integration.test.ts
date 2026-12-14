@@ -1,7 +1,12 @@
 import { readdir } from 'node:fs/promises';
 import { it } from '#/test-support';
 import type { PreflightResult } from './preflight.ts';
-import { FAILURE_TTL_MS, sharedPreflight, type PreflightKey } from './shared-preflight.ts';
+import {
+  cachedPreflight,
+  FAILURE_TTL_MS,
+  sharedPreflight,
+  type PreflightKey,
+} from './shared-preflight.ts';
 
 const key: PreflightKey = { repo: '/w/corpore', sha: 'abcdef123456', checks: ['npm test'] };
 const passed: PreflightResult = { passed: true };
@@ -160,5 +165,25 @@ describe('sharedPreflight', () => {
     expect(result).toEqual(passed);
     expect(next).toHaveBeenCalledOnce();
     expect(await readdir(tempDir)).toEqual([expect.stringMatching(/\.json$/)]);
+  });
+});
+
+describe('cachedPreflight', () => {
+  it('reads a stored pass without running anything', async ({ tempDir }) => {
+    await sharedPreflight({ shared: shared(tempDir), key, run: async () => passed });
+
+    expect(await cachedPreflight({ dir: tempDir, key })).toEqual(passed);
+  });
+
+  it('is null when nothing is stored for the key', async ({ tempDir }) => {
+    expect(await cachedPreflight({ dir: tempDir, key })).toBeNull();
+  });
+
+  it('is null for a failure past its time to live', async ({ tempDir }) => {
+    await sharedPreflight({ shared: shared(tempDir), key, run: async () => failed });
+
+    expect(
+      await cachedPreflight({ dir: tempDir, key, now: () => Date.now() + FAILURE_TTL_MS + 1 }),
+    ).toBeNull();
   });
 });

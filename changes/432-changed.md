@@ -1,0 +1,1 @@
+A check that fails on the base commit too no longer sends a run back to the agent or blocks it for a person. The run stops as a machine stop with "Main is red: <check>", and the watch retries it after a backoff, up to its usual retry limit, while the fix-main flow handles main. A check that fails only on the branch still goes back to the agent.

@@ -6,7 +6,7 @@ const steps = (failFirst: Job['failFirst']) =>
     job: { failFirst } as Job,
     session: { exec: vi.fn(async () => ({ exitCode: 0, stdout: '', stderr: '' })) },
     base: 'abc',
-    signal: new AbortController().signal,
+    context: { signal: new AbortController().signal },
     log: async () => {},
   });
 

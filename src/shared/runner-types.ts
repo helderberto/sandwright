@@ -52,6 +52,9 @@ export interface RunContext {
   readonly mainChanges?: () => Promise<readonly MainChange[]>;
   // The running runs that change the same files as this one. Absent when nothing compares them.
   readonly overlaps?: () => Promise<readonly RunOverlap[]>;
+  // Whether a check fails on a base commit, from the preflight's stored result. Null when it has
+  // none. Absent: nothing reads it, and the run checks the base commit itself.
+  readonly baseCheck?: (input: { sha: string; command: string }) => Promise<boolean | null>;
 }
 
 export type Runner = (job: Job, context: RunContext) => Promise<Outcome>;

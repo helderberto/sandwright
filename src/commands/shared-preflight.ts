@@ -113,3 +113,14 @@ export const sharedPreflight = async ({
   };
   return attempt();
 };
+
+// The stored result for a repo, base sha and checks, when one still stands. Never runs the checks.
+export const cachedPreflight = async ({
+  dir,
+  key,
+  now = Date.now,
+}: {
+  dir: string;
+  key: PreflightKey;
+  now?: () => number;
+}) => usable({ stored: await readStored(join(dir, `${nameOf(key)}.json`)), now: now() });

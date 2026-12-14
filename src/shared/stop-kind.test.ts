@@ -122,3 +122,17 @@ describe('stopKind, risk tiers', () => {
     ).toBe('policy');
   });
 });
+
+describe('stopKind, main is red', () => {
+  it('classes a failed run whose check fails on the base commit too as machine', () => {
+    expect(stopped({ error: 'Main is red: pnpm test' })).toBe('machine');
+  });
+
+  it('classes it as agent once the watch used up its retries', () => {
+    expect(stopped({ error: `${MACHINE_EXHAUSTED}Main is red: pnpm test` })).toBe('agent');
+  });
+
+  it('classes a blocked agent question that starts the same way as agent', () => {
+    expect(stopped({ status: 'blocked', error: 'Main is red: pnpm test. Skip it?' })).toBe('agent');
+  });
+});

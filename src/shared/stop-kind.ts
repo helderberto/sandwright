@@ -15,6 +15,10 @@ export const MACHINE_EXHAUSTED = 'Keeps failing on the machine though doctor pas
 // Starts the error of a run the watch gave up retrying while the project is paused for the machine.
 export const MACHINE_PAUSED = 'Stopped on the machine too often, and the project is paused: ';
 
+// Starts the error of a run whose check also fails on the base commit. The run waits for the
+// fix-main flow and retries on its own, like any machine stop.
+export const MAIN_RED = 'Main is red: ';
+
 const SHORT: readonly string[] = [RUN_STATUS.failed, RUN_STATUS.incomplete, RUN_STATUS.blocked];
 
 // What sandwright writes when the machine fails a run: ssh (255) or a kill (137) ending the setup
@@ -37,7 +41,7 @@ const MAY_BE_MACHINE: readonly string[] = [RUN_STATUS.failed, RUN_STATUS.incompl
 const isMachine = (facts: StopFacts) =>
   MAY_BE_MACHINE.includes(facts.status) &&
   ![MACHINE_EXHAUSTED, MACHINE_PAUSED].some((reason) => facts.error?.startsWith(reason)) &&
-  MACHINE.test(facts.error ?? '');
+  (MACHINE.test(facts.error ?? '') || (facts.error ?? '').startsWith(MAIN_RED));
 
 // The kind of a run's stop, or null for a run that did not stop short. The one place that tells
 // a machine stop from the rest, for the triage and for the watch's retries. Policy comes first:

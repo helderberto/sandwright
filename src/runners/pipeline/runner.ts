@@ -159,7 +159,7 @@ const runChecked = async ({
               },
             }),
           }),
-        ...failFirstSteps({ job, session, base, signal, log: (text) => log({ job, text }) }),
+        ...failFirstSteps({ job, session, base, context, log: (text) => log({ job, text }) }),
       },
       run: {
         ...job,
