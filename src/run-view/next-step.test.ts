@@ -8,6 +8,20 @@ const UNFINISHED = ['continue', 'retry', 'discard'] as const;
 const short = shortRunId('r1');
 
 describe('nextStep', () => {
+  it('sends a plan to its issue for approval, never to continue', () => {
+    const run = makeRun({
+      id: 'r1',
+      status: 'blocked',
+      error: 'Plan for approval: 1. Do x',
+      allowedActions: UNFINISHED,
+    });
+
+    expect(nextStep(run)).toEqual({
+      hint: 'plan: approve it on its issue',
+      commands: [`sandwright discard ${short}`],
+    });
+  });
+
   it('retries a run that failed, as infra to fix first', () => {
     expect(nextStep(makeRun({ id: 'r1', status: 'failed', allowedActions: UNFINISHED }))).toEqual({
       hint: 'infra: fix the cause, then retry',

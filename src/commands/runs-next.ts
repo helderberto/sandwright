@@ -1,7 +1,8 @@
+import { nextChore, type Chore } from '#/chores';
 import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
-import { fetchQueue } from '#/issues';
-import type { RunRecord } from '#/shared';
+import { fetchChoreBranches, fetchQueue } from '#/issues';
+import { DEFAULT_SETTINGS, type RunRecord } from '#/shared';
 import { stuckChains } from '#/run-view';
 import { formatQueue, toIssueQueue, type IssueQueue } from '#/queue';
 
@@ -16,12 +17,32 @@ export const runsNext = async ({
     writeQueue: (queue: IssueQueue) => Promise<void>;
     records: () => Promise<readonly RunRecord[]>;
   };
-  options: { repo: string; labels: LabelNames; json: boolean; now: Date };
+  options: {
+    repo: string;
+    labels: LabelNames;
+    json: boolean;
+    now: Date;
+    chores?: readonly Chore[];
+    branchPrefix?: string;
+  };
 }): Promise<string> => {
+  const chores = options.chores ?? [];
+  const chore =
+    chores.length === 0
+      ? undefined
+      : nextChore({
+          chores,
+          repo: options.repo,
+          branchPrefix: options.branchPrefix ?? DEFAULT_SETTINGS.branchPrefix,
+          records: await tools.records(),
+          open: await fetchChoreBranches({ gh: tools.gh, label: options.labels.chore }),
+          now: options.now,
+        });
   const queue = toIssueQueue({
     repo: options.repo,
     checkedAt: options.now.toISOString(),
     queue: await fetchQueue({ gh: tools.gh, labels: options.labels }),
+    chore,
   });
   await tools.writeQueue(queue).catch(() => undefined);
   const stuck = stuckChains({ blocked: queue.blocked, records: await tools.records() });

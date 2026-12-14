@@ -87,6 +87,21 @@ describe('landedRate', () => {
     ).toEqual({ merged: 1, finished: 3 });
   });
 
+  it('does not count a merged run that was reverted', () => {
+    const revert = {
+      url: 'https://github.com/a/b/pull/9',
+      reason: 'red',
+      at: '2026-01-01T00:00:00Z',
+    };
+
+    expect(
+      landedRate([
+        makeRun({ id: 'm', status: 'done', batch: MERGE }),
+        makeRun({ id: 'x', status: 'done', batch: MERGE, revert }),
+      ]),
+    ).toEqual({ merged: 1, finished: 2 });
+  });
+
   it('is empty with nothing finished', () => {
     expect(landedRate([])).toEqual({ merged: 0, finished: 0 });
   });

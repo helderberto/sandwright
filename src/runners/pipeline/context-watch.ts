@@ -9,6 +9,9 @@ const windowOf = (model: string) =>
 export const limitTokens = ({ limit, model }: { limit: ContextLimit; model: string }) =>
   'tokens' in limit ? limit.tokens : Math.floor((windowOf(model) * limit.percent) / 100);
 
+export const jobLimit = ({ limit, model }: { limit: ContextLimit | undefined; model: string }) =>
+  limit === undefined ? null : limitTokens({ limit, model });
+
 export interface Crossing {
   readonly iteration: number;
   readonly size: number;

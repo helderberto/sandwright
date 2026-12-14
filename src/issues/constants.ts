@@ -31,6 +31,7 @@ export const LOG_TAIL_LINES = 50;
 export const ACTIONS_JOB = /\/actions\/runs\/\d+\/job\/(\d+)/;
 export const NO_SPEC = 'This issue has no parent spec.';
 export const PROJECT_ISSUE_PROMPT = '.sandwright/issue-prompt.md';
+export const PLAN_PROMPT = fileURLToPath(new URL('./plan-prompt.md', import.meta.url));
 export const BUILT_IN_ISSUE_PROMPT = fileURLToPath(new URL('./issue-prompt.md', import.meta.url));
 export const PULL_PROMPT = fileURLToPath(new URL('./pull-prompt.md', import.meta.url));
 export const REVIEWER_MARKER = '**Reviewer (agent):**';

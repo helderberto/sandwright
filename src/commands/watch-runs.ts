@@ -1,9 +1,13 @@
+import { join } from 'node:path';
 import { catchingUp, findStalePulls } from '#/catch-up';
+import type { Chore } from '#/chores';
+import { buildJob } from '#/job';
 import { readDefaultHead } from '#/merge';
 import type { Issue } from '#/issues';
 import { type Earlier, errorMessage } from '#/shared';
 import type { RunReport } from '#/summary';
 import { watchIssues, type PickedPull } from '#/watch';
+import { dueChoresFor } from './due-chores-for.ts';
 import { runOne } from './run-one.ts';
 import { liveIssues } from './live-issues.ts';
 import { machineStall } from './machine-stall.ts';
@@ -44,6 +48,32 @@ const runIssue = ({
           ...planFor({ watch, context }),
         })
       ).map((job) => (restart === undefined ? job : { ...job, earlier: restart })),
+    watched: true,
+    watch,
+    context,
+  });
+
+// A scheduled brief runs like any brief, on a branch named for it, and ends as a labelled pull request.
+const runChore = ({
+  chore,
+  watch,
+  context,
+}: {
+  chore: Chore;
+  watch: WatchInput;
+  context: RunContext;
+}) =>
+  runOne({
+    label: chore.brief,
+    plan: async (stamp) => [
+      buildJob({
+        plan: watch.plan,
+        brief: join(watch.plan.repo, chore.brief),
+        stamp,
+        paths: watch.paths,
+        chore: true,
+      }),
+    ],
     watched: true,
     watch,
     context,
@@ -91,6 +121,26 @@ export const watchRuns = async ({
       }),
     succeeded,
     machineStop,
+    chores: {
+      due: (attempts) =>
+        dueChoresFor({
+          attempts,
+          branchPrefix: watch.plan.settings.branchPrefix,
+          chores: watch.chores ?? [],
+          repo: watch.plan.repo,
+          label: watch.plan.labels.chore,
+          tools: {
+            gh: context.landing.tools.gh,
+            records: context.landing.tools.records ?? (async () => []),
+          },
+          now: new Date(),
+        }),
+      start: (chore) =>
+        runChore({ chore, watch, context }).catch((error: unknown) => {
+          watch.warn(`Couldn't run the chore ${chore.brief}: ${errorMessage(error)}`);
+          throw error;
+        }),
+    },
     catchUp: {
       head: () => readDefaultHead(context.landing.tools.git),
       stale: () =>
@@ -136,6 +186,7 @@ export const watchRuns = async ({
     ...(watch.onNextCheck === undefined ? {} : { onNextCheck: watch.onNextCheck }),
     ...(watch.onQueue === undefined ? {} : { onQueue: watch.onQueue }),
     ...(watch.onCheck === undefined ? {} : { onCheck: watch.onCheck }),
+    lessons: watch.learn,
     ...(watch.paused === undefined ? {} : { paused: watch.paused }),
     ...(watch.machineReady === undefined ? {} : { machineReady: watch.machineReady }),
     onMachineStall: machineStall({

@@ -4,18 +4,15 @@ import { isProjectPaused } from '#/projects';
 import {
   buildReport,
   deliverReport,
-  formatReport,
   readLastSent,
-  saveReport,
   sendDueReport,
   writeLastSent,
   type Report,
 } from '#/report';
 import { readRunRecords } from '#/run-state';
 import { MACHINE_PATHS } from './constants.ts';
-import { notify } from './notify.ts';
 import { reportToPhones } from './report-to-phones.ts';
-import { REPORT_FILE, REPORTS_FILE } from './report-files.ts';
+import { REPORT_FILE } from './report-files.ts';
 import { reportToGithub } from './report-to-github.ts';
 
 // One report for the given repos: all of them for the dashboard, one for a project's issue.
@@ -43,9 +40,8 @@ const buildFor = async ({
   });
 };
 
-// Sends the report once a day from `at`. The dashboard keeps it whatever else fails, so a
-// machine with no desktop never loses it. A notification, a GitHub issue per project and a
-// push to paired phones follow.
+// Sends the report once a day from `at`: a push to paired phones, and a comment on a GitHub
+// issue per project when report.github is set.
 export const sendMorningReport = ({ at, repos }: { at: string; repos: readonly string[] }) =>
   sendDueReport({
     at,
@@ -57,15 +53,7 @@ export const sendMorningReport = ({ at, repos }: { at: string; repos: readonly s
       const { report: settings } = await loadMachineConfig(MACHINE_PATHS.configFile);
       await deliverReport({
         report,
-        keep: async (kept) =>
-          saveReport({
-            file: REPORTS_FILE,
-            entry: { at: new Date().toISOString(), report: kept },
-          }),
         channels: [
-          async (sent) => {
-            notify(formatReport(sent).replaceAll(/["\\]/g, "'"));
-          },
           reportToPhones,
           async () =>
             settings?.github === true

@@ -57,6 +57,25 @@ const harness = (
   return { run, calls, runCommand };
 };
 
+describe('runAgentPass, the model', () => {
+  it("runs the pass on the request's model, else the job's", async () => {
+    const models = vi.fn<(model: string) => void>();
+    const spy: Agent = {
+      ...agent,
+      headless: ({ prompt, model }) => {
+        models(model);
+        return { command: 'agent --go', stdin: prompt };
+      },
+    };
+    const { run } = harness([{ lines: [] }]);
+
+    await run({ agent: spy, maxIterations: 1 });
+    await run({ agent: spy, maxIterations: 1, model: 'asked' });
+
+    expect(models.mock.calls.map(([model]) => model)).toEqual(['m', 'asked']);
+  });
+});
+
 describe('runAgentPass', () => {
   it('runs the agent command with the prompt on stdin', async () => {
     const { run, calls } = harness([{ lines: [text('hi')] }]);

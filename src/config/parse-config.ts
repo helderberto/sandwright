@@ -178,7 +178,13 @@ export const parseMachineConfig = (value: unknown): MachineConfig => {
           }),
         }),
     ...(raw.projects === undefined ? {} : { projects: parseProjects(raw.projects) }),
-    ...settingsField(parseSettings({ file: MACHINE_FILE, raw })),
+    ...settingsField(
+      parseSettings({
+        file: MACHINE_FILE,
+        raw: { ...raw, sandbox: isRecord(raw.sandbox) ? raw.sandbox : undefined },
+        shared: ['kind', 'hostPorts', 'vm'],
+      }),
+    ),
     ...(raw.remote === undefined ? {} : { remote: parseRemote(raw.remote) }),
     ...(raw.report === undefined ? {} : { report: parseReport(raw.report) }),
     defaults: {

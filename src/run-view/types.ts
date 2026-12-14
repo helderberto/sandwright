@@ -131,6 +131,8 @@ export interface RunRecord {
   readonly reviewAgent: string | null;
   readonly reviewModel: string | null;
   readonly proposal: string | null;
+  // Set when keeping main green reverted the run's merge. Null or absent otherwise.
+  readonly revert?: { readonly url: string; readonly reason: string; readonly at: string } | null;
   // What checking main found after the run's pull request merged. Null or absent when it wasn't.
   readonly mainCheck?: {
     readonly passed: boolean;
@@ -138,6 +140,8 @@ export interface RunRecord {
     readonly revert: string | null;
     readonly held: 'person' | 'red' | null;
   } | null;
+  // Screenshots on the run's pull request. Absent without any, and in records written before.
+  readonly evidence?: readonly { readonly name: string }[];
   // How many of its new tests failed on the default branch. Null when that step was skipped.
   readonly failFirst: { readonly failed: number; readonly total: number } | null;
   // The note a continue gave, for the next pass. Null without one.

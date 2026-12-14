@@ -109,6 +109,47 @@ Each project keeps a list of its flaky test files in `~/.local/state/sandwright/
 
 A branch that adds or changes the failing test file never gets the benefit of the doubt.
 
+### Screenshots of UI changes
+
+Reviewing a UI change from a phone means seeing it, not checking out the branch. A project that sets `evidence` gets screenshots on each run's drawer in the dashboard. After the checks pass, sandwright runs the `evidence` command in the sandbox, once for each theme and width the project lists. The command writes its images to a folder it is given, such as a Playwright script that opens the changed pages.
+
+```json
+{
+  "evidence": {
+    "command": "pnpm exec playwright test e2e/evidence.spec.ts",
+    "widths": [360, 768, 1280],
+    "themes": ["light", "dark"]
+  }
+}
+```
+
+`widths` are in pixels, by default `[1280]`. `themes` is `light`, `dark` or both, by default `["light"]`: list both only when the project supports both. The command's env holds:
+
+| Variable | Meaning |
+|---|---|
+| `SANDWRIGHT_EVIDENCE_DIR` | The folder to write images to. Created for you, inside the worktree. |
+| `SANDWRIGHT_EVIDENCE_WIDTH` | The width in pixels, such as `360`. |
+| `SANDWRIGHT_EVIDENCE_THEME` | `light` or `dark`. |
+
+A Playwright spec reads them like this:
+
+```ts
+const width = Number(process.env.SANDWRIGHT_EVIDENCE_WIDTH);
+const colorScheme = process.env.SANDWRIGHT_EVIDENCE_THEME === 'dark' ? 'dark' : 'light';
+const dir = process.env.SANDWRIGHT_EVIDENCE_DIR ?? '.';
+
+test.use({ viewport: { width, height: 900 }, colorScheme });
+
+test('home', async ({ page }) => {
+  await page.goto('/');
+  await page.screenshot({ path: `${dir}/home.png`, fullPage: true });
+});
+```
+
+Only `.png`, `.jpg`, `.jpeg`, `.webp` and `.gif` files count. Each image is scanned like the rest of a run's output: one whose name or bytes look like a secret, or hold one of the run's secret values, is not kept, and the log says so. The scan reads the bytes, so it can't see text drawn into the pixels: keep secrets out of the pages the command opens.
+
+The images never leave your machine: nothing goes to GitHub, and the pull request gets no image and no comment. sandwright copies them into `~/.local/state/sandwright/logs/<run log name>.evidence/`, next to the run's log, so they outlive the worktree. The run file lists them in `evidence`, and the dashboard serves each one, behind the same sign-in as the rest of the dashboard, a paired phone included. It serves only a file the run's record names, and refuses any name that could leave the run's folder. The run drawer's Screenshots row shows each image, and a tap opens it full size. Evidence never fails a run: a command that fails only prints a warning, and the run lands as before.
+
 ### Guarded checks
 
 A run must not pass by weakening what checks it. So the files that define the checks are guarded:
@@ -295,7 +336,7 @@ Before a batch's first merge, sandwright learns whether `main` is green. The bat
 - **Failed, but it was a person's merge, or `main` was already red:** nothing is reverted. The failure is only reported. A person's merge is never reverted.
 - **The revert fails:** the summary says why, and the issue stays closed.
 
-A revert that merged stays on the run's record, with its pull request and the failing check. The [morning report](./human-in-the-loop.md#the-morning-report) lists it.
+A revert that merged stays on the run's record, with its pull request and the failing check. The [Since yesterday](./human-in-the-loop.md#since-yesterday) strip lists it.
 
 `main` counts as green again once a revert merged. A merge that only turned on auto-merge isn't checked, since it hasn't landed yet.
 

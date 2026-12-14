@@ -1,5 +1,5 @@
 import { PROJECT_ID_PATTERN } from '#/projects';
-import { RUN_ID_PATTERN } from '#/run-state';
+import { isEvidenceName, RUN_ID_PATTERN } from '#/run-state';
 import { ALLOWED_HOSTNAMES, LOG_LINES } from './constants.ts';
 import { deviceRoute, type DeviceRoute } from './device-route.ts';
 import type { SetupStep } from './project-setup.ts';
@@ -12,10 +12,10 @@ export type Route =
   | { readonly kind: 'followUps' }
   | { readonly kind: 'pulls' }
   | { readonly kind: 'runs' }
-  | { readonly kind: 'reports' }
   | { readonly kind: 'events' }
   | { readonly kind: 'log'; readonly id: string; readonly lines: number }
   | { readonly kind: 'work'; readonly id: string }
+  | { readonly kind: 'evidence'; readonly id: string; readonly name: string }
   | { readonly kind: 'static'; readonly pathname: string }
   | { readonly kind: 'notFound' }
   | { readonly kind: 'badRequest' }
@@ -48,6 +48,8 @@ const PROJECT_SETUP_ROUTE = /^\/api\/projects\/(add|label|triage|status)$/;
 const PROJECT_ACTION_ROUTE = /^\/api\/projects\/([^/]+)\/(pause|resume)$/;
 
 const RUN_ROUTE = /^\/api\/runs\/([^/]+)\/(log|work)$/;
+
+const EVIDENCE_ROUTE = /^\/api\/runs\/([^/]+)\/evidence\/([^/]+)$/;
 
 const ACTION_ROUTE = /^\/api\/runs\/([^/]+)\/([^/]+)$/;
 
@@ -90,9 +92,6 @@ const apiRoute = (url: URL): Route => {
   if (url.pathname === '/api/projects') {
     return { kind: 'projects' };
   }
-  if (url.pathname === '/api/reports') {
-    return { kind: 'reports' };
-  }
   if (url.pathname === '/api/follow-ups') {
     return { kind: 'followUps' };
   }
@@ -104,6 +103,14 @@ const apiRoute = (url: URL): Route => {
   }
   if (url.pathname === '/api/events') {
     return { kind: 'events' };
+  }
+  const [, evidenceId = '', evidenceName = ''] = EVIDENCE_ROUTE.exec(url.pathname) ?? [];
+  if (evidenceName !== '') {
+    const id = decode(evidenceId);
+    const name = decode(evidenceName);
+    return id !== null && RUN_ID_PATTERN.test(id) && name !== null && isEvidenceName(name)
+      ? { kind: 'evidence', id, name }
+      : { kind: 'notFound' };
   }
   const [, encoded = '', resource] = RUN_ROUTE.exec(url.pathname) ?? [];
   const id = decode(encoded);

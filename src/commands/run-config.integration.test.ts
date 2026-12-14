@@ -33,7 +33,16 @@ describe('sandwright config', () => {
       'labels.extra            []                    default',
       'network.allow           []                    default',
       'network.mode            "enforce"             default',
+      'sandbox.mach.register   []                    default',
+      'sandbox.mach.lookup     []                    default',
+      'sandbox.iokit           []                    default',
       'preflight.ignoreChecks  []                    default',
+      'agent.maxTurns          null                  default',
+      'agent.maxBudgetUsd      null                  default',
+      'lessons.enabled         false                 default',
+      'lessons.file            "AGENTS.md"           default',
+      'routes                  []                    default',
+      'escalate                []                    default',
       'stacks                  []                    default',
     ]);
   });

@@ -22,6 +22,7 @@ import { RUN_ID_PATTERN } from './constants.ts';
 import { parseBase } from './parse-base.ts';
 import { parseBudget } from './parse-budget.ts';
 import { parseDiff } from './parse-diff.ts';
+import { parseEvidence } from './parse-evidence.ts';
 import { parseHandoff } from './parse-handoff.ts';
 import { parseMainCheck } from './parse-main-check.ts';
 import { parseNote } from './parse-note.ts';
@@ -100,6 +101,8 @@ const parsePasses = (value: unknown): readonly RunPass[] =>
         number: pass.number,
         reason: pass.reason,
         prompt: pass.prompt,
+        ...(isAgent(pass.agent) ? { agent: pass.agent } : {}),
+        ...(isString(pass.model) ? { model: pass.model } : {}),
         startedAt: pass.startedAt,
         endedAt: pass.endedAt,
         ended: PASS_ENDS.includes(pass.ended) ? pass.ended : null,
@@ -195,6 +198,7 @@ export const parseRunRecord = (value: unknown): RunRecord | null => {
     note: parseNote(value.note),
     diff: parseDiff(value.diff),
     revert: parseRevert(value.revert),
+    ...parseEvidence(value.evidence),
   };
 };
 

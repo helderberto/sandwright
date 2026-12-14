@@ -18,8 +18,9 @@ export const MORE_SPECS: readonly CommandSpec[] = [
   },
   {
     name: 'runs',
-    usage: 'sandwright runs [<run-id>] [--json] | --next [--json]',
-    flags: ['--json', '--next'],
+    usage:
+      'sandwright runs [<run-id>] [--json] | --next [--json] | --stats [--window 1h|24h|7d|all] [--json]',
+    flags: ['--json', '--next', '--stats', '--window'],
     runIds: true,
     example: 'sandwright runs hpc5m0 --json',
   },
@@ -115,6 +116,14 @@ export const MORE_SPECS: readonly CommandSpec[] = [
     flags: ['add', 'rm', 'run', '--issues', '--pr', '--continue', '--repo'],
     runIds: false,
     example: 'sandwright queue add --issues 160 161',
+  },
+  {
+    name: 'eval',
+    usage:
+      'sandwright eval add <run-id> | run [--only <issue...>] [--trials <n>] [--budget <usd>] [--stop-after <n>] [--repo <path>]',
+    flags: ['add', 'run', '--only', '--trials', '--budget', '--stop-after', '--repo'],
+    runIds: false,
+    example: 'sandwright eval run --only 12 --trials 1',
   },
   {
     name: 'completion',

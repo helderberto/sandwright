@@ -2,6 +2,7 @@ import { appendFile, readFile } from 'node:fs/promises';
 import { agentNamed, type Agent } from '#/agents';
 import {
   createRedact,
+  type AgentName,
   HANDOFF_NOTE,
   redactHandoff,
   type Job,
@@ -17,6 +18,7 @@ import { asPlanLimit } from './claude-plan-limit.ts';
 import { checkTurn, loadTurn, type Gates } from './gates.ts';
 import { fillPrompt } from './fill-prompt.ts';
 import { BLOCKED_SIGNAL, COMPLETE_SIGNAL } from './parse-blocked.ts';
+import { PLAN_SIGNAL } from './parse-plan.ts';
 import { passFrom } from './pass-from.ts';
 import { withRunLogin, writeBackRunLogin } from './run-login.ts';
 import { fetchMainOf, reviewOnMain } from './review-on-main.ts';
@@ -25,10 +27,11 @@ import { readHandoff } from './read-handoff.ts';
 import { carriedEarlier } from './carried-earlier.ts';
 import { DROP_NOTE_COMMAND } from './drop-note.ts';
 import { stdout } from './stdout.ts';
-import { limitTokens } from './context-watch.ts';
+import { jobLimit } from './context-watch.ts';
 import { watchedPass } from './watched-pass.ts';
 import { failFirstSteps } from './fail-first-steps.ts';
 import { guardedInSandbox } from './guarded-in-sandbox.ts';
+import { finishedOutcome } from './finished-outcome.ts';
 
 // Run in the sandbox, so the diff never leaves it except as a file and line.
 const BRANCH_DIFF = 'git diff --no-ext-diff --no-textconv --no-color --unified=0';
@@ -60,10 +63,6 @@ const runChecked = async ({
 }) => {
   const { signal, trackPass, trackWait } = context;
   const task = await briefPrompt(job);
-  const limit =
-    job.contextLimit === undefined
-      ? null
-      : limitTokens({ limit: job.contextLimit, model: job.model });
   // The limit is skipped for an agent that reports no usage: say so once per run.
   const skipped = new Set<'logged'>();
   const session = await sandbox.create({ job, secrets });
@@ -72,27 +71,31 @@ const runChecked = async ({
     const note = await stdout(session.exec(`cat '${HANDOFF_NOTE}' 2>/dev/null || true`));
     const earlier = carriedEarlier({ earlier: job.earlier, note });
     const masked = createRedact(Object.values(secrets));
-    const settings = checkedAgentOptions({
-      agent: agentSettings(job),
-      hook: { checks: job.checks, base, sections: sessionSections(job) },
-    });
+    const settingsOf = (name: AgentName | undefined) =>
+      checkedAgentOptions({
+        agent: agentSettings(name === undefined ? job : { ...job, agent: name }),
+        hook: { checks: job.checks, base, sections: sessionSections(job) },
+      });
     const outcome = await runWithChecks({
       session: {
         turn: checkTurn({ gates, holder: job.branch, signal, trackWait }),
-        run: async ({ prompt, maxIterations }) => {
+        run: async ({ prompt, maxIterations, agent: named, model: asked }) => {
+          const passAgent = named === undefined ? agent : agentNamed(named);
+          const limit = jobLimit({ limit: job.contextLimit, model: asked ?? job.model });
           await loadTurn({ gates, signal, trackWait });
           const head = (await stdout(session.exec('git rev-parse HEAD'))).trim();
           const pass = await watchedPass({
-            agent,
+            agent: passAgent,
             limit,
             signal,
             run: async (watched) => {
               const result = await session.run({
-                agent,
-                settings,
+                agent: passAgent,
+                model: asked ?? job.model,
+                settings: settingsOf(named),
                 prompt,
                 maxIterations,
-                completionSignal: [COMPLETE_SIGNAL, BLOCKED_SIGNAL],
+                completionSignal: [COMPLETE_SIGNAL, BLOCKED_SIGNAL, PLAN_SIGNAL],
                 signal: watched.signal,
                 trackActivity: context.trackActivity,
                 read: watched.read,
@@ -178,8 +181,7 @@ const runChecked = async ({
       trackReview: context.trackReview,
       postReview: context.postReview,
     });
-    const blockedHosts = session.network?.().blocked ?? [];
-    return blockedHosts.length === 0 ? outcome : { ...outcome, blockedHosts };
+    return await finishedOutcome({ job, outcome, session, signal, secrets });
   } finally {
     await writeBackRunLogin({ job, agent, session, log: (text) => log({ job, text }) });
     await session.close();

@@ -1,7 +1,7 @@
 import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
 import { holdPull, publishFollowUp, publishRun, publishToPull } from '#/issues';
-import { mergeIntoHead, readBaseState } from '#/merge';
+import { mergeIntoHead } from '#/merge';
 import { runId } from '#/run-state';
 import {
   type Job,
@@ -17,8 +17,10 @@ import { mergeClean } from './merge-clean.ts';
 import { greenAfter } from './green-after.ts';
 import { holdForPerson } from './hold-for-person.ts';
 import { heldProposal } from './held-proposal.ts';
+import { landChore } from './land-chore.ts';
+import { upToDate } from './up-to-date.ts';
 
-type LandingJob = RunReport['job'] & Pick<Job, 'pull'>;
+export type LandingJob = RunReport['job'] & Pick<Job, 'pull' | 'chore'>;
 
 interface LandingReport<J extends LandingJob> extends RunReport {
   readonly job: J;
@@ -54,23 +56,6 @@ const settle = <T>(work: Promise<T>) => work.then((value) => value, toError);
 const isFinished = ({ outcome }: RunReport) =>
   !(outcome instanceof Error) && outcome.completed && outcome.commits > 0;
 
-// Merged one at a time, each pull request made before the others needs main merged in first.
-const upToDate = async <J extends LandingJob>({
-  landing,
-  job,
-}: {
-  landing: Landing<J>;
-  job: J;
-}) => {
-  if (landing.update === undefined) {
-    return;
-  }
-  const { base, behind } = await readBaseState({ git: landing.tools.git, branch: job.branch });
-  if (behind > 0) {
-    await landing.update({ job, base: `origin/${base}` });
-  }
-};
-
 // Where sandwright's branches start: the configured prefix, and those earlier runs used.
 const prefixes = async ({ settings, tools }: Pick<Landing, 'settings' | 'tools'>) =>
   prefixesOf({
@@ -90,7 +75,7 @@ const landOne = async <J extends LandingJob>({
   const { tools, secrets, labels, settings } = landing;
   // GitHub refuses to merge a draft, so a draft pull request waits for a person.
   const mergePull = landing.merge && !settings.pullRequest.draft;
-  const { branch, issue, pull } = report.job;
+  const { branch, issue, pull, chore } = report.job;
   if (!isFinished(report)) {
     return report;
   }
@@ -100,6 +85,15 @@ const landOne = async <J extends LandingJob>({
   const flaky = report.outcome instanceof Error ? undefined : report.outcome.flaky;
   if (proposed !== undefined) {
     return heldProposal(report);
+  }
+  if (chore !== undefined) {
+    return landChore({
+      report,
+      chore,
+      landing,
+      wasGreen: () => wasGreen(report.job),
+      settle,
+    });
   }
   const needsYou = report.outcome instanceof Error ? [] : (report.outcome.needsYou ?? []);
   const forPerson =

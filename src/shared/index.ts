@@ -12,6 +12,7 @@ export {
   PASS_REASON,
   PROJECT_FILE,
   REVIEW_VERDICT,
+  REWORK_REASONS,
   RUN_ORIGIN,
   RUN_FILE_VERSION,
   RUN_ORIGINS,
@@ -63,12 +64,16 @@ export {
   MERGE_METHODS,
   NETWORK_MODES,
   TITLE_PLACEHOLDERS,
+  type AgentChoice,
+  type AgentModel,
   type ExtraLabel,
   type MergeMethod,
   type NetworkMode,
+  type Route,
   type Settings,
 } from './settings.ts';
 export { isHeld } from './held-run.ts';
+export { isPlanWait, PLAN_WAIT, PLAN_WAIT_REASON } from './plan-wait.ts';
 export {
   MACHINE_EXHAUSTED,
   MACHINE_PAUSED,
@@ -77,6 +82,7 @@ export {
   type StopKind,
 } from './stop-kind.ts';
 export { firstTry, type FirstTry } from './first-try.ts';
+export { isMerged } from './is-merged.ts';
 export { triageRuns, type TriageRecord } from './triage-runs.ts';
 export {
   ENDED_SHORT,
@@ -87,7 +93,6 @@ export {
   type NeedsYouFacts,
 } from './needs-you.ts';
 export type {
-  IssueRef,
   Job,
   LineageKind,
   PlanLimit,
@@ -108,10 +113,17 @@ export type {
   ToolchainAccess,
 } from './types.ts';
 export { FAIL_FIRST_LABEL, failFirstAnswer, failFirstLine } from './fail-first-line.ts';
+export type { IssueRef } from './issue-ref.ts';
 export type { CliArgs } from './cli-types.ts';
 export type { CloudflareRemote, RemoteConfig, TailscaleRemote } from './remote-config.ts';
 export type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 export type { Outcome } from './outcome-types.ts';
+export type {
+  EvidenceConfig,
+  EvidenceImage,
+  EvidenceFile,
+  EvidenceTheme,
+} from './evidence-types.ts';
 export type { FlakyHow, FlakyTest } from './flaky-types.ts';
 export type {
   Earlier,
