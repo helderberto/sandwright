@@ -90,6 +90,13 @@ const FIRST_SPECS: readonly CommandSpec[] = [
     runIds: false,
     example: 'sandwright doctor --json',
   },
+  {
+    name: 'health',
+    usage: 'sandwright health [--json]',
+    flags: ['--json'],
+    runIds: false,
+    example: 'sandwright health --json',
+  },
 ];
 
 export const COMMAND_SPECS: readonly CommandSpec[] = [...FIRST_SPECS, ...MORE_SPECS];

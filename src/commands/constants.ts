@@ -7,6 +7,7 @@ export const COMMAND = {
   add: 'add',
   dashboard: 'dashboard',
   doctor: 'doctor',
+  health: 'health',
   clean: 'clean',
   mcp: 'mcp',
   runs: 'runs',

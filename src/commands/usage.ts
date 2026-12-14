@@ -20,6 +20,7 @@ Usage:
   sandwright config                list, get or set the settings: branch prefix, pull request, merge
                                    style, extra labels (set --project: this repo's file)
   sandwright doctor                Check this machine, and the current repo, are ready to run
+  sandwright health                Check the watches, sandbox, gh and logins work now (exits 1 if not)
   sandwright update                Pull main in the clone sandwright runs from, install and rebuild
   sandwright clean                 Remove worktrees that stopped runs left behind (a plan, until --yes)
   sandwright mcp                   Let your coding agent read runs, logs and diffs (MCP, read-only)

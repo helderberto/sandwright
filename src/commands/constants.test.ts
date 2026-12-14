@@ -8,6 +8,7 @@ describe('COMMAND', () => {
       add: 'add',
       dashboard: 'dashboard',
       doctor: 'doctor',
+      health: 'health',
       clean: 'clean',
       mcp: 'mcp',
       runs: 'runs',
@@ -46,6 +47,10 @@ describe('USAGE', () => {
     expect(USAGE).toContain('~/.local/state/sandwright/usage.json');
     expect(USAGE).toContain('~/.local/state/sandwright/queues/');
     expect(USAGE).toContain('~/.local/state/sandwright/batch-queue/');
+  });
+
+  it('documents the readiness check for monitors', () => {
+    expect(USAGE).toContain('sandwright health');
   });
 
   it('documents the note continue takes', () => {
