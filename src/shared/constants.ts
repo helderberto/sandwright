@@ -155,6 +155,12 @@ export const WAIT_REASON = {
 // The project's own config. It names the checks, so a change to it is a change to the checks.
 export const PROJECT_FILE = '.sandwright/config.json';
 
+// The risk tiers by path. Agents never edit it, and a change to it always waits for a person.
+export const POLICY_FILE = '.sandwright/policy.json';
+
+// Starts why a pull request is left open for a person under the risk tiers.
+export const WAITING_FOR_HUMAN = 'Waiting for a human: ';
+
 // ESLint's record of old violations. An agent may only tighten it, never loosen it.
 export const SUPPRESSIONS_FILE = 'eslint-suppressions.json';
 
