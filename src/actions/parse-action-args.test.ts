@@ -117,31 +117,49 @@ describe('parseRevertArgs', () => {
 });
 
 describe('parseRunsArgs', () => {
+  const base = { json: false, next: false, stats: false, window: '7d', runId: null };
+
   it('reads --json', () => {
-    expect(parseRunsArgs([])).toEqual({ json: false, next: false, runId: null });
-    expect(parseRunsArgs(['--json'])).toEqual({ json: true, next: false, runId: null });
+    expect(parseRunsArgs([])).toEqual(base);
+    expect(parseRunsArgs(['--json'])).toEqual({ ...base, json: true });
   });
 
   it('reads --next, with or without --json', () => {
-    expect(parseRunsArgs(['--next'])).toEqual({ json: false, next: true, runId: null });
-    expect(parseRunsArgs(['--json', '--next'])).toEqual({ json: true, next: true, runId: null });
+    expect(parseRunsArgs(['--next'])).toEqual({ ...base, next: true });
+    expect(parseRunsArgs(['--json', '--next'])).toEqual({ ...base, json: true, next: true });
+  });
+
+  it('reads --stats over the last 7 days, or the --window asked for', () => {
+    expect(parseRunsArgs(['--stats'])).toEqual({ ...base, stats: true });
+    expect(parseRunsArgs(['--stats', '--window', '24h', '--json'])).toEqual({
+      ...base,
+      stats: true,
+      window: '24h',
+      json: true,
+    });
+    expect(parseRunsArgs(['--window', 'all', '--stats']).window).toBe('all');
   });
 
   it('reads one run id, to show that run', () => {
-    expect(parseRunsArgs(['hpc5m0'])).toEqual({ json: false, next: false, runId: 'hpc5m0' });
+    expect(parseRunsArgs(['hpc5m0'])).toEqual({ ...base, runId: 'hpc5m0' });
   });
 
   it('reads one run id with --json', () => {
-    expect(parseRunsArgs(['hpc5m0', '--json'])).toEqual({
-      json: true,
-      next: false,
-      runId: 'hpc5m0',
-    });
+    expect(parseRunsArgs(['hpc5m0', '--json'])).toEqual({ ...base, json: true, runId: 'hpc5m0' });
   });
 
-  it.each([[['--all']], [['a', 'b']], [['a', '--next']]])('refuses %j', (argv) => {
+  it.each([
+    [['--all']],
+    [['a', 'b']],
+    [['a', '--next']],
+    [['--stats', 'a']],
+    [['--stats', '--next']],
+    [['--window', '7d']],
+    [['--stats', '--window']],
+    [['--stats', '--window', 'week']],
+  ])('refuses %j', (argv) => {
     expect(() => parseRunsArgs(argv)).toThrow(
-      'Usage: sandwright runs [<run-id>] [--json] | --next [--json]',
+      'Usage: sandwright runs [<run-id>] [--json] | --next [--json] | --stats [--window 1h|24h|7d|all] [--json]',
     );
   });
 });

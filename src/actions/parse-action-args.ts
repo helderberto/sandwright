@@ -1,3 +1,4 @@
+import { isScoreboardWindow, type ScoreboardWindow } from '#/scoreboard';
 import { DEFAULT_EXTRA_ITERATIONS } from './constants.ts';
 
 const USAGE = {
@@ -6,7 +7,7 @@ const USAGE = {
   continue: 'Usage: sandwright continue <run-id> [--iterations <n>] [--note <text>]',
   discard: 'Usage: sandwright discard <run-id> [--yes]',
   revert: 'Usage: sandwright revert <run-id>',
-  runs: 'Usage: sandwright runs [<run-id>] [--json] | --next [--json]',
+  runs: 'Usage: sandwright runs [<run-id>] [--json] | --next [--json] | --stats [--window 1h|24h|7d|all] [--json]',
 } as const;
 
 export const isId = (arg: string | undefined): arg is string =>
@@ -77,15 +78,35 @@ export const parseRevertArgs = (argv: readonly string[]) => ({
   runId: onlyId({ argv, usage: USAGE.revert }),
 });
 
+const DEFAULT_STATS_WINDOW: ScoreboardWindow = '7d';
+
+const statsWindow = (argv: readonly string[]) => {
+  const at = argv.indexOf('--window');
+  if (at === -1) {
+    return { window: DEFAULT_STATS_WINDOW, rest: argv };
+  }
+  const value = argv[at + 1];
+  if (value === undefined || !isScoreboardWindow(value)) {
+    throw new Error(USAGE.runs);
+  }
+  return { window: value, rest: [...argv.slice(0, at), ...argv.slice(at + 2)] };
+};
+
 export const parseRunsArgs = (argv: readonly string[]) => {
   const json = argv.includes('--json');
   const next = argv.includes('--next');
-  const rest = argv.filter((arg) => arg !== '--json' && arg !== '--next');
+  const stats = argv.includes('--stats');
+  const { window, rest: unwindowed } = statsWindow(argv);
+  const rest = unwindowed.filter((arg) => !['--json', '--next', '--stats'].includes(arg));
+  const base = { json, next, stats, window };
   if (rest.length === 0) {
-    return { json, next, runId: null };
+    if ((next && stats) || (!stats && argv.includes('--window'))) {
+      throw new Error(USAGE.runs);
+    }
+    return { ...base, runId: null };
   }
-  if (next) {
+  if (next || stats) {
     throw new Error(USAGE.runs);
   }
-  return { json, next, runId: onlyId({ argv: rest, usage: USAGE.runs }) };
+  return { ...base, runId: onlyId({ argv: rest, usage: USAGE.runs }) };
 };

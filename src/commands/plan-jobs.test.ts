@@ -95,6 +95,31 @@ describe('planJobs', () => {
     expect(job?.issue).toMatchObject({ number: 5, refactor: true });
   });
 
+  it("runs an issue on its route's model", async () => {
+    const labelled = {
+      ...issue(5, null),
+      labels: [{ name: 'agent-ready' }, { name: 'size:small' }],
+    };
+    const gh = vi.fn(async (args: readonly string[]) =>
+      args[0] === 'pr' ? '[]' : JSON.stringify([labelled]),
+    );
+    const routed = {
+      ...plan,
+      settings: { ...DEFAULT_SETTINGS, routes: [{ size: 'small', model: 'cheap' }] },
+    };
+
+    const [job] = await planJobs({
+      issues: [],
+      plan: routed,
+      stamp: 's1',
+      paths,
+      gh,
+      git: vi.fn(),
+    });
+
+    expect(job?.model).toBe('cheap');
+  });
+
   it.each([
     ['plans first an issue labelled plan', ['agent-ready', 'plan'], /plan-prompt\.md$/],
     [

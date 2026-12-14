@@ -3,6 +3,7 @@ import { fetchQueue, type Issue } from '#/issues';
 import { toError } from '#/shared';
 import { MACHINE_RETRIES } from './constants.ts';
 import { busyIssues } from './busy-issues.ts';
+import { dueChores } from './due-chores.ts';
 import { dayKey, msUntilNextDay, usedOn } from './daily-budget.ts';
 import { pickPulls } from './pick-pulls.ts';
 import { liftedPause } from './lifted-pause.ts';
@@ -13,14 +14,20 @@ import type { PickedIssue, Running, Sleep, Task, WatchOptions, WatchState } from
 const realSleep: Sleep = ({ ms, signal }) =>
   setTimeout(ms, undefined, { signal }).catch(() => undefined);
 
-const numbersOf = <R>({ running, kind }: { running: readonly Running<R>[]; kind: Task['kind'] }) =>
-  running.flatMap(({ task }) => (task.kind === kind ? [task.number] : []));
+const numbersOf = <R>({
+  running,
+  kind,
+}: {
+  running: readonly Running<R>[];
+  kind: 'issue' | 'pull';
+}) => running.flatMap(({ task }) => (task.kind === kind ? [task.number] : []));
 
 // Checks GitHub for ready issues every pollMs, and after each run, until the signal aborts.
 // With catchUp, it also keeps open pull requests current each time the default branch moves.
 export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly (R | Error)[]> => {
   const { gh, labels, start, succeeded, limit, pollMs, dailyBudgetMs, signal, warn, catchUp } =
     options;
+  const { chores } = options;
   const sleep = options.sleep ?? realSleep;
 
   const launch = ({ task, work }: { task: Task; work: () => Promise<R> }): Running<R> => {
@@ -120,7 +127,18 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
       .filter((pick) => machineOk || pick.afterMachineStop !== true)
       .slice(0, Math.max(0, limit - running.length))
       .map(launchIssue);
-    return { ...current, machineDownSince, running: [...running, ...issues] };
+    const started = [...running, ...issues];
+    const free = Math.max(0, limit - started.length);
+    const choreRuns =
+      chores === undefined || free === 0
+        ? []
+        : (await dueChores({ chores, running: started, warn })).slice(0, free).map((chore) =>
+            launch({
+              task: { kind: 'chore', brief: chore.brief },
+              work: () => chores.start(chore),
+            }),
+          );
+    return { ...current, machineDownSince, running: [...started, ...choreRuns] };
   };
 
   const step = async (state: WatchState<R>): Promise<readonly (R | Error)[]> => {
@@ -146,12 +164,14 @@ export const watchIssues = async <R>(options: WatchOptions<R>): Promise<readonly
     const ok = !(result instanceof Error) && succeeded(result);
     const finishedAt = Date.now();
     const machine = !ok && options.machineStop?.(result) === true;
-    const stops =
-      launched.attempts.filter(
-        (attempt) => attempt.issue === task.number && attempt.machine === true,
-      ).length + 1;
-    if (task.kind === 'issue' && machine && stops === MACHINE_RETRIES) {
-      await options.onMachineStall?.({ issue: task.number });
+    if (task.kind === 'issue' && machine) {
+      const stops =
+        launched.attempts.filter(
+          (attempt) => attempt.issue === task.number && attempt.machine === true,
+        ).length + 1;
+      if (stops === MACHINE_RETRIES) {
+        await options.onMachineStall?.({ issue: task.number });
+      }
     }
     return step({
       ...launched,

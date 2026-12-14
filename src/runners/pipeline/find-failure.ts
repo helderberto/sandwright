@@ -8,7 +8,8 @@ import {
   type Failure,
 } from './checks-prompt.ts';
 import type { GuardedChange } from '#/merge';
-import type { CheckSession, TestOnBase } from './types.ts';
+import { noCommands } from './flaky-found.ts';
+import type { CheckSession, ChecksRun, TestOnBase } from './types.ts';
 
 const subjectOf = ({ kind, file }: GuardedChange) =>
   kind === 'script' ? `the \`${file}\` script` : `\`${file}\``;
@@ -83,3 +84,24 @@ export const notFailingFirst = ({
         unloadable: tests.filter(({ unloadable }) => unloadable === true).map(({ file }) => file),
       }
     : null;
+
+// What the pass's checks find once the agent says it is done: a guard, a secret or a failing command,
+// then the new tests on the default branch's code when nothing failed and the run asks for it.
+export const findFailure = async ({
+  session,
+  run,
+}: {
+  session: CheckSession;
+  run: Pick<ChecksRun, 'secrets' | 'checks' | 'failFirst'>;
+}) => {
+  const early =
+    (await guardedFound(session)) ?? (await secretFound({ session, secrets: run.secrets }));
+  const commands =
+    early === null ? await commandFailed({ session, checks: run.checks }) : noCommands;
+  const found = early ?? commands.failure;
+  return {
+    checkFailure: found,
+    tests: found === null && run.failFirst === true ? await session.failFirst() : [],
+    flaky: commands.flaky,
+  };
+};

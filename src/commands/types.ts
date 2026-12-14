@@ -1,3 +1,4 @@
+import type { Chore } from '#/chores';
 import type { ReadyQueue } from '#/issues';
 import type { RunBudget, RunPlan, SetupPaths } from '#/shared';
 import type { Sleep } from '#/watch';
@@ -9,6 +10,8 @@ export interface WatchInput {
   readonly pollMs: number;
   readonly dailyBudgetMs: number | null;
   readonly budget: RunBudget | null;
+  // The project's scheduled briefs. None means no chores.
+  readonly chores?: readonly Chore[];
   readonly log: (message: string) => void;
   readonly warn: (message: string) => void;
   readonly sleep?: Sleep;

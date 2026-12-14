@@ -101,6 +101,8 @@ const parsePasses = (value: unknown): readonly RunPass[] =>
         number: pass.number,
         reason: pass.reason,
         prompt: pass.prompt,
+        ...(isAgent(pass.agent) ? { agent: pass.agent } : {}),
+        ...(isString(pass.model) ? { model: pass.model } : {}),
         startedAt: pass.startedAt,
         endedAt: pass.endedAt,
         ended: PASS_ENDS.includes(pass.ended) ? pass.ended : null,

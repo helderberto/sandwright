@@ -1,3 +1,4 @@
+import type { Chore } from '#/chores';
 import type { LabelNames } from '#/labels';
 import type { NotesMode } from '#/notes';
 import type { EvidenceConfig, RemoteConfig, RunDefaults } from '#/shared';
@@ -75,6 +76,8 @@ export interface ProjectConfig {
   readonly labels: LabelNames;
   // A run that touches one of these, with criteria only a person can check, opens its PR as a draft.
   readonly holdPaths?: readonly string[];
+  // Briefs sandwright watch runs on a schedule, each at most once per period.
+  readonly schedules?: readonly Chore[];
   // Host loopback ports a run's commands may reach, such as a local Postgres. Absent means none.
   readonly hostPorts?: readonly number[];
   // A command that photographs the changed pages, run in the sandbox after the checks pass.

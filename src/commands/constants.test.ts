@@ -26,6 +26,7 @@ describe('COMMAND', () => {
       statusline: 'statusline',
       completion: 'completion',
       queue: 'queue',
+      eval: 'eval',
       labels: 'labels',
       config: 'config',
       update: 'update',

@@ -108,6 +108,8 @@ The picker over the summary sets the time it covers: **1h**, **24h**, **7d** or 
 
 Under the counts, **Cost** sums the [estimated cost](#estimated-cost) of the runs started in the window.
 
+Under the summary, the **Scoreboard** lists the runs that finished in the window per agent and model: merged of finished, [cost per merged PR](./configuration.md#the-scoreboard) and rework passes. It hides when nothing finished in the window. `sandwright runs --stats` prints the same table.
+
 The summary follows the project filter. The choice is kept in the link, as `?window=`, and in this browser, for links without one.
 
 ### Estimated cost

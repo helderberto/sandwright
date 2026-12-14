@@ -9,9 +9,10 @@ import type {
 } from './constants.ts';
 import type { ReviewFinding, RunReview } from './review-types.ts';
 import type { RunBudget } from './cause-types.ts';
+import type { IssueRef } from './issue-ref.ts';
 import type { RunWait } from './wait-types.ts';
 import type { PlanParts } from './plan-parts.ts';
-import type { JobAgentLimits, Settings } from './settings.ts';
+import type { Escalation, JobAgentLimits, Settings } from './settings.ts';
 import type { FailFirst, FailFirstResult } from './fail-first-types.ts';
 import type { ContextLimit, RunPass } from './pass-types.ts';
 import type { Decision } from './disagreement.ts';
@@ -67,17 +68,7 @@ export interface RunPlan extends RunDefaults, PlanParts {
   readonly hostPorts?: readonly number[];
 }
 
-export interface IssueRef {
-  readonly number: number;
-  readonly title: string;
-  readonly url?: string;
-  // Its area:<name> labels. Absent for a run without an issue, and in records written before areas.
-  readonly areas?: readonly string[];
-  // Labelled refactor: its change shouldn't change behaviour, so it skips the fail-first step.
-  readonly refactor?: boolean;
-}
-
-export interface Job extends PlanParts, JobAgentLimits {
+export interface Job extends PlanParts, JobAgentLimits, Escalation {
   readonly name: string;
   readonly repo: string;
   readonly brief: string;
@@ -108,6 +99,7 @@ export interface Job extends PlanParts, JobAgentLimits {
   // What branchPrefix was when the run was planned. Absent counts as the default.
   readonly branchPrefix?: string;
   readonly issue: IssueRef | null;
+  readonly chore?: string;
   // The open pull request it adopted, whose branch it works on, or null for a fresh branch.
   readonly pull: PullRef | null;
   readonly review: boolean;
