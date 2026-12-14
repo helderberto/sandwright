@@ -10,17 +10,20 @@ export const landChore = async <J extends LandingJob>({
   report,
   chore,
   landing,
+  hold,
   wasGreen,
   settle,
 }: {
   report: RunReport & { job: J };
   chore: string;
   landing: Landing<J>;
+  // Why the repo's risk tiers keep this pull request for a person, or null.
+  hold: string | null;
   wasGreen: () => Promise<boolean>;
   settle: <T>(work: Promise<T>) => Promise<T | Error>;
 }) => {
   const { tools, secrets, labels, settings } = landing;
-  const mergePull = landing.merge && !settings.pullRequest.draft;
+  const canMerge = landing.merge && !settings.pullRequest.draft;
   const { branch } = report.job;
   const reviews = report.outcome instanceof Error ? [] : (report.outcome.reviews ?? []);
   const pr = await settle(
@@ -32,13 +35,16 @@ export const landChore = async <J extends LandingJob>({
         secrets,
         labels,
         pullRequest: settings.pullRequest,
-        draft: !mergePull,
+        draft: !canMerge,
         reviews,
       },
     }),
   );
-  if (pr instanceof Error || !mergePull) {
+  if (pr instanceof Error || !canMerge) {
     return { ...report, pr };
+  }
+  if (hold !== null) {
+    return { ...report, pr, merge: new Error(hold) };
   }
   const updated = await settle(upToDate({ landing, job: report.job }));
   if (updated instanceof Error) {

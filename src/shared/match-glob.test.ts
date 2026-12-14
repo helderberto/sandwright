@@ -67,3 +67,20 @@ describe('matchGlob', () => {
     },
   );
 });
+
+describe('matchGlob with dot', () => {
+  it('lets wildcards match names that start with a dot', () => {
+    expect(matchGlob({ path: 'secrets/.key', glob: 'secrets/**', dot: true })).toBe(true);
+    expect(matchGlob({ path: '.env', glob: '*', dot: true })).toBe(true);
+    expect(matchGlob({ path: 'a/.b/c.ts', glob: 'a/*/c.ts', dot: true })).toBe(true);
+  });
+
+  it('keeps matching literally the rest', () => {
+    expect(matchGlob({ path: 'secrets/.key', glob: 'secrets/*.pem', dot: true })).toBe(false);
+    expect(matchGlob({ path: '.github/ci.yml', glob: '.github/**', dot: true })).toBe(true);
+  });
+
+  it('skips dot names by default', () => {
+    expect(matchGlob({ path: 'secrets/.key', glob: 'secrets/**' })).toBe(false);
+  });
+});

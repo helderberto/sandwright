@@ -25,7 +25,7 @@ import { namedIssues } from './named-issues.ts';
 import { planRun } from './plan-run.ts';
 import { planBatch } from './plan-batch.ts';
 import { planJobs } from './plan-jobs.ts';
-import { machinePreflight } from './machine-preflight.ts';
+import { batchPreflight } from './batch-preflight.ts';
 import { budgetClock } from './preflight-batch.ts';
 import { queueThenPreflight } from './queue-then-preflight.ts';
 import { planHealth } from './project-health.ts';
@@ -126,9 +126,9 @@ export const runBatch = async ({
       queued,
       end: batch.end,
       signal: controller.signal,
-      preflight: machinePreflight({
+      preflight: batchPreflight({
         batch: checked,
-        run: { secrets, git: tools.git, gh: tools.gh, signal },
+        run: { secrets, tools, signal, labels },
         machine: config.machine,
         size,
         ignoreChecks: plan.settings.preflight.ignoreChecks,

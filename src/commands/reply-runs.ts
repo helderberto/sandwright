@@ -1,4 +1,4 @@
-import { continueRun } from '#/actions';
+import { continueRun, hasBlockedRun } from '#/actions';
 import type { Exec } from '#/exec';
 import type { LabelNames } from '#/labels';
 import { actionDeps } from './action-deps.ts';
@@ -14,6 +14,7 @@ export const checkReplies =
       labels,
       runs: {
         issueOf: async (runId) => (await deps.readRecord(runId))?.issue?.number ?? null,
+        hasBlockedRun: async (issue) => hasBlockedRun({ records: await deps.readRecords(), issue }),
         resume: (reply) => continueRun(reply, deps),
       },
       log: console.log,

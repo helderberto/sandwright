@@ -24,6 +24,7 @@ describe('runDoctor', () => {
       'briefs:ok',
       'stacks:ok',
       'labels:ok',
+      'policy:ok',
       'gh:ok',
       'state-dirs:ok',
       'dashboard:ok',

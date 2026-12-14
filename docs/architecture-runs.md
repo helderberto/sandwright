@@ -189,7 +189,7 @@ Merges go in order of risk: issues others wait for first, then the smallest chan
 After each merge, sandwright fetches `main` and runs the checks on it, in a check slot. The preflight's serial rerun applies.
 
 - Red, and `main` was green before this merge: sandwright opens a revert pull request, merges it, and reopens the issue with the failing output as the next run's note.
-- Red, but a person merged, or `main` was already red: nothing is reverted. It is only reported.
+- Red, but a person merged, or `main` was already red: nothing is reverted. It is reported, and one `priority:high` fix-main issue opens (`src/issues/fix-main.ts`). The next green check closes it.
 
 `src/merge/keep-main-green.ts` holds the rule, and `src/commands/main-green.ts` wires it. [Main stays green](./check-and-merge.md#main-stays-green).
 
