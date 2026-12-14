@@ -8,7 +8,7 @@ Each setting lives in one place, chosen by whose it is:
 
 | File | Committed | Holds |
 |---|---|---|
-| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `sandbox.hostPorts`, `sandbox.vm`, `copyToWorktree`, `env`, run `defaults`, `triage`, `labels` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
+| `.sandwright/config.json` | yes | this repo's `setup` commands, `beforeRun` and `afterRun` host commands, `checks`, `checkGuard`, `failFirst`, `testFiles`, `testCommand`, `holdPaths`, `schedules`, `sandbox.hostPorts`, `sandbox.vm`, `copyToWorktree`, `env`, run `defaults`, `triage`, `labels` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `~/.config/sandwright/config.json` | no | your `skillsDir`, `keepAwake`, `machineName`, `dashboard`, `report`, `maxAgents`, `maxChecks`, `maxLoad`, `checkWorkers`, the `projects` to watch, your run `defaults` and the [branch, pull request and merge settings](#branches-pull-requests-and-merging) |
 | `.sandwright/.env` | no, ignored by `.sandwright/.gitignore` | this repo's agent tokens, if they differ from yours |
 | `~/.config/sandwright/env` | no | the agent's login: `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for Claude Code, `OPENAI_API_KEY` for Codex (or its plan login, below), the model provider's key for OpenCode (see [Choose the agent](#choose-the-agent)), and `GH_TOKEN` only for briefs that call `gh` themselves |
@@ -63,6 +63,8 @@ An open port is reachable at the same number on `127.0.0.1` inside the sandbox, 
 
 `holdPaths` lists paths where a run with [criteria only a person can check](./tasks.md#criteria-only-a-person-can-check) opens its pull request as a draft, such as `["src/auth", "migrations"]`. Left out, none.
 
+`schedules` turns chores into briefs that `sandwright watch` runs for you: `[{ "every": "weekly", "brief": ".sandwright/chores/deps.md" }]`. `every` is `daily` (each midnight), `weekly` (each Monday midnight) or a five-field cron expression in local time, such as `"0 9 * * 1-5"`. `brief` is a path inside the repo. See [Recurring chores](./tasks.md#recurring-chores).
+
 `checkGuard` lists more paths or globs that define the checks, such as `["scripts/check/**"]`. Agents may not change them, like the check config and the tool configs sandwright finds itself: see [Guarded checks](./check-and-merge.md#guarded-checks).
 
 `labels` maps a label role to the name your repo already uses, such as `{ "ready": "ai" }`. The roles, their default names and what each label means are in [Labels](./tasks.md#labels). `sandwright labels` creates them under your names.
@@ -85,7 +87,7 @@ An open port is reachable at the same number on `127.0.0.1` inside the sandbox, 
 
 A `GH_TOKEN` should be fine-grained, limited to the repos it needs, without push rights.
 
-`report.at` sets the local time of day, such as `"08:00"`, when `sandwright watch` sends the [morning report](./human-in-the-loop.md#the-morning-report). `report.github: true` also comments each project's report on one pinned issue in its repo. Left out, none is sent. Only the machine file may set it.
+`report.at` sets the local time of day, such as `"08:00"`, when `sandwright watch` sends the [morning push](./human-in-the-loop.md#the-morning-push) to paired phones. `report.github: true` also comments each project's report on one pinned issue in its repo. Left out, none is sent. Only the machine file may set it.
 
 ## Reach the dashboard from anywhere
 

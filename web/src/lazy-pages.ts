@@ -24,11 +24,6 @@ export const LazySettingsView = lazyNamed(
   'SettingsView',
 );
 
-export const LazyReportPage = lazyNamed(
-  async () => import('@/components/report-page'),
-  'ReportPage',
-);
-
 export const LazyPairDevice = lazyNamed(
   async () => import('@/components/pair-device'),
   'PairDevice',

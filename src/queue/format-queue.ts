@@ -1,6 +1,6 @@
 import type { IssueQueue, QueueEntry } from './types.ts';
 
-interface Lists extends Pick<IssueQueue, 'ready' | 'blocked'> {
+interface Lists extends Pick<IssueQueue, 'ready' | 'blocked' | 'chore'> {
   // Chains a stuck blocker stops, as stuckChains words them.
   readonly stuck?: readonly string[];
 }
@@ -17,9 +17,13 @@ const waitsFor = ({ blockers }: QueueEntry) =>
   `waits for ${blockers.map((number) => `#${number}`).join(', ')}`;
 
 // sandwright runs --next: ready issues in the order a batch takes them, then the blocked ones.
-export const formatQueue = ({ ready, blocked, stuck = [] }: Lists): readonly string[] => {
+export const formatQueue = ({ ready, blocked, stuck = [], chore }: Lists): readonly string[] => {
+  const choreLines = chore === undefined ? [] : ['', `Next chore: ${chore.brief}, due ${chore.at}`];
   if (ready.length === 0 && blocked.length === 0) {
-    return ['No agent-ready issues. Label one agent-ready, or run sandwright triage.'];
+    return [
+      'No agent-ready issues. Label one agent-ready, or run sandwright triage.',
+      ...(chore === undefined ? [] : choreLines.slice(1)),
+    ];
   }
   const upNext =
     ready.length === 0
@@ -46,5 +50,5 @@ export const formatQueue = ({ ready, blocked, stuck = [] }: Lists): readonly str
           ),
         ];
   const stopped = stuck.length === 0 ? [] : ['', 'Stuck:', ...stuck.map((line) => `  ${line}`)];
-  return [...upNext, ...waiting, ...stopped];
+  return [...upNext, ...waiting, ...stopped, ...choreLines];
 };

@@ -65,7 +65,7 @@ scope.addEventListener('notificationclick', (event) => {
   event.waitUntil(click.kind === 'step' ? takeStep(click) : openOrFocus(click.url));
 });
 
-// The morning report arrives while the dashboard is closed. A tap opens the Report view.
+// The morning report arrives while the dashboard is closed. A tap opens Needs you.
 scope.addEventListener('push', (event) => {
   const { title, body, url } = parsePushMessage(event.data?.text() ?? null);
   event.waitUntil(
