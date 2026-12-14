@@ -13,6 +13,7 @@ sandwright run --issues --watch [options]         # keep picking up ready issues
 sandwright triage [--repo <path>] [--dry-run] [--json]  # an agent labels issues it can finish
 sandwright labels [--repo <path>] [--dry-run]     # create or update the GitHub labels sandwright reads
 sandwright doctor [--repo <path>] [--json]        # check this machine and repo are ready
+sandwright health [--json]                         # check the watches, sandbox, gh and logins work now
 sandwright update                                  # pull main, install and rebuild this clone
 sandwright dashboard [--port <n>] [--lan] [--watch] # watch runs in the browser, or on your phone
 sandwright dashboard pair [--port <n>]            # pair a phone with a one-time code
@@ -358,6 +359,7 @@ Every command that reads takes `--json`, and prints one shape:
 | `runs --next --json` | `{ "repo", "checkedAt", "ready": [issue], "blocked": [issue] }`, each issue `{ "number", "title", "url", "priority", "blockers" }` |
 | `status --json` | `{ "running", "needsYou", "queues", "limits", "usage", "dashboardUrl" }`, below |
 | `doctor --json` | `{ "ok", "checks": [{ "id", "label", "status", "detail", "fix" }] }` |
+| `health --json` | `{ "ok", "checks": [{ "name", "ok", "reason" }] }`, as [Monitor it](./server.md#monitor-it) lists |
 | `triage --json` | `{ "dryRun", "results": [{ "issue": { "number", "title", "author" }, "decision": { "verdict", "reason", "priority"? }, "action": { "label", "comment" } }] }` |
 
 `status --json`:

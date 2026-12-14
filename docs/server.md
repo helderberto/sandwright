@@ -29,9 +29,45 @@ The sandbox never talks to GitHub: `gh` and `git` run on the host.
 6. **Check everything**: `sandwright doctor`. Each failing check prints the command that fixes it, including the user, `bwrap`, the token, `gh` and lingering. Without lingering there is no user systemd manager, and a run with `cpuQuota` or `memoryMax` set is refused until you enable it.
 7. **Reach the dashboard.** Run `sandwright dashboard --remote` behind Cloudflare Access or Tailscale Serve, and list yourself in `remote.allow`: every request without your verified identity is refused, and a device must still pair. See [From anywhere](./dashboard.md#from-anywhere).
 
+## Monitor it
+
+Nobody watches a server, so let a monitor ask whether sandwright still works. The probes:
+
+| Probe | Answers | Use it for |
+|---|---|---|
+| `GET /api/health` | 200 while the dashboard answers | liveness: restart the dashboard when it stops answering |
+| `GET /api/health/ready` | 200 when every check passes, 503 otherwise | readiness: alert when the factory stops working |
+
+```mermaid
+flowchart LR
+  monitor[Uptime monitor, cron or systemd] -->|GET /api/health/ready| dash[sandwright dashboard]
+  dash --> checks{every check passes?}
+  checks -->|yes| ok[200]
+  checks -->|no| bad[503 with the failing checks]
+```
+
+The readiness body lists each check with its name, `ok` and a short reason:
+
+```json
+{ "ok": false, "checks": [{ "name": "watches", "ok": false, "reason": "1 of 2 projects have no live watch" }] }
+```
+
+| Check | Fails when |
+|---|---|
+| `watches` | a project in the machine config has no live watch. A paused project, or one whose daily budget is spent, passes |
+| `sandbox`, `vm-sandbox` | the sandbox can't start, or the Lima VM is stopped when `sandbox.vm` is on |
+| `gh` | `gh` is missing or signed out |
+| `login:<agent>` | an agent a listed project uses has no login |
+| `disk` | the state or cache folder has less than 1 GB free |
+| `stale` | a batch or slot belongs to a process that is gone. `sandwright resume` picks up those batches |
+
+Each check reads the machine on every request, so a killed watch fails the next poll. The endpoint needs no paired device. It holds no repo paths, issue titles or tokens. Poll it on the machine itself, at `http://localhost:4477/api/health/ready`. With `--remote`, a request from another host still needs a verified identity.
+
+`sandwright health` runs the same checks without the dashboard. It prints each one and exits 1 when any fails, so cron or a systemd `ExecStartPre` can use it. `--json` prints the endpoint's body.
+
 ## When something stops
 
-- `sandwright doctor` names the failing check and its fix.
+- `sandwright health` names the check that stopped the factory; `sandwright doctor` gives its fix.
 - The service writes its output to `~/.local/state/sandwright/logs/service.log`.
 - After a reboot the service resumes cut-short batches, as described in [Pick up after a restart](./commands-and-runs.md#pick-up-after-a-restart).
 
