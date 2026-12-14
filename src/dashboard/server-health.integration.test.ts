@@ -62,3 +62,48 @@ describe('dashboard health', () => {
     });
   });
 });
+
+const ready = (port: number) =>
+  new Promise<{ status: number; body: unknown }>((resolve, reject) => {
+    get(
+      {
+        host: '127.0.0.1',
+        port,
+        path: '/api/health/ready',
+        headers: { host: `localhost:${port}` },
+      },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () =>
+          resolve({
+            status: res.statusCode ?? 0,
+            body: JSON.parse(Buffer.concat(chunks).toString('utf8')),
+          }),
+        );
+      },
+    ).on('error', reject);
+  });
+
+describe('dashboard readiness', () => {
+  it('answers 200 when every check passes', async ({ tempDir }) => {
+    const checks = [{ name: 'gh', ok: true, reason: 'signed in' }];
+    const port = await start(tempDir, { readReadiness: async () => ({ ok: true, checks }) });
+
+    expect(await ready(port)).toEqual({ status: 200, body: { ok: true, checks } });
+  });
+
+  it('answers 503 naming the failing checks', async ({ tempDir }) => {
+    const checks = [{ name: 'watches', ok: false, reason: '1 of 1 project have no live watch' }];
+    const port = await start(tempDir, { readReadiness: async () => ({ ok: false, checks }) });
+
+    expect(await ready(port)).toEqual({ status: 503, body: { ok: false, checks } });
+  });
+
+  it('answers 200 with no checks when none are wired', async ({ tempDir }) => {
+    expect(await ready(await start(tempDir))).toEqual({
+      status: 200,
+      body: { ok: true, checks: [] },
+    });
+  });
+});

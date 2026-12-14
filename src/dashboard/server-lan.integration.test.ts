@@ -90,6 +90,12 @@ describe('dashboard server in LAN mode', () => {
     expect((await send({ port, path: '/' })).status).toBe(200);
   });
 
+  it('answers readiness to another device with no session', async ({ tempDir }) => {
+    const { port } = await setup(tempDir);
+
+    expect((await send({ port, path: '/api/health/ready' })).status).toBe(200);
+  });
+
   it('lets this machine in with no session', async ({ tempDir }) => {
     const { port } = await setup(tempDir);
 

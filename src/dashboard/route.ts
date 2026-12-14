@@ -7,6 +7,7 @@ import { pushRoute, type PushRoute } from './push-route.ts';
 
 export type Route =
   | { readonly kind: 'health' }
+  | { readonly kind: 'ready' }
   | { readonly kind: 'machine' }
   | { readonly kind: 'projects' }
   | { readonly kind: 'followUps' }
@@ -83,6 +84,9 @@ const decode = (text: string) => {
 const apiRoute = (url: URL): Route => {
   if (url.pathname === '/api/health') {
     return { kind: 'health' };
+  }
+  if (url.pathname === '/api/health/ready') {
+    return { kind: 'ready' };
   }
   if (url.pathname === '/api/machine') {
     return { kind: 'machine' };

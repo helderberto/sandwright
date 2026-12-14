@@ -38,6 +38,7 @@ describe('remoteRule', () => {
     ['events', 'session'],
     ['log', 'session'],
     ['health', 'session'],
+    ['ready', 'open'],
     ['action', 'session'],
     ['projectAction', 'forbidden'],
     ['openPairing', 'forbidden'],
