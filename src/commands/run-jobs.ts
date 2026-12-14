@@ -17,7 +17,8 @@ import { takeMainChanges } from '#/main-notes';
 import { areaHold } from './area-hold.ts';
 import { budgetGrace } from './budget-grace.ts';
 import { overlapsFor } from './overlaps-for.ts';
-import { BUDGET_GRACE_MS, PULL_HOLD_POLL_MS } from './constants.ts';
+import { cachedBaseCheck } from './cached-base-check.ts';
+import { BUDGET_GRACE_MS, MACHINE_PATHS, PULL_HOLD_POLL_MS } from './constants.ts';
 import { withHostHooks } from './host-hooks.ts';
 import { withRunEnv } from './with-run-env.ts';
 import type { PullHold } from './pull-hold.ts';
@@ -143,6 +144,7 @@ export const runJobs = async ({
                         ...trackers,
                         mainChanges: () => takeMainChanges({ dir: control.dir, runId: record.id }),
                         ...overlapsFor({ runId: record.id, readRecords }),
+                        baseCheck: cachedBaseCheck({ dir: MACHINE_PATHS.preflightDir, job: own }),
                       }),
                     ),
                 ),
