@@ -117,6 +117,14 @@ export const MORE_SPECS: readonly CommandSpec[] = [
     example: 'sandwright queue add --issues 160 161',
   },
   {
+    name: 'eval',
+    usage:
+      'sandwright eval add <run-id> | run [--only <issue...>] [--trials <n>] [--budget <usd>] [--stop-after <n>] [--repo <path>]',
+    flags: ['add', 'run', '--only', '--trials', '--budget', '--stop-after', '--repo'],
+    runIds: false,
+    example: 'sandwright eval run --only 12 --trials 1',
+  },
+  {
     name: 'completion',
     usage: 'sandwright completion <bash|zsh|fish>',
     flags: ['bash', 'zsh', 'fish'],

@@ -40,6 +40,10 @@ Usage:
                                    Queue a batch for this repo (--pr <n...>, --continue <run-id>).
                                    sandwright queue lists them, queue rm <batch-id> drops one
   sandwright queue run             Run the queued batches one at a time, each when the last ends
+  sandwright eval add <run-id>     Freeze a finished run's issue, base commit and outcome into the eval set
+  sandwright eval run              Replay the set in throwaway worktrees (--no-merge, --trials 3), score it
+                                   and compare with the last result (--only <issue...>, --budget <usd>,
+                                   --stop-after <n> failed trials)
   sandwright resume                Pick up batches a restart or crash cut short (--yes: don't ask)
   sandwright service install       At each login, resume batches and start the dashboard, and
                                    sandwright watch when projects are set
