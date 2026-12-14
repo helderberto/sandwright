@@ -11,6 +11,7 @@ export { dispatchAction, type ActionBody, type DispatchRequest } from './dispatc
 export { discardRun } from './discard-run.ts';
 export { expandRunId } from './expand-run-id.ts';
 export { failRun } from './fail-run.ts';
+export { hasBlockedRun } from './has-blocked-run.ts';
 export { formatRun, overlapRows } from './format-run.ts';
 export { formatRuns, runsJson } from './format-runs.ts';
 export { isSandwrightRun } from './is-sandwright-run.ts';

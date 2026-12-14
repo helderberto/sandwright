@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { loadProjectConfig } from '#/config';
 import { createExec, createHostGit } from '#/exec';
 import { closePull, readyPull } from '#/issues';
 import {
@@ -57,6 +58,8 @@ export const createActionDeps = ({
   endComment: createEndComment({
     gh: (repo) => createExec({ bin: 'gh', cwd: repo }),
     warn: console.warn,
+    labels: async (repo) => (await loadProjectConfig(repo)).labels,
+    readRecords: () => readRunRecords({ dir: runsDir }),
   }),
   requestStop: (id) => writeStopRequest({ dir: controlDir, runId: id, now: new Date() }),
   inspectProcess,
